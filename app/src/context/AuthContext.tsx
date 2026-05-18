@@ -40,7 +40,7 @@ const Ctx = createContext<AuthState | null>(null);
 // 데모 자동 로그인 — VITE_ENABLE_DEMO_AUTO_LOGIN 가 'true' 일 때만 활성화.
 // production / Play 빌드에서는 반드시 false (또는 미설정) → /login 화면 진입.
 const DEMO_AUTO_LOGIN = (import.meta as any).env?.VITE_ENABLE_DEMO_AUTO_LOGIN === 'true';
-const DEMO_EMAIL = (import.meta as any).env?.VITE_DEMO_EMAIL ?? 'polopot123@gmail.com';
+const DEMO_EMAIL = (import.meta as any).env?.VITE_DEMO_EMAIL ?? 'ankukumarsingh82@gmail.com';
 const DEMO_PASSWORD = (import.meta as any).env?.VITE_DEMO_PASSWORD ?? 'password1234';
 
 export function AuthProvider({ children }: { children: ReactNode }) {

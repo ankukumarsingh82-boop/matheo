@@ -27,7 +27,7 @@ async function main(): Promise<void> {
     const svc = app.get(ContentIngestService);
     const prisma = app.get(PrismaService);
 
-    const adminEmails = (process.env.ADMIN_EMAILS ?? 'polopot123@gmail.com')
+    const adminEmails = (process.env.ADMIN_EMAILS ?? 'ankukumarsingh82@gmail.com')
       .split(',').map((s) => s.trim()).filter(Boolean);
     const admin = await prisma.user.findFirst({
       where: { email: { in: adminEmails } },

@@ -373,7 +373,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AI_EMBEDDING_PROVIDER', value: 'openai' }
             { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-3-large' }
             { name: 'AI_EMBEDDING_API_KEY',  secretRef: 'openai-api-key' }
-            { name: 'ADMIN_EMAILS',        value: 'polopot123@gmail.com,karvysingh14@gmail.com' }
+            { name: 'ADMIN_EMAILS',        value: 'ankukumarsingh82@gmail.com' }
             { name: 'STORAGE_DRIVER',      value: 'local' }
             { name: 'LLM_DRAFT_CONCURRENCY', value: '5' }
             // SPA origins for the backend's CORS allowlist. Both point at the
@@ -530,7 +530,7 @@ resource swa 'Microsoft.Web/staticSites@2023-12-01' = {
   location: swaLocation
   sku: { name: 'Free', tier: 'Free' }
   properties: {
-    repositoryUrl: 'https://github.com/prior89/mathema-app'  // GitHub Actions builds & deploys
+    repositoryUrl: 'https://github.com/ankukumarsingh82/matheo'  // link SWA to your repo (configure deploy separately)
     branch: 'main'
     buildProperties: {
       appLocation: 'app'

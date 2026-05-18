@@ -7,7 +7,7 @@
 
 const ko = {
   // ===== App brand =====
-  'app.brand': 'matheo',
+  'app.brand': 'Matheo',
   'app.tagline': '· NCERT 수학',
 
   // ===== Common =====
@@ -64,12 +64,12 @@ const ko = {
   'auth.login.goRegister': '회원가입',
   'auth.register.haveAccount': '이미 계정이 있나요?',
   'auth.register.goLogin': '로그인',
-  'auth.seedHint': '시드 계정: polopot123@gmail.com / password1234',
+  'auth.seedHint': '',
   'auth.gradeLevel': '학년',
   'auth.gradeLevel.placeholder': '학년 선택',
   // ── Sage 톤 회원가입 (3 단계: 역할 → 프로필 → 동의) ────────────
   'reg.step1.eyebrow': '01단계 · 역할',
-  'reg.step1.title': 'Mathēma를 어떻게 쓰시나요?',
+  'reg.step1.title': 'Matheo를 어떻게 쓰시나요?',
   'reg.step1.sub': '역할에 맞춰 홈 화면과 리포트가 달라집니다.',
   'reg.role.student': '학생',
   'reg.role.student.sub': '수학을 공부하고 문제를 풀러 왔어요.',
@@ -467,7 +467,7 @@ const ko = {
 
 const en: typeof ko = {
   // Brand
-  'app.brand': 'matheo',
+  'app.brand': 'Matheo',
   'app.tagline': '· NCERT Maths',
 
   // Common
@@ -524,12 +524,12 @@ const en: typeof ko = {
   'auth.login.goRegister': 'Sign up',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.goLogin': 'Sign in',
-  'auth.seedHint': 'Demo: polopot123@gmail.com / password1234',
+  'auth.seedHint': '',
   'auth.gradeLevel': 'Grade',
   'auth.gradeLevel.placeholder': 'Select grade',
   // ── Sage onboarding (3 steps: role → profile → consent) ──
   'reg.step1.eyebrow': 'Step 01 · You',
-  'reg.step1.title': 'Who\'s using Mathēma?',
+  'reg.step1.title': 'Who\'s using Matheo?',
   'reg.step1.sub': 'We tailor the home screen and reports to your role.',
   'reg.role.student': 'Student',
   'reg.role.student.sub': 'I\'m here to learn and practice math.',
@@ -929,7 +929,7 @@ const en: typeof ko = {
 // missing keys fall through to EN via i18n.tsx t().
 const hi: Partial<typeof ko> = {
   // Brand
-  'app.brand': 'matheo',
+  'app.brand': 'Matheo',
   'app.tagline': '· NCERT गणित',
 
   // Common
@@ -986,12 +986,12 @@ const hi: Partial<typeof ko> = {
   'auth.login.goRegister': 'साइन अप करें',
   'auth.register.haveAccount': 'पहले से खाता है?',
   'auth.register.goLogin': 'साइन इन',
-  'auth.seedHint': 'डेमो: polopot123@gmail.com / password1234',
+  'auth.seedHint': '',
   'auth.gradeLevel': 'श्रेणी',
   'auth.gradeLevel.placeholder': 'श्रेणी चुनें',
   // ── Sage onboarding (3 steps: role → profile → consent) ──
   'reg.step1.eyebrow': 'चरण 01 · आप',
-  'reg.step1.title': 'Mathēma का उपयोग कौन कर रहा है?',
+  'reg.step1.title': 'Matheo का उपयोग कौन कर रहा है?',
   'reg.step1.sub': 'हम आपकी भूमिका के अनुसार होम स्क्रीन और रिपोर्ट तैयार करते हैं।',
   'reg.role.student': 'विद्यार्थी',
   'reg.role.student.sub': 'मैं गणित सीखने और अभ्यास करने यहाँ हूँ।',

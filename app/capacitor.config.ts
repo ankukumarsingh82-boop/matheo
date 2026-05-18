@@ -20,7 +20,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'ai.matheo.app',
-  appName: 'matheo',
+  appName: 'Matheo',
   webDir: 'dist',
   server: {
     // 운영: WebView 가 dist/ 정적 자산을 로드.

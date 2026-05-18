@@ -1,4 +1,4 @@
-# Mathēma
+# Matheo
 
 AI-powered NCERT math learning app for Indian Class 7-12 students (CBSE / JEE prep).
 Monorepo:
@@ -21,8 +21,8 @@ Monorepo:
 Requirements: **Node ≥ 20**, **Docker**, **npm ≥ 10**.
 
 ```bash
-git clone https://github.com/prior89/mathema-app
-cd mathema-app
+git clone https://github.com/ankukumarsingh82/matheo
+cd matheo
 
 cp .env.example .env          # 1) fill AI_LLM_API_KEY if you want LLM features
 docker compose up -d          # 2) postgres + redis containers
@@ -36,8 +36,9 @@ npm run db:seed
 npm run dev
 ```
 
-Open <http://localhost:5173>. The demo auto-login (`VITE_ENABLE_DEMO_AUTO_LOGIN=true`)
-signs in with the seeded `polopot123@gmail.com` account.
+Open <http://localhost:5173> and sign in at `/login` (email + password).
+After `npm run db:seed`, use `ankukumarsingh82@gmail.com` / `password1234` (dev only).
+Demo auto-login is **off** by default (`VITE_ENABLE_DEMO_AUTO_LOGIN=false`).
 
 ---
 
@@ -196,14 +197,14 @@ Postgres in one command:
 cd server
 docker compose up -d                              # postgres + redis
 npx prisma migrate deploy
-npm run db:seed                                    # creates admin user (polopot123@gmail.com by default)
+npm run db:seed                                    # creates dev user (ankukumarsingh82@gmail.com)
 
 # .env must contain at minimum:
 #   AI_LLM_PROVIDER=openai      (or "anthropic")
 #   AI_LLM_API_KEY=sk-...
 #   AI_LLM_MODEL=gpt-4o-mini    (recommended for cost)
 #   LLM_DRAFT_CONCURRENCY=5     (optional — defaults to 5)
-#   ADMIN_EMAILS=polopot123@gmail.com
+#   ADMIN_EMAILS=ankukumarsingh82@gmail.com
 
 npm run import:ncert                               # creates 6 JSON_BULK jobs, sequential
 # or, to import AND publish to Problem table in one command:

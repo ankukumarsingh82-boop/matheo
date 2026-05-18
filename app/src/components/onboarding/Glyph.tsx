@@ -104,7 +104,7 @@ export const Glyph = {
           <circle cx="14" cy="14" r="12" fill="none" stroke={accent} strokeWidth="2" />
           <text x="14" y="20" textAnchor="middle" fontFamily="Lora, serif" fontSize="16" fontStyle="italic" fill={accent}>m</text>
         </svg>
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 18, fontStyle: 'italic', color: accent, letterSpacing: '-0.01em' }}>Mathēma</span>
+        <span style={{ fontFamily: 'Lora, serif', fontSize: 18, fontStyle: 'italic', color: accent, letterSpacing: '-0.01em' }}>Matheo</span>
       </div>
     );
   },

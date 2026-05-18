@@ -8,8 +8,7 @@ const prisma = new PrismaClient();
 
 /**
  * PoC seed — NCERT Class 7~12 units + English sample problems for Class 8~11.
- * Seed user: Arjun Sharma (polopot123@gmail.com / password1234) — Class 11 / JEE prep.
- * Admin: admin@mathema.app / admin1234 (dev-login enters automatically when you type admin/admin).
+ * Seed user: Arjun Sharma (ankukumarsingh82@gmail.com / password1234) — Class 11 / JEE prep.
  */
 async function main() {
   // Guard: includes demo users and demo wrong-notes, so never run in production.
@@ -51,10 +50,10 @@ async function main() {
   const examDate = new Date();
   examDate.setDate(examDate.getDate() + 150);
   const user = await prisma.user.upsert({
-    where: { email: 'polopot123@gmail.com' },
+    where: { email: 'ankukumarsingh82@gmail.com' },
     update: { gradeLevel: 'CLASS_11', country: 'IN', name: 'Arjun Sharma' } as any,
     create: {
-      email: 'polopot123@gmail.com',
+      email: 'ankukumarsingh82@gmail.com',
       passwordHash: await bcrypt.hash('password1234', 10),
       name: 'Arjun Sharma',
       examDate,
@@ -81,66 +80,66 @@ async function main() {
   // any extra mapping in content-en.ts.
   const general: ProblemSpec[] = [
     // Sets
-    { source: 'Class 11 · Sets · Q1', unit: '집합', difficulty: 'MIDDLE',
+    { source: 'Class 11 · Sets · Q1', unit: 'Sets', difficulty: 'MIDDLE',
       body: 'If |A|=30, |B|=20, |A∩B|=10, find |A∪B|.', answer: '40' },
-    { source: 'Class 11 · Sets · Q2', unit: '집합', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Sets · Q2', unit: 'Sets', difficulty: 'UPPER_MIDDLE',
       body: 'In a class of 60 students, 38 like Math and 27 like Physics, with 18 liking both. How many like neither?', answer: '13' },
     // Relations and Functions
-    { source: 'Class 11 · Functions · Q1', unit: '관계와 함수', difficulty: 'MIDDLE',
+    { source: 'Class 11 · Functions · Q1', unit: 'Relations and Functions', difficulty: 'MIDDLE',
       body: 'For f(x) = 2x + 1, evaluate f(3).', answer: '7' },
-    { source: 'Class 11 · Functions · Q2', unit: '관계와 함수', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Functions · Q2', unit: 'Relations and Functions', difficulty: 'UPPER_MIDDLE',
       body: 'State the range of f: ℝ → ℝ, f(x) = x² + 1.', answer: '[1, ∞)' },
     // Trigonometric Functions
-    { source: 'Class 11 · Trig · Q1', unit: '삼각함수 (일반각)', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Trig · Q1', unit: 'Trigonometric Functions', difficulty: 'UPPER_MIDDLE',
       body: 'Evaluate sin(120°).', answer: '√3/2' },
-    { source: 'Class 11 · Trig · Q2', unit: '삼각함수 (일반각)', difficulty: 'SEMI_KILLER',
+    { source: 'Class 11 · Trig · Q2', unit: 'Trigonometric Functions', difficulty: 'SEMI_KILLER',
       body: 'Solve for x in [0, 2π): 2 sin x = 1.', answer: 'π/6, 5π/6' },
     // Complex Numbers
-    { source: 'Class 11 · Complex · Q1', unit: '복소수와 이차방정식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Complex · Q1', unit: 'Complex Numbers and Quadratic Equations', difficulty: 'UPPER_MIDDLE',
       body: 'Compute (2 + 3i)(1 − i).', answer: '5 + i' },
     // Linear Inequalities
-    { source: 'Class 11 · Inequalities · Q1', unit: '일차부등식', difficulty: 'MIDDLE',
+    { source: 'Class 11 · Inequalities · Q1', unit: 'Linear Inequalities', difficulty: 'MIDDLE',
       body: 'Solve: −2x + 5 < 11.', answer: 'x > −3' },
     // Permutations & Combinations
-    { source: 'Class 11 · Permutations · Q1', unit: '순열과 조합', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Permutations · Q1', unit: 'Permutations and Combinations', difficulty: 'UPPER_MIDDLE',
       body: 'How many ways can 5 books be arranged on a shelf?', answer: '120' },
-    { source: 'Class 11 · Combinations · Q1', unit: '순열과 조합', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Combinations · Q1', unit: 'Permutations and Combinations', difficulty: 'UPPER_MIDDLE',
       body: 'Evaluate ⁶C₂.', answer: '15' },
     // Sequences and Series
-    { source: 'Class 11 · Sequences · Q1', unit: '수열과 급수', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 11 · Sequences · Q1', unit: 'Sequences and Series', difficulty: 'UPPER_MIDDLE',
       body: 'Sum the A.P. 3, 7, 11, … up to the 10th term.', answer: '210' },
     // Limits and Derivatives
-    { source: 'Class 11 · Limits · Q1', unit: '극한과 미분 입문', difficulty: 'SEMI_KILLER',
+    { source: 'Class 11 · Limits · Q1', unit: 'Limits and Derivatives', difficulty: 'SEMI_KILLER',
       body: 'Find d/dx of x³.', answer: '3x²' },
 
     // ============ Class 8 NCERT (4) — prerequisite review ============
-    { source: 'Class 8 · Rational Numbers · Q1', unit: '유리수와 순환소수', sub: '순환소수와 분수', difficulty: 'MIDDLE',
+    { source: 'Class 8 · Rational Numbers · Q1', unit: 'Rational Numbers and Repeating Decimals', sub: 'Repeating Decimals and Fractions', difficulty: 'MIDDLE',
       body: 'Express 0.\\overline{3} (0.3 repeating) as a fraction in lowest terms.', answer: '1/3' },
-    { source: 'Class 8 · Algebraic Identities · Q1', unit: '식의 계산', sub: '곱셈공식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 8 · Algebraic Identities · Q1', unit: 'Calculations with Expressions', sub: 'Multiplication Formulas', difficulty: 'UPPER_MIDDLE',
       body: 'Use an identity to expand (x + 5)².', answer: 'x² + 10x + 25' },
-    { source: 'Class 8 · Linear Equations · Q1', unit: '식의 계산', sub: '동류항 정리', difficulty: 'MIDDLE',
+    { source: 'Class 8 · Linear Equations · Q1', unit: 'Calculations with Expressions', sub: 'Combining Like Terms', difficulty: 'MIDDLE',
       body: 'Solve for x:  2x − 3 = 5x + 9.', answer: 'x = -4' },
-    { source: 'Class 8 · Graphs · Q1', unit: '일차함수', sub: '기울기와 절편', difficulty: 'MIDDLE',
+    { source: 'Class 8 · Graphs · Q1', unit: 'Linear Functions', sub: 'Slope and Intercept', difficulty: 'MIDDLE',
       body: 'A line passes through (0, 2) and (3, 8). Find its slope.', answer: '2' },
 
     // ============ Class 9 NCERT (4) ============
-    { source: 'Class 9 · Number Systems · Q1', unit: '제곱근과 실수', sub: '근호의 사칙연산', difficulty: 'MIDDLE',
+    { source: 'Class 9 · Number Systems · Q1', unit: 'Square Roots and Real Numbers', sub: 'Operations with Radicals', difficulty: 'MIDDLE',
       body: 'Simplify √50 + √8.', answer: '7√2' },
-    { source: 'Class 9 · Polynomials · Q1', unit: '인수분해', sub: '인수분해 공식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 9 · Polynomials · Q1', unit: 'Factorisation', sub: 'Factorisation Formulas', difficulty: 'UPPER_MIDDLE',
       body: 'Factorise x² + 7x + 12.', answer: '(x + 3)(x + 4)' },
-    { source: 'Class 9 · Coordinate Geometry · Q1', unit: '좌표평면과 그래프', sub: '순서쌍과 좌표', difficulty: 'MIDDLE',
+    { source: 'Class 9 · Coordinate Geometry · Q1', unit: 'Coordinate Plane and Graphs', sub: 'Ordered Pairs and Coordinates', difficulty: 'MIDDLE',
       body: 'Find the distance between A(2, 3) and B(5, 7).', answer: '5' },
-    { source: 'Class 9 · Polynomials · Q2', unit: '이차함수', sub: '이차함수의 그래프', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 9 · Polynomials · Q2', unit: 'Quadratic Functions', sub: 'Graph of a Quadratic Function', difficulty: 'UPPER_MIDDLE',
       body: 'For p(x) = 2x² − 3x − 2, find p(2).', answer: '0' },
 
     // ============ Class 10 NCERT (4) ============
-    { source: 'Class 10 · Polynomials · Q1', unit: '다항식', sub: '나머지정리', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 10 · Polynomials · Q1', unit: 'Polynomials', sub: 'Remainder Theorem', difficulty: 'UPPER_MIDDLE',
       body: 'Find the remainder when p(x) = x³ − 3x² + 4 is divided by (x − 2).', answer: '0' },
-    { source: 'Class 10 · Quadratic Equations · Q1', unit: '이차방정식', sub: '근의 공식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 10 · Quadratic Equations · Q1', unit: 'Quadratic Equations', sub: 'Quadratic Formula', difficulty: 'UPPER_MIDDLE',
       body: 'Solve x² − 4x − 5 = 0 using factorisation.', answer: 'x = 5 or x = -1' },
-    { source: 'Class 10 · Coordinate Geometry · Q1', unit: '도형의 방정식', sub: '직선의 방정식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 10 · Coordinate Geometry · Q1', unit: 'Equations of Figures', sub: 'Equation of a Line', difficulty: 'UPPER_MIDDLE',
       body: 'Find the midpoint of the segment joining A(-2, 4) and B(6, -2).', answer: '(2, 1)' },
-    { source: 'Class 10 · Trigonometry · Q1', unit: '도형의 방정식', sub: '직선의 방정식', difficulty: 'UPPER_MIDDLE',
+    { source: 'Class 10 · Trigonometry · Q1', unit: 'Equations of Figures', sub: 'Equation of a Line', difficulty: 'UPPER_MIDDLE',
       body: 'In a right triangle, sin θ = 3/5. Find cos θ.', answer: '4/5' },
   ];
 
@@ -192,39 +191,71 @@ async function main() {
   // (NCERT problems already use English / math notation in body and formula — no extra EN
   // dictionary in content-en.ts is needed.)
 
-  // Legacy Korean unit name → NCERT chapter Korean name mapping.
-  // Compatibility shim used while a few seed ProblemSpec.unit fields still use the old
-  // Korean curriculum names. New seeds should use NCERT unit names directly.
+  // Legacy curriculum unit name → NCERT chapter English name (matches ncert-chapters.ts titleEn).
+  // UNIT_EN_TO_KO resolves to the Korean Unit.name keys used in the DB seed.
   const LEGACY_UNIT_ALIAS: Record<string, string> = {
-    '정수와 유리수':       '정수',
-    '문자와 식':           '대수식',
-    '일차방정식':          '간단한 방정식',
-    '좌표평면과 그래프':   '좌표기하 입문',
-    '유리수와 순환소수':   '유리수의 성질',
-    '식의 계산':           '대수식과 항등식',
-    '일차함수':            '그래프 입문',
-    '제곱근과 실수':       '수의 체계 (실수)',
-    '인수분해':            '다항식',
-    '이차함수':            '다항식',
-    '도형의 방정식':       '좌표기하 II (분점·넓이)',
-    '방정식과 부등식':     '두 변수 일차연립방정식',
-    '미적분 I':            '연속과 미분가능성',
-    '미적분 II':           '적분',
-    '확률·통계':           '확률 III (조건부·베이즈)',
-    '기하·벡터':           '벡터대수',
-    '함수와 그래프':       '관계와 함수',
-    '지수와 로그':         '관계와 함수',
-    '삼각함수':            '삼각함수 (일반각)',
-    '수열':                '수열과 급수',
-    '함수의 극한':         '극한과 미분 입문',
-    '일차부등식':          '일차부등식',
-    '다항식':              '다항식 II (영점·계수 관계)',
-    '이차방정식':          '이차방정식',
+    'Integers and Rational Numbers':              'Integers',
+    'Letters and Expressions':                    'Algebraic Expressions',
+    'Linear Equations in One Variable':           'Simple Equations',
+    'Coordinate Plane and Graphs':                'Coordinate Geometry (Introduction)',
+    'Rational Numbers and Repeating Decimals':      'Rational Numbers',
+    'Calculations with Expressions':              'Algebraic Expressions and Identities',
+    'Linear Functions':                             'Introduction to Graphs',
+    'Square Roots and Real Numbers':              'Number Systems',
+    'Factorisation':                                'Polynomials',
+    'Quadratic Functions':                          'Polynomials',
+    'Equations of Figures':                         'Coordinate Geometry (Analytic)',
+    'Equations and Inequalities':                   'Pair of Linear Equations in Two Variables',
+    'Calculus I':                                   'Continuity and Differentiability',
+    'Calculus II':                                  'Integrals',
+    'Probability and Statistics':                   'Probability (Conditional and Bayes)',
+    'Geometry and Vectors':                         'Vector Algebra',
+    'Functions and Graphs':                         'Relations and Functions',
+    'Exponents and Logarithms':                     'Relations and Functions',
+    'Trigonometric Functions':                      'Trigonometric Functions',
+    'Sequences':                                    'Sequences and Series',
+    'Limits of Functions':                          'Limits and Derivatives',
+    'Linear Inequalities':                          'Linear Inequalities',
+    'Polynomials':                                  'Polynomials (Zeros and Coefficient Relations)',
+    'Quadratic Equations':                          'Quadratic Equations',
+  };
+
+  const UNIT_EN_TO_KO: Record<string, string> = {
+    'Sets':                                           '집합',
+    'Complex Numbers and Quadratic Equations':        '복소수와 이차방정식',
+    'Permutations and Combinations':                  '순열과 조합',
+    'Integers':                                       '정수',
+    'Algebraic Expressions':                          '대수식',
+    'Simple Equations':                               '간단한 방정식',
+    'Coordinate Geometry (Introduction)':             '좌표기하 입문',
+    'Rational Numbers':                               '유리수의 성질',
+    'Algebraic Expressions and Identities':           '대수식과 항등식',
+    'Introduction to Graphs':                         '그래프 입문',
+    'Number Systems':                                 '수의 체계 (실수)',
+    'Polynomials':                                    '다항식',
+    'Coordinate Geometry (Analytic)':                 '좌표기하 II (분점·넓이)',
+    'Pair of Linear Equations in Two Variables':      '두 변수 일차연립방정식',
+    'Continuity and Differentiability':               '연속과 미분가능성',
+    'Integrals':                                      '적분',
+    'Probability (Conditional and Bayes)':            '확률 III (조건부·베이즈)',
+    'Vector Algebra':                                 '벡터대수',
+    'Relations and Functions':                        '관계와 함수',
+    'Trigonometric Functions':                        '삼각함수 (일반각)',
+    'Sequences and Series':                           '수열과 급수',
+    'Limits and Derivatives':                         '극한과 미분 입문',
+    'Linear Inequalities':                            '일차부등식',
+    'Polynomials (Zeros and Coefficient Relations)':  '다항식 II (영점·계수 관계)',
+    'Quadratic Equations':                            '이차방정식',
+  };
+
+  const resolveUnitName = (raw: string): string => {
+    const en = LEGACY_UNIT_ALIAS[raw] ?? raw;
+    return UNIT_EN_TO_KO[en] ?? en;
   };
 
   const problems: Record<string, string> = {};
   for (const p of problemsSpec) {
-    const unitName = LEGACY_UNIT_ALIAS[p.unit] ?? p.unit;
+    const unitName = resolveUnitName(p.unit);
     const u = units[unitName];
     if (!u) { console.warn(`Unit not found: ${p.unit} → ${unitName} (skipping ${p.source})`); continue; }
     const subUnitId = p.sub ? u.subs[p.sub] : null;

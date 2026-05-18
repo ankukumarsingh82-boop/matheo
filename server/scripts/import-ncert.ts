@@ -44,7 +44,7 @@ const SOURCES: Source[] = [
 ];
 
 async function pickAdminUserId(prisma: PrismaService): Promise<string> {
-  const adminEmails = (process.env.ADMIN_EMAILS ?? 'polopot123@gmail.com')
+  const adminEmails = (process.env.ADMIN_EMAILS ?? 'ankukumarsingh82@gmail.com')
     .split(',').map((s) => s.trim()).filter(Boolean);
   if (adminEmails.length === 0) throw new Error('ADMIN_EMAILS env var not set');
   const u = await prisma.user.findFirst({

@@ -22,7 +22,7 @@ import { test, expect, APIRequestContext } from '@playwright/test';
  */
 
 const API = process.env.E2E_API_BASE ?? 'http://localhost:4000/api/v1';
-const SEED_EMAIL = 'polopot123@gmail.com';
+const SEED_EMAIL = 'ankukumarsingh82@gmail.com';
 const SEED_PASS  = 'password1234';
 
 async function login(req: APIRequestContext): Promise<string> {

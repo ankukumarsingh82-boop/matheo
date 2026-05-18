@@ -2,7 +2,7 @@
   "name": "mathema-app",
   "private": true,
   "version": "0.1.0",
-  "description": "Mathēma — AI-powered NCERT math learning app (Indian PoC, Class 7-12). Monorepo: server (NestJS) + app (React/Vite/Capacitor).",
+  "description": "Matheo — AI-powered NCERT math learning app (Indian PoC, Class 7-12). Monorepo: server (NestJS) + app (React/Vite/Capacitor).",
   "license": "MIT",
   "workspaces": [
     "app",
