@@ -1,0 +1,21 @@
+# One-shot image: migrations + prisma seed (runs as a Container Apps Job in Azure).
+# Build: docker build -f server/Dockerfile.seed -t mathema-db-seed .
+# DATABASE_URL is injected at job runtime (from Key Vault via GitHub Actions / ACA secrets).
+
+FROM node:20-alpine
+RUN apk add --no-cache openssl libssl3
+
+WORKDIR /repo
+COPY package.json package-lock.json ./
+COPY scripts/sync-env.cjs ./scripts/sync-env.cjs
+COPY server ./server
+
+RUN npm ci --workspace=mathema-backend --include-workspace-root=false --include=dev
+
+WORKDIR /repo/server
+RUN npx prisma generate
+
+ENV NODE_ENV=production \
+    ALLOW_PROD_SEED=1
+
+CMD ["sh", "-c", "npx prisma migrate deploy && npx ts-node prisma/seed.ts"]

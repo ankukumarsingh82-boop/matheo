@@ -61,4 +61,10 @@ Frontend: `https://delightful-grass-05b19f100.7.azurestaticapps.net` (or current
 - **API:** `https://mathema-backend.livelysky-8c76a1f3.centralindia.azurecontainerapps.io/api/v1`
 - **Web:** `https://delightful-grass-05b19f100.7.azurestaticapps.net`
 
-Do **not** run `db:seed` in production.
+### Seed production content (no laptop firewall)
+
+**Actions → Seed production database (Azure) → Run workflow**
+
+Runs a one-shot Container Apps Job inside Azure (uses the same DB URL as the backend from Key Vault). Safe to re-run — seed uses upserts.
+
+Do **not** run `npm run db:seed` from your Mac against Azure Postgres unless you add a firewall rule for your IP.

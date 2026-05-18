@@ -1,0 +1,126 @@
+# Load NCERT/units/problems into Azure Postgres — no laptop firewall required.
+# Runs inside your Container Apps environment (same network path as the backend).
+
+name: Seed production database (Azure)
+
+on:
+  workflow_dispatch:
+
+env:
+  RESOURCE_GROUP: matheo-rg
+  SEED_JOB: mathema-db-seed
+  SEED_IMAGE: mathema-db-seed
+  KEY_VAULT: mathema-kv-gczomg
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve ACR and Container Apps environment
+        id: azure
+        run: |
+          ACR_NAME=$(az acr list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
+          ACR_LOGIN="${ACR_NAME}.azurecr.io"
+          CAE_NAME=$(az containerapp env list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
+          CAE_ID=$(az containerapp env show -g "$RESOURCE_GROUP" -n "$CAE_NAME" --query id -o tsv)
+          echo "acr_name=$ACR_NAME" >> "$GITHUB_OUTPUT"
+          echo "acr_login=$ACR_LOGIN" >> "$GITHUB_OUTPUT"
+          echo "cae_name=$CAE_NAME" >> "$GITHUB_OUTPUT"
+          echo "cae_id=$CAE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: ACR login
+        run: az acr login --name ${{ steps.azure.outputs.acr_name }}
+
+      - name: Build and push seed image
+        run: |
+          IMAGE="${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:${GITHUB_SHA::7}"
+          docker build -f server/Dockerfile.seed -t "$IMAGE" -t "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest" .
+          docker push "$IMAGE"
+          docker push "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest"
+          echo "image=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Load DATABASE_URL from Key Vault
+        run: |
+          DB_URL=$(az keyvault secret show --vault-name "$KEY_VAULT" -n database-url --query value -o tsv)
+          echo "::add-mask::$DB_URL"
+          echo "DATABASE_URL=$DB_URL" >> "$GITHUB_ENV"
+
+      - name: Create or update seed job
+        run: |
+          ACR_NAME="${{ steps.azure.outputs.acr_name }}"
+          if az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" &>/dev/null; then
+            az containerapp job update -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --image "$IMAGE" \
+              --cpu 0.5 --memory 1.0Gi \
+              --replica-timeout 1800 \
+              --secrets "database-url=$DATABASE_URL" \
+              --replace-env-vars \
+                "DATABASE_URL=secretref:database-url" \
+                "NODE_ENV=production" \
+                "ALLOW_PROD_SEED=1"
+          else
+            az containerapp job create -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --environment "${{ steps.azure.outputs.cae_name }}" \
+              --trigger-type Manual \
+              --replica-timeout 1800 \
+              --replica-retry-limit 0 \
+              --parallelism 1 \
+              --replica-completion-count 1 \
+              --image "$IMAGE" \
+              --cpu 0.5 --memory 1.0Gi \
+              --mi-system-assigned \
+              --registry-server "${{ steps.azure.outputs.acr_login }}" \
+              --registry-identity system \
+              --secrets "database-url=$DATABASE_URL" \
+              --env-vars \
+                "DATABASE_URL=secretref:database-url" \
+                "NODE_ENV=production" \
+                "ALLOW_PROD_SEED=1"
+          fi
+
+      - name: Assign AcrPull to job identity
+        run: |
+          JOB_PRINCIPAL=$(az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --query identity.principalId -o tsv)
+          ACR_ID=$(az acr show -n "${{ steps.azure.outputs.acr_name }}" -g "$RESOURCE_GROUP" --query id -o tsv)
+          az role assignment create \
+            --assignee "$JOB_PRINCIPAL" \
+            --role AcrPull \
+            --scope "$ACR_ID" \
+            --only-show-errors 2>/dev/null || true
+
+      - name: Run seed job
+        id: run
+        run: |
+          EXEC=$(az containerapp job start -n "$SEED_JOB" -g "$RESOURCE_GROUP" --query name -o tsv)
+          echo "execution=$EXEC" >> "$GITHUB_OUTPUT"
+          echo "Started job execution: $EXEC"
+
+      - name: Wait for job completion
+        run: |
+          EXEC="${{ steps.run.outputs.execution }}"
+          for i in $(seq 1 60); do
+            STATUS=$(az containerapp job execution show \
+              -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --job-execution-name "$EXEC" \
+              --query properties.status -o tsv 2>/dev/null || echo "Running")
+            echo "Status: $STATUS (check $i/60)"
+            case "$STATUS" in
+              Succeeded) echo "Database seeded successfully."; exit 0 ;;
+              Failed) echo "::error::Seed job failed"; az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 80 || true; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Seed job timed out"
+          exit 1
