@@ -55,7 +55,8 @@ jobs:
       - name: Build and push seed image
         run: |
           IMAGE="${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:${GITHUB_SHA::7}"
-          docker build -f server/Dockerfile.seed -t "$IMAGE" -t "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest" .
+          docker build --progress=plain -f server/Dockerfile.seed -t "$IMAGE" -t "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest" .
+          docker run --rm "$IMAGE" sh -c 'ls /repo/scripts/ncert-pdf-extract/output/from_mmd/*.problems.json | wc -l'
           docker push "$IMAGE"
           docker push "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest"
           echo "image=$IMAGE" >> "$GITHUB_ENV"
@@ -84,7 +85,7 @@ jobs:
             --parallelism 1 \
             --replica-completion-count 1 \
             --image "$IMAGE" \
-            --cpu 0.5 --memory 1.0Gi \
+            --cpu 1.0 --memory 2.0Gi \
             --registry-server "$ACR_LOGIN" \
             --registry-username "$ACR_USER" \
             --registry-password secretref:acr-password \
@@ -116,7 +117,12 @@ jobs:
             echo "Status: $STATUS (check $i/120)"
             case "$STATUS" in
               Succeeded) echo "Database seeded successfully."; exit 0 ;;
-              Failed) echo "::error::Seed job failed"; az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 80 || true; exit 1 ;;
+              Failed)
+                echo "::error::Seed job failed"
+                az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 120 || true
+                az containerapp logs show --name "$SEED_JOB" --resource-group "$RESOURCE_GROUP" --type console --tail 120 2>/dev/null || true
+                exit 1
+                ;;
             esac
             sleep 15
           done
