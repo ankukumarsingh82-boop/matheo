@@ -59,13 +59,24 @@ jobs:
 
       - name: Create or update seed job
         run: |
-          ACR_NAME="${{ steps.azure.outputs.acr_name }}"
           if az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" &>/dev/null; then
+            CURRENT_IMAGE=$(az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --query "properties.template.containers[0].image" -o tsv)
+            if [[ "$CURRENT_IMAGE" == *"quickstart"* ]]; then
+              echo "Removing placeholder job image — recreating job"
+              az containerapp job delete -n "$SEED_JOB" -g "$RESOURCE_GROUP" --yes
+            fi
+          fi
+
+          if az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" &>/dev/null; then
+            az containerapp job secret set -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --secrets "database-url=$DATABASE_URL"
             az containerapp job update -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
               --image "$IMAGE" \
               --cpu 0.5 --memory 1.0Gi \
               --replica-timeout 1800 \
-              --secrets "database-url=$DATABASE_URL" \
+              --registry-server "${{ steps.azure.outputs.acr_login }}" \
+              --registry-identity system \
               --replace-env-vars \
                 "DATABASE_URL=secretref:database-url" \
                 "NODE_ENV=production" \
