@@ -57,55 +57,36 @@ jobs:
           echo "::add-mask::$DB_URL"
           echo "DATABASE_URL=$DB_URL" >> "$GITHUB_ENV"
 
-      - name: Create or update seed job
+      - name: Create seed job (fresh each run — job update cannot change image/registry)
         run: |
           ACR_NAME="${{ steps.azure.outputs.acr_name }}"
           ACR_LOGIN="${{ steps.azure.outputs.acr_login }}"
           ACR_USER=$(az acr credential show -n "$ACR_NAME" --query username -o tsv)
           ACR_PASS=$(az acr credential show -n "$ACR_NAME" --query "passwords[0].value" -o tsv)
 
-          if az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" &>/dev/null; then
-            CURRENT_IMAGE=$(az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-              --query "properties.template.containers[0].image" -o tsv)
-            if [[ "$CURRENT_IMAGE" == *"quickstart"* ]]; then
-              echo "Removing placeholder job — recreating"
-              az containerapp job delete -n "$SEED_JOB" -g "$RESOURCE_GROUP" --yes
-            fi
-          fi
+          az containerapp job delete -n "$SEED_JOB" -g "$RESOURCE_GROUP" --yes 2>/dev/null || true
+          sleep 15
 
-          if az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" &>/dev/null; then
-            az containerapp job secret set -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-              --secrets "database-url=$DATABASE_URL" "acr-password=$ACR_PASS"
-            az containerapp job update -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-              --image "$IMAGE" \
-              --cpu 0.5 --memory 1.0Gi \
-              --replica-timeout 1800 \
-              --registry-server "$ACR_LOGIN" \
-              --registry-username "$ACR_USER" \
-              --registry-password secretref:acr-password \
-              --replace-env-vars \
-                "DATABASE_URL=secretref:database-url" \
-                "NODE_ENV=production" \
-                "ALLOW_PROD_SEED=1"
-          else
-            az containerapp job create -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-              --environment "${{ steps.azure.outputs.cae_name }}" \
-              --trigger-type Manual \
-              --replica-timeout 1800 \
-              --replica-retry-limit 0 \
-              --parallelism 1 \
-              --replica-completion-count 1 \
-              --image "$IMAGE" \
-              --cpu 0.5 --memory 1.0Gi \
-              --registry-server "$ACR_LOGIN" \
-              --registry-username "$ACR_USER" \
-              --registry-password secretref:acr-password \
-              --secrets "database-url=$DATABASE_URL" "acr-password=$ACR_PASS" \
-              --env-vars \
-                "DATABASE_URL=secretref:database-url" \
-                "NODE_ENV=production" \
-                "ALLOW_PROD_SEED=1"
-          fi
+          az containerapp job create -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+            --environment "${{ steps.azure.outputs.cae_name }}" \
+            --trigger-type Manual \
+            --replica-timeout 1800 \
+            --replica-retry-limit 0 \
+            --parallelism 1 \
+            --replica-completion-count 1 \
+            --image "$IMAGE" \
+            --cpu 0.5 --memory 1.0Gi \
+            --registry-server "$ACR_LOGIN" \
+            --registry-username "$ACR_USER" \
+            --registry-password secretref:acr-password \
+            --secrets "database-url=$DATABASE_URL" "acr-password=$ACR_PASS" \
+            --env-vars \
+              "DATABASE_URL=secretref:database-url" \
+              "NODE_ENV=production" \
+              "ALLOW_PROD_SEED=1"
+
+          az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+            --query "properties.template.containers[0].image" -o tsv
 
       - name: Run seed job
         id: run
