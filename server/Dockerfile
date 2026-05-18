@@ -34,7 +34,7 @@ RUN npm prune --omit=dev --workspace=mathema-backend --include-workspace-root=fa
 # ----- stage 3: runtime -----
 FROM node:20-alpine
 LABEL org.opencontainers.image.title="mathema-backend" \
-      org.opencontainers.image.source="https://github.com/ankukumarsingh82/matheo"
+      org.opencontainers.image.source="https://github.com/ankukumarsingh82-boop/matheo"
 
 # Prisma's prebuilt engines link against OpenSSL at runtime. Alpine 3.17+ ships
 # OpenSSL 3.x, and we tell schema.prisma to use the matching engine target —

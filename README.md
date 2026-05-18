@@ -21,7 +21,7 @@ Monorepo:
 Requirements: **Node ≥ 20**, **Docker**, **npm ≥ 10**.
 
 ```bash
-git clone https://github.com/ankukumarsingh82/matheo
+git clone https://github.com/ankukumarsingh82-boop/matheo
 cd matheo
 
 cp .env.example .env          # 1) fill AI_LLM_API_KEY if you want LLM features

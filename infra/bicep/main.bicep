@@ -530,7 +530,7 @@ resource swa 'Microsoft.Web/staticSites@2023-12-01' = {
   location: swaLocation
   sku: { name: 'Free', tier: 'Free' }
   properties: {
-    repositoryUrl: 'https://github.com/ankukumarsingh82/matheo'  // link SWA to your repo (configure deploy separately)
+    repositoryUrl: 'https://github.com/ankukumarsingh82-boop/matheo'  // link SWA to your repo (configure deploy separately)
     branch: 'main'
     buildProperties: {
       appLocation: 'app'
