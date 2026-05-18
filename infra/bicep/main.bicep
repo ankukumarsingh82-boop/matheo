@@ -368,8 +368,9 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'jwt-access-secret',    keyVaultUrl: kvJwtAccess.properties.secretUri,     identity: 'system' }
         { name: 'jwt-refresh-secret',   keyVaultUrl: kvJwtRefresh.properties.secretUri,    identity: 'system' }
         { name: 'openai-api-key',       keyVaultUrl: kvOpenai.properties.secretUri,        identity: 'system' }
-        { name: 'mathpix-app-id',       keyVaultUrl: kvMathpixId.properties.secretUri,     identity: 'system' }
-        { name: 'mathpix-app-key',      keyVaultUrl: kvMathpixKey.properties.secretUri,    identity: 'system' }
+        // Inline values — empty KV refs for optional Mathpix keys fail to mount on Container Apps.
+        { name: 'mathpix-app-id',       value: mathpixAppId }
+        { name: 'mathpix-app-key',      value: mathpixAppKey }
       ], backendOpenAiSecret)
     }
     template: {

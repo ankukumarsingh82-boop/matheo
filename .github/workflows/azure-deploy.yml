@@ -117,12 +117,12 @@ jobs:
             --query properties.configuration.ingress.fqdn -o tsv)
           URL="https://${FQDN}/api/v1/health/live"
           echo "Checking $URL"
-          for i in $(seq 1 36); do
-            if curl -fsS "$URL" >/dev/null; then
+          for i in $(seq 1 24); do
+            if curl -fsS --connect-timeout 5 --max-time 15 "$URL" >/dev/null; then
               echo "Backend is live"
               exit 0
             fi
-            echo "Attempt $i/36 — waiting 10s..."
+            echo "Attempt $i/24 — waiting 10s..."
             sleep 10
           done
           echo "::error::Backend did not become healthy in time"
