@@ -24,7 +24,7 @@ export interface ChatModelOptions {
 }
 
 export function getLlmProvider(): LlmProviderType {
-  const v = (process.env.LLM_PROVIDER ?? 'anthropic').toLowerCase();
+  const v = (process.env.AI_LLM_PROVIDER ?? process.env.LLM_PROVIDER ?? 'anthropic').toLowerCase();
   if (v === 'azure-openai') return 'azure-openai';
   if (v === 'openai') return 'openai';
   return 'anthropic';
@@ -40,7 +40,7 @@ export function buildChatModel(opts: ChatModelOptions = {}): BaseChatModel {
       azureOpenAIApiKey: process.env.AZURE_OPENAI_API_KEY,
       azureOpenAIApiInstanceName: process.env.AZURE_OPENAI_INSTANCE,
       azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT ?? 'gpt-4o',
-      azureOpenAIApiVersion: process.env.AZURE_OPENAI_API_VERSION ?? '2024-08-01-preview',
+      azureOpenAIApiVersion: process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21-preview',
       temperature,
       maxTokens,
     }) as unknown as BaseChatModel;

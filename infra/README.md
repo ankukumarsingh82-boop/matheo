@@ -10,7 +10,7 @@ az login
 az account set --subscription <SUBSCRIPTION_ID>
 
 # Resource group
-az group create -n mathema-rg -l centralindia
+az group create -n matheo-rg -l centralindia
 ```
 
 ## 2) 시크릿 생성 (배포 1회만)
@@ -29,7 +29,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ```bash
 az deployment group create \
-  --resource-group mathema-rg \
+  --resource-group matheo-rg \
   --template-file infra/bicep/main.bicep \
   --parameters @infra/bicep/main.parameters.json \
   --parameters dbAdminPassword='<paste>' jwtAccessSecret='<paste>' jwtRefreshSecret='<paste>'
@@ -59,7 +59,7 @@ APP_ID=$(az ad app create --display-name mathema-github-deploy --query appId -o 
 SP_ID=$(az ad sp create --id $APP_ID --query id -o tsv)
 
 # Resource group 에 Contributor 권한
-az role assignment create --assignee $APP_ID --role Contributor --scope $(az group show -n mathema-rg --query id -o tsv)
+az role assignment create --assignee $APP_ID --role Contributor --scope $(az group show -n matheo-rg --query id -o tsv)
 
 # Federated credential — main 브랜치에 push 트리거 허용
 az ad app federated-credential create --id $APP_ID --parameters '{
@@ -79,22 +79,21 @@ echo "AZURE_SUBSCRIPTION_ID = $(az account show --query id -o tsv)"
 - `AZURE_CLIENT_ID`
 - `AZURE_TENANT_ID`
 - `AZURE_SUBSCRIPTION_ID`
-- `AZURE_ACR_NAME`  (`az acr show -g mathema-rg --query name -o tsv` 결과)
-- `AZURE_STATIC_WEB_APPS_API_TOKEN`  (`az staticwebapp secrets list -n mathema-swa -g mathema-rg --query properties.apiKey -o tsv`)
-- `VITE_API_BASE`  (`https://<backendUrl>/api/v1`)
+- `AZURE_STATIC_WEB_APPS_API_TOKEN`  (`az staticwebapp secrets list -n mathema-swa -g matheo-rg --query properties.apiKey -o tsv`)
 
-## 5) 배포 실행
+Or run: `./infra/scripts/setup-github-oidc.sh` (prints all values).
 
-`main` 브랜치 push 시 자동:
-- `backend/**` 변경 → ACR 빌드/푸시 + Container App revision 교체
-- `frontend/**` 변경 → SWA 빌드/배포
+## 5) CI/CD (GitHub Actions)
 
-수동: `Actions` 탭에서 `workflow_dispatch`.
+See **`.github/workflows/README.md`**.
+
+- Push to `main` → **Deploy to Azure** workflow (backend / frontend / math-helper by changed paths)
+- First time: run the OIDC script above, add secrets, then **Actions → Deploy to Azure → Run workflow** (all components)
 
 ## 6) 검증
 
 ```bash
-BACKEND=$(az containerapp show -n mathema-backend -g mathema-rg --query properties.configuration.ingress.fqdn -o tsv)
+BACKEND=$(az containerapp show -n mathema-backend -g matheo-rg --query properties.configuration.ingress.fqdn -o tsv)
 curl https://$BACKEND/api/v1/health/ready
 # → {"status":"ready","checks":{"db":"ok","redis":"ok"},...}
 ```
@@ -103,10 +102,10 @@ curl https://$BACKEND/api/v1/health/ready
 
 ```bash
 # 실시간 로그
-az containerapp logs show -n mathema-backend -g mathema-rg --follow
+az containerapp logs show -n mathema-backend -g matheo-rg --follow
 
 # 스케일 변경
-az containerapp update -n mathema-backend -g mathema-rg --min-replicas 0 --max-replicas 10
+az containerapp update -n mathema-backend -g matheo-rg --min-replicas 0 --max-replicas 10
 
 # DB 접속 (psql)
 az postgres flexible-server connect -n <db-server> -u mathemaadmin -d mathema

@@ -72,9 +72,12 @@ param swaLocation string = 'eastasia'
 @description('Provision Azure OpenAI account in this RG. Default false — we use platform.openai.com directly.')
 param provisionAzureOpenAi bool = false
 
-@description('OpenAI platform API key (sk-proj-...). Stored in Key Vault and injected as AI_LLM_API_KEY.')
+@description('Azure OpenAI account region. gpt-4o Standard is not available in centralindia — use southindia or eastus. Other resources stay in `location`.')
+param aoaiLocation string = 'southindia'
+
+@description('OpenAI platform API key (sk-proj-...). Used when provisionAzureOpenAi=false. Leave empty when using Azure OpenAI only.')
 @secure()
-param openaiApiKey string
+param openaiApiKey string = ''
 
 @description('Anthropic API key (optional — fallback LLM provider).')
 @secure()
@@ -112,6 +115,26 @@ var redisName = '${namePrefix}-redis-${uniqueSuffix}'
 var keyVaultName = '${namePrefix}-kv-${take(uniqueSuffix, 6)}'
 var aoaiName = '${namePrefix}-aoai-${take(uniqueSuffix, 4)}'
 var swaName = '${namePrefix}-swa'
+
+// LLM: Azure OpenAI (gpt-4o) when provisionAzureOpenAi=true, else platform OpenAI.
+var backendLlmEnv = provisionAzureOpenAi ? [
+  { name: 'AI_LLM_PROVIDER', value: 'azure-openai' }
+  { name: 'LLM_PROVIDER', value: 'azure-openai' }
+  { name: 'AI_LLM_MODEL', value: 'gpt-4o' }
+  { name: 'AZURE_OPENAI_API_KEY', secretRef: 'aoai-api-key' }
+  { name: 'AZURE_OPENAI_INSTANCE', value: aoaiName }
+  { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-4o' }
+  { name: 'AZURE_OPENAI_API_VERSION', value: '2024-10-21-preview' }
+] : [
+  { name: 'AI_LLM_PROVIDER', value: 'openai' }
+  { name: 'LLM_PROVIDER', value: 'openai' }
+  { name: 'AI_LLM_MODEL', value: 'gpt-4o-mini' }
+  { name: 'AI_LLM_API_KEY', secretRef: 'openai-api-key' }
+]
+
+var backendOpenAiSecret = provisionAzureOpenAi ? [
+  { name: 'aoai-api-key', keyVaultUrl: '${keyVault.properties.vaultUri}secrets/aoai-api-key', identity: 'system' }
+] : []
 
 // ---------- Log Analytics + Application Insights ----------
 
@@ -197,7 +220,7 @@ resource redis 'Microsoft.Cache/redis@2024-03-01' = {
 
 resource aoai 'Microsoft.CognitiveServices/accounts@2024-10-01' = if (provisionAzureOpenAi) {
   name: aoaiName
-  location: location
+  location: aoaiLocation
   kind: 'OpenAI'
   sku: { name: 'S0' }
   properties: {
@@ -209,9 +232,10 @@ resource aoai 'Microsoft.CognitiveServices/accounts@2024-10-01' = if (provisionA
 resource aoaiGpt4o 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
   parent: aoai
   name: 'gpt-4o'
-  sku: { name: 'Standard', capacity: 10 }   // 10 K TPM — PoC
+  // Standard SKU is not offered for gpt-4o in India regions; GlobalStandard routes globally.
+  sku: { name: 'GlobalStandard', capacity: 10 }
   properties: {
-    model: { format: 'OpenAI', name: 'gpt-4o', version: '2024-08-06' }
+    model: { format: 'OpenAI', name: 'gpt-4o', version: '2024-11-20' }
   }
 }
 
@@ -262,7 +286,9 @@ resource kvJwtRefresh 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
 resource kvOpenai 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: keyVault
   name: 'openai-api-key'
-  properties: { value: openaiApiKey }
+  properties: {
+    value: provisionAzureOpenAi ? aoai!.listKeys().key1 : openaiApiKey
+  }
 }
 
 resource kvAnthropic 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(anthropicApiKey)) {
@@ -274,7 +300,7 @@ resource kvAnthropic 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty
 resource kvAoaiKey 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (provisionAzureOpenAi) {
   parent: keyVault
   name: 'aoai-api-key'
-  properties: { value: aoai.listKeys().key1 }
+  properties: { value: aoai!.listKeys().key1 }
 }
 
 // Mathpix 시크릿은 항상 생성 — 미설정 시 빈 문자열로 KV 에 저장.
@@ -335,7 +361,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
           passwordSecretRef: 'acr-password'
         }
       ]
-      secrets: [
+      secrets: concat([
         { name: 'acr-password',         value: acr.listCredentials().passwords[0].value }
         { name: 'database-url',         keyVaultUrl: kvDbUrl.properties.secretUri,         identity: 'system' }
         { name: 'redis-url',            keyVaultUrl: kvRedisUrl.properties.secretUri,      identity: 'system' }
@@ -344,7 +370,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'openai-api-key',       keyVaultUrl: kvOpenai.properties.secretUri,        identity: 'system' }
         { name: 'mathpix-app-id',       keyVaultUrl: kvMathpixId.properties.secretUri,     identity: 'system' }
         { name: 'mathpix-app-key',      keyVaultUrl: kvMathpixKey.properties.secretUri,    identity: 'system' }
-      ]
+      ], backendOpenAiSecret)
     }
     template: {
       containers: [
@@ -356,7 +382,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
           // (or `az containerapp update --image ...`).
           image: bootstrapMode ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' : '${acr.properties.loginServer}/mathema-backend:${containerImageTag}'
           resources: { cpu: json(containerCpu), memory: containerMemory }
-          env: [
+          env: concat([
             { name: 'NODE_ENV',            value: 'production' }
             { name: 'PORT',                value: '4000' }
             { name: 'DATABASE_URL',        secretRef: 'database-url' }
@@ -364,9 +390,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'JWT_ACCESS_SECRET',   secretRef: 'jwt-access-secret' }
             { name: 'JWT_REFRESH_SECRET',  secretRef: 'jwt-refresh-secret' }
             { name: 'APPINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
-            { name: 'AI_LLM_PROVIDER',     value: 'openai' }
-            { name: 'AI_LLM_MODEL',        value: 'gpt-4o-mini' }
-            { name: 'AI_LLM_API_KEY',      secretRef: 'openai-api-key' }
+          ], backendLlmEnv, [
             { name: 'AI_VISION_PROVIDER',  value: 'openai' }
             { name: 'AI_VISION_MODEL',     value: 'gpt-4o-mini' }
             { name: 'AI_VISION_API_KEY',   secretRef: 'openai-api-key' }
@@ -392,7 +416,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'MATHPIX_APP_ID',          secretRef: 'mathpix-app-id' }
             { name: 'MATHPIX_APP_KEY',         secretRef: 'mathpix-app-key' }
             { name: 'MATHPIX_TIMEOUT_MS',      value: '180000' }
-          ]
+          ])
           probes: [
             {
               type: 'liveness'
@@ -548,3 +572,5 @@ output appInsightsKey   string = appInsights.properties.ConnectionString
 output acrLoginServer   string = acr.properties.loginServer
 output keyVaultName     string = keyVault.name
 output swaDefaultHostname string = swa.properties.defaultHostname
+output azureOpenAiEnabled bool = provisionAzureOpenAi
+output azureOpenAiInstanceName string = provisionAzureOpenAi ? aoaiName : ''

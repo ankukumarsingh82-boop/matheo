@@ -4,6 +4,7 @@
   "parameters": {
     "namePrefix":            { "value": "mathema" },
     "location":              { "value": "centralindia" },
+    "aoaiLocation":          { "value": "southindia" },
     "containerImageTag":     { "value": "latest" },
     "dbAdminUsername":       { "value": "mathemaadmin" },
     "dbAdminPassword":       { "value": "REPLACE_BEFORE_DEPLOY_OR_USE_KEYVAULT_REF" },
@@ -11,8 +12,8 @@
     "containerMemory":       { "value": "1.0Gi" },
     "minReplicas":           { "value": 1 },
     "maxReplicas":           { "value": 5 },
-    "provisionAzureOpenAi":  { "value": false },
-    "openaiApiKey":          { "value": "FILL_AT_DEPLOY_TIME_OR_KEYVAULT_REF" },
+    "provisionAzureOpenAi":  { "value": true },
+    "openaiApiKey":          { "value": "" },
     "anthropicApiKey":       { "value": "" },
     "jwtAccessSecret":       { "value": "FILL_AT_DEPLOY_TIME_OR_KEYVAULT_REF" },
     "jwtRefreshSecret":      { "value": "FILL_AT_DEPLOY_TIME_OR_KEYVAULT_REF" },
