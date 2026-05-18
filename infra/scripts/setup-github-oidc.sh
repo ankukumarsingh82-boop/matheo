@@ -27,6 +27,15 @@ az role assignment create \
   --scope "$RG_ID" \
   --only-show-errors
 
+KV_ID=$(az keyvault list -g "$RESOURCE_GROUP" --query "[0].id" -o tsv 2>/dev/null || true)
+if [ -n "$KV_ID" ]; then
+  az role assignment create \
+    --assignee "$APP_ID" \
+    --role "Key Vault Secrets User" \
+    --scope "$KV_ID" \
+    --only-show-errors
+fi
+
 CRED_NAME="github-${GITHUB_REPO}-${GITHUB_BRANCH}"
 az ad app federated-credential create --id "$APP_ID" --parameters "{
   \"name\": \"$CRED_NAME\",

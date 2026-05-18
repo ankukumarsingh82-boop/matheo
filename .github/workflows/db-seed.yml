@@ -90,16 +90,6 @@ jobs:
                 "ALLOW_PROD_SEED=1"
           fi
 
-      - name: Assign AcrPull to job identity
-        run: |
-          JOB_PRINCIPAL=$(az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --query identity.principalId -o tsv)
-          ACR_ID=$(az acr show -n "${{ steps.azure.outputs.acr_name }}" -g "$RESOURCE_GROUP" --query id -o tsv)
-          az role assignment create \
-            --assignee "$JOB_PRINCIPAL" \
-            --role AcrPull \
-            --scope "$ACR_ID" \
-            --only-show-errors 2>/dev/null || true
-
       - name: Run seed job
         id: run
         run: |
