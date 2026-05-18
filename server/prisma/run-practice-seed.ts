@@ -1,0 +1,22 @@
+/**
+ * Hotfix: link legacy problems + load NCERT MMD practice only (no units/user re-seed).
+ *   cd server && ALLOW_PROD_SEED=1 npx ts-node prisma/run-practice-seed.ts
+ */
+import { PrismaClient } from '@prisma/client';
+import { backfillProblemLessons } from './lib/backfill-problem-lessons';
+import { seedNcertPracticeFromMmd } from './seed-ncert-practice';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== '1') {
+    console.error('Refusing in production. Set ALLOW_PROD_SEED=1');
+    process.exit(1);
+  }
+  await backfillProblemLessons(prisma);
+  await seedNcertPracticeFromMmd(prisma);
+}
+
+main()
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(() => prisma.$disconnect());

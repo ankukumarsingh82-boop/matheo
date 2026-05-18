@@ -3,6 +3,8 @@ import * as bcrypt from 'bcrypt';
 import { GRADE_TO_UNITS, UNIT_NAMES, UNIT_TO_GRADES, SUB_UNIT_MAP } from '../src/common/enums/unit.enum';
 import { seedSteps } from './seed-steps';
 import { seedConceptLessons } from './seed-concepts';
+import { backfillProblemLessons } from './lib/backfill-problem-lessons';
+import { seedNcertPracticeFromMmd } from './seed-ncert-practice';
 
 const prisma = new PrismaClient();
 
@@ -278,6 +280,12 @@ async function main() {
   // ===== Concept Lessons — preparatory concept lessons per NCERT 7~12 grade and chapter =====
   console.log('📚 Seeding NCERT concept lessons (Class 7~12)...');
   await seedConceptLessons(prisma, units);
+
+  // Link legacy sample problems (Class 8/11) to chapters by source title match.
+  await backfillProblemLessons(prisma);
+
+  // Per-chapter practice (3-step MC) from pre-extracted NCERT JSON — no LLM required.
+  await seedNcertPracticeFromMmd(prisma);
 
   // =============================================================
   //  Per-user cumulative data is NOT seeded.

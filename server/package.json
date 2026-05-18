@@ -23,6 +23,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "db:seed": "ts-node prisma/seed.ts",
+    "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
+    "db:seed-practice": "ts-node prisma/run-practice-seed.ts",
     "import:ncert": "ts-node scripts/import-ncert.ts",
     "publish:bulk": "ts-node scripts/bulk-publish.ts",
     "setup:ncert": "npm run import:ncert && npm run publish:bulk"
