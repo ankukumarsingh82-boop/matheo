@@ -80,12 +80,12 @@ jobs:
           az containerapp job create -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
             --environment "${{ steps.azure.outputs.cae_name }}" \
             --trigger-type Manual \
-            --replica-timeout 3600 \
+            --replica-timeout 7200 \
             --replica-retry-limit 0 \
             --parallelism 1 \
             --replica-completion-count 1 \
             --image "$IMAGE" \
-            --cpu 1.0 --memory 2.0Gi \
+            --cpu 2.0 --memory 4.0Gi \
             --registry-server "$ACR_LOGIN" \
             --registry-username "$ACR_USER" \
             --registry-password secretref:acr-password \
@@ -110,9 +110,9 @@ jobs:
       - name: Wait for job completion
         run: |
           EXEC="${{ steps.run.outputs.execution }}"
-          # 360 × 20s ≈ 2h — bulk NCERT insert can take 30–45 min sequentially.
-          MAX_CHECKS=360
-          SLEEP_SEC=20
+          # 480 × 15s = 2h — matches --replica-timeout 7200 on the Container Apps job.
+          MAX_CHECKS=480
+          SLEEP_SEC=15
           for i in $(seq 1 "$MAX_CHECKS"); do
             STATUS=$(az containerapp job execution show \
               -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
