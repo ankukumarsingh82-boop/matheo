@@ -1,5 +1,9 @@
-# Load NCERT/units/problems into Azure Postgres — no laptop firewall required.
-# Runs inside your Container Apps environment (same network path as the backend).
+# Load NCERT practice problems into Azure Postgres (no laptop firewall).
+#
+# Recommended path (reliable): restart backend → PracticeProblemsBootstrap seeds in background.
+# Optional path: run Container Apps Job mathema-db-seed (can take 15–45 min).
+#
+# If "Wait for job completion" fails with check 120/120, you are on an OLD workflow — use main branch.
 
 name: Seed production database (Azure)
 
@@ -7,16 +11,30 @@ on:
   workflow_dispatch:
     inputs:
       seed_mode:
-        description: 'practice = link + NCERT problems only (existing DB). full = entire seed.ts (fresh DB).'
+        description: 'practice = NCERT practice only. full = entire seed.ts (fresh DB).'
         required: true
         default: practice
         type: choice
         options:
           - practice
           - full
+      method:
+        description: 'backend-restart = auto-seed on API boot (recommended). aca-job = Container Apps Job.'
+        required: true
+        default: backend-restart
+        type: choice
+        options:
+          - backend-restart
+          - aca-job
+      wait_for_job:
+        description: 'Only for aca-job — wait up to 2h for completion (uncheck to start job and exit).'
+        required: false
+        default: false
+        type: boolean
 
 env:
   RESOURCE_GROUP: matheo-rg
+  BACKEND_APP: mathema-backend
   SEED_JOB: mathema-db-seed
   SEED_IMAGE: mathema-db-seed
   KEY_VAULT: mathema-kv-gczomg
@@ -31,11 +49,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Seed workflow config
+      - name: Workflow version (must show v4)
         run: |
-          echo "commit=${{ github.sha }}"
-          echo "seed_mode=${{ github.event.inputs.seed_mode || 'practice' }}"
-          echo "poll_version=v3 wait=480x15s job_timeout=360min replica_timeout=7200"
+          echo "workflow=db-seed-v4 commit=${{ github.sha }}"
+          echo "method=${{ inputs.method }} seed_mode=${{ inputs.seed_mode }} wait_for_job=${{ inputs.wait_for_job }}"
 
       - name: Login to Azure (OIDC)
         uses: azure/login@v2
@@ -44,37 +61,51 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Resolve ACR and Container Apps environment
+      - name: Resolve Azure resources
         id: azure
         run: |
           ACR_NAME=$(az acr list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
-          ACR_LOGIN="${ACR_NAME}.azurecr.io"
-          CAE_NAME=$(az containerapp env list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
-          CAE_ID=$(az containerapp env show -g "$RESOURCE_GROUP" -n "$CAE_NAME" --query id -o tsv)
           echo "acr_name=$ACR_NAME" >> "$GITHUB_OUTPUT"
-          echo "acr_login=$ACR_LOGIN" >> "$GITHUB_OUTPUT"
-          echo "cae_name=$CAE_NAME" >> "$GITHUB_OUTPUT"
-          echo "cae_id=$CAE_ID" >> "$GITHUB_OUTPUT"
+          echo "acr_login=${ACR_NAME}.azurecr.io" >> "$GITHUB_OUTPUT"
+          echo "cae_name=$(az containerapp env list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)" >> "$GITHUB_OUTPUT"
 
+      # ── Recommended: restart API → PracticeProblemsBootstrap seeds when linked count < 100 ──
+      - name: Restart backend (trigger in-app practice seed)
+        if: inputs.method == 'backend-restart'
+        run: |
+          echo "Restarting $BACKEND_APP — look for PRACTICE_SEED_COMPLETE in Container App logs."
+          REV=$(az containerapp show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" \
+            --query properties.latestRevisionName -o tsv)
+          az containerapp revision restart -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --revision "$REV"
+          echo ""
+          echo "✅ Backend restarted. Seed runs in background (5–20 min)."
+          echo "   Azure Portal → Container Apps → $BACKEND_APP → Log stream"
+          echo "   Search for: PRACTICE_SEED_COMPLETE"
+          echo "   Then test a chapter in the app."
+
+      # ── Optional: ACA one-shot job (build image + run) ──
       - name: ACR login
+        if: inputs.method == 'aca-job'
         run: az acr login --name ${{ steps.azure.outputs.acr_name }}
 
       - name: Build and push seed image
+        if: inputs.method == 'aca-job'
         run: |
           IMAGE="${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:${GITHUB_SHA::7}"
-          docker build --progress=plain -f server/Dockerfile.seed -t "$IMAGE" -t "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest" .
-          docker run --rm "$IMAGE" sh -c 'ls /repo/scripts/ncert-pdf-extract/output/from_mmd/*.problems.json | wc -l'
+          docker build --progress=plain -f server/Dockerfile.seed -t "$IMAGE" .
+          docker run --rm "$IMAGE" sh -c 'test "$(ls /repo/scripts/ncert-pdf-extract/output/from_mmd/*.problems.json | wc -l)" = "6"'
           docker push "$IMAGE"
-          docker push "${{ steps.azure.outputs.acr_login }}/${{ env.SEED_IMAGE }}:latest"
           echo "image=$IMAGE" >> "$GITHUB_ENV"
 
       - name: Load DATABASE_URL from Key Vault
+        if: inputs.method == 'aca-job'
         run: |
           DB_URL=$(az keyvault secret show --vault-name "$KEY_VAULT" -n database-url --query value -o tsv)
           echo "::add-mask::$DB_URL"
           echo "DATABASE_URL=$DB_URL" >> "$GITHUB_ENV"
 
-      - name: Create seed job (fresh each run — job update cannot change image/registry)
+      - name: Create seed job
+        if: inputs.method == 'aca-job'
         run: |
           ACR_NAME="${{ steps.azure.outputs.acr_name }}"
           ACR_LOGIN="${{ steps.azure.outputs.acr_login }}"
@@ -101,27 +132,25 @@ jobs:
               "DATABASE_URL=secretref:database-url" \
               "NODE_ENV=production" \
               "ALLOW_PROD_SEED=1" \
-              "SEED_MODE=${{ github.event.inputs.seed_mode || 'practice' }}" \
+              "SEED_MODE=${{ inputs.seed_mode }}" \
               "NCERT_SEED_CONCURRENCY=3" \
               "NCERT_PER_CHAPTER=5"
 
-          az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-            --query "properties.template.containers[0].image" -o tsv
-
       - name: Run seed job
+        if: inputs.method == 'aca-job'
         id: run
         run: |
           EXEC=$(az containerapp job start -n "$SEED_JOB" -g "$RESOURCE_GROUP" --query name -o tsv)
           echo "execution=$EXEC" >> "$GITHUB_OUTPUT"
-          echo "Started job execution: $EXEC"
+          echo "Started ACA job execution: $EXEC"
 
-      - name: Wait for job completion
+      - name: Wait for job completion (optional)
+        if: inputs.method == 'aca-job' && inputs.wait_for_job == true
         run: |
           EXEC="${{ steps.run.outputs.execution }}"
-          # 480 × 15s = 2h — must match --replica-timeout 7200 on the Container Apps job.
           MAX_CHECKS=480
           SLEEP_SEC=15
-          echo "Polling execution=$EXEC (${MAX_CHECKS} checks × ${SLEEP_SEC}s, workflow ${{ github.sha }})"
+          echo "Polling $EXEC — max ${MAX_CHECKS}×${SLEEP_SEC}s (v4)"
 
           fetch_logs() {
             az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
@@ -138,8 +167,8 @@ jobs:
 
             case "$STATUS" in
               Succeeded|Completed)
-                echo "Database seeded successfully."
                 fetch_logs 40
+                echo "Database seeded successfully."
                 exit 0
                 ;;
               Failed|Cancelled|Stopped|Error)
@@ -149,25 +178,27 @@ jobs:
                 ;;
             esac
 
-            # Execution finished but status may still say Running briefly.
             if [ -n "$END_TIME" ] && [ "$END_TIME" != "null" ]; then
-              echo "Execution ended at $END_TIME (treating as success)."
               fetch_logs 40
+              echo "Execution ended at $END_TIME."
               exit 0
             fi
 
-            # Log marker — reliable when Azure status API lags.
             if fetch_logs 40 | grep -qE 'PRACTICE_SEED_COMPLETE|NCERT MMD practice:'; then
-              echo "Database seeded (completion marker in logs)."
+              echo "Completion marker found in logs."
               exit 0
             fi
 
             sleep "$SLEEP_SEC"
           done
 
-          echo "::error::GitHub wait timed out after $((MAX_CHECKS * SLEEP_SEC))s"
-          echo "Check Azure Portal → Container Apps → Jobs → $SEED_JOB → execution $EXEC"
-          az containerapp job execution show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-            --job-execution-name "$EXEC" -o json || true
+          echo "::warning::GitHub wait timed out — job may still be Running in Azure."
           fetch_logs 80
           exit 1
+
+      - name: ACA job started (no wait)
+        if: inputs.method == 'aca-job' && inputs.wait_for_job != true
+        run: |
+          echo "✅ Seed job started: ${{ steps.run.outputs.execution }}"
+          echo "   Not waiting (wait_for_job=false). Check Azure Portal → Jobs → $SEED_JOB"
+          echo "   Or use method=backend-restart next time (recommended)."
