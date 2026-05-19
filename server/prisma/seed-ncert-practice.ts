@@ -15,6 +15,38 @@ import {
 
 const GRADES = [7, 8, 9, 10, 11, 12] as const;
 const DEFAULT_PER_CHAPTER = 8;
+const DEFAULT_CONCURRENCY = 12;
+
+type LessonRow = {
+  id: string;
+  ncertClass: string;
+  chapterNumber: number;
+  titleEn: string;
+  unitId: string | null;
+  subUnitId: string | null;
+};
+
+type SeedTask = {
+  lesson: LessonRow;
+  item: MmdProblem;
+  sameClassTitles: string[];
+};
+
+async function runPool<T>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<void>,
+): Promise<void> {
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length || 1) }, async () => {
+    for (;;) {
+      const i = cursor++;
+      if (i >= items.length) return;
+      await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+}
 
 type GradeFile = {
   problems?: MmdProblem[];
@@ -91,6 +123,7 @@ export async function seedNcertPracticeFromMmd(
   let created = 0;
   let skippedNoUnit = 0;
   let skippedNoRaw = 0;
+  const tasks: SeedTask[] = [];
 
   for (const lesson of lessons) {
     const key = `${lesson.ncertClass}__${lesson.chapterNumber}`;
@@ -105,17 +138,29 @@ export async function seedNcertPracticeFromMmd(
     }
 
     const sameClassTitles = titlesByClass.get(lesson.ncertClass) ?? [];
-    const sample = pool.slice(0, perChapter);
-
-    for (const item of sample) {
-      const ok = await createNcertMmdProblem(prisma, lesson, item, sameClassTitles);
-      if (ok) created++;
-      else skippedNoUnit++;
+    for (const item of pool.slice(0, perChapter)) {
+      tasks.push({ lesson, item, sameClassTitles });
     }
   }
 
+  const concurrency = Number(process.env.NCERT_SEED_CONCURRENCY ?? DEFAULT_CONCURRENCY);
+  const started = Date.now();
+  console.log(`  · inserting ${tasks.length} problems (concurrency=${concurrency})...`);
+
+  await runPool(tasks, concurrency, async (task, index) => {
+    const ok = await createNcertMmdProblem(prisma, task.lesson, task.item, task.sameClassTitles);
+    if (ok) created++;
+    else skippedNoUnit++;
+    const done = index + 1;
+    if (done % 50 === 0 || done === tasks.length) {
+      const elapsed = Math.round((Date.now() - started) / 1000);
+      console.log(`  · progress ${done}/${tasks.length} (${created} created, ${elapsed}s)`);
+    }
+  });
+
+  const elapsed = Math.round((Date.now() - started) / 1000);
   console.log(
-    `✅ NCERT MMD practice: ${created} problems · ${skippedNoRaw} chapters without JSON · ${skippedNoUnit} skipped (no unitId)`,
+    `✅ NCERT MMD practice: ${created} problems in ${elapsed}s · ${skippedNoRaw} chapters without JSON · ${skippedNoUnit} skipped (no unitId)`,
   );
   return { created, skippedNoUnit, skippedNoRaw };
 }

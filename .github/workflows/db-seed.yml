@@ -94,7 +94,8 @@ jobs:
               "DATABASE_URL=secretref:database-url" \
               "NODE_ENV=production" \
               "ALLOW_PROD_SEED=1" \
-              "SEED_MODE=${{ github.event.inputs.seed_mode || 'practice' }}"
+              "SEED_MODE=${{ github.event.inputs.seed_mode || 'practice' }}" \
+              "NCERT_SEED_CONCURRENCY=12"
 
           az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
             --query "properties.template.containers[0].image" -o tsv
@@ -109,22 +110,30 @@ jobs:
       - name: Wait for job completion
         run: |
           EXEC="${{ steps.run.outputs.execution }}"
-          for i in $(seq 1 120); do
+          # 360 × 20s ≈ 2h — bulk NCERT insert can take 30–45 min sequentially.
+          MAX_CHECKS=360
+          SLEEP_SEC=20
+          for i in $(seq 1 "$MAX_CHECKS"); do
             STATUS=$(az containerapp job execution show \
               -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
               --job-execution-name "$EXEC" \
               --query properties.status -o tsv 2>/dev/null || echo "Running")
-            echo "Status: $STATUS (check $i/120)"
+            echo "Status: $STATUS (check $i/$MAX_CHECKS)"
             case "$STATUS" in
-              Succeeded) echo "Database seeded successfully."; exit 0 ;;
-              Failed)
-                echo "::error::Seed job failed"
+              Succeeded|Completed)
+                echo "Database seeded successfully."
+                az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 40 || true
+                exit 0
+                ;;
+              Failed|Cancelled|Stopped)
+                echo "::error::Seed job failed (status=$STATUS)"
                 az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 120 || true
-                az containerapp logs show --name "$SEED_JOB" --resource-group "$RESOURCE_GROUP" --type console --tail 120 2>/dev/null || true
                 exit 1
                 ;;
             esac
-            sleep 15
+            sleep "$SLEEP_SEC"
           done
-          echo "::error::Seed job timed out"
+          echo "::error::GitHub wait timed out — check Azure: Container Apps → Jobs → mathema-db-seed → execution $EXEC"
+          az containerapp job execution show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --job-execution-name "$EXEC" -o json || true
+          az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 80 || true
           exit 1
