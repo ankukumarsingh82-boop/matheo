@@ -21,4 +21,4 @@ ENV NODE_ENV=production \
 
 # SEED_MODE=practice → backfill + NCERT MMD practice only (safe on existing prod DB).
 # Default → full seed.ts (fresh environments).
-CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$SEED_MODE\" = practice ]; then npx ts-node prisma/run-practice-seed.ts; else npx ts-node prisma/seed.ts; fi"]
+CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$SEED_MODE\" = practice ]; then npx ts-node --transpile-only prisma/run-practice-seed.ts; else npx ts-node --transpile-only prisma/seed.ts; fi"]

@@ -7,15 +7,13 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { PrismaClient } from '@prisma/client';
-import {
-  NCERT_MMD_SOURCE_PREFIX,
-  createNcertMmdProblem,
-  type MmdProblem,
-} from './lib/ncert-practice-builder';
+import { createNcertMmdProblem, type MmdProblem } from './lib/ncert-practice-builder';
 
 const GRADES = [7, 8, 9, 10, 11, 12] as const;
+export const NCERT_MMD_SOURCE_PREFIX = 'NCERT MMD';
+
 const DEFAULT_PER_CHAPTER = 8;
-const DEFAULT_CONCURRENCY = 12;
+const DEFAULT_CONCURRENCY = 4;
 
 type LessonRow = {
   id: string;
@@ -87,10 +85,20 @@ export async function seedNcertPracticeFromMmd(
   const perChapter = opts?.perChapter ?? Number(process.env.NCERT_PER_CHAPTER ?? DEFAULT_PER_CHAPTER);
   console.log(`📐 Seeding NCERT MMD practice (${perChapter}/chapter) from ${dir}...`);
 
-  const wipe = await prisma.problem.deleteMany({
-    where: { source: { startsWith: NCERT_MMD_SOURCE_PREFIX } },
-  });
-  console.log(`  · cleared ${wipe.count} prior ${NCERT_MMD_SOURCE_PREFIX} problems`);
+  // Batch delete — one big deleteMany with cascades can hang on Azure Postgres.
+  let wiped = 0;
+  for (;;) {
+    const batch = await prisma.problem.findMany({
+      where: { source: { startsWith: NCERT_MMD_SOURCE_PREFIX } },
+      select: { id: true },
+      take: 100,
+    });
+    if (batch.length === 0) break;
+    await prisma.problem.deleteMany({ where: { id: { in: batch.map((b) => b.id) } } } });
+    wiped += batch.length;
+    if (wiped % 200 === 0) console.log(`  · wipe progress: ${wiped}…`);
+  }
+  console.log(`  · cleared ${wiped} prior ${NCERT_MMD_SOURCE_PREFIX} problems`);
 
   const allRaw: MmdProblem[] = [];
   for (const g of GRADES) allRaw.push(...loadGradeProblems(g));

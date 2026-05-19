@@ -13,9 +13,14 @@ async function main() {
     console.error('Refusing in production. Set ALLOW_PROD_SEED=1');
     process.exit(1);
   }
-  await backfillProblemLessons(prisma);
-  const result = await seedNcertPracticeFromMmd(prisma);
-  console.log(`✅ PRACTICE_SEED_COMPLETE created=${result.created}`);
+  const heartbeat = setInterval(() => console.log(`[heartbeat] ${new Date().toISOString()}`), 30_000);
+  try {
+    await backfillProblemLessons(prisma);
+    const result = await seedNcertPracticeFromMmd(prisma);
+    console.log(`✅ PRACTICE_SEED_COMPLETE created=${result.created}`);
+  } finally {
+    clearInterval(heartbeat);
+  }
 }
 
 main()

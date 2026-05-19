@@ -399,6 +399,8 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-3-large' }
             { name: 'AI_EMBEDDING_API_KEY',  secretRef: 'openai-api-key' }
             { name: 'ADMIN_EMAILS',        value: 'ankukumarsingh82@gmail.com' }
+            // Auto-load NCERT practice problems when DB has fewer than ~100 linked rows.
+            { name: 'PRACTICE_SEED_MIN_COUNT', value: '100' }
             { name: 'STORAGE_DRIVER',      value: 'local' }
             { name: 'LLM_DRAFT_CONCURRENCY', value: '5' }
             // SPA origins for the backend's CORS allowlist. Both point at the

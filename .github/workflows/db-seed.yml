@@ -24,7 +24,7 @@ env:
 jobs:
   seed:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 360
     permissions:
       id-token: write
       contents: read
@@ -35,7 +35,7 @@ jobs:
         run: |
           echo "commit=${{ github.sha }}"
           echo "seed_mode=${{ github.event.inputs.seed_mode || 'practice' }}"
-          echo "wait=480x15s replica_timeout=7200 cpu=2 memory=4Gi concurrency=8"
+          echo "poll_version=v3 wait=480x15s job_timeout=360min replica_timeout=7200"
 
       - name: Login to Azure (OIDC)
         uses: azure/login@v2
@@ -102,7 +102,8 @@ jobs:
               "NODE_ENV=production" \
               "ALLOW_PROD_SEED=1" \
               "SEED_MODE=${{ github.event.inputs.seed_mode || 'practice' }}" \
-              "NCERT_SEED_CONCURRENCY=8"
+              "NCERT_SEED_CONCURRENCY=3" \
+              "NCERT_PER_CHAPTER=5"
 
           az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
             --query "properties.template.containers[0].image" -o tsv
