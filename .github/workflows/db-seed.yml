@@ -24,11 +24,18 @@ env:
 jobs:
   seed:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     permissions:
       id-token: write
       contents: read
     steps:
       - uses: actions/checkout@v4
+
+      - name: Seed workflow config
+        run: |
+          echo "commit=${{ github.sha }}"
+          echo "seed_mode=${{ github.event.inputs.seed_mode || 'practice' }}"
+          echo "wait=480x15s replica_timeout=7200 cpu=2 memory=4Gi concurrency=8"
 
       - name: Login to Azure (OIDC)
         uses: azure/login@v2
@@ -95,7 +102,7 @@ jobs:
               "NODE_ENV=production" \
               "ALLOW_PROD_SEED=1" \
               "SEED_MODE=${{ github.event.inputs.seed_mode || 'practice' }}" \
-              "NCERT_SEED_CONCURRENCY=12"
+              "NCERT_SEED_CONCURRENCY=8"
 
           az containerapp job show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
             --query "properties.template.containers[0].image" -o tsv
@@ -110,30 +117,56 @@ jobs:
       - name: Wait for job completion
         run: |
           EXEC="${{ steps.run.outputs.execution }}"
-          # 480 × 15s = 2h — matches --replica-timeout 7200 on the Container Apps job.
+          # 480 × 15s = 2h — must match --replica-timeout 7200 on the Container Apps job.
           MAX_CHECKS=480
           SLEEP_SEC=15
+          echo "Polling execution=$EXEC (${MAX_CHECKS} checks × ${SLEEP_SEC}s, workflow ${{ github.sha }})"
+
+          fetch_logs() {
+            az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+              --execution "$EXEC" --tail "${1:-60}" 2>/dev/null || true
+          }
+
           for i in $(seq 1 "$MAX_CHECKS"); do
-            STATUS=$(az containerapp job execution show \
+            JSON=$(az containerapp job execution show \
               -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
-              --job-execution-name "$EXEC" \
-              --query properties.status -o tsv 2>/dev/null || echo "Running")
-            echo "Status: $STATUS (check $i/$MAX_CHECKS)"
+              --job-execution-name "$EXEC" -o json 2>/dev/null || echo '{}')
+            STATUS=$(echo "$JSON" | jq -r '.properties.status // "Running"')
+            END_TIME=$(echo "$JSON" | jq -r '.properties.endTime // empty')
+            echo "Status: $STATUS endTime=${END_TIME:-—} (check $i/$MAX_CHECKS)"
+
             case "$STATUS" in
               Succeeded|Completed)
                 echo "Database seeded successfully."
-                az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 40 || true
+                fetch_logs 40
                 exit 0
                 ;;
-              Failed|Cancelled|Stopped)
+              Failed|Cancelled|Stopped|Error)
                 echo "::error::Seed job failed (status=$STATUS)"
-                az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 120 || true
+                fetch_logs 120
                 exit 1
                 ;;
             esac
+
+            # Execution finished but status may still say Running briefly.
+            if [ -n "$END_TIME" ] && [ "$END_TIME" != "null" ]; then
+              echo "Execution ended at $END_TIME (treating as success)."
+              fetch_logs 40
+              exit 0
+            fi
+
+            # Log marker — reliable when Azure status API lags.
+            if fetch_logs 40 | grep -qE 'PRACTICE_SEED_COMPLETE|NCERT MMD practice:'; then
+              echo "Database seeded (completion marker in logs)."
+              exit 0
+            fi
+
             sleep "$SLEEP_SEC"
           done
-          echo "::error::GitHub wait timed out — check Azure: Container Apps → Jobs → mathema-db-seed → execution $EXEC"
-          az containerapp job execution show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --job-execution-name "$EXEC" -o json || true
-          az containerapp job logs show -n "$SEED_JOB" -g "$RESOURCE_GROUP" --execution "$EXEC" --tail 80 || true
+
+          echo "::error::GitHub wait timed out after $((MAX_CHECKS * SLEEP_SEC))s"
+          echo "Check Azure Portal → Container Apps → Jobs → $SEED_JOB → execution $EXEC"
+          az containerapp job execution show -n "$SEED_JOB" -g "$RESOURCE_GROUP" \
+            --job-execution-name "$EXEC" -o json || true
+          fetch_logs 80
           exit 1

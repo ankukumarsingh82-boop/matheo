@@ -14,9 +14,12 @@ async function main() {
     process.exit(1);
   }
   await backfillProblemLessons(prisma);
-  await seedNcertPracticeFromMmd(prisma);
+  const result = await seedNcertPracticeFromMmd(prisma);
+  console.log(`✅ PRACTICE_SEED_COMPLETE created=${result.created}`);
 }
 
 main()
   .catch((e) => { console.error(e); process.exit(1); })
-  .finally(() => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
