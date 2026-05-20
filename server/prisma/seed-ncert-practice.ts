@@ -94,7 +94,7 @@ export async function seedNcertPracticeFromMmd(
       take: 100,
     });
     if (batch.length === 0) break;
-    await prisma.problem.deleteMany({ where: { id: { in: batch.map((b) => b.id) } } } });
+    await prisma.problem.deleteMany({ where: { id: { in: batch.map((b) => b.id) } } });
     wiped += batch.length;
     if (wiped % 200 === 0) console.log(`  · wipe progress: ${wiped}…`);
   }
