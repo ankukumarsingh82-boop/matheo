@@ -226,7 +226,7 @@ export async function createNcertMmdProblem(
 
   const conceptDistractors = pickConceptDistractors(lesson.titleEn, sameClassTitles);
   const conceptChoices = [
-    { text: lesson.titleEn, isCorrect: true, distractorType: null as string | null, rationale: null as string | null },
+    { text: lesson.titleEn, isCorrect: true, distractorType: null, rationale: null },
     ...conceptDistractors.map((t) => ({
       text: t,
       isCorrect: false,
@@ -237,13 +237,13 @@ export async function createNcertMmdProblem(
   const shuffleConcept = seededShuffle(conceptChoices, source);
 
   const processChoices = [
-    { text: procSpec.correct, isCorrect: true, distractorType: null as string | null, rationale: null as string | null },
+    { text: procSpec.correct, isCorrect: true, distractorType: null, rationale: null },
     ...procSpec.distractors.map((d) => ({ text: d.text, isCorrect: false, distractorType: d.type, rationale: d.rationale })),
   ];
   const shuffleProcess = seededShuffle(processChoices, `${source}:process`);
 
   const answerChoices = [
-    { text: ANSWER_SPEC.correct, isCorrect: true, distractorType: null as string | null, rationale: null as string | null },
+    { text: ANSWER_SPEC.correct, isCorrect: true, distractorType: null, rationale: null },
     ...ANSWER_SPEC.distractors.map((d) => ({ text: d.text, isCorrect: false, distractorType: d.type, rationale: d.rationale })),
   ];
 

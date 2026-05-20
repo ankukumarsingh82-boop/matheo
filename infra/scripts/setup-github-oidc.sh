@@ -3,7 +3,7 @@
 # Requires: az CLI, logged in (az login), Contributor on the subscription/RG.
 set -euo pipefail
 
-RESOURCE_GROUP="${RESOURCE_GROUP:-matheo-rg}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-mathema-prod-cin}"
 GITHUB_ORG="${GITHUB_ORG:-ankukumarsingh82-boop}"
 GITHUB_REPO="${GITHUB_REPO:-matheo}"
 GITHUB_BRANCH="${GITHUB_BRANCH:-main}"
