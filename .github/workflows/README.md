@@ -1,6 +1,6 @@
 # Matheo — GitHub Actions → Azure CI/CD
 
-Pushes to **`main`** deploy changed parts to **`matheo-rg`** (Central India).
+Pushes to **`main`** deploy changed parts to **`mathema-prod-cin`** (Central India).
 
 | Component | Azure target | Triggers on changes to |
 |-----------|--------------|-------------------------|
@@ -45,21 +45,21 @@ That builds Docker images, updates Container Apps, and uploads the frontend to S
 
 ```bash
 export PATH="$HOME/Library/Python/3.9/bin:$PATH"
-FQDN=$(az containerapp show -n mathema-backend -g matheo-rg --query properties.configuration.ingress.fqdn -o tsv)
+FQDN=$(az containerapp show -n mathema-backend -g mathema-prod-cin --query properties.configuration.ingress.fqdn -o tsv)
 curl -s "https://${FQDN}/api/v1/health/ready" | head
 ```
 
-Frontend: `https://delightful-grass-05b19f100.7.azurestaticapps.net` (or current SWA hostname from Bicep outputs).
+Frontend: `https://victorious-hill-0d0491b00.7.azurestaticapps.net` (or current SWA hostname from Azure).
 
 ## Day-to-day
 
 - **Push to `main`** → only jobs for changed paths run.
 - **Manual full redeploy** → Actions → Deploy to Azure → Run workflow.
 
-## Production URLs (from your deploy)
+## Production URLs (current)
 
-- **API:** `https://mathema-backend.livelysky-8c76a1f3.centralindia.azurecontainerapps.io/api/v1`
-- **Web:** `https://delightful-grass-05b19f100.7.azurestaticapps.net`
+- **API:** `https://mathema-backend.wonderfulmeadow-53ec6c31.centralindia.azurecontainerapps.io/api/v1`
+- **Web:** `https://victorious-hill-0d0491b00.7.azurestaticapps.net`
 
 ### Seed production content (no laptop firewall)
 

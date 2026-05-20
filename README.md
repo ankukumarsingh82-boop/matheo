@@ -336,14 +336,30 @@ npm run cap:open       # opens Android Studio
 
 ---
 
-## Production deployment (TBD)
+## Production deployment
 
-Recommended target topology:
-- frontend → **Vercel** (static + SPA)
-- backend → **Render** or **Fly.io** (NestJS container — Dockerfile already in `server/`)
-- Postgres → **Neon** (managed)
-- Redis → **Upstash**
-- Secrets via hosting platform env (never commit `.env`)
+Current production target:
+- frontend → **Azure Static Web Apps**
+- backend → **Azure Container Apps**
+- Postgres → **Azure Database for PostgreSQL Flexible Server**
+- Redis → **Azure Cache for Redis**
+- secrets → **Azure Key Vault**
+
+Production resource group: `mathema-prod-cin`.
+
+Current production URLs:
+- web → `https://victorious-hill-0d0491b00.7.azurestaticapps.net`
+- api → `https://mathema-backend.wonderfulmeadow-53ec6c31.centralindia.azurecontainerapps.io/api/v1`
+
+CI/CD:
+- push to `main` triggers `.github/workflows/azure-deploy.yml`
+- Azure auth uses GitHub OIDC plus repo Actions secrets
+
+Math-helper:
+- deploy with `bash scripts/deploy-math-helper.sh`
+- verify with `bash scripts/verify-math-helper.sh`
+
+See [infra/README.md](infra/README.md) and [.github/workflows/README.md](.github/workflows/README.md) for operational details.
 
 ---
 
