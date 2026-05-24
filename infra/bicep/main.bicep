@@ -124,7 +124,7 @@ var backendLlmEnv = provisionAzureOpenAi ? [
   { name: 'AZURE_OPENAI_API_KEY', secretRef: 'openai-api-key' }
   { name: 'AZURE_OPENAI_INSTANCE', value: aoaiName }
   { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-4o' }
-  { name: 'AZURE_OPENAI_API_VERSION', value: '2024-10-21-preview' }
+  { name: 'AZURE_OPENAI_API_VERSION', value: '2024-10-21' }
   { name: 'OPENAI_MODEL', value: 'gpt-5-mini' }
   { name: 'AZURE_OPENAI_ENDPOINT', value: 'https://${aoaiName}.openai.azure.com/' }
 
