@@ -123,7 +123,7 @@ export function TopNav({
           <button onClick={goSettings} title={t('settings.title')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5C6B85' }}>
             <SettingsIcon size={16} />
           </button>
-          <button onClick={logout} title={t('nav.logout')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5C6B85' }}>
+          <button onClick={() => { void logout(); }} title={t('nav.logout')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5C6B85' }}>
             <LogOut size={16} />
           </button>
         </div>

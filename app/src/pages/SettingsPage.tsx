@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { post, del, downloadExport, tokens } from '../lib/api';
+import { post, del, downloadExport } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useT } from '../lib/i18n';
 import { toast } from '../components/Toast';
@@ -40,9 +40,9 @@ export default function SettingsPage() {
         </Section>
 
         <Section title={t('settings.section.danger')} tone={DANGER}>
-          <DeleteAccount onDeleted={() => { tokens.clear(); navigate('/login'); }} />
+          <DeleteAccount onDeleted={() => { void logout(); }} />
           <div style={{ marginTop: 12 }}>
-            <button onClick={logout} style={{ ...linkBtn, color: TEXT_MUTED }}>{t('nav.logout')}</button>
+            <button onClick={() => { void logout(); }} style={{ ...linkBtn, color: TEXT_MUTED }}>{t('nav.logout')}</button>
           </div>
         </Section>
       </div>

@@ -47,6 +47,7 @@ export class AuthController {
   @Public() @Post('refresh')
   refresh(@Body('refreshToken') token: string) { return this.service.refresh(token); }
 
+  @Public()
   @Post('logout')
   logout(@Body('refreshToken') token: string) { return this.service.logout(token); }
 

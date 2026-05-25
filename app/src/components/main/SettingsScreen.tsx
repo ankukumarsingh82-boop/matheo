@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { get, post, del, downloadExport, tokens } from '../../lib/api';
+import { get, post, del, downloadExport } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
 import { fetchMe } from '../../lib/queries';
 import { Glyph } from '../onboarding/Glyph';
 import { TabBar } from './TabBar';
@@ -20,6 +21,7 @@ type Consent = {
 
 export function SettingsScreen() {
   const nav = useNavigate();
+  const { logout } = useAuth();
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const consents = useQuery({
@@ -39,8 +41,7 @@ export function SettingsScreen() {
   const deleteAccount = useMutation({
     mutationFn: () => del('/users/me'),
     onSuccess: () => {
-      tokens.clear();
-      nav('/login');
+      void logout();
     },
   });
 
@@ -115,7 +116,7 @@ export function SettingsScreen() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
             className="btn outline"
-            onClick={() => { tokens.clear(); nav('/login'); }}
+            onClick={() => { void logout(); }}
           >
             Log out
           </button>
