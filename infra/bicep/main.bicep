@@ -386,6 +386,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat([
             { name: 'NODE_ENV',            value: 'production' }
             { name: 'PORT',                value: '4000' }
+            { name: 'APP_URL',             value: 'https://${backendApp.properties.configuration.ingress.fqdn}' }
             { name: 'DATABASE_URL',        secretRef: 'database-url' }
             { name: 'REDIS_URL',           secretRef: 'redis-url' }
             { name: 'JWT_ACCESS_SECRET',   secretRef: 'jwt-access-secret' }

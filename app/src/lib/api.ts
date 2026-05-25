@@ -1,6 +1,12 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { notifySessionExpired } from './auth-session';
 
 const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? '/api/v1';
+
+function isAuthEndpoint(url?: string): boolean {
+  if (!url) return false;
+  return /\/auth\/(login|register|refresh|dev-login|google)/.test(url);
+}
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -43,7 +49,12 @@ api.interceptors.response.use(
   (r) => r,
   async (err: AxiosError) => {
     const original = err.config as AxiosRequestConfig & { _retry?: boolean };
-    if (err.response?.status === 401 && !original?._retry && tokens.getRefresh()) {
+    if (
+      err.response?.status === 401
+      && !original?._retry
+      && tokens.getRefresh()
+      && !isAuthEndpoint(original?.url)
+    ) {
       if (isRefreshing) {
         return new Promise((resolve) => {
           pending.push((t) => {
@@ -67,7 +78,7 @@ api.interceptors.response.use(
         return api(original);
       } catch (e) {
         tokens.clear();
-        window.location.href = '/login';
+        notifySessionExpired();
         return Promise.reject(e);
       } finally {
         isRefreshing = false;

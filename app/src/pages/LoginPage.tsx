@@ -1,52 +1,47 @@
 /* LoginPage — sage-themed mobile-app login.
- * PoC: admin/admin → dev-login. Regular email/password also supported.
- * Also re-exports AuthShell + Field for legacy ForgotPassword/ResetPassword/VerifyEmail pages.
+ * Production: email/password via Azure backend only.
+ * DEV: admin/admin → dev-login (backend NODE_ENV !== production).
  */
-import { ReactNode } from 'react';
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { post, tokens, get } from '../lib/api';
-import type { Me } from '../lib/queries';
 import { Glyph } from '../components/onboarding/Glyph';
 import '../styles/onboarding.css';
 
 const GOOGLE_CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID ?? '';
 
 export default function LoginPage() {
-  const { login, loginWithGoogle } = useAuth();
+  const { user, ready, login, loginDev, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
-  // PoC dev-login은 DEV 빌드에서만 prefill — production은 빈 폼 (admin/admin 누른 사용자가
-  // /auth/dev-login → "dev-login disabled in production" 에러를 받지 않도록).
   const [email, setEmail] = useState(import.meta.env.DEV ? 'admin' : '');
   const [password, setPassword] = useState(import.meta.env.DEV ? 'admin' : '');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const gsiRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    if (ready && user) navigate('/app', { replace: true });
+  }, [ready, user, navigate]);
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErr(null);
     setBusy(true);
     try {
-      // PoC: admin/admin → dev-login (DEV 빌드 전용; production은 항상 normal /auth/login).
       if (import.meta.env.DEV && email.trim().toLowerCase() === 'admin' && password === 'admin') {
-        const tk = await post<{ accessToken: string; refreshToken: string }>('/auth/dev-login', {});
-        tokens.set(tk.accessToken, tk.refreshToken);
-        await get<Me>('/users/me');
-        navigate('/app');
-        return;
+        await loginDev();
+      } else {
+        await login(email, password);
       }
-      await login(email, password);
-      navigate('/app');
+      navigate('/app', { replace: true });
     } catch (e: any) {
-      setErr(e?.response?.data?.error?.message ?? 'Login failed');
+      setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Login failed');
     } finally {
       setBusy(false);
     }
   };
 
-  // Google Identity Services — VITE_GOOGLE_CLIENT_ID 가 설정된 경우만 활성화.
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !gsiRef.current) return;
     const init = () => {
@@ -59,7 +54,7 @@ export default function LoginPage() {
           setBusy(true);
           try {
             await loginWithGoogle(resp.credential);
-            navigate('/app');
+            navigate('/app', { replace: true });
           } catch (e: any) {
             setErr(e?.response?.data?.error?.message ?? 'Google sign-in failed');
           } finally {
@@ -85,6 +80,14 @@ export default function LoginPage() {
     s.onload = init;
     document.body.appendChild(s);
   }, [loginWithGoogle, navigate]);
+
+  if (!ready) {
+    return (
+      <div className="mathema-app" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span className="caption">Loading…</span>
+      </div>
+    );
+  }
 
   return (
     <div className="mathema-app">
@@ -171,8 +174,6 @@ export default function LoginPage() {
   );
 }
 
-// ───────── Legacy compat for ForgotPassword / ResetPassword / VerifyEmail pages ─────────
-// Minimal sage-styled shell + field. New pages should use Glyph + .mathema-app classes directly.
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
     <div className="mathema-app">
