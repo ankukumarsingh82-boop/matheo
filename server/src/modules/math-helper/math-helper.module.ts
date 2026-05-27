@@ -8,5 +8,6 @@ import { MathHelperService } from './math-helper.service';
   imports: [AttemptsModule, MathpixModule],
   controllers: [MathHelperController],
   providers: [MathHelperService],
+  exports: [MathHelperService],
 })
 export class MathHelperModule {}

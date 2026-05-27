@@ -4,3 +4,6 @@ langgraph
 langchain-openai
 pydantic
 python-dotenv
+asyncpg
+httpx
+python-multipart

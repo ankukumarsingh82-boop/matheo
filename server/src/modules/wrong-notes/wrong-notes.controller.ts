@@ -57,8 +57,16 @@ export class WrongNotesController {
 
   @Post('upload-photo')
   @UseInterceptors(FileInterceptor('image'))
-  uploadPhoto(@CurrentUser('id') userId: string, @CurrentLang() lang: Lang, @UploadedFile() file: Express.Multer.File) {
-    return this.service.uploadPhoto(userId, file, lang);
+  uploadPhoto(
+    @CurrentUser('id') userId: string,
+    @CurrentLang() lang: Lang,
+    @UploadedFile() file: Express.Multer.File,
+    @Body('classLevel') classLevel?: string,
+    @Body('question') question?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    return this.service.uploadPhoto(userId, file, lang, { classLevel: parsedClassLevel, question, studentAnswer });
   }
 
   @Post('upload-pdf')

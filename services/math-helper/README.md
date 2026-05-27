@@ -16,5 +16,17 @@ The NestJS backend calls it through `MATH_HELPER_URL`, defaulting to `http://127
 ## Data Sources
 
 - Static curriculum JSON lives in `services/math-helper/data/ncert`.
+- CBSE marking-scheme seed data lives in `services/data/markingScheme` and is retrieved by topic/concept, not class level.
 - Student learning profile is supplied by the NestJS backend from Prisma/Postgres.
 - The local JSON student store is only used if this Python service is called directly with a `userId` and no injected `studentProfile`.
+
+## Marking Scheme Vector Index
+
+Use pgvector-backed retrieval for CBSE step-wise marking schemes:
+
+```bash
+cd services/math-helper/app
+python seed_marking_schemes.py
+```
+
+This creates/upserts `MarkingScheme` rows and `marking_scheme_chunks` embeddings from `services/data/markingScheme/cbse_marking_schemes_general_seed.json`. If Postgres or embeddings are unavailable, the solver falls back to local JSON ranking.

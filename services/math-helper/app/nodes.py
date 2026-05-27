@@ -3,6 +3,8 @@ from typing import List
 from llm import structured
 from deterministic_check import compare_answers, deterministic_check, normalize
 from curriculum_data import retrieve_context
+from marking import evaluate_student_work
+from marking_scheme import retrieve_marking_scheme_context
 from student_store import get_student_profile, record_attempt
 
 
@@ -75,6 +77,14 @@ async def retrieve_curriculum(state):
     return {"curriculumContext": context}
 
 
+async def retrieve_marking_scheme(state):
+    context = await retrieve_marking_scheme_context(
+        question=state["question"],
+        detected=state.get("detected", {}),
+    )
+    return {"markingSchemeContext": context}
+
+
 async def retrieve_student_profile(state):
     if state.get("studentProfile") is not None:
         return {"studentProfile": state["studentProfile"]}
@@ -124,11 +134,17 @@ async def personalize_learning(state):
 async def solve(state):
     detected = state["detected"]
     context = state.get("curriculumContext", {})
+    marking_context = state.get("markingSchemeContext", {})
     student_profile = state.get("studentProfile", {})
     personalized_context = state.get("personalizedContext", {})
     matched_problem = context.get("matchedProblem")
 
-    if matched_problem and matched_problem.get("solution") and not personalized_context.get("hasProfile"):
+    if (
+        matched_problem
+        and matched_problem.get("solution")
+        and not personalized_context.get("hasProfile")
+        and not marking_context.get("selected")
+    ):
         solution = matched_problem["solution"]
         return {
             "solutionDraft": {
@@ -137,6 +153,8 @@ async def solve(state):
                 "explanation": solution.get("explanation", ""),
             }
         }
+
+    marking_scheme = marking_context.get("selected")
 
     prompt = f"""
 Solve this maths problem for a Class {detected["classLevel"]} student.
@@ -156,13 +174,16 @@ Concepts: {detected["concepts"]}
 Curriculum context:
 {context}
 
+CBSE marking scheme context:
+{marking_scheme}
+
 Student weak/frequent learning context:
 {student_profile}
 
 Personalized teaching focus:
 {personalized_context}
 
-Adapt the explanation to the personalized teaching focus when present. If the student has weak concepts, rebuild that prerequisite before solving. If the student often studies related units, connect the current method to those units without distracting from the solution.
+Solve in the same order as the CBSE marking scheme when one is present. Each returned step should correspond to a rubric step and mention the step mark in plain text, for example "(0.5 mark)". Adapt the explanation to the personalized teaching focus when present. If the student has weak concepts, rebuild that prerequisite before solving. If the student often studies related units, connect the current method to those units without distracting from the solution.
 
 Question:
 {state["question"]}
@@ -174,6 +195,7 @@ Question:
 async def retry_solve(state):
     detected = state["detected"]
     context = state.get("curriculumContext", {})
+    marking_context = state.get("markingSchemeContext", {})
     personalized_context = state.get("personalizedContext", {})
     previous = state.get("solutionDraft", {})
     verification = state.get("verification", {})
@@ -189,7 +211,7 @@ Example format:
   "explanation": "student-friendly explanation"
 }}
 
-Do not copy the previous answer unless it is actually correct. Recompute from the original question.
+Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present.
 
 Chapter: {detected["chapter"]}
 Topic: {detected["topic"]}
@@ -197,6 +219,9 @@ Concepts: {detected["concepts"]}
 
 Curriculum context:
 {context}
+
+CBSE marking scheme context:
+{marking_context.get("selected")}
 
 Personalized teaching focus:
 {personalized_context}
@@ -327,6 +352,20 @@ async def format_response(state):
         mistake = "Your answer matches the verified answer."
 
     context = state.get("curriculumContext", {})
+    marking_context = state.get("markingSchemeContext", {})
+    marking_evaluation = None
+    if student_answer:
+        marking_evaluation = await evaluate_student_work(
+            question=state["question"],
+            student_work=student_answer,
+            correct_answer=answer,
+            marking_context=marking_context,
+            detected=detected,
+            solution_draft=draft,
+            final_answer_correct=is_correct,
+        )
+        if _lost_step_marks(marking_evaluation):
+            mistake = marking_evaluation.get("improvementFocus") or marking_evaluation.get("overallFeedback")
     matched_problem = context.get("matchedProblem") or {}
     stored_hints = matched_problem.get("hints", [])
 
@@ -335,9 +374,12 @@ async def format_response(state):
             "detected": detected,
             "answer": answer,
             "isStudentCorrect": is_correct,
+            "steps": draft.get("steps", []),
             "explanation": draft["explanation"],
             "personalizedLearning": _personalized_learning_summary(state),
             "mistakeDiagnosis": mistake,
+            "markingScheme": _marking_scheme_summary(marking_context),
+            "stepwiseMarking": marking_evaluation,
             "hints": [
                 *stored_hints[:2],
                 f"Identify the topic: {detected['topic']}.",
@@ -371,6 +413,30 @@ def _mistake_diagnosis(state):
             return f"Likely concept gap: {m.get('wrongIdea')} Correction: {m.get('correction')}"
 
     return "Your answer does not match the verified answer. Recheck the concept and each simplification step."
+
+
+def _lost_step_marks(marking_evaluation):
+    if not marking_evaluation:
+        return False
+    total = marking_evaluation.get("totalMarks")
+    awarded = marking_evaluation.get("awardedMarks")
+    return isinstance(total, (int, float)) and isinstance(awarded, (int, float)) and awarded < total
+
+
+def _marking_scheme_summary(marking_context):
+    selected = (marking_context or {}).get("selected")
+    if not selected:
+        return None
+    return {
+        "source": (marking_context or {}).get("source"),
+        "id": selected.get("id"),
+        "chapter": selected.get("chapter"),
+        "topic": selected.get("topic"),
+        "concept": selected.get("concept"),
+        "totalMarks": selected.get("totalMarks"),
+        "rubric": selected.get("rubric"),
+        "similarity": selected.get("similarity"),
+    }
 
 
 async def _ai_answer_equivalence(question: str, expected_answer: str, student_answer: str) -> bool:

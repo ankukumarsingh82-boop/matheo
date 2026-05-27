@@ -36,12 +36,24 @@ class SolveResponse(BaseModel):
     detected: Detected
     answer: str
     isStudentCorrect: Optional[bool] = None
+    steps: List[str] = []
     explanation: str
     personalizedLearning: Optional[str] = None
     mistakeDiagnosis: Optional[str] = None
+    markingScheme: Optional[dict[str, Any]] = None
+    stepwiseMarking: Optional[dict[str, Any]] = None
     hints: List[str]
     nextPractice: List[str]
     verification: Verification
+
+
+class MarkSolutionRequest(BaseModel):
+    userId: Optional[str] = None
+    classLevel: Optional[int] = Field(default=None, ge=7, le=12)
+    question: str = Field(min_length=3, max_length=4000)
+    studentWork: str = Field(min_length=1, max_length=8000)
+    studentAnswer: Optional[str] = None
+    studentProfile: Optional[dict[str, Any]] = None
 
 
 class ChapterTestRequest(BaseModel):

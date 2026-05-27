@@ -24,7 +24,16 @@ type SolveHelperResponse = {
   };
   answer?: string;
   isStudentCorrect?: boolean | null;
+  steps?: string[];
   explanation?: string;
+  markingScheme?: unknown;
+  stepwiseMarking?: unknown;
+};
+
+type WrongNoteOcrMarkResponse = {
+  ocr?: { text?: string; latex?: string | null; confidence?: number | null; source?: string };
+  extracted?: { question?: string; studentWork?: string; studentAnswer?: string | null; confidence?: number };
+  result?: SolveHelperResponse;
 };
 
 const GRADE_TO_CLASS: Record<string, number> = {
@@ -88,6 +97,40 @@ export class MathHelperService {
     };
   }
 
+  async ocrMarkWrongNote(
+    userId: string,
+    file: Express.Multer.File,
+    dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
+  ) {
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+    ]);
+
+    const form = new FormData();
+    form.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'wrong-note.png');
+    form.append('classLevel', String(classLevel ?? 12));
+    form.append('studentProfileJson', JSON.stringify(profile));
+    if (dto.question) form.append('question', dto.question);
+    if (dto.studentAnswer) form.append('studentAnswer', dto.studentAnswer);
+
+    const response = await this.requestForm('/wrong-notes/ocr-mark', form) as WrongNoteOcrMarkResponse;
+    const result = response.result;
+    const extracted = response.extracted;
+
+    if (result && extracted?.question && extracted?.studentWork) {
+      await this.recordWrongSolveAttempt(userId, {
+        classLevel,
+        question: extracted.question,
+        studentAnswer: extracted.studentWork,
+      }, result, classLevel).catch((err) => {
+        this.logger.warn(`Could not record OCR wrong-note marking: ${(err as Error).message}`);
+      });
+    }
+
+    return response;
+  }
+
   async chapterTest(userId: string, dto: ChapterTestDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
@@ -142,6 +185,40 @@ export class MathHelperService {
       const message = err instanceof Error ? err.message : String(err);
       const name = err instanceof Error ? err.name : 'Error';
       this.logger.warn(`Math helper ${method} ${path} failed at ${baseUrl}: ${name}: ${message}`);
+      throw new HttpException(
+        { message: `Solver request failed: ${name}: ${message}` },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private async requestForm(path: string, form: FormData) {
+    const baseUrl = (this.config.get<string>('mathHelper.url') ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
+    const timeoutMs = this.config.get<number>('mathHelper.timeoutMs') ?? 120000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      const payload = this.parseJson(text);
+      if (!res.ok) {
+        const detail = this.formatRemoteError(payload?.detail ?? payload?.message ?? (text || res.statusText));
+        throw new HttpException({ message: `Solver failed: ${detail}` }, res.status);
+      }
+      return payload;
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      const message = err instanceof Error ? err.message : String(err);
+      const name = err instanceof Error ? err.name : 'Error';
+      this.logger.warn(`Math helper POST ${path} failed at ${baseUrl}: ${name}: ${message}`);
       throw new HttpException(
         { message: `Solver request failed: ${name}: ${message}` },
         HttpStatus.SERVICE_UNAVAILABLE,
@@ -279,7 +356,8 @@ export class MathHelperService {
     response: SolveHelperResponse,
     classLevel?: number,
   ): Promise<void> {
-    if (!dto.studentAnswer || response.isStudentCorrect !== false || !response.answer) return;
+    const hasLostStepMarks = this.hasLostStepMarks(response);
+    if (!dto.studentAnswer || (response.isStudentCorrect !== false && !hasLostStepMarks) || !response.answer) return;
 
     const problemId = await this.createPracticeProblem(userId, dto.question, response, classLevel);
     if (!problemId) return;
@@ -350,7 +428,14 @@ export class MathHelperService {
         concept: conceptText,
         answer,
         difficultyLevel: 3,
-        expectedSolutionSteps: response.explanation ? { explanation: response.explanation } : undefined,
+        expectedSolutionSteps: (response.steps || response.stepwiseMarking || response.markingScheme || response.explanation)
+          ? {
+              steps: response.steps,
+              explanation: response.explanation,
+              markingScheme: response.markingScheme,
+              stepwiseMarking: response.stepwiseMarking,
+            }
+          : undefined,
         conceptLessonId: lesson?.id ?? null,
         concepts: concepts.length > 0
           ? { create: concepts.map((c) => ({ conceptId: c.id, weight: 1 })) }
@@ -360,5 +445,12 @@ export class MathHelperService {
     });
 
     return problem.id;
+  }
+
+  private hasLostStepMarks(response: SolveHelperResponse): boolean {
+    const marking = response.stepwiseMarking as { totalMarks?: unknown; awardedMarks?: unknown } | null | undefined;
+    const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
+    const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
+    return total !== null && awarded !== null && awarded < total;
   }
 }

@@ -10,7 +10,7 @@ import { CreateWrongNoteDto } from './dto/create-wrong-note.dto';
 import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
 import { ReviewWrongNoteDto } from './dto/review-wrong-note.dto';
 import { Lang } from '../../common/i18n/current-lang.decorator';
-import { STATIC_FALLBACK_EN } from '../../common/i18n/content-en';
+import { MathHelperService } from '../math-helper/math-helper.service';
 
 @Injectable()
 export class WrongNotesService {
@@ -22,6 +22,7 @@ export class WrongNotesService {
     private readonly sr: SpacedRepetitionService,
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
+    private readonly mathHelper: MathHelperService,
   ) {}
 
   getStats(userId: string) { return this.repo.aggregateStats(userId); }
@@ -34,15 +35,15 @@ export class WrongNotesService {
     return { ...note, similar };
   }
   create(userId: string, dto: CreateWrongNoteDto) { return this.repo.create(userId, dto); }
-  async uploadPhoto(_userId: string, file: Express.Multer.File, lang: Lang = 'ko') {
+  async uploadPhoto(
+    userId: string,
+    file: Express.Multer.File,
+    _lang: Lang = 'ko',
+    dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
+  ) {
     if (!file) return { ok: false, message: 'file required' };
-    const visionConfigured = !!(process.env.AI_VISION_API_KEY && process.env.AI_VISION_API_KEY !== 'api입력칸');
-    if (!visionConfigured) {
-      return { ok: false, message: lang !== 'ko'
-        ? 'Photo OCR not available right now.'
-        : '사진 자동 인식 서비스가 현재 사용 불가입니다.' };
-    }
-    return { ok: true, message: lang !== 'ko' ? STATIC_FALLBACK_EN.uploadPhotoOk : '사진이 등록되었습니다.' };
+    const result = await this.mathHelper.ocrMarkWrongNote(userId, file, dto);
+    return { ok: true, ...result };
   }
   async uploadPdf(_userId: string, file: Express.Multer.File, lang: Lang = 'ko') {
     if (!file) return { ok: false, message: 'file required' };
@@ -52,7 +53,7 @@ export class WrongNotesService {
         ? 'PDF batch extraction not available right now.'
         : 'PDF 자동 분리 서비스가 현재 사용 불가입니다.' };
     }
-    return { ok: true, message: lang !== 'ko' ? STATIC_FALLBACK_EN.uploadPdfOk : 'PDF 가 등록되었습니다.' };
+    return { ok: true, message: lang !== 'ko' ? 'PDF has been registered.' : 'PDF 가 등록되었습니다.' };
   }
 
   async updateStatus(userId: string, id: string, status: string) {

@@ -418,6 +418,26 @@ model Problem {
   @@index([conceptLessonId])
 }
 
+model MarkingScheme {
+  id         String   @id @default(uuid()) @db.Uuid
+  board      String   @default("CBSE")
+  subject    String   @default("Math")
+  chapter    String?
+  topic      String?
+  concept    String?
+  source     String?
+  question   String   @db.Text
+  answer     String?  @db.Text
+  totalMarks Int
+  rubric     Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([board, subject])
+  @@index([chapter, topic])
+  @@index([concept])
+}
+
 /// 3-stage multiple-choice (CONCEPT → PROCESS → ANSWER) for a single problem
 model ProblemStep {
   id        String   @id @default(uuid())
