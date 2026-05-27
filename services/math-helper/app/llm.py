@@ -11,22 +11,54 @@ load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 load_dotenv()
 
 
+def _is_azure_provider(provider: str) -> bool:
+    return provider.replace("_", "-") in {"azure", "azure-openai"}
+
+
+def _has_azure_config() -> bool:
+    return any(
+        os.getenv(name)
+        for name in (
+            "AZURE_OPENAI_API_KEY",
+            "AZURE_OPENAI_ENDPOINT",
+            "AZURE_OPENAI_INSTANCE",
+            "AZURE_OPENAI_DEPLOYMENT",
+        )
+    )
+
+
+def _azure_endpoint() -> str:
+    endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+    if endpoint:
+        return endpoint
+
+    instance = os.getenv("AZURE_OPENAI_INSTANCE")
+    if not instance:
+        raise ValueError("Set AZURE_OPENAI_ENDPOINT or AZURE_OPENAI_INSTANCE for Azure OpenAI.")
+
+    return f"https://{instance}.openai.azure.com/"
+
+
+def _azure_api_key() -> str | None:
+    api_key = os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("AI_LLM_API_KEY")
+    if not api_key:
+        raise ValueError("Set AZURE_OPENAI_API_KEY or AI_LLM_API_KEY for Azure OpenAI.")
+
+    return api_key
+
+
 def make_llm():
     provider = os.getenv("AI_LLM_PROVIDER", "openai").lower()
 
-    if provider == "azure-openai":
-        endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
-
-        # Optional fallback if you pass only AZURE_OPENAI_INSTANCE=mathema-aoai-xxxx
-        if not endpoint:
-            instance = os.environ["AZURE_OPENAI_INSTANCE"]
-            endpoint = f"https://{instance}.openai.azure.com/"
-
+    if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
         return AzureChatOpenAI(
-            azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4o"),
-            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21"),
-            azure_endpoint=endpoint,
-            api_key=os.environ["AZURE_OPENAI_API_KEY"],
+            azure_deployment=(
+                os.getenv("AZURE_OPENAI_DEPLOYMENT")
+                or os.getenv("AI_LLM_MODEL", "gpt-4o")
+            ),
+            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21-preview"),
+            azure_endpoint=_azure_endpoint(),
+            api_key=_azure_api_key(),
             temperature=0,
         )
 
@@ -44,20 +76,19 @@ _embeddings = None
 def make_embeddings():
     provider = os.getenv("AI_EMBEDDING_PROVIDER", os.getenv("AI_LLM_PROVIDER", "openai")).lower()
 
-    if provider == "azure-openai":
-        endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
-        if not endpoint:
-            instance = os.environ["AZURE_OPENAI_INSTANCE"]
-            endpoint = f"https://{instance}.openai.azure.com/"
-
+    if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
         return AzureOpenAIEmbeddings(
             azure_deployment=(
                 os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT")
                 or os.getenv("AI_EMBEDDING_MODEL", "text-embedding-3-small")
             ),
-            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21"),
-            azure_endpoint=endpoint,
-            api_key=os.environ["AZURE_OPENAI_API_KEY"],
+            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21-preview"),
+            azure_endpoint=_azure_endpoint(),
+            api_key=(
+                os.getenv("AZURE_OPENAI_API_KEY")
+                or os.getenv("AI_EMBEDDING_API_KEY")
+                or _azure_api_key()
+            ),
         )
 
     return OpenAIEmbeddings(
