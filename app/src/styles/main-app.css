@@ -1628,7 +1628,6 @@
     border-radius: 36px;
     box-shadow: var(--app-shadow), 0 0 0 1px rgba(44, 59, 55, 0.08);
     min-height: calc(100vh - 48px);
-    overflow-y: auto;
   }
 }
 
