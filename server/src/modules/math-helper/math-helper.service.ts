@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Difficulty } from '@prisma/client';
+import { Difficulty, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MathpixService } from '../../infrastructure/mathpix/mathpix.service';
 import { AttemptsService } from '../attempts/attempts.service';
@@ -26,8 +26,8 @@ type SolveHelperResponse = {
   isStudentCorrect?: boolean | null;
   steps?: string[];
   explanation?: string;
-  markingScheme?: unknown;
-  stepwiseMarking?: unknown;
+  markingScheme?: Prisma.InputJsonValue;
+  stepwiseMarking?: Prisma.InputJsonValue;
 };
 
 type WrongNoteOcrMarkResponse = {
