@@ -255,7 +255,7 @@ async def seed_pgvector_index() -> dict[str, Any]:
             if len(embedding) != 1536:
                 raise RuntimeError(
                     "Marking scheme embeddings must be 1536-dimensional. "
-                    "Use AI_EMBEDDING_MODEL=text-embedding-3-small or update the SQL vector dimension."
+                    "Use AI_EMBEDDING_MODEL=text-embedding-ada-002 or update the SQL vector dimension."
                 )
             vector = "[" + ",".join(f"{value:.8f}" for value in embedding) + "]"
             await conn.execute(
@@ -283,10 +283,26 @@ async def seed_pgvector_index() -> dict[str, Any]:
 
 async def _connect_db(database_url: str) -> Any:
     dsn, schema = _strip_prisma_schema(database_url)
-    conn = await asyncpg.connect(dsn=dsn)
+    timeout = float(os.getenv("DATABASE_CONNECT_TIMEOUT_SECONDS", "10"))
+    try:
+        conn = await asyncpg.connect(dsn=dsn, timeout=timeout)
+    except TimeoutError as exc:
+        raise RuntimeError(
+            f"Timed out connecting to PostgreSQL at {_database_target(dsn)}. "
+            "Check that the database is running, reachable from this machine, "
+            "and DATABASE_URL points to the correct host/port. For local dev, run `docker compose up -d postgres`."
+        ) from exc
     if schema and re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", schema):
         await conn.execute(f'SET search_path TO "{schema}"')
     return conn
+
+
+def _database_target(database_url: str) -> str:
+    parts = urlsplit(database_url)
+    host = parts.hostname or "unknown-host"
+    port = parts.port or 5432
+    database = parts.path.lstrip("/") or "unknown-db"
+    return f"{host}:{port}/{database}"
 
 
 def _strip_prisma_schema(database_url: str) -> tuple[str, str | None]:

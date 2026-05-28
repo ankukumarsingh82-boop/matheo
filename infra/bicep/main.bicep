@@ -116,14 +116,15 @@ var keyVaultName = '${namePrefix}-kv-${take(uniqueSuffix, 6)}'
 var aoaiName = '${namePrefix}-aoai-${take(uniqueSuffix, 4)}'
 var swaName = '${namePrefix}-swa'
 
-// LLM: Azure OpenAI (gpt-4o) when provisionAzureOpenAi=true, else platform OpenAI.
+// LLM: Azure OpenAI when provisionAzureOpenAi=true, else platform OpenAI.
 var backendLlmEnv = provisionAzureOpenAi ? [
   { name: 'AI_LLM_PROVIDER', value: 'azure-openai' }
   { name: 'LLM_PROVIDER', value: 'azure-openai' }
-  { name: 'AI_LLM_MODEL', value: 'gpt-4o' }
+  { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
   { name: 'AZURE_OPENAI_API_KEY', secretRef: 'openai-api-key' }
   { name: 'AZURE_OPENAI_INSTANCE', value: aoaiName }
-  { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-4o' }
+  { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-5-mini' }
+  { name: 'AZURE_OPENAI_EMBEDDING_DEPLOYMENT', value: 'text-embedding-ada-002' }
   { name: 'AZURE_OPENAI_API_VERSION', value: '2024-10-21' }
   { name: 'OPENAI_MODEL', value: 'gpt-5-mini' }
   { name: 'AZURE_OPENAI_ENDPOINT', value: 'https://${aoaiName}.openai.azure.com/' }
@@ -131,7 +132,7 @@ var backendLlmEnv = provisionAzureOpenAi ? [
 ] : [
   { name: 'AI_LLM_PROVIDER', value: 'openai' }
   { name: 'LLM_PROVIDER', value: 'openai' }
-  { name: 'AI_LLM_MODEL', value: 'gpt-4o-mini' }
+  { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
   { name: 'AI_LLM_API_KEY', secretRef: 'openai-api-key' }
 ]
 
@@ -399,8 +400,8 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AI_VISION_PROVIDER',  value: 'openai' }
             { name: 'AI_VISION_MODEL',     value: 'gpt-4o-mini' }
             { name: 'AI_VISION_API_KEY',   secretRef: 'openai-api-key' }
-            { name: 'AI_EMBEDDING_PROVIDER', value: 'openai' }
-            { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-3-large' }
+            { name: 'AI_EMBEDDING_PROVIDER', value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
+            { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-ada-002' }
             { name: 'AI_EMBEDDING_API_KEY',  secretRef: 'openai-api-key' }
             { name: 'ADMIN_EMAILS',        value: 'ankukumarsingh82@gmail.com' }
             // Auto-load NCERT practice problems when DB has fewer than ~100 linked rows.
@@ -506,10 +507,13 @@ resource mathHelperApp 'Microsoft.App/containerApps@2024-03-01' = {
           // hello-world 로 자원 provision 만 하고, az acr build 후 image 스왑.
           image: mathHelperBootstrap ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' : '${acr.properties.loginServer}/mathema-math-helper:${containerImageTag}'
           resources: { cpu: json('0.5'), memory: '1.0Gi' }
-          env: [
+          env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY',   secretRef: 'openai-api-key' }
+            { name: 'AI_EMBEDDING_PROVIDER', value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
+            { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-ada-002' }
+            { name: 'AI_EMBEDDING_API_KEY',  secretRef: 'openai-api-key' }
             { name: 'PYTHONUNBUFFERED', value: '1' }
-          ]
+          ])
           probes: [
             {
               type: 'liveness'
