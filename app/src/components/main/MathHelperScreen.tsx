@@ -1,18 +1,65 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Camera, ChevronDown, FileUp, Lightbulb, Sparkles, Upload } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
-  solveMathHelper,
   ocrSolveMathHelper,
+  solveMathHelper,
   type MathHelperSolveResponse,
 } from '../../lib/mathHelper';
-import { Glyph } from '../onboarding/Glyph';
+import {
+  AppScaffold,
+  AppTopBar,
+  EmptyState,
+  PageIntro,
+  SectionHeading,
+} from './AppScaffold';
 import { TabBar } from './TabBar';
 
-const CLASS_LEVELS = [7, 8, 9, 10, 11, 12];
+const classLevels = [7, 8, 9, 10, 11, 12];
+
+function extractErrorMessage(error: unknown) {
+  const data = (error as { response?: { data?: any } })?.response?.data;
+  const message = data?.error?.message ?? data?.message ?? (error as Error)?.message;
+  if (Array.isArray(message)) return message.join('; ');
+  return typeof message === 'string' ? message : null;
+}
+
+function resultTone(data: MathHelperSolveResponse) {
+  if (data.isStudentCorrect == null) return 'warning';
+  return data.isStudentCorrect ? 'success' : 'destructive';
+}
+
+function buildSolveSteps(data: MathHelperSolveResponse) {
+  const parts = [
+    {
+      title: 'Spot the chapter lens',
+      body: data.detected.concepts.length
+        ? `${data.detected.chapter} · ${data.detected.topic} · ${data.detected.concepts.join(', ')}`
+        : `${data.detected.chapter} · ${data.detected.topic}`,
+    },
+    {
+      title: 'Use the strongest hint',
+      body: data.personalizedLearning ?? data.hints[0] ?? data.explanation,
+    },
+    {
+      title: 'Check the common slip',
+      body: data.mistakeDiagnosis ?? data.hints[1] ?? data.verification.caution ?? 'No major mistake pattern was detected on this one.',
+    },
+    {
+      title: 'Lock in the logic',
+      body: data.explanation,
+    },
+  ];
+
+  return parts.filter((step, index, array) => step.body && array.findIndex((item) => item.body === step.body) === index);
+}
 
 export function MathHelperScreen() {
-  const nav = useNavigate();
   const [classLevel, setClassLevel] = useState(12);
   const [question, setQuestion] = useState('');
   const [studentAnswer, setStudentAnswer] = useState('');
@@ -22,265 +69,283 @@ export function MathHelperScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const solve = useMutation({
-    mutationFn: () => solveMathHelper({
-      classLevel,
-      question,
-      studentAnswer: studentAnswer.trim() || undefined,
-    }),
-    onSuccess: (data) => { setSolveResult(data); setError(null); },
-    onError: (e: any) => setError(extractErrorMessage(e) ?? 'Solver is unavailable right now. Please try again in a moment.'),
+    mutationFn: () =>
+      solveMathHelper({
+        classLevel,
+        question,
+        studentAnswer: studentAnswer.trim() || undefined,
+      }),
+    onSuccess: (data) => {
+      setSolveResult(data);
+      setError(null);
+    },
+    onError: (mutationError: unknown) => {
+      setError(extractErrorMessage(mutationError) ?? 'Solver is unavailable right now. Please try again in a moment.');
+    },
   });
 
   const ocrSolve = useMutation({
-    mutationFn: (file: File) => ocrSolveMathHelper({
-      file,
-      classLevel,
-      studentAnswer: studentAnswer.trim() || undefined,
-    }),
+    mutationFn: (file: File) =>
+      ocrSolveMathHelper({
+        file,
+        classLevel,
+        studentAnswer: studentAnswer.trim() || undefined,
+      }),
     onSuccess: (data) => {
       setQuestion(data.extractedText);
       setSolveResult(data.result);
       setError(null);
     },
-    onError: (e: any) => setError(extractErrorMessage(e) ?? 'OCR solve is unavailable right now. Please try again in a moment.'),
+    onError: (mutationError: unknown) => {
+      setError(extractErrorMessage(mutationError) ?? 'OCR solve is unavailable right now. Please try again in a moment.');
+    },
   });
 
   useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const pasted = Array.from(e.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'));
+    const onPaste = (event: ClipboardEvent) => {
+      const pasted = Array.from(event.clipboardData?.files ?? []).find((file) => file.type.startsWith('image/'));
       if (pasted) handleOcrFile(pasted);
     };
+
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  });
+  }, []);
 
-  const handleOcrFile = (file: File | null) => {
+  function handleOcrFile(file: File | null) {
     if (!file) return;
     setUploadName(file.name);
     setError(null);
     ocrSolve.mutate(file);
-  };
+  }
 
   const busy = solve.isPending || ocrSolve.isPending;
+  const solveSteps = solveResult ? buildSolveSteps(solveResult) : [];
 
   return (
-    <div className="screen">
-      {/* Top — back + section title (LoginPage / RegisterPage 와 같은 mathema-app 톱). */}
-      <div style={{ padding: '20px 24px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button
-          onClick={() => nav('/app')}
-          aria-label="Back"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, marginLeft: -6, display: 'flex', alignItems: 'center' }}
-        >
-          <Glyph.ArrowL accent="var(--p-ink-2)" size={22} />
-        </button>
-        <div>
-          <span className="eyebrow">Solve</span>
-          <h1 className="title" style={{ marginTop: 4, fontSize: 22 }}>Problem solver</h1>
-        </div>
-      </div>
+    <AppScaffold footer={<TabBar />}>
+      <AppTopBar contextIcon={<Sparkles size={12} />} contextLabel={`Class ${classLevel} Math`} />
 
-      <div className="screen-body" style={{ gap: 14, paddingTop: 18 }}>
-        {/* Compose card */}
-        <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <span className="eyebrow">Compose</span>
-            <p className="subtitle" style={{ fontSize: 13, marginTop: 6 }}>
-              Uses your weak concepts, frequent units, and recent wrong notes to personalize the explanation.
-            </p>
-          </div>
+      <PageIntro
+        title="Solve"
+        description="Paste a question, drop a screenshot, or upload a worksheet. Matheo will turn it into guided hints instead of a blunt final answer."
+      />
 
-          {/* [Class | Your answer] — Mocks FOCUS 와 같은 패턴 */}
-          <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 8 }}>
-            <div className="field">
-              <label>Class</label>
-              <select
-                value={classLevel}
-                onChange={(e) => setClassLevel(Number(e.target.value))}
-              >
-                {CLASS_LEVELS.map((n) => <option key={n} value={n}>Class {n}</option>)}
-              </select>
+      <Card>
+        <CardHeader>
+          <CardTitle>Ask your next problem</CardTitle>
+          <CardDescription>
+            The solver adapts hints around your class level, your recent struggles, and whether your own answer is already close.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="app-solve-composer">
+          <div className="app-field-grid">
+            <div className="app-field">
+              <label className="app-field__label">Class</label>
+              <div className="app-select-wrap">
+                <select
+                  className="app-select"
+                  onChange={(event) => setClassLevel(Number(event.target.value))}
+                  value={classLevel}
+                >
+                  {classLevels.map((value) => (
+                    <option key={value} value={value}>
+                      {`Class ${value}`}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="app-select-icon" size={16} />
+              </div>
             </div>
-            <div className="field">
-              <label>Your answer (optional)</label>
-              <input
+            <div className="app-field">
+              <label className="app-field__label">Your answer</label>
+              <Input
+                onChange={(event) => setStudentAnswer(event.target.value)}
+                placeholder="Optional"
                 value={studentAnswer}
-                onChange={(e) => setStudentAnswer(e.target.value)}
-                placeholder="e.g. 42"
               />
             </div>
           </div>
 
-          {/* Question textarea — .field 톤 일치 */}
-          <div className="field">
-            <label>Question</label>
-            <textarea
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
+          <div className="app-field">
+            <label className="app-field__label">Question</label>
+            <Textarea
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder="Ask a question or paste it here..."
               rows={5}
-              placeholder="Paste or type a Class 7–12 maths question…"
-              style={{
-                width: '100%', boxSizing: 'border-box',
-                padding: '12px 16px', borderRadius: 12,
-                border: '1px solid var(--p-border-strong)',
-                background: 'var(--p-surface)', color: 'var(--p-ink)',
-                fontFamily: 'inherit', fontSize: 15, lineHeight: 1.5,
-                outline: 'none', resize: 'vertical', minHeight: 110,
-              }}
+              value={question}
             />
           </div>
 
-          {/* Upload dropzone — dashed border, mathema-app 토큰 */}
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              handleOcrFile(e.dataTransfer.files?.[0] ?? null);
-            }}
-            style={{
-              borderRadius: 14,
-              border: '1.5px dashed var(--p-border-strong)',
-              background: 'var(--p-surface-2)',
-              padding: 14,
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-            }}
-          >
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--p-ink)' }}>
-                Upload or paste image / PDF
+          <div className="app-action-row">
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              size="default"
+              type="button"
+              variant="outline"
+            >
+              <Camera size={16} />
+              Snap photo
+            </Button>
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              size="default"
+              type="button"
+              variant="secondary"
+            >
+              <FileUp size={16} />
+              Upload PDF
+            </Button>
+            <Button
+              fullWidth
+              onClick={() => solve.mutate()}
+              size="lg"
+              type="button"
+              variant="default"
+              disabled={question.trim().length < 3 || busy}
+            >
+              {busy ? 'Solving...' : 'Solve'}
+              <ArrowRight size={16} />
+            </Button>
+          </div>
+
+          {uploadName ? (
+            <div className="app-inline-meta">
+              <Badge variant="secondary">{uploadName}</Badge>
+              <span className="app-form-note">{ocrSolve.isPending ? 'Reading your upload...' : 'Latest upload ready'}</span>
+            </div>
+          ) : null}
+
+          <input
+            accept="image/*,application/pdf"
+            onChange={(event) => handleOcrFile(event.target.files?.[0] ?? null)}
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            type="file"
+          />
+        </CardContent>
+      </Card>
+
+      <div
+        className="app-dropzone"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          handleOcrFile(event.dataTransfer.files?.[0] ?? null);
+        }}
+      >
+        <div className="app-dropzone__icon">
+          <Upload size={22} />
+        </div>
+        <div className="app-dropzone__title">Drop an image or document here</div>
+        <p className="app-dropzone__description">
+          OCR works with screenshots, photos, and PDFs. You can also paste from your clipboard directly.
+        </p>
+      </div>
+
+      {error ? (
+        <Card>
+          <CardContent className="app-stack">
+            <Badge variant="destructive">Solver issue</Badge>
+            <div className="app-form-note" style={{ color: 'var(--app-danger)' }}>{error}</div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <SectionHeading meta={solveResult ? `${solveResult.detected.chapter} · ${solveResult.detected.topic}` : 'Guided hints'} title="Tutor view" />
+
+      {solveResult ? (
+        <div className="app-solve-result">
+          <Card>
+            <CardContent className="app-solve-result__answer">
+              <div className="app-inline-meta">
+                <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
+                <Badge variant={resultTone(solveResult)}>{solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}</Badge>
+                <Badge variant="chip">{`${Math.round(solveResult.verification.confidence * 100)}% confidence`}</Badge>
               </div>
-              <div className="caption" style={{ marginTop: 2 }}>
-                {ocrSolve.isPending
-                  ? `Reading ${uploadName ?? 'file'}…`
-                  : 'Drop a file, paste a screenshot, or choose a file.'}
+              <div className="app-solve-result__value">{solveResult.answer}</div>
+              <div className="app-form-note">
+                {`Verified via ${solveResult.verification.method.toUpperCase()} · ${solveResult.verification.isVerified ? 'checked' : 'best effort'}`}
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="app-insight">
+            <div className="app-insight__icon">
+              <Lightbulb size={18} />
+            </div>
+            <div>
+              <div className="app-insight__eyebrow">Tutor insight</div>
+              <div className="app-insight__text">
+                {solveResult.personalizedLearning ?? solveResult.hints[0] ?? 'Start by naming the concept before moving to the algebra.'}
               </div>
             </div>
-            <button
-              type="button"
-              className="btn outline"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={busy}
-              style={{ height: 40, width: 'auto', padding: '0 16px', fontSize: 13, flexShrink: 0 }}
-            >
-              Choose
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,application/pdf"
-              style={{ display: 'none' }}
-              onChange={(e) => handleOcrFile(e.target.files?.[0] ?? null)}
-            />
           </div>
 
-          {/* Solve primary action */}
-          <button
-            className="btn"
-            disabled={question.trim().length < 3 || busy}
-            onClick={() => solve.mutate()}
-          >
-            {busy ? 'Solving…' : 'Solve'}
-            <Glyph.ChevronR />
-          </button>
+          <Card>
+            <CardHeader>
+              <CardTitle>Why this works</CardTitle>
+              <CardDescription>{solveResult.detected.chapter}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>{solveResult.explanation}</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Step path</CardTitle>
+              <CardDescription>Use these prompts to replay the logic on your own.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="app-step-list">
+                {solveSteps.map((step, index) => (
+                  <div key={`${step.title}-${index}`} className="app-step">
+                    <div className="app-step__index">{index + 1}</div>
+                    <div className="app-step__title">{step.title}</div>
+                    <div className="app-step__body">{step.body}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {(solveResult.hints.length > 0 || solveResult.nextPractice.length > 0) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Keep going</CardTitle>
+                <CardDescription>One more hint and a few next-problem suggestions.</CardDescription>
+              </CardHeader>
+              <CardContent className="app-stack">
+                {solveResult.hints.length > 0 ? (
+                  <div className="app-compact-list">
+                    {solveResult.hints.slice(0, 3).map((hint, index) => (
+                      <div key={`${hint}-${index}`} className="app-compact-item">
+                        <div className="app-compact-item__dot" />
+                        <div className="app-compact-item__text">{hint}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                {solveResult.nextPractice.length > 0 ? (
+                  <div className="app-inline-meta">
+                    {solveResult.nextPractice.slice(0, 3).map((item, index) => (
+                      <Badge key={`${item}-${index}`} variant="chip">
+                        {item}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
-
-        {error && (
-          <div
-            className="card"
-            style={{ padding: 12, fontSize: 13, color: 'var(--p-danger)', borderColor: 'var(--p-danger)', background: 'oklch(0.97 0.02 25)' }}
-          >
-            {error}
-          </div>
-        )}
-
-        {solveResult && <SolveResult data={solveResult} />}
-        <div style={{ height: 8 }} />
-      </div>
-      <TabBar />
-    </div>
-  );
-}
-
-function extractErrorMessage(e: unknown): string | null {
-  const data = (e as { response?: { data?: any } })?.response?.data;
-  const message = data?.error?.message ?? data?.message ?? (e as Error)?.message;
-  if (Array.isArray(message)) return message.join('; ');
-  return typeof message === 'string' ? message : null;
-}
-
-function SolveResult({ data }: { data: MathHelperSolveResponse }) {
-  const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
-  return (
-    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div>
-        <span className="eyebrow">{data.detected.chapter} · {data.detected.topic}</span>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1.1, color: 'var(--p-ink)', letterSpacing: '-0.01em' }}>
-            {data.answer}
-          </div>
-          {checked && (
-            <span
-              className="chip"
-              style={
-                data.isStudentCorrect
-                  ? { background: 'oklch(0.95 0.05 155)', color: 'var(--p-success)', border: 'none' }
-                  : { background: 'oklch(0.96 0.05 55)', color: 'oklch(0.45 0.12 55)', border: 'none' }
-              }
-            >
-              {data.isStudentCorrect ? 'Correct' : 'Review'}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
-        {data.explanation}
-      </p>
-
-      {data.personalizedLearning && <Pill text={data.personalizedLearning} />}
-      {data.mistakeDiagnosis && <Pill text={data.mistakeDiagnosis} tone="warn" />}
-
-      <MiniList title="Hints" items={data.hints} />
-      <MiniList title="Next practice" items={data.nextPractice} />
-
-      <div className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
-        VERIFIED · {data.verification.method.toUpperCase()} · {Math.round(data.verification.confidence * 100)}%
-      </div>
-    </div>
-  );
-}
-
-function MiniList({ title, items }: { title: string; items: string[] }) {
-  if (!items.length) return null;
-  return (
-    <div>
-      <span className="eyebrow">{title}</span>
-      <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {items.slice(0, 4).map((item, i) => (
-          <div key={i} style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--p-ink-2)' }}>
-            <span style={{ color: 'var(--p-primary)', marginRight: 8 }}>•</span>
-            {item}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Pill({ text, tone }: { text: string; tone?: 'warn' }) {
-  return (
-    <div
-      style={{
-        padding: 12,
-        borderRadius: 12,
-        fontSize: 13,
-        lineHeight: 1.5,
-        color: 'var(--p-ink)',
-        background: tone === 'warn' ? 'oklch(0.97 0.04 55)' : 'var(--p-primary-tint)',
-        border: `1px solid ${tone === 'warn' ? 'oklch(0.92 0.07 55)' : 'transparent'}`,
-      }}
-    >
-      {text}
-    </div>
+      ) : (
+        <EmptyState
+          description="Once you solve a question, this space will switch into hints, explanation, and next-practice mode."
+          title="No problem solved yet"
+        />
+      )}
+    </AppScaffold>
   );
 }

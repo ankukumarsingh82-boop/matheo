@@ -1,116 +1,121 @@
-/* Me tab — profile, settings, logout. PoC stub. */
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, Link } from 'react-router-dom';
-import { fetchMe } from '../../lib/queries';
+import { BarChart3, LogOut, Settings, ShieldCheck, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '../../context/AuthContext';
-import { Glyph } from '../onboarding/Glyph';
+import { fetchMe } from '../../lib/queries';
+import {
+  AppScaffold,
+  AppTopBar,
+  PageIntro,
+  SectionHeading,
+} from './AppScaffold';
 import { TabBar } from './TabBar';
 
-const GRADE_LABEL: Record<string, string> = {
-  CLASS_7: 'Grade 7', CLASS_8: 'Grade 8', CLASS_9: 'Grade 9',
-  CLASS_10: 'Grade 10', CLASS_11: 'Grade 11', CLASS_12: 'Grade 12',
+const gradeLabels: Record<string, string> = {
+  CLASS_7: 'Class 7',
+  CLASS_8: 'Class 8',
+  CLASS_9: 'Class 9',
+  CLASS_10: 'Class 10',
+  CLASS_11: 'Class 11',
+  CLASS_12: 'Class 12',
 };
 
 export function MeScreen() {
-  const nav = useNavigate();
+  const navigate = useNavigate();
   const { logout } = useAuth();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const userName = me.data?.name ?? 'Aarav';
-  const initial = userName.charAt(0).toUpperCase();
-
-  function handleLogout() {
-    void logout();
-  }
+  const initials = userName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'A';
 
   return (
-    <div className="screen">
-      <div style={{ flex: 1, overflow: 'auto' }}>
-        <div className="app-head" style={{ paddingBottom: 0 }}>
-          <div>
-            <div className="hello" style={{ fontSize: 12, color: 'var(--p-muted)' }}>Profile</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, letterSpacing: '-0.01em' }}>Me</div>
-          </div>
-        </div>
+    <AppScaffold footer={<TabBar />}>
+      <AppTopBar contextIcon={<Sparkles size={12} />} contextLabel="Profile and account" name={userName} />
 
-        <div style={{ padding: '12px 22px 0' }}>
-          {/* Profile card */}
-          <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div className="avatar" style={{ width: 56, height: 56, fontSize: 24 }}>{initial}</div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>{userName}</div>
-              <div style={{ fontSize: 12, color: 'var(--p-muted)' }}>{me.data?.email ?? '—'}</div>
-              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                <span className="chip primary" style={{ fontSize: 10.5 }}>{me.data?.role ?? 'STUDENT'}</span>
-                {me.data?.gradeLevel && (
-                  <span className="chip" style={{ fontSize: 10.5 }}>
-                    {GRADE_LABEL[me.data.gradeLevel] ?? me.data.gradeLevel}
-                  </span>
-                )}
-              </div>
+      <PageIntro
+        title="Me"
+        description="Account settings, weekly reports, and admin tools stay tucked here so the study flow above can stay uncluttered."
+      />
+
+      <Card className="app-profile-card">
+        <CardContent className="app-profile-card__content">
+          <Avatar className="app-topbar__avatar" style={{ height: 60, width: 60 }}>
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="app-profile-card__body">
+            <div className="app-profile-card__name">{userName}</div>
+            <div className="app-profile-card__email">{me.data?.email ?? '—'}</div>
+            <div className="app-inline-meta">
+              <Badge variant="default">{me.data?.role ?? 'STUDENT'}</Badge>
+              {me.data?.gradeLevel ? <Badge variant="chip">{gradeLabels[me.data.gradeLevel] ?? me.data.gradeLevel}</Badge> : null}
             </div>
           </div>
+        </CardContent>
+      </Card>
 
-          {/* Quick links */}
-          <div className="section-h">
-            <span className="label">Reports</span>
-          </div>
-          <div onClick={() => nav('/app/report')} className="plan-card" style={{ cursor: 'pointer' }}>
-            <div className="badge" style={{ background: 'var(--p-accent-tint)', color: 'var(--p-ink)' }}>📊</div>
-            <div className="info">
-              <div className="ttl">Weekly report</div>
-              <div className="sub">Mentor message + time × accuracy + next focus</div>
+      <SectionHeading meta="Reports" title="Shortcuts" />
+      <div className="app-link-list">
+        <Card className="app-link-card" onClick={() => navigate('/app/report')}>
+          <CardContent className="app-link-card__content">
+            <div className="app-link-card__icon">
+              <BarChart3 size={18} />
             </div>
-            <Glyph.ChevronR accent="var(--p-muted)" size={16} />
-          </div>
+            <div className="app-link-card__body">
+                <div className="app-link-card__title">Weekly report</div>
+                <div className="app-link-card__description">Mentor summary, study time, and the next concept focus.</div>
+              </div>
+            </CardContent>
+          </Card>
 
-          {/* Admin section — ADMIN role 만 노출 */}
-          {me.data?.role === 'ADMIN' && (
-            <>
-              <div className="section-h">
-                <span className="label">Admin</span>
+        <Link style={{ textDecoration: 'none' }} to="/app/me/settings">
+          <Card className="app-link-card">
+            <CardContent className="app-link-card__content">
+              <div className="app-link-card__icon">
+                <Settings size={18} />
               </div>
-              <div onClick={() => nav('/app/admin/ingest')} className="plan-card" style={{ cursor: 'pointer' }}>
-                <div className="badge" style={{ background: 'var(--p-primary-tint)', color: 'var(--p-primary)', fontStyle: 'normal', fontSize: 16 }}>↑</div>
-                <div className="info">
-                  <div className="ttl">Content ingestion</div>
-                  <div className="sub">PDF 업로드 / API source / draft 검수</div>
-                </div>
-                <Glyph.ChevronR accent="var(--p-muted)" size={16} />
+              <div className="app-link-card__body">
+                <div className="app-link-card__title">Settings</div>
+                <div className="app-link-card__description">Privacy, data controls, reminders, and account details.</div>
               </div>
-            </>
-          )}
+            </CardContent>
+          </Card>
+        </Link>
 
-          <div className="section-h">
-            <span className="label">Account</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <Link to="/app/me/settings" style={{ textDecoration: 'none' }}>
-              <div className="plan-card">
-                <div className="badge" style={{ background: 'var(--p-surface-2)', color: 'var(--p-ink-2)', fontStyle: 'normal', fontSize: 18 }}>⚙</div>
-                <div className="info">
-                  <div className="ttl">Settings</div>
-                  <div className="sub">Privacy, data, account</div>
-                </div>
-                <Glyph.ChevronR accent="var(--p-muted)" size={16} />
+        {me.data?.role === 'ADMIN' ? (
+          <Card className="app-link-card" onClick={() => navigate('/app/admin/ingest')}>
+            <CardContent className="app-link-card__content">
+              <div className="app-link-card__icon">
+                <ShieldCheck size={18} />
               </div>
-            </Link>
-            <div className="plan-card" onClick={handleLogout} style={{ cursor: 'pointer' }}>
-              <div className="badge" style={{ background: 'oklch(0.96 0.04 25)', color: 'oklch(0.5 0.18 25)', fontStyle: 'normal', fontSize: 18 }}>↩</div>
-              <div className="info">
-                <div className="ttl">Log out</div>
-                <div className="sub">Sign back in with admin / admin</div>
+              <div className="app-link-card__body">
+                <div className="app-link-card__title">Content ingestion</div>
+                <div className="app-link-card__description">Review drafts, upload source material, and publish new chapters.</div>
               </div>
-              <Glyph.ChevronR accent="var(--p-muted)" size={16} />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        <Card className="app-link-card" onClick={() => void logout()}>
+          <CardContent className="app-link-card__content">
+            <div className="app-link-card__icon" style={{ background: 'var(--app-danger-soft)', color: 'var(--app-danger)' }}>
+              <LogOut size={18} />
             </div>
-          </div>
-
-          <div style={{ marginTop: 18, padding: 12, textAlign: 'center', fontSize: 11, color: 'var(--p-muted)' }}>
-            Matheo · v2026.05.13
-          </div>
-          <div style={{ height: 16 }} />
-        </div>
+            <div className="app-link-card__body">
+              <div className="app-link-card__title">Log out</div>
+              <div className="app-link-card__description">Sign out and return to the login flow.</div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-      <TabBar />
-    </div>
+
+      <div className="app-footnote">Matheo · mobile-first PWA shell</div>
+    </AppScaffold>
   );
 }
