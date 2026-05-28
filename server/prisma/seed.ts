@@ -1,4 +1,4 @@
-import { PrismaClient, Difficulty, MockExamType } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { GRADE_TO_UNITS, UNIT_NAMES, UNIT_TO_GRADES, SUB_UNIT_MAP } from '../src/common/enums/unit.enum';
 import { seedSteps } from './seed-steps';
@@ -7,6 +7,9 @@ import { backfillProblemLessons } from './lib/backfill-problem-lessons';
 import { seedNcertPracticeFromMmd } from './seed-ncert-practice';
 
 const prisma = new PrismaClient();
+
+type DifficultyValue = 'MIDDLE' | 'UPPER_MIDDLE' | 'SEMI_KILLER' | 'KILLER';
+type MockExamTypeValue = 'HAKPYEONG' | 'MOPYEONG' | 'SUNEUNG' | 'RECOMMENDED' | 'MINI' | 'WRONG_REDO' | 'REAL';
 
 /**
  * PoC seed — NCERT Class 7~12 units + English sample problems for Class 8~11.
@@ -71,7 +74,7 @@ async function main() {
 
   type ProblemSpec = {
     source: string; unit: string; sub?: string;
-    difficulty: Difficulty; body: string; answer: string;
+    difficulty: DifficultyValue; body: string; answer: string;
   };
 
   // featured NCERT/JEE problems (3-step MC + distractor metadata) — paired with seed-steps.ts SPEC_NCERT.
@@ -314,7 +317,7 @@ async function main() {
 
   // ===== MockExam (system content) — register only the available mock exams that can be taken =====
   // User results (MockExamResult) are never seeded — they only exist after a real attempt.
-  const systemMockExams: Array<{ name: string; type: MockExamType; totalProblems: number; totalMinutes: number }> = [
+  const systemMockExams: Array<{ name: string; type: MockExamTypeValue; totalProblems: number; totalMinutes: number }> = [
     { name: 'AI Diagnostic Mock',        type: 'RECOMMENDED', totalProblems: 30, totalMinutes: 100 },
     { name: 'Mini · per unit (Class 11)', type: 'MINI',       totalProblems: 10, totalMinutes: 25  },
     { name: 'Mini · per unit (Class 12)', type: 'MINI',       totalProblems: 10, totalMinutes: 25  },

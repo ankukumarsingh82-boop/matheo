@@ -22,7 +22,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "db:seed": "ts-node prisma/seed.ts",
+    "db:seed": "npm run prisma:generate && ts-node prisma/seed.ts",
     "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
     "db:seed-practice": "ts-node prisma/run-practice-seed.ts",
     "import:ncert": "ts-node scripts/import-ncert.ts",
@@ -88,7 +88,7 @@
     "typescript": "^5.3.3"
   },
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "npm run prisma:generate && ts-node prisma/seed.ts"
   },
   "jest": {
     "moduleFileExtensions": [
