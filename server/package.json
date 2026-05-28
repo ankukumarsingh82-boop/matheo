@@ -9,20 +9,20 @@
   "scripts": {
     "build": "nest build",
     "start": "nest start",
-    "predev": "prisma generate && prisma migrate deploy",
+    "predev": "node ../scripts/ensure-prisma-client.cjs && cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma migrate deploy",
     "start:dev": "npm run predev && nest start --watch",
     "start:debug": "npm run predev && nest start --debug --watch",
-    "start:prod": "prisma migrate deploy && node dist/main.js",
+    "start:prod": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma migrate deploy && node dist/main.js",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio",
-    "db:seed": "npm run prisma:generate && ts-node prisma/seed.ts",
+    "prisma:generate": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma generate",
+    "prisma:migrate": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma migrate dev",
+    "prisma:studio": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma studio",
+    "db:seed": "ts-node prisma/seed.ts",
     "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
     "db:seed-practice": "ts-node prisma/run-practice-seed.ts",
     "import:ncert": "ts-node scripts/import-ncert.ts",
@@ -89,7 +89,7 @@
     "typescript": "^5.3.3"
   },
   "prisma": {
-    "seed": "npm run prisma:generate && ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seed.ts"
   },
   "jest": {
     "moduleFileExtensions": [

@@ -18,11 +18,12 @@
     "build": "npm -w server run build && npm -w app run build",
     "typecheck": "npm -w server run build -- --noEmit 2>&1 || true && npm -w app exec tsc -- --noEmit",
     "lint": "npm -w server run lint && npm -w app run lint",
+    "prisma:ensure": "node scripts/ensure-prisma-client.cjs",
     "db:up": "node scripts/dev-infra.cjs up",
     "db:down": "node scripts/dev-infra.cjs down",
     "db:reset": "node scripts/dev-infra.cjs reset",
-    "db:migrate": "npm run db:up && npm run sync:env && npm -w server run prisma:generate && npm -w server exec -- prisma migrate deploy",
-    "db:seed": "npm run db:up && npm run sync:env && npm -w server run prisma:generate && npm -w server exec -- prisma db seed",
+    "db:migrate": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server exec -- prisma migrate deploy",
+    "db:seed": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server exec -- prisma db seed",
     "db:studio": "npm run sync:env && npm -w server exec -- prisma studio",
     "sync:env": "node scripts/sync-env.cjs",
     "postinstall": "node scripts/sync-env.cjs",
@@ -31,7 +32,8 @@
   },
   "devDependencies": {
     "@nestjs/platform-express": "^11.1.24",
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "cross-env": "^10.1.0"
   },
   "overrides": {
     "rxjs": "7.8.2"
