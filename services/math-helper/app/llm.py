@@ -24,16 +24,31 @@ def make_llm():
             temperature=0,
         )
 
+    api_key = os.getenv("AI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "Missing AI_LLM_API_KEY (or OPENAI_API_KEY) for the math helper service."
+        )
+
     return ChatOpenAI(
-        model=os.getenv("OPENAI_MODEL", "gpt-5-mini"),
+        model=os.getenv("AI_LLM_MODEL") or os.getenv("OPENAI_MODEL", "gpt-5-mini"),
+        api_key=api_key,
         temperature=0,
     )
 
 
-llm = make_llm()
+_llm = None
+
+
+def get_llm():
+    global _llm
+    if _llm is None:
+        _llm = make_llm()
+    return _llm
 
 
 async def structured(prompt: str, schema: type[BaseModel]):
+    llm = get_llm()
     response = await llm.ainvoke(prompt)
     text = response.content.strip()
 
