@@ -1,6 +1,7 @@
 import json
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from schemas import ChapterTestRequest, MarkSolutionRequest, WeeklyAssessmentRequest, AssessmentResponse, SolveRequest, SolveResponse
 from graph import solve_math_problem
@@ -12,6 +13,11 @@ from ocr_workflow import extract_wrong_note_parts
 load_dotenv()
 
 app = FastAPI(title="Mathema Math Helper")
+
+
+@app.exception_handler(RuntimeError)
+async def runtime_error_handler(_, exc: RuntimeError):
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
 
 
 @app.get("/health")

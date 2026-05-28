@@ -5,8 +5,8 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 from langchain_openai import AzureChatOpenAI, AzureOpenAIEmbeddings, ChatOpenAI, OpenAIEmbeddings
-from openai import APIConnectionError
-from pydantic import BaseModel
+from openai import APIConnectionError, APIError
+from pydantic import BaseModel, ValidationError
 
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
@@ -70,25 +70,32 @@ def _azure_host() -> str:
     return urlsplit(_azure_endpoint()).netloc or "unknown-host"
 
 
+def _chat_model_kwargs(model_name: str | None) -> dict:
+    # Newer/reasoning models such as GPT-5 and o-series reject temperature.
+    normalized = (model_name or "").strip().lower()
+    if normalized.startswith(("gpt-5", "o1", "o3", "o4")):
+        return {}
+    return {"temperature": 0}
+
+
 def make_llm():
     provider = os.getenv("AI_LLM_PROVIDER", "openai").strip().lower()
 
     if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
+        deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT") or os.getenv("AI_LLM_MODEL", "gpt-5-mini")
         return AzureChatOpenAI(
-            azure_deployment=(
-                os.getenv("AZURE_OPENAI_DEPLOYMENT")
-                or os.getenv("AI_LLM_MODEL", "gpt-5-mini")
-            ),
+            azure_deployment=deployment,
             api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21-preview"),
             azure_endpoint=_azure_endpoint(),
             api_key=_azure_api_key(),
-            temperature=0,
+            **_chat_model_kwargs(os.getenv("AZURE_OPENAI_MODEL") or os.getenv("AI_LLM_MODEL") or deployment),
         )
 
+    model = os.getenv("OPENAI_MODEL") or os.getenv("AI_LLM_MODEL", "gpt-5-mini")
     return ChatOpenAI(
-        model=os.getenv("OPENAI_MODEL") or os.getenv("AI_LLM_MODEL", "gpt-5-mini"),
+        model=model,
         api_key=os.getenv("OPENAI_API_KEY") or os.getenv("AI_LLM_API_KEY"),
-        temperature=0,
+        **_chat_model_kwargs(model),
     )
 
 
@@ -150,11 +157,20 @@ async def embed_text(text: str) -> list[float]:
 
 
 async def structured(prompt: str, schema: type[BaseModel]):
-    response = await llm.ainvoke(prompt)
+    try:
+        response = await llm.ainvoke(prompt)
+    except APIError as exc:
+        raise RuntimeError(f"LLM request failed: {exc.message}") from exc
+
     text = response.content.strip()
 
     if text.startswith("```"):
         text = text.replace("```json", "").replace("```", "").strip()
 
-    data = json.loads(text)
-    return schema.model_validate(data)
+    try:
+        data = json.loads(text)
+        return schema.model_validate(data)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("LLM returned non-JSON output for a structured math-helper step.") from exc
+    except ValidationError as exc:
+        raise RuntimeError(f"LLM returned JSON that did not match {schema.__name__}.") from exc
