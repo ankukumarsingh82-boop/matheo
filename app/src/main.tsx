@@ -3,10 +3,13 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as Sentry from '@sentry/react';
+import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { I18nProvider } from './lib/i18n';
 import { initCapacitorBridge } from './native/capacitor-bridge';
+
+registerSW({ immediate: true });
 
 // Sentry — VITE_SENTRY_DSN 미설정이면 no-op.
 const dsn = (import.meta as any).env?.VITE_SENTRY_DSN as string | undefined;

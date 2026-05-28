@@ -29,27 +29,29 @@ export default function MainAppPage() {
   }, []);
 
   return (
-    <div className="matheo-main-app">
+    <div className="matheo-main-app mathema-app">
       <div className="mathema-viewport">
-        <div className="mathema-phone">
-          <Routes>
-            <Route index element={<HomeScreen />} />
-            <Route path="learn" element={<LearnScreen />} />
-            <Route path="learn/:code" element={<ConceptLessonScreen />} />
-            <Route path="notes" element={<NotesListScreen />} />
-            <Route path="mocks" element={<MocksScreen />} />
-            <Route path="solve" element={<MathHelperScreen />} />
-            <Route path="helper" element={<MathHelperScreen />} />
-            <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />
-            <Route path="mocks/result/:resultId" element={<MockResultDetailScreen />} />
-            <Route path="me" element={<MeScreen />} />
-            <Route path="me/settings" element={<SettingsScreen />} />
-            <Route path="report" element={<ReportScreen />} />
-            <Route path="admin/ingest" element={<AdminIngestScreen />} />
-            <Route path="admin/drafts" element={<AdminDraftListScreen />} />
-            <Route path="admin/drafts/:id" element={<AdminDraftEditorScreen />} />
-            <Route path="*" element={<Navigate to="." replace />} />
-          </Routes>
+        <div className="mathema-workspace">
+          <div className="mathema-stage">
+            <Routes>
+              <Route index element={<HomeScreen />} />
+              <Route path="learn" element={<LearnScreen />} />
+              <Route path="learn/:code" element={<ConceptLessonScreen />} />
+              <Route path="notes" element={<NotesListScreen />} />
+              <Route path="mocks" element={<MocksScreen />} />
+              <Route path="solve" element={<MathHelperScreen />} />
+              <Route path="helper" element={<MathHelperScreen />} />
+              <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />
+              <Route path="mocks/result/:resultId" element={<MockResultDetailScreen />} />
+              <Route path="me" element={<MeScreen />} />
+              <Route path="me/settings" element={<SettingsScreen />} />
+              <Route path="report" element={<ReportScreen />} />
+              <Route path="admin/ingest" element={<AdminIngestScreen />} />
+              <Route path="admin/drafts" element={<AdminDraftListScreen />} />
+              <Route path="admin/drafts/:id" element={<AdminDraftEditorScreen />} />
+              <Route path="*" element={<Navigate to="." replace />} />
+            </Routes>
+          </div>
         </div>
       </div>
     </div>

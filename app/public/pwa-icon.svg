@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="matheoBg" x1="64" x2="448" y1="48" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f6353"/>
+      <stop offset="1" stop-color="#09453a"/>
+    </linearGradient>
+    <linearGradient id="matheoGlow" x1="96" x2="416" y1="96" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="136" fill="url(#matheoBg)"/>
+  <rect x="52" y="52" width="408" height="408" rx="112" fill="url(#matheoGlow)"/>
+  <path fill="#fbf7f0" d="M143.75 364 190.5 148h28.25l37.75 138.25L326 148h31.25L404 364h-31l-27-146-64 146h-21.75l-40.5-146-33.75 146h-32.25Z"/>
+</svg>

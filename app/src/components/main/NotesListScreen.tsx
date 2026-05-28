@@ -11,6 +11,7 @@ import {
   fetchWrongNotesStats,
 } from '../../lib/queries';
 import MathText from '../MathText';
+import WrongNoteDetailModal from '../WrongNoteDetailModal';
 import { UploadProblemModal } from './UploadProblemModal';
 import {
   AppScaffold,
@@ -26,6 +27,7 @@ export function NotesListScreen() {
   const navigate = useNavigate();
   const [unitFilter, setUnitFilter] = useState<string | undefined>(undefined);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
   const stats = useQuery({ queryKey: ['wn-stats'], queryFn: fetchWrongNotesStats });
   const notes = useQuery({
@@ -90,7 +92,7 @@ export function NotesListScreen() {
             <Card
               key={note.id}
               className="app-note-card"
-              onClick={() => navigate(note.chapterCode ? `/app/learn/${note.chapterCode}?problemId=${note.problemId}` : `/app/notes/${note.id}`)}
+              onClick={() => setSelectedNoteId(note.id)}
             >
               <CardContent className="app-note-card__content">
                 <div className="app-note-card__meta">{(note.problem || note.unit).replace(/Class\s+(\d+)/g, 'Class $1')}</div>
@@ -131,6 +133,18 @@ export function NotesListScreen() {
         <Plus size={24} />
       </div>
       <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
+      <WrongNoteDetailModal
+        noteId={selectedNoteId}
+        onClose={() => setSelectedNoteId(null)}
+        onPracticeSimilar={(problemId) => {
+          const note = notes.data?.find((item) => item.id === selectedNoteId);
+          if (note?.chapterCode) {
+            navigate(`/app/learn/${note.chapterCode}?problemId=${problemId}`);
+            return;
+          }
+          navigate('/app/learn');
+        }}
+      />
     </AppScaffold>
   );
 }

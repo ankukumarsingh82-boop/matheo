@@ -1,16 +1,21 @@
-/* SettingsScreen — sage-themed settings inside /app/me/settings.
- * Wires to existing backend: /privacy/policy, /privacy/consents, /privacy/consents/:kind, DELETE /users/me, GET /users/me/export.
- */
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { get, post, del, downloadExport } from '../../lib/api';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { del, downloadExport, get, post } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { fetchMe } from '../../lib/queries';
-import { Glyph } from '../onboarding/Glyph';
+import {
+  AppScaffold,
+  AppTopBar,
+  PageIntro,
+  SectionHeading,
+} from './AppScaffold';
 import { TabBar } from './TabBar';
 
-// Backend /privacy/consents 응답 shape — 'active' (boolean) 사용. 이전엔 'granted' 라 매번 undefined 였음.
 type Consent = {
   kind: 'DATA_PROCESSING' | 'ANALYTICS' | 'AI_TRAINING' | 'MARKETING';
   active: boolean;
@@ -20,7 +25,7 @@ type Consent = {
 };
 
 export function SettingsScreen() {
-  const nav = useNavigate();
+  const navigate = useNavigate();
   const { logout } = useAuth();
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -28,16 +33,19 @@ export function SettingsScreen() {
     queryKey: ['consents'],
     queryFn: () => get<Consent[]>('/privacy/consents'),
   });
+  const [deletingConfirm, setDeletingConfirm] = useState(false);
 
   const toggle = useMutation({
-    mutationFn: async (c: { kind: Consent['kind']; active: boolean }) => {
-      if (c.active) await del(`/privacy/consents/${c.kind.toLowerCase()}`);
-      else await post(`/privacy/consents/${c.kind.toLowerCase()}`, {});
+    mutationFn: async (consent: { kind: Consent['kind']; active: boolean }) => {
+      if (consent.active) {
+        await del(`/privacy/consents/${consent.kind.toLowerCase()}`);
+      } else {
+        await post(`/privacy/consents/${consent.kind.toLowerCase()}`, {});
+      }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['consents'] }),
   });
 
-  const [deletingConfirm, setDeletingConfirm] = useState(false);
   const deleteAccount = useMutation({
     mutationFn: () => del('/users/me'),
     onSuccess: () => {
@@ -46,131 +54,143 @@ export function SettingsScreen() {
   });
 
   const items: Array<{ kind: Consent['kind']; name: string; desc: string; req?: boolean }> = [
-    { kind: 'DATA_PROCESSING', name: 'Essential data', desc: 'Required to run the app. Revoke = delete account.', req: true },
-    { kind: 'ANALYTICS', name: 'Learning analytics', desc: 'Helps the AI coach surface your weak patterns.' },
-    { kind: 'AI_TRAINING', name: 'Improve AI for everyone', desc: 'Anonymised samples for model training.' },
-    { kind: 'MARKETING', name: 'Updates and offers', desc: 'Occasional emails on new chapters / mocks.' },
+    { kind: 'DATA_PROCESSING', name: 'Essential data', desc: 'Required to run lessons, solver history, notes, and reports.', req: true },
+    { kind: 'ANALYTICS', name: 'Learning analytics', desc: 'Helps the app surface weak patterns and weekly report insights.' },
+    { kind: 'AI_TRAINING', name: 'Improve AI for everyone', desc: 'Allows anonymised samples to improve tutoring quality over time.' },
+    { kind: 'MARKETING', name: 'Updates and offers', desc: 'Occasional product emails on new chapters, mocks, and features.' },
   ];
 
   return (
-    <div className="screen">
-      <div className="prob-head">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => nav('/app/me')} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }} aria-label="Back">
-            <Glyph.ArrowL accent="var(--p-ink-2)" size={20} />
-          </button>
-          <div>
-            <div style={{ fontSize: 11, color: 'var(--p-muted)', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em' }}>PROFILE</div>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>Settings</div>
-          </div>
-        </div>
-      </div>
+    <AppScaffold footer={<TabBar />}>
+      <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
 
-      <div style={{ flex: 1, overflow: 'auto', padding: '14px 22px 8px', minHeight: 0 }}>
-        {/* Account */}
-        <div className="section-h">
-          <span className="label">Account</span>
-        </div>
-        <div className="card" style={{ padding: 14 }}>
-          <Row k="Name" v={me.data?.name ?? '—'} />
-          <Row k="Email" v={me.data?.email ?? '—'} />
-          <Row k="Role" v={me.data?.role ?? 'STUDENT'} />
-          <Row k="Grade" v={({
-            CLASS_7: 'Grade 7', CLASS_8: 'Grade 8', CLASS_9: 'Grade 9',
-            CLASS_10: 'Grade 10', CLASS_11: 'Grade 11', CLASS_12: 'Grade 12',
-          } as Record<string, string>)[me.data?.gradeLevel ?? ''] ?? me.data?.gradeLevel ?? '—'} last />
-        </div>
+      <PageIntro
+        title="Settings"
+        description="Control the account, privacy choices, and export actions that make the study workspace safe and portable."
+      />
 
-        {/* Privacy */}
-        <div className="section-h">
-          <span className="label">Privacy · DPDP 2023</span>
-        </div>
-        <div className="card" style={{ padding: '4px 16px' }}>
-          {items.map((it) => {
-            const active = consents.data?.find((c) => c.kind === it.kind)?.active ?? !!it.req;
-            return (
-              <div key={it.kind} className="consent-row">
-                <div
-                  className={`ck ${active ? 'checked' : ''}`}
-                  onClick={() => !it.req && !toggle.isPending && toggle.mutate({ kind: it.kind, active })}
-                  style={{ opacity: it.req ? 0.85 : 1, cursor: it.req ? 'default' : 'pointer' }}
-                >
-                  {active && <Glyph.Check accent="#fff" size={12} />}
-                </div>
-                <div className="info">
-                  <div className="name">
-                    {it.name}
-                    {it.req && <span className="req-pill">Required</span>}
+      <div className="app-dashboard-layout">
+        <div className="app-panel-stack">
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="account" title="Profile" />
+              <div className="app-setting-list">
+                <div className="app-setting-row">
+                  <div className="app-setting-row__body">
+                    <div className="app-setting-row__title">Name</div>
+                    <div className="app-setting-row__description">{me.data?.name ?? '—'}</div>
                   </div>
-                  <div className="desc">{it.desc}</div>
+                </div>
+                <div className="app-setting-row">
+                  <div className="app-setting-row__body">
+                    <div className="app-setting-row__title">Email</div>
+                    <div className="app-setting-row__description">{me.data?.email ?? '—'}</div>
+                  </div>
+                </div>
+                <div className="app-setting-row">
+                  <div className="app-setting-row__body">
+                    <div className="app-setting-row__title">Role</div>
+                    <div className="app-setting-row__description">{me.data?.role ?? 'STUDENT'}</div>
+                  </div>
+                  <Badge variant="chip">{me.data?.gradeLevel?.replace('CLASS_', 'Class ') ?? 'No class set'}</Badge>
                 </div>
               </div>
-            );
-          })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="privacy" title="Consent controls" />
+              <div className="app-setting-list">
+                {items.map((item) => {
+                  const active = consents.data?.find((consent) => consent.kind === item.kind)?.active ?? !!item.req;
+
+                  return (
+                    <div key={item.kind} className="app-setting-row">
+                      <div className="app-setting-row__body">
+                        <div className="app-setting-row__title">
+                          {item.name}
+                          {item.req ? <Badge variant="chip" style={{ marginLeft: 8 }}>Required</Badge> : null}
+                        </div>
+                        <div className="app-setting-row__description">{item.desc}</div>
+                      </div>
+                      <button
+                        className={`app-toggle-button${active ? ' app-toggle-button--active' : ''}`}
+                        disabled={item.req || toggle.isPending}
+                        onClick={() => !item.req && toggle.mutate({ kind: item.kind, active })}
+                        type="button"
+                      >
+                        {active ? 'On' : 'Off'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Data rights */}
-        <div className="section-h">
-          <span className="label">Your data</span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <button
-            className="btn outline"
-            onClick={() => { void logout(); }}
-          >
-            Log out
-          </button>
-          <button className="btn outline" onClick={() => downloadExport()}>
-            Download my data (JSON)
-          </button>
-          {!deletingConfirm ? (
-            <button
-              className="btn outline"
-              style={{ color: 'var(--p-danger)', borderColor: 'var(--p-danger)' }}
-              onClick={() => setDeletingConfirm(true)}
-            >
-              Delete my account
-            </button>
-          ) : (
-            <div className="card" style={{ padding: 14, borderColor: 'var(--p-danger)' }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--p-danger)' }}>
-                This will permanently delete your account.
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--p-muted)', marginTop: 4 }}>
-                You can re-register later but progress and notes will be lost.
-              </div>
-              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                <button className="btn outline" onClick={() => setDeletingConfirm(false)} style={{ flex: 1 }}>
-                  Cancel
-                </button>
-                <button
-                  className="btn"
-                  onClick={() => deleteAccount.mutate()}
-                  disabled={deleteAccount.isPending}
-                  style={{ flex: 1, background: 'var(--p-danger)' }}
-                >
-                  {deleteAccount.isPending ? 'Deleting…' : 'Delete'}
-                </button>
-              </div>
+        <div className="app-panel-stack">
+          <Card className="app-mentor-card">
+            <div className="app-mentor-card__eyebrow">Data and trust</div>
+            <div className="app-mentor-card__quote">“You should be able to study hard without losing control of your data.”</div>
+            <div className="app-mentor-card__meta">
+              Export your account, revisit privacy choices, or delete the account entirely if you ever want a clean slate.
             </div>
-          )}
-        </div>
+          </Card>
 
-        {/* About */}
-        <div style={{ marginTop: 24, padding: 12, textAlign: 'center', fontSize: 11, color: 'var(--p-muted)' }}>
-          Matheo · Policy v2026.05.01
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="portable" title="Your data" />
+              <div className="app-action-grid">
+                <Button onClick={() => downloadExport()} variant="secondary">
+                  <Download size={16} />
+                  Download JSON export
+                </Button>
+                <Button onClick={() => void logout()} variant="secondary">Log out</Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="danger zone" title="Delete account" />
+              {!deletingConfirm ? (
+                <>
+                  <div className="app-form-note">This permanently removes progress, notes, and stored account data for this user.</div>
+                  <Button onClick={() => setDeletingConfirm(true)} variant="destructive">
+                    <Trash2 size={16} />
+                    Start account deletion
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <div className="app-form-note">This action cannot be undone. You can re-register later, but your history in this account will be gone.</div>
+                  <div className="app-action-grid">
+                    <Button onClick={() => setDeletingConfirm(false)} variant="secondary">Cancel</Button>
+                    <Button disabled={deleteAccount.isPending} onClick={() => deleteAccount.mutate()} variant="destructive">
+                      {deleteAccount.isPending ? 'Deleting...' : 'Delete permanently'}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="app-note-preview">
+              <div className="app-note-preview__icon">
+                <ShieldCheck size={18} />
+              </div>
+              <div className="app-note-preview__body">
+                <div className="app-note-preview__title">Back to profile</div>
+                <div className="app-note-preview__text">Return to your account overview and shortcuts.</div>
+              </div>
+              <Button onClick={() => navigate('/app/me')} size="sm" variant="subtle">Open</Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
-      <TabBar />
-    </div>
-  );
-}
-
-function Row({ k, v, last }: { k: string; v: string; last?: boolean }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: last ? 'none' : '1px solid var(--p-border)' }}>
-      <span style={{ fontSize: 12, color: 'var(--p-muted)', letterSpacing: '0.04em' }}>{k}</span>
-      <span style={{ fontSize: 14, color: 'var(--p-ink)', fontWeight: 500 }}>{v}</span>
-    </div>
+    </AppScaffold>
   );
 }
