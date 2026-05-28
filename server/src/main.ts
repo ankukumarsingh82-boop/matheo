@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 // Application Insights — Azure 모니터링. import 보다 먼저 시작해야 자동 계측이 동작.
 // APPINSIGHTS_CONNECTION_STRING 미설정이면 no-op (안전).
 if (process.env.APPINSIGHTS_CONNECTION_STRING) {

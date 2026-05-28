@@ -51,6 +51,8 @@ import { ContentIngestModule } from './modules/content-ingest/content-ingest.mod
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
 
+const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [LlmAnalysisModule];
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -90,7 +92,7 @@ import { MathHelperModule } from './modules/math-helper/math-helper.module';
     AdminModule,
     PushModule,
     PrivacyModule,
-    LlmAnalysisModule,
+    ...llmAnalysisImports,
     FeedbackModule,
     StudentsModule,
     DiagnosticModule,

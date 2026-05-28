@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { randomBytes, createHash, randomUUID } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
+import type { StringValue } from 'ms';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -291,18 +292,22 @@ export class AuthService {
 
   private issueTokens(userId: string) {
     const jti = randomUUID();
+    const accessSecret = this.config.getOrThrow<string>('jwt.accessSecret');
+    const refreshSecret = this.config.getOrThrow<string>('jwt.refreshSecret');
+    const accessTtl = this.config.getOrThrow<string>('jwt.accessTtl') as StringValue;
+    const refreshTtl = this.config.getOrThrow<string>('jwt.refreshTtl') as StringValue;
     const accessToken = this.jwt.sign(
       { sub: userId },
       {
-        secret: this.config.get<string>('jwt.accessSecret'),
-        expiresIn: this.config.get<string>('jwt.accessTtl'),
+        secret: accessSecret,
+        expiresIn: accessTtl,
       },
     );
     const refreshToken = this.jwt.sign(
       { sub: userId, type: 'refresh', jti },
       {
-        secret: this.config.get<string>('jwt.refreshSecret'),
-        expiresIn: this.config.get<string>('jwt.refreshTtl'),
+        secret: refreshSecret,
+        expiresIn: refreshTtl,
       },
     );
     return { accessToken, refreshToken };

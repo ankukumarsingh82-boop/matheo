@@ -16,11 +16,23 @@ const SRC = path.join(ROOT, '.env');
 
 if (!fs.existsSync(SRC)) {
   console.log('[sync-env] No root .env yet — copy .env.example to .env first.');
-  process.exit(0);
+} else {
+  for (const sub of ['server', 'app']) {
+    const dst = path.join(ROOT, sub, '.env');
+    fs.copyFileSync(SRC, dst);
+    console.log(`[sync-env] .env -> ${sub}/.env`);
+  }
 }
 
-for (const sub of ['server', 'app']) {
-  const dst = path.join(ROOT, sub, '.env');
-  fs.copyFileSync(SRC, dst);
-  console.log(`[sync-env] .env -> ${sub}/.env`);
+const rootRxjsPkg = path.join(ROOT, 'node_modules', 'rxjs', 'package.json');
+const serverRxjsDir = path.join(ROOT, 'server', 'node_modules', 'rxjs');
+const serverRxjsPkg = path.join(serverRxjsDir, 'package.json');
+
+if (fs.existsSync(rootRxjsPkg) && fs.existsSync(serverRxjsPkg)) {
+  const rootVersion = JSON.parse(fs.readFileSync(rootRxjsPkg, 'utf8')).version;
+  const serverVersion = JSON.parse(fs.readFileSync(serverRxjsPkg, 'utf8')).version;
+  if (rootVersion !== serverVersion) {
+    fs.rmSync(serverRxjsDir, { recursive: true, force: true });
+    console.log(`[sync-env] removed server/node_modules/rxjs ${serverVersion} in favor of root ${rootVersion}`);
+  }
 }
