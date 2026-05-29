@@ -9,7 +9,7 @@
     "server"
   ],
   "scripts": {
-    "dev": "npm run db:up && npm run sync:env && cross-env MATH_HELPER_PORT=8010 MATH_HELPER_URL=http://127.0.0.1:8010 concurrently -k -n server,app,solve -c green,cyan,magenta \"npm -w server run start:dev\" \"npm -w app run dev\" \"npm run dev:math-helper\"",
+    "dev": "npm run db:up && npm run sync:env && cross-env MATH_HELPER_PORT=8020 MATH_HELPER_URL=http://127.0.0.1:8020 concurrently -k -n server,app,solve -c green,cyan,magenta \"npm -w server run start:dev\" \"npm -w app run dev\" \"npm run dev:math-helper\"",
     "dev:web": "npm run db:up && npm run sync:env && concurrently -k -n server,app -c green,cyan \"npm -w server run start:dev\" \"npm -w app run dev\"",
     "dev:server": "npm -w server run start:dev",
     "dev:app": "npm -w app run dev",
