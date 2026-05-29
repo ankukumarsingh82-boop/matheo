@@ -22,6 +22,26 @@ export type MathHelperSolveResponse = {
   explanation: string;
   personalizedLearning?: string | null;
   mistakeDiagnosis?: string | null;
+  markingScheme?: Record<string, unknown> | null;
+  stepwiseMarking?: {
+    totalMarks?: number;
+    awardedMarks?: number;
+    finalAnswerCorrect?: boolean | null;
+    overallFeedback?: string;
+    improvementFocus?: string;
+    satisfiedSteps?: string[];
+    missingSteps?: string[];
+    stepResults?: Array<{
+      order: number;
+      criterion: string;
+      expectedEvidence?: string | null;
+      studentEvidence?: string | null;
+      marks: number;
+      awarded: number;
+      isSatisfied: boolean;
+      feedback: string;
+    }>;
+  } | null;
   hints: string[];
   nextPractice: string[];
   verification: {
@@ -75,9 +95,9 @@ export type MathHelperAssessmentResponse = {
 export const solveMathHelper = (body: MathHelperSolveRequest) =>
   post<MathHelperSolveResponse>('/math-helper/solve', body);
 
-export const ocrSolveMathHelper = (body: { file: File; classLevel?: number; studentAnswer?: string }) => {
+export const ocrSolveMathHelper = (body: { files: File[]; classLevel?: number; studentAnswer?: string }) => {
   const fd = new FormData();
-  fd.append('file', body.file);
+  body.files.forEach((file) => fd.append('file', file));
   if (body.classLevel) fd.append('classLevel', String(body.classLevel));
   if (body.studentAnswer?.trim()) fd.append('studentAnswer', body.studentAnswer.trim());
   return post<MathHelperOcrSolveResponse>('/math-helper/ocr-solve', fd, { isMultipart: true });

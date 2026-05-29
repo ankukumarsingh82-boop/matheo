@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Difficulty, Prisma } from '@prisma/client';
+import { Difficulty, ErrorType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
 import { AttemptsService } from '../attempts/attempts.service';
@@ -80,8 +80,8 @@ export class MathHelperService {
     return response;
   }
 
-  async ocrSolve(userId: string, file: Express.Multer.File, dto: Omit<SolveMathHelperDto, 'question'>) {
-    const ocr = await this.mathOcr.extract(file);
+  async ocrSolve(userId: string, files: Express.Multer.File[], dto: Omit<SolveMathHelperDto, 'question'>) {
+    const ocr = await this.extractFiles(files);
     const result = await this.solve(userId, {
       classLevel: dto.classLevel,
       question: ocr.text,
@@ -99,7 +99,7 @@ export class MathHelperService {
 
   async ocrMarkWrongNote(
     userId: string,
-    file: Express.Multer.File,
+    files: Express.Multer.File[],
     dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
   ) {
     const [profile, classLevel] = await Promise.all([
@@ -108,7 +108,9 @@ export class MathHelperService {
     ]);
 
     const form = new FormData();
-    form.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'wrong-note.png');
+    for (const file of files) {
+      form.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'wrong-note.png');
+    }
     form.append('classLevel', String(classLevel ?? 12));
     form.append('studentProfileJson', JSON.stringify(profile));
     if (dto.question) form.append('question', dto.question);
@@ -129,6 +131,17 @@ export class MathHelperService {
     }
 
     return response;
+  }
+
+  private async extractFiles(files: Express.Multer.File[]) {
+    const parts = await Promise.all(files.map((file) => this.mathOcr.extract(file)));
+    const confidences = parts.map((part) => part.confidence).filter((value): value is number => typeof value === 'number');
+    return {
+      text: parts.map((part, index) => `File ${index + 1}:\n${part.text}`).join('\n\n'),
+      latex: parts.map((part) => part.latex ?? part.text).join('\n\n'),
+      confidence: confidences.length ? Math.min(...confidences) : null,
+      source: 'azure-openai' as const,
+    };
   }
 
   async chapterTest(userId: string, dto: ChapterTestDto) {
@@ -368,6 +381,25 @@ export class MathHelperService {
       durationSec: 1,
       context: 'PRACTICE',
     });
+
+    if (hasLostStepMarks) {
+      await this.prisma.wrongNote.upsert({
+        where: { userId_problemId: { userId, problemId } },
+        update: {
+          occurrences: { increment: 1 },
+          insight: this.stepMarkingInsight(response),
+          insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
+        },
+        create: {
+          userId,
+          problemId,
+          errorType: response.isStudentCorrect === false ? ErrorType.CONCEPT_MISUNDERSTANDING : ErrorType.OTHER,
+          insight: this.stepMarkingInsight(response),
+          insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
+          status: 'PENDING',
+        },
+      });
+    }
   }
 
   private async createPracticeProblem(
@@ -452,5 +484,17 @@ export class MathHelperService {
     const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
     const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
     return total !== null && awarded !== null && awarded < total;
+  }
+
+  private stepMarkingInsight(response: SolveHelperResponse): string {
+    const marking = response.stepwiseMarking as {
+      overallFeedback?: unknown;
+      improvementFocus?: unknown;
+      missingSteps?: unknown;
+    } | null | undefined;
+    const missing = Array.isArray(marking?.missingSteps) && marking.missingSteps.length > 0
+      ? ` Missing steps: ${marking.missingSteps.map(String).join('; ')}`
+      : '';
+    return [marking?.overallFeedback, marking?.improvementFocus].filter((v): v is string => typeof v === 'string' && v.trim().length > 0).join(' ') + missing;
   }
 }

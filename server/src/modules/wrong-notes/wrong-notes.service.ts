@@ -37,23 +37,23 @@ export class WrongNotesService {
   create(userId: string, dto: CreateWrongNoteDto) { return this.repo.create(userId, dto); }
   async uploadPhoto(
     userId: string,
-    file: Express.Multer.File,
+    files: Express.Multer.File[],
     _lang: Lang = 'ko',
     dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
   ) {
-    if (!file) return { ok: false, message: 'file required' };
-    const result = await this.mathHelper.ocrMarkWrongNote(userId, file, dto);
+    if (!files?.length) return { ok: false, message: 'file required' };
+    const result = await this.mathHelper.ocrMarkWrongNote(userId, files, dto);
     return { ok: true, ...result };
   }
-  async uploadPdf(_userId: string, file: Express.Multer.File, lang: Lang = 'ko') {
-    if (!file) return { ok: false, message: 'file required' };
-    const llmConfigured = !!(process.env.AI_LLM_API_KEY && process.env.AI_LLM_API_KEY !== 'api입력칸');
-    if (!llmConfigured) {
-      return { ok: false, message: lang !== 'ko'
-        ? 'PDF batch extraction not available right now.'
-        : 'PDF 자동 분리 서비스가 현재 사용 불가입니다.' };
-    }
-    return { ok: true, message: lang !== 'ko' ? 'PDF has been registered.' : 'PDF 가 등록되었습니다.' };
+  async uploadPdf(
+    userId: string,
+    files: Express.Multer.File[],
+    _lang: Lang = 'ko',
+    dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
+  ) {
+    if (!files?.length) return { ok: false, message: 'file required' };
+    const result = await this.mathHelper.ocrMarkWrongNote(userId, files, dto);
+    return { ok: true, ...result };
   }
 
   async updateStatus(userId: string, id: string, status: string) {

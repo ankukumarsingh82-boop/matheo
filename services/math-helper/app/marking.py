@@ -21,6 +21,8 @@ class MarkingEvaluation(BaseModel):
     awardedMarks: float
     finalAnswerCorrect: bool | None = None
     stepResults: List[StepAward] = Field(default_factory=list)
+    satisfiedSteps: List[str] = Field(default_factory=list)
+    missingSteps: List[str] = Field(default_factory=list)
     overallFeedback: str
     improvementFocus: str
 
@@ -62,6 +64,8 @@ Return JSON only in this exact shape:
       "feedback": "brief student-facing feedback"
     }}
   ],
+  "satisfiedSteps": ["steps the student has shown adequately"],
+  "missingSteps": ["steps/evidence the student should add"],
   "overallFeedback": "2-3 sentence feedback for the student",
   "improvementFocus": "one concrete next correction"
 }}
@@ -72,6 +76,9 @@ Rules:
 - Penalize the same arithmetic/copying error only once when later steps follow from it.
 - Do not invent marks outside the rubric's total marks.
 - If evidence is missing for a step, award 0 for that step and explain what is missing.
+- If all rubric steps are satisfied, say clearly in overallFeedback that all required steps are present.
+- If steps are missing or too implicit, list exactly what to add in missingSteps and improvementFocus.
+- If the final answer is correct but required working is missing, award final-answer credit but still mark the missing reasoning steps.
 
 Detected topic/concepts:
 {detected or {}}
@@ -107,6 +114,16 @@ Student work / answer:
         data["awardedMarks"] = max(0, min(total, float(data.get("awardedMarks") or 0)))
     data["schemeId"] = scheme.get("id")
     data["schemeSource"] = (marking_context or {}).get("source")
+    data["missingSteps"] = [
+        step.get("feedback") or step.get("criterion")
+        for step in data.get("stepResults", [])
+        if not step.get("isSatisfied")
+    ]
+    data["satisfiedSteps"] = [
+        step.get("criterion")
+        for step in data.get("stepResults", [])
+        if step.get("isSatisfied")
+    ]
     return data
 
 
@@ -129,6 +146,8 @@ def _fallback_final_answer_marking(
         "awardedMarks": awarded,
         "finalAnswerCorrect": final_answer_correct,
         "stepResults": [],
+        "satisfiedSteps": [],
+        "missingSteps": [] if final_answer_correct else ["Submit the full working so each CBSE marking step can be checked."],
         "overallFeedback": feedback,
         "improvementFocus": f"Compare your last line with the verified answer: {correct_answer}.",
     }

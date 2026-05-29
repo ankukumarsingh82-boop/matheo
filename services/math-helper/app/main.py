@@ -44,13 +44,20 @@ async def mark_solution(req: MarkSolutionRequest):
 
 @app.post("/wrong-notes/ocr-mark")
 async def wrong_note_ocr_mark(
-    file: UploadFile = File(...),
+    files: list[UploadFile] = File(..., alias="file"),
     classLevel: int | None = Form(default=None),
     question: str | None = Form(default=None),
     studentAnswer: str | None = Form(default=None),
     studentProfileJson: str | None = Form(default=None),
 ):
-    ocr = await extract_math_ocr(file)
+    ocr_parts = [await extract_math_ocr(file) for file in files]
+    ocr = {
+        "text": "\n\n".join(part["text"] for part in ocr_parts if part.get("text")),
+        "latex": "\n\n".join(str(part.get("latex") or part.get("text") or "") for part in ocr_parts).strip(),
+        "confidence": min((part.get("confidence") for part in ocr_parts if isinstance(part.get("confidence"), (int, float))), default=None),
+        "source": "azure-openai",
+        "pages": ocr_parts,
+    }
     extracted = await extract_wrong_note_parts(
         ocr_text=ocr["text"],
         supplied_question=question,

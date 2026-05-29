@@ -5,8 +5,9 @@ import Modal from './Modal';
 import { toast } from './Toast';
 import { get } from '../lib/api';
 import type { Problem } from '../lib/queries';
-import { createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf } from '../lib/mutations';
+import { createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf, type WrongNoteUploadResponse } from '../lib/mutations';
 import { useT } from '../lib/i18n';
+import MathText from './MathText';
 
 type Mode = 'text' | 'photo' | 'pdf';
 type Props = {
@@ -20,7 +21,8 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   const [mode, setMode] = useState<Mode>(initialMode);
   const [problemId, setProblemId] = useState('');
   const [insight, setInsight] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [analysisResult, setAnalysisResult] = useState<WrongNoteUploadResponse | null>(null);
   const qc = useQueryClient();
 
   // 모달이 새로 열릴 때마다 호출자가 지정한 initialMode 로 탭을 동기화 (이전 호출 잔여 상태 방지)
@@ -42,7 +44,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     enabled: open && mode === 'text',
   });
 
-  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setFile(null); };
+  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setFiles([]); setAnalysisResult(null); };
   const close = () => { reset(); onClose(); };
 
   const createMut = useMutation({
@@ -58,19 +60,25 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   });
 
   const photoMut = useMutation({
-    mutationFn: (f: File) => uploadWrongNotePhoto(f),
+    mutationFn: (selected: File[]) => uploadWrongNotePhoto(selected),
     onSuccess: (r) => {
       toast(r.message ?? t('toast.wn.uploadDone'), r.ok ? 'success' : 'info');
-      close();
+      setAnalysisResult(r);
+      qc.invalidateQueries({ queryKey: ['wn-list'] });
+      qc.invalidateQueries({ queryKey: ['wn-stats'] });
+      qc.invalidateQueries({ queryKey: ['wn-recent'] });
     },
     onError: () => toast(t('toast.wn.uploadFailed'), 'error'),
   });
 
   const pdfMut = useMutation({
-    mutationFn: (f: File) => uploadWrongNotePdf(f),
+    mutationFn: (selected: File[]) => uploadWrongNotePdf(selected),
     onSuccess: (r) => {
       toast(r.message ?? t('toast.wn.pdfDone'), r.ok ? 'success' : 'info');
-      close();
+      setAnalysisResult(r);
+      qc.invalidateQueries({ queryKey: ['wn-list'] });
+      qc.invalidateQueries({ queryKey: ['wn-stats'] });
+      qc.invalidateQueries({ queryKey: ['wn-recent'] });
     },
     onError: () => toast(t('toast.wn.pdfFailed'), 'error'),
   });
@@ -157,24 +165,26 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
             </div>
             <input
               type="file"
+              multiple
               accept={mode === 'photo' ? 'image/*' : 'application/pdf'}
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
               style={{ fontFamily: 'inherit', fontSize: 12 }}
             />
-            {file && (
+            {files.length > 0 && (
               <div style={{ fontSize: 11, color: '#142850', marginTop: 10, fontFamily: 'JetBrains Mono, monospace' }}>
-                {file.name} · {(file.size / 1024).toFixed(1)}KB
+                {files.map((file) => `${file.name} · ${(file.size / 1024).toFixed(1)}KB`).join(' | ')}
               </div>
             )}
           </div>
           <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
             {t('wn.regModal.upload.aiNote')}
           </div>
+          {analysisResult?.result && <WrongNoteMarkingResult data={analysisResult} />}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
             <button
-              disabled={!file || (mode === 'photo' ? photoMut.isPending : pdfMut.isPending)}
-              onClick={() => file && (mode === 'photo' ? photoMut.mutate(file) : pdfMut.mutate(file))}
+              disabled={files.length === 0 || (mode === 'photo' ? photoMut.isPending : pdfMut.isPending)}
+              onClick={() => files.length > 0 && (mode === 'photo' ? photoMut.mutate(files) : pdfMut.mutate(files))}
               style={btnPrimary}
             >
               {(mode === 'photo' ? photoMut.isPending : pdfMut.isPending) ? t('wn.regModal.upload.busy') : t('wn.regModal.upload.submit')}
@@ -183,6 +193,55 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
         </div>
       )}
     </Modal>
+  );
+}
+
+function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {
+  const result = data.result;
+  if (!result) return null;
+  const marking = result.stepwiseMarking;
+  const missing = marking?.missingSteps ?? [];
+  const satisfied = marking?.satisfiedSteps ?? [];
+  const allPresent = marking && missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+
+  return (
+    <div style={{ border: '1px solid #14285020', borderRadius: 6, background: '#F8F4E9', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#8B95AB' }}>
+        Step check result
+      </div>
+      {marking && (
+        <div style={{ fontSize: 13, color: '#142850', lineHeight: 1.6 }}>
+          <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+          {allPresent ? 'All required steps are present.' : marking.overallFeedback}
+        </div>
+      )}
+      {missing.length > 0 && (
+        <StepFeedbackList title="Steps to add" items={missing} tone="warn" />
+      )}
+      {satisfied.length > 0 && (
+        <StepFeedbackList title="Steps present" items={satisfied} />
+      )}
+      {result.steps?.length > 0 && (
+        <StepFeedbackList title="Reference solution" items={result.steps} />
+      )}
+    </div>
+  );
+}
+
+function StepFeedbackList({ title, items, tone }: { title: string; items: string[]; tone?: 'warn' }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: tone === 'warn' ? '#C25E2E' : '#5A8A45', marginBottom: 6, fontWeight: 700 }}>
+        {title}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {items.map((item, index) => (
+          <div key={index} style={{ padding: '8px 10px', borderRadius: 4, background: tone === 'warn' ? '#FFF8E1' : '#FFFFFF80', border: '1px solid #14285014', fontSize: 12.5, lineHeight: 1.55 }}>
+            <MathText text={item} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

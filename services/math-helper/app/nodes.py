@@ -404,6 +404,8 @@ async def format_response(state):
             solution_draft=draft,
             final_answer_correct=is_correct,
         )
+        if isinstance(marking_evaluation, dict) and isinstance(marking_evaluation.get("finalAnswerCorrect"), bool):
+            is_correct = marking_evaluation["finalAnswerCorrect"]
         if _lost_step_marks(marking_evaluation):
             mistake = marking_evaluation.get("improvementFocus") or marking_evaluation.get("overallFeedback")
     matched_problem = context.get("matchedProblem") or {}

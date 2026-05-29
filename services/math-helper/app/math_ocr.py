@@ -19,13 +19,20 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Uploaded file body is empty.")
 
     content_type = file.content_type or "application/octet-stream"
-    if not content_type.startswith("image/"):
+    filename = file.filename or "upload"
+    is_pdf = content_type == "application/pdf" or filename.lower().endswith(".pdf")
+    if not content_type.startswith("image/") and not is_pdf:
         raise HTTPException(
             status_code=400,
-            detail="Only image uploads are supported for wrong-note OCR marking.",
+            detail="Only image or PDF uploads are supported for wrong-note OCR marking.",
         )
 
-    src = f"data:{content_type};base64,{base64.b64encode(content).decode('ascii')}"
+    encoded = base64.b64encode(content).decode("ascii")
+    input_file = (
+        {"type": "input_file", "filename": filename, "file_data": f"data:application/pdf;base64,{encoded}"}
+        if is_pdf
+        else {"type": "input_image", "image_url": f"data:{content_type};base64,{encoded}"}
+    )
     timeout = float(os.getenv("MATH_OCR_TIMEOUT_MS", "180000")) / 1000
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
@@ -41,7 +48,7 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
                         "role": "user",
                         "content": [
                             {"type": "input_text", "text": _prompt()},
-                            {"type": "input_image", "image_url": src},
+                            input_file,
                         ],
                     }
                 ],
@@ -130,8 +137,8 @@ def _azure_deployment() -> str:
 
 def _prompt() -> str:
     return (
-        "Convert this math image into clean text and LaTeX, like a Mathpix OCR result. "
-        "Preserve all equations, symbols, line breaks, question labels, diagrams captions, and student work. "
+        "Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result. "
+        "Preserve all equations, symbols, line breaks, question labels, diagrams captions, and all visible student work. "
         "Return only JSON with keys: text, latex, confidence. Use LaTeX delimiters \\( ... \\) for inline math "
         "and \\[ ... \\] for display math. confidence must be a number from 0 to 1, or null if uncertain."
     )

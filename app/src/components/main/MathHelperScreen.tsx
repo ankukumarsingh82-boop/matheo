@@ -19,9 +19,9 @@ export function MathHelperScreen() {
   const [studentAnswer, setStudentAnswer] = useState('');
   const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState<string | null>(null);
-  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
+  const [queuedFiles, setQueuedFiles] = useState<Array<{ file: File; previewUrl: string | null }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queuedFilesRef = useRef<Array<{ file: File; previewUrl: string | null }>>([]);
 
   const solve = useMutation({
     mutationFn: () => solveMathHelper({
@@ -34,8 +34,8 @@ export function MathHelperScreen() {
   });
 
   const ocrSolve = useMutation({
-    mutationFn: (file: File) => ocrSolveMathHelper({
-      file,
+    mutationFn: (files: File[]) => ocrSolveMathHelper({
+      files,
       classLevel,
       studentAnswer: studentAnswer.trim() || undefined,
     }),
@@ -49,26 +49,38 @@ export function MathHelperScreen() {
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      const pasted = Array.from(e.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'));
-      if (pasted) handleOcrFile(pasted);
+      const pasted = Array.from(e.clipboardData?.files ?? []).filter((item) => item.type.startsWith('image/'));
+      if (pasted.length) queueFiles(pasted);
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
   });
 
-  useEffect(() => () => {
-    if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
-  }, [uploadPreviewUrl]);
+  useEffect(() => {
+    queuedFilesRef.current = queuedFiles;
+  }, [queuedFiles]);
 
-  const handleOcrFile = (file: File | null) => {
-    if (!file) return;
-    setUploadName(file.name);
-    setUploadPreviewUrl((current) => {
-      if (current) URL.revokeObjectURL(current);
-      return file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
-    });
+  useEffect(() => () => {
+    queuedFilesRef.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
+  }, []);
+
+  const queueFiles = (files: File[]) => {
+    if (!files.length) return;
     setError(null);
-    ocrSolve.mutate(file);
+    setQueuedFiles((current) => [
+      ...current,
+      ...files.map((file) => ({ file, previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null })),
+    ]);
+  };
+
+  const uploadQueuedFiles = () => {
+    if (!queuedFiles.length) return;
+    ocrSolve.mutate(queuedFiles.map((item) => item.file));
+  };
+
+  const clearQueuedFiles = () => {
+    queuedFiles.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
+    setQueuedFiles([]);
   };
 
   const busy = solve.isPending || ocrSolve.isPending;
@@ -145,7 +157,7 @@ export function MathHelperScreen() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              handleOcrFile(e.dataTransfer.files?.[0] ?? null);
+              queueFiles(Array.from(e.dataTransfer.files ?? []));
             }}
             style={{
               borderRadius: 14,
@@ -161,8 +173,8 @@ export function MathHelperScreen() {
               </div>
               <div className="caption" style={{ marginTop: 2 }}>
                 {ocrSolve.isPending
-                  ? `Reading ${uploadName ?? 'file'}…`
-                  : 'Drop a file, paste a screenshot, or choose a file.'}
+                  ? `Reading ${queuedFiles.length} file(s)…`
+                  : 'Drop files, paste screenshots, or choose files. Upload starts when you click Upload.'}
               </div>
             </div>
             <button
@@ -177,29 +189,38 @@ export function MathHelperScreen() {
             <input
               ref={fileInputRef}
               type="file"
+              multiple
               accept="image/*,application/pdf"
               style={{ display: 'none' }}
-              onChange={(e) => handleOcrFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => queueFiles(Array.from(e.target.files ?? []))}
             />
           </div>
 
-          {(uploadPreviewUrl || uploadName) && (
+          {queuedFiles.length > 0 && (
             <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: 'var(--p-surface)', overflow: 'hidden' }}>
               <div style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
-                <span className="eyebrow">Uploaded file</span>
-                <span className="caption" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{uploadName}</span>
-              </div>
-              {uploadPreviewUrl ? (
-                <img
-                  src={uploadPreviewUrl}
-                  alt="Uploaded problem preview"
-                  style={{ display: 'block', width: '100%', maxHeight: 360, objectFit: 'contain', background: 'var(--p-surface-2)' }}
-                />
-              ) : (
-                <div style={{ padding: 14, fontSize: 13, color: 'var(--p-ink-2)', background: 'var(--p-surface-2)' }}>
-                  PDF selected. The extracted text will appear in the question box after OCR.
+                <span className="eyebrow">Queued files</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" className="btn outline" disabled={busy} onClick={clearQueuedFiles} style={{ height: 34, width: 'auto', padding: '0 12px', fontSize: 12 }}>
+                    Clear
+                  </button>
+                  <button type="button" className="btn outline" disabled={busy} onClick={uploadQueuedFiles} style={{ height: 34, width: 'auto', padding: '0 12px', fontSize: 12 }}>
+                    {ocrSolve.isPending ? 'Uploading…' : `Upload ${queuedFiles.length}`}
+                  </button>
                 </div>
-              )}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, padding: 10, background: 'var(--p-surface-2)' }}>
+                {queuedFiles.map((item, index) => (
+                  <div key={`${item.file.name}-${index}`} style={{ border: '1px solid var(--p-border)', borderRadius: 10, background: 'var(--p-surface)', overflow: 'hidden' }}>
+                    {item.previewUrl ? (
+                      <img src={item.previewUrl} alt="Queued problem preview" style={{ display: 'block', width: '100%', height: 120, objectFit: 'contain', background: 'var(--p-surface-2)' }} />
+                    ) : (
+                      <div style={{ height: 120, display: 'grid', placeItems: 'center', fontSize: 13, color: 'var(--p-ink-2)' }}>PDF</div>
+                    )}
+                    <div className="caption" style={{ padding: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.file.name}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
