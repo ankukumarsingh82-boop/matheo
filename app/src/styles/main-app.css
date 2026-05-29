@@ -2688,6 +2688,8 @@
   }
 
   .matheo-main-app .app-screen__scroll {
+    grid-column: 2;
+    grid-row: 1;
     gap: 24px;
     min-width: 0;
     padding: 0 8px 36px 0;
@@ -2718,6 +2720,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    grid-column: 1;
+    grid-row: 1;
     inset: auto;
     min-height: calc(100vh - 96px);
     padding: 22px 18px;
