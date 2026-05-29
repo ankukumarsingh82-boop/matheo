@@ -13,6 +13,7 @@ import aiApiConfig from './config/ai-api.config';
 import storageConfig from './config/storage.config';
 import mathHelperConfig from './config/math-helper.config';
 import mathpixConfig from './config/mathpix.config';
+import agentsConfig from './config/agents.config';
 
 // infrastructure (전역)
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -50,12 +51,13 @@ import { DiagnosticModule } from './modules/diagnostic/diagnostic.module';
 import { ContentIngestModule } from './modules/content-ingest/content-ingest.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
+import { AgentsModule } from './modules/agents/agents.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathpixConfig],
+      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathpixConfig, agentsConfig],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -97,6 +99,7 @@ import { MathHelperModule } from './modules/math-helper/math-helper.module';
     ContentIngestModule,
     UploadsModule,
     MathHelperModule,
+    AgentsModule,
   ],
 })
 export class AppModule {}
