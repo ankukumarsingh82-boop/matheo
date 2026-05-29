@@ -129,6 +129,10 @@ export function MathHelperScreen() {
 
   const busy = solve.isPending || ocrSolve.isPending;
   const solveSteps = solveResult ? buildSolveSteps(solveResult) : [];
+  const solveConcepts = solveResult?.detected.concepts?.slice(0, 5) ?? [];
+  const solveFrame = solveResult
+    ? [solveResult.detected.chapter, solveResult.detected.topic].filter(Boolean).join(' · ')
+    : null;
 
   return (
     <AppScaffold footer={<TabBar />}>
@@ -143,9 +147,9 @@ export function MathHelperScreen() {
         <div className="app-solve-main">
           <Card className="app-solve-hero">
             <CardHeader>
-              <CardTitle>Ask your next problem</CardTitle>
+              <CardTitle>Current problem</CardTitle>
               <CardDescription>
-                The solver adapts hints around your class level, your recent struggles, and whether your own answer is already close.
+                Bring the exact question and your own attempt. The solver keeps the chapter context, the likely slip, and the next move tied together in one lane.
               </CardDescription>
             </CardHeader>
             <CardContent className="app-solve-composer">
@@ -247,7 +251,7 @@ export function MathHelperScreen() {
             <div className="app-dropzone__icon">
               <Upload size={22} />
             </div>
-            <div className="app-dropzone__title">Drop an image or document here</div>
+            <div className="app-dropzone__title">Drop a worksheet, screenshot, or PDF here</div>
             <p className="app-dropzone__description">
               OCR works with screenshots, photos, and PDFs. You can also paste from your clipboard directly.
             </p>
@@ -257,17 +261,35 @@ export function MathHelperScreen() {
             <div className="app-solve-detail-grid">
               <Card>
                 <CardHeader>
-                  <CardTitle>Why this works</CardTitle>
-                  <CardDescription>{solveResult.detected.chapter}</CardDescription>
+                  <CardTitle>Detected lane</CardTitle>
+                  <CardDescription>{solveFrame}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>{solveResult.explanation}</p>
+                <CardContent className="app-panel-stack">
+                  <div className="app-inline-meta">
+                    <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
+                    {solveConcepts.length > 0
+                      ? solveConcepts.map((concept) => (
+                        <Badge key={concept} variant="chip">
+                          {concept}
+                        </Badge>
+                      ))
+                      : <Badge variant="chip">Concept map pending</Badge>}
+                  </div>
+                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>
+                    {solveResult.personalizedLearning ?? solveResult.explanation}
+                  </p>
+                  {solveResult.verification.caution ? (
+                    <div className="app-inline-meta">
+                      <Badge variant="warning">Watch for this</Badge>
+                      <span className="app-form-note">{solveResult.verification.caution}</span>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Step path</CardTitle>
+                  <CardTitle>Solution path</CardTitle>
                   <CardDescription>Use these prompts to replay the logic on your own.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -280,6 +302,18 @@ export function MathHelperScreen() {
                       </div>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+
+              <Card className="app-solve-detail-grid__wide">
+                <CardHeader>
+                  <CardTitle>Why this works</CardTitle>
+                  <CardDescription>Keep this explanation close to the algebra, not separate from it.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>
+                    {solveResult.explanation}
+                  </p>
                 </CardContent>
               </Card>
             </div>

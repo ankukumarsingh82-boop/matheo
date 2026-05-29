@@ -3460,6 +3460,10 @@
   padding: 18px;
 }
 
+.matheo-main-app .app-solve-detail-grid__wide {
+  grid-column: 1 / -1;
+}
+
 .matheo-main-app .app-solve-result__value {
   color: var(--app-text);
   font-size: clamp(24px, 2.6vw, 34px);
