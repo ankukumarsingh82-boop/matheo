@@ -10,7 +10,7 @@
     "build": "nest build",
     "start": "nest start",
     "predev": "node ../scripts/ensure-prisma-client.cjs && cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma migrate deploy",
-    "start:dev": "npm run predev && nest start --watch",
+    "start:dev": "node ../scripts/dev-server.cjs",
     "start:debug": "npm run predev && nest start --debug --watch",
     "start:prod": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma migrate deploy && node dist/main.js",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",

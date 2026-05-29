@@ -44,6 +44,10 @@ function runOptional(command, args, options = {}) {
   });
 }
 
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function hasDocker() {
   const result = spawnSync('docker', ['--version'], {
     cwd: ROOT,
@@ -167,8 +171,14 @@ function startCluster(tools) {
     return;
   }
 
+  if (canConnect(tools)) {
+    console.log(`[dev-infra] local postgres already reachable on ${HOST}:${PORT}`);
+    return;
+  }
+
   fs.mkdirSync(LOCAL_ROOT, { recursive: true });
-  run(tools.pgCtl, ['-D', DATA_DIR, '-l', LOG_FILE, 'start', '-w']);
+  run(tools.pgCtl, ['-D', DATA_DIR, '-l', LOG_FILE, 'start', '-W']);
+  waitForDatabase(tools);
   console.log(`[dev-infra] local postgres started on ${HOST}:${PORT}`);
 }
 
@@ -193,6 +203,25 @@ function query(tools, sql) {
 
 function execSql(tools, sql) {
   run(tools.psql, ['-h', HOST, '-p', PORT, '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', sql]);
+}
+
+function canConnect(tools) {
+  const result = runOptional(tools.psql, ['-h', HOST, '-p', PORT, '-U', 'postgres', '-d', 'postgres', '-tAc', 'SELECT 1']);
+  return result.status === 0 && result.stdout.trim() === '1';
+}
+
+function waitForDatabase(tools, timeoutMs = 20000) {
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    if (canConnect(tools)) {
+      return;
+    }
+
+    sleep(500);
+  }
+
+  throw new Error(`Timed out waiting for local postgres on ${HOST}:${PORT}`);
 }
 
 function ensureRoleAndDatabase(tools) {
