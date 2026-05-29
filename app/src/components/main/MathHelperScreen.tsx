@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowRight, Camera, ChevronDown, FileUp, Lightbulb, Sparkles, Upload } from 'lucide-react';
+import {
+  ArrowRight,
+  Camera,
+  ChevronDown,
+  FileUp,
+  Lightbulb,
+  ScanText,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -127,225 +136,298 @@ export function MathHelperScreen() {
 
       <PageIntro
         title="Solve"
-        description="Paste a question, drop a screenshot, or upload a worksheet. Matheo will turn it into guided hints instead of a blunt final answer."
+        description="Use the solver like a live desk partner: bring a question, bring your attempt, and let the system respond with chapter-aware hints instead of a dead-end answer dump."
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Ask your next problem</CardTitle>
-          <CardDescription>
-            The solver adapts hints around your class level, your recent struggles, and whether your own answer is already close.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="app-solve-composer">
-          <div className="app-field-grid">
-            <div className="app-field">
-              <label className="app-field__label">Class</label>
-              <div className="app-select-wrap">
-                <select
-                  className="app-select"
-                  onChange={(event) => setClassLevel(Number(event.target.value))}
-                  value={classLevel}
-                >
-                  {classLevels.map((value) => (
-                    <option key={value} value={value}>
-                      {`Class ${value}`}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="app-select-icon" size={16} />
-              </div>
-            </div>
-            <div className="app-field">
-              <label className="app-field__label">Your answer</label>
-              <Input
-                onChange={(event) => setStudentAnswer(event.target.value)}
-                placeholder="Optional"
-                value={studentAnswer}
-              />
-            </div>
-          </div>
-
-          <div className="app-field">
-            <label className="app-field__label">Question</label>
-            <Textarea
-              onChange={(event) => setQuestion(event.target.value)}
-              placeholder="Ask a question or paste it here..."
-              rows={5}
-              value={question}
-            />
-          </div>
-
-          <div className="app-action-row">
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              size="default"
-              type="button"
-              variant="outline"
-            >
-              <Camera size={16} />
-              Snap photo
-            </Button>
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              size="default"
-              type="button"
-              variant="secondary"
-            >
-              <FileUp size={16} />
-              Upload PDF
-            </Button>
-            <Button
-              fullWidth
-              onClick={() => solve.mutate()}
-              size="lg"
-              type="button"
-              variant="default"
-              disabled={question.trim().length < 3 || busy}
-            >
-              {busy ? 'Solving...' : 'Solve'}
-              <ArrowRight size={16} />
-            </Button>
-          </div>
-
-          {uploadName ? (
-            <div className="app-inline-meta">
-              <Badge variant="secondary">{uploadName}</Badge>
-              <span className="app-form-note">{ocrSolve.isPending ? 'Reading your upload...' : 'Latest upload ready'}</span>
-            </div>
-          ) : null}
-
-          <input
-            accept="image/*,application/pdf"
-            onChange={(event) => handleOcrFile(event.target.files?.[0] ?? null)}
-            ref={fileInputRef}
-            style={{ display: 'none' }}
-            type="file"
-          />
-        </CardContent>
-      </Card>
-
-      <div
-        className="app-dropzone"
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          handleOcrFile(event.dataTransfer.files?.[0] ?? null);
-        }}
-      >
-        <div className="app-dropzone__icon">
-          <Upload size={22} />
-        </div>
-        <div className="app-dropzone__title">Drop an image or document here</div>
-        <p className="app-dropzone__description">
-          OCR works with screenshots, photos, and PDFs. You can also paste from your clipboard directly.
-        </p>
-      </div>
-
-      {error ? (
-        <Card>
-          <CardContent className="app-stack">
-            <Badge variant="destructive">Solver issue</Badge>
-            <div className="app-form-note" style={{ color: 'var(--app-danger)' }}>{error}</div>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <SectionHeading meta={solveResult ? `${solveResult.detected.chapter} · ${solveResult.detected.topic}` : 'Guided hints'} title="Tutor view" />
-
-      {solveResult ? (
-        <div className="app-solve-result">
-          <Card>
-            <CardContent className="app-solve-result__answer">
-              <div className="app-inline-meta">
-                <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
-                <Badge variant={resultTone(solveResult)}>{solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}</Badge>
-                <Badge variant="chip">{`${Math.round(solveResult.verification.confidence * 100)}% confidence`}</Badge>
-              </div>
-              <div className="app-solve-result__value">{solveResult.answer}</div>
-              <div className="app-form-note">
-                {`Verified via ${solveResult.verification.method.toUpperCase()} · ${solveResult.verification.isVerified ? 'checked' : 'best effort'}`}
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="app-insight">
-            <div className="app-insight__icon">
-              <Lightbulb size={18} />
-            </div>
-            <div>
-              <div className="app-insight__eyebrow">Tutor insight</div>
-              <div className="app-insight__text">
-                {solveResult.personalizedLearning ?? solveResult.hints[0] ?? 'Start by naming the concept before moving to the algebra.'}
-              </div>
-            </div>
-          </div>
-
-          <Card>
+      <div className="app-solve-shell">
+        <div className="app-solve-main">
+          <Card className="app-solve-hero">
             <CardHeader>
-              <CardTitle>Why this works</CardTitle>
-              <CardDescription>{solveResult.detected.chapter}</CardDescription>
+              <CardTitle>Ask your next problem</CardTitle>
+              <CardDescription>
+                The solver adapts hints around your class level, your recent struggles, and whether your own answer is already close.
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>{solveResult.explanation}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Step path</CardTitle>
-              <CardDescription>Use these prompts to replay the logic on your own.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="app-step-list">
-                {solveSteps.map((step, index) => (
-                  <div key={`${step.title}-${index}`} className="app-step">
-                    <div className="app-step__index">{index + 1}</div>
-                    <div className="app-step__title">{step.title}</div>
-                    <div className="app-step__body">{step.body}</div>
+            <CardContent className="app-solve-composer">
+              <div className="app-field-grid">
+                <div className="app-field">
+                  <label className="app-field__label">Class</label>
+                  <div className="app-select-wrap">
+                    <select
+                      className="app-select"
+                      onChange={(event) => setClassLevel(Number(event.target.value))}
+                      value={classLevel}
+                    >
+                      {classLevels.map((value) => (
+                        <option key={value} value={value}>
+                          {`Class ${value}`}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="app-select-icon" size={16} />
                   </div>
-                ))}
+                </div>
+                <div className="app-field">
+                  <label className="app-field__label">Your answer</label>
+                  <Input
+                    onChange={(event) => setStudentAnswer(event.target.value)}
+                    placeholder="Optional"
+                    value={studentAnswer}
+                  />
+                </div>
               </div>
+
+              <div className="app-field">
+                <label className="app-field__label">Question</label>
+                <Textarea
+                  onChange={(event) => setQuestion(event.target.value)}
+                  placeholder="Paste the full problem, type the doubt, or drop the worksheet wording here..."
+                  rows={7}
+                  value={question}
+                />
+              </div>
+
+              <div className="app-action-row">
+                <Button
+                  onClick={() => fileInputRef.current?.click()}
+                  size="default"
+                  type="button"
+                  variant="outline"
+                >
+                  <Camera size={16} />
+                  Snap photo
+                </Button>
+                <Button
+                  onClick={() => fileInputRef.current?.click()}
+                  size="default"
+                  type="button"
+                  variant="secondary"
+                >
+                  <FileUp size={16} />
+                  Upload PDF
+                </Button>
+                <Button
+                  fullWidth
+                  onClick={() => solve.mutate()}
+                  size="lg"
+                  type="button"
+                  variant="default"
+                  disabled={question.trim().length < 3 || busy}
+                >
+                  {busy ? 'Solving...' : 'Solve with context'}
+                  <ArrowRight size={16} />
+                </Button>
+              </div>
+
+              {uploadName ? (
+                <div className="app-inline-meta">
+                  <Badge variant="secondary">{uploadName}</Badge>
+                  <span className="app-form-note">{ocrSolve.isPending ? 'Reading your upload...' : 'Latest upload ready'}</span>
+                </div>
+              ) : null}
+
+              <input
+                accept="image/*,application/pdf"
+                onChange={(event) => handleOcrFile(event.target.files?.[0] ?? null)}
+                ref={fileInputRef}
+                style={{ display: 'none' }}
+                type="file"
+              />
             </CardContent>
           </Card>
 
-          {(solveResult.hints.length > 0 || solveResult.nextPractice.length > 0) ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Keep going</CardTitle>
-                <CardDescription>One more hint and a few next-problem suggestions.</CardDescription>
-              </CardHeader>
-              <CardContent className="app-stack">
-                {solveResult.hints.length > 0 ? (
-                  <div className="app-compact-list">
-                    {solveResult.hints.slice(0, 3).map((hint, index) => (
-                      <div key={`${hint}-${index}`} className="app-compact-item">
-                        <div className="app-compact-item__dot" />
-                        <div className="app-compact-item__text">{hint}</div>
+          <div
+            className="app-dropzone"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              handleOcrFile(event.dataTransfer.files?.[0] ?? null);
+            }}
+          >
+            <div className="app-dropzone__icon">
+              <Upload size={22} />
+            </div>
+            <div className="app-dropzone__title">Drop an image or document here</div>
+            <p className="app-dropzone__description">
+              OCR works with screenshots, photos, and PDFs. You can also paste from your clipboard directly.
+            </p>
+          </div>
+
+          {solveResult ? (
+            <div className="app-solve-detail-grid">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Why this works</CardTitle>
+                  <CardDescription>{solveResult.detected.chapter}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>{solveResult.explanation}</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Step path</CardTitle>
+                  <CardDescription>Use these prompts to replay the logic on your own.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="app-step-list">
+                    {solveSteps.map((step, index) => (
+                      <div key={`${step.title}-${index}`} className="app-step">
+                        <div className="app-step__index">{index + 1}</div>
+                        <div className="app-step__title">{step.title}</div>
+                        <div className="app-step__body">{step.body}</div>
                       </div>
                     ))}
                   </div>
-                ) : null}
+                </CardContent>
+              </Card>
+            </div>
+          ) : null}
+        </div>
 
-                {solveResult.nextPractice.length > 0 ? (
-                  <div className="app-inline-meta">
-                    {solveResult.nextPractice.slice(0, 3).map((item, index) => (
-                      <Badge key={`${item}-${index}`} variant="chip">
-                        {item}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : null}
+        <div className="app-solve-side">
+          {error ? (
+            <Card>
+              <CardContent className="app-stack">
+                <Badge variant="destructive">Solver issue</Badge>
+                <div className="app-form-note" style={{ color: 'var(--app-danger)' }}>{error}</div>
               </CardContent>
             </Card>
           ) : null}
+
+          <Card className="app-solve-assist-card">
+            <CardContent className="app-panel-stack">
+              <SectionHeading
+                meta={solveResult ? `${solveResult.detected.chapter} · ${solveResult.detected.topic}` : 'Guided hints'}
+                title="Tutor view"
+              />
+
+              {solveResult ? (
+                <div className="app-solve-result">
+                  <div className="app-solve-result__answer">
+                    <div className="app-inline-meta">
+                      <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
+                      <Badge variant={resultTone(solveResult)}>
+                        {solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}
+                      </Badge>
+                      <Badge variant="chip">{`${Math.round(solveResult.verification.confidence * 100)}% confidence`}</Badge>
+                    </div>
+                    <div className="app-solve-result__value">{solveResult.answer}</div>
+                    <div className="app-form-note">
+                      {`Verified via ${solveResult.verification.method.toUpperCase()} · ${solveResult.verification.isVerified ? 'checked' : 'best effort'}`}
+                    </div>
+                  </div>
+
+                  <div className="app-insight">
+                    <div className="app-insight__icon">
+                      <Lightbulb size={18} />
+                    </div>
+                    <div>
+                      <div className="app-insight__eyebrow">Tutor insight</div>
+                      <div className="app-insight__text">
+                        {solveResult.personalizedLearning ?? solveResult.hints[0] ?? 'Start by naming the concept before moving to the algebra.'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {(solveResult.hints.length > 0 || solveResult.nextPractice.length > 0) ? (
+                    <Card className="app-solve-sidecard">
+                      <CardHeader>
+                        <CardTitle>Keep going</CardTitle>
+                        <CardDescription>One more hint and a few next-problem suggestions.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="app-stack">
+                        {solveResult.hints.length > 0 ? (
+                          <div className="app-compact-list">
+                            {solveResult.hints.slice(0, 3).map((hint, index) => (
+                              <div key={`${hint}-${index}`} className="app-compact-item">
+                                <div className="app-compact-item__dot" />
+                                <div className="app-compact-item__text">{hint}</div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
+
+                        {solveResult.nextPractice.length > 0 ? (
+                          <div className="app-inline-meta">
+                            {solveResult.nextPractice.slice(0, 3).map((item, index) => (
+                              <Badge key={`${item}-${index}`} variant="chip">
+                                {item}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : null}
+                      </CardContent>
+                    </Card>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="app-panel-stack">
+                  <EmptyState
+                    description="Once you solve a question, this side switches into hints, explanation, and next-practice mode."
+                    title="No problem solved yet"
+                  />
+                  <Card className="app-solve-sidecard">
+                    <CardContent className="app-panel-stack">
+                      <SectionHeading meta="flow" title="How this lane works" />
+                      <div className="app-focus-list">
+                        <div className="app-focus-item">
+                          <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
+                          <div className="app-focus-item__body">
+                            <div className="app-focus-item__title">Paste or scan the problem</div>
+                            <div className="app-focus-item__meta">Text, screenshot, and PDF questions can all enter the same solver lane.</div>
+                          </div>
+                        </div>
+                        <div className="app-focus-item">
+                          <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
+                          <div className="app-focus-item__body">
+                            <div className="app-focus-item__title">Bring your own attempt</div>
+                            <div className="app-focus-item__meta">If you already tried it, the hints become more diagnostic instead of generic.</div>
+                          </div>
+                        </div>
+                        <div className="app-focus-item">
+                          <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
+                          <div className="app-focus-item__body">
+                            <div className="app-focus-item__title">Replay the logic</div>
+                            <div className="app-focus-item__meta">Every solved problem should leave behind a next-practice trail and a clearer chapter lens.</div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="app-solve-sidecard">
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="ocr ready" title="Input shortcuts" />
+              <div className="app-focus-list">
+                <div className="app-focus-item">
+                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
+                  <div className="app-focus-item__body">
+                    <div className="app-focus-item__title">Drop from clipboard</div>
+                    <div className="app-focus-item__meta">Paste screenshots directly and the OCR lane will pick them up.</div>
+                  </div>
+                </div>
+                <div className="app-focus-item">
+                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
+                  <div className="app-focus-item__body">
+                    <div className="app-focus-item__title">Use PDFs for worksheets</div>
+                    <div className="app-focus-item__meta">The upload lane is designed for printed assignments, not just single problems.</div>
+                  </div>
+                </div>
+              </div>
+              <Button onClick={() => fileInputRef.current?.click()} variant="subtle">
+                <ScanText size={16} />
+                Open OCR upload
+              </Button>
+            </CardContent>
+          </Card>
         </div>
-      ) : (
-        <EmptyState
-          description="Once you solve a question, this space will switch into hints, explanation, and next-practice mode."
-          title="No problem solved yet"
-        />
-      )}
+      </div>
     </AppScaffold>
   );
 }

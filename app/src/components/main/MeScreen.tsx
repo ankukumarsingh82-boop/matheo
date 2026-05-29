@@ -48,18 +48,19 @@ export function MeScreen() {
 
       <PageIntro
         title="Me"
-        description="Account settings, reports, install controls, and admin tools live here so the study flow stays clean everywhere else."
+        description="This is the account lounge, not a leftovers tab. Reports, install controls, settings, and role-specific tools all live here without polluting the study flow."
       />
 
-      <div className="app-dashboard-layout">
-        <div className="app-panel-stack">
-          <Card className="app-profile-card">
-            <CardContent className="app-profile-card__content">
-              <Avatar className="app-topbar__avatar" style={{ height: 72, width: 72 }}>
+      <div className="app-me-shell">
+        <div className="app-me-main">
+          <Card className="app-me-hero">
+            <CardContent className="app-me-hero__content">
+              <Avatar className="app-topbar__avatar" style={{ height: 84, width: 84 }}>
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
-              <div className="app-profile-card__body">
-                <div className="app-profile-card__name">{userName}</div>
+              <div className="app-me-hero__body">
+                <span className="app-inline-metric">Account lounge</span>
+                <h2 className="app-me-hero__title">{userName}</h2>
                 <div className="app-profile-card__email">{me.data?.email ?? '—'}</div>
                 <div className="app-inline-meta">
                   <Badge variant="default">{me.data?.role ?? 'STUDENT'}</Badge>
@@ -78,51 +79,39 @@ export function MeScreen() {
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="reports" title="Shortcuts" />
-              <div className="app-link-list">
-                <Card className="app-link-card" onClick={() => navigate('/app/report')}>
-                  <CardContent className="app-link-card__content">
-                    <div className="app-link-card__icon">
-                      <BarChart3 size={18} />
-                    </div>
-                    <div className="app-link-card__body">
-                      <div className="app-link-card__title">Weekly report</div>
-                      <div className="app-link-card__description">Mentor summary, study time, accuracy trends, and the next concept focus.</div>
-                    </div>
-                  </CardContent>
-                </Card>
+              <SectionHeading meta="shortcuts" title="Control center" />
+              <div className="app-shortcut-grid">
+                <button className="app-shortcut-card" onClick={() => navigate('/app/report')} type="button">
+                  <div className="app-shortcut-card__icon">
+                    <BarChart3 size={18} />
+                  </div>
+                  <div className="app-shortcut-card__title">Weekly report</div>
+                  <div className="app-shortcut-card__description">Mentor summary, study time, accuracy trends, and the next concept focus.</div>
+                </button>
 
-                <Card className="app-link-card" onClick={() => navigate('/app/me/settings')}>
-                  <CardContent className="app-link-card__content">
-                    <div className="app-link-card__icon">
-                      <Settings size={18} />
-                    </div>
-                    <div className="app-link-card__body">
-                      <div className="app-link-card__title">Settings</div>
-                      <div className="app-link-card__description">Privacy, data controls, reminders, and account details.</div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <button className="app-shortcut-card" onClick={() => navigate('/app/me/settings')} type="button">
+                  <div className="app-shortcut-card__icon">
+                    <Settings size={18} />
+                  </div>
+                  <div className="app-shortcut-card__title">Settings</div>
+                  <div className="app-shortcut-card__description">Privacy, data controls, reminders, and account details.</div>
+                </button>
 
                 {me.data?.role === 'ADMIN' ? (
-                  <Card className="app-link-card" onClick={() => navigate('/app/admin/ingest')}>
-                    <CardContent className="app-link-card__content">
-                      <div className="app-link-card__icon">
-                        <ShieldCheck size={18} />
-                      </div>
-                      <div className="app-link-card__body">
-                        <div className="app-link-card__title">Content ingestion</div>
-                        <div className="app-link-card__description">Review drafts, upload source material, and publish new lessons.</div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <button className="app-shortcut-card" onClick={() => navigate('/app/admin/ingest')} type="button">
+                    <div className="app-shortcut-card__icon">
+                      <ShieldCheck size={18} />
+                    </div>
+                    <div className="app-shortcut-card__title">Content ingestion</div>
+                    <div className="app-shortcut-card__description">Review drafts, upload source material, and publish new lessons.</div>
+                  </button>
                 ) : null}
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="app-panel-stack">
+        <div className="app-me-side">
           <Card className="app-mentor-card">
             <div className="app-mentor-card__eyebrow">Account snapshot</div>
             <div className="app-mentor-card__quote">

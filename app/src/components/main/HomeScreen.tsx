@@ -1,6 +1,16 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, Download, NotebookText, Sparkles, Target } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  BookOpen,
+  ClipboardList,
+  Download,
+  PenSquare,
+  Sparkles,
+  Target,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -102,6 +112,9 @@ export function HomeScreen() {
     return date.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
   });
 
+  const featuredPlan = today.data?.[0] ?? null;
+  const queuePlans = today.data?.slice(1, 4) ?? [];
+
   async function openPlan(card: RecommendCard) {
     track('today.card.click', {
       unitId: card.unitId,
@@ -128,6 +141,37 @@ export function HomeScreen() {
     navigate('/app/learn');
   }
 
+  const launchTiles = [
+    {
+      key: 'mastery',
+      title: 'Open chapter map',
+      body: 'Jump into the lesson graph and pick a chapter to tighten.',
+      icon: BookOpen,
+      action: () => navigate('/app/learn'),
+    },
+    {
+      key: 'solve',
+      title: 'Drop a question',
+      body: 'Use the solver for hints, OCR, and next-practice direction.',
+      icon: PenSquare,
+      action: () => navigate('/app/solve'),
+    },
+    {
+      key: 'mocks',
+      title: 'Run a mock',
+      body: 'Start a timed diagnostic or a quick chapter pressure test.',
+      icon: ClipboardList,
+      action: () => navigate('/app/mocks'),
+    },
+    {
+      key: 'report',
+      title: 'Check the week',
+      body: 'See accuracy, study time, and where the next focus should land.',
+      icon: BarChart3,
+      action: () => navigate('/app/report'),
+    },
+  ];
+
   return (
     <AppScaffold footer={<TabBar />}>
       <AppTopBar
@@ -136,29 +180,71 @@ export function HomeScreen() {
         contextLabel={`${classLabel} Math`}
       />
 
-      <PageIntro
-        eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
-        title={`Good morning, ${firstName}.`}
-        description="Your daily plan, recovery loops, mocks, and weekly signals now share one responsive study workspace."
-      />
+      <div className="app-home-shell">
+        <div className="app-home-main">
+          <PageIntro
+            className="app-home-intro"
+            eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
+            title={`Good morning, ${firstName}.`}
+            description="Start from the right chapter, the right question, or the right timed pressure. Everything important should be one move away."
+          />
 
-      <div className="app-dashboard-layout">
-        <div className="app-panel-stack">
-          <Card className="app-hero-card">
-            <div className="app-hero-card__eyebrow">Today&apos;s trajectory</div>
-            <div className="app-hero-card__title">Build mastery with smaller, smarter sessions.</div>
-            <p className="app-hero-card__description">
-              Keep the streak alive, close one weak chapter, and let the solver turn fresh mistakes into practice.
-            </p>
-            <div className="app-hero-card__meta">
-              <Badge>NCERT aligned</Badge>
-              <Badge>{summary.data?.streakDays ?? 0} day streak</Badge>
-              <Badge>{summary.data?.todayGoalMinutes ?? 25}m target</Badge>
-              {canInstall ? <Badge>Install ready</Badge> : null}
-            </div>
-          </Card>
+          <div className="app-home-topgrid">
+            <Card className="app-mission-card">
+              <CardContent className="app-mission-card__content">
+                <div className="app-mission-card__eyebrow">Study orchestration</div>
+                <h2 className="app-mission-card__title">
+                  Stop bouncing between tools.
+                  <span> Recover weak ideas, solve in context, and test under pressure.</span>
+                </h2>
+                <p className="app-mission-card__description">
+                  Matheo now behaves like a proper study operating system: the chapter map, solver, mocks, reports, and mistake loops are meant to feed each other.
+                </p>
+                <div className="app-mission-card__meta">
+                  <Badge>NCERT aligned</Badge>
+                  <Badge>{summary.data?.streakDays ?? 0} day streak</Badge>
+                  <Badge>{summary.data?.todayGoalMinutes ?? 25}m target</Badge>
+                  <Badge>{summary.data?.weeklyAccuracy ?? 0}% accuracy</Badge>
+                </div>
+              </CardContent>
+            </Card>
 
-          <div className="app-grid-2">
+            <Card className="app-command-card">
+              <CardContent className="app-command-card__content">
+                <SectionHeading meta="launch pad" title="Start from intent" />
+                <div className="app-launch-grid">
+                  {launchTiles.map((tile) => {
+                    const Icon = tile.icon;
+                    return (
+                      <button key={tile.key} className="app-launch-tile" onClick={tile.action} type="button">
+                        <div className="app-launch-tile__icon">
+                          <Icon size={18} />
+                        </div>
+                        <div className="app-launch-tile__body">
+                          <div className="app-launch-tile__title">{tile.title}</div>
+                          <div className="app-launch-tile__text">{tile.body}</div>
+                        </div>
+                        <ArrowUpRight size={16} />
+                      </button>
+                    );
+                  })}
+                </div>
+                {canInstall ? (
+                  <button className="app-command-card__install" onClick={() => void install()} type="button">
+                    <Download size={16} />
+                    Install the PWA for standalone launch
+                  </button>
+                ) : installed ? (
+                  <div className="app-command-card__install app-command-card__install--ready">
+                    <Sparkles size={16} />
+                    Standalone app already installed
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="app-grid-2 app-home-metrics">
             <MetricPanel
               label="Daily streak"
               meta={(summary.data?.streakDays ?? 0) >= 7 ? 'Momentum is working' : 'Start a streak today'}
@@ -185,119 +271,177 @@ export function HomeScreen() {
             />
           </div>
 
-          <SectionHeading meta={`${today.data?.length ?? 0} cards`} title="Today’s plan" />
-          {today.isLoading ? (
-            <EmptyState description="Pulling your next lessons and reviews." title="Loading plan" />
-          ) : today.data && today.data.length > 0 ? (
-            <div className="app-list">
-              {today.data.slice(0, 4).map((card, index) => {
-                const isAlert = card.type === 'review';
-
-                return (
-                  <Card
-                    key={`${card.title}-${index}`}
-                    className={`app-plan-card${isAlert ? ' app-plan-card--alert' : ''}`}
-                    onClick={() => openPlan(card)}
+          <Card className="app-session-board">
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta={`${today.data?.length ?? 0} queued`} title="Today board" />
+              {today.isLoading ? (
+                <EmptyState description="Pulling your next lessons and reviews." title="Loading plan" />
+              ) : featuredPlan ? (
+                <div className="app-session-board__layout">
+                  <button
+                    className={`app-plan-feature${featuredPlan.type === 'review' ? ' app-plan-feature--alert' : ''}`}
+                    onClick={() => openPlan(featuredPlan)}
+                    type="button"
                   >
-                    <CardContent className="app-plan-card__content">
-                      <div className="app-plan-card__symbol">{planSymbol(card.type)}</div>
-                      <div className="app-plan-card__body">
-                        <div className="app-plan-card__row">
-                          <Badge variant={isAlert ? 'warning' : 'secondary'}>{card.tag}</Badge>
-                          <span className="app-plan-card__meta">{card.time}</span>
-                        </div>
-                        <div>
-                          <h3 className="app-plan-card__title">{card.title}</h3>
-                          <p className="app-plan-card__description">{card.reason || `${card.unit} · continue from your last session`}</p>
-                        </div>
-                        <div className="app-plan-card__footer">
-                          <Button size="sm" variant={isAlert ? 'secondary' : 'subtle'}>
-                            Open
-                            <ArrowRight size={14} />
-                          </Button>
-                          <span className="app-inline-metric">{card.unit}</span>
-                        </div>
+                    <div className="app-plan-feature__row">
+                      <Badge variant={featuredPlan.type === 'review' ? 'warning' : 'secondary'}>{featuredPlan.tag}</Badge>
+                      <span className="app-plan-feature__time">{featuredPlan.time}</span>
+                    </div>
+                    <div className="app-plan-feature__symbol">{planSymbol(featuredPlan.type)}</div>
+                    <h3 className="app-plan-feature__title">{featuredPlan.title}</h3>
+                    <p className="app-plan-feature__description">
+                      {featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`}
+                    </p>
+                    <div className="app-plan-feature__footer">
+                      <span className="app-inline-metric">{featuredPlan.unit}</span>
+                      <span className="app-plan-feature__cta">
+                        Open
+                        <ArrowRight size={14} />
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="app-plan-queue">
+                    {queuePlans.length > 0 ? (
+                      queuePlans.map((card, index) => (
+                        <button key={`${card.title}-${index}`} className="app-plan-queue__item" onClick={() => openPlan(card)} type="button">
+                          <div className="app-plan-queue__symbol">{planSymbol(card.type)}</div>
+                          <div className="app-plan-queue__body">
+                            <div className="app-plan-queue__row">
+                              <span className="app-plan-queue__title">{card.title}</span>
+                              <span className="app-plan-queue__time">{card.time}</span>
+                            </div>
+                            <div className="app-plan-queue__text">{card.reason || card.unit}</div>
+                          </div>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="app-plan-queue__empty">
+                        <div className="app-plan-queue__empty-title">Only one strong recommendation right now</div>
+                        <div className="app-plan-queue__empty-text">Complete it, then the next items will queue behind it.</div>
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <EmptyState
-              description="You can start with a concept lesson, a solver question, or a mock exam."
-              title="No plan yet"
-            />
-          )}
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="app-launch-grid">
+                  {launchTiles.slice(0, 3).map((tile) => {
+                    const Icon = tile.icon;
+                    return (
+                      <button key={tile.key} className="app-launch-tile app-launch-tile--empty" onClick={tile.action} type="button">
+                        <div className="app-launch-tile__icon">
+                          <Icon size={18} />
+                        </div>
+                        <div className="app-launch-tile__body">
+                          <div className="app-launch-tile__title">{tile.title}</div>
+                          <div className="app-launch-tile__text">{tile.body}</div>
+                        </div>
+                        <ArrowUpRight size={16} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="app-home-bottom-grid">
+            <Card>
+              <CardContent className="app-panel-stack">
+                <SectionHeading meta={`${recentNotes.data?.length ?? 0} fresh`} title="Recent mistake loops" />
+                {recentNotes.data && recentNotes.data.length > 0 ? (
+                  <div className="app-home-note-list">
+                    {recentNotes.data.slice(0, 3).map((note) => (
+                      <button key={note.id} className="app-home-note" onClick={() => navigate('/app/notes')} type="button">
+                        <div className="app-home-note__icon">
+                          <Target size={16} />
+                        </div>
+                        <div className="app-home-note__body">
+                          <div className="app-home-note__title">{note.unit}</div>
+                          <div className="app-home-note__text">{note.insight}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    description="Solved questions that need review will show up here as soon as the loops begin."
+                    title="No fresh mistakes yet"
+                  />
+                )}
+                <Button onClick={() => navigate('/app/notes')} variant="secondary">
+                  Review note library
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="app-panel-stack">
+                <SectionHeading meta="weekly snapshot" title="Report preview" />
+                <div className="app-home-report">
+                  <div className="app-home-report__metric">
+                    <span className="app-home-report__label">Study time</span>
+                    <span className="app-home-report__value">{(report.data?.totalHours ?? 0).toFixed(1)}h</span>
+                  </div>
+                  <div className="app-home-report__metric">
+                    <span className="app-home-report__label">Problems</span>
+                    <span className="app-home-report__value">{report.data?.problemsSolved ?? 0}</span>
+                  </div>
+                  <div className="app-home-report__metric">
+                    <span className="app-home-report__label">Accuracy</span>
+                    <span className="app-home-report__value">{report.data?.accuracyPct ?? 0}%</span>
+                  </div>
+                </div>
+                <div className="app-form-note">
+                  Use the weekly view to decide whether you should spend the next block on chapter recovery, solver practice, or a mock.
+                </div>
+                <Button onClick={() => navigate('/app/report')} variant="secondary">
+                  <BarChart3 size={16} />
+                  Open weekly report
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        <div className="app-panel-stack">
+        <div className="app-home-side">
           <Card className="app-mentor-card">
             <div className="app-mentor-card__eyebrow">AI mentor</div>
             <div className="app-mentor-card__quote">
               {mentor.data?.message
                 ? `“${mentor.data.message.replace(/^"|"$/g, '')}”`
-                : '“Start one focused session and this space will begin coaching the week.”'}
+                : '“No study data this week yet. Pick a lane and let the system start shaping your next moves.”'}
             </div>
             <div className="app-mentor-card__meta">
-              {mentor.data?.strength ?? 'Your strongest signals and next goal will start showing up after a few completed sessions.'}
+              {mentor.data?.strength ?? 'Your strongest signals and next-goal brief will appear here once the week has enough evidence.'}
             </div>
           </Card>
 
-          {canInstall ? (
-            <Card>
-              <CardContent className="app-note-preview">
-                <div className="app-note-preview__icon">
-                  <Download size={18} />
-                </div>
-                <div className="app-note-preview__body">
-                  <div className="app-note-preview__title">Install Matheo</div>
-                  <div className="app-note-preview__text">Save this workspace to your device for faster launch and standalone study mode.</div>
-                </div>
-                <Button onClick={() => void install()} size="sm" variant="subtle">Install</Button>
-              </CardContent>
-            </Card>
-          ) : installed ? (
-            <Card>
-              <CardContent className="app-note-preview">
-                <div className="app-note-preview__icon">
-                  <Sparkles size={18} />
-                </div>
-                <div className="app-note-preview__body">
-                  <div className="app-note-preview__title">PWA installed</div>
-                  <div className="app-note-preview__text">You’re already running the standalone version of the study workspace.</div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
-
-          <Card className="app-subject-card">
-            <CardContent className="app-stack">
+          <Card className="app-pulse-card">
+            <CardContent className="app-panel-stack">
               <SectionHeading meta={`${mastery.data?.length ?? 0} units`} title="Mastery pulse" />
-              <div className="app-subject-card__stat-row">
-                <div className="app-subject-card__stat">
-                  <span className="app-subject-card__stat-label">Average</span>
-                  <span className="app-subject-card__stat-value">{averageMastery}%</span>
+              <div className="app-pulse-card__stats">
+                <div className="app-pulse-card__stat">
+                  <span className="app-pulse-card__label">Average</span>
+                  <span className="app-pulse-card__value">{averageMastery}%</span>
                 </div>
-                <div className="app-subject-card__stat">
-                  <span className="app-subject-card__stat-label">Review zone</span>
-                  <span className="app-subject-card__stat-value">{reviewCount}</span>
+                <div className="app-pulse-card__stat">
+                  <span className="app-pulse-card__label">Review queue</span>
+                  <span className="app-pulse-card__value">{reviewCount}</span>
                 </div>
-                <div className="app-subject-card__stat">
-                  <span className="app-subject-card__stat-label">Target</span>
-                  <span className="app-subject-card__stat-value">85%</span>
+                <div className="app-pulse-card__stat">
+                  <span className="app-pulse-card__label">Target band</span>
+                  <span className="app-pulse-card__value">{gradeBand(summary.data?.expectedGrade ?? null)}</span>
                 </div>
               </div>
 
               {masteryRows.length > 0 ? (
-                <div className="app-stack">
+                <div className="app-pulse-card__list">
                   {masteryRows.map((row) => (
-                    <div key={row.unitId} className="app-stack" style={{ gap: 8 }}>
-                      <div className="app-section-heading" style={{ alignItems: 'center' }}>
-                        <span className="app-section-heading__title" style={{ fontSize: 14 }}>{row.subject}</span>
-                        <span className="app-section-heading__meta" style={{ color: row.value < 60 ? 'var(--app-danger)' : 'var(--app-primary)' }}>
-                          {row.value}%
-                        </span>
+                    <div key={row.unitId} className="app-pulse-card__row">
+                      <div className="app-pulse-card__row-meta">
+                        <span>{row.subject}</span>
+                        <span>{row.value}%</span>
                       </div>
                       <Progress value={row.value} />
                     </div>
@@ -305,8 +449,8 @@ export function HomeScreen() {
                 </div>
               ) : (
                 <EmptyState
-                  description="Your mastery bars will appear after you complete a few lessons or mocks."
-                  title="Mastery data is warming up"
+                  description="Finish a lesson, use the solver, or take a mock and the pulse board will start filling in."
+                  title="Mastery is warming up"
                 />
               )}
             </CardContent>
@@ -331,9 +475,9 @@ export function HomeScreen() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="app-signal-card">
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="weekly" title="Signals to act on" />
+              <SectionHeading meta="weekly read" title="Signals to act on" />
               <div className="app-focus-list">
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
@@ -352,45 +496,14 @@ export function HomeScreen() {
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                   <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Next report</div>
-                    <div className="app-focus-item__meta">Open the weekly view for mentor summary, focus chapters, and achievements.</div>
+                    <div className="app-focus-item__title">Next move</div>
+                    <div className="app-focus-item__meta">Use the report when you want the system to explain what to do next, not just show numbers.</div>
                   </div>
                 </div>
               </div>
-              <Button onClick={() => navigate('/app/report')} variant="secondary">
-                <BarChart3 size={16} />
+              <Button onClick={() => navigate('/app/report')} variant="subtle">
                 Open weekly report
               </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${recentNotes.data?.length ?? 0} recent`} title="Fresh mistakes" />
-              {recentNotes.data && recentNotes.data.length > 0 ? (
-                <div className="app-panel-stack">
-                  {recentNotes.data.map((note) => (
-                    <div key={note.id} className="app-note-preview">
-                      <div className="app-note-preview__icon">
-                        <Target size={18} />
-                      </div>
-                      <div className="app-note-preview__body">
-                        <div className="app-note-preview__title">{note.unit}</div>
-                        <div className="app-note-preview__text">{note.insight}</div>
-                      </div>
-                    </div>
-                  ))}
-                  <Button onClick={() => navigate('/app/notes')} variant="subtle">
-                    <NotebookText size={16} />
-                    Open notes library
-                  </Button>
-                </div>
-              ) : (
-                <EmptyState
-                  description="Solved questions that need review will appear here for quick follow-up."
-                  title="No fresh mistakes"
-                />
-              )}
             </CardContent>
           </Card>
         </div>

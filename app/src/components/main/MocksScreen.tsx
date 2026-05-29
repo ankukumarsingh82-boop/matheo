@@ -133,200 +133,278 @@ export function MocksScreen() {
 
       <PageIntro
         title="Mocks"
-        description="Mix full diagnostics, focused chapter tests, and redo exams so your score moves for the right reasons."
+        description="Use mocks as pressure with purpose: diagnose, rehearse weak chapters, and check whether your revision is actually turning into score movement."
       />
 
-      <div className="app-grid-2">
-        <MetricPanel
-          label="Best score"
-          meta={summary.data?.improvementSinceFirst ? `${summary.data.improvementSinceFirst > 0 ? '+' : ''}${summary.data.improvementSinceFirst} since first` : 'Personal best'}
-          value={summary.data?.bestScore != null ? `${summary.data.bestScore}` : '—'}
-        />
-        <MetricPanel
-          label="Latest band"
-          meta={summary.data?.lastScore != null ? `score ${summary.data.lastScore}` : 'Take a mock'}
-          value={gradeBand(summary.data?.expectedGrade ?? null)}
-        />
-        <MetricPanel
-          label="Average"
-          meta={summary.data?.scoreDelta != null ? `${summary.data.scoreDelta > 0 ? '+' : ''}${summary.data.scoreDelta} vs prev` : 'Last ten exams'}
-          value={summary.data?.avgScore != null ? `${summary.data.avgScore}` : '—'}
-        />
-        <MetricPanel label="Taken" meta="all attempts" value={`${summary.data?.attemptCount ?? 0}`} />
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Score trajectory</CardTitle>
-          <CardDescription>Recent exam shape and your 85-point target line.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {trajectory.data && trajectory.data.length > 0 ? (
-            <svg className="app-chart" viewBox="0 0 320 112">
-              {[40, 60, 80, 100].map((value) => {
-                const y = 112 - 18 - ((value - 40) / 60) * (112 - 36);
-                return (
-                  <g key={value}>
-                    <line x1="18" x2="302" y1={y} y2={y} stroke="rgba(44, 59, 55, 0.12)" strokeDasharray="3 4" />
-                    <text className="app-sparkline-label" fill="var(--app-text-muted)" textAnchor="end" x="14" y={y + 3}>
-                      {value}
-                    </text>
-                  </g>
-                );
-              })}
-              <line x1="18" x2="302" y1={chartPoints.targetY} y2={chartPoints.targetY} stroke="var(--app-accent)" strokeDasharray="4 4" />
-              <path d={chartPoints.area} fill="rgba(15, 99, 83, 0.12)" />
-              <path d={chartPoints.path} fill="none" stroke="var(--app-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
-              {chartPoints.points.map(([x, y, label], index) => (
-                <g key={`${label}-${index}`}>
-                  <circle cx={x} cy={y} fill={index === chartPoints.points.length - 1 ? 'var(--app-primary)' : '#fff'} r={index === chartPoints.points.length - 1 ? 4.5 : 3.2} stroke="var(--app-primary)" strokeWidth="2" />
-                  <text className="app-sparkline-label" fill="var(--app-text-muted)" textAnchor="middle" x={x} y="108">
-                    {label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          ) : (
-            <EmptyState description="Complete your first mock to unlock a score trend line." title="No exams yet" />
-          )}
-        </CardContent>
-      </Card>
-
-      <SectionHeading meta="start anytime" title="Take a mock" />
-      <div className="app-mock-grid">
-        {examTypes.map((type) => (
-          <Card
-            key={type.kind}
-            className="app-mock-card"
-            onClick={() => startExam(type.kind)}
-            style={{ background: type.tint, cursor: busy === type.kind ? 'wait' : 'pointer', opacity: busy === type.kind ? 0.65 : 1 }}
-          >
-            <CardContent className="app-mock-card__content">
-              <div className="app-mock-card__tag">{type.tag}</div>
-              <div className="app-mock-card__title">{busy === type.kind ? 'Preparing...' : type.title}</div>
-              <div className="app-mock-card__subtitle">{type.subtitle}</div>
+      <div className="app-mocks-shell">
+        <div className="app-mocks-main">
+          <Card className="app-mocks-hero">
+            <CardContent className="app-panel-stack">
+              <div className="app-mocks-hero__row">
+                <div className="app-mocks-hero__copy">
+                  <span className="app-inline-metric">Pressure lab</span>
+                  <h2 className="app-mocks-hero__title">Diagnose, then simulate.</h2>
+                  <p className="app-mocks-hero__description">
+                    The best mock setup is the one that tells you what to do after the timer ends, not just how many marks you missed.
+                  </p>
+                </div>
+                <div className="app-mocks-hero__stats">
+                  <div className="app-mocks-hero__stat">
+                    <span className="app-inline-metric">Latest band</span>
+                    <strong>{gradeBand(summary.data?.expectedGrade ?? null)}</strong>
+                  </div>
+                  <div className="app-mocks-hero__stat">
+                    <span className="app-inline-metric">Attempts</span>
+                    <strong>{summary.data?.attemptCount ?? 0}</strong>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
 
-      <SectionHeading meta="adaptive" title="Build an assessment" />
-      <div className="app-list">
-        <Card>
-          <CardContent className="app-stack">
-            <div className="app-section-heading">
-              <h3 className="app-section-heading__title">Weekly check</h3>
-              <Badge variant="default">{`${questionCount} questions`}</Badge>
-            </div>
-            <div className="app-form-note">Pull a balanced set from your weak zones and recent study patterns.</div>
-            <Button disabled={assessmentBusy} onClick={() => weeklyAssessment.mutate()} variant="subtle">
-              {weeklyAssessment.isPending ? 'Building...' : 'Generate weekly assessment'}
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="app-stack">
-            <div className="app-section-heading">
-              <h3 className="app-section-heading__title">Chapter test</h3>
-              <Badge variant="accent">Focus mode</Badge>
-            </div>
-            <div className="app-field-grid">
-              <div className="app-field">
-                <label className="app-field__label">Class</label>
-                <div className="app-select-wrap">
-                  <select
-                    className="app-select"
-                    onChange={(event) => {
-                      setClassLevel(event.target.value as NcertClass);
-                      setChapter('');
-                    }}
-                    value={classLevel}
-                  >
-                    {classOrder.map((currentClass) => (
-                      <option key={currentClass} value={currentClass}>
-                        {currentClass.replace('CLASS_', 'Class ')}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="app-select-icon" size={16} />
-                </div>
-              </div>
-              <div className="app-field">
-                <label className="app-field__label">Chapter</label>
-                <div className="app-select-wrap">
-                  <select
-                    className="app-select"
-                    disabled={chapters.isLoading}
-                    onChange={(event) => setChapter(event.target.value)}
-                    value={chapter}
-                  >
-                    <option value="">
-                      {chapters.isLoading ? 'Loading...' : chapters.data?.length ? 'Pick a chapter' : 'No chapters'}
-                    </option>
-                    {(chapters.data ?? []).map((item) => (
-                      <option key={item.chapterCode} value={item.chapterCode}>
-                        {`${item.chapterNumber}. ${item.title}`}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="app-select-icon" size={16} />
-                </div>
-              </div>
-            </div>
-            <Button disabled={assessmentBusy || !chapter} onClick={() => chapterAssessment.mutate()} variant="secondary">
-              {chapterAssessment.isPending ? 'Building...' : 'Generate chapter test'}
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      {message ? (
-        <Card>
-          <CardContent>
-            <div className="app-form-note">{message}</div>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {assessment ? (
-        <>
-          <SectionHeading meta={`${assessment.durationMinutes} min`} title={assessment.title} />
-          <div className="app-list">
-            {assessment.questions.slice(0, 6).map((question, index) => (
-              <Card key={question.questionId ?? index}>
-                <CardContent className="app-stack">
-                  <div className="app-inline-meta">
-                    <Badge variant="secondary">{`Q${index + 1}`}</Badge>
-                    <span className="app-inline-metric">{`Level ${question.difficultyLevel}/5`}</span>
-                  </div>
-                  <div className="app-form-note" style={{ color: 'var(--app-text)' }}>{question.body}</div>
-                  {question.adaptiveReason ? <div className="app-form-note">{question.adaptiveReason}</div> : null}
-                </CardContent>
-              </Card>
-            ))}
+          <div className="app-grid-2">
+            <MetricPanel
+              label="Best score"
+              meta={summary.data?.improvementSinceFirst ? `${summary.data.improvementSinceFirst > 0 ? '+' : ''}${summary.data.improvementSinceFirst} since first` : 'Personal best'}
+              value={summary.data?.bestScore != null ? `${summary.data.bestScore}` : '—'}
+            />
+            <MetricPanel
+              label="Latest band"
+              meta={summary.data?.lastScore != null ? `score ${summary.data.lastScore}` : 'Take a mock'}
+              value={gradeBand(summary.data?.expectedGrade ?? null)}
+            />
+            <MetricPanel
+              label="Average"
+              meta={summary.data?.scoreDelta != null ? `${summary.data.scoreDelta > 0 ? '+' : ''}${summary.data.scoreDelta} vs prev` : 'Last ten exams'}
+              value={summary.data?.avgScore != null ? `${summary.data.avgScore}` : '—'}
+            />
+            <MetricPanel label="Taken" meta="all attempts" value={`${summary.data?.attemptCount ?? 0}`} />
           </div>
-        </>
-      ) : null}
 
-      <SectionHeading meta={`${results.data?.length ?? 0} total`} title="Recent results" />
-      {results.data && results.data.length > 0 ? (
-        <div className="app-link-list">
-          {results.data.slice(0, 3).map((result) => (
-            <Card key={result.id} className="app-link-card" onClick={() => navigate(`/app/mocks/result/${result.id}`)}>
-              <CardContent className="app-link-card__content">
-                <div className="app-link-card__icon">{result.score}</div>
-                <div className="app-link-card__body">
-                  <div className="app-link-card__title">{result.name}</div>
-                  <div className="app-link-card__description">{`${result.date} · ${gradeBand(result.grade)} · P${result.percentile} · ${result.time}`}</div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Score trajectory</CardTitle>
+              <CardDescription>Recent exam shape and your 85-point target line.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {trajectory.data && trajectory.data.length > 0 ? (
+                <svg className="app-chart" viewBox="0 0 320 112">
+                  {[40, 60, 80, 100].map((value) => {
+                    const y = 112 - 18 - ((value - 40) / 60) * (112 - 36);
+                    return (
+                      <g key={value}>
+                        <line x1="18" x2="302" y1={y} y2={y} stroke="rgba(44, 59, 55, 0.12)" strokeDasharray="3 4" />
+                        <text className="app-sparkline-label" fill="var(--app-text-muted)" textAnchor="end" x="14" y={y + 3}>
+                          {value}
+                        </text>
+                      </g>
+                    );
+                  })}
+                  <line x1="18" x2="302" y1={chartPoints.targetY} y2={chartPoints.targetY} stroke="var(--app-accent)" strokeDasharray="4 4" />
+                  <path d={chartPoints.area} fill="rgba(15, 99, 83, 0.12)" />
+                  <path d={chartPoints.path} fill="none" stroke="var(--app-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
+                  {chartPoints.points.map(([x, y, label], index) => (
+                    <g key={`${label}-${index}`}>
+                      <circle cx={x} cy={y} fill={index === chartPoints.points.length - 1 ? 'var(--app-primary)' : '#fff'} r={index === chartPoints.points.length - 1 ? 4.5 : 3.2} stroke="var(--app-primary)" strokeWidth="2" />
+                      <text className="app-sparkline-label" fill="var(--app-text-muted)" textAnchor="middle" x={x} y="108">
+                        {label}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+              ) : (
+                <EmptyState description="Complete your first mock to unlock a score trend line." title="No exams yet" />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="start anytime" title="Take a mock" />
+              <div className="app-mock-grid">
+                {examTypes.map((type) => (
+                  <button
+                    key={type.kind}
+                    className="app-mock-launch"
+                    onClick={() => startExam(type.kind)}
+                    style={{ background: type.tint, opacity: busy === type.kind ? 0.65 : 1 }}
+                    type="button"
+                  >
+                    <div className="app-mock-launch__tag">{type.tag}</div>
+                    <div className="app-mock-launch__title">{busy === type.kind ? 'Preparing...' : type.title}</div>
+                    <div className="app-mock-launch__subtitle">{type.subtitle}</div>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="app-mocks-builder-grid">
+            <Card>
+              <CardContent className="app-panel-stack">
+                <div className="app-section-heading">
+                  <h3 className="app-section-heading__title">Weekly check</h3>
+                  <Badge variant="default">{`${questionCount} questions`}</Badge>
+                </div>
+                <div className="app-form-note">Pull a balanced set from your weak zones and recent study patterns.</div>
+                <Button disabled={assessmentBusy} onClick={() => weeklyAssessment.mutate()} variant="subtle">
+                  {weeklyAssessment.isPending ? 'Building...' : 'Generate weekly assessment'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="app-panel-stack">
+                <div className="app-section-heading">
+                  <h3 className="app-section-heading__title">Chapter test</h3>
+                  <Badge variant="accent">Focus mode</Badge>
+                </div>
+                <div className="app-field-grid">
+                  <div className="app-field">
+                    <label className="app-field__label">Class</label>
+                    <div className="app-select-wrap">
+                      <select
+                        className="app-select"
+                        onChange={(event) => {
+                          setClassLevel(event.target.value as NcertClass);
+                          setChapter('');
+                        }}
+                        value={classLevel}
+                      >
+                        {classOrder.map((currentClass) => (
+                          <option key={currentClass} value={currentClass}>
+                            {currentClass.replace('CLASS_', 'Class ')}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="app-select-icon" size={16} />
+                    </div>
+                  </div>
+                  <div className="app-field">
+                    <label className="app-field__label">Chapter</label>
+                    <div className="app-select-wrap">
+                      <select
+                        className="app-select"
+                        disabled={chapters.isLoading}
+                        onChange={(event) => setChapter(event.target.value)}
+                        value={chapter}
+                      >
+                        <option value="">
+                          {chapters.isLoading ? 'Loading...' : chapters.data?.length ? 'Pick a chapter' : 'No chapters'}
+                        </option>
+                        {(chapters.data ?? []).map((item) => (
+                          <option key={item.chapterCode} value={item.chapterCode}>
+                            {`${item.chapterNumber}. ${item.title}`}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="app-select-icon" size={16} />
+                    </div>
+                  </div>
+                </div>
+                <Button disabled={assessmentBusy || !chapter} onClick={() => chapterAssessment.mutate()} variant="secondary">
+                  {chapterAssessment.isPending ? 'Building...' : 'Generate chapter test'}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <div className="app-mocks-side">
+          <Card className="app-mentor-card">
+            <div className="app-mentor-card__eyebrow">Mock brief</div>
+            <div className="app-mentor-card__quote">
+              {summary.data?.lastScore != null
+                ? `“Your latest mock landed at ${summary.data.lastScore}. The point is not just to beat it, but to understand where the next jump comes from.”`
+                : '“Run one diagnostic to give the system something real to optimise against.”'}
+            </div>
+            <div className="app-mentor-card__meta">
+              {summary.data?.bestScore != null
+                ? `Best score so far: ${summary.data.bestScore}. Keep the mocks tied to chapter recovery so the gains stick.`
+                : 'Once you complete a mock, this lane will start surfacing score patterns and timing advice.'}
+            </div>
+          </Card>
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="pressure cues" title="Mock strategy" />
+              <div className="app-focus-list">
+                <div className="app-focus-item">
+                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
+                  <div className="app-focus-item__body">
+                    <div className="app-focus-item__title">Start diagnostic</div>
+                    <div className="app-focus-item__meta">Use the AI diagnostic when you need the system to decide what should be tested first.</div>
+                  </div>
+                </div>
+                <div className="app-focus-item">
+                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
+                  <div className="app-focus-item__body">
+                    <div className="app-focus-item__title">Run chapter pressure</div>
+                    <div className="app-focus-item__meta">Use chapter tests to confirm that revision actually improved performance.</div>
+                  </div>
+                </div>
+                <div className="app-focus-item">
+                  <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
+                  <div className="app-focus-item__body">
+                    <div className="app-focus-item__title">Redo the misses</div>
+                    <div className="app-focus-item__meta">Wrong-note redo mocks close the loop fastest when score gains stall.</div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {message ? (
+            <Card>
+              <CardContent>
+                <div className="app-form-note">{message}</div>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {assessment ? (
+            <Card>
+              <CardContent className="app-panel-stack">
+                <SectionHeading meta={`${assessment.durationMinutes} min`} title={assessment.title} />
+                <div className="app-compact-list">
+                  {assessment.questions.slice(0, 4).map((question, index) => (
+                    <div key={question.questionId ?? index} className="app-mock-preview-row">
+                      <div className="app-mock-preview-row__meta">
+                        <Badge variant="secondary">{`Q${index + 1}`}</Badge>
+                        <span className="app-inline-metric">{`L${question.difficultyLevel}/5`}</span>
+                      </div>
+                      <div className="app-form-note" style={{ color: 'var(--app-text)' }}>{question.body}</div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          ))}
+          ) : null}
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta={`${results.data?.length ?? 0} total`} title="Recent results" />
+              {results.data && results.data.length > 0 ? (
+                <div className="app-link-list">
+                  {results.data.slice(0, 3).map((result) => (
+                    <Card key={result.id} className="app-link-card" onClick={() => navigate(`/app/mocks/result/${result.id}`)}>
+                      <CardContent className="app-link-card__content">
+                        <div className="app-link-card__icon">{result.score}</div>
+                        <div className="app-link-card__body">
+                          <div className="app-link-card__title">{result.name}</div>
+                          <div className="app-link-card__description">{`${result.date} · ${gradeBand(result.grade)} · P${result.percentile} · ${result.time}`}</div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState description="Mock results will appear here once you finish an exam." title="No results yet" />
+              )}
+            </CardContent>
+          </Card>
         </div>
-      ) : (
-        <EmptyState description="Mock results will appear here once you finish an exam." title="No results yet" />
-      )}
+      </div>
     </AppScaffold>
   );
 }
