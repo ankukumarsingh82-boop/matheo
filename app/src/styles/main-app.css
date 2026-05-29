@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 .matheo-main-app {
   --app-bg: #faf7f0;
@@ -2913,5 +2913,700 @@
 
   .matheo-main-app .app-mock-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Soft glass redesign inspired by the current Matheo exploration deck. */
+.matheo-main-app {
+  --app-bg: #f8f9ff;
+  --app-bg-strong: #edf2ff;
+  --app-surface: rgba(255, 255, 255, 0.44);
+  --app-surface-solid: rgba(255, 255, 255, 0.94);
+  --app-surface-tint: rgba(238, 244, 255, 0.92);
+  --app-border: rgba(120, 134, 154, 0.18);
+  --app-border-strong: rgba(120, 134, 154, 0.3);
+  --app-shadow: 0 32px 96px rgba(183, 195, 214, 0.28);
+  --app-text: #172233;
+  --app-text-soft: #566274;
+  --app-text-muted: #7b8798;
+  --app-primary: #5a6370;
+  --app-primary-deep: #233042;
+  --app-primary-soft: rgba(90, 99, 112, 0.12);
+  --app-primary-strong: #444c57;
+  --app-accent: #7188a9;
+  --app-accent-soft: rgba(233, 243, 255, 0.86);
+  --app-success: #4e8c85;
+  --app-success-soft: rgba(78, 140, 133, 0.14);
+  --app-danger: #d46a67;
+  --app-danger-soft: rgba(255, 218, 214, 0.88);
+  --app-radius-xs: 12px;
+  --app-radius-sm: 18px;
+  --app-radius-md: 26px;
+  --app-radius-lg: 36px;
+  --app-font-body: 'Inter', system-ui, sans-serif;
+  --app-font-display: 'Inter', system-ui, sans-serif;
+  --app-font-wordmark: 'Inter', system-ui, sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.matheo-main-app .mathema-viewport {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 241, 255, 0.9), transparent 28%),
+    radial-gradient(circle at 100% 0%, rgba(246, 250, 255, 0.94), transparent 34%),
+    radial-gradient(circle at 100% 100%, rgba(224, 236, 255, 0.82), transparent 32%),
+    radial-gradient(circle at 0% 100%, rgba(241, 245, 255, 0.84), transparent 36%),
+    linear-gradient(180deg, #fafdff 0%, var(--app-bg) 52%, #eff4ff 100%);
+}
+
+.matheo-main-app .mathema-stage {
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.85), transparent 36%),
+    radial-gradient(circle at bottom right, rgba(225, 236, 255, 0.78), transparent 34%),
+    linear-gradient(180deg, rgba(250, 252, 255, 0.98) 0%, rgba(244, 248, 255, 0.98) 100%);
+}
+
+.matheo-main-app .mathema-stage::before {
+  background-image:
+    linear-gradient(rgba(161, 176, 196, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(161, 176, 196, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 72%);
+  opacity: 0.75;
+}
+
+.matheo-main-app .ui-card,
+.matheo-main-app .app-dropzone,
+.matheo-main-app .app-bottom-nav,
+.matheo-main-app .app-topbar,
+.matheo-main-app .app-mentor-card,
+.matheo-main-app .app-hero-card {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.matheo-main-app .ui-card {
+  background: var(--app-surface);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 24px 64px rgba(185, 196, 214, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.matheo-main-app .ui-card__header,
+.matheo-main-app .ui-card__content,
+.matheo-main-app .ui-card__footer {
+  gap: 12px;
+  padding: 20px;
+}
+
+.matheo-main-app .ui-card__title {
+  color: var(--app-text);
+  font-family: var(--app-font-display);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.matheo-main-app .ui-card__description {
+  color: var(--app-text-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.matheo-main-app .ui-button {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.matheo-main-app .ui-button--default {
+  background: linear-gradient(180deg, #69727d 0%, #525b67 100%);
+  box-shadow:
+    0 18px 32px rgba(115, 126, 142, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.matheo-main-app .ui-button--secondary,
+.matheo-main-app .ui-button--outline {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    7px 7px 18px rgba(205, 214, 228, 0.5),
+    -7px -7px 18px rgba(255, 255, 255, 0.88);
+  color: var(--app-text);
+}
+
+.matheo-main-app .ui-button--ghost {
+  color: var(--app-text-soft);
+}
+
+.matheo-main-app .ui-button--subtle {
+  background: rgba(233, 243, 255, 0.84);
+  color: var(--app-primary-deep);
+}
+
+.matheo-main-app .ui-button--destructive {
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+}
+
+.matheo-main-app .ui-badge {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.matheo-main-app .ui-badge--default {
+  background: rgba(90, 99, 112, 0.12);
+  color: var(--app-primary-deep);
+}
+
+.matheo-main-app .ui-badge--secondary {
+  background: rgba(255, 255, 255, 0.52);
+  color: var(--app-text-soft);
+}
+
+.matheo-main-app .ui-badge--chip,
+.matheo-main-app .app-topbar__context {
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 22px rgba(190, 200, 216, 0.18);
+  color: var(--app-text);
+}
+
+.matheo-main-app .ui-badge--accent,
+.matheo-main-app .ui-badge--warning {
+  background: rgba(233, 243, 255, 0.96);
+  color: #5b6f8d;
+}
+
+.matheo-main-app .ui-badge--success {
+  background: rgba(219, 241, 237, 0.88);
+  color: var(--app-success);
+}
+
+.matheo-main-app .ui-badge--destructive {
+  background: rgba(255, 233, 231, 0.96);
+  color: var(--app-danger);
+}
+
+.matheo-main-app .ui-input,
+.matheo-main-app .ui-textarea,
+.matheo-main-app select.app-select {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 3px 3px 8px rgba(204, 214, 228, 0.34),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.92);
+}
+
+.matheo-main-app .ui-input:focus,
+.matheo-main-app .ui-textarea:focus,
+.matheo-main-app select.app-select:focus {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(113, 136, 169, 0.42);
+  box-shadow:
+    inset 3px 3px 8px rgba(204, 214, 228, 0.24),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.92),
+    0 0 0 4px rgba(113, 136, 169, 0.12);
+}
+
+.matheo-main-app .ui-progress {
+  background: rgba(212, 228, 250, 0.74);
+  box-shadow:
+    inset 2px 2px 5px rgba(196, 208, 226, 0.58),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.82);
+}
+
+.matheo-main-app .ui-progress__indicator {
+  background: linear-gradient(90deg, #7188a9 0%, #5a6370 100%);
+}
+
+.matheo-main-app .ui-avatar {
+  background: linear-gradient(135deg, #6a7380 0%, #58616d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow: 0 16px 28px rgba(125, 136, 150, 0.24);
+}
+
+.matheo-main-app .ui-avatar__fallback {
+  font-family: var(--app-font-display);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.matheo-main-app .app-topbar {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 18px 40px rgba(187, 198, 214, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.matheo-main-app .app-topbar__brand {
+  color: var(--app-primary-deep);
+  font-family: var(--app-font-wordmark);
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.matheo-main-app .app-topbar__avatar {
+  box-shadow: 0 12px 24px rgba(115, 126, 142, 0.2);
+}
+
+.matheo-main-app .app-intro__eyebrow,
+.matheo-main-app .app-inline-metric,
+.matheo-main-app .app-metric-panel__label,
+.matheo-main-app .app-section-heading__meta,
+.matheo-main-app .app-mentor-card__eyebrow {
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.matheo-main-app .app-intro__title,
+.matheo-main-app .app-hero-card__title,
+.matheo-main-app .app-metric-panel__value,
+.matheo-main-app .app-solve-result__value,
+.matheo-main-app .app-learn-hero__title,
+.matheo-main-app .app-mocks-hero__title,
+.matheo-main-app .app-me-hero__title,
+.matheo-main-app .app-report-hero__title,
+.matheo-main-app .app-mentor-card__quote,
+.matheo-main-app .app-learn-hero__stat strong,
+.matheo-main-app .app-mocks-hero__stat strong {
+  font-family: var(--app-font-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.matheo-main-app .app-intro__title {
+  color: var(--app-text);
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.04;
+}
+
+.matheo-main-app .app-intro__description {
+  color: var(--app-text-soft);
+  font-size: 15px;
+  line-height: 1.72;
+  max-width: 64ch;
+}
+
+.matheo-main-app .app-section-heading__title {
+  color: var(--app-text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.matheo-main-app .app-metric-panel__value {
+  color: var(--app-text);
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.matheo-main-app .app-bottom-nav {
+  background: rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 -16px 34px rgba(185, 196, 214, 0.18);
+}
+
+.matheo-main-app .app-bottom-nav__brand-wordmark {
+  color: var(--app-primary-deep);
+  font-family: var(--app-font-wordmark);
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.matheo-main-app .app-bottom-nav__brand-kicker {
+  color: var(--app-primary);
+}
+
+.matheo-main-app .app-bottom-nav__item {
+  border-radius: 22px;
+  color: var(--app-text-muted);
+}
+
+.matheo-main-app .app-bottom-nav__icon {
+  border-radius: 14px;
+}
+
+.matheo-main-app .app-bottom-nav__item--active {
+  color: var(--app-primary-deep);
+}
+
+.matheo-main-app .app-bottom-nav__item--active .app-bottom-nav__icon {
+  background: rgba(233, 243, 255, 0.94);
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.matheo-main-app .app-hero-card,
+.matheo-main-app .app-learn-hero,
+.matheo-main-app .app-mocks-hero,
+.matheo-main-app .app-me-hero,
+.matheo-main-app .app-report-hero,
+.matheo-main-app .app-solve-hero,
+.matheo-main-app .app-learn-board,
+.matheo-main-app .app-solve-assist-card,
+.matheo-main-app .app-solve-sidecard {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(245, 249, 255, 0.42));
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow:
+    0 24px 60px rgba(185, 196, 214, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.matheo-main-app .app-hero-card::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+}
+
+.matheo-main-app .app-learn-hero {
+  background:
+    radial-gradient(circle at top right, rgba(224, 236, 255, 0.76), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(242, 247, 255, 0.44));
+}
+
+.matheo-main-app .app-learn-hero__description,
+.matheo-main-app .app-mocks-hero__description,
+.matheo-main-app .app-report-hero__description {
+  color: var(--app-text-soft);
+  font-size: 14px;
+}
+
+.matheo-main-app .app-learn-hero__stats,
+.matheo-main-app .app-mocks-hero__stats,
+.matheo-main-app .app-report-hero__stats {
+  gap: 12px;
+}
+
+.matheo-main-app .app-learn-hero__stat,
+.matheo-main-app .app-mocks-hero__stat,
+.matheo-main-app .app-report-hero__stat {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    8px 8px 18px rgba(209, 217, 230, 0.52),
+    -8px -8px 18px rgba(255, 255, 255, 0.92);
+}
+
+.matheo-main-app .app-chapter-card,
+.matheo-main-app .app-mock-launch,
+.matheo-main-app .app-shortcut-card,
+.matheo-main-app .app-focus-button,
+.matheo-main-app .app-link-card,
+.matheo-main-app .app-note-card,
+.matheo-main-app .app-mock-card,
+.matheo-main-app .app-profile-card__content,
+.matheo-main-app .app-setting-row,
+.matheo-main-app .app-solve-result__answer,
+.matheo-main-app .app-step,
+.matheo-main-app .app-dropzone {
+  background: rgba(255, 255, 255, 0.48);
+  border-color: rgba(255, 255, 255, 0.76);
+  box-shadow:
+    10px 10px 24px rgba(208, 217, 229, 0.48),
+    -10px -10px 24px rgba(255, 255, 255, 0.92);
+}
+
+.matheo-main-app .app-chapter-card:hover,
+.matheo-main-app .app-mock-launch:hover,
+.matheo-main-app .app-shortcut-card:hover,
+.matheo-main-app .app-focus-button:hover {
+  border-color: rgba(113, 136, 169, 0.3);
+  box-shadow:
+    0 22px 48px rgba(183, 194, 212, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.matheo-main-app .app-chapter-card--alert {
+  background:
+    radial-gradient(circle at top right, rgba(255, 233, 231, 0.92), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 247, 246, 0.56));
+  border-color: rgba(212, 106, 103, 0.2);
+}
+
+.matheo-main-app .app-chapter-card__symbol {
+  color: rgba(90, 99, 112, 0.14);
+  font-family: var(--app-font-display);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.matheo-main-app .app-chapter-card__title,
+.matheo-main-app .app-shortcut-card__title,
+.matheo-main-app .app-link-card__title,
+.matheo-main-app .app-focus-button__title,
+.matheo-main-app .app-mock-card__title,
+.matheo-main-app .app-profile-card__name {
+  color: var(--app-text);
+  font-family: var(--app-font-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.matheo-main-app .app-chapter-card__description,
+.matheo-main-app .app-focus-button__meta,
+.matheo-main-app .app-focus-item__meta,
+.matheo-main-app .app-shortcut-card__description,
+.matheo-main-app .app-link-card__description,
+.matheo-main-app .app-profile-card__email,
+.matheo-main-app .app-setting-row__description,
+.matheo-main-app .app-note-card__body,
+.matheo-main-app .app-form-note,
+.matheo-main-app .app-step__body,
+.matheo-main-app .app-insight__text {
+  color: var(--app-text-soft);
+}
+
+.matheo-main-app .app-score-badge--good {
+  background: rgba(219, 241, 237, 0.94);
+  color: var(--app-success);
+}
+
+.matheo-main-app .app-score-badge--warn {
+  background: rgba(233, 243, 255, 0.96);
+  color: #6a7f9d;
+}
+
+.matheo-main-app .app-score-badge--danger {
+  background: rgba(255, 233, 231, 0.96);
+  color: var(--app-danger);
+}
+
+.matheo-main-app .app-mentor-card {
+  background:
+    radial-gradient(circle at top right, rgba(173, 193, 224, 0.3), transparent 38%),
+    linear-gradient(145deg, rgba(44, 58, 78, 0.96) 0%, rgba(85, 100, 121, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 70px rgba(63, 74, 92, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.matheo-main-app .app-mentor-card::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.matheo-main-app .app-mentor-card__eyebrow {
+  color: rgba(230, 238, 248, 0.78);
+}
+
+.matheo-main-app .app-mentor-card__quote {
+  color: #fff;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.06;
+  max-width: 12ch;
+}
+
+.matheo-main-app .app-mentor-card__meta {
+  color: rgba(232, 239, 247, 0.82);
+}
+
+.matheo-main-app .app-field__label {
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.matheo-main-app .app-solve-composer {
+  gap: 18px;
+}
+
+.matheo-main-app .app-dropzone {
+  border: 1.5px dashed rgba(113, 136, 169, 0.3);
+  min-height: 160px;
+}
+
+.matheo-main-app .app-dropzone__icon,
+.matheo-main-app .app-focus-button__icon,
+.matheo-main-app .app-shortcut-card__icon,
+.matheo-main-app .app-link-card__icon {
+  background: rgba(233, 243, 255, 0.92);
+  color: var(--app-primary-deep);
+  box-shadow:
+    6px 6px 14px rgba(208, 217, 229, 0.48),
+    -6px -6px 14px rgba(255, 255, 255, 0.88);
+}
+
+.matheo-main-app .app-dropzone__title,
+.matheo-main-app .app-focus-item__title,
+.matheo-main-app .app-setting-row__title {
+  color: var(--app-text);
+  font-weight: 700;
+}
+
+.matheo-main-app .app-solve-result__answer {
+  border-radius: 24px;
+  padding: 18px;
+}
+
+.matheo-main-app .app-solve-result__value {
+  color: var(--app-text);
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.08;
+}
+
+.matheo-main-app .app-insight {
+  background: rgba(233, 243, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-left-width: 1px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 18px 34px rgba(188, 198, 214, 0.18);
+}
+
+.matheo-main-app .app-insight__eyebrow {
+  color: var(--app-primary-deep);
+}
+
+.matheo-main-app .app-step-list {
+  gap: 16px;
+  margin-left: 16px;
+  padding-left: 24px;
+}
+
+.matheo-main-app .app-step-list::before {
+  background: linear-gradient(180deg, rgba(113, 136, 169, 0.4), rgba(113, 136, 169, 0.08));
+  width: 2px;
+}
+
+.matheo-main-app .app-step {
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  border-radius: 22px;
+  padding: 16px 16px 16px 18px;
+}
+
+.matheo-main-app .app-step__index {
+  background: rgba(233, 243, 255, 0.98);
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  color: var(--app-primary-deep);
+  box-shadow: 0 10px 18px rgba(190, 200, 214, 0.18);
+  height: 30px;
+  left: -39px;
+  top: 15px;
+  width: 30px;
+}
+
+.matheo-main-app .app-focus-item {
+  border-bottom-color: rgba(120, 134, 154, 0.12);
+}
+
+.matheo-main-app .app-focus-item__dot,
+.matheo-main-app .app-compact-item__dot {
+  box-shadow: 0 0 0 4px rgba(233, 243, 255, 0.88);
+}
+
+.matheo-main-app .app-setting-row {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 24px;
+  margin-top: 12px;
+  padding: 18px;
+}
+
+.matheo-main-app .app-setting-row:first-child {
+  padding-top: 18px;
+}
+
+.matheo-main-app .app-setting-row:last-child {
+  padding-bottom: 18px;
+}
+
+.matheo-main-app .app-shortcut-card,
+.matheo-main-app .app-mock-launch {
+  min-height: 210px;
+}
+
+.matheo-main-app .app-screen__scroll {
+  gap: 22px;
+  padding: 18px 20px 96px;
+}
+
+@media (min-width: 480px) {
+  .matheo-main-app .mathema-stage {
+    border-radius: 40px;
+    box-shadow:
+      0 40px 120px rgba(177, 189, 209, 0.24),
+      0 0 0 1px rgba(255, 255, 255, 0.58);
+  }
+}
+
+@media (min-width: 1024px) {
+  .matheo-main-app .app-screen {
+    gap: 24px;
+    grid-template-columns: 272px minmax(0, 1fr);
+    padding: 28px;
+  }
+
+  .matheo-main-app .app-screen__scroll {
+    gap: 24px;
+    padding: 0 8px 36px 0;
+  }
+
+  .matheo-main-app .app-bottom-nav {
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      18px 18px 40px rgba(205, 214, 228, 0.52),
+      -10px -10px 28px rgba(255, 255, 255, 0.74);
+    min-height: calc(100vh - 56px);
+    padding: 24px 18px;
+    top: 28px;
+  }
+
+  .matheo-main-app .app-bottom-nav__item {
+    min-height: 72px;
+  }
+
+  .matheo-main-app .app-bottom-nav__item--active {
+    background: rgba(233, 243, 255, 0.74);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+}
+
+@media (min-width: 1200px) {
+  .matheo-main-app .app-learn-shell,
+  .matheo-main-app .app-solve-shell,
+  .matheo-main-app .app-mocks-shell,
+  .matheo-main-app .app-me-shell,
+  .matheo-main-app .app-notes-shell,
+  .matheo-main-app .app-report-shell {
+    gap: 24px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  }
+
+  .matheo-main-app .app-solve-assist-card {
+    top: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .matheo-main-app .app-bottom-nav {
+    border-radius: 26px 26px 0 0;
+  }
+
+  .matheo-main-app .app-intro__title {
+    font-size: 34px;
   }
 }
