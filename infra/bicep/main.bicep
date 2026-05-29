@@ -91,14 +91,6 @@ param jwtAccessSecret string
 @secure()
 param jwtRefreshSecret string
 
-@description('Mathpix OCR app_id — used by NestJS mathpix.service for PDF/이미지 → LaTeX.')
-@secure()
-param mathpixAppId string = ''
-
-@description('Mathpix OCR app_key (64-char hex from mathpix.com console).')
-@secure()
-param mathpixAppKey string = ''
-
 @description('Bootstrap mode for math-helper Container App — true on first deploy (placeholder image), false after the real Python image is pushed to ACR.')
 param mathHelperBootstrap bool = true
 
@@ -307,21 +299,6 @@ resource kvAoaiKey 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (provisio
   properties: { value: aoai!.listKeys().key1 }
 }
 
-// Mathpix 시크릿은 항상 생성 — 미설정 시 빈 문자열로 KV 에 저장.
-// 빈 문자열이 secretRef 로 주입되면 NestJS mathpix.service 가 헤더로 보내고
-// Mathpix API 가 401 을 반환 → OCR 기능만 자연스럽게 비활성화 (다른 기능에 영향 X).
-resource kvMathpixId 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
-  parent: keyVault
-  name: 'mathpix-app-id'
-  properties: { value: mathpixAppId }
-}
-
-resource kvMathpixKey 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
-  parent: keyVault
-  name: 'mathpix-app-key'
-  properties: { value: mathpixAppKey }
-}
-
 // ---------- Container Apps Environment ----------
 
 resource containerEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
@@ -372,9 +349,6 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'jwt-access-secret',    keyVaultUrl: kvJwtAccess.properties.secretUri,     identity: 'system' }
         { name: 'jwt-refresh-secret',   keyVaultUrl: kvJwtRefresh.properties.secretUri,    identity: 'system' }
         { name: 'openai-api-key',       keyVaultUrl: kvOpenai.properties.secretUri,        identity: 'system' }
-        // Inline values — empty KV refs for optional Mathpix keys fail to mount on Container Apps.
-        { name: 'mathpix-app-id',       value: mathpixAppId }
-        { name: 'mathpix-app-key',      value: mathpixAppKey }
       ], backendOpenAiSecret)
     }
     template: {
@@ -419,11 +393,8 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             // 호출도 TLS 자동 인증서 발급되므로 https 가 정상 경로.
             { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperApp.properties.configuration.ingress.fqdn}' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '120000' }
-            // Mathpix OCR — KV 시크릿 ref. 시크릿 값이 비어 있으면 mathpix.service 의 호출이
-            // 401 로 실패 → OCR 만 자연스럽게 비활성화, 다른 기능에 영향 X.
-            { name: 'MATHPIX_APP_ID',          secretRef: 'mathpix-app-id' }
-            { name: 'MATHPIX_APP_KEY',         secretRef: 'mathpix-app-key' }
-            { name: 'MATHPIX_TIMEOUT_MS',      value: '180000' }
+            { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_TIMEOUT_MS',     value: '180000' }
           ])
           probes: [
             {
@@ -509,6 +480,8 @@ resource mathHelperApp 'Microsoft.App/containerApps@2024-03-01' = {
           resources: { cpu: json('0.5'), memory: '1.0Gi' }
           env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY',   secretRef: 'openai-api-key' }
+            { name: 'MATH_OCR_MODEL',   value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_TIMEOUT_MS', value: '180000' }
             { name: 'AI_EMBEDDING_PROVIDER', value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
             { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-ada-002' }
             { name: 'AI_EMBEDDING_API_KEY',  secretRef: 'openai-api-key' }

@@ -7,7 +7,7 @@ from schemas import ChapterTestRequest, MarkSolutionRequest, WeeklyAssessmentReq
 from graph import solve_math_problem
 from assessment_generator import generate_chapter_test, generate_weekly_assessment
 from marking_scheme import seed_pgvector_index
-from mathpix_ocr import extract_mathpix
+from math_ocr import extract_math_ocr
 from ocr_workflow import extract_wrong_note_parts
 
 load_dotenv()
@@ -50,7 +50,7 @@ async def wrong_note_ocr_mark(
     studentAnswer: str | None = Form(default=None),
     studentProfileJson: str | None = Form(default=None),
 ):
-    ocr = await extract_mathpix(file)
+    ocr = await extract_math_ocr(file)
     extracted = await extract_wrong_note_parts(
         ocr_text=ocr["text"],
         supplied_question=question,

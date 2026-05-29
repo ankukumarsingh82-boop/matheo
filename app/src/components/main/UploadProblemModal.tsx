@@ -330,8 +330,24 @@ function ResultPhase({
       </Section>
 
       <Section label="Solution steps">
-        <MathText text={solve.explanation || '—'} />
+        {solve.steps?.length ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {solve.steps.map((step, i) => (
+              <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
+                <MathText text={step} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <MathText text={solve.explanation || '—'} />
+        )}
       </Section>
+
+      {solve.explanation && (
+        <Section label="Summary">
+          <MathText text={solve.explanation} />
+        </Section>
+      )}
 
       <div style={{
         background: 'var(--p-primary-tint)', border: '1px solid var(--p-primary)',

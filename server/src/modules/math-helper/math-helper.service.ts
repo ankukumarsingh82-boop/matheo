@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Difficulty, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { MathpixService } from '../../infrastructure/mathpix/mathpix.service';
+import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
 import { AttemptsService } from '../attempts/attempts.service';
 import { ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
 import { SolveMathHelperDto } from './dto/solve-math-helper.dto';
@@ -53,7 +53,7 @@ export class MathHelperService {
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly attempts: AttemptsService,
-    private readonly mathpix: MathpixService,
+    private readonly mathOcr: MathOcrService,
   ) {}
 
   async health() {
@@ -81,7 +81,7 @@ export class MathHelperService {
   }
 
   async ocrSolve(userId: string, file: Express.Multer.File, dto: Omit<SolveMathHelperDto, 'question'>) {
-    const ocr = await this.mathpix.extract(file);
+    const ocr = await this.mathOcr.extract(file);
     const result = await this.solve(userId, {
       classLevel: dto.classLevel,
       question: ocr.text,

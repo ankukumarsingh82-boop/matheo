@@ -13,6 +13,8 @@ The root `npm run dev` starts this service together with the backend and fronten
 
 The NestJS backend calls it through `MATH_HELPER_URL`, defaulting to `http://127.0.0.1:8000`.
 
+Wrong-note OCR uses OpenAI via `OPENAI_API_KEY` or `AI_VISION_API_KEY`; `MATH_OCR_MODEL` defaults to `gpt-5.4-mini`.
+
 ## Data Sources
 
 - Static curriculum JSON lives in `services/math-helper/data/ncert`.

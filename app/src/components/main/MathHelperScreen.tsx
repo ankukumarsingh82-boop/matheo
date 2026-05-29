@@ -8,6 +8,7 @@ import {
 } from '../../lib/mathHelper';
 import { Glyph } from '../onboarding/Glyph';
 import { TabBar } from './TabBar';
+import MathText from '../MathText';
 
 const CLASS_LEVELS = [7, 8, 9, 10, 11, 12];
 
@@ -233,9 +234,13 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
         </div>
       </div>
 
-      <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
-        {data.explanation}
-      </p>
+      <StepList items={data.steps} />
+
+      {data.explanation && (
+        <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
+          <MathText text={data.explanation} />
+        </p>
+      )}
 
       {data.personalizedLearning && <Pill text={data.personalizedLearning} />}
       {data.mistakeDiagnosis && <Pill text={data.mistakeDiagnosis} tone="warn" />}
@@ -245,6 +250,22 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
 
       <div className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
         VERIFIED · {data.verification.method.toUpperCase()} · {Math.round(data.verification.confidence * 100)}%
+      </div>
+    </div>
+  );
+}
+
+function StepList({ items }: { items: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <div>
+      <span className="eyebrow">Step-by-step solution</span>
+      <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {items.map((item, i) => (
+          <div key={i} style={{ padding: 10, borderRadius: 14, background: 'var(--p-surface-2)', fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)' }}>
+            <MathText text={item} />
+          </div>
+        ))}
       </div>
     </div>
   );

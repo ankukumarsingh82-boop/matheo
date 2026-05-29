@@ -18,6 +18,7 @@ export type MathHelperSolveResponse = {
   };
   answer: string;
   isStudentCorrect?: boolean | null;
+  steps: string[];
   explanation: string;
   personalizedLearning?: string | null;
   mistakeDiagnosis?: string | null;
@@ -38,7 +39,7 @@ export type MathHelperOcrSolveResponse = {
   extractedText: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'mathpix';
+  source: 'openai';
   result: MathHelperSolveResponse;
 };
 

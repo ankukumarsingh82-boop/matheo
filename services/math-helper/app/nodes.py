@@ -159,12 +159,16 @@ async def solve(state):
     prompt = f"""
 Solve this maths problem for a Class {detected["classLevel"]} student.
 
-Return JSON only:
+Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
   "answer": "-3",
-  "steps": ["step 1", "step 2"],
-  "explanation": "student-friendly explanation"
+  "steps": [
+    "Step 1 (0.5 mark): Write the given/known result.",
+    "Step 2 (1 mark): Apply the required theorem/formula.",
+    "Step 3 (0.5 mark): Conclude the final answer."
+  ],
+  "explanation": "One short summary sentence after the step-by-step solution."
 }}
 
 Chapter: {detected["chapter"]}
@@ -183,7 +187,15 @@ Student weak/frequent learning context:
 Personalized teaching focus:
 {personalized_context}
 
-Solve in the same order as the CBSE marking scheme when one is present. Each returned step should correspond to a rubric step and mention the step mark in plain text, for example "(0.5 mark)". Adapt the explanation to the personalized teaching focus when present. If the student has weak concepts, rebuild that prerequisite before solving. If the student often studies related units, connect the current method to those units without distracting from the solution.
+Rules:
+- steps must contain the full worked solution in marking-scheme order.
+- Each item in steps must start with "Step N" and include the mark when a rubric mark is available, for example "Step 1 (0.5 mark):".
+- Do not put the worked solution only in explanation.
+- explanation must be a brief wrap-up of at most 2 sentences.
+- For theorem/proof questions, steps must follow the proof structure: construction/given, key theorem, contradiction or derivation, conclusion.
+- Adapt the steps to the personalized teaching focus when present, but do not replace solution steps with study advice.
+- If the student has weak concepts, add prerequisite reminders inside the relevant solution step.
+- If the student often studies related units, connect briefly inside a step only when useful.
 
 Question:
 {state["question"]}
@@ -203,15 +215,19 @@ async def retry_solve(state):
     prompt = f"""
 Re-solve this maths problem for a Class {detected["classLevel"]} student because verification found issues.
 
-Return JSON only:
+Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
   "answer": "-3",
-  "steps": ["step 1", "step 2"],
-  "explanation": "student-friendly explanation"
+  "steps": [
+    "Step 1 (0.5 mark): Write the given/known result.",
+    "Step 2 (1 mark): Apply the required theorem/formula.",
+    "Step 3 (0.5 mark): Conclude the final answer."
+  ],
+  "explanation": "One short summary sentence after the step-by-step solution."
 }}
 
-Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present.
+Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present. Each step must start with "Step N" and include the step mark when a rubric mark is available. Keep explanation to at most 2 summary sentences.
 
 Chapter: {detected["chapter"]}
 Topic: {detected["topic"]}

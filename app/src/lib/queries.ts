@@ -432,7 +432,7 @@ export type UploadAnalysisResult = {
   extractedText: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'mathpix';
+  source: 'openai';
   result: import('./mathHelper').MathHelperSolveResponse;
 };
 export const uploadProblemImage = (file: File, studentAnswer?: string) => {
