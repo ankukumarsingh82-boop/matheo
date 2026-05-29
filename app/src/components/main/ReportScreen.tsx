@@ -58,29 +58,41 @@ export function ReportScreen() {
       <PageIntro
         eyebrow={weekLabel}
         title="Weekly report"
-        description={`Hello, ${userName}. This is the running summary of your time, accuracy, and the concepts that deserve next week’s attention.`}
+        description={`Hello, ${userName}. This is the weekly operating brief: how much work happened, how accurate it was, and what the next block should actually focus on.`}
       />
 
-      <div className="app-grid-2">
-        <MetricPanel label="Study time" meta={cur.data ? `${cur.data.hoursDelta >= 0 ? '+' : '-'}${Math.abs(cur.data.hoursDelta).toFixed(1)}h vs last week` : 'Weekly total'} value={`${(cur.data?.totalHours ?? 0).toFixed(1)}h`} />
-        <MetricPanel label="Problems" meta={cur.data ? `~${cur.data.problemsPerDay}/day` : 'Weekly pace'} value={`${cur.data?.problemsSolved ?? 0}`} />
-        <MetricPanel label="Accuracy" meta={cur.data ? `${cur.data.accuracyDelta >= 0 ? '+' : '-'}${Math.abs(cur.data.accuracyDelta)}%` : 'Trend'} value={`${cur.data?.accuracyPct ?? 0}%`} />
-        <MetricPanel label="AI score" meta={cur.data?.aiScore ? 'Learning signal' : 'No data yet'} value={cur.data?.aiScore ? `${cur.data.aiScore.toFixed(1)}/10` : '—'} />
-      </div>
-
-      <div className="app-dashboard-layout">
-        <div className="app-panel-stack">
-          <Card className="app-mentor-card">
-            <div className="app-mentor-card__eyebrow">From your AI mentor</div>
-            <div className="app-mentor-card__quote">
-              {mentor.data?.message
-                ? `“${mentor.data.message.replace(/^"|"$/g, '')}”`
-                : `“Welcome, ${userName}. Start practicing to unlock your first weekly mentor brief.”`}
-            </div>
-            <div className="app-mentor-card__meta">
-              {mentor.data?.strength ? `Strength: ${mentor.data.strength}` : 'Strength and next-goal guidance appears here once the system has enough evidence.'}
-            </div>
+      <div className="app-report-shell">
+        <div className="app-report-main">
+          <Card className="app-report-hero">
+            <CardContent className="app-panel-stack">
+              <div className="app-report-hero__row">
+                <div className="app-report-hero__copy">
+                  <span className="app-inline-metric">Week at a glance</span>
+                  <h2 className="app-report-hero__title">Translate effort into decisions.</h2>
+                  <p className="app-report-hero__description">
+                    The report matters when it changes the next session. Numbers alone are not the goal; better next moves are.
+                  </p>
+                </div>
+                <div className="app-report-hero__stats">
+                  <div className="app-report-hero__stat">
+                    <span className="app-inline-metric">Study time</span>
+                    <strong>{`${(cur.data?.totalHours ?? 0).toFixed(1)}h`}</strong>
+                  </div>
+                  <div className="app-report-hero__stat">
+                    <span className="app-inline-metric">Accuracy</span>
+                    <strong>{`${cur.data?.accuracyPct ?? 0}%`}</strong>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
           </Card>
+
+          <div className="app-grid-2">
+            <MetricPanel label="Study time" meta={cur.data ? `${cur.data.hoursDelta >= 0 ? '+' : '-'}${Math.abs(cur.data.hoursDelta).toFixed(1)}h vs last week` : 'Weekly total'} value={`${(cur.data?.totalHours ?? 0).toFixed(1)}h`} />
+            <MetricPanel label="Problems" meta={cur.data ? `~${cur.data.problemsPerDay}/day` : 'Weekly pace'} value={`${cur.data?.problemsSolved ?? 0}`} />
+            <MetricPanel label="Accuracy" meta={cur.data ? `${cur.data.accuracyDelta >= 0 ? '+' : '-'}${Math.abs(cur.data.accuracyDelta)}%` : 'Trend'} value={`${cur.data?.accuracyPct ?? 0}%`} />
+            <MetricPanel label="AI score" meta={cur.data?.aiScore ? 'Learning signal' : 'No data yet'} value={cur.data?.aiScore ? `${cur.data.aiScore.toFixed(1)}/10` : '—'} />
+          </div>
 
           <Card>
             <CardHeader>
@@ -126,29 +138,6 @@ export function ReportScreen() {
               )}
             </CardContent>
           </Card>
-        </div>
-
-        <div className="app-panel-stack">
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${nfx.data?.length ?? 0} items`} title="Next focus" />
-              {nfx.data && nfx.data.length > 0 ? (
-                <div className="app-focus-list">
-                  {nfx.data.map((item, index) => (
-                    <div key={`${item.unit}-${index}`} className="app-focus-item">
-                      <div className="app-focus-item__dot" style={{ background: item.color || 'var(--app-primary)' }} />
-                      <div className="app-focus-item__body">
-                        <div className="app-focus-item__title">{item.unit}</div>
-                        <div className="app-focus-item__meta">{`${item.area} · ${item.impact}`}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState description="Your next concept focus will appear once the report has enough activity." title="No focus picks yet" />
-              )}
-            </CardContent>
-          </Card>
 
           <Card>
             <CardContent className="app-panel-stack">
@@ -169,6 +158,41 @@ export function ReportScreen() {
                 </div>
               ) : (
                 <EmptyState description="Complete lessons, mocks, and review loops to start unlocking weekly milestones." title="No achievements yet" />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="app-report-side">
+          <Card className="app-mentor-card">
+            <div className="app-mentor-card__eyebrow">From your AI mentor</div>
+            <div className="app-mentor-card__quote">
+              {mentor.data?.message
+                ? `“${mentor.data.message.replace(/^"|"$/g, '')}”`
+                : `“Welcome, ${userName}. Start practicing to unlock your first weekly mentor brief.”`}
+            </div>
+            <div className="app-mentor-card__meta">
+              {mentor.data?.strength ? `Strength: ${mentor.data.strength}` : 'Strength and next-goal guidance appears here once the system has enough evidence.'}
+            </div>
+          </Card>
+
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta={`${nfx.data?.length ?? 0} items`} title="Next focus" />
+              {nfx.data && nfx.data.length > 0 ? (
+                <div className="app-focus-list">
+                  {nfx.data.map((item, index) => (
+                    <div key={`${item.unit}-${index}`} className="app-focus-item">
+                      <div className="app-focus-item__dot" style={{ background: item.color || 'var(--app-primary)' }} />
+                      <div className="app-focus-item__body">
+                        <div className="app-focus-item__title">{item.unit}</div>
+                        <div className="app-focus-item__meta">{`${item.area} · ${item.impact}`}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState description="Your next concept focus will appear once the report has enough activity." title="No focus picks yet" />
               )}
             </CardContent>
           </Card>
