@@ -284,6 +284,8 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
         </div>
       </div>
 
+      <MarkingFeedback marking={data.stepwiseMarking} />
+
       <StepList items={data.steps} />
 
       {!data.steps?.length && data.explanation && (
@@ -301,6 +303,25 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
       <div className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
         VERIFIED · {data.verification.method.toUpperCase()} · {Math.round(data.verification.confidence * 100)}%
       </div>
+    </div>
+  );
+}
+
+function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwiseMarking'] }) {
+  if (!marking) return null;
+  const missing = marking.missingSteps ?? [];
+  const satisfied = marking.satisfiedSteps ?? [];
+  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  return (
+    <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: allPresent ? 'oklch(0.96 0.04 155)' : 'oklch(0.97 0.04 65)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <span className="eyebrow">Descriptive answer check</span>
+      <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)' }}>
+        <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+        {allPresent ? 'All required steps are present for full descriptive-answer marks.' : marking.overallFeedback}
+      </div>
+      {missing.length > 0 && <MiniList title="Steps to add" items={missing} />}
+      {satisfied.length > 0 && <MiniList title="Steps present" items={satisfied} />}
+      {marking.improvementFocus && <Pill text={marking.improvementFocus} tone="warn" />}
     </div>
   );
 }

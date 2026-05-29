@@ -111,6 +111,10 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
             </div>
           )}
 
+          {detail.data.markingAnalysis && (
+            <MarkingAnalysisPanel marking={detail.data.markingAnalysis} />
+          )}
+
           {/* 풀이 과정 — solution.steps 의 각 단계 prompt + 정답 보기 */}
           {solution.data && solution.data.steps.length > 0 && (
             <div>
@@ -305,6 +309,39 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
         </div>
       )}
     </Modal>
+  );
+}
+
+function MarkingAnalysisPanel({ marking }: { marking: NonNullable<import('../lib/queries').WrongNoteCard['markingAnalysis']> }) {
+  const missing = marking.missingSteps ?? [];
+  const satisfied = marking.satisfiedSteps ?? [];
+  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  return (
+    <div>
+      <div style={{ fontSize: 11, letterSpacing: '0.15em', color: '#C25E2E', textTransform: 'uppercase', marginBottom: 8, fontWeight: 600 }}>
+        Descriptive answer check
+      </div>
+      <div style={{ padding: 14, borderRadius: 4, backgroundColor: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ fontSize: 13, lineHeight: 1.65, color: '#142850' }}>
+          <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+          {allPresent ? 'All required steps are present for full descriptive-answer marks.' : marking.overallFeedback}
+        </div>
+        {missing.length > 0 && <MarkingList title="Steps to add" items={missing} tone="warn" />}
+        {satisfied.length > 0 && <MarkingList title="Steps present" items={satisfied} />}
+        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText text={marking.improvementFocus} /></div>}
+      </div>
+    </div>
+  );
+}
+
+function MarkingList({ title, items, tone }: { title: string; items: string[]; tone?: 'warn' }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: tone === 'warn' ? '#C25E2E' : '#5A8A45', marginBottom: 5, fontWeight: 700 }}>{title}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.55, color: '#142850' }}><MathText text={item} /></div>)}
+      </div>
+    </div>
   );
 }
 

@@ -27,6 +27,25 @@ export type WrongNoteCard = {
   problemFormula?: string | null;
   unit: string; subUnit: string;
   errorType: string; errorTypeRaw: string; insight: string;
+  markingAnalysis?: {
+    totalMarks?: number;
+    awardedMarks?: number;
+    finalAnswerCorrect?: boolean | null;
+    overallFeedback?: string;
+    improvementFocus?: string;
+    satisfiedSteps?: string[];
+    missingSteps?: string[];
+    stepResults?: Array<{
+      order: number;
+      criterion: string;
+      expectedEvidence?: string | null;
+      studentEvidence?: string | null;
+      marks: number;
+      awarded: number;
+      isSatisfied: boolean;
+      feedback: string;
+    }>;
+  } | null;
   diff: string; date: string; similarCount: number; status: string;
   // SM-2
   easinessFactor: number; repetitionCount: number; intervalDays: number;

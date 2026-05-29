@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Difficulty, ErrorType, Prisma } from '@prisma/client';
+import { Difficulty, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
 import { AttemptsService } from '../attempts/attempts.service';
@@ -369,8 +369,7 @@ export class MathHelperService {
     response: SolveHelperResponse,
     classLevel?: number,
   ): Promise<void> {
-    const hasLostStepMarks = this.hasLostStepMarks(response);
-    if (!dto.studentAnswer || (response.isStudentCorrect !== false && !hasLostStepMarks) || !response.answer) return;
+    if (!dto.studentAnswer || response.isStudentCorrect !== false || !response.answer) return;
 
     const problemId = await this.createPracticeProblem(userId, dto.question, response, classLevel);
     if (!problemId) return;
@@ -382,24 +381,13 @@ export class MathHelperService {
       context: 'PRACTICE',
     });
 
-    if (hasLostStepMarks) {
-      await this.prisma.wrongNote.upsert({
-        where: { userId_problemId: { userId, problemId } },
-        update: {
-          occurrences: { increment: 1 },
-          insight: this.stepMarkingInsight(response),
-          insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
-        },
-        create: {
-          userId,
-          problemId,
-          errorType: response.isStudentCorrect === false ? ErrorType.CONCEPT_MISUNDERSTANDING : ErrorType.OTHER,
-          insight: this.stepMarkingInsight(response),
-          insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
-          status: 'PENDING',
-        },
-      });
-    }
+    await this.prisma.wrongNote.update({
+      where: { userId_problemId: { userId, problemId } },
+      data: {
+        insight: this.stepMarkingInsight(response),
+        insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
+      },
+    }).catch(() => undefined);
   }
 
   private async createPracticeProblem(

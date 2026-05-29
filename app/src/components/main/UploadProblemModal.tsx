@@ -329,6 +329,8 @@ function ResultPhase({
         <MathText text={[solve.detected.chapter, solve.detected.topic].filter(Boolean).join(' · ') || '—'} />
       </Section>
 
+      <MarkingFeedback marking={solve.stepwiseMarking} />
+
       <Section label="Solution steps">
         {solve.steps?.length ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -383,6 +385,37 @@ function ResultPhase({
             padding: '10px 18px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600,
           }}
         >Done</button>
+      </div>
+    </div>
+  );
+}
+
+function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result']['stepwiseMarking'] }) {
+  if (!marking) return null;
+  const missing = marking.missingSteps ?? [];
+  const satisfied = marking.satisfiedSteps ?? [];
+  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  return (
+    <Section label="Descriptive answer check">
+      <div style={{ padding: 12, borderRadius: 10, background: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ fontSize: 13, lineHeight: 1.55 }}>
+          <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+          {allPresent ? 'All required steps are present for full marks.' : marking.overallFeedback}
+        </div>
+        {missing.length > 0 && <FeedbackList title="Steps to add" items={missing} />}
+        {satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
+        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText text={marking.improvementFocus} /></div>}
+      </div>
+    </Section>
+  );
+}
+
+function FeedbackList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5C6B85', marginBottom: 5 }}>{title}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText text={item} /></div>)}
       </div>
     </div>
   );
