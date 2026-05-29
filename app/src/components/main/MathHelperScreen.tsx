@@ -236,7 +236,7 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
 
       <StepList items={data.steps} />
 
-      {data.explanation && (
+      {!data.steps?.length && data.explanation && (
         <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
           <MathText text={data.explanation} />
         </p>

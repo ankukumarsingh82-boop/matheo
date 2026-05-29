@@ -343,7 +343,7 @@ function ResultPhase({
         )}
       </Section>
 
-      {solve.explanation && (
+      {!solve.steps?.length && solve.explanation && (
         <Section label="Summary">
           <MathText text={solve.explanation} />
         </Section>
