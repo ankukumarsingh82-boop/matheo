@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsersRepository } from './users.repository';
 import { daysUntil } from '../../common/utils/date.util';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
@@ -9,8 +10,39 @@ export class UsersService {
 
   create(data: any) { return this.repo.create(data); }
   findByEmail(email: string) { return this.repo.findByEmail(email); }
-  updateProfile(id: string, dto: any) { return this.repo.update(id, dto); }
   updateTarget(id: string, dto: any) { return this.repo.update(id, dto); }
+
+  async updateProfile(id: string, dto: UpdateProfileDto) {
+    const data: Record<string, unknown> = {};
+
+    if (dto.name != null) {
+      const name = dto.name.trim();
+      if (!name) throw new BadRequestException('name cannot be empty');
+      data.name = name;
+    }
+
+    if (dto.email != null) {
+      const email = dto.email.trim().toLowerCase();
+      const existing = await this.repo.findByEmail(email);
+      if (existing && existing.id !== id) {
+        throw new BadRequestException('email already used');
+      }
+      data.email = email;
+    }
+
+    if (dto.gradeLevel !== undefined) data.gradeLevel = dto.gradeLevel;
+    if (dto.studyGoal !== undefined) data.studyGoal = dto.studyGoal;
+
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('no profile changes submitted');
+    }
+
+    const current = await this.repo.findById(id);
+    if (!current) throw new NotFoundException('User not found');
+
+    await this.repo.update(id, data);
+    return this.findOne(id);
+  }
 
   async findOne(id: string) {
     const u = await this.repo.findById(id);

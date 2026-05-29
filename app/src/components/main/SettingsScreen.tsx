@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
+import { ChevronDown, Download, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { del, downloadExport, get, post } from '../../lib/api';
+import { Input } from '@/components/ui/input';
+import { del, downloadExport, get, patch, post } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { fetchMe } from '../../lib/queries';
+import { fetchMe, type GradeLevel, type Me, type StudyGoal } from '../../lib/queries';
 import {
   AppScaffold,
   AppTopBar,
@@ -24,6 +25,45 @@ type Consent = {
   policyVersion: string | null;
 };
 
+type ProfileForm = {
+  name: string;
+  email: string;
+  gradeLevel: GradeLevel | '';
+  studyGoal: StudyGoal | '';
+};
+
+const gradeOptions: Array<{ value: GradeLevel; label: string }> = [
+  { value: 'CLASS_7', label: 'Class 7' },
+  { value: 'CLASS_8', label: 'Class 8' },
+  { value: 'CLASS_9', label: 'Class 9' },
+  { value: 'CLASS_10', label: 'Class 10' },
+  { value: 'CLASS_11', label: 'Class 11' },
+  { value: 'CLASS_12', label: 'Class 12' },
+];
+
+const goalOptions: Array<{ value: StudyGoal; label: string }> = [
+  { value: 'BOARD', label: 'Board exams' },
+  { value: 'JEE', label: 'JEE / entrance prep' },
+  { value: 'SCHOOL', label: 'School progress' },
+  { value: 'CATCHUP', label: 'Catch up foundations' },
+];
+
+function profileDefaults(me: Me | undefined): ProfileForm {
+  return {
+    name: me?.name ?? '',
+    email: me?.email ?? '',
+    gradeLevel: me?.gradeLevel ?? '',
+    studyGoal: me?.studyGoal ?? '',
+  };
+}
+
+function extractErrorMessage(error: unknown) {
+  const data = (error as { response?: { data?: any } })?.response?.data;
+  const message = data?.error?.message ?? data?.message ?? (error as Error)?.message;
+  if (Array.isArray(message)) return message.join('; ');
+  return typeof message === 'string' ? message : 'Could not save profile changes.';
+}
+
 export function SettingsScreen() {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -34,6 +74,12 @@ export function SettingsScreen() {
     queryFn: () => get<Consent[]>('/privacy/consents'),
   });
   const [deletingConfirm, setDeletingConfirm] = useState(false);
+  const [profile, setProfile] = useState<ProfileForm>(profileDefaults(undefined));
+  const [profileNotice, setProfileNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setProfile(profileDefaults(me.data));
+  }, [me.data]);
 
   const toggle = useMutation({
     mutationFn: async (consent: { kind: Consent['kind']; active: boolean }) => {
@@ -44,6 +90,25 @@ export function SettingsScreen() {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['consents'] }),
+  });
+
+  const updateProfile = useMutation({
+    mutationFn: () =>
+      patch<Me>('/users/me', {
+        name: profile.name.trim(),
+        email: profile.email.trim().toLowerCase(),
+        gradeLevel: profile.gradeLevel || undefined,
+        studyGoal: profile.studyGoal || undefined,
+      }),
+    onSuccess: (data) => {
+      qc.setQueryData(['me'], data);
+      void qc.invalidateQueries({ queryKey: ['me'] });
+      setProfile(profileDefaults(data));
+      setProfileNotice('Profile updated.');
+    },
+    onError: (error) => {
+      setProfileNotice(extractErrorMessage(error));
+    },
   });
 
   const deleteAccount = useMutation({
@@ -60,6 +125,13 @@ export function SettingsScreen() {
     { kind: 'MARKETING', name: 'Updates and offers', desc: 'Occasional product emails on new chapters, mocks, and features.' },
   ];
 
+  const initialProfile = profileDefaults(me.data);
+  const hasProfileChanges =
+    profile.name.trim() !== initialProfile.name
+    || profile.email.trim().toLowerCase() !== initialProfile.email
+    || profile.gradeLevel !== initialProfile.gradeLevel
+    || profile.studyGoal !== initialProfile.studyGoal;
+
   return (
     <AppScaffold footer={<TabBar />}>
       <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
@@ -74,26 +146,110 @@ export function SettingsScreen() {
           <Card>
             <CardContent className="app-panel-stack">
               <SectionHeading meta="account" title="Profile" />
-              <div className="app-setting-list">
-                <div className="app-setting-row">
-                  <div className="app-setting-row__body">
-                    <div className="app-setting-row__title">Name</div>
-                    <div className="app-setting-row__description">{me.data?.name ?? '—'}</div>
+              <div className="app-settings-profile-grid">
+                <div className="app-field">
+                  <label className="app-field__label">Name</label>
+                  <Input
+                    onChange={(event) => {
+                      setProfileNotice(null);
+                      setProfile((current) => ({ ...current, name: event.target.value }));
+                    }}
+                    placeholder="Your name"
+                    value={profile.name}
+                  />
+                </div>
+                <div className="app-field">
+                  <label className="app-field__label">Email</label>
+                  <Input
+                    onChange={(event) => {
+                      setProfileNotice(null);
+                      setProfile((current) => ({ ...current, email: event.target.value }));
+                    }}
+                    placeholder="you@example.com"
+                    type="email"
+                    value={profile.email}
+                  />
+                </div>
+              </div>
+
+              <div className="app-settings-profile-grid">
+                <div className="app-field">
+                  <label className="app-field__label">Class</label>
+                  <div className="app-select-wrap">
+                    <select
+                      className="app-select"
+                      onChange={(event) => {
+                        setProfileNotice(null);
+                        setProfile((current) => ({ ...current, gradeLevel: event.target.value as GradeLevel | '' }));
+                      }}
+                      value={profile.gradeLevel}
+                    >
+                      <option value="">Select class</option>
+                      {gradeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="app-select-icon" size={16} />
                   </div>
                 </div>
-                <div className="app-setting-row">
-                  <div className="app-setting-row__body">
-                    <div className="app-setting-row__title">Email</div>
-                    <div className="app-setting-row__description">{me.data?.email ?? '—'}</div>
+                <div className="app-field">
+                  <label className="app-field__label">Study goal</label>
+                  <div className="app-select-wrap">
+                    <select
+                      className="app-select"
+                      onChange={(event) => {
+                        setProfileNotice(null);
+                        setProfile((current) => ({ ...current, studyGoal: event.target.value as StudyGoal | '' }));
+                      }}
+                      value={profile.studyGoal}
+                    >
+                      <option value="">Select goal</option>
+                      {goalOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="app-select-icon" size={16} />
                   </div>
                 </div>
-                <div className="app-setting-row">
-                  <div className="app-setting-row__body">
-                    <div className="app-setting-row__title">Role</div>
-                    <div className="app-setting-row__description">{me.data?.role ?? 'STUDENT'}</div>
-                  </div>
-                  <Badge variant="chip">{me.data?.gradeLevel?.replace('CLASS_', 'Class ') ?? 'No class set'}</Badge>
+              </div>
+
+              <div className="app-setting-row">
+                <div className="app-setting-row__body">
+                  <div className="app-setting-row__title">Role</div>
+                  <div className="app-setting-row__description">Account type is managed by the system right now, so it stays read-only here.</div>
                 </div>
+                <Badge variant="chip">{me.data?.role ?? 'STUDENT'}</Badge>
+              </div>
+
+              {profileNotice ? <div className="app-form-note">{profileNotice}</div> : null}
+
+              <div className="app-action-grid">
+                <Button
+                  disabled={
+                    updateProfile.isPending
+                    || !hasProfileChanges
+                    || profile.name.trim().length < 2
+                    || profile.email.trim().length < 5
+                  }
+                  onClick={() => updateProfile.mutate()}
+                  variant="default"
+                >
+                  {updateProfile.isPending ? 'Saving...' : 'Save changes'}
+                </Button>
+                <Button
+                  disabled={updateProfile.isPending || !hasProfileChanges}
+                  onClick={() => {
+                    setProfile(profileDefaults(me.data));
+                    setProfileNotice(null);
+                  }}
+                  variant="secondary"
+                >
+                  Reset
+                </Button>
               </div>
             </CardContent>
           </Card>
