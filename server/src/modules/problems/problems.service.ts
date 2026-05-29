@@ -75,13 +75,22 @@ export class ProblemsService {
           : [];
 
     return rawSteps
-      .map((step, index) => ({
+      .flatMap((step) => this.splitStepText(typeof step === 'string' ? step : JSON.stringify(step)))
+      .map((step, index, steps) => ({
         stepIndex: index + 1,
-        stepType: index === 0 ? 'CONCEPT' : index === rawSteps.length - 1 ? 'ANSWER' : 'PROCESS',
-        prompt: typeof step === 'string' ? step : JSON.stringify(step),
+        stepType: index === 0 ? 'CONCEPT' : index === steps.length - 1 ? 'ANSWER' : 'PROCESS',
+        prompt: step,
         correctChoice: null,
       }))
       .filter((step) => step.prompt.trim().length > 0);
+  }
+
+  private splitStepText(text: string): string[] {
+    const trimmed = text.trim();
+    if (!trimmed) return [];
+    const parts = trimmed.split(/(?=\bStep\s+\d+\b)/);
+    const cleaned = parts.map((part) => part.trim().replace(/^[:-]+/, '').trim()).filter(Boolean);
+    return cleaned.length ? cleaned : [trimmed];
   }
 
   async recommendedFor(userId: string, unitId: string, lang: Lang = 'ko') {

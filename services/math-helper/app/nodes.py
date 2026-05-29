@@ -558,7 +558,9 @@ def _reference_marking_context(context: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _solution_steps(state, draft, marking_context):
-    steps = [str(step).strip() for step in draft.get("steps", []) if str(step).strip()]
+    steps = []
+    for step in draft.get("steps", []):
+        steps.extend(_split_step_text(str(step)))
     if not steps:
         return []
 
@@ -575,6 +577,17 @@ def _solution_steps(state, draft, marking_context):
             text = _strip_mark_text(text)
         normalized.append(text)
     return normalized
+
+
+def _split_step_text(text: str) -> list[str]:
+    import re
+
+    text = text.strip()
+    if not text:
+        return []
+    parts = re.split(r"(?=\bStep\s+\d+\b)", text)
+    cleaned = [part.strip(" \n\t:-") for part in parts if part.strip(" \n\t:-")]
+    return cleaned or [text]
 
 
 def _stepwise_explanation(draft):

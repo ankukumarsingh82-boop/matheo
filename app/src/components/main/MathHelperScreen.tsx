@@ -20,6 +20,7 @@ export function MathHelperScreen() {
   const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploadName, setUploadName] = useState<string | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const solve = useMutation({
@@ -55,9 +56,17 @@ export function MathHelperScreen() {
     return () => document.removeEventListener('paste', onPaste);
   });
 
+  useEffect(() => () => {
+    if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
+  }, [uploadPreviewUrl]);
+
   const handleOcrFile = (file: File | null) => {
     if (!file) return;
     setUploadName(file.name);
+    setUploadPreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+    });
     setError(null);
     ocrSolve.mutate(file);
   };
@@ -173,6 +182,26 @@ export function MathHelperScreen() {
               onChange={(e) => handleOcrFile(e.target.files?.[0] ?? null)}
             />
           </div>
+
+          {(uploadPreviewUrl || uploadName) && (
+            <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: 'var(--p-surface)', overflow: 'hidden' }}>
+              <div style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
+                <span className="eyebrow">Uploaded file</span>
+                <span className="caption" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{uploadName}</span>
+              </div>
+              {uploadPreviewUrl ? (
+                <img
+                  src={uploadPreviewUrl}
+                  alt="Uploaded problem preview"
+                  style={{ display: 'block', width: '100%', maxHeight: 360, objectFit: 'contain', background: 'var(--p-surface-2)' }}
+                />
+              ) : (
+                <div style={{ padding: 14, fontSize: 13, color: 'var(--p-ink-2)', background: 'var(--p-surface-2)' }}>
+                  PDF selected. The extracted text will appear in the question box after OCR.
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Solve primary action */}
           <button
