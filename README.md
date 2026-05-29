@@ -200,9 +200,10 @@ npx prisma migrate deploy
 npm run db:seed                                    # creates dev user (ankukumarsingh82@gmail.com)
 
 # .env must contain at minimum:
-#   AI_LLM_PROVIDER=openai      (or "anthropic")
-#   AI_LLM_API_KEY=sk-...
-#   AI_LLM_MODEL=gpt-4o-mini    (recommended for cost)
+#   AI_LLM_PROVIDER=azure-openai
+#   AZURE_OPENAI_API_KEY=...
+#   AZURE_OPENAI_INSTANCE=<resource-name>
+#   AZURE_OPENAI_DEPLOYMENT=gpt-5.4-mini
 #   LLM_DRAFT_CONCURRENCY=5     (optional — defaults to 5)
 #   ADMIN_EMAILS=ankukumarsingh82@gmail.com
 

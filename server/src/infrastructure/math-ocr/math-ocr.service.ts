@@ -5,7 +5,7 @@ export type MathOcrResult = {
   text: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'openai';
+  source: 'azure-openai';
 };
 
 @Injectable()
@@ -64,27 +64,32 @@ export class MathOcrService {
       text,
       latex,
       confidence: typeof parsed.confidence === 'number' ? parsed.confidence : null,
-      source: 'openai',
+      source: 'azure-openai',
     };
   }
 
   private async openAiFetch(body: Record<string, unknown>): Promise<any> {
-    const apiKey = this.config.get<string>('mathOcr.apiKey');
-    if (!apiKey || apiKey === 'PLACEHOLDER_KEY') throw new ServiceUnavailableException('OpenAI Math OCR is not configured.');
+    const apiKey = this.config.get<string>('mathOcr.azureApiKey');
+    const endpoint = this.azureEndpoint();
+    if (!apiKey || !endpoint) throw new ServiceUnavailableException('Azure OpenAI Math OCR is not configured.');
 
     const controller = new AbortController();
     const timeoutMs = this.timeoutMs();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      const requestBody = {
+        ...body,
+        model: this.config.get<string>('mathOcr.azureDeployment') ?? this.model(),
+      };
       let res: Response;
       try {
-        res = await fetch('https://api.openai.com/v1/responses', {
+        res = await fetch(`${endpoint}/openai/v1/responses?api-version=${encodeURIComponent(this.azureApiVersion())}`, {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${apiKey}`,
+            'api-key': apiKey,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(body),
+          body: JSON.stringify(requestBody),
           signal: controller.signal,
         });
       } catch (err) {
@@ -94,11 +99,11 @@ export class MathOcrService {
         throw err;
       }
       const text = await res.text();
-      if (!res.ok) throw new ServiceUnavailableException(`OpenAI Math OCR failed (${res.status}): ${text.slice(0, 300)}`);
+      if (!res.ok) throw new ServiceUnavailableException(`Azure OpenAI Math OCR failed (${res.status}): ${text.slice(0, 300)}`);
       try {
         return JSON.parse(text);
       } catch {
-        throw new ServiceUnavailableException(`OpenAI Math OCR returned non-JSON response: ${text.slice(0, 120)}`);
+        throw new ServiceUnavailableException(`Azure OpenAI Math OCR returned non-JSON response: ${text.slice(0, 120)}`);
       }
     } finally {
       clearTimeout(timeout);
@@ -117,7 +122,7 @@ export class MathOcrService {
     } catch {
       const match = text.match(/\{[\s\S]*\}/);
       if (match) return JSON.parse(match[0]);
-      throw new ServiceUnavailableException('OpenAI Math OCR returned invalid JSON.');
+      throw new ServiceUnavailableException('Azure OpenAI Math OCR returned invalid JSON.');
     }
   }
 
@@ -127,6 +132,14 @@ export class MathOcrService {
 
   private model(): string {
     return this.config.get<string>('mathOcr.model') ?? 'gpt-5.4-mini';
+  }
+
+  private azureEndpoint(): string {
+    return (this.config.get<string>('mathOcr.azureEndpoint') ?? '').replace(/\/$/, '');
+  }
+
+  private azureApiVersion(): string {
+    return this.config.get<string>('mathOcr.azureApiVersion') ?? 'preview';
   }
 
   private timeoutMs(): number {

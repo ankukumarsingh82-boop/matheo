@@ -7,14 +7,11 @@ from fastapi import HTTPException, UploadFile
 
 
 async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
-    api_key = (
-        os.getenv("OPENAI_API_KEY")
-        or os.getenv("AI_VISION_API_KEY")
-        or os.getenv("AI_LLM_API_KEY")
-    )
-    if not api_key:
+    api_key = os.getenv("AZURE_OPENAI_API_KEY")
+    endpoint = _azure_endpoint()
+    if not api_key or not endpoint:
         raise HTTPException(
-            status_code=503, detail="OpenAI Math OCR is not configured."
+            status_code=503, detail="Azure OpenAI Math OCR is not configured."
         )
 
     content = await file.read()
@@ -32,13 +29,13 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
     timeout = float(os.getenv("MATH_OCR_TIMEOUT_MS", "180000")) / 1000
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
-            "https://api.openai.com/v1/responses",
+            f"{endpoint}/openai/v1/responses?api-version={os.getenv('MATH_OCR_AZURE_API_VERSION', 'preview')}",
             headers={
-                "Authorization": f"Bearer {api_key}",
+                "api-key": api_key,
                 "Content-Type": "application/json",
             },
             json={
-                "model": os.getenv("MATH_OCR_MODEL", "gpt-5.4-mini"),
+                "model": _azure_deployment(),
                 "input": [
                     {
                         "role": "user",
@@ -55,7 +52,7 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
     if response.status_code >= 400:
         raise HTTPException(
             status_code=503,
-            detail=f"OpenAI Math OCR failed ({response.status_code}): {response.text[:300]}",
+            detail=f"Azure OpenAI Math OCR failed ({response.status_code}): {response.text[:300]}",
         )
 
     payload = response.json()
@@ -75,7 +72,7 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
             if isinstance(parsed.get("confidence"), (int, float))
             else None
         ),
-        "source": "openai",
+        "source": "azure-openai",
     }
 
 
@@ -103,8 +100,32 @@ def _parse_json(text: str) -> dict[str, Any]:
         if start >= 0 and end > start:
             return json.loads(text[start : end + 1])
         raise HTTPException(
-            status_code=503, detail="OpenAI Math OCR returned invalid JSON."
+            status_code=503, detail="Azure OpenAI Math OCR returned invalid JSON."
         ) from exc
+
+
+def _azure_endpoint() -> str | None:
+    endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "").strip().rstrip("/")
+    if endpoint:
+        return endpoint
+    instance = os.getenv("AZURE_OPENAI_INSTANCE", "").strip()
+    if not instance:
+        return None
+    if instance.startswith(("http://", "https://")):
+        return instance.rstrip("/")
+    if instance.endswith(".openai.azure.com"):
+        return f"https://{instance}"
+    return f"https://{instance}.openai.azure.com"
+
+
+def _azure_deployment() -> str:
+    return (
+        os.getenv("MATH_OCR_DEPLOYMENT")
+        or os.getenv("AZURE_OPENAI_VISION_DEPLOYMENT")
+        or os.getenv("AZURE_OPENAI_DEPLOYMENT")
+        or os.getenv("MATH_OCR_MODEL")
+        or "gpt-5.4-mini"
+    )
 
 
 def _prompt() -> str:

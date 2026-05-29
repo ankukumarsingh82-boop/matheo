@@ -39,7 +39,7 @@ export type MathHelperOcrSolveResponse = {
   extractedText: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'openai';
+  source: 'azure-openai';
   result: MathHelperSolveResponse;
 };
 

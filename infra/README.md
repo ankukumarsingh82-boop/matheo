@@ -42,7 +42,7 @@ az deployment group create \
 - Cache for Redis (Basic C0)
 - Container Apps Environment + backend Container App
 - Key Vault (DB url, Redis url, JWT, AOAI key)
-- Azure OpenAI account + gpt-4o deployment (10K TPM)
+- Azure OpenAI account + gpt-5.4-mini deployment
 - Static Web App (frontend Vite SPA)
 
 출력값:

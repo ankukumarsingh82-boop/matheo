@@ -72,7 +72,7 @@ param swaLocation string = 'eastasia'
 @description('Provision Azure OpenAI account in this RG. Default false — we use platform.openai.com directly.')
 param provisionAzureOpenAi bool = false
 
-@description('Azure OpenAI account region. gpt-4o Standard is not available in centralindia — use southindia or eastus. Other resources stay in `location`.')
+@description('Azure OpenAI account region. Other resources stay in `location`.')
 param aoaiLocation string = 'southindia'
 
 @description('OpenAI platform API key (sk-proj-...). Used when provisionAzureOpenAi=false. Leave empty when using Azure OpenAI only.')
@@ -108,17 +108,17 @@ var keyVaultName = '${namePrefix}-kv-${take(uniqueSuffix, 6)}'
 var aoaiName = '${namePrefix}-aoai-${take(uniqueSuffix, 4)}'
 var swaName = '${namePrefix}-swa'
 
-// LLM: Azure OpenAI when provisionAzureOpenAi=true, else platform OpenAI.
+// LLM/OCR: Azure OpenAI when provisionAzureOpenAi=true, else platform OpenAI.
 var backendLlmEnv = provisionAzureOpenAi ? [
   { name: 'AI_LLM_PROVIDER', value: 'azure-openai' }
   { name: 'LLM_PROVIDER', value: 'azure-openai' }
-  { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
+  { name: 'AI_LLM_MODEL', value: 'gpt-5.4-mini' }
   { name: 'AZURE_OPENAI_API_KEY', secretRef: 'openai-api-key' }
   { name: 'AZURE_OPENAI_INSTANCE', value: aoaiName }
-  { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-5-mini' }
+  { name: 'AZURE_OPENAI_DEPLOYMENT', value: 'gpt-5.4-mini' }
   { name: 'AZURE_OPENAI_EMBEDDING_DEPLOYMENT', value: 'text-embedding-ada-002' }
   { name: 'AZURE_OPENAI_API_VERSION', value: '2024-10-21' }
-  { name: 'OPENAI_MODEL', value: 'gpt-5-mini' }
+  { name: 'OPENAI_MODEL', value: 'gpt-5.4-mini' }
   { name: 'AZURE_OPENAI_ENDPOINT', value: 'https://${aoaiName}.openai.azure.com/' }
 
 ] : [
@@ -225,13 +225,21 @@ resource aoai 'Microsoft.CognitiveServices/accounts@2024-10-01' = if (provisionA
   }
 }
 
-resource aoaiGpt4o 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
+resource aoaiGpt54Mini 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
   parent: aoai
-  name: 'gpt-4o'
-  // Standard SKU is not offered for gpt-4o in India regions; GlobalStandard routes globally.
+  name: 'gpt-5.4-mini'
   sku: { name: 'GlobalStandard', capacity: 10 }
   properties: {
-    model: { format: 'OpenAI', name: 'gpt-4o', version: '2024-11-20' }
+    model: { format: 'OpenAI', name: 'gpt-5.4-mini', version: '2026-03-17' }
+  }
+}
+
+resource aoaiEmbedding 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
+  parent: aoai
+  name: 'text-embedding-ada-002'
+  sku: { name: 'Standard', capacity: 10 }
+  properties: {
+    model: { format: 'OpenAI', name: 'text-embedding-ada-002', version: '2' }
   }
 }
 
@@ -371,8 +379,9 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'JWT_REFRESH_SECRET',  secretRef: 'jwt-refresh-secret' }
             { name: 'APPINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
           ], backendLlmEnv, [
-            { name: 'AI_VISION_PROVIDER',  value: 'openai' }
-            { name: 'AI_VISION_MODEL',     value: 'gpt-4o-mini' }
+            { name: 'AI_VISION_PROVIDER',  value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
+            { name: 'AI_VISION_MODEL',     value: 'gpt-5.4-mini' }
+            { name: 'AZURE_OPENAI_VISION_DEPLOYMENT', value: 'gpt-5.4-mini' }
             { name: 'AI_VISION_API_KEY',   secretRef: 'openai-api-key' }
             { name: 'AI_EMBEDDING_PROVIDER', value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
             { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-ada-002' }
@@ -394,6 +403,8 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperApp.properties.configuration.ingress.fqdn}' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '120000' }
             { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
             { name: 'MATH_OCR_TIMEOUT_MS',     value: '180000' }
           ])
           probes: [
@@ -481,6 +492,8 @@ resource mathHelperApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY',   secretRef: 'openai-api-key' }
             { name: 'MATH_OCR_MODEL',   value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_DEPLOYMENT', value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
             { name: 'MATH_OCR_TIMEOUT_MS', value: '180000' }
             { name: 'AI_EMBEDDING_PROVIDER', value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
             { name: 'AI_EMBEDDING_MODEL',    value: 'text-embedding-ada-002' }
