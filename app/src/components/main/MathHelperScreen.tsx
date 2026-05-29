@@ -65,7 +65,9 @@ function buildSolveSteps(data: MathHelperSolveResponse) {
     },
   ];
 
-  return parts.filter((step, index, array) => step.body && array.findIndex((item) => item.body === step.body) === index);
+  return parts
+    .filter((step, index, array) => step.body && array.findIndex((item) => item.body === step.body) === index)
+    .slice(0, 3);
 }
 
 export function MathHelperScreen() {
@@ -140,7 +142,7 @@ export function MathHelperScreen() {
 
       <PageIntro
         title="Solve"
-        description="Use the solver like a live desk partner: bring a question, bring your attempt, and let the system respond with chapter-aware hints instead of a dead-end answer dump."
+        description="Bring a question. Get the next move."
       />
 
       <div className="app-solve-shell">
@@ -148,9 +150,7 @@ export function MathHelperScreen() {
           <Card className="app-solve-hero">
             <CardHeader>
               <CardTitle>Current problem</CardTitle>
-              <CardDescription>
-                Bring the exact question and your own attempt. The solver keeps the chapter context, the likely slip, and the next move tied together in one lane.
-              </CardDescription>
+              <CardDescription>Question, attempt, and solver in one lane.</CardDescription>
             </CardHeader>
             <CardContent className="app-solve-composer">
               <div className="app-field-grid">
@@ -185,7 +185,7 @@ export function MathHelperScreen() {
                 <label className="app-field__label">Question</label>
                 <Textarea
                   onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="Paste the full problem, type the doubt, or drop the worksheet wording here..."
+                  placeholder="Paste the problem or type the doubt..."
                   rows={7}
                   value={question}
                 />
@@ -252,9 +252,7 @@ export function MathHelperScreen() {
               <Upload size={22} />
             </div>
             <div className="app-dropzone__title">Drop a worksheet, screenshot, or PDF here</div>
-            <p className="app-dropzone__description">
-              OCR works with screenshots, photos, and PDFs. You can also paste from your clipboard directly.
-            </p>
+            <p className="app-dropzone__description">OCR also works from clipboard paste.</p>
           </div>
 
           {solveResult ? (
@@ -262,7 +260,7 @@ export function MathHelperScreen() {
               <Card>
                 <CardHeader>
                   <CardTitle>Detected lane</CardTitle>
-                  <CardDescription>{solveFrame}</CardDescription>
+                  <CardDescription>{solveFrame ?? 'Chapter and topic detected'}</CardDescription>
                 </CardHeader>
                 <CardContent className="app-panel-stack">
                   <div className="app-inline-meta">
@@ -275,7 +273,7 @@ export function MathHelperScreen() {
                       ))
                       : <Badge variant="chip">Concept map pending</Badge>}
                   </div>
-                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>
+                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 13 }}>
                     {solveResult.personalizedLearning ?? solveResult.explanation}
                   </p>
                   {solveResult.verification.caution ? (
@@ -290,7 +288,7 @@ export function MathHelperScreen() {
               <Card>
                 <CardHeader>
                   <CardTitle>Solution path</CardTitle>
-                  <CardDescription>Use these prompts to replay the logic on your own.</CardDescription>
+                  <CardDescription>Three prompts to replay the logic.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="app-step-list">
@@ -307,11 +305,10 @@ export function MathHelperScreen() {
 
               <Card className="app-solve-detail-grid__wide">
                 <CardHeader>
-                  <CardTitle>Why this works</CardTitle>
-                  <CardDescription>Keep this explanation close to the algebra, not separate from it.</CardDescription>
+                  <CardTitle>Core explanation</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 14 }}>
+                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 13 }}>
                     {solveResult.explanation}
                   </p>
                 </CardContent>
@@ -399,32 +396,32 @@ export function MathHelperScreen() {
               ) : (
                 <div className="app-panel-stack">
                   <EmptyState
-                    description="Once you solve a question, this side switches into hints, explanation, and next-practice mode."
+                    description="Solve one question to fill this lane."
                     title="No problem solved yet"
                   />
                   <Card className="app-solve-sidecard">
                     <CardContent className="app-panel-stack">
-                      <SectionHeading meta="flow" title="How this lane works" />
+                      <SectionHeading meta="flow" title="How it works" />
                       <div className="app-focus-list">
                         <div className="app-focus-item">
                           <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                           <div className="app-focus-item__body">
                             <div className="app-focus-item__title">Paste or scan the problem</div>
-                            <div className="app-focus-item__meta">Text, screenshot, and PDF questions can all enter the same solver lane.</div>
+                            <div className="app-focus-item__meta">Text, screenshot, or PDF all work.</div>
                           </div>
                         </div>
                         <div className="app-focus-item">
                           <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                           <div className="app-focus-item__body">
                             <div className="app-focus-item__title">Bring your own attempt</div>
-                            <div className="app-focus-item__meta">If you already tried it, the hints become more diagnostic instead of generic.</div>
+                            <div className="app-focus-item__meta">Hints get sharper when you show your working.</div>
                           </div>
                         </div>
                         <div className="app-focus-item">
                           <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                           <div className="app-focus-item__body">
                             <div className="app-focus-item__title">Replay the logic</div>
-                            <div className="app-focus-item__meta">Every solved problem should leave behind a next-practice trail and a clearer chapter lens.</div>
+                            <div className="app-focus-item__meta">Each solve should point to the next practice.</div>
                           </div>
                         </div>
                       </div>
@@ -443,14 +440,14 @@ export function MathHelperScreen() {
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Drop from clipboard</div>
-                    <div className="app-focus-item__meta">Paste screenshots directly and the OCR lane will pick them up.</div>
+                    <div className="app-focus-item__meta">Paste screenshots directly.</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Use PDFs for worksheets</div>
-                    <div className="app-focus-item__meta">The upload lane is designed for printed assignments, not just single problems.</div>
+                    <div className="app-focus-item__meta">Best for full worksheets, not just one problem.</div>
                   </div>
                 </div>
               </div>

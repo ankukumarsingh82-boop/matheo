@@ -136,10 +136,7 @@ export function SettingsScreen() {
     <AppScaffold footer={<TabBar />}>
       <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
 
-      <PageIntro
-        title="Settings"
-        description="Control the account, privacy choices, and export actions that make the study workspace safe and portable."
-      />
+      <PageIntro title="Settings" />
 
       <div className="app-dashboard-layout">
         <div className="app-panel-stack">
@@ -220,7 +217,7 @@ export function SettingsScreen() {
               <div className="app-setting-row">
                 <div className="app-setting-row__body">
                   <div className="app-setting-row__title">Role</div>
-                  <div className="app-setting-row__description">Account type is managed by the system right now, so it stays read-only here.</div>
+                  <div className="app-setting-row__description">Managed by the system, so it stays read-only here.</div>
                 </div>
                 <Badge variant="chip">{me.data?.role ?? 'STUDENT'}</Badge>
               </div>
@@ -291,7 +288,7 @@ export function SettingsScreen() {
             <div className="app-mentor-card__eyebrow">Data and trust</div>
             <div className="app-mentor-card__quote">“You should be able to study hard without losing control of your data.”</div>
             <div className="app-mentor-card__meta">
-              Export your account, revisit privacy choices, or delete the account entirely if you ever want a clean slate.
+              Export your data, revisit privacy choices, or wipe the account clean.
             </div>
           </Card>
 
@@ -313,7 +310,7 @@ export function SettingsScreen() {
               <SectionHeading meta="danger zone" title="Delete account" />
               {!deletingConfirm ? (
                 <>
-                  <div className="app-form-note">This permanently removes progress, notes, and stored account data for this user.</div>
+                  <div className="app-form-note">This permanently removes progress, notes, and stored account data.</div>
                   <Button onClick={() => setDeletingConfirm(true)} variant="destructive">
                     <Trash2 size={16} />
                     Start account deletion
@@ -321,7 +318,7 @@ export function SettingsScreen() {
                 </>
               ) : (
                 <>
-                  <div className="app-form-note">This action cannot be undone. You can re-register later, but your history in this account will be gone.</div>
+                  <div className="app-form-note">This cannot be undone. You can re-register later, but this history will be gone.</div>
                   <div className="app-action-grid">
                     <Button onClick={() => setDeletingConfirm(false)} variant="secondary">Cancel</Button>
                     <Button disabled={deleteAccount.isPending} onClick={() => deleteAccount.mutate()} variant="destructive">

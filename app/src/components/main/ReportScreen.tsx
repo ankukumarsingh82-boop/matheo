@@ -58,7 +58,7 @@ export function ReportScreen() {
       <PageIntro
         eyebrow={weekLabel}
         title="Weekly report"
-        description={`Hello, ${userName}. This is the weekly operating brief: how much work happened, how accurate it was, and what the next block should actually focus on.`}
+        description={`Hello, ${userName}. This is the weekly brief.`}
       />
 
       <div className="app-report-shell">
@@ -70,7 +70,7 @@ export function ReportScreen() {
                   <span className="app-inline-metric">Week at a glance</span>
                   <h2 className="app-report-hero__title">Translate effort into decisions.</h2>
                   <p className="app-report-hero__description">
-                    The report matters when it changes the next session. Numbers alone are not the goal; better next moves are.
+                    Use the numbers to choose the next block.
                   </p>
                 </div>
                 <div className="app-report-hero__stats">
@@ -96,7 +96,7 @@ export function ReportScreen() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Time vs accuracy</CardTitle>
+              <CardTitle>Trend</CardTitle>
             </CardHeader>
             <CardContent>
               {data.length === 0 ? (
@@ -157,7 +157,7 @@ export function ReportScreen() {
                   ))}
                 </div>
               ) : (
-                <EmptyState description="Complete lessons, mocks, and review loops to start unlocking weekly milestones." title="No achievements yet" />
+                <EmptyState description="Lessons, mocks, and review loops unlock these." title="No achievements yet" />
               )}
             </CardContent>
           </Card>
@@ -172,7 +172,7 @@ export function ReportScreen() {
                 : `“Welcome, ${userName}. Start practicing to unlock your first weekly mentor brief.”`}
             </div>
             <div className="app-mentor-card__meta">
-              {mentor.data?.strength ? `Strength: ${mentor.data.strength}` : 'Strength and next-goal guidance appears here once the system has enough evidence.'}
+              {mentor.data?.strength ? `Strength: ${mentor.data.strength}` : 'Strength and next-goal guidance appears here once enough data exists.'}
             </div>
           </Card>
 
@@ -192,16 +192,16 @@ export function ReportScreen() {
                   ))}
                 </div>
               ) : (
-                <EmptyState description="Your next concept focus will appear once the report has enough activity." title="No focus picks yet" />
+                <EmptyState description="Focus picks appear once the report has enough activity." title="No focus picks yet" />
               )}
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="shareable" title="What this report is for" />
+              <SectionHeading meta="shareable" title="Use it for" />
               <div className="app-form-note">
-                Use this weekly snapshot to guide the next study block, review with a parent or teacher, and keep the solver and mock plan anchored to real weak spots.
+                Guide the next study block or share it with a parent or teacher.
               </div>
               <Button onClick={() => window.print()} variant="secondary">Print or save this view</Button>
             </CardContent>

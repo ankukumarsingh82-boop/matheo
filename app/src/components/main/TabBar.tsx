@@ -10,16 +10,15 @@ type TabId = 'home' | 'learn' | 'solve' | 'notes' | 'mocks' | 'me';
 const tabs: Array<{
   id: TabId;
   label: string;
-  hint: string;
   path: string;
   icon: typeof Home;
 }> = [
-  { id: 'home', label: 'Home', hint: 'Mission control', path: '/app', icon: Home },
-  { id: 'learn', label: 'Mastery', hint: 'Chapter map', path: '/app/learn', icon: BookOpen },
-  { id: 'solve', label: 'Solve', hint: 'Hints and OCR', path: '/app/solve', icon: PenSquare },
-  { id: 'notes', label: 'Notes', hint: 'Mistake loops', path: '/app/notes', icon: NotebookText },
-  { id: 'mocks', label: 'Mocks', hint: 'Timed pressure', path: '/app/mocks', icon: ClipboardList },
-  { id: 'me', label: 'Me', hint: 'Account hub', path: '/app/me', icon: UserRound },
+  { id: 'home', label: 'Home', path: '/app', icon: Home },
+  { id: 'learn', label: 'Mastery', path: '/app/learn', icon: BookOpen },
+  { id: 'solve', label: 'Solve', path: '/app/solve', icon: PenSquare },
+  { id: 'notes', label: 'Notes', path: '/app/notes', icon: NotebookText },
+  { id: 'mocks', label: 'Mocks', path: '/app/mocks', icon: ClipboardList },
+  { id: 'me', label: 'Me', path: '/app/me', icon: UserRound },
 ];
 
 export function TabBar() {
@@ -41,7 +40,6 @@ export function TabBar() {
         <div className="app-bottom-nav__brand-wordmark">Matheo</div>
         <div className="app-bottom-nav__brand-copy">
           <span className="app-bottom-nav__brand-kicker">Study OS</span>
-          <span className="app-bottom-nav__brand-note">Mastery, solver, mocks, and reports in one workspace.</span>
         </div>
       </div>
       <div className="app-bottom-nav__items">
@@ -61,7 +59,6 @@ export function TabBar() {
               </div>
               <div className="app-bottom-nav__copy">
                 <span className="app-bottom-nav__label">{tab.label}</span>
-                <span className="app-bottom-nav__hint">{tab.hint}</span>
               </div>
             </button>
           );

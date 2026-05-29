@@ -3547,6 +3547,71 @@
   padding: 18px 20px 96px;
 }
 
+.matheo-main-app .app-intro__description,
+.matheo-main-app .app-home-intro .app-intro__description {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 44ch;
+}
+
+.matheo-main-app .app-panel-stack {
+  gap: 14px;
+}
+
+.matheo-main-app .app-mission-card__description,
+.matheo-main-app .app-learn-hero__description,
+.matheo-main-app .app-mocks-hero__description,
+.matheo-main-app .app-report-hero__description {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 34ch;
+}
+
+.matheo-main-app .app-launch-tile,
+.matheo-main-app .app-shortcut-card,
+.matheo-main-app .app-mock-launch {
+  min-height: auto;
+}
+
+.matheo-main-app .app-launch-tile__text,
+.matheo-main-app .app-plan-feature__description,
+.matheo-main-app .app-home-note__text,
+.matheo-main-app .app-focus-item__meta,
+.matheo-main-app .app-focus-button__meta,
+.matheo-main-app .app-shortcut-card__description,
+.matheo-main-app .app-dropzone__description,
+.matheo-main-app .app-form-note,
+.matheo-main-app .app-step__body,
+.matheo-main-app .app-mentor-card__meta {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.matheo-main-app .app-launch-tile__text,
+.matheo-main-app .app-plan-feature__description,
+.matheo-main-app .app-home-note__text,
+.matheo-main-app .app-focus-item__meta,
+.matheo-main-app .app-focus-button__meta,
+.matheo-main-app .app-shortcut-card__description,
+.matheo-main-app .app-mentor-card__meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.matheo-main-app .app-chapter-card {
+  min-height: 224px;
+}
+
+.matheo-main-app .app-chapter-card__body {
+  gap: 4px;
+}
+
+.matheo-main-app .app-bottom-nav__brand-copy {
+  gap: 0;
+}
+
 @media (min-width: 480px) {
   .matheo-main-app .mathema-stage {
     border-radius: 40px;

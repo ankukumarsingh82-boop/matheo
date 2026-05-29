@@ -75,6 +75,13 @@ function heatLevel(intensity: number) {
   return '';
 }
 
+function compactText(text: string | null | undefined, max = 96) {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -145,28 +152,28 @@ export function HomeScreen() {
     {
       key: 'mastery',
       title: 'Open chapter map',
-      body: 'Jump into the lesson graph and pick a chapter to tighten.',
+      body: 'Jump into chapters.',
       icon: BookOpen,
       action: () => navigate('/app/learn'),
     },
     {
       key: 'solve',
       title: 'Drop a question',
-      body: 'Use the solver for hints, OCR, and next-practice direction.',
+      body: 'OCR, hints, and checks.',
       icon: PenSquare,
       action: () => navigate('/app/solve'),
     },
     {
       key: 'mocks',
       title: 'Run a mock',
-      body: 'Start a timed diagnostic or a quick chapter pressure test.',
+      body: 'Timed pressure tests.',
       icon: ClipboardList,
       action: () => navigate('/app/mocks'),
     },
     {
       key: 'report',
       title: 'Check the week',
-      body: 'See accuracy, study time, and where the next focus should land.',
+      body: 'Weekly signal check.',
       icon: BarChart3,
       action: () => navigate('/app/report'),
     },
@@ -186,7 +193,7 @@ export function HomeScreen() {
             className="app-home-intro"
             eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
             title={`Good morning, ${firstName}.`}
-            description="Start from the right chapter, the right question, or the right timed pressure. Everything important should be one move away."
+            description="Pick a chapter, question, or mock."
           />
 
           <div className="app-home-topgrid">
@@ -194,11 +201,11 @@ export function HomeScreen() {
               <CardContent className="app-mission-card__content">
                 <div className="app-mission-card__eyebrow">Study orchestration</div>
                 <h2 className="app-mission-card__title">
-                  Stop bouncing between tools.
-                  <span> Recover weak ideas, solve in context, and test under pressure.</span>
+                  Build momentum in one lane.
+                  <span>Recover, solve, and pressure-test without tab-hopping.</span>
                 </h2>
                 <p className="app-mission-card__description">
-                  Matheo now behaves like a proper study operating system: the chapter map, solver, mocks, reports, and mistake loops are meant to feed each other.
+                  Chapter map, solver, mocks, and notes stay connected.
                 </p>
                 <div className="app-mission-card__meta">
                   <Badge>NCERT aligned</Badge>
@@ -211,7 +218,7 @@ export function HomeScreen() {
 
             <Card className="app-command-card">
               <CardContent className="app-command-card__content">
-                <SectionHeading meta="launch pad" title="Start from intent" />
+                <SectionHeading meta="launch pad" title="Start" />
                 <div className="app-launch-grid">
                   {launchTiles.map((tile) => {
                     const Icon = tile.icon;
@@ -232,12 +239,12 @@ export function HomeScreen() {
                 {canInstall ? (
                   <button className="app-command-card__install" onClick={() => void install()} type="button">
                     <Download size={16} />
-                    Install the PWA for standalone launch
+                    Install the PWA
                   </button>
                 ) : installed ? (
                   <div className="app-command-card__install app-command-card__install--ready">
                     <Sparkles size={16} />
-                    Standalone app already installed
+                    Installed
                   </div>
                 ) : null}
               </CardContent>
@@ -273,9 +280,9 @@ export function HomeScreen() {
 
           <Card className="app-session-board">
             <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${today.data?.length ?? 0} queued`} title="Today board" />
+              <SectionHeading meta={`${today.data?.length ?? 0} queued`} title="Today" />
               {today.isLoading ? (
-                <EmptyState description="Pulling your next lessons and reviews." title="Loading plan" />
+                <EmptyState description="Pulling the next queue." title="Loading plan" />
               ) : featuredPlan ? (
                 <div className="app-session-board__layout">
                   <button
@@ -290,7 +297,7 @@ export function HomeScreen() {
                     <div className="app-plan-feature__symbol">{planSymbol(featuredPlan.type)}</div>
                     <h3 className="app-plan-feature__title">{featuredPlan.title}</h3>
                     <p className="app-plan-feature__description">
-                      {featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`}
+                      {compactText(featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`, 88)}
                     </p>
                     <div className="app-plan-feature__footer">
                       <span className="app-inline-metric">{featuredPlan.unit}</span>
@@ -311,14 +318,14 @@ export function HomeScreen() {
                               <span className="app-plan-queue__title">{card.title}</span>
                               <span className="app-plan-queue__time">{card.time}</span>
                             </div>
-                            <div className="app-plan-queue__text">{card.reason || card.unit}</div>
+                            <div className="app-plan-queue__text">{compactText(card.reason || card.unit, 72)}</div>
                           </div>
                         </button>
                       ))
                     ) : (
                       <div className="app-plan-queue__empty">
-                        <div className="app-plan-queue__empty-title">Only one strong recommendation right now</div>
-                        <div className="app-plan-queue__empty-text">Complete it, then the next items will queue behind it.</div>
+                        <div className="app-plan-queue__empty-title">One clear next move</div>
+                        <div className="app-plan-queue__empty-text">Finish it and the queue refreshes.</div>
                       </div>
                     )}
                   </div>
@@ -365,7 +372,7 @@ export function HomeScreen() {
                   </div>
                 ) : (
                   <EmptyState
-                    description="Solved questions that need review will show up here as soon as the loops begin."
+                    description="Review-worthy misses land here."
                     title="No fresh mistakes yet"
                   />
                 )}
@@ -377,7 +384,7 @@ export function HomeScreen() {
 
             <Card>
               <CardContent className="app-panel-stack">
-                <SectionHeading meta="weekly snapshot" title="Report preview" />
+                <SectionHeading meta="weekly snapshot" title="Week" />
                 <div className="app-home-report">
                   <div className="app-home-report__metric">
                     <span className="app-home-report__label">Study time</span>
@@ -392,9 +399,7 @@ export function HomeScreen() {
                     <span className="app-home-report__value">{report.data?.accuracyPct ?? 0}%</span>
                   </div>
                 </div>
-                <div className="app-form-note">
-                  Use the weekly view to decide whether you should spend the next block on chapter recovery, solver practice, or a mock.
-                </div>
+                <div className="app-form-note">Use the report to choose the next block.</div>
                 <Button onClick={() => navigate('/app/report')} variant="secondary">
                   <BarChart3 size={16} />
                   Open weekly report
@@ -410,10 +415,10 @@ export function HomeScreen() {
             <div className="app-mentor-card__quote">
               {mentor.data?.message
                 ? `“${mentor.data.message.replace(/^"|"$/g, '')}”`
-                : '“No study data this week yet. Pick a lane and let the system start shaping your next moves.”'}
+                : '“No study data yet. Pick one lane and start.”'}
             </div>
             <div className="app-mentor-card__meta">
-              {mentor.data?.strength ?? 'Your strongest signals and next-goal brief will appear here once the week has enough evidence.'}
+              {compactText(mentor.data?.strength ?? 'Strength and next-move signals appear here once the week has enough evidence.', 88)}
             </div>
           </Card>
 
@@ -449,7 +454,7 @@ export function HomeScreen() {
                 </div>
               ) : (
                 <EmptyState
-                  description="Finish a lesson, use the solver, or take a mock and the pulse board will start filling in."
+                  description="Finish a lesson, solve, or mock to fill this in."
                   title="Mastery is warming up"
                 />
               )}
@@ -477,27 +482,27 @@ export function HomeScreen() {
 
           <Card className="app-signal-card">
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="weekly read" title="Signals to act on" />
+              <SectionHeading meta="weekly read" title="Quick read" />
               <div className="app-focus-list">
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Study time</div>
-                    <div className="app-focus-item__meta">{`${(report.data?.totalHours ?? 0).toFixed(1)}h logged this week`}</div>
+                    <div className="app-focus-item__meta">{`${(report.data?.totalHours ?? 0).toFixed(1)}h this week`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Problems solved</div>
-                    <div className="app-focus-item__meta">{`${report.data?.problemsSolved ?? 0} completed with ${report.data?.accuracyPct ?? 0}% accuracy`}</div>
+                    <div className="app-focus-item__meta">{`${report.data?.problemsSolved ?? 0} solved · ${report.data?.accuracyPct ?? 0}% accuracy`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Next move</div>
-                    <div className="app-focus-item__meta">Use the report when you want the system to explain what to do next, not just show numbers.</div>
+                    <div className="app-focus-item__meta">Open the report when you need the next call.</div>
                   </div>
                 </div>
               </div>

@@ -74,6 +74,13 @@ function lessonMeta(lesson: ConceptLessonSummary) {
   return `~${lesson.estimatedMin}m`;
 }
 
+function compactText(text: string | null | undefined, max = 84) {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
+}
+
 export function LearnScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -135,10 +142,7 @@ export function LearnScreen() {
 
       <div className="app-learn-shell">
         <div className="app-learn-main">
-          <PageIntro
-            title="Mastery"
-            description="This is your chapter deck, not a list dump. Move through the map with intent, recover weak chapters early, and keep the review queue from quietly growing."
-          />
+          <PageIntro title="Mastery" />
 
           <Card className="app-learn-hero">
             <CardContent className="app-panel-stack">
@@ -147,7 +151,7 @@ export function LearnScreen() {
                   <span className="app-inline-metric">Chapter map</span>
                   <h2 className="app-learn-hero__title">{classLabels[ncertClass]} recovery and momentum</h2>
                   <p className="app-learn-hero__description">
-                    The strongest chapters should compound confidence. The weak ones should get caught before they turn into mock exam drag.
+                    Recover weak chapters before they pile up.
                   </p>
                 </div>
                 <div className="app-learn-hero__stats">
@@ -186,7 +190,7 @@ export function LearnScreen() {
 
           <Card className="app-learn-board">
             <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${filteredLessons.length} visible`} title="Progress check" />
+              <SectionHeading meta={`${filteredLessons.length} visible`} title="Chapters" />
 
               <div className="app-chip-row">
                 {(['all', 'in-progress', 'completed', 'needs-review'] as LessonFilter[]).map((value) => (
@@ -208,10 +212,10 @@ export function LearnScreen() {
               </div>
 
               {lessons.isLoading ? (
-                <EmptyState description="Fetching your chapter map for this class." title="Loading mastery" />
+                <EmptyState description="Fetching your chapter map." title="Loading mastery" />
               ) : filteredLessons.length === 0 ? (
                 <EmptyState
-                  description="Try switching the filter or choose another class to browse chapters."
+                  description="Switch filters or change class."
                   title="Nothing in this lane"
                 />
               ) : (
@@ -237,7 +241,6 @@ export function LearnScreen() {
                         </div>
                         <div className="app-chapter-card__body">
                           <h3 className="app-chapter-card__title">{lesson.title}</h3>
-                          <p className="app-chapter-card__description">{lesson.bigIdea}</p>
                         </div>
                         <div className="app-chapter-card__progress">
                           <Progress value={progress} />
@@ -266,18 +269,18 @@ export function LearnScreen() {
             <div className="app-mentor-card__quote">
               {rescueQueue.length > 0
                 ? `“${rescueQueue[0].title} should be recovered before you keep pushing fresh chapters.”`
-                : '“Your weakest chapters will surface here first. As you work, this side rail turns into a real command lane.”'}
+                : '“Weak chapters surface here first.”'}
             </div>
             <div className="app-mentor-card__meta">
               {rescueQueue.length > 0
-                ? `${rescueQueue.length} chapter${rescueQueue.length === 1 ? '' : 's'} currently need a review pass.`
-                : 'No urgent review queue right now. Keep momentum on the active chapters.'}
+                ? `${rescueQueue.length} chapter${rescueQueue.length === 1 ? '' : 's'} need another pass.`
+                : 'No urgent queue right now.'}
             </div>
           </Card>
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${rescueQueue.length} urgent`} title="Recovery queue" />
+              <SectionHeading meta={`${rescueQueue.length} urgent`} title="Recover first" />
               {rescueQueue.length > 0 ? (
                 <div className="app-focus-list">
                   {rescueQueue.map((lesson) => (
@@ -292,14 +295,14 @@ export function LearnScreen() {
                       </div>
                       <div className="app-focus-button__body">
                         <div className="app-focus-button__title">{lesson.title}</div>
-                        <div className="app-focus-button__meta">{lesson.bigIdea}</div>
+                        <div className="app-focus-button__meta">{`${lessonProgress(lesson)}% ready · ~${lesson.estimatedMin} min · load ${lesson.cognitiveLoad}`}</div>
                       </div>
                     </button>
                   ))}
                 </div>
               ) : (
                 <EmptyState
-                  description="Finish another lesson or mock and this queue will update automatically."
+                  description="Finish another lesson or mock to refresh it."
                   title="No urgent recoveries"
                 />
               )}
@@ -323,7 +326,7 @@ export function LearnScreen() {
                 </div>
               ) : (
                 <EmptyState
-                  description="As soon as chapters start moving, the strongest progress lanes will show up here."
+                  description="Progress leaders show up here once chapters move."
                   title="No movement yet"
                 />
               )}
@@ -332,33 +335,37 @@ export function LearnScreen() {
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="signals" title="Chapter pulse" />
+              <SectionHeading meta="signals" title="Pulse" />
               <div className="app-focus-list">
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                   <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Average chapter completion</div>
-                    <div className="app-focus-item__meta">{`${stats.average}% across ${lessons.data?.length ?? 0} chapters in ${classLabels[ncertClass]}.`}</div>
+                    <div className="app-focus-item__title">Average completion</div>
+                    <div className="app-focus-item__meta">{`${stats.average}% across ${lessons.data?.length ?? 0} chapters.`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                   <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Needs-review pressure</div>
-                    <div className="app-focus-item__meta">{`${stats.review} chapters are asking for retrieval, correction, or one more guided pass.`}</div>
+                    <div className="app-focus-item__title">Review pressure</div>
+                    <div className="app-focus-item__meta">{`${stats.review} chapters need another pass.`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                   <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Use the lesson graph</div>
-                    <div className="app-focus-item__meta">Open a chapter and let the solver, notes, and practice trail feed into it instead of treating every topic like a separate app.</div>
+                    <div className="app-focus-item__title">Next move</div>
+                    <div className="app-focus-item__meta">
+                      {rescueQueue[0]
+                        ? `Open ${compactText(rescueQueue[0].title, 38)} next.`
+                        : 'Keep the active chapters moving.'}
+                    </div>
                   </div>
                 </div>
               </div>
               <Button onClick={() => navigate('/app/report')} variant="subtle">
                 <BarChart3 size={16} />
-                Check weekly report
+                Weekly report
               </Button>
             </CardContent>
           </Card>

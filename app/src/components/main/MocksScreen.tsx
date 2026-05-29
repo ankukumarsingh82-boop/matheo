@@ -133,7 +133,7 @@ export function MocksScreen() {
 
       <PageIntro
         title="Mocks"
-        description="Use mocks as pressure with purpose: diagnose, rehearse weak chapters, and check whether your revision is actually turning into score movement."
+        description="Pressure, but with a purpose."
       />
 
       <div className="app-mocks-shell">
@@ -145,7 +145,7 @@ export function MocksScreen() {
                   <span className="app-inline-metric">Pressure lab</span>
                   <h2 className="app-mocks-hero__title">Diagnose, then simulate.</h2>
                   <p className="app-mocks-hero__description">
-                    The best mock setup is the one that tells you what to do after the timer ends, not just how many marks you missed.
+                    Pick the format that tells you what to do next.
                   </p>
                 </div>
                 <div className="app-mocks-hero__stats">
@@ -184,7 +184,7 @@ export function MocksScreen() {
           <Card>
             <CardHeader>
               <CardTitle>Score trajectory</CardTitle>
-              <CardDescription>Recent exam shape and your 85-point target line.</CardDescription>
+              <CardDescription>Recent shape and the 85-point target line.</CardDescription>
             </CardHeader>
             <CardContent>
               {trajectory.data && trajectory.data.length > 0 ? (
@@ -246,7 +246,7 @@ export function MocksScreen() {
                   <h3 className="app-section-heading__title">Weekly check</h3>
                   <Badge variant="default">{`${questionCount} questions`}</Badge>
                 </div>
-                <div className="app-form-note">Pull a balanced set from your weak zones and recent study patterns.</div>
+                <div className="app-form-note">Pull a balanced set from recent weak zones.</div>
                 <Button disabled={assessmentBusy} onClick={() => weeklyAssessment.mutate()} variant="subtle">
                   {weeklyAssessment.isPending ? 'Building...' : 'Generate weekly assessment'}
                 </Button>
@@ -315,13 +315,13 @@ export function MocksScreen() {
             <div className="app-mentor-card__eyebrow">Mock brief</div>
             <div className="app-mentor-card__quote">
               {summary.data?.lastScore != null
-                ? `“Your latest mock landed at ${summary.data.lastScore}. The point is not just to beat it, but to understand where the next jump comes from.”`
+                ? `“Latest mock: ${summary.data.lastScore}. Beat it with a cleaner review loop.”`
                 : '“Run one diagnostic to give the system something real to optimise against.”'}
             </div>
             <div className="app-mentor-card__meta">
               {summary.data?.bestScore != null
-                ? `Best score so far: ${summary.data.bestScore}. Keep the mocks tied to chapter recovery so the gains stick.`
-                : 'Once you complete a mock, this lane will start surfacing score patterns and timing advice.'}
+                ? `Best score: ${summary.data.bestScore}. Keep mocks tied to chapter recovery.`
+                : 'Complete one mock and this lane starts surfacing timing and score patterns.'}
             </div>
           </Card>
 
@@ -333,21 +333,21 @@ export function MocksScreen() {
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Start diagnostic</div>
-                    <div className="app-focus-item__meta">Use the AI diagnostic when you need the system to decide what should be tested first.</div>
+                    <div className="app-focus-item__meta">Let the system decide what to test first.</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Run chapter pressure</div>
-                    <div className="app-focus-item__meta">Use chapter tests to confirm that revision actually improved performance.</div>
+                    <div className="app-focus-item__meta">Check whether revision actually improved performance.</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Redo the misses</div>
-                    <div className="app-focus-item__meta">Wrong-note redo mocks close the loop fastest when score gains stall.</div>
+                    <div className="app-focus-item__meta">Wrong-note redo closes the loop fastest.</div>
                   </div>
                 </div>
               </div>

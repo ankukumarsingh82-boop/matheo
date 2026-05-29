@@ -21,7 +21,7 @@ type AppTopBarProps = {
 
 type PageIntroProps = {
   title: string;
-  description: string;
+  description?: string;
   eyebrow?: string;
   className?: string;
 };
@@ -91,7 +91,7 @@ export function PageIntro({ title, description, eyebrow, className }: PageIntroP
     <div className={cn('app-intro', className)}>
       {eyebrow ? <span className="app-intro__eyebrow">{eyebrow}</span> : null}
       <h1 className="app-intro__title">{title}</h1>
-      <p className="app-intro__description">{description}</p>
+      {description ? <p className="app-intro__description">{description}</p> : null}
     </div>
   );
 }

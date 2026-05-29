@@ -46,10 +46,7 @@ export function MeScreen() {
     <AppScaffold footer={<TabBar />}>
       <AppTopBar contextIcon={<Sparkles size={12} />} contextLabel="Profile and account" name={userName} />
 
-      <PageIntro
-        title="Me"
-        description="This is the account lounge, not a leftovers tab. Reports, install controls, settings, and role-specific tools all live here without polluting the study flow."
-      />
+      <PageIntro title="Me" />
 
       <div className="app-me-shell">
         <div className="app-me-main">
@@ -79,14 +76,14 @@ export function MeScreen() {
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="shortcuts" title="Control center" />
+              <SectionHeading meta="shortcuts" title="Shortcuts" />
               <div className="app-shortcut-grid">
                 <button className="app-shortcut-card" onClick={() => navigate('/app/report')} type="button">
                   <div className="app-shortcut-card__icon">
                     <BarChart3 size={18} />
                   </div>
                   <div className="app-shortcut-card__title">Weekly report</div>
-                  <div className="app-shortcut-card__description">Mentor summary, study time, accuracy trends, and the next concept focus.</div>
+                  <div className="app-shortcut-card__description">Study time, accuracy, and next focus.</div>
                 </button>
 
                 <button className="app-shortcut-card" onClick={() => navigate('/app/me/settings')} type="button">
@@ -94,7 +91,7 @@ export function MeScreen() {
                     <Settings size={18} />
                   </div>
                   <div className="app-shortcut-card__title">Settings</div>
-                  <div className="app-shortcut-card__description">Privacy, data controls, reminders, and account details.</div>
+                  <div className="app-shortcut-card__description">Privacy, data controls, and account details.</div>
                 </button>
 
                 {me.data?.role === 'ADMIN' ? (
@@ -103,7 +100,7 @@ export function MeScreen() {
                       <ShieldCheck size={18} />
                     </div>
                     <div className="app-shortcut-card__title">Content ingestion</div>
-                    <div className="app-shortcut-card__description">Review drafts, upload source material, and publish new lessons.</div>
+                    <div className="app-shortcut-card__description">Review drafts and publish lessons.</div>
                   </button>
                 ) : null}
               </div>
@@ -120,7 +117,7 @@ export function MeScreen() {
                 : '“No study logged today yet. One small session is enough to keep momentum alive.”'}
             </div>
             <div className="app-mentor-card__meta">
-              {me.data?.studyGoal ? `Current goal: ${me.data.studyGoal}` : 'Choose a goal and the planner can tune mocks, solver hints, and reports more tightly.'}
+              {me.data?.studyGoal ? `Current goal: ${me.data.studyGoal}` : 'Choose a goal to tune mocks, hints, and reports.'}
             </div>
           </Card>
 
@@ -131,7 +128,7 @@ export function MeScreen() {
                 <div className="app-setting-row">
                   <div className="app-setting-row__body">
                     <div className="app-setting-row__title">Standalone app</div>
-                    <div className="app-setting-row__description">Launch Matheo from the home screen or desktop like a dedicated study app.</div>
+                    <div className="app-setting-row__description">Launch Matheo from the desktop or home screen.</div>
                   </div>
                   {canInstall ? (
                     <Button onClick={() => void install()} size="sm" variant="secondary">

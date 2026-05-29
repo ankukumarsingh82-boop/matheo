@@ -23,6 +23,13 @@ import {
 } from './AppScaffold';
 import { TabBar } from './TabBar';
 
+function compactText(text: string | null | undefined, max = 92) {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
+}
+
 export function NotesListScreen() {
   const navigate = useNavigate();
   const [unitFilter, setUnitFilter] = useState<string | undefined>(undefined);
@@ -42,10 +49,7 @@ export function NotesListScreen() {
     <AppScaffold className="app-notes-screen" footer={<TabBar />}>
       <AppTopBar contextIcon={<BookMarked size={12} />} contextLabel="Wrong-note library" />
 
-      <PageIntro
-        title="Notes"
-        description="Your mistakes should turn into reusable assets. Capture them, tag them, reopen them during revision, and feed them back into practice."
-      />
+      <PageIntro title="Notes" />
 
       <div className="app-notes-shell">
         <div className="app-notes-main">
@@ -58,7 +62,7 @@ export function NotesListScreen() {
 
           <Card className="app-notes-board">
             <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${notes.data?.length ?? 0} notes`} title="Filter by unit" />
+              <SectionHeading meta={`${notes.data?.length ?? 0} notes`} title="Units" />
               <div className="app-chip-row">
                 <Button size="default" variant={unitFilter ? 'secondary' : 'default'} onClick={() => setUnitFilter(undefined)}>
                   All units
@@ -75,9 +79,9 @@ export function NotesListScreen() {
                 ))}
               </div>
 
-              <SectionHeading meta={unitFilter ?? 'Everything'} title="Captured notes" />
+              <SectionHeading meta={unitFilter ?? 'Everything'} title="Notes" />
               {notes.isLoading ? (
-                <EmptyState description="Loading your uploaded and generated notes." title="Building the library" />
+                <EmptyState description="Loading the note library." title="Building the library" />
               ) : notes.data && notes.data.length > 0 ? (
                 <div className="app-note-grid">
                   {notes.data.map((note) => (
@@ -116,7 +120,7 @@ export function NotesListScreen() {
                       Add one
                     </Button>
                   }
-                  description="Solve a question or upload a sheet to start building this review shelf."
+                  description="Solve or upload a sheet to start this shelf."
                   title="No wrong notes yet"
                 />
               )}
@@ -129,22 +133,20 @@ export function NotesListScreen() {
             <Card className="app-mentor-card">
               <div className="app-mentor-card__eyebrow">Pattern detected</div>
               <div className="app-mentor-card__quote">{`“${patterns.data[0].title}”`}</div>
-              <div className="app-mentor-card__meta">{patterns.data[0].desc}</div>
+              <div className="app-mentor-card__meta">{compactText(patterns.data[0].desc)}</div>
             </Card>
           ) : (
             <Card className="app-mentor-card">
               <div className="app-mentor-card__eyebrow">Mistake patterning</div>
-              <div className="app-mentor-card__quote">“Your review patterns will appear here once enough wrong-note evidence is collected.”</div>
-              <div className="app-mentor-card__meta">The notes lane gets stronger as you solve, capture, and revisit more mistakes.</div>
+              <div className="app-mentor-card__quote">“Review patterns appear here once enough notes exist.”</div>
+              <div className="app-mentor-card__meta">The shelf gets sharper as you solve and revisit more mistakes.</div>
             </Card>
           )}
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="capture" title="Add a new note" />
-              <div className="app-form-note">
-                Use this shelf for mistakes worth revisiting, not every single solved question. The goal is a smaller, sharper review library.
-              </div>
+              <SectionHeading meta="capture" title="Add note" />
+              <div className="app-form-note">Save the mistakes worth revisiting.</div>
               <Button onClick={() => setUploadOpen(true)} variant="default">
                 <Plus size={16} />
                 Capture problem
@@ -154,27 +156,27 @@ export function NotesListScreen() {
 
           <Card>
             <CardContent className="app-panel-stack">
-              <SectionHeading meta="review cues" title="What to act on" />
+              <SectionHeading meta="review cues" title="Quick read" />
               <div className="app-focus-list">
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Analyzed notes</div>
-                    <div className="app-focus-item__meta">{`${stats.data?.analyzed ?? 0} notes have already been inspected and tagged.`}</div>
+                    <div className="app-focus-item__meta">{`${stats.data?.analyzed ?? 0} notes tagged.`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Mastered loops</div>
-                    <div className="app-focus-item__meta">{`${stats.data?.mastered ?? 0} note loops have been closed for now.`}</div>
+                    <div className="app-focus-item__meta">{`${stats.data?.mastered ?? 0} loops closed.`}</div>
                   </div>
                 </div>
                 <div className="app-focus-item">
                   <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
                   <div className="app-focus-item__body">
                     <div className="app-focus-item__title">Redo accuracy</div>
-                    <div className="app-focus-item__meta">{`${Math.round(stats.data?.retryAccuracy ?? 0)}% on the latest retries.`}</div>
+                    <div className="app-focus-item__meta">{`${Math.round(stats.data?.retryAccuracy ?? 0)}% on recent retries.`}</div>
                   </div>
                 </div>
               </div>
