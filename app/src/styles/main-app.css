@@ -3612,6 +3612,17 @@
   gap: 0;
 }
 
+.matheo-main-app .app-home-topgrid,
+.matheo-main-app .app-session-board__layout,
+.matheo-main-app .app-mocks-builder-grid,
+.matheo-main-app .app-solve-detail-grid {
+  grid-template-columns: 1fr;
+}
+
+.matheo-main-app .app-solve-detail-grid__wide {
+  grid-column: auto;
+}
+
 @media (min-width: 480px) {
   .matheo-main-app .mathema-stage {
     border-radius: 40px;
@@ -3624,7 +3635,7 @@
 @media (min-width: 1024px) {
   .matheo-main-app .app-screen {
     gap: 24px;
-    grid-template-columns: 272px minmax(0, 1fr);
+    grid-template-columns: 224px minmax(0, 1fr);
     padding: 28px;
   }
 
@@ -3640,12 +3651,12 @@
       18px 18px 40px rgba(205, 214, 228, 0.52),
       -10px -10px 28px rgba(255, 255, 255, 0.74);
     min-height: calc(100vh - 56px);
-    padding: 24px 18px;
+    padding: 18px 14px;
     top: 28px;
   }
 
   .matheo-main-app .app-bottom-nav__item {
-    min-height: 72px;
+    min-height: 60px;
   }
 
   .matheo-main-app .app-bottom-nav__item--active {
@@ -3667,6 +3678,10 @@
 
   .matheo-main-app .app-solve-assist-card {
     top: 8px;
+  }
+
+  .matheo-main-app .app-mock-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

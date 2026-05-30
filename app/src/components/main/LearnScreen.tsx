@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, Sparkles, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,6 @@ import {
   AppScaffold,
   AppTopBar,
   EmptyState,
-  MetricPanel,
   PageIntro,
   SectionHeading,
 } from './AppScaffold';
@@ -74,13 +73,6 @@ function lessonMeta(lesson: ConceptLessonSummary) {
   return `~${lesson.estimatedMin}m`;
 }
 
-function compactText(text: string | null | undefined, max = 84) {
-  if (!text) return '';
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
-}
-
 export function LearnScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -118,7 +110,7 @@ export function LearnScreen() {
   }, [lessons.data]);
 
   const rescueQueue = useMemo(
-    () => (lessons.data ?? []).filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 4),
+    () => (lessons.data ?? []).filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 3),
     [lessons.data],
   );
 
@@ -126,7 +118,7 @@ export function LearnScreen() {
     () =>
       [...(lessons.data ?? [])]
         .sort((a, b) => lessonProgress(b) - lessonProgress(a))
-        .slice(0, 4),
+        .slice(0, 3),
     [lessons.data],
   );
 
@@ -180,13 +172,6 @@ export function LearnScreen() {
               </div>
             </CardContent>
           </Card>
-
-          <div className="app-grid-2">
-            <MetricPanel label="Chapters" meta="seeded in this class" value={`${lessons.data?.length ?? 0}`} />
-            <MetricPanel label="Average progress" meta="current completion" value={`${stats.average}%`} />
-            <MetricPanel label="In progress" meta="active right now" value={`${stats.inProgress}`} />
-            <MetricPanel label="Review queue" meta="needs another pass" value={`${stats.review}`} />
-          </div>
 
           <Card className="app-learn-board">
             <CardContent className="app-panel-stack">
@@ -264,20 +249,6 @@ export function LearnScreen() {
         </div>
 
         <div className="app-learn-side">
-          <Card className="app-mentor-card">
-            <div className="app-mentor-card__eyebrow">Chapter brief</div>
-            <div className="app-mentor-card__quote">
-              {rescueQueue.length > 0
-                ? `“${rescueQueue[0].title} should be recovered before you keep pushing fresh chapters.”`
-                : '“Weak chapters surface here first.”'}
-            </div>
-            <div className="app-mentor-card__meta">
-              {rescueQueue.length > 0
-                ? `${rescueQueue.length} chapter${rescueQueue.length === 1 ? '' : 's'} need another pass.`
-                : 'No urgent queue right now.'}
-            </div>
-          </Card>
-
           <Card>
             <CardContent className="app-panel-stack">
               <SectionHeading meta={`${rescueQueue.length} urgent`} title="Recover first" />
@@ -330,43 +301,6 @@ export function LearnScreen() {
                   title="No movement yet"
                 />
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="signals" title="Pulse" />
-              <div className="app-focus-list">
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Average completion</div>
-                    <div className="app-focus-item__meta">{`${stats.average}% across ${lessons.data?.length ?? 0} chapters.`}</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Review pressure</div>
-                    <div className="app-focus-item__meta">{`${stats.review} chapters need another pass.`}</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Next move</div>
-                    <div className="app-focus-item__meta">
-                      {rescueQueue[0]
-                        ? `Open ${compactText(rescueQueue[0].title, 38)} next.`
-                        : 'Keep the active chapters moving.'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <Button onClick={() => navigate('/app/report')} variant="subtle">
-                <BarChart3 size={16} />
-                Weekly report
-              </Button>
             </CardContent>
           </Card>
         </div>

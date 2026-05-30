@@ -6,9 +6,7 @@ import {
   ChevronDown,
   FileUp,
   Lightbulb,
-  ScanText,
   Sparkles,
-  Upload,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,7 +21,6 @@ import {
 import {
   AppScaffold,
   AppTopBar,
-  EmptyState,
   PageIntro,
   SectionHeading,
 } from './AppScaffold';
@@ -147,7 +144,14 @@ export function MathHelperScreen() {
 
       <div className="app-solve-shell">
         <div className="app-solve-main">
-          <Card className="app-solve-hero">
+          <Card
+            className="app-solve-hero"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              handleOcrFile(event.dataTransfer.files?.[0] ?? null);
+            }}
+          >
             <CardHeader>
               <CardTitle>Current problem</CardTitle>
               <CardDescription>Question, attempt, and solver in one lane.</CardDescription>
@@ -240,26 +244,11 @@ export function MathHelperScreen() {
             </CardContent>
           </Card>
 
-          <div
-            className="app-dropzone"
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              handleOcrFile(event.dataTransfer.files?.[0] ?? null);
-            }}
-          >
-            <div className="app-dropzone__icon">
-              <Upload size={22} />
-            </div>
-            <div className="app-dropzone__title">Drop a worksheet, screenshot, or PDF here</div>
-            <p className="app-dropzone__description">OCR also works from clipboard paste.</p>
-          </div>
-
           {solveResult ? (
             <div className="app-solve-detail-grid">
-              <Card>
+              <Card className="app-solve-detail-grid__wide">
                 <CardHeader>
-                  <CardTitle>Detected lane</CardTitle>
+                  <CardTitle>Result frame</CardTitle>
                   <CardDescription>{solveFrame ?? 'Chapter and topic detected'}</CardDescription>
                 </CardHeader>
                 <CardContent className="app-panel-stack">
@@ -300,17 +289,6 @@ export function MathHelperScreen() {
                       </div>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
-
-              <Card className="app-solve-detail-grid__wide">
-                <CardHeader>
-                  <CardTitle>Core explanation</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 13 }}>
-                    {solveResult.explanation}
-                  </p>
                 </CardContent>
               </Card>
             </div>
@@ -363,98 +341,58 @@ export function MathHelperScreen() {
                   </div>
 
                   {(solveResult.hints.length > 0 || solveResult.nextPractice.length > 0) ? (
-                    <Card className="app-solve-sidecard">
-                      <CardHeader>
-                        <CardTitle>Keep going</CardTitle>
-                        <CardDescription>One more hint and a few next-problem suggestions.</CardDescription>
-                      </CardHeader>
-                      <CardContent className="app-stack">
-                        {solveResult.hints.length > 0 ? (
-                          <div className="app-compact-list">
-                            {solveResult.hints.slice(0, 3).map((hint, index) => (
-                              <div key={`${hint}-${index}`} className="app-compact-item">
-                                <div className="app-compact-item__dot" />
-                                <div className="app-compact-item__text">{hint}</div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
+                    <div className="app-panel-stack">
+                      {solveResult.hints.length > 0 ? (
+                        <div className="app-compact-list">
+                          {solveResult.hints.slice(0, 3).map((hint, index) => (
+                            <div key={`${hint}-${index}`} className="app-compact-item">
+                              <div className="app-compact-item__dot" />
+                              <div className="app-compact-item__text">{hint}</div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
 
-                        {solveResult.nextPractice.length > 0 ? (
-                          <div className="app-inline-meta">
-                            {solveResult.nextPractice.slice(0, 3).map((item, index) => (
-                              <Badge key={`${item}-${index}`} variant="chip">
-                                {item}
-                              </Badge>
-                            ))}
-                          </div>
-                        ) : null}
-                      </CardContent>
-                    </Card>
+                      {solveResult.nextPractice.length > 0 ? (
+                        <div className="app-inline-meta">
+                          {solveResult.nextPractice.slice(0, 3).map((item, index) => (
+                            <Badge key={`${item}-${index}`} variant="chip">
+                              {item}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               ) : (
                 <div className="app-panel-stack">
-                  <EmptyState
-                    description="Solve one question to fill this lane."
-                    title="No problem solved yet"
-                  />
-                  <Card className="app-solve-sidecard">
-                    <CardContent className="app-panel-stack">
-                      <SectionHeading meta="flow" title="How it works" />
-                      <div className="app-focus-list">
-                        <div className="app-focus-item">
-                          <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                          <div className="app-focus-item__body">
-                            <div className="app-focus-item__title">Paste or scan the problem</div>
-                            <div className="app-focus-item__meta">Text, screenshot, or PDF all work.</div>
-                          </div>
-                        </div>
-                        <div className="app-focus-item">
-                          <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                          <div className="app-focus-item__body">
-                            <div className="app-focus-item__title">Bring your own attempt</div>
-                            <div className="app-focus-item__meta">Hints get sharper when you show your working.</div>
-                          </div>
-                        </div>
-                        <div className="app-focus-item">
-                          <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
-                          <div className="app-focus-item__body">
-                            <div className="app-focus-item__title">Replay the logic</div>
-                            <div className="app-focus-item__meta">Each solve should point to the next practice.</div>
-                          </div>
-                        </div>
+                  <SectionHeading meta="flow" title="How it works" />
+                  <div className="app-focus-list">
+                    <div className="app-focus-item">
+                      <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
+                      <div className="app-focus-item__body">
+                        <div className="app-focus-item__title">Paste or scan</div>
+                        <div className="app-focus-item__meta">Text, screenshot, or PDF all work.</div>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                    <div className="app-focus-item">
+                      <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
+                      <div className="app-focus-item__body">
+                        <div className="app-focus-item__title">Add your attempt</div>
+                        <div className="app-focus-item__meta">Hints get sharper when you show your working.</div>
+                      </div>
+                    </div>
+                    <div className="app-focus-item">
+                      <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
+                      <div className="app-focus-item__body">
+                        <div className="app-focus-item__title">Replay the logic</div>
+                        <div className="app-focus-item__meta">Each solve should point to the next practice.</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          <Card className="app-solve-sidecard">
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="ocr ready" title="Input shortcuts" />
-              <div className="app-focus-list">
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Drop from clipboard</div>
-                    <div className="app-focus-item__meta">Paste screenshots directly.</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Use PDFs for worksheets</div>
-                    <div className="app-focus-item__meta">Best for full worksheets, not just one problem.</div>
-                  </div>
-                </div>
-              </div>
-              <Button onClick={() => fileInputRef.current?.click()} variant="subtle">
-                <ScanText size={16} />
-                Open OCR upload
-              </Button>
             </CardContent>
           </Card>
         </div>

@@ -1,9 +1,6 @@
-import { BookOpen, ClipboardList, Download, Home, NotebookText, PenSquare, UserRound } from 'lucide-react';
+import { BookOpen, ClipboardList, Home, NotebookText, PenSquare, UserRound } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { usePwaInstall } from './usePwaInstall';
 
 type TabId = 'home' | 'learn' | 'solve' | 'notes' | 'mocks' | 'me';
 
@@ -24,7 +21,6 @@ const tabs: Array<{
 export function TabBar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { canInstall, install, installed } = usePwaInstall();
 
   const active: TabId =
     location.pathname.startsWith('/app/learn') ? 'learn'
@@ -38,9 +34,6 @@ export function TabBar() {
     <nav className="app-bottom-nav" aria-label="Primary">
       <div className="app-bottom-nav__desktop-brand">
         <div className="app-bottom-nav__brand-wordmark">Matheo</div>
-        <div className="app-bottom-nav__brand-copy">
-          <span className="app-bottom-nav__brand-kicker">Study OS</span>
-        </div>
       </div>
       <div className="app-bottom-nav__items">
         {tabs.map((tab) => {
@@ -63,18 +56,6 @@ export function TabBar() {
             </button>
           );
         })}
-      </div>
-      <div className="app-bottom-nav__extras">
-        {canInstall ? (
-          <Button className="app-bottom-nav__install" onClick={() => void install()} size="sm" variant="secondary">
-            <Download size={14} />
-            Install
-          </Button>
-        ) : installed ? (
-          <Badge className="app-bottom-nav__installed" variant="chip">
-            Installed
-          </Badge>
-        ) : null}
       </div>
     </nav>
   );

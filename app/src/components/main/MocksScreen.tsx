@@ -22,7 +22,6 @@ import {
   AppScaffold,
   AppTopBar,
   EmptyState,
-  MetricPanel,
   PageIntro,
   SectionHeading,
 } from './AppScaffold';
@@ -162,29 +161,10 @@ export function MocksScreen() {
             </CardContent>
           </Card>
 
-          <div className="app-grid-2">
-            <MetricPanel
-              label="Best score"
-              meta={summary.data?.improvementSinceFirst ? `${summary.data.improvementSinceFirst > 0 ? '+' : ''}${summary.data.improvementSinceFirst} since first` : 'Personal best'}
-              value={summary.data?.bestScore != null ? `${summary.data.bestScore}` : '—'}
-            />
-            <MetricPanel
-              label="Latest band"
-              meta={summary.data?.lastScore != null ? `score ${summary.data.lastScore}` : 'Take a mock'}
-              value={gradeBand(summary.data?.expectedGrade ?? null)}
-            />
-            <MetricPanel
-              label="Average"
-              meta={summary.data?.scoreDelta != null ? `${summary.data.scoreDelta > 0 ? '+' : ''}${summary.data.scoreDelta} vs prev` : 'Last ten exams'}
-              value={summary.data?.avgScore != null ? `${summary.data.avgScore}` : '—'}
-            />
-            <MetricPanel label="Taken" meta="all attempts" value={`${summary.data?.attemptCount ?? 0}`} />
-          </div>
-
           <Card>
             <CardHeader>
-              <CardTitle>Score trajectory</CardTitle>
-              <CardDescription>Recent shape and the 85-point target line.</CardDescription>
+              <CardTitle>Trend</CardTitle>
+              <CardDescription>Recent scores and the 85-point target line.</CardDescription>
             </CardHeader>
             <CardContent>
               {trajectory.data && trajectory.data.length > 0 ? (
@@ -325,35 +305,6 @@ export function MocksScreen() {
             </div>
           </Card>
 
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="pressure cues" title="Mock strategy" />
-              <div className="app-focus-list">
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Start diagnostic</div>
-                    <div className="app-focus-item__meta">Let the system decide what to test first.</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Run chapter pressure</div>
-                    <div className="app-focus-item__meta">Check whether revision actually improved performance.</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Redo the misses</div>
-                    <div className="app-focus-item__meta">Wrong-note redo closes the loop fastest.</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
           {message ? (
             <Card>
               <CardContent>
@@ -386,7 +337,7 @@ export function MocksScreen() {
               <SectionHeading meta={`${results.data?.length ?? 0} total`} title="Recent results" />
               {results.data && results.data.length > 0 ? (
                 <div className="app-link-list">
-                  {results.data.slice(0, 3).map((result) => (
+                  {results.data.slice(0, 2).map((result) => (
                     <Card key={result.id} className="app-link-card" onClick={() => navigate(`/app/mocks/result/${result.id}`)}>
                       <CardContent className="app-link-card__content">
                         <div className="app-link-card__icon">{result.score}</div>
