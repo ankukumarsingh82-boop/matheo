@@ -51,10 +51,17 @@ async def wrong_note_ocr_mark(
     studentAnswer: str | None = Form(default=None),
     studentProfileJson: str | None = Form(default=None),
 ):
-    ocr_parts = [await extract_math_ocr(file) for file in files]
+    ocr_parts = []
+    for index, file in enumerate(files):
+        part = await extract_math_ocr(file)
+        ocr_parts.append({
+            **part,
+            "fileIndex": index + 1,
+            "fileName": file.filename or f"upload-{index + 1}",
+        })
     ocr = {
-        "text": "\n\n".join(part["text"] for part in ocr_parts if part.get("text")),
-        "latex": "\n\n".join(str(part.get("latex") or part.get("text") or "") for part in ocr_parts).strip(),
+        "text": "\n\n".join(_label_ocr_part(part, "text") for part in ocr_parts if part.get("text")),
+        "latex": "\n\n".join(_label_ocr_part(part, "latex") for part in ocr_parts if part.get("latex") or part.get("text")).strip(),
         "confidence": min((part.get("confidence") for part in ocr_parts if isinstance(part.get("confidence"), (int, float))), default=None),
         "source": "azure-openai",
         "pages": ocr_parts,
@@ -73,6 +80,12 @@ async def wrong_note_ocr_mark(
         studentProfile=profile,
     ))
     return {"ocr": ocr, "extracted": extracted, "result": result}
+
+
+def _label_ocr_part(part: dict, field: str) -> str:
+    value = str(part.get(field) or part.get("text") or "").strip()
+    label = f"File {part.get('fileIndex')}: {part.get('fileName') or 'upload'}"
+    return f"{label}\n{value}" if value else ""
 
 
 @app.post("/marking-schemes/reindex")

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import Modal from './Modal';
@@ -25,6 +25,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   const [insight, setInsight] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [analysisResult, setAnalysisResult] = useState<WrongNoteUploadResponse | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
 
   // 모달이 새로 열릴 때마다 호출자가 지정한 initialMode 로 탭을 동기화 (이전 호출 잔여 상태 방지)
@@ -59,11 +60,13 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
 
   const addFiles = (selected: File[]) => {
     if (!selected.length) return;
+    const accepted = selected.filter((file) => isAcceptedUpload(mode, file));
+    if (!accepted.length) return;
     setAnalysisResult(null);
     setFiles((current) => {
       const seen = new Set(current.map(fileKey));
       const next = [...current];
-      for (const file of selected) {
+      for (const file of accepted) {
         const key = fileKey(file);
         if (!seen.has(key) && next.length < MAX_UPLOAD_FILES) {
           seen.add(key);
@@ -72,6 +75,11 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
       }
       return next;
     });
+  };
+
+  const clearFiles = () => {
+    setAnalysisResult(null);
+    setFiles([]);
   };
 
   const removeFile = (index: number) => {
@@ -187,10 +195,17 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
 
       {(mode === 'photo' || mode === 'pdf') && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{
-            border: '1px dashed #14285030', borderRadius: 4, padding: 24,
-            backgroundColor: '#EFEBDF', textAlign: 'center',
-          }}>
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              addFiles(Array.from(e.dataTransfer.files ?? []));
+            }}
+            style={{
+              border: '1px dashed #14285030', borderRadius: 4, padding: 24,
+              backgroundColor: '#EFEBDF', textAlign: 'center',
+            }}
+          >
             <Upload size={20} color="#5C6B85" />
             <div style={{ fontSize: 13, color: '#5C6B85', margin: '10px 0 14px' }}>
               {mode === 'photo' ? t('wn.regModal.upload.imgHint') : t('wn.regModal.upload.pdfHint')}
@@ -199,6 +214,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
               {t('wn.regModal.upload.multiHint')}
             </div>
             <input
+              ref={fileInputRef}
               type="file"
               multiple
               accept={mode === 'photo' ? 'image/*' : 'application/pdf'}
@@ -206,16 +222,28 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
                 addFiles(Array.from(e.target.files ?? []));
                 e.currentTarget.value = '';
               }}
-              style={{ fontFamily: 'inherit', fontSize: 12 }}
+              style={{ display: 'none' }}
             />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              style={{ ...btnPrimary, padding: '9px 14px', backgroundColor: '#C25E2E' }}
+            >
+              {files.length > 0 ? t('wn.regModal.upload.addMore') : t('wn.regModal.upload.addFiles')}
+            </button>
             {files.length > 0 && (
-              <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'left' }}>
-                <div style={{ fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#8B95AB' }}>
-                  {t('wn.regModal.upload.queued', { n: files.length, max: MAX_UPLOAD_FILES })}
+              <div style={{ marginTop: 16, padding: 12, borderRadius: 6, background: '#F8F4E9', border: '1px solid #14285020', display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <div style={{ fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#142850', fontWeight: 700 }}>
+                    {t('wn.regModal.upload.queued', { n: files.length, max: MAX_UPLOAD_FILES })}
+                  </div>
+                  <button type="button" onClick={clearFiles} style={{ border: 'none', background: 'transparent', color: '#C25E2E', cursor: 'pointer', fontSize: 11 }}>
+                    {t('wn.regModal.upload.clear')}
+                  </button>
                 </div>
                 {files.map((file, index) => (
-                  <div key={fileKey(file)} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', padding: '7px 8px', background: '#F8F4E9', border: '1px solid #14285018', borderRadius: 4 }}>
-                    <span style={{ fontSize: 11, color: '#142850', fontFamily: 'JetBrains Mono, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div key={fileKey(file)} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', padding: '8px 9px', background: '#EFEBDF', border: '1px solid #14285018', borderRadius: 4 }}>
+                    <span style={{ minWidth: 0, fontSize: 11, color: '#142850', fontFamily: 'JetBrains Mono, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {index + 1}. {file.name} · {(file.size / 1024).toFixed(1)}KB
                     </span>
                     <button type="button" onClick={() => removeFile(index)} style={{ border: 'none', background: 'transparent', color: '#C25E2E', cursor: 'pointer', fontSize: 11 }}>
@@ -248,6 +276,12 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
 
 function fileKey(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`;
+}
+
+function isAcceptedUpload(mode: Mode, file: File) {
+  const name = file.name.toLowerCase();
+  if (mode === 'pdf') return file.type === 'application/pdf' || name.endsWith('.pdf');
+  return file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(name);
 }
 
 function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {

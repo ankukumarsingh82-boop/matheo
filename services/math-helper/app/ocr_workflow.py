@@ -41,8 +41,10 @@ Rules:
 - If a supplied question is present, use it exactly as the question.
 - hasStudentWork must be false when the upload contains only a question/problem statement and no attempted answer.
 - Do not copy the question into studentWork. studentWork is only the student's attempted solution, rough work, final answer, teacher-marked solution, or answer lines.
-- When OCR text contains multiple labelled files/pages, read them in order as one submission. The question may be in an earlier file and the student's working may continue across later files.
-- Combine all visible student working from all files into studentWork, preserving the order of the pages.
+- When OCR text contains multiple labelled files/pages, treat them as one unordered submission. The question and the student's working may appear in any file and may be split across files.
+- Separate question text from student working by content, not by upload order. For example, accept solution-question-solution, half-question-with-answer plus continuation, or question appearing after the solution.
+- Combine all visible student working from all files into studentWork in the most logical mathematical order. Do not drop continuation work just because it appears before/after question text.
+- Do not include artificial labels such as "File 1" or filenames in question, studentWork, or studentAnswer.
 - If the upload is only a student's worked answer sheet and the original question is not separately visible, infer the most likely question from the work when possible, keep the full worked answer in studentWork, and set hasStudentWork to true.
 - If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
 - If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
