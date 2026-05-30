@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   fetchConceptLessons,
   fetchMe,
@@ -204,45 +205,47 @@ export function LearnScreen() {
                   title="Nothing in this lane"
                 />
               ) : (
-                <div className="app-chapter-grid">
-                  {filteredLessons.map((lesson, index) => {
-                    const state = lessonState(lesson);
-                    const progress = lessonProgress(lesson);
-                    const tone = scoreTone(lesson.retrievalScore, lesson.mastered);
+                <ScrollArea className="app-chapter-scroll" scrollbars="horizontal">
+                  <div className="app-chapter-strip">
+                    {filteredLessons.map((lesson, index) => {
+                      const state = lessonState(lesson);
+                      const progress = lessonProgress(lesson);
+                      const tone = scoreTone(lesson.retrievalScore, lesson.mastered);
 
-                    return (
-                      <button
-                        key={lesson.chapterCode}
-                        className={`app-chapter-card${state === 'needs-review' ? ' app-chapter-card--alert' : ''}`}
-                        onClick={() => navigate(`/app/learn/${lesson.chapterCode}`)}
-                        type="button"
-                      >
-                        <div className="app-chapter-card__symbol">{symbols[index % symbols.length]}</div>
-                        <div className="app-chapter-card__row">
-                          <Badge variant={state === 'needs-review' ? 'warning' : 'secondary'}>
-                            {`NCERT ${classLabels[lesson.ncertClass]} · ${lesson.chapterNumber}`}
-                          </Badge>
-                          <span className="app-inline-metric">{lessonMeta(lesson)}</span>
-                        </div>
-                        <div className="app-chapter-card__body">
-                          <h3 className="app-chapter-card__title">{lesson.title}</h3>
-                        </div>
-                        <div className="app-chapter-card__progress">
-                          <Progress value={progress} />
-                          <div className={`app-score-badge ${tone}`}>{lessonGrade(lesson.retrievalScore, lesson.mastered)}</div>
-                        </div>
-                        <div className="app-chapter-card__footer">
-                          <span className="app-inline-metric">{`~${lesson.estimatedMin} min`}</span>
-                          <span className="app-inline-metric">{`load ${lesson.cognitiveLoad}`}</span>
-                          <span className="app-chapter-card__cta">
-                            Open
-                            <ArrowRight size={14} />
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                      return (
+                        <button
+                          key={lesson.chapterCode}
+                          className={`app-chapter-card${state === 'needs-review' ? ' app-chapter-card--alert' : ''}`}
+                          onClick={() => navigate(`/app/learn/${lesson.chapterCode}`)}
+                          type="button"
+                        >
+                          <div className="app-chapter-card__symbol">{symbols[index % symbols.length]}</div>
+                          <div className="app-chapter-card__row">
+                            <Badge variant={state === 'needs-review' ? 'warning' : 'secondary'}>
+                              {`NCERT ${classLabels[lesson.ncertClass]} · ${lesson.chapterNumber}`}
+                            </Badge>
+                            <span className="app-inline-metric">{lessonMeta(lesson)}</span>
+                          </div>
+                          <div className="app-chapter-card__body">
+                            <h3 className="app-chapter-card__title">{lesson.title}</h3>
+                          </div>
+                          <div className="app-chapter-card__progress">
+                            <Progress value={progress} />
+                            <div className={`app-score-badge ${tone}`}>{lessonGrade(lesson.retrievalScore, lesson.mastered)}</div>
+                          </div>
+                          <div className="app-chapter-card__footer">
+                            <span className="app-inline-metric">{`~${lesson.estimatedMin} min`}</span>
+                            <span className="app-inline-metric">{`load ${lesson.cognitiveLoad}`}</span>
+                            <span className="app-chapter-card__cta">
+                              Open
+                              <ArrowRight size={14} />
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </ScrollArea>
               )}
             </CardContent>
           </Card>

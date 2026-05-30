@@ -2,16 +2,21 @@ import * as React from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { cn } from '@/lib/utils';
 
+type ScrollAreaProps = React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {
+  scrollbars?: 'vertical' | 'horizontal' | 'both' | 'none';
+};
+
 const ScrollArea = React.forwardRef<
   React.ElementRef<typeof ScrollAreaPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({ className, children, ...props }, ref) => (
+  ScrollAreaProps
+>(({ className, children, scrollbars = 'vertical', ...props }, ref) => (
   <ScrollAreaPrimitive.Root ref={ref} className={cn('ui-scroll-area', className)} {...props}>
     <ScrollAreaPrimitive.Viewport className="ui-scroll-area__viewport">
       {children}
     </ScrollAreaPrimitive.Viewport>
-    <ScrollBar />
-    <ScrollAreaPrimitive.Corner className="ui-scroll-area__corner" />
+    {(scrollbars === 'vertical' || scrollbars === 'both') && <ScrollBar />}
+    {(scrollbars === 'horizontal' || scrollbars === 'both') && <ScrollBar orientation="horizontal" />}
+    {scrollbars !== 'none' && <ScrollAreaPrimitive.Corner className="ui-scroll-area__corner" />}
   </ScrollAreaPrimitive.Root>
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
