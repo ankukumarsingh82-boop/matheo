@@ -166,48 +166,28 @@ export function HomeScreen() {
             description="Pick one lane and keep moving."
           />
 
-          <div className="app-home-topgrid">
-            <Card className="app-mission-card">
-              <CardContent className="app-mission-card__content">
-                <div className="app-mission-card__eyebrow">Study orchestration</div>
-                <h2 className="app-mission-card__title">
-                  One focused study lane.
-                  <span>Recover, solve, and test without hopping around.</span>
-                </h2>
-                <p className="app-mission-card__description">
-                  Chapter map, solver, mocks, and notes stay connected.
-                </p>
-                <div className="app-mission-card__meta">
-                  <Badge>NCERT aligned</Badge>
-                  <Badge>{summary.data?.streakDays ?? 0} day streak</Badge>
-                  <Badge>{summary.data?.todayGoalMinutes ?? 25}m target</Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="app-command-card">
-              <CardContent className="app-command-card__content">
-                <SectionHeading meta="launch pad" title="Start" />
-                <div className="app-launch-grid">
-                  {launchTiles.map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                      <button key={tile.key} className="app-launch-tile" onClick={tile.action} type="button">
-                        <div className="app-launch-tile__icon">
-                          <Icon size={18} />
-                        </div>
-                        <div className="app-launch-tile__body">
-                          <div className="app-launch-tile__title">{tile.title}</div>
-                          <div className="app-launch-tile__text">{tile.body}</div>
-                        </div>
-                        <ArrowUpRight size={16} />
-                      </button>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <Card className="app-command-card">
+            <CardContent className="app-command-card__content">
+              <SectionHeading meta="launch pad" title="Start" />
+              <div className="app-launch-grid">
+                {launchTiles.map((tile) => {
+                  const Icon = tile.icon;
+                  return (
+                    <button key={tile.key} className="app-launch-tile" onClick={tile.action} type="button">
+                      <div className="app-launch-tile__icon">
+                        <Icon size={18} />
+                      </div>
+                      <div className="app-launch-tile__body">
+                        <div className="app-launch-tile__title">{tile.title}</div>
+                        <div className="app-launch-tile__text">{tile.body}</div>
+                      </div>
+                      <ArrowUpRight size={16} />
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
 
           <Card className="app-session-board">
             <CardContent className="app-panel-stack">
