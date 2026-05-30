@@ -465,9 +465,10 @@ export type UploadAnalysisResult = {
   savedWrongNote?: boolean;
   message?: string;
 };
-export const uploadProblemImage = (file: File, studentAnswer?: string) => {
+export const uploadProblemImage = (files: File | File[], studentAnswer?: string) => {
   const fd = new FormData();
-  fd.append('file', file);
+  const selected = Array.isArray(files) ? files : [files];
+  selected.forEach((file) => fd.append('file', file));
   if (studentAnswer?.trim()) fd.append('studentAnswer', studentAnswer.trim());
   return post<UploadAnalysisResult>('/math-helper/ocr-solve', fd, { isMultipart: true });
 };
