@@ -415,7 +415,7 @@ function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result'][
           {allPresent ? 'All required steps are present for full marks.' : marking.overallFeedback}
         </div>
         {missing.length > 0 && <FeedbackList title="Steps to add" items={missing} />}
-        {satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
+        {!allPresent && satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
         {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText text={marking.improvementFocus} /></div>}
       </div>
     </Section>

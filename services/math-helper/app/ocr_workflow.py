@@ -41,6 +41,7 @@ Rules:
 - If a supplied question is present, use it exactly as the question.
 - hasStudentWork must be false when the upload contains only a question/problem statement and no attempted answer.
 - Do not copy the question into studentWork. studentWork is only the student's attempted solution, rough work, final answer, teacher-marked solution, or answer lines.
+- If the upload is only a student's worked answer sheet and the original question is not separately visible, infer the most likely question from the work when possible, keep the full worked answer in studentWork, and set hasStudentWork to true.
 - If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
 - If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
 - Preserve mathematical notation as much as possible.
@@ -75,7 +76,11 @@ OCR text:
         data["hasStudentWork"] = True
     else:
         student_work = data.get("studentWork")
-        if not student_work or _same_text(student_work, data.get("question")) or _same_text(student_work, ocr_text):
+        is_answer_sheet = _looks_like_student_work(student_work)
+        if not student_work or (
+            not is_answer_sheet
+            and (_same_text(student_work, data.get("question")) or _same_text(student_work, ocr_text))
+        ):
             data["studentWork"] = None
             data["studentAnswer"] = None
             data["hasStudentWork"] = False
@@ -92,3 +97,16 @@ def _same_text(left: str | None, right: str | None) -> bool:
 
 def _compact(value: str) -> str:
     return "".join(ch.lower() for ch in value if ch.isalnum())
+
+
+def _looks_like_student_work(value: str | None) -> bool:
+    if not value:
+        return False
+
+    lowered = value.lower()
+    evidence_words = ("lhs", "rhs", "therefore", "hence", "verified", "answer", "solution")
+    return bool(
+        value.count("=") >= 2
+        or any(symbol in value for symbol in ("\u2234", "\u21d2", "=>"))
+        or any(word in lowered for word in evidence_words)
+    )

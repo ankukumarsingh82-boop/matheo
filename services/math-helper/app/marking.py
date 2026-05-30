@@ -29,6 +29,21 @@ class MarkingEvaluation(BaseModel):
     improvementFocus: str
 
 
+class MarkingAdjudication(BaseModel):
+    shouldOverride: bool
+    reason: str
+    totalMarks: float
+    awardedMarks: float
+    finalAnswerCorrect: bool | None = None
+    hasConceptualError: bool | None = None
+    isComplete: bool | None = None
+    stepResults: List[StepAward] = Field(default_factory=list)
+    satisfiedSteps: List[str] = Field(default_factory=list)
+    missingSteps: List[str] = Field(default_factory=list)
+    overallFeedback: str
+    improvementFocus: str
+
+
 async def evaluate_student_work(
     question: str,
     student_work: str | None,
@@ -116,28 +131,156 @@ Student work / answer:
     except Exception:
         return _fallback_final_answer_marking(final_answer_correct, correct_answer, scheme)
 
-    data = result.model_dump()
-    total = float(scheme.get("totalMarks") or data.get("totalMarks") or 0)
+    raw_data = result.model_dump()
+    total = float(scheme.get("totalMarks") or raw_data.get("totalMarks") or 0)
+    data = _finalize_marking_data(
+        raw_data,
+        total=total,
+        scheme=scheme,
+        marking_context=marking_context,
+    )
+
+    if _needs_adjudication(data, total, final_answer_correct, student_work):
+        adjudication = await _adjudicate_student_work(
+            question=question,
+            student_work=student_work,
+            correct_answer=correct_answer,
+            scheme=scheme,
+            rubric=rubric,
+            detected=detected,
+            solution_draft=solution_draft,
+            initial_evaluation=data,
+        )
+        if adjudication:
+            if _should_apply_adjudication(data, adjudication, total):
+                data = _finalize_marking_data(
+                    adjudication.model_dump(exclude={"shouldOverride", "reason"}),
+                    total=total,
+                    scheme=scheme,
+                    marking_context=marking_context,
+                )
+                data["adjudication"] = {"overrode": True, "reason": adjudication.reason}
+            else:
+                data["adjudication"] = {"overrode": False, "reason": adjudication.reason}
+    return data
+
+
+async def _adjudicate_student_work(
+    question: str,
+    student_work: str,
+    correct_answer: str | None,
+    scheme: dict[str, Any],
+    rubric: dict[str, Any],
+    detected: dict[str, Any] | None,
+    solution_draft: dict[str, Any] | None,
+    initial_evaluation: dict[str, Any],
+) -> MarkingAdjudication | None:
+    prompt = f"""
+You are a senior CBSE maths marking adjudicator. A first-pass examiner may have matched the rubric too literally.
+
+Review the student's actual work against the marking scheme and decide whether the first-pass marking should be kept or overridden.
+
+Return JSON only in this exact shape:
+{{
+  "shouldOverride": true,
+  "reason": "brief reason for keeping or changing the first-pass marking",
+  "totalMarks": 2,
+  "awardedMarks": 2,
+  "finalAnswerCorrect": true,
+  "hasConceptualError": false,
+  "isComplete": true,
+  "stepResults": [
+    {{
+      "order": 1,
+      "criterion": "criterion from rubric",
+      "expectedEvidence": "what should appear",
+      "studentEvidence": "matching student line or null",
+      "marks": 1,
+      "awarded": 1,
+      "isSatisfied": true,
+      "feedback": "brief student-facing feedback"
+    }}
+  ],
+  "satisfiedSteps": ["steps the student has shown adequately"],
+  "missingSteps": [],
+  "overallFeedback": "2-3 sentence feedback for the student",
+  "improvementFocus": "one concrete next correction, or a positive presentation note"
+}}
+
+Rules:
+- Treat the uploaded/student text as the student's solved answer, not as a request for a new solution.
+- Read the whole solution as evidence. Do not require exact wording, exact order, or explicit "Step N" labels.
+- A compact line may satisfy multiple rubric items when the mathematics is visibly present.
+- For identity/property verification, full method credit is justified when the student correctly evaluates both relevant sides and concludes equality/verification.
+- Use the marking scheme marks and total only. Do not invent extra marks.
+- If the student work adequately covers the marking scheme, set awardedMarks to totalMarks, isComplete to true, missingSteps to [], and shouldOverride to true when the first pass missed that.
+- If work is genuinely missing, incomplete, or mathematically wrong, keep or adjust the lost marks and explain only the missing evidence.
+- Set shouldOverride to true only when the first-pass marking is materially wrong or too strict.
+
+Detected topic/concepts:
+{detected or {}}
+
+Question:
+{question}
+
+Correct answer:
+{correct_answer}
+
+Reference solution draft:
+{solution_draft or {}}
+
+Marking scheme:
+{scheme}
+
+Rubric:
+{rubric}
+
+First-pass evaluation:
+{initial_evaluation}
+
+Student work / answer:
+{student_work}
+"""
+
+    try:
+        return await structured(prompt, MarkingAdjudication)
+    except Exception:
+        return None
+
+
+def _finalize_marking_data(
+    data: dict[str, Any],
+    total: float,
+    scheme: dict[str, Any],
+    marking_context: dict[str, Any] | None,
+) -> dict[str, Any]:
     if total > 0:
         data["totalMarks"] = total
-        data["awardedMarks"] = max(0, min(total, float(data.get("awardedMarks") or 0)))
+        data["awardedMarks"] = max(0, min(total, _float_or_zero(data.get("awardedMarks"))))
     data["schemeId"] = scheme.get("id")
     data["schemeSource"] = (marking_context or {}).get("source")
-    data["missingSteps"] = [
-        step.get("feedback") or step.get("criterion")
-        for step in data.get("stepResults", [])
-        if not step.get("isSatisfied")
-    ]
-    data["satisfiedSteps"] = [
-        step.get("criterion")
-        for step in data.get("stepResults", [])
-        if step.get("isSatisfied")
-    ]
+
+    step_results = data.get("stepResults", []) or []
+    if step_results:
+        data["missingSteps"] = [
+            step.get("feedback") or step.get("criterion")
+            for step in step_results
+            if not step.get("isSatisfied")
+        ]
+        data["satisfiedSteps"] = [
+            step.get("criterion")
+            for step in step_results
+            if step.get("isSatisfied")
+        ]
+    else:
+        data["missingSteps"] = data.get("missingSteps") or []
+        data["satisfiedSteps"] = data.get("satisfiedSteps") or []
+
     data["hasConceptualError"] = bool(data.get("hasConceptualError") or _has_conceptual_error(data))
     data["isComplete"] = bool(
         total > 0
-        and float(data.get("awardedMarks") or 0) >= total
-        and bool(data.get("stepResults"))
+        and _float_or_zero(data.get("awardedMarks")) >= total
+        and bool(data.get("stepResults") or data.get("satisfiedSteps"))
         and not data.get("missingSteps")
         and data.get("hasConceptualError") is False
         and data.get("finalAnswerCorrect") is not False
@@ -146,6 +289,64 @@ Student work / answer:
         data["overallFeedback"] = "Well done. All required steps are present for full marks."
         data["improvementFocus"] = "Keep presenting your solution with this level of detail."
     return data
+
+
+def _needs_adjudication(
+    data: dict[str, Any],
+    total: float,
+    final_answer_correct: bool | None,
+    student_work: str,
+) -> bool:
+    if total <= 0 or data.get("isComplete") is True:
+        return False
+
+    final_ok = data.get("finalAnswerCorrect") is True or final_answer_correct is True
+    awarded = _float_or_zero(data.get("awardedMarks"))
+    has_lost_marks = bool(
+        awarded < total
+        or data.get("missingSteps")
+        or data.get("hasConceptualError") is True
+    )
+    return bool(has_lost_marks and (final_ok or _has_working_evidence(student_work)))
+
+
+def _should_apply_adjudication(
+    current: dict[str, Any],
+    adjudication: MarkingAdjudication,
+    total: float,
+) -> bool:
+    if adjudication.shouldOverride:
+        return True
+
+    current_awarded = _float_or_zero(current.get("awardedMarks"))
+    adjudicated_awarded = max(0, min(total, _float_or_zero(adjudication.awardedMarks)))
+    adjudicated_complete = bool(
+        adjudication.isComplete is True
+        and adjudicated_awarded >= total
+        and adjudication.finalAnswerCorrect is not False
+        and adjudication.hasConceptualError is not True
+        and not adjudication.missingSteps
+    )
+    return bool(current.get("isComplete") is not True and adjudicated_complete and adjudicated_awarded >= current_awarded)
+
+
+def _float_or_zero(value: Any) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _has_working_evidence(value: str) -> bool:
+    lowered = value.lower()
+    return bool(
+        len(value) >= 40
+        and (
+            value.count("=") >= 2
+            or any(symbol in value for symbol in ("\u2234", "\u21d2", "=>"))
+            or any(word in lowered for word in ("lhs", "rhs", "therefore", "hence", "verified"))
+        )
+    )
 
 
 def _has_conceptual_error(data: dict[str, Any]) -> bool:

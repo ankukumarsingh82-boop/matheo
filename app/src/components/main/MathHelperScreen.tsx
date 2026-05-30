@@ -261,6 +261,7 @@ function extractErrorMessage(e: unknown): string | null {
 
 function SolveResult({ data }: { data: MathHelperSolveResponse }) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
+  const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
   return (
     <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div>
@@ -286,7 +287,7 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
 
       <MarkingFeedback marking={data.stepwiseMarking} />
 
-      <StepList items={data.steps} />
+      {!allStudentStepsPresent && <StepList items={data.steps} />}
 
       {!data.steps?.length && data.explanation && (
         <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
@@ -311,15 +312,7 @@ function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwi
   if (!marking) return null;
   const missing = marking.missingSteps ?? [];
   const satisfied = marking.satisfiedSteps ?? [];
-  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
-  const allPresent = marking.isComplete === true || (
-    hasStepResults
-    && missing.length === 0
-    && marking.hasConceptualError !== true
-    && marking.finalAnswerCorrect !== false
-    && typeof marking.totalMarks === 'number'
-    && marking.awardedMarks === marking.totalMarks
-  );
+  const allPresent = isCompleteStepwiseMarking(marking);
   return (
     <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: allPresent ? 'oklch(0.96 0.04 155)' : 'oklch(0.97 0.04 65)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <span className="eyebrow">Descriptive answer check</span>
@@ -328,9 +321,23 @@ function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwi
         {allPresent ? 'All required steps are present for full descriptive-answer marks.' : marking.overallFeedback}
       </div>
       {missing.length > 0 && <MiniList title="Steps to add" items={missing} />}
-      {satisfied.length > 0 && <MiniList title="Steps present" items={satisfied} />}
+      {!allPresent && satisfied.length > 0 && <MiniList title="Steps present" items={satisfied} />}
       {marking.improvementFocus && <Pill text={marking.improvementFocus} tone="warn" />}
     </div>
+  );
+}
+
+function isCompleteStepwiseMarking(marking: MathHelperSolveResponse['stepwiseMarking'] | undefined | null) {
+  if (!marking) return false;
+  const missing = marking.missingSteps ?? [];
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  return marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
   );
 }
 

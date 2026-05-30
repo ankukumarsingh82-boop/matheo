@@ -232,7 +232,7 @@ function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {
       {missing.length > 0 && (
         <StepFeedbackList title="Steps to add" items={missing} tone="warn" />
       )}
-      {satisfied.length > 0 && (
+      {!allPresent && satisfied.length > 0 && (
         <StepFeedbackList title="Steps present" items={satisfied} />
       )}
       {!hasStudentWork && result.steps?.length > 0 && (
