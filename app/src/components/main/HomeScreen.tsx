@@ -163,7 +163,7 @@ export function HomeScreen() {
             className="app-home-intro"
             eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
             title={`Good morning, ${firstName}.`}
-            description="Pick a chapter, question, or mock."
+            description="Pick one lane and keep moving."
           />
 
           <div className="app-home-topgrid">
@@ -171,8 +171,8 @@ export function HomeScreen() {
               <CardContent className="app-mission-card__content">
                 <div className="app-mission-card__eyebrow">Study orchestration</div>
                 <h2 className="app-mission-card__title">
-                  Build momentum in one lane.
-                  <span>Recover, solve, and pressure-test without tab-hopping.</span>
+                  One focused study lane.
+                  <span>Recover, solve, and test without hopping around.</span>
                 </h2>
                 <p className="app-mission-card__description">
                   Chapter map, solver, mocks, and notes stay connected.
@@ -181,7 +181,6 @@ export function HomeScreen() {
                   <Badge>NCERT aligned</Badge>
                   <Badge>{summary.data?.streakDays ?? 0} day streak</Badge>
                   <Badge>{summary.data?.todayGoalMinutes ?? 25}m target</Badge>
-                  <Badge>{summary.data?.weeklyAccuracy ?? 0}% accuracy</Badge>
                 </div>
               </CardContent>
             </Card>
@@ -290,7 +289,7 @@ export function HomeScreen() {
             <div className="app-mentor-card__eyebrow">AI mentor</div>
             <div className="app-mentor-card__quote">
               {mentor.data?.message
-                ? `“${mentor.data.message.replace(/^"|"$/g, '')}”`
+                ? `“${compactText(mentor.data.message.replace(/^"|"$/g, ''), 108)}”`
                 : '“No study data yet. Pick one lane and start.”'}
             </div>
             <div className="app-mentor-card__meta">
