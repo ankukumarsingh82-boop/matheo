@@ -224,6 +224,12 @@ export class MathHelperService {
       const message = err instanceof Error ? err.message : String(err);
       const name = err instanceof Error ? err.name : 'Error';
       this.logger.warn(`Math helper ${method} ${path} failed at ${baseUrl}: ${name}: ${message}`);
+      if (name === 'AbortError') {
+        throw new HttpException(
+          { message: `Solver timed out after ${Math.round(timeoutMs / 1000)} seconds. Try fewer/smaller images or retry.` },
+          HttpStatus.GATEWAY_TIMEOUT,
+        );
+      }
       throw new HttpException(
         { message: `Solver request failed: ${name}: ${message}` },
         HttpStatus.SERVICE_UNAVAILABLE,
@@ -258,6 +264,12 @@ export class MathHelperService {
       const message = err instanceof Error ? err.message : String(err);
       const name = err instanceof Error ? err.name : 'Error';
       this.logger.warn(`Math helper POST ${path} failed at ${baseUrl}: ${name}: ${message}`);
+      if (name === 'AbortError') {
+        throw new HttpException(
+          { message: `Solver timed out after ${Math.round(timeoutMs / 1000)} seconds. Try fewer/smaller images or retry.` },
+          HttpStatus.GATEWAY_TIMEOUT,
+        );
+      }
       throw new HttpException(
         { message: `Solver request failed: ${name}: ${message}` },
         HttpStatus.SERVICE_UNAVAILABLE,

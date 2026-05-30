@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -51,14 +52,10 @@ async def wrong_note_ocr_mark(
     studentAnswer: str | None = Form(default=None),
     studentProfileJson: str | None = Form(default=None),
 ):
-    ocr_parts = []
-    for index, file in enumerate(files):
-        part = await extract_math_ocr(file)
-        ocr_parts.append({
-            **part,
-            "fileIndex": index + 1,
-            "fileName": file.filename or f"upload-{index + 1}",
-        })
+    ocr_parts = await asyncio.gather(*[
+        _extract_labelled_ocr_part(file, index)
+        for index, file in enumerate(files)
+    ])
     ocr = {
         "text": "\n\n".join(_label_ocr_part(part, "text") for part in ocr_parts if part.get("text")),
         "latex": "\n\n".join(_label_ocr_part(part, "latex") for part in ocr_parts if part.get("latex") or part.get("text")).strip(),
@@ -80,6 +77,15 @@ async def wrong_note_ocr_mark(
         studentProfile=profile,
     ))
     return {"ocr": ocr, "extracted": extracted, "result": result}
+
+
+async def _extract_labelled_ocr_part(file: UploadFile, index: int) -> dict:
+    part = await extract_math_ocr(file)
+    return {
+        **part,
+        "fileIndex": index + 1,
+        "fileName": file.filename or f"upload-{index + 1}",
+    }
 
 
 def _label_ocr_part(part: dict, field: str) -> str:
