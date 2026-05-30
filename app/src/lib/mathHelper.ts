@@ -27,6 +27,8 @@ export type MathHelperSolveResponse = {
     totalMarks?: number;
     awardedMarks?: number;
     finalAnswerCorrect?: boolean | null;
+    hasConceptualError?: boolean | null;
+    isComplete?: boolean | null;
     overallFeedback?: string;
     improvementFocus?: string;
     satisfiedSteps?: string[];
@@ -60,7 +62,16 @@ export type MathHelperOcrSolveResponse = {
   latex?: string | null;
   confidence?: number | null;
   source: 'azure-openai';
+  extracted?: {
+    question?: string;
+    studentWork?: string | null;
+    studentAnswer?: string | null;
+    hasStudentWork?: boolean;
+    confidence?: number;
+  };
   result: MathHelperSolveResponse;
+  savedWrongNote?: boolean;
+  message?: string;
 };
 
 export type MathHelperAssessmentQuestion = {

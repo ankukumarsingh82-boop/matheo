@@ -19,8 +19,9 @@ export type WrongNoteUploadResponse = {
   ok: boolean;
   message?: string;
   ocr?: { text?: string; latex?: string | null; confidence?: number | null; source?: string };
-  extracted?: { question?: string; studentWork?: string; studentAnswer?: string | null; confidence?: number };
+  extracted?: { question?: string; studentWork?: string | null; studentAnswer?: string | null; hasStudentWork?: boolean; confidence?: number };
   result?: MathHelperSolveResponse;
+  savedWrongNote?: boolean;
 };
 
 async function uploadFormFile<T>(url: string, field: 'image' | 'pdf', files: File[]): Promise<T> {

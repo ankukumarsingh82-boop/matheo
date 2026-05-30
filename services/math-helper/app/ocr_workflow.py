@@ -5,8 +5,9 @@ from llm import structured
 
 class WrongNoteExtraction(BaseModel):
     question: str = Field(min_length=1)
-    studentWork: str = Field(min_length=1)
+    studentWork: str | None = None
     studentAnswer: str | None = None
+    hasStudentWork: bool = False
     confidence: float = 0.5
 
 
@@ -20,23 +21,28 @@ async def extract_wrong_note_parts(
             "question": supplied_question,
             "studentWork": supplied_student_answer,
             "studentAnswer": supplied_student_answer,
+            "hasStudentWork": True,
             "confidence": 1.0,
         }
 
     prompt = f"""
-Split this OCR text from a student's CBSE maths wrong-note image into the original question and the student's working.
+Split this OCR text from a CBSE maths upload into the original question and any student's working/answer.
 
 Return JSON only:
 {{
   "question": "the problem statement visible in the image, or the supplied question if present",
-  "studentWork": "all visible student working/answer lines",
+  "studentWork": "all visible student working/answer lines, or null if this is only a question",
   "studentAnswer": "the student's final answer if visible, otherwise null",
+  "hasStudentWork": true,
   "confidence": 0.8
 }}
 
 Rules:
 - If a supplied question is present, use it exactly as the question.
-- If the original question is not clearly separated, use the full OCR text as question and studentWork.
+- hasStudentWork must be false when the upload contains only a question/problem statement and no attempted answer.
+- Do not copy the question into studentWork. studentWork is only the student's attempted solution, rough work, final answer, teacher-marked solution, or answer lines.
+- If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
+- If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
 - Preserve mathematical notation as much as possible.
 
 Supplied question:
@@ -55,8 +61,9 @@ OCR text:
     except Exception:
         data = {
             "question": supplied_question or ocr_text,
-            "studentWork": supplied_student_answer or ocr_text,
+            "studentWork": supplied_student_answer,
             "studentAnswer": supplied_student_answer,
+            "hasStudentWork": bool(supplied_student_answer),
             "confidence": 0.3,
         }
 
@@ -65,4 +72,23 @@ OCR text:
     if supplied_student_answer:
         data["studentWork"] = supplied_student_answer
         data["studentAnswer"] = supplied_student_answer
+        data["hasStudentWork"] = True
+    else:
+        student_work = data.get("studentWork")
+        if not student_work or _same_text(student_work, data.get("question")) or _same_text(student_work, ocr_text):
+            data["studentWork"] = None
+            data["studentAnswer"] = None
+            data["hasStudentWork"] = False
+        else:
+            data["hasStudentWork"] = True
     return data
+
+
+def _same_text(left: str | None, right: str | None) -> bool:
+    if not left or not right:
+        return False
+    return _compact(left) == _compact(right)
+
+
+def _compact(value: str) -> str:
+    return "".join(ch.lower() for ch in value if ch.isalnum())

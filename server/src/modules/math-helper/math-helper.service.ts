@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Difficulty, Prisma } from '@prisma/client';
+import { Difficulty, ErrorType, NoteStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
 import { AttemptsService } from '../attempts/attempts.service';
@@ -32,8 +32,10 @@ type SolveHelperResponse = {
 
 type WrongNoteOcrMarkResponse = {
   ocr?: { text?: string; latex?: string | null; confidence?: number | null; source?: string };
-  extracted?: { question?: string; studentWork?: string; studentAnswer?: string | null; confidence?: number };
+  extracted?: { question?: string; studentWork?: string | null; studentAnswer?: string | null; hasStudentWork?: boolean; confidence?: number };
   result?: SolveHelperResponse;
+  savedWrongNote?: boolean;
+  message?: string;
 };
 
 const GRADE_TO_CLASS: Record<string, number> = {
@@ -81,19 +83,23 @@ export class MathHelperService {
   }
 
   async ocrSolve(userId: string, files: Express.Multer.File[], dto: Omit<SolveMathHelperDto, 'question'>) {
-    const ocr = await this.extractFiles(files);
-    const result = await this.solve(userId, {
-      classLevel: dto.classLevel,
-      question: ocr.text,
-      studentAnswer: dto.studentAnswer,
-    });
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+    ]);
+    const response = await this.requestOcrMark(files, classLevel, profile, { studentAnswer: dto.studentAnswer });
+    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel);
+    const ocr = response.ocr ?? {};
 
     return {
-      extractedText: ocr.text,
+      extractedText: ocr.text ?? '',
       latex: ocr.latex ?? null,
       confidence: ocr.confidence ?? null,
-      source: ocr.source,
-      result,
+      source: ocr.source ?? 'azure-openai',
+      extracted: response.extracted,
+      result: response.result,
+      savedWrongNote,
+      message: this.ocrMarkMessage(response.result, response.extracted, savedWrongNote),
     };
   }
 
@@ -107,6 +113,21 @@ export class MathHelperService {
       dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
     ]);
 
+    const response = await this.requestOcrMark(files, classLevel, profile, dto);
+    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel);
+    return {
+      ...response,
+      savedWrongNote,
+      message: this.ocrMarkMessage(response.result, response.extracted, savedWrongNote),
+    };
+  }
+
+  private async requestOcrMark(
+    files: Express.Multer.File[],
+    classLevel: number | undefined,
+    profile: DbStudentProfile,
+    dto: { question?: string; studentAnswer?: string } = {},
+  ): Promise<WrongNoteOcrMarkResponse> {
     const form = new FormData();
     for (const file of files) {
       form.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'wrong-note.png');
@@ -116,21 +137,26 @@ export class MathHelperService {
     if (dto.question) form.append('question', dto.question);
     if (dto.studentAnswer) form.append('studentAnswer', dto.studentAnswer);
 
-    const response = await this.requestForm('/wrong-notes/ocr-mark', form) as WrongNoteOcrMarkResponse;
+    return this.requestForm('/wrong-notes/ocr-mark', form) as Promise<WrongNoteOcrMarkResponse>;
+  }
+
+  private async recordOcrMarkedAttempt(
+    userId: string,
+    response: WrongNoteOcrMarkResponse,
+    classLevel?: number,
+  ): Promise<boolean> {
     const result = response.result;
     const extracted = response.extracted;
+    if (!result || !extracted?.question || !extracted?.hasStudentWork || !extracted.studentWork) return false;
 
-    if (result && extracted?.question && extracted?.studentWork) {
-      await this.recordWrongSolveAttempt(userId, {
-        classLevel,
-        question: extracted.question,
-        studentAnswer: extracted.studentWork,
-      }, result, classLevel).catch((err) => {
-        this.logger.warn(`Could not record OCR wrong-note marking: ${(err as Error).message}`);
-      });
-    }
-
-    return response;
+    return this.recordWrongSolveAttempt(userId, {
+      classLevel,
+      question: extracted.question,
+      studentAnswer: extracted.studentWork,
+    }, result, classLevel).catch((err) => {
+      this.logger.warn(`Could not record OCR wrong-note marking: ${(err as Error).message}`);
+      return false;
+    });
   }
 
   private async extractFiles(files: Express.Multer.File[]) {
@@ -368,11 +394,11 @@ export class MathHelperService {
     dto: SolveMathHelperDto,
     response: SolveHelperResponse,
     classLevel?: number,
-  ): Promise<void> {
-    if (!dto.studentAnswer || response.isStudentCorrect !== false || !response.answer) return;
+  ): Promise<boolean> {
+    if (!dto.studentAnswer || !this.shouldSaveWrongNote(response) || !response.answer) return false;
 
     const problemId = await this.createPracticeProblem(userId, dto.question, response, classLevel);
-    if (!problemId) return;
+    if (!problemId) return false;
 
     await this.attempts.create(userId, {
       problemId,
@@ -381,13 +407,26 @@ export class MathHelperService {
       context: 'PRACTICE',
     });
 
-    await this.prisma.wrongNote.update({
+    const insight = this.stepMarkingInsight(response);
+    await this.prisma.wrongNote.upsert({
       where: { userId_problemId: { userId, problemId } },
-      data: {
-        insight: this.stepMarkingInsight(response),
+      update: {
+        errorType: this.errorTypeForResponse(response),
+        insight,
         insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
+        status: NoteStatus.ANALYZING,
       },
-    }).catch(() => undefined);
+      create: {
+        userId,
+        problemId,
+        errorType: this.errorTypeForResponse(response),
+        insight,
+        insightJson: response.stepwiseMarking as Prisma.InputJsonValue,
+        status: NoteStatus.ANALYZING,
+      },
+    });
+
+    return true;
   }
 
   private async createPracticeProblem(
@@ -472,6 +511,51 @@ export class MathHelperService {
     const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
     const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
     return total !== null && awarded !== null && awarded < total;
+  }
+
+  private hasConceptualIssue(response: SolveHelperResponse): boolean {
+    const marking = response.stepwiseMarking as { hasConceptualError?: unknown } | null | undefined;
+    return marking?.hasConceptualError === true;
+  }
+
+  private shouldSaveWrongNote(response: SolveHelperResponse): boolean {
+    return response.isStudentCorrect === false || this.hasLostStepMarks(response) || this.hasConceptualIssue(response);
+  }
+
+  private errorTypeForResponse(response: SolveHelperResponse): ErrorType {
+    if (this.hasConceptualIssue(response)) return ErrorType.CONCEPT_MISUNDERSTANDING;
+    if (response.isStudentCorrect === false) return ErrorType.CALCULATION_MISTAKE;
+    return ErrorType.OTHER;
+  }
+
+  private ocrMarkMessage(
+    response: SolveHelperResponse | undefined,
+    extracted: WrongNoteOcrMarkResponse['extracted'],
+    savedWrongNote: boolean,
+  ): string {
+    if (!extracted?.hasStudentWork) {
+      return 'No student working was detected, so I solved it as a reference question. No wrong note was saved.';
+    }
+    if (savedWrongNote) {
+      if (response?.isStudentCorrect === false) return 'Issue detected and saved to wrong notes for review.';
+      return 'Incomplete or missing marking steps detected and saved to wrong notes for review.';
+    }
+    if (this.isCompleteStepwiseAnswer(response)) {
+      return 'Well done. All required steps are present.';
+    }
+    if (response?.isStudentCorrect === true) {
+      return 'Final answer looks correct. Review the step feedback for any presentation improvements.';
+    }
+    return 'Analysis complete.';
+  }
+
+  private isCompleteStepwiseAnswer(response: SolveHelperResponse | undefined): boolean {
+    const marking = response?.stepwiseMarking as { isComplete?: unknown; totalMarks?: unknown; awardedMarks?: unknown; missingSteps?: unknown } | null | undefined;
+    if (marking?.isComplete === true) return true;
+    const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
+    const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
+    const missing = Array.isArray(marking?.missingSteps) ? marking.missingSteps : [];
+    return total !== null && awarded !== null && awarded >= total && missing.length === 0;
   }
 
   private stepMarkingInsight(response: SolveHelperResponse): string {

@@ -22,6 +22,7 @@ class MathState(TypedDict, total=False):
     userId: Optional[str]
     question: str
     studentAnswer: Optional[str]
+    studentFinalAnswer: Optional[str]
     detected: Dict[str, Any]
     curriculumContext: Dict[str, Any]
     markingSchemeContext: Dict[str, Any]

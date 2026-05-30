@@ -20,6 +20,8 @@ class MarkingEvaluation(BaseModel):
     totalMarks: float
     awardedMarks: float
     finalAnswerCorrect: bool | None = None
+    hasConceptualError: bool | None = None
+    isComplete: bool | None = None
     stepResults: List[StepAward] = Field(default_factory=list)
     satisfiedSteps: List[str] = Field(default_factory=list)
     missingSteps: List[str] = Field(default_factory=list)
@@ -52,6 +54,8 @@ Return JSON only in this exact shape:
   "totalMarks": 2,
   "awardedMarks": 1.5,
   "finalAnswerCorrect": false,
+  "hasConceptualError": false,
+  "isComplete": false,
   "stepResults": [
     {{
       "order": 1,
@@ -72,11 +76,16 @@ Return JSON only in this exact shape:
 
 Rules:
 - Award proportional step marks from the rubric, even if the final answer is wrong.
-- Accept equivalent algebraic forms and valid alternative methods.
+- Treat the student work as a solved answer, not as a request for a fresh solution.
+- Extract the student's final answer from the last answer/conclusion line when full working is supplied. Do not compare the whole working text literally with the final answer.
+- Use fuzzy matching for rubric steps: accept equivalent wording, reordered but valid reasoning, equivalent algebraic forms, and valid alternative methods.
+- Mark a step satisfied only when the student's work shows enough mathematical evidence for that rubric idea; do not require exact phrasing from the marking scheme.
 - Penalize the same arithmetic/copying error only once when later steps follow from it.
 - Do not invent marks outside the rubric's total marks.
 - If evidence is missing for a step, award 0 for that step and explain what is missing.
-- If all rubric steps are satisfied, say clearly in overallFeedback that all required steps are present.
+- If the final answer is wrong, set finalAnswerCorrect to false.
+- If the main concept, formula, theorem, or method is wrong, set hasConceptualError to true even if some arithmetic is present.
+- If all rubric steps are satisfied, set isComplete to true and say clearly in overallFeedback that all required steps are present.
 - If steps are missing or too implicit, list exactly what to add in missingSteps and improvementFocus.
 - If the final answer is correct but required working is missing, award final-answer credit but still mark the missing reasoning steps.
 
@@ -124,7 +133,30 @@ Student work / answer:
         for step in data.get("stepResults", [])
         if step.get("isSatisfied")
     ]
+    data["hasConceptualError"] = bool(data.get("hasConceptualError") or _has_conceptual_error(data))
+    data["isComplete"] = bool(
+        total > 0
+        and float(data.get("awardedMarks") or 0) >= total
+        and bool(data.get("stepResults"))
+        and not data.get("missingSteps")
+        and data.get("hasConceptualError") is False
+        and data.get("finalAnswerCorrect") is not False
+    )
+    if data["isComplete"]:
+        data["overallFeedback"] = "Well done. All required steps are present for full marks."
+        data["improvementFocus"] = "Keep presenting your solution with this level of detail."
     return data
+
+
+def _has_conceptual_error(data: dict[str, Any]) -> bool:
+    keywords = ("concept", "formula", "theorem", "method", "identity", "property", "principle")
+    for step in data.get("stepResults", []) or []:
+        if step.get("isSatisfied"):
+            continue
+        text = " ".join(str(step.get(key) or "") for key in ("criterion", "feedback", "expectedEvidence"))
+        if any(keyword in text.lower() for keyword in keywords):
+            return True
+    return False
 
 
 def _fallback_final_answer_marking(
@@ -145,9 +177,13 @@ def _fallback_final_answer_marking(
         "totalMarks": total,
         "awardedMarks": awarded,
         "finalAnswerCorrect": final_answer_correct,
+        "hasConceptualError": final_answer_correct is False,
+        "isComplete": False,
         "stepResults": [],
         "satisfiedSteps": [],
-        "missingSteps": [] if final_answer_correct else ["Submit the full working so each CBSE marking step can be checked."],
+        "missingSteps": [
+            "Show the full working so each CBSE marking step can be checked."
+        ] if final_answer_correct else ["Submit the full working so each CBSE marking step can be checked."],
         "overallFeedback": feedback,
         "improvementFocus": f"Compare your last line with the verified answer: {correct_answer}.",
     }

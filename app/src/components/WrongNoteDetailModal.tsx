@@ -315,7 +315,15 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
 function MarkingAnalysisPanel({ marking }: { marking: NonNullable<import('../lib/queries').WrongNoteCard['markingAnalysis']> }) {
   const missing = marking.missingSteps ?? [];
   const satisfied = marking.satisfiedSteps ?? [];
-  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  const allPresent = marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  );
   return (
     <div>
       <div style={{ fontSize: 11, letterSpacing: '0.15em', color: '#C25E2E', textTransform: 'uppercase', marginBottom: 8, fontWeight: 600 }}>

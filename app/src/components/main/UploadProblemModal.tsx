@@ -2,6 +2,7 @@
  * backend OCR extracts the math text and sends it through the normal solver.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { uploadProblemImage, UploadAnalysisResult } from '../../lib/queries';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
@@ -18,6 +19,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const qc = useQueryClient();
 
   useEffect(() => {
     if (!open) {
@@ -77,6 +79,11 @@ export function UploadProblemModal({ open, onClose }: Props) {
     try {
       const r = await uploadProblemImage(file, studentAnswer);
       setResult(r);
+      if (r.savedWrongNote) {
+        qc.invalidateQueries({ queryKey: ['wn-list'] });
+        qc.invalidateQueries({ queryKey: ['wn-stats'] });
+        qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      }
       setPhase('result');
     } catch (e) {
       const msg = extractErrorMessage(e) ?? 'Upload failed';
@@ -176,7 +183,7 @@ function PickPhase({
   return (
     <div>
       <p style={{ fontSize: 13, color: 'var(--p-ink-2)', margin: '0 0 14px' }}>
-        Take a photo, upload a PDF, drag a file here, or paste a screenshot. Add your answer if you want it checked and saved to wrong notes when it is wrong.
+        Take a photo, upload a PDF, drag a file here, or paste a screenshot. If your working is visible, it will be checked against the marking scheme.
       </p>
 
       {/* Preview area */}
@@ -319,11 +326,19 @@ function ResultPhase({
 }) {
   const solve = result.result;
   const checked = solve.isStudentCorrect !== undefined && solve.isStudentCorrect !== null;
+  const hasStudentWork = result.extracted?.hasStudentWork === true;
+  const problemText = result.extracted?.question || result.extractedText;
   return (
     <div>
       <Section label="Problem">
-        <MathText text={result.extractedText} />
+        <MathText text={problemText} />
       </Section>
+
+      {hasStudentWork && result.extracted?.studentWork && (
+        <Section label="Student work">
+          <MathText text={result.extracted.studentWork} />
+        </Section>
+      )}
 
       <Section label="Concept">
         <MathText text={[solve.detected.chapter, solve.detected.topic].filter(Boolean).join(' · ') || '—'} />
@@ -331,21 +346,23 @@ function ResultPhase({
 
       <MarkingFeedback marking={solve.stepwiseMarking} />
 
-      <Section label="Solution steps">
-        {solve.steps?.length ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {solve.steps.map((step, i) => (
-              <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
-                <MathText text={step} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <MathText text={solve.explanation || '—'} />
-        )}
-      </Section>
+      {!hasStudentWork && (
+        <Section label="Reference solution">
+          {solve.steps?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {solve.steps.map((step, i) => (
+                <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
+                  <MathText text={step} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <MathText text={solve.explanation || '—'} />
+          )}
+        </Section>
+      )}
 
-      {!solve.steps?.length && solve.explanation && (
+      {!hasStudentWork && !solve.steps?.length && solve.explanation && (
         <Section label="Summary">
           <MathText text={solve.explanation} />
         </Section>
@@ -363,12 +380,7 @@ function ResultPhase({
         </div>
       </div>
 
-      {checked && (
-        <div style={{ marginTop: 12, padding: 10, background: solve.isStudentCorrect ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Glyph.Check accent={solve.isStudentCorrect ? '#2E7D32' : '#9A6A00'} size={14} />
-          <span>{solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer looks wrong, so it was added to wrong notes for review.'}</span>
-        </div>
-      )}
+      {(checked || result.message) && <AnalysisBanner result={result} />}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'flex-end' }}>
         <button
@@ -394,7 +406,7 @@ function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result'][
   if (!marking) return null;
   const missing = marking.missingSteps ?? [];
   const satisfied = marking.satisfiedSteps ?? [];
-  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  const allPresent = isAllPresent(marking);
   return (
     <Section label="Descriptive answer check">
       <div style={{ padding: 12, borderRadius: 10, background: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -408,6 +420,39 @@ function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result'][
       </div>
     </Section>
   );
+}
+
+function AnalysisBanner({ result }: { result: UploadAnalysisResult }) {
+  const solve = result.result;
+  const marking = solve.stepwiseMarking;
+  const allPresent = isAllPresent(marking);
+  const needsReview = result.savedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
+  const text = result.message
+    || (allPresent ? 'Well done. All required steps are present.' : solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer needs review.');
+  return (
+    <div style={{ marginTop: 12, padding: 10, background: allPresent ? '#E8F5E9' : needsReview ? '#FFF8E1' : '#E8F5E9', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <Glyph.Check accent={allPresent || !needsReview ? '#2E7D32' : '#9A6A00'} size={14} />
+      <span>{text}</span>
+    </div>
+  );
+}
+
+function isAllPresent(marking: UploadAnalysisResult['result']['stepwiseMarking'] | undefined | null) {
+  if (!marking) return false;
+  const missing = marking.missingSteps ?? [];
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  return marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  );
+}
+
+function hasLostMarks(marking: UploadAnalysisResult['result']['stepwiseMarking'] | undefined | null) {
+  return typeof marking?.totalMarks === 'number' && typeof marking.awardedMarks === 'number' && marking.awardedMarks < marking.totalMarks;
 }
 
 function FeedbackList({ title, items }: { title: string; items: string[] }) {

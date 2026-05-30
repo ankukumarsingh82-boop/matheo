@@ -380,11 +380,12 @@ async def format_response(state):
         }
 
     student_answer = state.get("studentAnswer")
+    student_final_answer = state.get("studentFinalAnswer") or student_answer
     is_correct = None
-    if student_answer:
-        is_correct = compare_answers(answer, student_answer)
+    if student_final_answer:
+        is_correct = compare_answers(answer, student_final_answer)
         if is_correct is False:
-            is_correct = await _ai_answer_equivalence(state["question"], answer, student_answer)
+            is_correct = await _ai_answer_equivalence(state["question"], answer, student_final_answer)
 
     mistake = None
     if student_answer and not is_correct:
@@ -438,7 +439,7 @@ def _mistake_diagnosis(state):
     matched_problem = context.get("matchedProblem") or {}
     concepts = context.get("concepts", []) or []
     distractors = matched_problem.get("distractors", []) or []
-    student_answer = normalize(state.get("studentAnswer"))
+    student_answer = normalize(state.get("studentFinalAnswer") or state.get("studentAnswer"))
 
     for distractor in distractors:
         if normalize(distractor.get("answer")) == student_answer:

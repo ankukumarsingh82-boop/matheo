@@ -38,6 +38,7 @@ async def mark_solution(req: MarkSolutionRequest):
         classLevel=req.classLevel,
         question=req.question,
         studentAnswer=student_work,
+        studentFinalAnswer=req.studentAnswer,
         studentProfile=req.studentProfile,
     ))
 
@@ -67,7 +68,8 @@ async def wrong_note_ocr_mark(
     result = await solve_math_problem(SolveRequest(
         classLevel=classLevel,
         question=extracted["question"],
-        studentAnswer=extracted["studentWork"],
+        studentAnswer=extracted.get("studentWork") if extracted.get("hasStudentWork") else None,
+        studentFinalAnswer=extracted.get("studentAnswer"),
         studentProfile=profile,
     ))
     return {"ocr": ocr, "extracted": extracted, "result": result}

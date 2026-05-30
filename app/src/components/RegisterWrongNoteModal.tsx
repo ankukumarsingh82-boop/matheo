@@ -202,13 +202,27 @@ function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {
   const marking = result.stepwiseMarking;
   const missing = marking?.missingSteps ?? [];
   const satisfied = marking?.satisfiedSteps ?? [];
-  const allPresent = marking && missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  const hasStepResults = (marking?.stepResults?.length ?? 0) > 0;
+  const allPresent = !!marking && (marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  ));
+  const hasStudentWork = data.extracted?.hasStudentWork === true;
 
   return (
     <div style={{ border: '1px solid #14285020', borderRadius: 6, background: '#F8F4E9', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#8B95AB' }}>
         Step check result
       </div>
+      {data.message && (
+        <div style={{ fontSize: 13, color: allPresent ? '#2E7D32' : '#9A6A00', lineHeight: 1.6 }}>
+          {data.message}
+        </div>
+      )}
       {marking && (
         <div style={{ fontSize: 13, color: '#142850', lineHeight: 1.6 }}>
           <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
@@ -221,7 +235,7 @@ function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {
       {satisfied.length > 0 && (
         <StepFeedbackList title="Steps present" items={satisfied} />
       )}
-      {result.steps?.length > 0 && (
+      {!hasStudentWork && result.steps?.length > 0 && (
         <StepFeedbackList title="Reference solution" items={result.steps} />
       )}
     </div>

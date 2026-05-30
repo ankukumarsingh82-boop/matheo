@@ -311,7 +311,15 @@ function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwi
   if (!marking) return null;
   const missing = marking.missingSteps ?? [];
   const satisfied = marking.satisfiedSteps ?? [];
-  const allPresent = missing.length === 0 && typeof marking.totalMarks === 'number' && marking.awardedMarks === marking.totalMarks;
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  const allPresent = marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  );
   return (
     <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: allPresent ? 'oklch(0.96 0.04 155)' : 'oklch(0.97 0.04 65)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <span className="eyebrow">Descriptive answer check</span>
