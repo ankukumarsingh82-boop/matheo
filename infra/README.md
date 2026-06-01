@@ -1,6 +1,6 @@
 # Mathēma — Azure 배포 가이드
 
-> 인도 PoC 권장: **Central India** 리전. $10k 크레딧으로 약 100개월 운영 가능 (월 ~$96 추산).
+> Current production resource group: **`mathema-prod-cin`** in **Central India**.
 
 ## 1) 사전 준비
 
@@ -10,7 +10,7 @@ az login
 az account set --subscription <SUBSCRIPTION_ID>
 
 # Resource group
-az group create -n matheo-rg -l centralindia
+az group create -n mathema-prod-cin -l centralindia
 ```
 
 ## 2) 시크릿 생성 (배포 1회만)
@@ -29,7 +29,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ```bash
 az deployment group create \
-  --resource-group matheo-rg \
+  --resource-group mathema-prod-cin \
   --template-file infra/bicep/main.bicep \
   --parameters @infra/bicep/main.parameters.json \
   --parameters dbAdminPassword='<paste>' jwtAccessSecret='<paste>' jwtRefreshSecret='<paste>'
@@ -42,7 +42,7 @@ az deployment group create \
 - Cache for Redis (Basic C0)
 - Container Apps Environment + backend Container App
 - Key Vault (DB url, Redis url, JWT, AOAI key)
-- Azure OpenAI account + gpt-4o deployment (10K TPM)
+- Azure OpenAI account + gpt-5.4-mini deployment
 - Static Web App (frontend Vite SPA)
 
 출력값:
@@ -59,7 +59,7 @@ APP_ID=$(az ad app create --display-name mathema-github-deploy --query appId -o 
 SP_ID=$(az ad sp create --id $APP_ID --query id -o tsv)
 
 # Resource group 에 Contributor 권한
-az role assignment create --assignee $APP_ID --role Contributor --scope $(az group show -n matheo-rg --query id -o tsv)
+az role assignment create --assignee $APP_ID --role Contributor --scope $(az group show -n mathema-prod-cin --query id -o tsv)
 
 # Federated credential — main 브랜치에 push 트리거 허용
 az ad app federated-credential create --id $APP_ID --parameters '{
@@ -79,7 +79,7 @@ echo "AZURE_SUBSCRIPTION_ID = $(az account show --query id -o tsv)"
 - `AZURE_CLIENT_ID`
 - `AZURE_TENANT_ID`
 - `AZURE_SUBSCRIPTION_ID`
-- `AZURE_STATIC_WEB_APPS_API_TOKEN`  (`az staticwebapp secrets list -n mathema-swa -g matheo-rg --query properties.apiKey -o tsv`)
+- `AZURE_STATIC_WEB_APPS_API_TOKEN`  (`az staticwebapp secrets list -n mathema-swa -g mathema-prod-cin --query properties.apiKey -o tsv`)
 
 Or run: `./infra/scripts/setup-github-oidc.sh` (prints all values).
 
@@ -93,7 +93,7 @@ See **`.github/workflows/README.md`**.
 ## 6) 검증
 
 ```bash
-BACKEND=$(az containerapp show -n mathema-backend -g matheo-rg --query properties.configuration.ingress.fqdn -o tsv)
+BACKEND=$(az containerapp show -n mathema-backend -g mathema-prod-cin --query properties.configuration.ingress.fqdn -o tsv)
 curl https://$BACKEND/api/v1/health/ready
 # → {"status":"ready","checks":{"db":"ok","redis":"ok"},...}
 ```
@@ -102,10 +102,10 @@ curl https://$BACKEND/api/v1/health/ready
 
 ```bash
 # 실시간 로그
-az containerapp logs show -n mathema-backend -g matheo-rg --follow
+az containerapp logs show -n mathema-backend -g mathema-prod-cin --follow
 
 # 스케일 변경
-az containerapp update -n mathema-backend -g matheo-rg --min-replicas 0 --max-replicas 10
+az containerapp update -n mathema-backend -g mathema-prod-cin --min-replicas 0 --max-replicas 10
 
 # DB 접속 (psql)
 az postgres flexible-server connect -n <db-server> -u mathemaadmin -d mathema

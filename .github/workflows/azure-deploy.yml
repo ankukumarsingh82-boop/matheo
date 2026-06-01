@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RESOURCE_GROUP: matheo-rg
+  RESOURCE_GROUP: mathema-prod-cin
   BACKEND_APP: mathema-backend
   MATH_HELPER_APP: mathema-math-helper
   SWA_NAME: mathema-swa
@@ -150,7 +150,18 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Check Container App exists
+        id: app
+        run: |
+          if az containerapp show -n "$MATH_HELPER_APP" -g "$RESOURCE_GROUP" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping math-helper deploy because $MATH_HELPER_APP does not exist in $RESOURCE_GROUP"
+          fi
+
       - name: Resolve ACR
+        if: steps.app.outputs.exists == 'true'
         id: acr
         run: |
           ACR_NAME=$(az acr list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
@@ -158,13 +169,16 @@ jobs:
           echo "name=$ACR_NAME" >> "$GITHUB_OUTPUT"
 
       - name: ACR login
+        if: steps.app.outputs.exists == 'true'
         run: az acr login --name ${{ steps.acr.outputs.name }}
 
       - name: Compute image tag
+        if: steps.app.outputs.exists == 'true'
         id: tag
         run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Docker build & push
+        if: steps.app.outputs.exists == 'true'
         run: |
           IMAGE="${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}"
           docker build -f services/math-helper/Dockerfile \
@@ -174,6 +188,7 @@ jobs:
           docker push "${IMAGE}:latest"
 
       - name: Update Container App
+        if: steps.app.outputs.exists == 'true'
         run: |
           az containerapp update \
             --name "$MATH_HELPER_APP" \

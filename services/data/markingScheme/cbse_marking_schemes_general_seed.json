@@ -1,0 +1,1635 @@
+{
+  "version": "cbse-math-marking-schemes-general@2026-05",
+  "notes": [
+    "classLevel intentionally removed from all entries.",
+    "These are generalized rubrics derived from the provided CBSE Term-II 2022 Mathematics marking schemes, not per-class curriculum rows.",
+    "Generate embeddings for each chunk.content before inserting into marking_scheme_chunks.embedding."
+  ],
+  "markingSchemes": [
+    {
+      "id": "89502a19-e428-5962-940c-261b1f708433",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Solving quadratic equations",
+      "concept": "Quadratic formula and discriminant",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q1, 30/1/1, 30/1/2, 30/1/3",
+      "sourcePaperCodes": [
+        "30/2/1 Q1",
+        "30/1/1",
+        "30/1/2",
+        "30/1/3"
+      ],
+      "question": "Solve a quadratic equation by finding the discriminant and applying the quadratic formula.",
+      "answer": "Roots as obtained from the quadratic formula.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Solve a quadratic equation by finding the discriminant and applying the quadratic formula.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Computes the discriminant correctly from a, b and c",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "D=b^2-4ac",
+              "discriminant calculated correctly"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Substitutes values correctly in the quadratic formula",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "x=(-b±√D)/(2a)"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Simplifies the radical/numerical expression correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct simplification before roots"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Writes both roots correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "both roots listed"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses wrong discriminant sign or formula",
+            "deductMarks": 0.5,
+            "feedback": "Use D = b² − 4ac before substituting in the formula."
+          },
+          {
+            "mistake": "Writes only one root",
+            "deductMarks": 0.5,
+            "feedback": "A quadratic equation generally needs both roots unless roots are equal."
+          },
+          {
+            "mistake": "Arithmetic simplification error after correct method",
+            "deductMarks": 0.5,
+            "feedback": "The method is correct, but recheck simplification of the final expression."
+          }
+        ],
+        "tags": [
+          "quadratic",
+          "formula",
+          "discriminant"
+        ]
+      }
+    },
+    {
+      "id": "eb85291a-baf9-54a8-a214-a57faea5f831",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Nature of roots and parameter values",
+      "concept": "Equal/common roots and parameter solving",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/4/2 Q1, 30/3/2 Q4, 30/B/5 Q2",
+      "sourcePaperCodes": [
+        "30/4/2 Q1",
+        "30/3/2 Q4",
+        "30/B/5 Q2"
+      ],
+      "question": "Find an unknown parameter in a quadratic equation using equal roots, common roots, or given relation between roots.",
+      "answer": "Parameter value satisfying the given root condition.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find an unknown parameter in a quadratic equation using equal roots, common roots, or given relation between roots.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Identifies the correct root condition or relation",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "D=0 for equal roots",
+              "substitute common root",
+              "sum/product relation"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Forms the correct algebraic equation in the parameter",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct parameter equation"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Solves the parameter equation correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct parameter value"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Uses the parameter to compute the final asked value if required",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "final expression/value such as a²b or k"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses D > 0 or D < 0 instead of D = 0 for equal roots",
+            "deductMarks": 0.5,
+            "feedback": "Equal roots require discriminant zero."
+          },
+          {
+            "mistake": "Does not substitute the common root into both equations",
+            "deductMarks": 0.5,
+            "feedback": "A common root must satisfy each given equation."
+          },
+          {
+            "mistake": "Stops after finding one parameter when final expression is asked",
+            "deductMarks": 0.5,
+            "feedback": "Complete the last requested calculation."
+          }
+        ],
+        "tags": [
+          "quadratic",
+          "parameter",
+          "roots"
+        ]
+      }
+    },
+    {
+      "id": "82580e45-1262-5ef4-978f-062ea2b7f7cc",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Arithmetic Progressions",
+      "topic": "nth term",
+      "concept": "Finding term number or term value",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/B/5 Q1, 30/2/1 Q2, 30/3/2 Q1",
+      "sourcePaperCodes": [
+        "30/B/5 Q1",
+        "30/2/1 Q2",
+        "30/3/2 Q1"
+      ],
+      "question": "Given an arithmetic progression and a term value, find the term number, or use the nth-term formula to find a required term.",
+      "answer": "n or required term as obtained from aₙ = a + (n − 1)d.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Given an arithmetic progression and a term value, find the term number, or use the nth-term formula to find a required term.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Identifies first term a and common difference d correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "a identified",
+              "d identified"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Writes and substitutes into aₙ = a + (n − 1)d",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct nth-term formula substitution"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Solves the resulting linear equation correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct n or term value"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "States the final answer with correct term number/value",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "final answer stated"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Takes common difference with the wrong sign",
+            "deductMarks": 0.5,
+            "feedback": "Check d = second term − first term."
+          },
+          {
+            "mistake": "Uses n instead of n − 1 in the nth-term formula",
+            "deductMarks": 0.5,
+            "feedback": "The first term corresponds to n = 1, so the multiplier is n − 1."
+          },
+          {
+            "mistake": "Solves correctly but does not state term number clearly",
+            "deductMarks": 0.5,
+            "feedback": "Write whether the answer is the term number or the term value."
+          }
+        ],
+        "tags": [
+          "ap",
+          "nth-term"
+        ]
+      }
+    },
+    {
+      "id": "1f503516-844f-5010-8391-cfd22f45e703",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Arithmetic Progressions",
+      "topic": "Sum and missing terms",
+      "concept": "AP sum formula and missing variables",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q2 alternate, 30/4/2 Q4, 30/1/1 Q6",
+      "sourcePaperCodes": [
+        "30/2/1 Q2 alternate",
+        "30/4/2 Q4",
+        "30/1/1 Q6"
+      ],
+      "question": "Find missing values or number of terms in an arithmetic progression using AP conditions and/or the sum formula.",
+      "answer": "Missing values or number of terms satisfying the AP condition/sum.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find missing values or number of terms in an arithmetic progression using AP conditions and/or the sum formula.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Translates the AP condition into correct equations",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "a+b relation",
+              "2b relation",
+              "sum formula setup"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Uses the correct AP formula for the situation",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "Sₙ = n/2(a+l)",
+              "Sₙ = n/2(2a+(n-1)d)"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Solves the equations accurately",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct missing terms or n"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Presents all requested values clearly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "all requested unknowns written"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses geometric progression logic instead of AP logic",
+            "deductMarks": 0.5,
+            "feedback": "For AP, consecutive differences are equal."
+          },
+          {
+            "mistake": "Drops one of the required equations",
+            "deductMarks": 0.5,
+            "feedback": "Use all given conditions before solving."
+          },
+          {
+            "mistake": "Incorrect use of last term in Sₙ formula",
+            "deductMarks": 0.5,
+            "feedback": "When using Sₙ = n/2(a + l), l must be the last term."
+          }
+        ],
+        "tags": [
+          "ap",
+          "sum",
+          "missing-values"
+        ]
+      }
+    },
+    {
+      "id": "c6eed526-1093-5e1a-8824-90af16327d02",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Circles",
+      "topic": "Tangents to a circle",
+      "concept": "Equal tangents, radius-perpendicular theorem, chord bisection",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q4, 30/4/2 Q2, 30/3/3 Q1",
+      "sourcePaperCodes": [
+        "30/2/1 Q4",
+        "30/4/2 Q2",
+        "30/3/3 Q1"
+      ],
+      "question": "Use circle tangent properties to find a missing length or angle in a diagram.",
+      "answer": "Missing length/angle as obtained from tangent and circle theorems.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Use circle tangent properties to find a missing length or angle in a diagram.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Recognises equal tangents from the same external point or equal radii",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "AQ = AR",
+              "AP = PD",
+              "OR = OQ"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Uses radius perpendicular to tangent or perpendicular from centre bisects chord",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "OR ⟂ tangent",
+              "perpendicular bisects chord"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Applies angle sum / right angle / chord relation correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct intermediate angle or length"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "States the required final length or angle",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "final AC/angle value"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Assumes a tangent equals radius",
+            "deductMarks": 0.5,
+            "feedback": "A radius is perpendicular to tangent at the point of contact; it is not generally equal to tangent length."
+          },
+          {
+            "mistake": "Uses tangent equality from different external points",
+            "deductMarks": 0.5,
+            "feedback": "Equal tangents must be drawn from the same external point."
+          },
+          {
+            "mistake": "Forgets the right angle made by radius and tangent",
+            "deductMarks": 0.5,
+            "feedback": "Mark the 90° angle at the point of contact before solving."
+          }
+        ],
+        "tags": [
+          "circles",
+          "tangents"
+        ]
+      }
+    },
+    {
+      "id": "70868873-14d6-5e7f-9a74-685cc93f3538",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Circles",
+      "topic": "Tangent proofs",
+      "concept": "Proof of perpendicular/90-degree angle using tangent properties",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/6/2 Q12, 30/4/1 Q12, 30/4/2 Q11",
+      "sourcePaperCodes": [
+        "30/6/2 Q12",
+        "30/4/1 Q12",
+        "30/4/2 Q11"
+      ],
+      "question": "Prove a 90° angle or related result in a circle configuration involving common tangents or parallel tangents.",
+      "answer": "Required geometric statement proved logically.",
+      "totalMarks": 4,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Prove a 90° angle or related result in a circle configuration involving common tangents or parallel tangents.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Defines equal tangent lengths or constructs required auxiliary lines",
+            "marks": 1,
+            "acceptableAnswers": [
+              "CA = CP",
+              "CB = CP",
+              "join radii/centres"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Shows equal angles using isosceles triangles or congruent triangles",
+            "marks": 1,
+            "acceptableAnswers": [
+              "∠1 = ∠2",
+              "triangle congruence"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Uses triangle angle sum / straight line angle relation correctly",
+            "marks": 1,
+            "acceptableAnswers": [
+              "sum of angles is 180°"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Concludes the required angle/result exactly",
+            "marks": 1,
+            "acceptableAnswers": [
+              "∠APB = 90°",
+              "∠AOB = 90°"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "States result without proof",
+            "deductMarks": 1,
+            "feedback": "Write the tangent equality or congruence reasoning before the final conclusion."
+          },
+          {
+            "mistake": "Angle labels are unclear",
+            "deductMarks": 1,
+            "feedback": "Name each angle or use a clear diagram reference."
+          },
+          {
+            "mistake": "Uses an unrelated circle theorem",
+            "deductMarks": 1,
+            "feedback": "This proof mainly depends on tangent lengths, radii to tangent, and angle sum."
+          }
+        ],
+        "tags": [
+          "circles",
+          "proof",
+          "tangents"
+        ]
+      }
+    },
+    {
+      "id": "b40a60ae-d8a7-51f6-83ab-0788ff3ceae9",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Surface Areas and Volumes",
+      "topic": "Volume conservation",
+      "concept": "Melting and recasting solids",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q3, 30/B/5 Q3, 430/4/2 Q7",
+      "sourcePaperCodes": [
+        "30/2/1 Q3",
+        "30/B/5 Q3",
+        "430/4/2 Q7"
+      ],
+      "question": "A solid is melted and recast into smaller solids. Find the number of pieces formed using conservation of volume.",
+      "answer": "Number of smaller solids = total original volume ÷ volume of one smaller solid.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "A solid is melted and recast into smaller solids. Find the number of pieces formed using conservation of volume.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Writes the correct volume formula for the original solid",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "volume of cuboid",
+              "volume of sphere"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Writes the correct volume formula for one new solid",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "4/3πr³",
+              "1/3πr²h"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Equates total volume before and after recasting",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "n × smaller volume = original volume"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Calculates the number of pieces correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct integer value for n"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses surface area instead of volume",
+            "deductMarks": 0.5,
+            "feedback": "Melting and recasting conserves volume, not surface area."
+          },
+          {
+            "mistake": "Uses diameter as radius",
+            "deductMarks": 0.5,
+            "feedback": "Convert diameter to radius before using sphere or cone formulas."
+          },
+          {
+            "mistake": "Forgets to multiply smaller solid volume by n",
+            "deductMarks": 0.5,
+            "feedback": "Set original volume equal to n times the volume of one smaller solid."
+          }
+        ],
+        "tags": [
+          "mensuration",
+          "volume",
+          "recasting"
+        ]
+      }
+    },
+    {
+      "id": "2e4d663c-5008-5cce-bbf0-f8c8f8d1ed9b",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Surface Areas and Volumes",
+      "topic": "Cylinder, sphere and cube",
+      "concept": "Using CSA/TSA/volume formulas",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/4/2 Q3, 30/4/1 Q3, 30/4/3 Q3",
+      "sourcePaperCodes": [
+        "30/4/2 Q3",
+        "30/4/1 Q3",
+        "30/4/3 Q3"
+      ],
+      "question": "Find a missing dimension or volume using curved surface area/volume of a cylinder, or the largest sphere carved from a cube.",
+      "answer": "Required height/radius/volume from standard mensuration formulas.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find a missing dimension or volume using curved surface area/volume of a cylinder, or the largest sphere carved from a cube.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Identifies the correct formula for the given solid",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "CSA cylinder = 2πrh",
+              "volume cylinder = πr²h",
+              "volume sphere = 4/3πr³"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Substitutes given values correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct numerical substitution"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Solves for the required unknown",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct radius/height"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Computes and states final value with units",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct answer with cm, cm², or cm³"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Mixes up CSA and TSA",
+            "deductMarks": 0.5,
+            "feedback": "Use CSA when only curved surface is given; use TSA only when total surface is asked."
+          },
+          {
+            "mistake": "Does not halve cube side to get sphere radius",
+            "deductMarks": 0.5,
+            "feedback": "For largest sphere in a cube, diameter equals cube side."
+          },
+          {
+            "mistake": "Drops units",
+            "deductMarks": 0.5,
+            "feedback": "Area uses square units and volume uses cubic units."
+          }
+        ],
+        "tags": [
+          "mensuration",
+          "cylinder",
+          "sphere",
+          "cube"
+        ]
+      }
+    },
+    {
+      "id": "e7686bfd-ae5a-57d3-b217-457ca24e1529",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Mode of grouped data",
+      "concept": "Modal class and mode formula",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q5, 30/4/2 Q5, 430/4/3 Q5",
+      "sourcePaperCodes": [
+        "30/2/1 Q5",
+        "30/4/2 Q5",
+        "430/4/3 Q5"
+      ],
+      "question": "Find the mode of grouped data, possibly with a missing frequency.",
+      "answer": "Mode calculated using l + [(f1 − f0)/(2f1 − f0 − f2)]h.",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find the mode of grouped data, possibly with a missing frequency.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Identifies the modal class correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "class with highest frequency"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Writes the correct values of l, h, f1, f0 and f2",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct mode formula variables"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Substitutes in the grouped-data mode formula correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct substitution"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Calculates the final mode correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct mode value"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Chooses wrong modal class",
+            "deductMarks": 0.5,
+            "feedback": "The modal class is the class interval with the greatest frequency."
+          },
+          {
+            "mistake": "Interchanges f0 and f2",
+            "deductMarks": 0.5,
+            "feedback": "f0 is the frequency before modal class; f2 is after modal class."
+          },
+          {
+            "mistake": "Uses midpoint mean method instead of mode formula",
+            "deductMarks": 0.5,
+            "feedback": "For mode, use the modal class formula, not mean."
+          }
+        ],
+        "tags": [
+          "statistics",
+          "mode",
+          "grouped-data"
+        ]
+      }
+    },
+    {
+      "id": "c8ad7bce-cec8-5dfc-98f4-392006fadcb7",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Mean of grouped data",
+      "concept": "Finding missing frequency from mean",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q9, 30/4/2 Q6, 30/3/1 Q9",
+      "sourcePaperCodes": [
+        "30/2/1 Q9",
+        "30/4/2 Q6",
+        "30/3/1 Q9"
+      ],
+      "question": "Given grouped frequency data and mean, find a missing frequency using direct or assumed-mean method.",
+      "answer": "Missing frequency obtained from Σfx/Σf = mean.",
+      "totalMarks": 3,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Given grouped frequency data and mean, find a missing frequency using direct or assumed-mean method.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Prepares correct midpoint/frequency table",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct xᵢ and fᵢ table"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Forms Σf and Σfx including the unknown frequency",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "Σf expression",
+              "Σfx expression"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Uses mean formula correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "mean = Σfx/Σf"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Solves for the missing frequency accurately",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct f value"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses class width instead of class mark",
+            "deductMarks": 1,
+            "feedback": "For mean of grouped data, use class marks/midpoints."
+          },
+          {
+            "mistake": "Does not include unknown f in total frequency",
+            "deductMarks": 0.5,
+            "feedback": "Both Σf and Σfx must include the missing frequency."
+          },
+          {
+            "mistake": "Arithmetic error in Σfx",
+            "deductMarks": 0.5,
+            "feedback": "Recheck each frequency × midpoint product."
+          }
+        ],
+        "tags": [
+          "statistics",
+          "mean",
+          "missing-frequency"
+        ]
+      }
+    },
+    {
+      "id": "27860ed1-c558-503d-9574-ea88a860187c",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Median of grouped data",
+      "concept": "Cumulative frequency and median formula",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q10, 30/4/2 Q10, 430/4/2 Q10",
+      "sourcePaperCodes": [
+        "30/2/1 Q10",
+        "30/4/2 Q10",
+        "430/4/2 Q10"
+      ],
+      "question": "Find the median of grouped data by making a cumulative frequency table and applying the median formula.",
+      "answer": "Median calculated using l + [(N/2 − cf)/f]h.",
+      "totalMarks": 3,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find the median of grouped data by making a cumulative frequency table and applying the median formula.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Constructs cumulative frequency table correctly",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct cf column"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Identifies N/2 and the median class correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct N/2",
+              "correct median class"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Substitutes correct l, cf, f and h in the median formula",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct substitution"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Calculates and states median with units if applicable",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct median"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses original frequency as cumulative frequency",
+            "deductMarks": 1,
+            "feedback": "Cumulative frequency is a running total."
+          },
+          {
+            "mistake": "Chooses class just before N/2 instead of class containing N/2",
+            "deductMarks": 0.5,
+            "feedback": "Median class is where cumulative frequency first becomes at least N/2."
+          },
+          {
+            "mistake": "Uses f from previous class",
+            "deductMarks": 0.5,
+            "feedback": "In the median formula, f is frequency of the median class."
+          }
+        ],
+        "tags": [
+          "statistics",
+          "median",
+          "grouped-data"
+        ]
+      }
+    },
+    {
+      "id": "592e0efa-2c50-5327-af22-c12e0e71db4b",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Some Applications of Trigonometry",
+      "topic": "Heights and distances",
+      "concept": "Using trigonometric ratios in right triangles",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q8, 30/2/1 Q13, 30/B/5 Q12, 430/4/2 Q11",
+      "sourcePaperCodes": [
+        "30/2/1 Q8",
+        "30/2/1 Q13",
+        "30/B/5 Q12",
+        "430/4/2 Q11"
+      ],
+      "question": "Use angles of elevation/depression and trigonometric ratios to find a distance or height.",
+      "answer": "Required distance/height from tan, sin or cos equations.",
+      "totalMarks": 3,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Use angles of elevation/depression and trigonometric ratios to find a distance or height.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Draws or interprets the correct right-triangle diagram",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct labelled figure"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Chooses the appropriate trigonometric ratio for each given angle",
+            "marks": 1,
+            "acceptableAnswers": [
+              "tan θ = opposite/adjacent",
+              "sin θ = opposite/hypotenuse"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Forms correct equations from the ratios",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct equations"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Solves equations and gives final required length/height",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct final measurement"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Uses sin instead of tan for height/base relation",
+            "deductMarks": 0.5,
+            "feedback": "Use tan when opposite and adjacent sides are involved."
+          },
+          {
+            "mistake": "Forgets to add/subtract ground distances or observer height",
+            "deductMarks": 0.5,
+            "feedback": "After solving the triangle, include the extra given segment if the question asks for total height/distance."
+          },
+          {
+            "mistake": "Incorrect special angle values",
+            "deductMarks": 0.5,
+            "feedback": "Use tan 30° = 1/√3, tan 45° = 1, sin 30° = 1/2, sin 60° = √3/2."
+          }
+        ],
+        "tags": [
+          "trigonometry",
+          "heights-distances"
+        ]
+      }
+    },
+    {
+      "id": "568666dd-df7e-500d-a4b0-eb0ff53657ad",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Constructions",
+      "topic": "Geometrical construction",
+      "concept": "Constructing tangents or required figure",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q7, 30/1/1 Q7, 30/3/1 Q7",
+      "sourcePaperCodes": [
+        "30/2/1 Q7",
+        "30/1/1 Q7",
+        "30/3/1 Q7"
+      ],
+      "question": "Perform the required geometrical construction, usually involving tangents or a figure satisfying given conditions.",
+      "answer": "Correct construction with required arcs/lines and final figure.",
+      "totalMarks": 3,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Perform the required geometrical construction, usually involving tangents or a figure satisfying given conditions.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Draws the base figure/segment/circle accurately as per given data",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct base construction"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Uses correct construction steps such as perpendicular bisector, angle construction or auxiliary circle",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct construction method"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Completes and labels the final required construction cleanly",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct final labelled figure"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Construction is approximate freehand without compass-straightedge logic",
+            "deductMarks": 1,
+            "feedback": "Show arcs and construction lines clearly."
+          },
+          {
+            "mistake": "Missing labels",
+            "deductMarks": 0.5,
+            "feedback": "Label all required points so the construction can be checked."
+          },
+          {
+            "mistake": "Incorrect tangent point or joining wrong points",
+            "deductMarks": 1,
+            "feedback": "For tangents, ensure the radius is perpendicular at the point of contact."
+          }
+        ],
+        "tags": [
+          "construction",
+          "geometry"
+        ]
+      }
+    },
+    {
+      "id": "46a37b62-e664-5323-967f-5e1827f9836f",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Word problems",
+      "concept": "Digit/number word problems reducible to quadratic equations",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/2/1 Q12, 30/3/2 Q12, 30/4/3 Q12",
+      "sourcePaperCodes": [
+        "30/2/1 Q12",
+        "30/3/2 Q12",
+        "30/4/3 Q12"
+      ],
+      "question": "Solve a digit or number word problem by forming equations and reducing to a quadratic equation.",
+      "answer": "Required number(s) satisfying the given conditions.",
+      "totalMarks": 4,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Solve a digit or number word problem by forming equations and reducing to a quadratic equation.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Defines variables clearly for digits or numbers",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "let tens digit be x, units digit be y",
+              "let numbers be x and y"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Forms equations correctly from the given word conditions",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct product/sum/difference equations"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Reduces to a correct quadratic equation",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct quadratic"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Solves the quadratic and rejects invalid value if needed",
+            "marks": 1,
+            "acceptableAnswers": [
+              "correct admissible values"
+            ]
+          },
+          {
+            "order": 5,
+            "description": "Writes the final number(s) asked in the problem",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "final number(s)"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Writes two-digit number as x + y instead of 10x + y",
+            "deductMarks": 1,
+            "feedback": "A two-digit number with tens digit x and units digit y is 10x + y."
+          },
+          {
+            "mistake": "Keeps negative or invalid digit as final answer",
+            "deductMarks": 0.5,
+            "feedback": "Digits must be whole numbers from 0 to 9, and numbers may need to satisfy x > y."
+          },
+          {
+            "mistake": "Forms equations but does not solve the quadratic",
+            "deductMarks": 1,
+            "feedback": "Complete the algebra and state the requested number."
+          }
+        ],
+        "tags": [
+          "quadratic",
+          "word-problem",
+          "digits"
+        ]
+      }
+    },
+    {
+      "id": "7cdadbfd-dd62-5fd9-87f9-98bf7d0a2bab",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Coordinate Geometry",
+      "topic": "Distance formula",
+      "concept": "Distance between two points / point-line geometry",
+      "source": "CBSE Secondary School Examination Term-II 2022 marking schemes: 30/1/1, 30/1/2, 430/4/2",
+      "sourcePaperCodes": [
+        "30/1/1",
+        "30/1/2",
+        "430/4/2"
+      ],
+      "question": "Find a distance or verify a geometric relation using the coordinate geometry distance formula.",
+      "answer": "Required distance/relation from √[(x₂ − x₁)² + (y₂ − y₁)²].",
+      "totalMarks": 2,
+      "rubric": {
+        "gradingPolicy": {
+          "allowAlternativeMethods": true,
+          "awardProportionalMarks": true,
+          "acceptEquivalentCorrectAnswer": true,
+          "penalizeCumulativeErrorOnce": true
+        },
+        "questionPattern": "Find a distance or verify a geometric relation using the coordinate geometry distance formula.",
+        "steps": [
+          {
+            "order": 1,
+            "description": "Identifies the required points and coordinates correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct coordinate pairs"
+            ]
+          },
+          {
+            "order": 2,
+            "description": "Applies distance formula correctly",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "d = √((x2-x1)^2 + (y2-y1)^2)"
+            ]
+          },
+          {
+            "order": 3,
+            "description": "Simplifies the expression accurately",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "correct distance"
+            ]
+          },
+          {
+            "order": 4,
+            "description": "Uses the computed distances to answer the exact question",
+            "marks": 0.5,
+            "acceptableAnswers": [
+              "final relation or value"
+            ]
+          }
+        ],
+        "commonMistakes": [
+          {
+            "mistake": "Subtracts coordinates inconsistently",
+            "deductMarks": 0.5,
+            "feedback": "Use the same order within each coordinate difference; the square removes sign."
+          },
+          {
+            "mistake": "Forgets the square root",
+            "deductMarks": 0.5,
+            "feedback": "Distance is the square root of the sum of squares."
+          },
+          {
+            "mistake": "Stops after distance but does not prove/answer required relation",
+            "deductMarks": 0.5,
+            "feedback": "Use the distance to conclude the asked result."
+          }
+        ],
+        "tags": [
+          "coordinate-geometry",
+          "distance-formula"
+        ]
+      }
+    }
+  ],
+  "chunks": [
+    {
+      "markingSchemeId": "89502a19-e428-5962-940c-261b1f708433",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Solving quadratic equations",
+      "concept": "Quadratic formula and discriminant",
+      "content": "CBSE Mathematics marking rubric. Chapter: Quadratic Equations. Topic: Solving quadratic equations. Concept: Quadratic formula and discriminant. Question pattern: Solve a quadratic equation by finding the discriminant and applying the quadratic formula.. Expected answer: Roots as obtained from the quadratic formula.. Marking scheme: 0.5 mark(s) for Computes the discriminant correctly from a, b and c; 0.5 mark(s) for Substitutes values correctly in the quadratic formula; 0.5 mark(s) for Simplifies the radical/numerical expression correctly; 0.5 mark(s) for Writes both roots correctly. Common mistakes: Uses wrong discriminant sign or formula; Writes only one root; Arithmetic simplification error after correct method.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q1",
+          "30/1/1",
+          "30/1/2",
+          "30/1/3"
+        ],
+        "totalMarks": 2,
+        "chapter": "Quadratic Equations",
+        "topic": "Solving quadratic equations",
+        "concept": "Quadratic formula and discriminant",
+        "tags": [
+          "quadratic",
+          "formula",
+          "discriminant"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "eb85291a-baf9-54a8-a214-a57faea5f831",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Nature of roots and parameter values",
+      "concept": "Equal/common roots and parameter solving",
+      "content": "CBSE Mathematics marking rubric. Chapter: Quadratic Equations. Topic: Nature of roots and parameter values. Concept: Equal/common roots and parameter solving. Question pattern: Find an unknown parameter in a quadratic equation using equal roots, common roots, or given relation between roots.. Expected answer: Parameter value satisfying the given root condition.. Marking scheme: 0.5 mark(s) for Identifies the correct root condition or relation; 0.5 mark(s) for Forms the correct algebraic equation in the parameter; 0.5 mark(s) for Solves the parameter equation correctly; 0.5 mark(s) for Uses the parameter to compute the final asked value if required. Common mistakes: Uses D > 0 or D < 0 instead of D = 0 for equal roots; Does not substitute the common root into both equations; Stops after finding one parameter when final expression is asked.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/4/2 Q1",
+          "30/3/2 Q4",
+          "30/B/5 Q2"
+        ],
+        "totalMarks": 2,
+        "chapter": "Quadratic Equations",
+        "topic": "Nature of roots and parameter values",
+        "concept": "Equal/common roots and parameter solving",
+        "tags": [
+          "quadratic",
+          "parameter",
+          "roots"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "82580e45-1262-5ef4-978f-062ea2b7f7cc",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Arithmetic Progressions",
+      "topic": "nth term",
+      "concept": "Finding term number or term value",
+      "content": "CBSE Mathematics marking rubric. Chapter: Arithmetic Progressions. Topic: nth term. Concept: Finding term number or term value. Question pattern: Given an arithmetic progression and a term value, find the term number, or use the nth-term formula to find a required term.. Expected answer: n or required term as obtained from aₙ = a + (n − 1)d.. Marking scheme: 0.5 mark(s) for Identifies first term a and common difference d correctly; 0.5 mark(s) for Writes and substitutes into aₙ = a + (n − 1)d; 0.5 mark(s) for Solves the resulting linear equation correctly; 0.5 mark(s) for States the final answer with correct term number/value. Common mistakes: Takes common difference with the wrong sign; Uses n instead of n − 1 in the nth-term formula; Solves correctly but does not state term number clearly.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/B/5 Q1",
+          "30/2/1 Q2",
+          "30/3/2 Q1"
+        ],
+        "totalMarks": 2,
+        "chapter": "Arithmetic Progressions",
+        "topic": "nth term",
+        "concept": "Finding term number or term value",
+        "tags": [
+          "ap",
+          "nth-term"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "1f503516-844f-5010-8391-cfd22f45e703",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Arithmetic Progressions",
+      "topic": "Sum and missing terms",
+      "concept": "AP sum formula and missing variables",
+      "content": "CBSE Mathematics marking rubric. Chapter: Arithmetic Progressions. Topic: Sum and missing terms. Concept: AP sum formula and missing variables. Question pattern: Find missing values or number of terms in an arithmetic progression using AP conditions and/or the sum formula.. Expected answer: Missing values or number of terms satisfying the AP condition/sum.. Marking scheme: 0.5 mark(s) for Translates the AP condition into correct equations; 0.5 mark(s) for Uses the correct AP formula for the situation; 0.5 mark(s) for Solves the equations accurately; 0.5 mark(s) for Presents all requested values clearly. Common mistakes: Uses geometric progression logic instead of AP logic; Drops one of the required equations; Incorrect use of last term in Sₙ formula.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q2 alternate",
+          "30/4/2 Q4",
+          "30/1/1 Q6"
+        ],
+        "totalMarks": 2,
+        "chapter": "Arithmetic Progressions",
+        "topic": "Sum and missing terms",
+        "concept": "AP sum formula and missing variables",
+        "tags": [
+          "ap",
+          "sum",
+          "missing-values"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "c6eed526-1093-5e1a-8824-90af16327d02",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Circles",
+      "topic": "Tangents to a circle",
+      "concept": "Equal tangents, radius-perpendicular theorem, chord bisection",
+      "content": "CBSE Mathematics marking rubric. Chapter: Circles. Topic: Tangents to a circle. Concept: Equal tangents, radius-perpendicular theorem, chord bisection. Question pattern: Use circle tangent properties to find a missing length or angle in a diagram.. Expected answer: Missing length/angle as obtained from tangent and circle theorems.. Marking scheme: 0.5 mark(s) for Recognises equal tangents from the same external point or equal radii; 0.5 mark(s) for Uses radius perpendicular to tangent or perpendicular from centre bisects chord; 0.5 mark(s) for Applies angle sum / right angle / chord relation correctly; 0.5 mark(s) for States the required final length or angle. Common mistakes: Assumes a tangent equals radius; Uses tangent equality from different external points; Forgets the right angle made by radius and tangent.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q4",
+          "30/4/2 Q2",
+          "30/3/3 Q1"
+        ],
+        "totalMarks": 2,
+        "chapter": "Circles",
+        "topic": "Tangents to a circle",
+        "concept": "Equal tangents, radius-perpendicular theorem, chord bisection",
+        "tags": [
+          "circles",
+          "tangents"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "70868873-14d6-5e7f-9a74-685cc93f3538",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Circles",
+      "topic": "Tangent proofs",
+      "concept": "Proof of perpendicular/90-degree angle using tangent properties",
+      "content": "CBSE Mathematics marking rubric. Chapter: Circles. Topic: Tangent proofs. Concept: Proof of perpendicular/90-degree angle using tangent properties. Question pattern: Prove a 90° angle or related result in a circle configuration involving common tangents or parallel tangents.. Expected answer: Required geometric statement proved logically.. Marking scheme: 1 mark(s) for Defines equal tangent lengths or constructs required auxiliary lines; 1 mark(s) for Shows equal angles using isosceles triangles or congruent triangles; 1 mark(s) for Uses triangle angle sum / straight line angle relation correctly; 1 mark(s) for Concludes the required angle/result exactly. Common mistakes: States result without proof; Angle labels are unclear; Uses an unrelated circle theorem.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/6/2 Q12",
+          "30/4/1 Q12",
+          "30/4/2 Q11"
+        ],
+        "totalMarks": 4,
+        "chapter": "Circles",
+        "topic": "Tangent proofs",
+        "concept": "Proof of perpendicular/90-degree angle using tangent properties",
+        "tags": [
+          "circles",
+          "proof",
+          "tangents"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "b40a60ae-d8a7-51f6-83ab-0788ff3ceae9",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Surface Areas and Volumes",
+      "topic": "Volume conservation",
+      "concept": "Melting and recasting solids",
+      "content": "CBSE Mathematics marking rubric. Chapter: Surface Areas and Volumes. Topic: Volume conservation. Concept: Melting and recasting solids. Question pattern: A solid is melted and recast into smaller solids. Find the number of pieces formed using conservation of volume.. Expected answer: Number of smaller solids = total original volume ÷ volume of one smaller solid.. Marking scheme: 0.5 mark(s) for Writes the correct volume formula for the original solid; 0.5 mark(s) for Writes the correct volume formula for one new solid; 0.5 mark(s) for Equates total volume before and after recasting; 0.5 mark(s) for Calculates the number of pieces correctly. Common mistakes: Uses surface area instead of volume; Uses diameter as radius; Forgets to multiply smaller solid volume by n.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q3",
+          "30/B/5 Q3",
+          "430/4/2 Q7"
+        ],
+        "totalMarks": 2,
+        "chapter": "Surface Areas and Volumes",
+        "topic": "Volume conservation",
+        "concept": "Melting and recasting solids",
+        "tags": [
+          "mensuration",
+          "volume",
+          "recasting"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "2e4d663c-5008-5cce-bbf0-f8c8f8d1ed9b",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Surface Areas and Volumes",
+      "topic": "Cylinder, sphere and cube",
+      "concept": "Using CSA/TSA/volume formulas",
+      "content": "CBSE Mathematics marking rubric. Chapter: Surface Areas and Volumes. Topic: Cylinder, sphere and cube. Concept: Using CSA/TSA/volume formulas. Question pattern: Find a missing dimension or volume using curved surface area/volume of a cylinder, or the largest sphere carved from a cube.. Expected answer: Required height/radius/volume from standard mensuration formulas.. Marking scheme: 0.5 mark(s) for Identifies the correct formula for the given solid; 0.5 mark(s) for Substitutes given values correctly; 0.5 mark(s) for Solves for the required unknown; 0.5 mark(s) for Computes and states final value with units. Common mistakes: Mixes up CSA and TSA; Does not halve cube side to get sphere radius; Drops units.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/4/2 Q3",
+          "30/4/1 Q3",
+          "30/4/3 Q3"
+        ],
+        "totalMarks": 2,
+        "chapter": "Surface Areas and Volumes",
+        "topic": "Cylinder, sphere and cube",
+        "concept": "Using CSA/TSA/volume formulas",
+        "tags": [
+          "mensuration",
+          "cylinder",
+          "sphere",
+          "cube"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "e7686bfd-ae5a-57d3-b217-457ca24e1529",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Mode of grouped data",
+      "concept": "Modal class and mode formula",
+      "content": "CBSE Mathematics marking rubric. Chapter: Statistics. Topic: Mode of grouped data. Concept: Modal class and mode formula. Question pattern: Find the mode of grouped data, possibly with a missing frequency.. Expected answer: Mode calculated using l + [(f1 − f0)/(2f1 − f0 − f2)]h.. Marking scheme: 0.5 mark(s) for Identifies the modal class correctly; 0.5 mark(s) for Writes the correct values of l, h, f1, f0 and f2; 0.5 mark(s) for Substitutes in the grouped-data mode formula correctly; 0.5 mark(s) for Calculates the final mode correctly. Common mistakes: Chooses wrong modal class; Interchanges f0 and f2; Uses midpoint mean method instead of mode formula.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q5",
+          "30/4/2 Q5",
+          "430/4/3 Q5"
+        ],
+        "totalMarks": 2,
+        "chapter": "Statistics",
+        "topic": "Mode of grouped data",
+        "concept": "Modal class and mode formula",
+        "tags": [
+          "statistics",
+          "mode",
+          "grouped-data"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "c8ad7bce-cec8-5dfc-98f4-392006fadcb7",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Mean of grouped data",
+      "concept": "Finding missing frequency from mean",
+      "content": "CBSE Mathematics marking rubric. Chapter: Statistics. Topic: Mean of grouped data. Concept: Finding missing frequency from mean. Question pattern: Given grouped frequency data and mean, find a missing frequency using direct or assumed-mean method.. Expected answer: Missing frequency obtained from Σfx/Σf = mean.. Marking scheme: 1 mark(s) for Prepares correct midpoint/frequency table; 0.5 mark(s) for Forms Σf and Σfx including the unknown frequency; 0.5 mark(s) for Uses mean formula correctly; 1 mark(s) for Solves for the missing frequency accurately. Common mistakes: Uses class width instead of class mark; Does not include unknown f in total frequency; Arithmetic error in Σfx.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q9",
+          "30/4/2 Q6",
+          "30/3/1 Q9"
+        ],
+        "totalMarks": 3,
+        "chapter": "Statistics",
+        "topic": "Mean of grouped data",
+        "concept": "Finding missing frequency from mean",
+        "tags": [
+          "statistics",
+          "mean",
+          "missing-frequency"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "27860ed1-c558-503d-9574-ea88a860187c",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Statistics",
+      "topic": "Median of grouped data",
+      "concept": "Cumulative frequency and median formula",
+      "content": "CBSE Mathematics marking rubric. Chapter: Statistics. Topic: Median of grouped data. Concept: Cumulative frequency and median formula. Question pattern: Find the median of grouped data by making a cumulative frequency table and applying the median formula.. Expected answer: Median calculated using l + [(N/2 − cf)/f]h.. Marking scheme: 1 mark(s) for Constructs cumulative frequency table correctly; 0.5 mark(s) for Identifies N/2 and the median class correctly; 1 mark(s) for Substitutes correct l, cf, f and h in the median formula; 0.5 mark(s) for Calculates and states median with units if applicable. Common mistakes: Uses original frequency as cumulative frequency; Chooses class just before N/2 instead of class containing N/2; Uses f from previous class.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q10",
+          "30/4/2 Q10",
+          "430/4/2 Q10"
+        ],
+        "totalMarks": 3,
+        "chapter": "Statistics",
+        "topic": "Median of grouped data",
+        "concept": "Cumulative frequency and median formula",
+        "tags": [
+          "statistics",
+          "median",
+          "grouped-data"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "592e0efa-2c50-5327-af22-c12e0e71db4b",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Some Applications of Trigonometry",
+      "topic": "Heights and distances",
+      "concept": "Using trigonometric ratios in right triangles",
+      "content": "CBSE Mathematics marking rubric. Chapter: Some Applications of Trigonometry. Topic: Heights and distances. Concept: Using trigonometric ratios in right triangles. Question pattern: Use angles of elevation/depression and trigonometric ratios to find a distance or height.. Expected answer: Required distance/height from tan, sin or cos equations.. Marking scheme: 0.5 mark(s) for Draws or interprets the correct right-triangle diagram; 1 mark(s) for Chooses the appropriate trigonometric ratio for each given angle; 0.5 mark(s) for Forms correct equations from the ratios; 1 mark(s) for Solves equations and gives final required length/height. Common mistakes: Uses sin instead of tan for height/base relation; Forgets to add/subtract ground distances or observer height; Incorrect special angle values.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q8",
+          "30/2/1 Q13",
+          "30/B/5 Q12",
+          "430/4/2 Q11"
+        ],
+        "totalMarks": 3,
+        "chapter": "Some Applications of Trigonometry",
+        "topic": "Heights and distances",
+        "concept": "Using trigonometric ratios in right triangles",
+        "tags": [
+          "trigonometry",
+          "heights-distances"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "568666dd-df7e-500d-a4b0-eb0ff53657ad",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Constructions",
+      "topic": "Geometrical construction",
+      "concept": "Constructing tangents or required figure",
+      "content": "CBSE Mathematics marking rubric. Chapter: Constructions. Topic: Geometrical construction. Concept: Constructing tangents or required figure. Question pattern: Perform the required geometrical construction, usually involving tangents or a figure satisfying given conditions.. Expected answer: Correct construction with required arcs/lines and final figure.. Marking scheme: 1 mark(s) for Draws the base figure/segment/circle accurately as per given data; 1 mark(s) for Uses correct construction steps such as perpendicular bisector, angle construction or auxiliary circle; 1 mark(s) for Completes and labels the final required construction cleanly. Common mistakes: Construction is approximate freehand without compass-straightedge logic; Missing labels; Incorrect tangent point or joining wrong points.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q7",
+          "30/1/1 Q7",
+          "30/3/1 Q7"
+        ],
+        "totalMarks": 3,
+        "chapter": "Constructions",
+        "topic": "Geometrical construction",
+        "concept": "Constructing tangents or required figure",
+        "tags": [
+          "construction",
+          "geometry"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "46a37b62-e664-5323-967f-5e1827f9836f",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Quadratic Equations",
+      "topic": "Word problems",
+      "concept": "Digit/number word problems reducible to quadratic equations",
+      "content": "CBSE Mathematics marking rubric. Chapter: Quadratic Equations. Topic: Word problems. Concept: Digit/number word problems reducible to quadratic equations. Question pattern: Solve a digit or number word problem by forming equations and reducing to a quadratic equation.. Expected answer: Required number(s) satisfying the given conditions.. Marking scheme: 0.5 mark(s) for Defines variables clearly for digits or numbers; 1 mark(s) for Forms equations correctly from the given word conditions; 1 mark(s) for Reduces to a correct quadratic equation; 1 mark(s) for Solves the quadratic and rejects invalid value if needed; 0.5 mark(s) for Writes the final number(s) asked in the problem. Common mistakes: Writes two-digit number as x + y instead of 10x + y; Keeps negative or invalid digit as final answer; Forms equations but does not solve the quadratic.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/2/1 Q12",
+          "30/3/2 Q12",
+          "30/4/3 Q12"
+        ],
+        "totalMarks": 4,
+        "chapter": "Quadratic Equations",
+        "topic": "Word problems",
+        "concept": "Digit/number word problems reducible to quadratic equations",
+        "tags": [
+          "quadratic",
+          "word-problem",
+          "digits"
+        ]
+      }
+    },
+    {
+      "markingSchemeId": "7cdadbfd-dd62-5fd9-87f9-98bf7d0a2bab",
+      "board": "CBSE",
+      "subject": "Math",
+      "chapter": "Coordinate Geometry",
+      "topic": "Distance formula",
+      "concept": "Distance between two points / point-line geometry",
+      "content": "CBSE Mathematics marking rubric. Chapter: Coordinate Geometry. Topic: Distance formula. Concept: Distance between two points / point-line geometry. Question pattern: Find a distance or verify a geometric relation using the coordinate geometry distance formula.. Expected answer: Required distance/relation from √[(x₂ − x₁)² + (y₂ − y₁)²].. Marking scheme: 0.5 mark(s) for Identifies the required points and coordinates correctly; 0.5 mark(s) for Applies distance formula correctly; 0.5 mark(s) for Simplifies the expression accurately; 0.5 mark(s) for Uses the computed distances to answer the exact question. Common mistakes: Subtracts coordinates inconsistently; Forgets the square root; Stops after distance but does not prove/answer required relation.",
+      "metadata": {
+        "sourcePaperCodes": [
+          "30/1/1",
+          "30/1/2",
+          "430/4/2"
+        ],
+        "totalMarks": 2,
+        "chapter": "Coordinate Geometry",
+        "topic": "Distance formula",
+        "concept": "Distance between two points / point-line geometry",
+        "tags": [
+          "coordinate-geometry",
+          "distance-formula"
+        ]
+      }
+    }
+  ]
+}

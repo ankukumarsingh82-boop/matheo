@@ -2,6 +2,7 @@
  * backend OCR extracts the math text and sends it through the normal solver.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { uploadProblemImage, UploadAnalysisResult } from '../../lib/queries';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
@@ -9,27 +10,59 @@ import { Glyph } from '../onboarding/Glyph';
 type Props = { open: boolean; onClose: () => void };
 
 type Phase = 'pick' | 'analyzing' | 'result' | 'error';
+type QueuedUpload = { file: File; previewUrl: string | null };
+
+const MAX_UPLOAD_FILES = 10;
 
 export function UploadProblemModal({ open, onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('pick');
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploads, setUploads] = useState<QueuedUpload[]>([]);
   const [result, setResult] = useState<UploadAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const qc = useQueryClient();
+
+  const addFiles = (selected: File[]) => {
+    const accepted = selected.filter(isAcceptedUpload);
+    if (!accepted.length) return;
+    setError(null);
+    setResult(null);
+    setUploads((current) => {
+      const seen = new Set(current.map((item) => fileKey(item.file)));
+      const next = [...current];
+      for (const file of accepted) {
+        const key = fileKey(file);
+        if (!seen.has(key) && next.length < MAX_UPLOAD_FILES) {
+          seen.add(key);
+          next.push({ file, previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null });
+        }
+      }
+      return next;
+    });
+  };
+
+  const removeFile = (index: number) => {
+    setResult(null);
+    setUploads((current) => {
+      current[index]?.previewUrl && URL.revokeObjectURL(current[index].previewUrl!);
+      return current.filter((_, i) => i !== index);
+    });
+  };
+
+  const clearFiles = () => {
+    uploads.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
+    setUploads([]);
+    setResult(null);
+  };
 
   useEffect(() => {
     if (!open) {
       setPhase('pick');
-      setFile(null);
       setResult(null);
       setError(null);
       setStudentAnswer('');
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        setPreviewUrl(null);
-      }
+      clearFiles();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -39,8 +72,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     const onPaste = (e: ClipboardEvent) => {
-      const pasted = Array.from(e.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'));
-      if (pasted) onPick(pasted);
+      const pasted = Array.from(e.clipboardData?.files ?? []).filter((item) => item.type.startsWith('image/'));
+      if (pasted.length) addFiles(pasted);
     };
     document.addEventListener('paste', onPaste);
     document.body.style.overflow = 'hidden';
@@ -49,34 +82,23 @@ export function UploadProblemModal({ open, onClose }: Props) {
       document.removeEventListener('paste', onPaste);
       document.body.style.overflow = '';
     };
-  }, [open, onClose, previewUrl]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, onClose]);
 
   if (!open) return null;
 
-  const onPick = (f: File | null) => {
-    if (!f) {
-      setFile(null);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-      return;
-    }
-    setFile(f);
-    setError(null);
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    if (f.type.startsWith('image/')) {
-      setPreviewUrl(URL.createObjectURL(f));
-    } else {
-      setPreviewUrl(null);
-    }
-  };
-
   const analyze = async () => {
-    if (!file) return;
+    if (!uploads.length) return;
     setPhase('analyzing');
     setError(null);
     try {
-      const r = await uploadProblemImage(file, studentAnswer);
+      const r = await uploadProblemImage(uploads.map((item) => item.file), studentAnswer);
       setResult(r);
+      if (r.savedWrongNote) {
+        qc.invalidateQueries({ queryKey: ['wn-list'] });
+        qc.invalidateQueries({ queryKey: ['wn-stats'] });
+        qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      }
       setPhase('result');
     } catch (e) {
       const msg = extractErrorMessage(e) ?? 'Upload failed';
@@ -127,9 +149,10 @@ export function UploadProblemModal({ open, onClose }: Props) {
 
         {phase === 'pick' && (
           <PickPhase
-            file={file}
-            previewUrl={previewUrl}
-            onPick={onPick}
+            uploads={uploads}
+            onAddFiles={addFiles}
+            onRemoveFile={removeFile}
+            onClearFiles={clearFiles}
             onAnalyze={analyze}
             studentAnswer={studentAnswer}
             onStudentAnswer={setStudentAnswer}
@@ -137,7 +160,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
           />
         )}
 
-        {phase === 'analyzing' && <AnalyzingPhase fileName={file?.name ?? ''} />}
+        {phase === 'analyzing' && <AnalyzingPhase fileName={uploadSummary(uploads)} />}
 
         {phase === 'result' && result && (
           <ResultPhase
@@ -163,20 +186,22 @@ function extractErrorMessage(e: unknown): string | null {
 }
 
 function PickPhase({
-  file, previewUrl, onPick, onAnalyze, studentAnswer, onStudentAnswer, fileInputRef,
+  uploads, onAddFiles, onRemoveFile, onClearFiles, onAnalyze, studentAnswer, onStudentAnswer, fileInputRef,
 }: {
-  file: File | null;
-  previewUrl: string | null;
-  onPick: (f: File | null) => void;
+  uploads: QueuedUpload[];
+  onAddFiles: (files: File[]) => void;
+  onRemoveFile: (index: number) => void;
+  onClearFiles: () => void;
   onAnalyze: () => void;
   studentAnswer: string;
   onStudentAnswer: (value: string) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
 }) {
+  const hasUploads = uploads.length > 0;
   return (
     <div>
       <p style={{ fontSize: 13, color: 'var(--p-ink-2)', margin: '0 0 14px' }}>
-        Take a photo, upload a PDF, drag a file here, or paste a screenshot. Add your answer if you want it checked and saved to wrong notes when it is wrong.
+        Add up to {MAX_UPLOAD_FILES} photos/PDFs. If your file picker only allows one, tap Add more again. AI will separate question and solution by content, even when the pages are mixed.
       </p>
 
       {/* Preview area */}
@@ -184,30 +209,48 @@ function PickPhase({
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
-          onPick(e.dataTransfer.files?.[0] ?? null);
+          onAddFiles(Array.from(e.dataTransfer.files ?? []));
         }}
         style={{
           border: '1.5px dashed var(--p-border)', borderRadius: 12,
-          padding: 18, textAlign: 'center', background: 'var(--p-bg)', minHeight: 120,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 14, textAlign: 'center', background: 'var(--p-bg)', minHeight: 120,
+          display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch', justifyContent: 'center',
         }}
       >
-        {previewUrl ? (
-          <img
-            src={previewUrl}
-            alt={file?.name ?? 'preview'}
-            style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 8, objectFit: 'contain' }}
-          />
-        ) : file ? (
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{file.name}</div>
-            <div style={{ fontSize: 11, color: 'var(--p-muted)', marginTop: 4 }}>
-              {(file.size / 1024).toFixed(1)} KB · PDF
+        {hasUploads ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <span className="eyebrow">{uploads.length}/{MAX_UPLOAD_FILES} files queued</span>
+              <button
+                type="button"
+                onClick={onClearFiles}
+                style={{ background: 'transparent', border: 'none', color: 'var(--p-primary)', cursor: 'pointer', fontSize: 12 }}
+              >Clear all</button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              {uploads.map((item, index) => (
+                <div key={fileKey(item.file)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 9, borderRadius: 10, background: 'var(--p-surface)', border: '1px solid var(--p-border)', textAlign: 'left' }}>
+                  {item.previewUrl ? (
+                    <img src={item.previewUrl} alt={item.file.name} style={{ width: 42, height: 42, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                  ) : (
+                    <div style={{ width: 42, height: 42, borderRadius: 8, background: 'var(--p-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'var(--p-muted)', flexShrink: 0 }}>PDF</div>
+                  )}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{index + 1}. {item.file.name}</div>
+                    <div style={{ fontSize: 11, color: 'var(--p-muted)', marginTop: 2 }}>{(item.file.size / 1024).toFixed(1)} KB</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFile(index)}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--p-primary)', cursor: 'pointer', fontSize: 12 }}
+                  >Remove</button>
+                </div>
+              ))}
             </div>
           </div>
         ) : (
           <div style={{ color: 'var(--p-muted)', fontSize: 13 }}>
-            Drop, paste, take a photo, or pick a file below.
+            Drop files, paste screenshots, take photos, or choose files below.
           </div>
         )}
       </div>
@@ -242,7 +285,7 @@ function PickPhase({
             background: 'var(--p-surface)', color: 'var(--p-ink)', border: '1px solid var(--p-border)', cursor: 'pointer',
           }}
         >
-          Choose file
+          {hasUploads ? 'Add more' : 'Choose files'}
         </button>
       </div>
 
@@ -252,42 +295,66 @@ function PickPhase({
         accept="image/*"
         capture="environment"
         style={{ display: 'none' }}
-        onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+        onChange={(e) => {
+          onAddFiles(Array.from(e.target.files ?? []));
+          e.currentTarget.value = '';
+        }}
       />
       <input
         ref={fileInputRef}
         id="upload-problem-file"
         type="file"
+        multiple
         accept="image/*,application/pdf"
         style={{ display: 'none' }}
-        onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+        onChange={(e) => {
+          onAddFiles(Array.from(e.target.files ?? []));
+          e.currentTarget.value = '';
+        }}
       />
 
       <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
-        {file && (
+        {hasUploads && (
           <button
-            onClick={() => onPick(null)}
+            onClick={onClearFiles}
             style={{
               background: 'transparent', border: '1px solid var(--p-border)', color: 'var(--p-ink-2)',
               padding: '9px 14px', borderRadius: 10, cursor: 'pointer', fontSize: 13,
             }}
-          >Change</button>
+          >Clear</button>
         )}
         <button
           onClick={onAnalyze}
-          disabled={!file}
+          disabled={!hasUploads}
           style={{
-            background: file ? 'var(--p-primary)' : 'var(--p-border)',
-            color: file ? 'var(--p-primary-fg)' : 'var(--p-muted)',
+            background: hasUploads ? 'var(--p-primary)' : 'var(--p-border)',
+            color: hasUploads ? 'var(--p-primary-fg)' : 'var(--p-muted)',
             border: 'none', padding: '10px 18px', borderRadius: 10,
-            cursor: file ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
+            cursor: hasUploads ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
           }}
         >
-          Analyze
+          Analyze {hasUploads ? `(${uploads.length})` : ''}
         </button>
       </div>
     </div>
   );
+}
+
+function fileKey(file: File) {
+  return `${file.name}:${file.size}:${file.lastModified}`;
+}
+
+function isAcceptedUpload(file: File) {
+  const name = file.name.toLowerCase();
+  return file.type.startsWith('image/')
+    || file.type === 'application/pdf'
+    || /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(name);
+}
+
+function uploadSummary(uploads: QueuedUpload[]) {
+  if (uploads.length === 0) return '';
+  if (uploads.length === 1) return uploads[0].file.name;
+  return `${uploads.length} files: ${uploads.slice(0, 2).map((item) => item.file.name).join(', ')}${uploads.length > 2 ? '…' : ''}`;
 }
 
 function AnalyzingPhase({ fileName }: { fileName: string }) {
@@ -319,19 +386,47 @@ function ResultPhase({
 }) {
   const solve = result.result;
   const checked = solve.isStudentCorrect !== undefined && solve.isStudentCorrect !== null;
+  const hasStudentWork = result.extracted?.hasStudentWork === true;
+  const problemText = result.extracted?.question || result.extractedText;
   return (
     <div>
       <Section label="Problem">
-        <MathText text={result.extractedText} />
+        <MathText text={problemText} />
       </Section>
+
+      {hasStudentWork && result.extracted?.studentWork && (
+        <Section label="Student work">
+          <MathText text={result.extracted.studentWork} />
+        </Section>
+      )}
 
       <Section label="Concept">
         <MathText text={[solve.detected.chapter, solve.detected.topic].filter(Boolean).join(' · ') || '—'} />
       </Section>
 
-      <Section label="Solution steps">
-        <MathText text={solve.explanation || '—'} />
-      </Section>
+      <MarkingFeedback marking={solve.stepwiseMarking} />
+
+      {!hasStudentWork && (
+        <Section label="Reference solution">
+          {solve.steps?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {solve.steps.map((step, i) => (
+                <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
+                  <MathText text={step} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <MathText text={solve.explanation || '—'} />
+          )}
+        </Section>
+      )}
+
+      {!hasStudentWork && !solve.steps?.length && solve.explanation && (
+        <Section label="Summary">
+          <MathText text={solve.explanation} />
+        </Section>
+      )}
 
       <div style={{
         background: 'var(--p-primary-tint)', border: '1px solid var(--p-primary)',
@@ -345,12 +440,7 @@ function ResultPhase({
         </div>
       </div>
 
-      {checked && (
-        <div style={{ marginTop: 12, padding: 10, background: solve.isStudentCorrect ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Glyph.Check accent={solve.isStudentCorrect ? '#2E7D32' : '#9A6A00'} size={14} />
-          <span>{solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer looks wrong, so it was added to wrong notes for review.'}</span>
-        </div>
-      )}
+      {(checked || result.message) && <AnalysisBanner result={result} />}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'flex-end' }}>
         <button
@@ -367,6 +457,70 @@ function ResultPhase({
             padding: '10px 18px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600,
           }}
         >Done</button>
+      </div>
+    </div>
+  );
+}
+
+function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result']['stepwiseMarking'] }) {
+  if (!marking) return null;
+  const missing = marking.missingSteps ?? [];
+  const satisfied = marking.satisfiedSteps ?? [];
+  const allPresent = isAllPresent(marking);
+  return (
+    <Section label="Descriptive answer check">
+      <div style={{ padding: 12, borderRadius: 10, background: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ fontSize: 13, lineHeight: 1.55 }}>
+          <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+          {allPresent ? 'All required steps are present for full marks.' : marking.overallFeedback}
+        </div>
+        {missing.length > 0 && <FeedbackList title="Steps to add" items={missing} />}
+        {!allPresent && satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
+        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText text={marking.improvementFocus} /></div>}
+      </div>
+    </Section>
+  );
+}
+
+function AnalysisBanner({ result }: { result: UploadAnalysisResult }) {
+  const solve = result.result;
+  const marking = solve.stepwiseMarking;
+  const allPresent = isAllPresent(marking);
+  const needsReview = result.savedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
+  const text = result.message
+    || (allPresent ? 'Well done. All required steps are present.' : solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer needs review.');
+  return (
+    <div style={{ marginTop: 12, padding: 10, background: allPresent ? '#E8F5E9' : needsReview ? '#FFF8E1' : '#E8F5E9', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <Glyph.Check accent={allPresent || !needsReview ? '#2E7D32' : '#9A6A00'} size={14} />
+      <span>{text}</span>
+    </div>
+  );
+}
+
+function isAllPresent(marking: UploadAnalysisResult['result']['stepwiseMarking'] | undefined | null) {
+  if (!marking) return false;
+  const missing = marking.missingSteps ?? [];
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  return marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  );
+}
+
+function hasLostMarks(marking: UploadAnalysisResult['result']['stepwiseMarking'] | undefined | null) {
+  return typeof marking?.totalMarks === 'number' && typeof marking.awardedMarks === 'number' && marking.awardedMarks < marking.totalMarks;
+}
+
+function FeedbackList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5C6B85', marginBottom: 5 }}>{title}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText text={item} /></div>)}
       </div>
     </div>
   );

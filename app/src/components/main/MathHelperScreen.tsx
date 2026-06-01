@@ -8,6 +8,7 @@ import {
 } from '../../lib/mathHelper';
 import { Glyph } from '../onboarding/Glyph';
 import { TabBar } from './TabBar';
+import MathText from '../MathText';
 
 const CLASS_LEVELS = [7, 8, 9, 10, 11, 12];
 
@@ -18,8 +19,9 @@ export function MathHelperScreen() {
   const [studentAnswer, setStudentAnswer] = useState('');
   const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState<string | null>(null);
+  const [queuedFiles, setQueuedFiles] = useState<Array<{ file: File; previewUrl: string | null }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queuedFilesRef = useRef<Array<{ file: File; previewUrl: string | null }>>([]);
 
   const solve = useMutation({
     mutationFn: () => solveMathHelper({
@@ -32,8 +34,8 @@ export function MathHelperScreen() {
   });
 
   const ocrSolve = useMutation({
-    mutationFn: (file: File) => ocrSolveMathHelper({
-      file,
+    mutationFn: (files: File[]) => ocrSolveMathHelper({
+      files,
       classLevel,
       studentAnswer: studentAnswer.trim() || undefined,
     }),
@@ -47,18 +49,38 @@ export function MathHelperScreen() {
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      const pasted = Array.from(e.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'));
-      if (pasted) handleOcrFile(pasted);
+      const pasted = Array.from(e.clipboardData?.files ?? []).filter((item) => item.type.startsWith('image/'));
+      if (pasted.length) queueFiles(pasted);
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
   });
 
-  const handleOcrFile = (file: File | null) => {
-    if (!file) return;
-    setUploadName(file.name);
+  useEffect(() => {
+    queuedFilesRef.current = queuedFiles;
+  }, [queuedFiles]);
+
+  useEffect(() => () => {
+    queuedFilesRef.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
+  }, []);
+
+  const queueFiles = (files: File[]) => {
+    if (!files.length) return;
     setError(null);
-    ocrSolve.mutate(file);
+    setQueuedFiles((current) => [
+      ...current,
+      ...files.map((file) => ({ file, previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null })),
+    ]);
+  };
+
+  const uploadQueuedFiles = () => {
+    if (!queuedFiles.length) return;
+    ocrSolve.mutate(queuedFiles.map((item) => item.file));
+  };
+
+  const clearQueuedFiles = () => {
+    queuedFiles.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
+    setQueuedFiles([]);
   };
 
   const busy = solve.isPending || ocrSolve.isPending;
@@ -135,7 +157,7 @@ export function MathHelperScreen() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              handleOcrFile(e.dataTransfer.files?.[0] ?? null);
+              queueFiles(Array.from(e.dataTransfer.files ?? []));
             }}
             style={{
               borderRadius: 14,
@@ -151,8 +173,8 @@ export function MathHelperScreen() {
               </div>
               <div className="caption" style={{ marginTop: 2 }}>
                 {ocrSolve.isPending
-                  ? `Reading ${uploadName ?? 'file'}…`
-                  : 'Drop a file, paste a screenshot, or choose a file.'}
+                  ? `Reading ${queuedFiles.length} file(s)…`
+                  : 'Drop files, paste screenshots, or choose files. Upload starts when you click Upload.'}
               </div>
             </div>
             <button
@@ -167,11 +189,40 @@ export function MathHelperScreen() {
             <input
               ref={fileInputRef}
               type="file"
+              multiple
               accept="image/*,application/pdf"
               style={{ display: 'none' }}
-              onChange={(e) => handleOcrFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => queueFiles(Array.from(e.target.files ?? []))}
             />
           </div>
+
+          {queuedFiles.length > 0 && (
+            <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: 'var(--p-surface)', overflow: 'hidden' }}>
+              <div style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
+                <span className="eyebrow">Queued files</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" className="btn outline" disabled={busy} onClick={clearQueuedFiles} style={{ height: 34, width: 'auto', padding: '0 12px', fontSize: 12 }}>
+                    Clear
+                  </button>
+                  <button type="button" className="btn outline" disabled={busy} onClick={uploadQueuedFiles} style={{ height: 34, width: 'auto', padding: '0 12px', fontSize: 12 }}>
+                    {ocrSolve.isPending ? 'Uploading…' : `Upload ${queuedFiles.length}`}
+                  </button>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, padding: 10, background: 'var(--p-surface-2)' }}>
+                {queuedFiles.map((item, index) => (
+                  <div key={`${item.file.name}-${index}`} style={{ border: '1px solid var(--p-border)', borderRadius: 10, background: 'var(--p-surface)', overflow: 'hidden' }}>
+                    {item.previewUrl ? (
+                      <img src={item.previewUrl} alt="Queued problem preview" style={{ display: 'block', width: '100%', height: 120, objectFit: 'contain', background: 'var(--p-surface-2)' }} />
+                    ) : (
+                      <div style={{ height: 120, display: 'grid', placeItems: 'center', fontSize: 13, color: 'var(--p-ink-2)' }}>PDF</div>
+                    )}
+                    <div className="caption" style={{ padding: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.file.name}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Solve primary action */}
           <button
@@ -210,6 +261,7 @@ function extractErrorMessage(e: unknown): string | null {
 
 function SolveResult({ data }: { data: MathHelperSolveResponse }) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
+  const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
   return (
     <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div>
@@ -233,9 +285,15 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
         </div>
       </div>
 
-      <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
-        {data.explanation}
-      </p>
+      <MarkingFeedback marking={data.stepwiseMarking} />
+
+      {!allStudentStepsPresent && <StepList items={data.steps} />}
+
+      {!data.steps?.length && data.explanation && (
+        <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)', margin: 0 }}>
+          <MathText text={data.explanation} />
+        </p>
+      )}
 
       {data.personalizedLearning && <Pill text={data.personalizedLearning} />}
       {data.mistakeDiagnosis && <Pill text={data.mistakeDiagnosis} tone="warn" />}
@@ -245,6 +303,55 @@ function SolveResult({ data }: { data: MathHelperSolveResponse }) {
 
       <div className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
         VERIFIED · {data.verification.method.toUpperCase()} · {Math.round(data.verification.confidence * 100)}%
+      </div>
+    </div>
+  );
+}
+
+function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwiseMarking'] }) {
+  if (!marking) return null;
+  const missing = marking.missingSteps ?? [];
+  const satisfied = marking.satisfiedSteps ?? [];
+  const allPresent = isCompleteStepwiseMarking(marking);
+  return (
+    <div style={{ borderRadius: 14, border: '1px solid var(--p-border)', background: allPresent ? 'oklch(0.96 0.04 155)' : 'oklch(0.97 0.04 65)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <span className="eyebrow">Descriptive answer check</span>
+      <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)' }}>
+        <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
+        {allPresent ? 'All required steps are present for full descriptive-answer marks.' : marking.overallFeedback}
+      </div>
+      {missing.length > 0 && <MiniList title="Steps to add" items={missing} />}
+      {!allPresent && satisfied.length > 0 && <MiniList title="Steps present" items={satisfied} />}
+      {marking.improvementFocus && <Pill text={marking.improvementFocus} tone="warn" />}
+    </div>
+  );
+}
+
+function isCompleteStepwiseMarking(marking: MathHelperSolveResponse['stepwiseMarking'] | undefined | null) {
+  if (!marking) return false;
+  const missing = marking.missingSteps ?? [];
+  const hasStepResults = (marking.stepResults?.length ?? 0) > 0;
+  return marking.isComplete === true || (
+    hasStepResults
+    && missing.length === 0
+    && marking.hasConceptualError !== true
+    && marking.finalAnswerCorrect !== false
+    && typeof marking.totalMarks === 'number'
+    && marking.awardedMarks === marking.totalMarks
+  );
+}
+
+function StepList({ items }: { items: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <div>
+      <span className="eyebrow">Step-by-step solution</span>
+      <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {items.map((item, i) => (
+          <div key={i} style={{ padding: 10, borderRadius: 14, background: 'var(--p-surface-2)', fontSize: 14, lineHeight: 1.55, color: 'var(--p-ink)' }}>
+            <MathText text={item} />
+          </div>
+        ))}
       </div>
     </div>
   );

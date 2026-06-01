@@ -19,7 +19,7 @@ export interface VisionParseResult {
  * 동작 모드:
  *   1) AI_VISION_API_KEY 미설정: stub fallback (메시지만 반환)
  *   2) provider='anthropic': Claude vision (claude-sonnet-4-6) — 권장
- *   3) provider='openai': gpt-4o (구현은 추후 — 현재는 anthropic 만)
+  *   3) provider='openai' | 'azure-openai': GPT vision model
  */
 @Injectable()
 export class VisionProvider {
@@ -33,7 +33,7 @@ export class VisionProvider {
   constructor(private readonly config: ConfigService) {
     this.apiKey = this.config.get<string>('ai.vision.apiKey') ?? '';
     this.provider = (this.config.get<string>('ai.vision.provider') ?? 'anthropic').toLowerCase();
-    this.model = this.config.get<string>('ai.vision.model') ?? 'gpt-4o';
+    this.model = this.config.get<string>('ai.vision.model') ?? 'gpt-5.4-mini';
 
     if (this.isConfigured()) {
       if (this.provider === 'anthropic') this.anthropic = new Anthropic({ apiKey: this.apiKey });
@@ -55,6 +55,9 @@ export class VisionProvider {
     if (this.provider === 'anthropic' && this.anthropic) {
       return this.parseWithAnthropic(imageBuffer);
     }
+    if (this.provider === 'azure-openai') {
+      return this.parseWithAzureOpenAI(imageBuffer);
+    }
     if (this.provider === 'openai' && this.openai) {
       return this.parseWithOpenAI(imageBuffer);
     }
@@ -72,7 +75,7 @@ export class VisionProvider {
     const dataUrl = `data:${mediaType};base64,${base64}`;
 
     const res = await this.openai!.chat.completions.create({
-      model: this.model || 'gpt-4o',
+      model: this.model || 'gpt-5.4-mini',
       max_completion_tokens: 1000,
       response_format: { type: 'json_object' },
       messages: [
@@ -103,6 +106,56 @@ export class VisionProvider {
       };
     } catch (e) {
       this.logger.warn(`OpenAI vision JSON parse failed; raw="${text.slice(0, 200)}"`);
+      return { body: text.slice(0, 500), confidence: 0.4 };
+    }
+  }
+
+  private async parseWithAzureOpenAI(imageBuffer: Buffer): Promise<VisionParseResult> {
+    const endpoint = this.azureEndpoint();
+    const deployment = process.env.AZURE_OPENAI_VISION_DEPLOYMENT ?? process.env.AZURE_OPENAI_DEPLOYMENT ?? this.model;
+    const apiKey = process.env.AZURE_OPENAI_API_KEY ?? this.apiKey;
+    if (!endpoint || !deployment || !apiKey) throw new Error('AZURE_OPENAI_VISION_NOT_CONFIGURED');
+
+    const base64 = imageBuffer.toString('base64');
+    const mediaType = this.detectMediaType(imageBuffer);
+    const dataUrl = `data:${mediaType};base64,${base64}`;
+    const res = await fetch(`${endpoint}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21')}`, {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        max_completion_tokens: 1000,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are a math OCR. Extract the problem text from the image. ' +
+              'Output strict JSON: { "body": string, "answer": string|null, "source": string|null, "confidence": number }. ' +
+              'Use LaTeX-friendly symbols (∫, π, √, ²). Do not solve the problem — just transcribe.',
+          },
+          {
+            role: 'user',
+            content: [
+              { type: 'image_url', image_url: { url: dataUrl } },
+              { type: 'text', text: 'Transcribe this math problem. Return JSON only.' },
+            ],
+          },
+        ],
+      }),
+    });
+    const payload: any = await res.json();
+    if (!res.ok) throw new Error(`Azure OpenAI vision failed (${res.status}): ${JSON.stringify(payload).slice(0, 300)}`);
+    const text = payload.choices?.[0]?.message?.content ?? '{}';
+    try {
+      const json = JSON.parse(text);
+      return {
+        body: String(json.body ?? '').trim() || '[empty]',
+        answer: json.answer ?? undefined,
+        source: json.source ?? undefined,
+        confidence: typeof json.confidence === 'number' ? json.confidence : 0.7,
+      };
+    } catch {
+      this.logger.warn(`Azure OpenAI vision JSON parse failed; raw="${text.slice(0, 200)}"`);
       return { body: text.slice(0, 500), confidence: 0.4 };
     }
   }
@@ -156,5 +209,15 @@ export class VisionProvider {
     if (buf[0] === 0x47 && buf[1] === 0x49) return 'image/gif';
     if (buf.slice(0, 4).toString() === 'RIFF') return 'image/webp';
     return 'image/jpeg'; // fallback
+  }
+
+  private azureEndpoint(): string {
+    const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
+    if (endpoint) return endpoint.replace(/\/$/, '');
+    const instance = process.env.AZURE_OPENAI_INSTANCE;
+    if (!instance) return '';
+    if (instance.startsWith('http://') || instance.startsWith('https://')) return instance.replace(/\/$/, '');
+    if (instance.endsWith('.openai.azure.com')) return `https://${instance}`;
+    return `https://${instance}.openai.azure.com`;
   }
 }

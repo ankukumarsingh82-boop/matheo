@@ -95,7 +95,7 @@ export class LLMAnalysisService {
     };
     const prompt = buildAttemptAnalysisPrompt(input);
     const inputHash = this.hashInput(input);
-    const modelName = this.config.get<string>('ai.llm.model') ?? 'gpt-4o';
+    const modelName = this.config.get<string>('ai.llm.model') ?? 'gpt-5.4-mini';
 
     let raw: string;
     let parsed: AttemptAnalysis | null = null;

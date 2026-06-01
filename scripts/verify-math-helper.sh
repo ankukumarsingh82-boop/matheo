@@ -8,28 +8,33 @@
 
 set -euo pipefail
 
-RG=mathema-prod-cin
-BACKEND_URL=https://mathema-backend.redcoast-6e6508a7.centralindia.azurecontainerapps.io
+RG="${RESOURCE_GROUP:-mathema-prod-cin}"
+BACKEND_APP="${BACKEND_APP:-mathema-backend}"
+MATH_HELPER_APP="${MATH_HELPER_APP:-mathema-math-helper}"
 
 step() { printf "\n\033[1;36m=== %s ===\033[0m\n" "$*"; }
 fail() { printf "\n\033[1;31mFAILED:\033[0m %s\n" "$*"; exit 1; }
 
+BACKEND_FQDN=$(az containerapp show -n "$BACKEND_APP" -g "$RG" \
+  --query properties.configuration.ingress.fqdn -o tsv)
+BACKEND_URL="https://$BACKEND_FQDN"
+
 step "0. Resolve math-helper internal FQDN"
-FQDN=$(az containerapp show -n mathema-math-helper -g "$RG" \
+FQDN=$(az containerapp show -n "$MATH_HELPER_APP" -g "$RG" \
   --query "properties.configuration.ingress.fqdn" -o tsv)
 # Defensive: strip any accidental surrounding double-quotes from paste mishaps.
 FQDN="${FQDN%\"}"
 FQDN="${FQDN#\"}"
 printf "  FQDN = %s\n" "$FQDN"
 case "$FQDN" in
-  mathema-math-helper.internal.*.azurecontainerapps.io) ;;
+  ${MATH_HELPER_APP}.internal.*.azurecontainerapps.io) ;;
   *) fail "unexpected FQDN shape: $FQDN" ;;
 esac
 
 step "1. Patch backend env MATH_HELPER_URL → https://<fqdn>"
 NEW_URL="https://$FQDN"
 printf "  setting MATH_HELPER_URL=%s\n" "$NEW_URL"
-az containerapp update -n mathema-backend -g "$RG" \
+az containerapp update -n "$BACKEND_APP" -g "$RG" \
   --set-env-vars "MATH_HELPER_URL=$NEW_URL" \
   --query "properties.latestRevisionName" -o tsv \
   || fail "containerapp update failed"
@@ -37,8 +42,8 @@ az containerapp update -n mathema-backend -g "$RG" \
 step "2. Wait for backend new revision to be Ready"
 for i in $(seq 1 24); do
   sleep 5
-  state=$(az containerapp revision show -n mathema-backend -g "$RG" \
-    --revision "$(az containerapp show -n mathema-backend -g "$RG" --query 'properties.latestRevisionName' -o tsv)" \
+  state=$(az containerapp revision show -n "$BACKEND_APP" -g "$RG" \
+    --revision "$(az containerapp show -n "$BACKEND_APP" -g "$RG" --query 'properties.latestRevisionName' -o tsv)" \
     --query "properties.runningState" -o tsv 2>/dev/null || echo "Unknown")
   printf "  attempt %02d → %s\n" "$i" "$state"
   [ "$state" = "Running" ] && break
@@ -81,6 +86,6 @@ case "$CODE" in
     printf "\n\033[1;32m✅ /math-helper/solve = %s. Karvy AI solve is live in production.\033[0m\n" "$CODE"
     exit 0 ;;
   *)
-    printf "\n\033[1;31m✗ Expected 200/201, got %s. Check backend logs:\033[0m\n  az containerapp logs show -n mathema-backend -g %s --tail 80 --type=console\n" "$CODE" "$RG"
+    printf "\n\033[1;31m✗ Expected 200/201, got %s. Check backend logs:\033[0m\n  az containerapp logs show -n %s -g %s --tail 80 --type=console\n" "$CODE" "$BACKEND_APP" "$RG"
     exit 1 ;;
 esac

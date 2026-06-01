@@ -6,6 +6,7 @@ import { OcrService } from './services/ocr.service';
 import { PdfExtractorService } from './services/pdf-extractor.service';
 import { SimilarFinderService } from './services/similar-finder.service';
 import { SpacedRepetitionService } from './services/spaced-repetition.service';
+import { MathHelperModule } from '../math-helper/math-helper.module';
 
 /**
  * 오답노트 — 오답노트 페이지 전체 + 대시보드 "최근 오답 인사이트" 카드.
@@ -13,6 +14,7 @@ import { SpacedRepetitionService } from './services/spaced-repetition.service';
  * SM-2 간격 반복(망각 곡선 대응) 포함.
  */
 @Module({
+  imports: [MathHelperModule],
   controllers: [WrongNotesController],
   providers: [
     WrongNotesService,

@@ -39,7 +39,7 @@ export class ProblemsService {
     const concept = lang !== 'ko' && CONCEPT_EN[p.source] ? CONCEPT_EN[p.source] : p.concept;
     const formula = lang !== 'ko' && FORMULA_EN[p.source] ? FORMULA_EN[p.source] : p.formula;
     const sourceDisp = lang !== 'ko' && SOURCE_EN[p.source] ? SOURCE_EN[p.source] : p.source;
-    const steps = p.steps.map((s: any) => {
+    const dbSteps = p.steps.map((s: any) => {
       const correct = s.choices.find((c: any) => c.isCorrect);
       const promptKey = `${p.source}:${s.stepIndex}`;
       const choiceKey = correct ? `${p.source}:${s.stepIndex}:${correct.choiceIndex}` : '';
@@ -55,12 +55,42 @@ export class ProblemsService {
         } : null,
       };
     });
+    const steps = dbSteps.length > 0 ? dbSteps : this.expectedSolutionStepsToProblemSteps(p.expectedSolutionSteps);
     return {
       id: p.id, source: sourceDisp,
       unit: p.unit?.name ?? null, subUnit: p.subUnit?.name ?? null,
       difficulty: p.difficulty,
       body, concept, formula, answer, steps,
     };
+  }
+
+  private expectedSolutionStepsToProblemSteps(value: unknown) {
+    const payload = value as { steps?: unknown; explanation?: unknown } | unknown[] | null | undefined;
+    const rawSteps = Array.isArray(payload)
+      ? payload
+      : Array.isArray((payload as { steps?: unknown })?.steps)
+        ? (payload as { steps: unknown[] }).steps
+        : typeof (payload as { explanation?: unknown })?.explanation === 'string'
+          ? String((payload as { explanation: string }).explanation).split('\n').filter(Boolean)
+          : [];
+
+    return rawSteps
+      .flatMap((step) => this.splitStepText(typeof step === 'string' ? step : JSON.stringify(step)))
+      .map((step, index, steps) => ({
+        stepIndex: index + 1,
+        stepType: index === 0 ? 'CONCEPT' : index === steps.length - 1 ? 'ANSWER' : 'PROCESS',
+        prompt: step,
+        correctChoice: null,
+      }))
+      .filter((step) => step.prompt.trim().length > 0);
+  }
+
+  private splitStepText(text: string): string[] {
+    const trimmed = text.trim();
+    if (!trimmed) return [];
+    const parts = trimmed.split(/(?=\bStep\s+\d+\b)/);
+    const cleaned = parts.map((part) => part.trim().replace(/^[:-]+/, '').trim()).filter(Boolean);
+    return cleaned.length ? cleaned : [trimmed];
   }
 
   async recommendedFor(userId: string, unitId: string, lang: Lang = 'ko') {

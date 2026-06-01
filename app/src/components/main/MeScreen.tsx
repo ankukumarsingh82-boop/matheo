@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, Link } from 'react-router-dom';
 import { fetchMe } from '../../lib/queries';
-import { tokens } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
 import { Glyph } from '../onboarding/Glyph';
 import { TabBar } from './TabBar';
 
@@ -13,13 +13,13 @@ const GRADE_LABEL: Record<string, string> = {
 
 export function MeScreen() {
   const nav = useNavigate();
+  const { logout } = useAuth();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const userName = me.data?.name ?? 'Aarav';
   const initial = userName.charAt(0).toUpperCase();
 
-  function logout() {
-    tokens.clear();
-    nav('/login');
+  function handleLogout() {
+    void logout();
   }
 
   return (
@@ -94,7 +94,7 @@ export function MeScreen() {
                 <Glyph.ChevronR accent="var(--p-muted)" size={16} />
               </div>
             </Link>
-            <div className="plan-card" onClick={logout} style={{ cursor: 'pointer' }}>
+            <div className="plan-card" onClick={handleLogout} style={{ cursor: 'pointer' }}>
               <div className="badge" style={{ background: 'oklch(0.96 0.04 25)', color: 'oklch(0.5 0.18 25)', fontStyle: 'normal', fontSize: 18 }}>↩</div>
               <div className="info">
                 <div className="ttl">Log out</div>

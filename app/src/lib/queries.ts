@@ -27,6 +27,27 @@ export type WrongNoteCard = {
   problemFormula?: string | null;
   unit: string; subUnit: string;
   errorType: string; errorTypeRaw: string; insight: string;
+  markingAnalysis?: {
+    totalMarks?: number;
+    awardedMarks?: number;
+    finalAnswerCorrect?: boolean | null;
+    hasConceptualError?: boolean | null;
+    isComplete?: boolean | null;
+    overallFeedback?: string;
+    improvementFocus?: string;
+    satisfiedSteps?: string[];
+    missingSteps?: string[];
+    stepResults?: Array<{
+      order: number;
+      criterion: string;
+      expectedEvidence?: string | null;
+      studentEvidence?: string | null;
+      marks: number;
+      awarded: number;
+      isSatisfied: boolean;
+      feedback: string;
+    }>;
+  } | null;
   diff: string; date: string; similarCount: number; status: string;
   // SM-2
   easinessFactor: number; repetitionCount: number; intervalDays: number;
@@ -432,12 +453,22 @@ export type UploadAnalysisResult = {
   extractedText: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'mathpix';
+  source: 'azure-openai';
+  extracted?: {
+    question?: string;
+    studentWork?: string | null;
+    studentAnswer?: string | null;
+    hasStudentWork?: boolean;
+    confidence?: number;
+  };
   result: import('./mathHelper').MathHelperSolveResponse;
+  savedWrongNote?: boolean;
+  message?: string;
 };
-export const uploadProblemImage = (file: File, studentAnswer?: string) => {
+export const uploadProblemImage = (files: File | File[], studentAnswer?: string) => {
   const fd = new FormData();
-  fd.append('file', file);
+  const selected = Array.isArray(files) ? files : [files];
+  selected.forEach((file) => fd.append('file', file));
   if (studentAnswer?.trim()) fd.append('studentAnswer', studentAnswer.trim());
   return post<UploadAnalysisResult>('/math-helper/ocr-solve', fd, { isMultipart: true });
 };

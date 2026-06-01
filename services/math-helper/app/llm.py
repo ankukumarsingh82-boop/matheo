@@ -1,16 +1,176 @@
 import json
-from langchain_openai import ChatOpenAI
-from pydantic import BaseModel
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
 
-llm = ChatOpenAI(model="gpt-5-mini", temperature=0)
+from dotenv import load_dotenv
+from langchain_openai import AzureChatOpenAI, AzureOpenAIEmbeddings, ChatOpenAI, OpenAIEmbeddings
+from openai import APIConnectionError, APIError
+from pydantic import BaseModel, ValidationError
+
+
+load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+load_dotenv()
+
+
+def _is_azure_provider(provider: str) -> bool:
+    return provider.replace("_", "-") in {"azure", "azure-openai"}
+
+
+def _has_azure_config() -> bool:
+    return any(
+        _clean_env(name)
+        for name in (
+            "AZURE_OPENAI_API_KEY",
+            "AZURE_OPENAI_ENDPOINT",
+            "AZURE_OPENAI_INSTANCE",
+            "AZURE_OPENAI_DEPLOYMENT",
+        )
+    )
+
+
+def _azure_endpoint() -> str:
+    endpoint = _clean_env("AZURE_OPENAI_ENDPOINT")
+    if endpoint:
+        parts = urlsplit(endpoint)
+        if parts.scheme and parts.netloc and parts.path.startswith("/openai/"):
+            endpoint = f"{parts.scheme}://{parts.netloc}"
+        return endpoint.rstrip("/") + "/"
+
+    instance = _clean_env("AZURE_OPENAI_INSTANCE")
+    if not instance:
+        raise ValueError("Set AZURE_OPENAI_ENDPOINT or AZURE_OPENAI_INSTANCE for Azure OpenAI.")
+
+    if instance.startswith(("http://", "https://")):
+        return instance.rstrip("/") + "/"
+    if instance.endswith(".openai.azure.com"):
+        return f"https://{instance}/"
+
+    return f"https://{instance}.openai.azure.com/"
+
+
+def _azure_api_key() -> str | None:
+    api_key = _clean_env("AZURE_OPENAI_API_KEY") or _clean_env("AI_LLM_API_KEY")
+    if not api_key:
+        raise ValueError("Set AZURE_OPENAI_API_KEY or AI_LLM_API_KEY for Azure OpenAI.")
+
+    return api_key
+
+
+def _clean_env(name: str) -> str | None:
+    value = os.getenv(name)
+    if value is None:
+        return None
+
+    value = value.strip()
+    return value or None
+
+
+def _azure_host() -> str:
+    return urlsplit(_azure_endpoint()).netloc or "unknown-host"
+
+
+def _chat_model_kwargs(model_name: str | None) -> dict:
+    # Newer/reasoning models such as GPT-5 and o-series reject temperature.
+    normalized = (model_name or "").strip().lower()
+    if normalized.startswith(("gpt-5", "o1", "o3", "o4")):
+        return {}
+    return {"temperature": 0}
+
+
+def make_llm():
+    provider = os.getenv("AI_LLM_PROVIDER", "openai").strip().lower()
+
+    if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
+        deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT") or os.getenv("AI_LLM_MODEL", "gpt-5-mini")
+        return AzureChatOpenAI(
+            azure_deployment=deployment,
+            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21-preview"),
+            azure_endpoint=_azure_endpoint(),
+            api_key=_azure_api_key(),
+            **_chat_model_kwargs(os.getenv("AZURE_OPENAI_MODEL") or os.getenv("AI_LLM_MODEL") or deployment),
+        )
+
+    model = os.getenv("OPENAI_MODEL") or os.getenv("AI_LLM_MODEL", "gpt-5-mini")
+    return ChatOpenAI(
+        model=model,
+        api_key=os.getenv("OPENAI_API_KEY") or os.getenv("AI_LLM_API_KEY"),
+        **_chat_model_kwargs(model),
+    )
+
+
+llm = make_llm()
+_embeddings = None
+
+
+def make_embeddings():
+    provider = os.getenv("AI_EMBEDDING_PROVIDER", os.getenv("AI_LLM_PROVIDER", "openai")).strip().lower()
+
+    if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
+        return AzureOpenAIEmbeddings(
+            azure_deployment=(
+                os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT")
+                or os.getenv("AI_EMBEDDING_MODEL", "text-embedding-ada-002")
+            ),
+            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21-preview"),
+            azure_endpoint=_azure_endpoint(),
+            api_key=(
+                os.getenv("AZURE_OPENAI_API_KEY")
+                or os.getenv("AI_EMBEDDING_API_KEY")
+                or _azure_api_key()
+            ),
+        )
+
+    return OpenAIEmbeddings(
+        model=os.getenv("AI_EMBEDDING_MODEL", "text-embedding-ada-002"),
+        api_key=(
+            os.getenv("AI_EMBEDDING_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or os.getenv("AI_LLM_API_KEY")
+        ),
+    )
+
+
+async def embed_text(text: str) -> list[float]:
+    global _embeddings
+    if _embeddings is None:
+        _embeddings = make_embeddings()
+    try:
+        return await _embeddings.aembed_query(text)
+    except APIConnectionError as exc:
+        provider = os.getenv("AI_EMBEDDING_PROVIDER", os.getenv("AI_LLM_PROVIDER", "openai")).strip().lower()
+        if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
+            deployment = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT") or os.getenv(
+                "AI_EMBEDDING_MODEL",
+                "text-embedding-ada-002",
+            )
+            raise RuntimeError(
+                "Could not connect to Azure OpenAI embeddings at "
+                f"{_azure_host()} using deployment {deployment!r}. "
+                "Check AZURE_OPENAI_ENDPOINT/AZURE_OPENAI_INSTANCE, firewall/private networking, proxy settings, "
+                "and that the endpoint is only the resource base URL, e.g. https://<resource>.openai.azure.com/."
+            ) from exc
+
+        raise RuntimeError(
+            "Could not connect to OpenAI embeddings. Check network/proxy settings and API key configuration."
+        ) from exc
 
 
 async def structured(prompt: str, schema: type[BaseModel]):
-    response = await llm.ainvoke(prompt)
+    try:
+        response = await llm.ainvoke(prompt)
+    except APIError as exc:
+        raise RuntimeError(f"LLM request failed: {exc.message}") from exc
+
     text = response.content.strip()
 
     if text.startswith("```"):
         text = text.replace("```json", "").replace("```", "").strip()
 
-    data = json.loads(text)
-    return schema.model_validate(data)
+    try:
+        data = json.loads(text)
+        return schema.model_validate(data)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("LLM returned non-JSON output for a structured math-helper step.") from exc
+    except ValidationError as exc:
+        raise RuntimeError(f"LLM returned JSON that did not match {schema.__name__}.") from exc

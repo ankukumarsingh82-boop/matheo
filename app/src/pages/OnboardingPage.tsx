@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { post, patch, tokens, get } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import { Glyph } from '../components/onboarding/Glyph';
 import type { Me } from '../lib/queries';
 import '../styles/onboarding.css';
@@ -198,6 +199,7 @@ function ScreenAuth({
   email: string; setEmail: (v: string) => void;
   password: string; setPassword: (v: string) => void;
 }) {
+  const { user, establishSession, loginDev } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const gsiRef = useRef<HTMLDivElement | null>(null);
@@ -206,35 +208,30 @@ function ScreenAuth({
     if (busy) return;
     setErr(null);
 
-    // 이미 토큰 있으면(뒤로갔다 다시 온 경우, /login 거쳐서 온 경우) 그대로 진행.
-    if (tokens.get()) { onNext(); return; }
+    if (user || tokens.get()) { onNext(); return; }
 
-    // DEV 빠른 진입: 입력 비어있으면 dev-login (production 빌드에선 이 분기 dead-code).
     if (import.meta.env.DEV && (!email || !password)) {
       setBusy(true);
       try {
-        const t = await post<{ accessToken: string; refreshToken: string }>('/auth/dev-login', {});
-        tokens.set(t.accessToken, t.refreshToken);
+        await loginDev();
         onNext();
       } catch (e: any) {
-        setErr(e?.response?.data?.error?.message ?? 'Dev sign-in failed');
+        setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Dev sign-in failed');
       } finally { setBusy(false); }
       return;
     }
 
-    // Production / 일반: 진짜 가입.
     if (!email.includes('@')) { setErr('Please enter a valid email.'); return; }
     if (password.length < 8)  { setErr('Password must be at least 8 characters.'); return; }
 
     setBusy(true);
     try {
-      // 최소 페이로드 — role/grade/goal/consents 등은 이후 step 에서 patch.
       const t = await post<{ accessToken: string; refreshToken: string }>('/auth/register', {
         email: email.trim().toLowerCase(),
         password,
         name: name || 'Student',
       });
-      tokens.set(t.accessToken, t.refreshToken);
+      await establishSession(t.accessToken, t.refreshToken);
       onNext();
     } catch (e: any) {
       setErr(e?.response?.data?.error?.message ?? 'Sign-up failed');
@@ -257,7 +254,7 @@ function ScreenAuth({
               '/auth/google/id-token',
               { idToken: resp.credential },
             );
-            tokens.set(t.accessToken, t.refreshToken);
+            await establishSession(t.accessToken, t.refreshToken);
             onNext();
           } catch (e: any) {
             setErr(e?.response?.data?.error?.message ?? 'Google sign-in failed');
@@ -820,21 +817,18 @@ function ScreenReady({
   step: number; name: string; role: Role; grade: GradeId; goal: GoalId;
   consents: ConsentMap; notif: boolean; onFinish: () => void;
 }) {
+  const { user, loginDev } = useAuth();
   const [busy, setBusy] = useState(false);
 
   async function finalize() {
     if (busy) return;
     setBusy(true);
     try {
-      // 토큰은 ScreenAuth(가입/Google/로그인) 단계에서 이미 확보되어 있어야 함.
-      // DEV: 토큰 없으면 dev-login 으로 빠르게 진입 — production 빌드에선 이 분기 dead-code.
-      if (!tokens.get()) {
+      if (!user && !tokens.get()) {
         if (import.meta.env.DEV) {
-          const t = await post<{ accessToken: string; refreshToken: string }>('/auth/dev-login', {});
-          tokens.set(t.accessToken, t.refreshToken);
+          await loginDev();
         } else {
-          // 인증 흐름이 끊겼다 — 가입 화면으로 보냄.
-          window.location.assign('/register');
+          window.location.assign('/login');
           return;
         }
       }

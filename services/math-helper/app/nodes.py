@@ -1,8 +1,10 @@
 from pydantic import BaseModel
-from typing import List
+from typing import Any, List
 from llm import structured
 from deterministic_check import compare_answers, deterministic_check, normalize
-from curriculum_data import retrieve_context
+from curriculum_data import load_ncert_data, retrieve_context
+from marking import evaluate_student_work
+from marking_scheme import retrieve_marking_scheme_context
 from student_store import get_student_profile, record_attempt
 
 
@@ -32,6 +34,21 @@ class AiVerification(BaseModel):
 class AnswerEquivalence(BaseModel):
     isEquivalent: bool
     reason: str
+
+
+class GeneratedRubricStep(BaseModel):
+    order: int
+    description: str
+    marks: float
+    acceptableAnswers: List[str] = []
+
+
+class GeneratedMarkingScheme(BaseModel):
+    questionPattern: str
+    expectedAnswer: str
+    totalMarks: float
+    steps: List[GeneratedRubricStep]
+    commonMistakes: List[str] = []
 
 
 async def classify(state):
@@ -75,6 +92,17 @@ async def retrieve_curriculum(state):
     return {"curriculumContext": context}
 
 
+async def retrieve_marking_scheme(state):
+    context = await retrieve_marking_scheme_context(
+        question=state["question"],
+        detected=state.get("detected", {}),
+    )
+    generated = await _generate_marking_scheme(state, context)
+    if generated:
+        return {"markingSchemeContext": generated}
+    return {"markingSchemeContext": context}
+
+
 async def retrieve_student_profile(state):
     if state.get("studentProfile") is not None:
         return {"studentProfile": state["studentProfile"]}
@@ -102,7 +130,7 @@ async def personalize_learning(state):
 
     focus_parts = []
     if weak_source:
-        labels = [c.get("conceptCode") for c in weak_source if c.get("conceptCode")]
+        labels = [_concept_label(c.get("conceptCode")) for c in weak_source if c.get("conceptCode")]
         focus_parts.append(f"Reinforce weak concepts: {', '.join(labels)}")
     if frequent_units:
         labels = [u.get("unit") for u in frequent_units if u.get("unit")]
@@ -124,11 +152,17 @@ async def personalize_learning(state):
 async def solve(state):
     detected = state["detected"]
     context = state.get("curriculumContext", {})
+    marking_context = state.get("markingSchemeContext", {})
     student_profile = state.get("studentProfile", {})
     personalized_context = state.get("personalizedContext", {})
     matched_problem = context.get("matchedProblem")
 
-    if matched_problem and matched_problem.get("solution") and not personalized_context.get("hasProfile"):
+    if (
+        matched_problem
+        and matched_problem.get("solution")
+        and not personalized_context.get("hasProfile")
+        and not marking_context.get("selected")
+    ):
         solution = matched_problem["solution"]
         return {
             "solutionDraft": {
@@ -138,15 +172,21 @@ async def solve(state):
             }
         }
 
+    marking_scheme = marking_context.get("selected")
+
     prompt = f"""
 Solve this maths problem for a Class {detected["classLevel"]} student.
 
-Return JSON only:
+Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
   "answer": "-3",
-  "steps": ["step 1", "step 2"],
-  "explanation": "student-friendly explanation"
+  "steps": [
+    "Step 1: Write the given/known result.",
+    "Step 2: Apply the required theorem/formula.",
+    "Step 3: Conclude the final answer."
+  ],
+  "explanation": "One short summary sentence after the step-by-step solution."
 }}
 
 Chapter: {detected["chapter"]}
@@ -156,13 +196,26 @@ Concepts: {detected["concepts"]}
 Curriculum context:
 {context}
 
+CBSE marking scheme context:
+{marking_scheme}
+
 Student weak/frequent learning context:
 {student_profile}
 
 Personalized teaching focus:
 {personalized_context}
 
-Adapt the explanation to the personalized teaching focus when present. If the student has weak concepts, rebuild that prerequisite before solving. If the student often studies related units, connect the current method to those units without distracting from the solution.
+Rules:
+- steps must contain the full worked solution in marking-scheme order.
+- Each item in steps must start with "Step N".
+- Include marks only when the supplied CBSE marking scheme step has marks. Never invent marks and never copy marks from the example format.
+- Use the marking scheme as a scaffold, but each returned step must do the actual mathematics/proof for this specific question. Do not return generic rubric descriptions as the solution.
+- Do not put the worked solution only in explanation.
+- explanation must be a brief wrap-up of at most 2 sentences.
+- For theorem/proof questions, steps must follow the proof structure: construction/given, key theorem, contradiction or derivation, conclusion.
+- Adapt the steps to the personalized teaching focus when present, but do not replace solution steps with study advice.
+- If the student has weak concepts, add prerequisite reminders inside the relevant solution step.
+- If the student often studies related units, connect briefly inside a step only when useful.
 
 Question:
 {state["question"]}
@@ -174,6 +227,7 @@ Question:
 async def retry_solve(state):
     detected = state["detected"]
     context = state.get("curriculumContext", {})
+    marking_context = state.get("markingSchemeContext", {})
     personalized_context = state.get("personalizedContext", {})
     previous = state.get("solutionDraft", {})
     verification = state.get("verification", {})
@@ -181,15 +235,19 @@ async def retry_solve(state):
     prompt = f"""
 Re-solve this maths problem for a Class {detected["classLevel"]} student because verification found issues.
 
-Return JSON only:
+Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
   "answer": "-3",
-  "steps": ["step 1", "step 2"],
-  "explanation": "student-friendly explanation"
+  "steps": [
+    "Step 1: Write the given/known result.",
+    "Step 2: Apply the required theorem/formula.",
+    "Step 3: Conclude the final answer."
+  ],
+  "explanation": "One short summary sentence after the step-by-step solution."
 }}
 
-Do not copy the previous answer unless it is actually correct. Recompute from the original question.
+Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present. Each step must start with "Step N". Include marks only when the supplied CBSE marking scheme step has marks; never invent marks. Use the marking scheme as a scaffold, but each returned step must do the actual mathematics/proof for this specific question. Do not return generic rubric descriptions as the solution. Keep explanation to at most 2 summary sentences.
 
 Chapter: {detected["chapter"]}
 Topic: {detected["topic"]}
@@ -197,6 +255,9 @@ Concepts: {detected["concepts"]}
 
 Curriculum context:
 {context}
+
+CBSE marking scheme context:
+{marking_context.get("selected")}
 
 Personalized teaching focus:
 {personalized_context}
@@ -305,6 +366,11 @@ async def format_response(state):
     detected = state["detected"]
     draft = state["solutionDraft"]
     verification = state["verification"]
+    marking_context = state.get("markingSchemeContext", {})
+    draft = {
+        **draft,
+        "steps": _solution_steps(state, draft, marking_context),
+    }
 
     answer = verification.get("verifiedAnswer") or draft["answer"]
     if not verification.get("isVerified"):
@@ -314,11 +380,12 @@ async def format_response(state):
         }
 
     student_answer = state.get("studentAnswer")
+    student_final_answer = state.get("studentFinalAnswer") or student_answer
     is_correct = None
-    if student_answer:
-        is_correct = compare_answers(answer, student_answer)
+    if student_final_answer:
+        is_correct = compare_answers(answer, student_final_answer)
         if is_correct is False:
-            is_correct = await _ai_answer_equivalence(state["question"], answer, student_answer)
+            is_correct = await _ai_answer_equivalence(state["question"], answer, student_final_answer)
 
     mistake = None
     if student_answer and not is_correct:
@@ -327,6 +394,21 @@ async def format_response(state):
         mistake = "Your answer matches the verified answer."
 
     context = state.get("curriculumContext", {})
+    marking_evaluation = None
+    if student_answer:
+        marking_evaluation = await evaluate_student_work(
+            question=state["question"],
+            student_work=student_answer,
+            correct_answer=answer,
+            marking_context=marking_context,
+            detected=detected,
+            solution_draft=draft,
+            final_answer_correct=is_correct,
+        )
+        if isinstance(marking_evaluation, dict) and isinstance(marking_evaluation.get("finalAnswerCorrect"), bool):
+            is_correct = marking_evaluation["finalAnswerCorrect"]
+        if _lost_step_marks(marking_evaluation):
+            mistake = marking_evaluation.get("improvementFocus") or marking_evaluation.get("overallFeedback")
     matched_problem = context.get("matchedProblem") or {}
     stored_hints = matched_problem.get("hints", [])
 
@@ -335,17 +417,16 @@ async def format_response(state):
             "detected": detected,
             "answer": answer,
             "isStudentCorrect": is_correct,
-            "explanation": draft["explanation"],
+            "steps": draft.get("steps", []),
+            "explanation": _stepwise_explanation(draft),
             "personalizedLearning": _personalized_learning_summary(state),
             "mistakeDiagnosis": mistake,
+            "markingScheme": _marking_scheme_summary(marking_context),
+            "stepwiseMarking": marking_evaluation,
             "hints": [
                 *stored_hints[:2],
                 f"Identify the topic: {detected['topic']}.",
-                (
-                    draft["steps"][0]
-                    if draft["steps"]
-                    else "Start by writing the known values."
-                ),
+                _hint_for_question(state),
             ][:4],
             "nextPractice": _next_practice(state),
             "verification": verification,
@@ -358,7 +439,7 @@ def _mistake_diagnosis(state):
     matched_problem = context.get("matchedProblem") or {}
     concepts = context.get("concepts", []) or []
     distractors = matched_problem.get("distractors", []) or []
-    student_answer = normalize(state.get("studentAnswer"))
+    student_answer = normalize(state.get("studentFinalAnswer") or state.get("studentAnswer"))
 
     for distractor in distractors:
         if normalize(distractor.get("answer")) == student_answer:
@@ -371,6 +452,173 @@ def _mistake_diagnosis(state):
             return f"Likely concept gap: {m.get('wrongIdea')} Correction: {m.get('correction')}"
 
     return "Your answer does not match the verified answer. Recheck the concept and each simplification step."
+
+
+def _lost_step_marks(marking_evaluation):
+    if not marking_evaluation:
+        return False
+    total = marking_evaluation.get("totalMarks")
+    awarded = marking_evaluation.get("awardedMarks")
+    return isinstance(total, (int, float)) and isinstance(awarded, (int, float)) and awarded < total
+
+
+def _marking_scheme_summary(marking_context):
+    selected = (marking_context or {}).get("selected")
+    if not selected:
+        return None
+    return {
+        "source": (marking_context or {}).get("source"),
+        "id": selected.get("id"),
+        "chapter": selected.get("chapter"),
+        "topic": selected.get("topic"),
+        "concept": selected.get("concept"),
+        "totalMarks": selected.get("totalMarks"),
+        "rubric": selected.get("rubric"),
+        "similarity": selected.get("similarity"),
+    }
+
+
+async def _generate_marking_scheme(state: dict[str, Any], retrieved_context: dict[str, Any]) -> dict[str, Any] | None:
+    detected = state.get("detected", {})
+    reference = _reference_marking_context(retrieved_context)
+    prompt = f"""
+Create a question-specific CBSE/NCERT maths marking scheme for this exact question.
+
+Return JSON only with these keys:
+- questionPattern: short description of this exact question type
+- expectedAnswer: the answer/result/proof statement expected
+- totalMarks: realistic total marks for this question
+- steps: array of marking steps. Each step must have order, description, marks, acceptableAnswers.
+- commonMistakes: array of likely mistakes
+
+Rules:
+- Use retrieved marking schemes only as reference. Adapt them to the actual question; do not blindly copy a generic scheme.
+- If retrieved marking schemes are irrelevant or missing, use mathematical judgement to create a suitable marking scheme.
+- For proof questions, the steps must match the proof logic: given/construction, theorem or key fact, derivation/contradiction, conclusion.
+- For calculation questions, the steps must match the computation: identify formula/theorem, substitute, simplify/solve, final answer with units if needed.
+- Assign marks according to the importance of each step. Do not use one repeated mark value unless it is actually appropriate.
+- The sum of step marks must equal totalMarks.
+
+Question:
+{state["question"]}
+
+Detected class/chapter/topic/concepts:
+{detected}
+
+Retrieved marking scheme reference:
+{reference}
+"""
+    try:
+        result = await structured(prompt, GeneratedMarkingScheme)
+    except Exception:
+        return None
+
+    scheme = {
+        "id": "ai-generated-question-specific",
+        "board": "CBSE",
+        "subject": "Math",
+        "chapter": detected.get("chapter"),
+        "topic": detected.get("topic"),
+        "concept": ", ".join(detected.get("concepts", []) or []),
+        "source": "ai-generated-question-specific",
+        "question": state["question"],
+        "answer": result.expectedAnswer,
+        "totalMarks": result.totalMarks,
+        "rubric": {
+            "questionPattern": result.questionPattern,
+            "steps": [step.model_dump() for step in result.steps],
+            "commonMistakes": [
+                {"mistake": mistake, "feedback": "Review this point in your solution."}
+                for mistake in result.commonMistakes
+            ],
+        },
+    }
+    return {
+        "source": "ai-generated-question-specific",
+        "query": retrieved_context.get("query"),
+        "selected": scheme,
+        "matches": retrieved_context.get("matches", []),
+        "referenceSource": retrieved_context.get("source"),
+    }
+
+
+def _reference_marking_context(context: dict[str, Any]) -> list[dict[str, Any]]:
+    refs = context.get("matches") or ([context.get("selected")] if context.get("selected") else [])
+    result = []
+    for item in refs[:3]:
+        if not item:
+            continue
+        result.append({
+            "chapter": item.get("chapter"),
+            "topic": item.get("topic"),
+            "concept": item.get("concept"),
+            "questionPattern": (item.get("rubric") or {}).get("questionPattern"),
+            "totalMarks": item.get("totalMarks"),
+            "steps": (item.get("rubric") or {}).get("steps", []),
+            "similarity": item.get("similarity"),
+        })
+    return result
+
+
+def _solution_steps(state, draft, marking_context):
+    steps = []
+    for step in draft.get("steps", []):
+        steps.extend(_split_step_text(str(step)))
+    if not steps:
+        return []
+
+    rubric_steps = (((marking_context or {}).get("selected") or {}).get("rubric") or {}).get("steps") or []
+    has_rubric_marks = bool(rubric_steps)
+    normalized = []
+    for index, step in enumerate(steps, start=1):
+        text = step if step.lower().startswith(f"step {index}") else f"Step {index}: {step}"
+        if has_rubric_marks:
+            mark_text = _rubric_mark_text(rubric_steps, index)
+            if mark_text and " mark" not in text.lower():
+                text = text.replace(f"Step {index}:", f"Step {index} ({mark_text}):", 1)
+        else:
+            text = _strip_mark_text(text)
+        normalized.append(text)
+    return normalized
+
+
+def _split_step_text(text: str) -> list[str]:
+    import re
+
+    text = text.strip()
+    if not text:
+        return []
+    parts = re.split(r"(?=\bStep\s+\d+\b)", text)
+    cleaned = [part.strip(" \n\t:-") for part in parts if part.strip(" \n\t:-")]
+    return cleaned or [text]
+
+
+def _stepwise_explanation(draft):
+    steps = draft.get("steps", []) or []
+    if steps:
+        return "\n".join(steps)
+    return draft.get("explanation", "")
+
+
+def _strip_mark_text(text: str) -> str:
+    import re
+
+    return re.sub(r"\s*\((?:\d+(?:\.\d+)?|½)\s*marks?\)", "", text, flags=re.IGNORECASE)
+
+
+def _rubric_mark_text(rubric_steps: list[dict[str, Any]], index: int) -> str | None:
+    if index > len(rubric_steps):
+        return None
+    marks = rubric_steps[index - 1].get("marks")
+    if not isinstance(marks, (int, float)):
+        return None
+    value = int(marks) if float(marks).is_integer() else marks
+    unit = "mark" if marks == 1 else "marks"
+    return f"{value} {unit}"
+
+
+def _hint_for_question(state):
+    return "Start from the given information, then apply the relevant theorem/formula before concluding."
 
 
 async def _ai_answer_equivalence(question: str, expected_answer: str, student_answer: str) -> bool:
@@ -407,13 +655,13 @@ Student answer:
 def _next_practice(state):
     profile = state.get("studentProfile", {})
     weak = [
-        c.get("conceptCode")
+        _concept_label(c.get("conceptCode"))
         for c in profile.get("weakConcepts", [])
         if c.get("conceptCode")
     ]
     context = state.get("curriculumContext", {})
     current = [
-        c.get("conceptCode") or c.get("name") for c in context.get("concepts", [])
+        c.get("name") or _concept_label(c.get("conceptCode")) for c in context.get("concepts", [])
     ]
     detected = state.get("detected", {})
     fallback = detected.get("concepts", [])
@@ -425,6 +673,21 @@ def _next_practice(state):
     return result[:5]
 
 
+def _concept_label(code: str | None) -> str | None:
+    if not code:
+        return None
+    concept = load_ncert_data().get("conceptByCode", {}).get(code)
+    if concept and concept.get("name"):
+        return concept["name"]
+    import re
+
+    label = re.sub(r"^C\d+[_-]", "", code)
+    label = re.sub(r"^NCERT[_-]MATH[_-]\d+[_-]", "", label)
+    words = label.replace("_", " ").replace("-", " ").lower().split()
+    small = {"a", "an", "and", "of", "to", "the", "in", "on", "for", "with"}
+    return " ".join(word if i and word in small else word.capitalize() for i, word in enumerate(words))
+
+
 def _personalized_learning_summary(state):
     context = state.get("personalizedContext", {})
     if not context.get("hasProfile"):
@@ -434,7 +697,7 @@ def _personalized_learning_summary(state):
     if focus:
         return focus
 
-    weak = [c.get("conceptCode") for c in context.get("weakConcepts", []) if c.get("conceptCode")]
+    weak = [_concept_label(c.get("conceptCode")) for c in context.get("weakConcepts", []) if c.get("conceptCode")]
     frequent = [u.get("unit") for u in context.get("frequentUnits", []) if u.get("unit")]
     parts = []
     if weak:
