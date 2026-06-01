@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import { Bell, ChevronRight, Sparkles } from 'lucide-react';
+import { Bell, ChevronRight, CircleDot } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
 type AppScaffoldProps = {
@@ -17,6 +20,7 @@ type AppTopBarProps = {
   contextLabel?: string;
   contextIcon?: ReactNode;
   trailing?: ReactNode;
+  supportingText?: string;
 };
 
 type PageIntroProps = {
@@ -29,6 +33,7 @@ type PageIntroProps = {
 type SectionHeadingProps = {
   title: string;
   meta?: string;
+  action?: ReactNode;
 };
 
 type EmptyStateProps = {
@@ -43,16 +48,33 @@ type MetricPanelProps = {
   meta?: string;
 };
 
+export function AppBrandMonogram({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn('app-brand-monogram', className)}>
+      M
+    </span>
+  );
+}
+
 export function AppScaffold({ children, footer, className }: AppScaffoldProps) {
   return (
-    <div className={cn('app-screen', className)}>
-      <div className="app-screen__scroll">{children}</div>
+    <div className={cn('app-screen app-shell', className)}>
+      <ScrollArea className="app-screen__scroll" scrollbars="vertical">
+        <div className="app-screen__content">{children}</div>
+      </ScrollArea>
       {footer}
     </div>
   );
 }
 
-export function AppTopBar({ name = 'Aarav', contextLabel, contextIcon, trailing }: AppTopBarProps) {
+export function AppTopBar({
+  name = 'Aarav',
+  contextLabel,
+  contextIcon,
+  trailing,
+  supportingText = 'Adaptive NCERT workspace',
+}: AppTopBarProps) {
+  const navigate = useNavigate();
   const initials = name
     .split(' ')
     .filter(Boolean)
@@ -63,24 +85,44 @@ export function AppTopBar({ name = 'Aarav', contextLabel, contextIcon, trailing 
   return (
     <div className="app-topbar">
       <div className="app-topbar__brand-wrap">
-        <div className="app-topbar__brand">Matheo</div>
-        {contextLabel ? (
-          <Badge className="app-topbar__context" variant="chip">
-            {contextIcon}
-            <span>{contextLabel}</span>
-            <ChevronRight size={14} />
-          </Badge>
-        ) : null}
+        <button className="app-topbar__brand-mark" onClick={() => navigate('/app')} type="button">
+          <AppBrandMonogram />
+        </button>
+        <div className="app-topbar__brand-copy">
+          <div className="app-topbar__brand">Matheo</div>
+          <div className="app-topbar__brand-kicker">Socratic learning</div>
+          {contextLabel ? (
+            <Badge className="app-topbar__context" variant="chip">
+              {contextIcon}
+              <span>{contextLabel}</span>
+              <ChevronRight size={14} />
+            </Badge>
+          ) : null}
+        </div>
       </div>
+
+      <div className="app-topbar__meta">
+        <span className="app-topbar__meta-label">Workspace</span>
+        <span className="app-topbar__meta-text">{supportingText}</span>
+      </div>
+
       <div className="app-topbar__actions">
         {trailing ?? (
           <Button aria-label="Notifications" size="icon" variant="ghost">
             <Bell size={18} />
           </Button>
         )}
-        <Avatar className="app-topbar__avatar">
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
+        <Separator className="app-topbar__separator" orientation="vertical" />
+        <button
+          aria-label="Open profile"
+          className="app-topbar__avatar-button"
+          onClick={() => navigate('/app/me')}
+          type="button"
+        >
+          <Avatar className="app-topbar__avatar">
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+        </button>
       </div>
     </div>
   );
@@ -96,11 +138,14 @@ export function PageIntro({ title, description, eyebrow, className }: PageIntroP
   );
 }
 
-export function SectionHeading({ title, meta }: SectionHeadingProps) {
+export function SectionHeading({ title, meta, action }: SectionHeadingProps) {
   return (
     <div className="app-section-heading">
-      <h2 className="app-section-heading__title">{title}</h2>
-      {meta ? <span className="app-section-heading__meta">{meta}</span> : null}
+      <div>
+        <h2 className="app-section-heading__title">{title}</h2>
+        {meta ? <span className="app-section-heading__meta">{meta}</span> : null}
+      </div>
+      {action ? <div className="app-section-heading__action">{action}</div> : null}
     </div>
   );
 }
@@ -110,7 +155,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
     <Card className="app-empty">
       <CardContent className="app-empty__content">
         <div className="app-empty__icon">
-          <Sparkles size={16} />
+          <CircleDot size={16} strokeWidth={1.8} />
         </div>
         <div className="app-empty__body">
           <div className="app-empty__title">{title}</div>

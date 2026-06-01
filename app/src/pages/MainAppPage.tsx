@@ -16,6 +16,9 @@ import { ReportScreen } from '../components/main/ReportScreen';
 import { SettingsScreen } from '../components/main/SettingsScreen';
 import '../styles/onboarding.css';
 import '../styles/main-app.css';
+import '../styles/main-app-polish.css';
+import '../styles/main-app-adaptive.css';
+import '../styles/main-app-stitch.css';
 
 export default function MainAppPage() {
   useEffect(() => {

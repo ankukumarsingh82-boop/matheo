@@ -1,24 +1,32 @@
-import { BookOpen, ClipboardList, Home, NotebookText, PenSquare, UserRound } from 'lucide-react';
+import { BarChart3, BookOpen, Calculator, CircleHelp, Home, Library, Plus, Search, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-type TabId = 'home' | 'learn' | 'solve' | 'notes' | 'mocks' | 'me';
+type TabId = 'home' | 'learn' | 'solve' | 'notes' | 'mocks';
+type TabBarVariant = 'studio' | 'dashboard';
 
 const tabs: Array<{
   id: TabId;
   label: string;
+  hint: string;
   path: string;
   icon: typeof Home;
 }> = [
-  { id: 'home', label: 'Home', path: '/app', icon: Home },
-  { id: 'learn', label: 'Mastery', path: '/app/learn', icon: BookOpen },
-  { id: 'solve', label: 'Solve', path: '/app/solve', icon: PenSquare },
-  { id: 'notes', label: 'Notes', path: '/app/notes', icon: NotebookText },
-  { id: 'mocks', label: 'Mocks', path: '/app/mocks', icon: ClipboardList },
-  { id: 'me', label: 'Me', path: '/app/me', icon: UserRound },
+  { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
+  { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
+  { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
+  { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
+  { id: 'mocks', label: 'Mocks', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
 ];
 
-export function TabBar() {
+export function TabBar({
+  profileInitials = 'A',
+  variant = 'studio',
+}: {
+  profileInitials?: string;
+  variant?: TabBarVariant;
+}) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,15 +35,212 @@ export function TabBar() {
       : location.pathname.startsWith('/app/solve') || location.pathname.startsWith('/app/helper') ? 'solve'
         : location.pathname.startsWith('/app/notes') ? 'notes'
           : location.pathname.startsWith('/app/mocks') ? 'mocks'
-            : location.pathname.startsWith('/app/me') ? 'me'
-              : 'home';
+            : 'home';
+  const isSettingsRoute = location.pathname.startsWith('/app/me');
+
+  if (variant === 'dashboard') {
+    return (
+      <>
+        <header className="stitch-classic-topbar">
+          <div className="stitch-classic-topbar__mobilebrand">
+            <button
+              aria-label="Open profile"
+              className="stitch-classic-topbar__mobile-avatar"
+              onClick={() => navigate('/app/me')}
+              type="button"
+            >
+              <span>{profileInitials}</span>
+            </button>
+            <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
+              Matheo AI
+            </button>
+          </div>
+
+          <div className="stitch-classic-topbar__left">
+            <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
+              Matheo AI
+            </button>
+            <label className="stitch-classic-topbar__search" htmlFor="dashboard-search">
+              <Search size={16} />
+              <input
+                id="dashboard-search"
+                aria-label="Search topics or notes"
+                placeholder="Search topics, notes..."
+                type="text"
+              />
+            </label>
+          </div>
+
+          <div className="stitch-classic-topbar__actions">
+            <button
+              aria-label="Notifications"
+              className="stitch-classic-topbar__icon"
+              onClick={() => navigate('/app/report')}
+              type="button"
+            >
+              <BellIcon />
+            </button>
+            <button
+              aria-label="Help"
+              className="stitch-classic-topbar__icon stitch-classic-topbar__icon--desktop"
+              onClick={() => {
+                window.location.href = 'mailto:support@mathema.app';
+              }}
+              type="button"
+            >
+              <CircleHelp size={20} />
+            </button>
+            <button
+              aria-label="Open profile"
+              className="stitch-classic-topbar__avatar stitch-classic-topbar__icon--desktop"
+              onClick={() => navigate('/app/me')}
+              type="button"
+            >
+              <span>{profileInitials}</span>
+            </button>
+          </div>
+        </header>
+
+        <aside className="stitch-classic-rail" aria-label="Primary">
+          <div className="stitch-classic-rail__items">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = tab.id === active;
+
+              return (
+                <button
+                  key={tab.id}
+                  className={cn('stitch-classic-rail__item', isActive && 'stitch-classic-rail__item--active')}
+                  onClick={() => navigate(tab.path)}
+                  type="button"
+                >
+                  <span className="stitch-classic-rail__item-icon">
+                    <Icon size={22} strokeWidth={isActive ? 2.15 : 1.85} />
+                  </span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="stitch-classic-rail__cta-wrap">
+            <Button className="stitch-classic-rail__cta" onClick={() => navigate('/app/solve')} variant="default">
+              <Plus size={16} />
+              New Problem
+            </Button>
+          </div>
+
+          <div className="stitch-classic-rail__footer">
+            <button
+              className={cn('stitch-classic-rail__utility', isSettingsRoute && 'stitch-classic-rail__utility--active')}
+              onClick={() => navigate('/app/me/settings')}
+              type="button"
+            >
+              <Settings size={18} />
+              <span>Settings</span>
+            </button>
+            <button
+              className="stitch-classic-rail__utility"
+              onClick={() => {
+                window.location.href = 'mailto:support@mathema.app';
+              }}
+              type="button"
+            >
+              <CircleHelp size={18} />
+              <span>Support</span>
+            </button>
+          </div>
+        </aside>
+
+        <nav className="stitch-mobile-nav" aria-label="Primary">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = tab.id === active;
+
+            return (
+              <button
+                key={tab.id}
+                className={cn('stitch-mobile-nav__item', isActive && 'stitch-mobile-nav__item--active')}
+                onClick={() => navigate(tab.path)}
+                type="button"
+              >
+                <div className="stitch-mobile-nav__icon">
+                  <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
+                </div>
+                <div className="stitch-mobile-nav__copy">
+                  <span className="stitch-mobile-nav__label">{tab.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+      </>
+    );
+  }
 
   return (
-    <nav className="app-bottom-nav" aria-label="Primary">
-      <div className="app-bottom-nav__desktop-brand">
-        <div className="app-bottom-nav__brand-wordmark">Matheo</div>
-      </div>
-      <div className="app-bottom-nav__items">
+    <>
+      <aside className="stitch-rail" aria-label="Primary">
+        <div className="stitch-rail__brand">
+          <div className="stitch-rail__brand-mark">M</div>
+          <div>
+            <div className="stitch-rail__wordmark">Matheo AI</div>
+            <div className="stitch-rail__tag">Socratic Learning</div>
+          </div>
+        </div>
+
+        <Button className="stitch-rail__cta" onClick={() => navigate('/app/solve')} variant="default">
+          <Plus size={16} />
+          New Problem
+        </Button>
+
+        <div className="stitch-rail__items">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = tab.id === active;
+
+            return (
+              <button
+                key={tab.id}
+                className={cn('stitch-rail__item', isActive && 'stitch-rail__item--active')}
+                onClick={() => navigate(tab.path)}
+                type="button"
+              >
+                <span className="stitch-rail__item-icon">
+                  <Icon size={21} strokeWidth={isActive ? 2.25 : 1.9} />
+                </span>
+                <span className="stitch-rail__item-copy">
+                  <span className="stitch-rail__item-label">{tab.label}</span>
+                  <span className="stitch-rail__item-hint">{tab.hint}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="stitch-rail__footer">
+          <button
+            className={cn('stitch-rail__utility', isSettingsRoute && 'stitch-rail__utility--active')}
+            onClick={() => navigate('/app/me/settings')}
+            type="button"
+          >
+            <Settings size={16} />
+            <span>Settings</span>
+          </button>
+          <button
+            className="stitch-rail__utility"
+            onClick={() => {
+              window.location.href = 'mailto:support@mathema.app';
+            }}
+            type="button"
+          >
+            <CircleHelp size={16} />
+            <span>Support</span>
+          </button>
+        </div>
+      </aside>
+
+      <nav className="stitch-mobile-nav" aria-label="Primary">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === active;
@@ -43,20 +248,34 @@ export function TabBar() {
           return (
             <button
               key={tab.id}
-              className={cn('app-bottom-nav__item', isActive && 'app-bottom-nav__item--active')}
+              className={cn('stitch-mobile-nav__item', isActive && 'stitch-mobile-nav__item--active')}
               onClick={() => navigate(tab.path)}
               type="button"
             >
-              <div className="app-bottom-nav__icon">
+              <div className="stitch-mobile-nav__icon">
                 <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
               </div>
-              <div className="app-bottom-nav__copy">
-                <span className="app-bottom-nav__label">{tab.label}</span>
+              <div className="stitch-mobile-nav__copy">
+                <span className="stitch-mobile-nav__label">{tab.label}</span>
               </div>
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 24 24" width="20">
+      <path
+        d="M14.857 17.082c.041.332-.062.721-.271 1.014a3.056 3.056 0 0 1-5.173 0 1.402 1.402 0 0 1-.271-1.014M18 8.5a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </svg>
   );
 }
