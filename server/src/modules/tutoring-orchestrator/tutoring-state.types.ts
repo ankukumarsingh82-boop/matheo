@@ -25,6 +25,12 @@ export interface ReviewQueueRow {
   nextReviewAt: string | null;
 }
 
+export interface RecentAttemptRow {
+  isCorrect: boolean;
+  hintUsed: boolean;
+  durationSec: number;
+}
+
 export interface TutoringStateSnapshot {
   orchestratorEnabled: boolean;
   abBucket: AbBucket;
@@ -39,4 +45,5 @@ export interface TutoringStateSnapshot {
   repairContent: unknown | null;
   catalogSize: number;
   reviewQueue: ReviewQueueRow[];
+  recentAttempts: RecentAttemptRow[];
 }

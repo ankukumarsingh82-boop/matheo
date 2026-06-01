@@ -6,12 +6,15 @@ import {
   AbBucket,
   ActiveErrorPatternRow,
   OrchestratorTactic,
+  RecentAttemptRow,
   ReviewQueueRow,
   TutoringStateSnapshot,
   WeakConceptRow,
 } from './tutoring-state.types';
 
 const PERSPECTIVES = ['공식 중심', '단계별', '시각화', '실생활 예시'] as const;
+const DEFAULT_TACTIC: OrchestratorTactic = 'HINT';
+const ORCHESTRATOR_DISABLED_REASON = 'Orchestrator disabled; using default guided hint path.';
 
 export interface GetTutoringStateOpts {
   sessionId?: string;
@@ -49,21 +52,27 @@ export class TutoringStateService {
         this.loadReviewQueue(userId),
         this.prisma.problem.count(),
         this.loadRecentAttempts(userId, opts.sessionId),
-        opts.problemId ? this.loadProblemConceptIds(opts.problemId) : Promise.resolve([] as string[]),
+        opts.problemId
+          ? this.loadProblemConceptIds(opts.problemId)
+          : Promise.resolve([] as string[]),
       ]);
 
     const zpd = weakRows[0] ?? null;
-    const tactic = this.selectTactic({
-      weakRows,
-      activePatterns,
-      recentAttempts,
-      problemConceptIds,
-    });
+    const tactic = orchestratorEnabled
+      ? this.selectTactic({
+          weakRows,
+          activePatterns,
+          recentAttempts,
+          problemConceptIds,
+        })
+      : DEFAULT_TACTIC;
     const maxHintLevel = this.maxHintForTactic(tactic);
     const perspective = this.perspectiveForTactic(tactic, userId);
-    const reason = this.buildReason(tactic, zpd, activePatterns, recentAttempts);
+    const reason = orchestratorEnabled
+      ? this.buildReason(tactic, zpd, activePatterns, recentAttempts)
+      : ORCHESTRATOR_DISABLED_REASON;
     const repairContent =
-      tactic === 'REPAIR' && activePatterns[0]
+      orchestratorEnabled && tactic === 'REPAIR' && activePatterns[0]
         ? this.buildRepairContent(activePatterns[0], zpd)
         : null;
 
@@ -87,6 +96,7 @@ export class TutoringStateService {
       repairContent,
       catalogSize,
       reviewQueue,
+      recentAttempts,
     };
   }
 
@@ -153,14 +163,14 @@ export class TutoringStateService {
   private async loadRecentAttempts(
     userId: string,
     sessionId?: string,
-  ): Promise<Array<{ isCorrect: boolean; hintUsed: boolean }>> {
+  ): Promise<RecentAttemptRow[]> {
     const where: { userId: string; sessionId?: string } = { userId };
     if (sessionId) where.sessionId = sessionId;
     const rows = await this.prisma.attempt.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       take: 5,
-      select: { isCorrect: true, hintUsed: true },
+      select: { isCorrect: true, hintUsed: true, durationSec: true },
     });
     return rows;
   }
@@ -176,7 +186,7 @@ export class TutoringStateService {
   private selectTactic(ctx: {
     weakRows: WeakConceptRow[];
     activePatterns: ActiveErrorPatternRow[];
-    recentAttempts: Array<{ isCorrect: boolean; hintUsed: boolean }>;
+    recentAttempts: RecentAttemptRow[];
     problemConceptIds: string[];
   }): OrchestratorTactic {
     const topPattern = ctx.activePatterns[0];
@@ -211,12 +221,18 @@ export class TutoringStateService {
 
   private maxHintForTactic(tactic: OrchestratorTactic): number {
     switch (tactic) {
-      case 'PROBE': return 1;
-      case 'HINT': return 2;
-      case 'REPAIR': return 2;
-      case 'CHALLENGE': return 1;
-      case 'META': return 0;
-      default: return 2;
+      case 'PROBE':
+        return 1;
+      case 'HINT':
+        return 2;
+      case 'REPAIR':
+        return 2;
+      case 'CHALLENGE':
+        return 1;
+      case 'META':
+        return 0;
+      default:
+        return 2;
     }
   }
 
@@ -231,10 +247,10 @@ export class TutoringStateService {
     tactic: OrchestratorTactic,
     zpd: WeakConceptRow | null,
     patterns: ActiveErrorPatternRow[],
-    attempts: Array<{ isCorrect: boolean; hintUsed: boolean }>,
+    attempts: RecentAttemptRow[],
   ): string {
     if (tactic === 'REPAIR' && patterns[0]) {
-      return `Active error pattern ${patterns[0].errorCode} (${patterns[0].severity}) on weak concept.`;
+      return `Active error pattern ${this.safeCode(patterns[0].errorCode)} (${this.safeCode(patterns[0].severity)}) on weak concept.`;
     }
     if (tactic === 'HINT' && attempts.filter((a) => !a.isCorrect).length >= 2) {
       return 'Recent attempts show repeated struggle; scaffold with hints.';
@@ -243,12 +259,17 @@ export class TutoringStateService {
       return 'Mastery on current problem concepts is strong; increase challenge.';
     }
     if (tactic === 'PROBE' && zpd) {
-      return `Low evidence on ZPD concept ${zpd.code} (mastery ${Math.round(zpd.masteryScore)}).`;
+      return `Low evidence on ZPD concept ${this.safeCode(zpd.code)} (mastery ${Math.round(zpd.masteryScore)}).`;
     }
     if (tactic === 'META') {
       return 'Hint reliance detected; encourage planning and self-check.';
     }
     return 'Default tutoring policy: guided hint path.';
+  }
+
+  private safeCode(value: string): string {
+    const cleaned = value.replace(/[^a-zA-Z0-9_.:-]/g, '_').slice(0, 64);
+    return cleaned || 'unknown';
   }
 
   private buildRepairContent(
@@ -260,8 +281,7 @@ export class TutoringStateService {
       conceptId: pattern.conceptId,
       focusConceptCode: zpd?.code ?? null,
       focusConceptName: zpd?.name ?? null,
-      message:
-        `Let's repair the "${pattern.errorCode}" mistake step by step before moving on.`,
+      message: `Let's repair the "${pattern.errorCode}" mistake step by step before moving on.`,
       steps: [
         'Identify where the error appeared in your solution.',
         'Recall the correct rule or formula for this step.',

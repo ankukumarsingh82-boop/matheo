@@ -64,4 +64,9 @@ export interface StudentPersonalizationExtended {
 export interface StudentPersonalizationHints {
   suggestedSystemInstructions: string;
   doNotRevealAnswers: true;
+  untrustedContext: {
+    policyReason: string | null;
+    weeklyReportSummary: string | null;
+    zpdConceptName: string | null;
+  };
 }
