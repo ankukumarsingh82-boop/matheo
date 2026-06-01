@@ -1,25 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Sparkles, Target } from 'lucide-react';
+import { AlertTriangle, ArrowRight, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  fetchConceptLessons,
-  fetchMe,
-  type ConceptLessonSummary,
-  type NcertClass,
-} from '../../lib/queries';
-import {
-  AppScaffold,
-  AppTopBar,
-  EmptyState,
-  PageIntro,
-  SectionHeading,
-} from './AppScaffold';
+import { fetchConceptLessons, fetchMe, type ConceptLessonSummary, type NcertClass } from '../../lib/queries';
+import { AppScaffold } from './AppScaffold';
+import { CurriculumModuleCard } from './curriculum/CurriculumModuleCard';
 import { TabBar } from './TabBar';
 
 const classLabels: Record<NcertClass, string> = {
@@ -32,7 +17,6 @@ const classLabels: Record<NcertClass, string> = {
 };
 
 const classOrder: NcertClass[] = ['CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12'];
-const symbols = ['∫', '∑', '∆', 'π', 'ƒ', '√'];
 
 type LessonFilter = 'all' | 'in-progress' | 'completed' | 'needs-review';
 
@@ -40,7 +24,7 @@ function lessonProgress(lesson: ConceptLessonSummary) {
   if (lesson.mastered) return 100;
   if (lesson.retrievalScore != null) return Math.max(18, Math.min(96, lesson.retrievalScore));
   if (lesson.currentStep != null) return Math.max(12, Math.min(88, (lesson.currentStep + 1) * 12));
-  return 6;
+  return 0;
 }
 
 function lessonState(lesson: ConceptLessonSummary): LessonFilter {
@@ -60,19 +44,12 @@ function lessonGrade(score: number | null, mastered: boolean) {
   return 'D';
 }
 
-function scoreTone(score: number | null, mastered: boolean) {
-  if (mastered || (score ?? 0) >= 70) return 'app-score-badge--good';
-  if ((score ?? 0) >= 45) return 'app-score-badge--warn';
-  return 'app-score-badge--danger';
-}
-
-function lessonMeta(lesson: ConceptLessonSummary) {
-  const state = lessonState(lesson);
-  if (state === 'completed') return 'Complete';
-  if (state === 'needs-review') return 'Needs review';
-  if (state === 'in-progress') return `${Math.max(8, lesson.estimatedMin - (lesson.currentStep ?? 0) * 2)}m left`;
-  return `~${lesson.estimatedMin}m`;
-}
+const filters: Array<{ value: LessonFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'in-progress', label: 'Progress' },
+  { value: 'completed', label: 'Done' },
+  { value: 'needs-review', label: 'Review' },
+];
 
 export function LearnScreen() {
   const navigate = useNavigate();
@@ -91,27 +68,28 @@ export function LearnScreen() {
     queryFn: () => fetchConceptLessons(ncertClass),
   });
 
-  const filteredLessons = useMemo(() => {
-    return (lessons.data ?? []).filter((lesson) => {
-      if (filter === 'all') return true;
-      return lessonState(lesson) === filter;
-    });
-  }, [filter, lessons.data]);
+  const filteredLessons = useMemo(
+    () => (lessons.data ?? []).filter((lesson) => (filter === 'all' ? true : lessonState(lesson) === filter)),
+    [filter, lessons.data],
+  );
 
   const stats = useMemo(() => {
     const allLessons = lessons.data ?? [];
     const completed = allLessons.filter((lesson) => lesson.mastered).length;
-    const inProgress = allLessons.filter((lesson) => lessonState(lesson) === 'in-progress').length;
     const review = allLessons.filter((lesson) => lessonState(lesson) === 'needs-review').length;
-    const average = allLessons.length
-      ? Math.round(allLessons.reduce((sum, lesson) => sum + lessonProgress(lesson), 0) / allLessons.length)
-      : 0;
+    const totalMinutes = allLessons.reduce((sum, lesson) => sum + lesson.estimatedMin, 0);
+    const coverage = allLessons.length ? Math.round((completed / allLessons.length) * 100) : 0;
 
-    return { completed, inProgress, review, average };
+    return {
+      completed,
+      coverage,
+      review,
+      totalHours: Math.max(0, Math.round(totalMinutes / 60)),
+    };
   }, [lessons.data]);
 
   const rescueQueue = useMemo(
-    () => (lessons.data ?? []).filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 3),
+    () => (lessons.data ?? []).filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 2),
     [lessons.data],
   );
 
@@ -119,195 +97,158 @@ export function LearnScreen() {
     () =>
       [...(lessons.data ?? [])]
         .sort((a, b) => lessonProgress(b) - lessonProgress(a))
-        .slice(0, 3),
+        .slice(0, 2),
     [lessons.data],
   );
 
-  const completionPct = lessons.data?.length ? Math.round((stats.completed / lessons.data.length) * 100) : 0;
-
   return (
-    <AppScaffold footer={<TabBar />}>
-      <AppTopBar
-        contextIcon={<Sparkles size={12} />}
-        contextLabel={`${classLabels[ncertClass]} mastery`}
-        name={me.data?.name}
-      />
+    <AppScaffold className="stitch-shell--curriculum" footer={<TabBar />}>
+      <div className="stitch-page stitch-curriculum-page">
+        <header className="stitch-page-header stitch-curriculum-header">
+          <div className="stitch-curriculum-header__copy">
+            <h1>
+              {classLabels[ncertClass]} <span className="stitch-italic">Mathematics</span>
+            </h1>
+            <p>Track recovery, review, and pace.</p>
+          </div>
 
-      <div className="app-learn-shell">
-        <div className="app-learn-main">
-          <PageIntro title="Mastery" />
+          <div className="stitch-band-card stitch-curriculum-header__stats">
+            <div>
+              <span>Coverage</span>
+              <strong>{`${stats.coverage}%`}</strong>
+            </div>
+            <div>
+              <span>Review Queue</span>
+              <strong>{stats.review}</strong>
+            </div>
+            <div>
+              <span>Est. Time</span>
+              <strong>{`${stats.totalHours}h`}</strong>
+            </div>
+          </div>
+        </header>
 
-          <Card className="app-learn-hero">
-            <CardContent className="app-panel-stack">
-              <div className="app-learn-hero__row">
-                <div className="app-learn-hero__copy">
-                  <span className="app-inline-metric">Chapter map</span>
-                  <h2 className="app-learn-hero__title">{classLabels[ncertClass]} recovery and momentum</h2>
-                  <p className="app-learn-hero__description">
-                    Recover weak chapters before they pile up.
-                  </p>
-                </div>
-                <div className="app-learn-hero__stats">
-                  <div className="app-learn-hero__stat">
-                    <span className="app-inline-metric">Coverage</span>
-                    <strong>{completionPct}%</strong>
-                  </div>
-                  <div className="app-learn-hero__stat">
-                    <span className="app-inline-metric">Review queue</span>
-                    <strong>{stats.review}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="app-chip-row">
-                {classOrder.map((currentClass) => (
-                  <Button
-                    key={currentClass}
-                    size="default"
-                    variant={currentClass === ncertClass ? 'default' : 'secondary'}
-                    onClick={() => setNcertClass(currentClass)}
-                  >
-                    {classLabels[currentClass]}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="app-learn-board">
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${filteredLessons.length} visible`} title="Chapters" />
-
-              <div className="app-chip-row">
-                {(['all', 'in-progress', 'completed', 'needs-review'] as LessonFilter[]).map((value) => (
-                  <Button
-                    key={value}
-                    size="default"
-                    variant={filter === value ? 'default' : 'secondary'}
-                    onClick={() => setFilter(value)}
-                  >
-                    {value === 'all'
-                      ? 'All'
-                      : value === 'in-progress'
-                        ? 'In progress'
-                        : value === 'completed'
-                          ? 'Completed'
-                          : 'Needs review'}
-                  </Button>
-                ))}
-              </div>
-
-              {lessons.isLoading ? (
-                <EmptyState description="Fetching your chapter map." title="Loading mastery" />
-              ) : filteredLessons.length === 0 ? (
-                <EmptyState
-                  description="Switch filters or change class."
-                  title="Nothing in this lane"
-                />
-              ) : (
-                <ScrollArea className="app-chapter-scroll" scrollbars="horizontal">
-                  <div className="app-chapter-strip">
-                    {filteredLessons.map((lesson, index) => {
-                      const state = lessonState(lesson);
-                      const progress = lessonProgress(lesson);
-                      const tone = scoreTone(lesson.retrievalScore, lesson.mastered);
-
-                      return (
-                        <button
-                          key={lesson.chapterCode}
-                          className={`app-chapter-card${state === 'needs-review' ? ' app-chapter-card--alert' : ''}`}
-                          onClick={() => navigate(`/app/learn/${lesson.chapterCode}`)}
-                          type="button"
-                        >
-                          <div className="app-chapter-card__symbol">{symbols[index % symbols.length]}</div>
-                          <div className="app-chapter-card__row">
-                            <Badge variant={state === 'needs-review' ? 'warning' : 'secondary'}>
-                              {`NCERT ${classLabels[lesson.ncertClass]} · ${lesson.chapterNumber}`}
-                            </Badge>
-                            <span className="app-inline-metric">{lessonMeta(lesson)}</span>
-                          </div>
-                          <div className="app-chapter-card__body">
-                            <h3 className="app-chapter-card__title">{lesson.title}</h3>
-                          </div>
-                          <div className="app-chapter-card__progress">
-                            <Progress value={progress} />
-                            <div className={`app-score-badge ${tone}`}>{lessonGrade(lesson.retrievalScore, lesson.mastered)}</div>
-                          </div>
-                          <div className="app-chapter-card__footer">
-                            <span className="app-inline-metric">{`~${lesson.estimatedMin} min`}</span>
-                            <span className="app-inline-metric">{`load ${lesson.cognitiveLoad}`}</span>
-                            <span className="app-chapter-card__cta">
-                              Open
-                              <ArrowRight size={14} />
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </ScrollArea>
-              )}
-            </CardContent>
-          </Card>
+        <div className="stitch-filter-tabs">
+          {filters.map((item) => (
+            <button
+              key={item.value}
+              className={item.value === filter ? 'stitch-filter-tabs__item stitch-filter-tabs__item--active' : 'stitch-filter-tabs__item'}
+              onClick={() => setFilter(item.value)}
+              type="button"
+            >
+              {item.label}
+              {item.value === 'needs-review' && stats.review > 0 ? <span className="stitch-filter-tabs__count">{stats.review}</span> : null}
+            </button>
+          ))}
         </div>
 
-        <div className="app-learn-side">
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${rescueQueue.length} urgent`} title="Recover first" />
-              {rescueQueue.length > 0 ? (
-                <div className="app-focus-list">
-                  {rescueQueue.map((lesson) => (
-                    <button
-                      key={lesson.chapterCode}
-                      className="app-focus-button"
-                      onClick={() => navigate(`/app/learn/${lesson.chapterCode}`)}
-                      type="button"
-                    >
-                      <div className="app-focus-button__icon">
-                        <Target size={15} />
-                      </div>
-                      <div className="app-focus-button__body">
-                        <div className="app-focus-button__title">{lesson.title}</div>
-                        <div className="app-focus-button__meta">{`${lessonProgress(lesson)}% ready · ~${lesson.estimatedMin} min · load ${lesson.cognitiveLoad}`}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  description="Finish another lesson or mock to refresh it."
-                  title="No urgent recoveries"
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="best moving" title="Momentum chapters" />
-              {momentumLessons.length > 0 ? (
-                <div className="app-compact-list">
-                  {momentumLessons.map((lesson) => (
-                    <div key={lesson.chapterCode} className="app-momentum-row">
-                      <div className="app-momentum-row__top">
-                        <span>{lesson.title}</span>
-                        <span>{lessonProgress(lesson)}%</span>
-                      </div>
-                      <Progress value={lessonProgress(lesson)} />
+        <div className="stitch-curriculum-layout">
+          <div className="stitch-curriculum-layout__aside">
+            <CardBlock
+              className="stitch-recovery-card"
+              icon={<AlertTriangle size={18} />}
+              title="Recover First"
+            >
+              <p>Clear the blockers first.</p>
+              <div className="stitch-recovery-list">
+                {rescueQueue.length > 0 ? rescueQueue.map((lesson) => (
+                  <button
+                    key={lesson.chapterCode}
+                    className="stitch-recovery-item"
+                    onClick={() => navigate(`/app/learn/${lesson.chapterCode}`)}
+                    type="button"
+                  >
+                    <div>
+                      <strong>{lesson.title}</strong>
+                      <span>{`${lessonProgress(lesson)}% · Ch ${lesson.chapterNumber}`}</span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  description="Progress leaders show up here once chapters move."
-                  title="No movement yet"
-                />
-              )}
-            </CardContent>
-          </Card>
+                    <ArrowRight size={16} />
+                  </button>
+                )) : (
+                  <div className="stitch-empty-inline">No urgent recoveries.</div>
+                )}
+              </div>
+            </CardBlock>
+
+            <CardBlock
+              className="stitch-momentum-card"
+              icon={<TrendingUp size={18} />}
+              title="Momentum"
+            >
+              <div className="stitch-momentum-list">
+                {momentumLessons.length > 0 ? momentumLessons.map((lesson) => (
+                  <div key={lesson.chapterCode} className="stitch-momentum-item">
+                    <div className="stitch-momentum-item__row">
+                      <span>{lesson.title}</span>
+                      <strong>{`${lessonProgress(lesson)}%`}</strong>
+                    </div>
+                    <div className="stitch-progress-bar">
+                      <span style={{ width: `${lessonProgress(lesson)}%` }} />
+                    </div>
+                  </div>
+                )) : (
+                  <div className="stitch-empty-inline">Progress shows up here.</div>
+                )}
+              </div>
+            </CardBlock>
+          </div>
+
+          <div className="stitch-curriculum-layout__modules">
+            {filteredLessons.map((lesson) => (
+              <CurriculumModuleCard
+                badge={`Mod ${String(lesson.chapterNumber).padStart(2, '0')}`}
+                cta={lesson.mastered ? 'Review' : lesson.currentStep ? 'Continue' : 'Start'}
+                estimatedMin={lesson.estimatedMin}
+                key={lesson.chapterCode}
+                load={lesson.cognitiveLoad}
+                onOpen={() => navigate(`/app/learn/${lesson.chapterCode}`)}
+                progress={lessonProgress(lesson)}
+                score={lessonGrade(lesson.retrievalScore, lesson.mastered)}
+                state={lessonState(lesson)}
+                title={lesson.title}
+              />
+            ))}
+            {lessons.isLoading ? (
+              <div className="stitch-empty-inline stitch-empty-inline--card">Loading modules...</div>
+            ) : null}
+            {!lessons.isLoading && filteredLessons.length === 0 ? (
+              <div className="stitch-empty-inline stitch-empty-inline--card">No modules in this lane.</div>
+            ) : null}
+          </div>
         </div>
       </div>
     </AppScaffold>
   );
+}
+
+function CardBlock({
+  children,
+  className,
+  icon,
+  title,
+}: {
+  children: ReactNode;
+  className?: string;
+  icon: ReactNode;
+  title: string;
+}) {
+  return (
+    <CardContentBlock className={className}>
+      <div className="stitch-card-title">
+        {icon}
+        <h2>{title}</h2>
+      </div>
+      {children}
+    </CardContentBlock>
+  );
+}
+
+function CardContentBlock({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={`stitch-surface-card ${className ?? ''}`.trim()}>{children}</div>;
 }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Sparkles } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,7 +58,7 @@ export function ReportScreen() {
       <PageIntro
         eyebrow={weekLabel}
         title="Weekly report"
-        description={`Hello, ${userName}. This is the weekly brief.`}
+        description={`Hello, ${userName}. Here is the weekly brief and the clearest next focus.`}
       />
 
       <div className="app-report-shell">

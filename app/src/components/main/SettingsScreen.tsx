@@ -136,7 +136,7 @@ export function SettingsScreen() {
     <AppScaffold footer={<TabBar />}>
       <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
 
-      <PageIntro title="Settings" />
+      <PageIntro title="Settings" description="Manage profile details, privacy controls, exports, and account actions." />
 
       <div className="app-dashboard-layout">
         <div className="app-panel-stack">

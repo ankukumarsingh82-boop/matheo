@@ -6,24 +6,11 @@ import {
   ChevronDown,
   FileUp,
   Lightbulb,
-  Sparkles,
+  PenSquare,
+  TriangleAlert,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  ocrSolveMathHelper,
-  solveMathHelper,
-  type MathHelperSolveResponse,
-} from '../../lib/mathHelper';
-import {
-  AppScaffold,
-  AppTopBar,
-  PageIntro,
-  SectionHeading,
-} from './AppScaffold';
+import { ocrSolveMathHelper, solveMathHelper, type MathHelperSolveResponse } from '../../lib/mathHelper';
+import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 
 const classLevels = [7, 8, 9, 10, 11, 12];
@@ -33,11 +20,6 @@ function extractErrorMessage(error: unknown) {
   const message = data?.error?.message ?? data?.message ?? (error as Error)?.message;
   if (Array.isArray(message)) return message.join('; ');
   return typeof message === 'string' ? message : null;
-}
-
-function resultTone(data: MathHelperSolveResponse) {
-  if (data.isStudentCorrect == null) return 'warning';
-  return data.isStudentCorrect ? 'success' : 'destructive';
 }
 
 function buildSolveSteps(data: MathHelperSolveResponse) {
@@ -56,15 +38,9 @@ function buildSolveSteps(data: MathHelperSolveResponse) {
       title: 'Check the common slip',
       body: data.mistakeDiagnosis ?? data.hints[1] ?? data.verification.caution ?? 'No major mistake pattern was detected on this one.',
     },
-    {
-      title: 'Lock in the logic',
-      body: data.explanation,
-    },
   ];
 
-  return parts
-    .filter((step, index, array) => step.body && array.findIndex((item) => item.body === step.body) === index)
-    .slice(0, 3);
+  return parts.filter((step, index, array) => step.body && array.findIndex((item) => item.body === step.body) === index);
 }
 
 export function MathHelperScreen() {
@@ -128,111 +104,119 @@ export function MathHelperScreen() {
 
   const busy = solve.isPending || ocrSolve.isPending;
   const solveSteps = solveResult ? buildSolveSteps(solveResult) : [];
-  const solveConcepts = solveResult?.detected.concepts?.slice(0, 5) ?? [];
-  const solveFrame = solveResult
-    ? [solveResult.detected.chapter, solveResult.detected.topic].filter(Boolean).join(' · ')
-    : null;
+  const cueList = solveResult
+    ? [
+      {
+        title: 'Main cue',
+        body: solveResult.hints[0] ?? solveResult.personalizedLearning ?? 'Anchor the setup before expanding the algebra.',
+        icon: <Lightbulb size={18} />,
+      },
+      {
+        title: 'Watch-out',
+        body: solveResult.verification.caution ?? solveResult.mistakeDiagnosis ?? 'Check definitions, units, and sign assumptions before moving on.',
+        icon: <TriangleAlert size={18} />,
+      },
+      {
+        title: 'Hint strategy',
+        body: solveResult.hints[1] ?? solveResult.explanation,
+        icon: <PenSquare size={18} />,
+      },
+    ]
+    : [
+      {
+        title: 'Main cue',
+        body: 'Establish the chapter lens first.',
+        icon: <Lightbulb size={18} />,
+      },
+      {
+        title: 'Watch-out',
+        body: 'Check the variable, unit, and hidden assumptions.',
+        icon: <TriangleAlert size={18} />,
+      },
+      {
+        title: 'Hint strategy',
+        body: 'The next hint appears after you submit.',
+        icon: <PenSquare size={18} />,
+      },
+    ];
 
   return (
     <AppScaffold footer={<TabBar />}>
-      <AppTopBar contextIcon={<Sparkles size={12} />} contextLabel={`Class ${classLevel} Math`} />
+      <div className="stitch-page stitch-solver-page">
+        <header className="stitch-page-header">
+          <h1>Solve</h1>
+          <p>Paste a problem and get the next move.</p>
+        </header>
 
-      <PageIntro
-        title="Solve"
-        description="Bring a question. Get the next move."
-      />
-
-      <div className="app-solve-shell">
-        <div className="app-solve-main">
-          <Card
-            className="app-solve-hero"
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              handleOcrFile(event.dataTransfer.files?.[0] ?? null);
-            }}
-          >
-            <CardHeader>
-              <CardTitle>Current problem</CardTitle>
-              <CardDescription>Question, attempt, and solver in one lane.</CardDescription>
-            </CardHeader>
-            <CardContent className="app-solve-composer">
-              <div className="app-field-grid">
-                <div className="app-field">
-                  <label className="app-field__label">Class</label>
-                  <div className="app-select-wrap">
-                    <select
-                      className="app-select"
-                      onChange={(event) => setClassLevel(Number(event.target.value))}
-                      value={classLevel}
-                    >
-                      {classLevels.map((value) => (
-                        <option key={value} value={value}>
-                          {`Class ${value}`}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="app-select-icon" size={16} />
-                  </div>
-                </div>
-                <div className="app-field">
-                  <label className="app-field__label">Your answer</label>
-                  <Input
-                    onChange={(event) => setStudentAnswer(event.target.value)}
-                    placeholder="Optional"
-                    value={studentAnswer}
-                  />
-                </div>
+        <div className="stitch-solver-grid">
+          <div className="stitch-solver-grid__main">
+            <section
+              className="stitch-surface-card stitch-solver-composer"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                handleOcrFile(event.dataTransfer.files?.[0] ?? null);
+              }}
+            >
+              <div className="stitch-solver-composer__chips">
+                <span className="stitch-pill">{`Class ${classLevel}`}</span>
               </div>
 
-              <div className="app-field">
-                <label className="app-field__label">Question</label>
-                <Textarea
-                  onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="Paste the problem or type the doubt..."
-                  rows={7}
-                  value={question}
+              <textarea
+                className="stitch-solver-composer__textarea"
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder="Paste the problem here..."
+                rows={6}
+                value={question}
+              />
+
+              <label className="stitch-input-label" htmlFor="student-answer">Your answer</label>
+              <div className="stitch-solver-composer__answer-row">
+                <div className="stitch-select-wrap">
+                  <select
+                    className="stitch-select"
+                    onChange={(event) => setClassLevel(Number(event.target.value))}
+                    value={classLevel}
+                  >
+                    {classLevels.map((value) => (
+                      <option key={value} value={value}>
+                        {`Class ${value}`}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="stitch-select__icon" size={16} />
+                </div>
+                <input
+                  className="stitch-input"
+                  id="student-answer"
+                  onChange={(event) => setStudentAnswer(event.target.value)}
+                  placeholder="e.g., v = 4.5 m/s"
+                  value={studentAnswer}
                 />
               </div>
 
-              <div className="app-action-row">
-                <Button
-                  onClick={() => fileInputRef.current?.click()}
-                  size="default"
-                  type="button"
-                  variant="outline"
-                >
-                  <Camera size={16} />
+              <div className="stitch-solver-composer__actions">
+                <button className="stitch-link-button" onClick={() => fileInputRef.current?.click()} type="button">
+                  <Camera size={18} />
                   Snap photo
-                </Button>
-                <Button
-                  onClick={() => fileInputRef.current?.click()}
-                  size="default"
-                  type="button"
-                  variant="secondary"
-                >
-                  <FileUp size={16} />
+                </button>
+                <button className="stitch-link-button stitch-link-button--muted" onClick={() => fileInputRef.current?.click()} type="button">
+                  <FileUp size={18} />
                   Upload PDF
-                </Button>
-                <Button
-                  fullWidth
-                  onClick={() => solve.mutate()}
-                  size="lg"
-                  type="button"
-                  variant="default"
+                </button>
+                <button
+                  className="stitch-primary-button"
                   disabled={question.trim().length < 3 || busy}
+                  onClick={() => solve.mutate()}
+                  type="button"
                 >
-                  {busy ? 'Solving...' : 'Solve with context'}
+                  {busy ? 'Solving...' : 'Solve'}
                   <ArrowRight size={16} />
-                </Button>
+                </button>
               </div>
 
-              {uploadName ? (
-                <div className="app-inline-meta">
-                  <Badge variant="secondary">{uploadName}</Badge>
-                  <span className="app-form-note">{ocrSolve.isPending ? 'Reading your upload...' : 'Latest upload ready'}</span>
-                </div>
-              ) : null}
+              {uploadName ? <div className="stitch-inline-note">{ocrSolve.isPending ? 'Reading your upload...' : uploadName}</div> : null}
+              {error ? <div className="stitch-inline-error">{error}</div> : null}
 
               <input
                 accept="image/*,application/pdf"
@@ -241,162 +225,82 @@ export function MathHelperScreen() {
                 style={{ display: 'none' }}
                 type="file"
               />
-            </CardContent>
-          </Card>
+            </section>
 
-          {solveResult ? (
-            <div className="app-solve-detail-grid">
-              <Card className="app-solve-detail-grid__wide">
-                <CardHeader>
-                  <CardTitle>Result frame</CardTitle>
-                  <CardDescription>{solveFrame ?? 'Chapter and topic detected'}</CardDescription>
-                </CardHeader>
-                <CardContent className="app-panel-stack">
-                  <div className="app-inline-meta">
-                    <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
-                    {solveConcepts.length > 0
-                      ? solveConcepts.map((concept) => (
-                        <Badge key={concept} variant="chip">
-                          {concept}
-                        </Badge>
-                      ))
-                      : <Badge variant="chip">Concept map pending</Badge>}
-                  </div>
-                  <p className="app-form-note" style={{ color: 'var(--app-text-soft)', fontSize: 13 }}>
-                    {solveResult.personalizedLearning ?? solveResult.explanation}
-                  </p>
-                  {solveResult.verification.caution ? (
-                    <div className="app-inline-meta">
-                      <Badge variant="warning">Watch for this</Badge>
-                      <span className="app-form-note">{solveResult.verification.caution}</span>
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
+            <section className="stitch-solver-path">
+              <div className="stitch-card-title">
+                <PenSquare size={18} />
+                <h2>Path</h2>
+              </div>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Solution path</CardTitle>
-                  <CardDescription>Three prompts to replay the logic.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="app-step-list">
-                    {solveSteps.map((step, index) => (
-                      <div key={`${step.title}-${index}`} className="app-step">
-                        <div className="app-step__index">{index + 1}</div>
-                        <div className="app-step__title">{step.title}</div>
-                        <div className="app-step__body">{step.body}</div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="app-solve-side">
-          {error ? (
-            <Card>
-              <CardContent className="app-stack">
-                <Badge variant="destructive">Solver issue</Badge>
-                <div className="app-form-note" style={{ color: 'var(--app-danger)' }}>{error}</div>
-              </CardContent>
-            </Card>
-          ) : null}
-
-          <Card className="app-solve-assist-card">
-            <CardContent className="app-panel-stack">
-              <SectionHeading
-                meta={solveResult ? `${solveResult.detected.chapter} · ${solveResult.detected.topic}` : 'Guided hints'}
-                title="Tutor view"
-              />
-
-              {solveResult ? (
-                <div className="app-solve-result">
-                  <div className="app-solve-result__answer">
-                    <div className="app-inline-meta">
-                      <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
-                      <Badge variant={resultTone(solveResult)}>
-                        {solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}
-                      </Badge>
-                      <Badge variant="chip">{`${Math.round(solveResult.verification.confidence * 100)}% confidence`}</Badge>
-                    </div>
-                    <div className="app-solve-result__value">{solveResult.answer}</div>
-                    <div className="app-form-note">
-                      {`Verified via ${solveResult.verification.method.toUpperCase()} · ${solveResult.verification.isVerified ? 'checked' : 'best effort'}`}
+              <div className="stitch-step-list">
+                {(solveSteps.length > 0 ? solveSteps : [
+                  {
+                    title: 'Spot the chapter lens',
+                    body: 'Identify the topic before writing equations.',
+                  },
+                  {
+                    title: 'Use the strongest hint',
+                    body: 'The next move appears once the solver has context.',
+                  },
+                ]).map((step, index) => (
+                  <div key={`${step.title}-${index}`} className="stitch-step-card">
+                    <div className="stitch-step-card__index">{index + 1}</div>
+                    <div className="stitch-step-card__body">
+                      <h3>{step.title}</h3>
+                      <p>{step.body}</p>
                     </div>
                   </div>
+                ))}
+              </div>
+            </section>
+          </div>
 
-                  <div className="app-insight">
-                    <div className="app-insight__icon">
-                      <Lightbulb size={18} />
-                    </div>
-                    <div>
-                      <div className="app-insight__eyebrow">Tutor insight</div>
-                      <div className="app-insight__text">
-                        {solveResult.personalizedLearning ?? solveResult.hints[0] ?? 'Start by naming the concept before moving to the algebra.'}
-                      </div>
+          <div className="stitch-solver-grid__side">
+            <section className="stitch-brief-card">
+              <div className="stitch-card-title">
+                <span className="stitch-brief-card__seal">✦</span>
+                <h2>Brief</h2>
+              </div>
+              <p className="stitch-brief-card__quote">
+                {solveResult?.personalizedLearning
+                  ? `“${solveResult.personalizedLearning}”`
+                  : '“Add the problem to get a verified next move.”'}
+              </p>
+              <div className="stitch-brief-card__status">
+                <span>Answer status</span>
+                <strong>{solveResult ? (solveResult.verification.isVerified ? 'Verified' : 'Needs revision') : 'Awaiting input'}</strong>
+              </div>
+            </section>
+
+            <section className="stitch-surface-card">
+              <div className="stitch-card-title">
+                <CircleHelpIcon />
+                <h2>Support Cues</h2>
+              </div>
+              <div className="stitch-cue-list">
+                {cueList.map((cue, index) => (
+                  <div key={`${cue.title}-${index}`} className="stitch-cue-item">
+                    <div className="stitch-cue-item__icon">{cue.icon}</div>
+                    <div className="stitch-cue-item__body">
+                      <span>{cue.title}</span>
+                      <p>{cue.body}</p>
                     </div>
                   </div>
-
-                  {(solveResult.hints.length > 0 || solveResult.nextPractice.length > 0) ? (
-                    <div className="app-panel-stack">
-                      {solveResult.hints.length > 0 ? (
-                        <div className="app-compact-list">
-                          {solveResult.hints.slice(0, 3).map((hint, index) => (
-                            <div key={`${hint}-${index}`} className="app-compact-item">
-                              <div className="app-compact-item__dot" />
-                              <div className="app-compact-item__text">{hint}</div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      {solveResult.nextPractice.length > 0 ? (
-                        <div className="app-inline-meta">
-                          {solveResult.nextPractice.slice(0, 3).map((item, index) => (
-                            <Badge key={`${item}-${index}`} variant="chip">
-                              {item}
-                            </Badge>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="app-panel-stack">
-                  <SectionHeading meta="flow" title="How it works" />
-                  <div className="app-focus-list">
-                    <div className="app-focus-item">
-                      <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                      <div className="app-focus-item__body">
-                        <div className="app-focus-item__title">Paste or scan</div>
-                        <div className="app-focus-item__meta">Text, screenshot, or PDF all work.</div>
-                      </div>
-                    </div>
-                    <div className="app-focus-item">
-                      <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                      <div className="app-focus-item__body">
-                        <div className="app-focus-item__title">Add your attempt</div>
-                        <div className="app-focus-item__meta">Hints get sharper when you show your working.</div>
-                      </div>
-                    </div>
-                    <div className="app-focus-item">
-                      <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
-                      <div className="app-focus-item__body">
-                        <div className="app-focus-item__title">Replay the logic</div>
-                        <div className="app-focus-item__meta">Each solve should point to the next practice.</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                ))}
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </AppScaffold>
+  );
+}
+
+function CircleHelpIcon() {
+  return (
+    <span className="stitch-circle-icon" aria-hidden="true">
+      i
+    </span>
   );
 }

@@ -1,33 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookMarked, Plus } from 'lucide-react';
+import { BookMarked, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  fetchPatterns,
-  fetchWrongNotes,
-  fetchWrongNotesStats,
-} from '../../lib/queries';
+import { fetchPatterns, fetchWrongNotes, fetchWrongNotesStats } from '../../lib/queries';
 import MathText from '../MathText';
 import WrongNoteDetailModal from '../WrongNoteDetailModal';
 import { UploadProblemModal } from './UploadProblemModal';
-import {
-  AppScaffold,
-  AppTopBar,
-  EmptyState,
-  MetricPanel,
-  PageIntro,
-  SectionHeading,
-} from './AppScaffold';
+import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 
-function compactText(text: string | null | undefined, max = 92) {
-  if (!text) return '';
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
+function formatStatusLabel(status: string) {
+  return status
+    .toLowerCase()
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
 export function NotesListScreen() {
@@ -43,151 +30,139 @@ export function NotesListScreen() {
   });
   const patterns = useQuery({ queryKey: ['patterns'], queryFn: fetchPatterns });
 
-  const units = useMemo(() => Array.from(new Set((notes.data ?? []).map((note) => note.unit))).slice(0, 6), [notes.data]);
+  const units = useMemo(() => Array.from(new Set((notes.data ?? []).map((note) => note.unit))).slice(0, 5), [notes.data]);
+  const focusNotes = useMemo(() => {
+    const seen = new Set<string>();
+    return (notes.data ?? [])
+      .filter((note) => {
+        const key = note.unit.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 2);
+  }, [notes.data]);
 
   return (
     <AppScaffold className="app-notes-screen" footer={<TabBar />}>
-      <AppTopBar contextIcon={<BookMarked size={12} />} contextLabel="Wrong-note library" />
+      <div className="stitch-page stitch-notes-page">
+        <header className="stitch-page-header">
+          <h1>Notes</h1>
+          <p>Review saved mistakes and patterns.</p>
+        </header>
 
-      <PageIntro title="Notes" />
+        <div className="stitch-stats-grid stitch-stats-grid--4">
+          <StatCard label="Total" value={`${stats.data?.total ?? 0}`} />
+          <StatCard label="Analyzed" value={`${stats.data?.analyzed ?? 0}`} />
+          <StatCard label="Mastered" tone="accent" value={`${stats.data?.mastered ?? 0}`} />
+          <StatCard label="Redo" value={`${Math.round(stats.data?.retryAccuracy ?? 0)}%`} />
+        </div>
 
-      <div className="app-notes-shell">
-        <div className="app-notes-main">
-          <div className="app-grid-2">
-            <MetricPanel label="Total" meta="all saved notes" value={`${stats.data?.total ?? 0}`} />
-            <MetricPanel label="Analyzed" meta="AI reviewed" value={`${stats.data?.analyzed ?? 0}`} />
-            <MetricPanel label="Mastered" meta="closed loops" value={`${stats.data?.mastered ?? 0}`} />
-            <MetricPanel label="Redo accuracy" meta="latest retries" value={`${Math.round(stats.data?.retryAccuracy ?? 0)}%`} />
+        <div className="stitch-filter-row">
+          <div className="stitch-chip-row">
+            <button
+              className={!unitFilter ? 'stitch-filter-chip stitch-filter-chip--active' : 'stitch-filter-chip'}
+              onClick={() => setUnitFilter(undefined)}
+              type="button"
+            >
+              All
+            </button>
+            {units.map((unit) => (
+              <button
+                key={unit}
+                className={unitFilter === unit ? 'stitch-filter-chip stitch-filter-chip--active' : 'stitch-filter-chip'}
+                onClick={() => setUnitFilter(unit)}
+                type="button"
+              >
+                {unit}
+              </button>
+            ))}
           </div>
 
-          <Card className="app-notes-board">
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${notes.data?.length ?? 0} notes`} title="Units" />
-              <div className="app-chip-row">
-                <Button size="default" variant={unitFilter ? 'secondary' : 'default'} onClick={() => setUnitFilter(undefined)}>
-                  All units
-                </Button>
-                {units.map((unit) => (
-                  <Button
-                    key={unit}
-                    size="default"
-                    variant={unitFilter === unit ? 'default' : 'secondary'}
-                    onClick={() => setUnitFilter(unit)}
-                  >
-                    {unit}
-                  </Button>
-                ))}
-              </div>
-
-              <SectionHeading meta={unitFilter ?? 'Everything'} title="Notes" />
-              {notes.isLoading ? (
-                <EmptyState description="Loading the note library." title="Building the library" />
-              ) : notes.data && notes.data.length > 0 ? (
-                <div className="app-note-grid">
-                  {notes.data.map((note) => (
-                    <Card
-                      key={note.id}
-                      className="app-note-card"
-                      onClick={() => setSelectedNoteId(note.id)}
-                    >
-                      <CardContent className="app-note-card__content">
-                        <div className="app-note-card__meta">{(note.problem || note.unit).replace(/Class\s+(\d+)/g, 'Class $1')}</div>
-                        <div className="app-note-card__body">
-                          <MathText text={note.problemBody || note.insight} />
-                        </div>
-                        <div className="app-note-card__footer">
-                          <Badge
-                            variant={
-                              note.status === 'MASTERED'
-                                ? 'success'
-                                : note.status === 'ANALYZING'
-                                  ? 'default'
-                                  : 'warning'
-                            }
-                          >
-                            {note.status}
-                          </Badge>
-                          <span className="app-inline-metric">{note.diff}</span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  action={
-                    <Button onClick={() => setUploadOpen(true)} size="sm" variant="subtle">
-                      Add one
-                    </Button>
-                  }
-                  description="Solve or upload a sheet to start this shelf."
-                  title="No wrong notes yet"
-                />
-              )}
-            </CardContent>
-          </Card>
+          <div className="stitch-filter-row__tools">
+            <button aria-label="Search notes" type="button">
+              <Search size={20} />
+            </button>
+            <button aria-label="Filter notes" type="button">
+              <SlidersHorizontal size={20} />
+            </button>
+          </div>
         </div>
 
-        <div className="app-notes-side">
-          {patterns.data && patterns.data.length > 0 ? (
-            <Card className="app-mentor-card">
-              <div className="app-mentor-card__eyebrow">Pattern detected</div>
-              <div className="app-mentor-card__quote">{`“${patterns.data[0].title}”`}</div>
-              <div className="app-mentor-card__meta">{compactText(patterns.data[0].desc)}</div>
-            </Card>
-          ) : (
-            <Card className="app-mentor-card">
-              <div className="app-mentor-card__eyebrow">Mistake patterning</div>
-              <div className="app-mentor-card__quote">“Review patterns appear here once enough notes exist.”</div>
-              <div className="app-mentor-card__meta">The shelf gets sharper as you solve and revisit more mistakes.</div>
-            </Card>
-          )}
-
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="capture" title="Add note" />
-              <div className="app-form-note">Save the mistakes worth revisiting.</div>
-              <Button onClick={() => setUploadOpen(true)} variant="default">
-                <Plus size={16} />
-                Capture problem
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta="review cues" title="Quick read" />
-              <div className="app-focus-list">
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-primary)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Analyzed notes</div>
-                    <div className="app-focus-item__meta">{`${stats.data?.analyzed ?? 0} notes tagged.`}</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-accent)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Mastered loops</div>
-                    <div className="app-focus-item__meta">{`${stats.data?.mastered ?? 0} loops closed.`}</div>
-                  </div>
-                </div>
-                <div className="app-focus-item">
-                  <div className="app-focus-item__dot" style={{ background: 'var(--app-success)' }} />
-                  <div className="app-focus-item__body">
-                    <div className="app-focus-item__title">Redo accuracy</div>
-                    <div className="app-focus-item__meta">{`${Math.round(stats.data?.retryAccuracy ?? 0)}% on recent retries.`}</div>
-                  </div>
-                </div>
+        <div className="stitch-notes-layout">
+          <div className="stitch-notes-layout__aside">
+            <section className="stitch-surface-card stitch-pattern-card">
+              <div className="stitch-card-title">
+                <BookMarked size={18} />
+                <h2>Pattern</h2>
               </div>
-            </CardContent>
-          </Card>
+              <p className="stitch-pattern-card__body">
+                {patterns.data?.[0]?.desc ?? 'Recurring slips show up here.'}
+              </p>
+              {patterns.data?.[0]?.title ? <span className="stitch-pill stitch-pill--muted">{patterns.data[0].title}</span> : null}
+              <button className="stitch-link-button" onClick={() => navigate('/app/report')} type="button">
+                Review
+              </button>
+            </section>
+
+            <button className="stitch-upload-card" onClick={() => setUploadOpen(true)} type="button">
+              <div className="stitch-upload-card__icon">
+                <Plus size={18} />
+              </div>
+              <div className="stitch-upload-card__title">Add Note</div>
+              <div className="stitch-upload-card__copy">Photo or PDF.</div>
+            </button>
+
+            <section className="stitch-surface-card stitch-focus-card">
+              <div className="stitch-focus-card__title">Focus</div>
+              <div className="stitch-focus-list">
+                {focusNotes.length > 0 ? focusNotes.map((note) => (
+                  <div key={note.id} className="stitch-focus-row">
+                    <div className="stitch-focus-row__title">{note.unit}</div>
+                    <div className="stitch-focus-row__meta">{formatStatusLabel(note.status)}</div>
+                  </div>
+                )) : <div className="stitch-empty-inline">No focus lanes yet.</div>}
+              </div>
+            </section>
+          </div>
+
+          <div className="stitch-notes-layout__list">
+            {notes.data && notes.data.length > 0 ? notes.data.map((note, index) => (
+              <button
+                key={note.id}
+                className="stitch-note-card"
+                onClick={() => setSelectedNoteId(note.id)}
+                type="button"
+              >
+                <div className="stitch-note-card__meta">
+                  <div className="stitch-note-card__badges">
+                    <span className={`stitch-status-badge stitch-status-badge--${note.status.toLowerCase()}`}>{note.status}</span>
+                    <span className="stitch-pill stitch-pill--muted">{note.unit}</span>
+                  </div>
+                  <span>{index === 0 ? 'Latest' : 'Earlier'}</span>
+                </div>
+
+                <div className="stitch-note-card__title">{note.problem || note.unit}</div>
+                <div className="stitch-note-card__copy">
+                  <MathText text={note.problemBody || note.insight} />
+                </div>
+
+                <div className="stitch-note-card__solution">
+                  <span>{note.insight}</span>
+                </div>
+
+                <div className="stitch-note-card__footer">
+                  <span>{note.diff}</span>
+                  <span>Open</span>
+                </div>
+              </button>
+            )) : (
+              <div className="stitch-empty-inline stitch-empty-inline--card">No notes yet. Capture one to begin.</div>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="app-fab" onClick={() => setUploadOpen(true)}>
-        <Plus size={24} />
-      </div>
       <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
       <WrongNoteDetailModal
         noteId={selectedNoteId}
@@ -202,5 +177,14 @@ export function NotesListScreen() {
         }}
       />
     </AppScaffold>
+  );
+}
+
+function StatCard({ label, tone, value }: { label: string; tone?: 'accent'; value: string }) {
+  return (
+    <div className="stitch-surface-card stitch-stat-block">
+      <span>{label}</span>
+      <strong className={tone === 'accent' ? 'stitch-stat-block__value stitch-stat-block__value--accent' : 'stitch-stat-block__value'}>{value}</strong>
+    </div>
   );
 }

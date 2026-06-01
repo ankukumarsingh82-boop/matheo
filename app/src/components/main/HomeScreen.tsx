@@ -3,16 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   BookOpen,
   ClipboardList,
+  Clock3,
+  Flame,
   PenSquare,
-  Sparkles,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { track } from '../../lib/analytics';
 import {
   fetchConceptLessonsForUnit,
@@ -23,14 +21,10 @@ import {
   fetchToday,
   type RecommendCard,
 } from '../../lib/queries';
-import {
-  AppScaffold,
-  AppTopBar,
-  EmptyState,
-  PageIntro,
-  SectionHeading,
-} from './AppScaffold';
+import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
+import { LearningHeatmap } from './ui/LearningHeatmap';
+import { ProgressRing } from './ui/ProgressRing';
 
 const gradeLabels: Record<string, string> = {
   CLASS_7: 'Class 7',
@@ -41,16 +35,11 @@ const gradeLabels: Record<string, string> = {
   CLASS_12: 'Class 12',
 };
 
-function gradeBand(n: number | null) {
-  if (n == null) return '—';
-  if (n <= 1) return 'A1';
-  if (n <= 2) return 'A2';
-  if (n <= 3) return 'B1';
-  if (n <= 4) return 'B2';
-  if (n <= 5) return 'C1';
-  if (n <= 6) return 'C2';
-  if (n <= 7) return 'D';
-  return 'E';
+function compactText(text: string | null | undefined, max = 96) {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
 }
 
 function planSymbol(type: string) {
@@ -58,13 +47,6 @@ function planSymbol(type: string) {
   if (type === 'mock') return '∑';
   if (type === 'practice') return 'f(x)';
   return '∫';
-}
-
-function compactText(text: string | null | undefined, max = 96) {
-  if (!text) return '';
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
 }
 
 export function HomeScreen() {
@@ -82,15 +64,24 @@ export function HomeScreen() {
 
   const userName = me.data?.name ?? 'Aarav';
   const firstName = userName.split(' ')[0] || userName;
+  const initials = userName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'A';
   const classLabel = gradeLabels[me.data?.gradeLevel ?? 'CLASS_11'] ?? 'Class 11';
-  const masteryRows = [...(mastery.data ?? [])].sort((a, b) => b.value - a.value).slice(0, 3);
-  const averageMastery = mastery.data?.length
-    ? Math.round(mastery.data.reduce((sum, row) => sum + row.value, 0) / mastery.data.length)
-    : 0;
-  const reviewCount = mastery.data?.filter((row) => row.value < 60).length ?? 0;
-
+  const todayMinutes = summary.data?.todayMinutes ?? 0;
+  const goalMinutes = summary.data?.todayGoalMinutes ?? 180;
+  const goalPct = goalMinutes > 0 ? Math.min(100, Math.round((todayMinutes / goalMinutes) * 100)) : 0;
+  const streakDays = summary.data?.streakDays ?? 0;
+  const weeklyAccuracy = summary.data?.weeklyAccuracy ?? 0;
   const featuredPlan = today.data?.[0] ?? null;
-  const queuePlans = today.data?.slice(1, 4) ?? [];
+  const queuePlans = today.data?.slice(1, 3) ?? [];
+  const activityCount = mastery.data?.filter((row) => row.value > 0).length ?? 0;
+  const quote = mentor.data?.message
+    ? `“${mentor.data.message.replace(/^"+|"+$/g, '')}”`
+    : '“The beautiful thing about learning is that no one can take it away from you.”';
 
   async function openPlan(card: RecommendCard) {
     track('today.card.click', {
@@ -109,11 +100,13 @@ export function HomeScreen() {
       const lessons = await fetchConceptLessonsForUnit(card.unitId);
       const target = lessons.find((lesson) => !lesson.mastered) ?? lessons[0];
       if (target) {
-        track('today.card.opened-lesson', { unitId: card.unitId, chapterCode: target.chapterCode });
         navigate(`/app/learn/${target.chapterCode}`);
         return;
       }
-    } catch {}
+    } catch {
+      navigate('/app/learn');
+      return;
+    }
 
     navigate('/app/learn');
   }
@@ -121,200 +114,169 @@ export function HomeScreen() {
   const launchTiles = [
     {
       key: 'mastery',
-      title: 'Open chapter map',
-      body: 'Jump into chapters.',
+      title: 'Chapter Map',
+      body: 'Chapters and units.',
       icon: BookOpen,
       action: () => navigate('/app/learn'),
     },
     {
       key: 'solve',
-      title: 'Drop a question',
-      body: 'OCR, hints, and checks.',
+      title: 'Drop Question',
+      body: 'OCR and hints.',
       icon: PenSquare,
       action: () => navigate('/app/solve'),
     },
     {
       key: 'mocks',
-      title: 'Run a mock',
-      body: 'Timed pressure tests.',
+      title: 'Run Mock',
+      body: 'Timed exam run.',
       icon: ClipboardList,
       action: () => navigate('/app/mocks'),
     },
     {
       key: 'report',
-      title: 'Check the week',
-      body: 'Weekly signal check.',
-      icon: BarChart3,
+      title: 'Check Week',
+      body: 'Weekly signal.',
+      icon: Clock3,
       action: () => navigate('/app/report'),
     },
   ];
 
+  const fallbackCard = launchTiles[0];
+
   return (
-    <AppScaffold footer={<TabBar />}>
-      <AppTopBar
-        name={userName}
-        contextIcon={<Sparkles size={12} />}
-        contextLabel={`${classLabel} Math`}
-      />
+    <AppScaffold className="stitch-shell--dashboard" footer={<TabBar profileInitials={initials} variant="dashboard" />}>
+      <div className="stitch-page stitch-dashboard-page">
+        <header className="stitch-page-header stitch-dashboard-header">
+          <h1>{`Welcome back, ${firstName}.`}</h1>
+          <p className="stitch-dashboard-header__quote">{quote}</p>
+          <p className="stitch-page-header__kicker">{`Socratic session: day ${Math.max(streakDays, 1)}`}</p>
+        </header>
 
-      <div className="app-home-shell">
-        <div className="app-home-main">
-          <PageIntro
-            className="app-home-intro"
-            eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
-            title={`Good morning, ${firstName}.`}
-            description="Pick one lane and keep moving."
-          />
-
-          <Card className="app-command-card">
-            <CardContent className="app-command-card__content">
-              <SectionHeading meta="launch pad" title="Start" />
-              <div className="app-launch-grid">
-                {launchTiles.map((tile) => {
-                  const Icon = tile.icon;
-                  return (
-                    <button key={tile.key} className="app-launch-tile" onClick={tile.action} type="button">
-                      <div className="app-launch-tile__icon">
-                        <Icon size={18} />
-                      </div>
-                      <div className="app-launch-tile__body">
-                        <div className="app-launch-tile__title">{tile.title}</div>
-                        <div className="app-launch-tile__text">{tile.body}</div>
-                      </div>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  );
-                })}
+        <div className="stitch-metric-row">
+          <Card className="stitch-stat-card stitch-stat-card--goal">
+            <CardContent className="stitch-stat-card__content">
+              <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={58} value={goalPct} />
+              <div>
+                <div className="stitch-stat-card__label">Goal</div>
+                <div className="stitch-stat-card__value">{`${Math.max(0, Math.round(todayMinutes / 60))}/${Math.max(1, Math.round(goalMinutes / 60))}h`}</div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="app-session-board">
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${today.data?.length ?? 0} queued`} title="Today" />
-              {today.isLoading ? (
-                <EmptyState description="Pulling the next queue." title="Loading plan" />
-              ) : featuredPlan ? (
-                <div className="app-session-board__layout">
-                  <button
-                    className={`app-plan-feature${featuredPlan.type === 'review' ? ' app-plan-feature--alert' : ''}`}
-                    onClick={() => openPlan(featuredPlan)}
-                    type="button"
-                  >
-                    <div className="app-plan-feature__row">
-                      <Badge variant={featuredPlan.type === 'review' ? 'warning' : 'secondary'}>{featuredPlan.tag}</Badge>
-                      <span className="app-plan-feature__time">{featuredPlan.time}</span>
-                    </div>
-                    <div className="app-plan-feature__symbol">{planSymbol(featuredPlan.type)}</div>
-                    <h3 className="app-plan-feature__title">{featuredPlan.title}</h3>
-                    <p className="app-plan-feature__description">
-                      {compactText(featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`, 88)}
-                    </p>
-                    <div className="app-plan-feature__footer">
-                      <span className="app-inline-metric">{featuredPlan.unit}</span>
-                      <span className="app-plan-feature__cta">
-                        Open
-                        <ArrowRight size={14} />
-                      </span>
-                    </div>
-                  </button>
+          <Card className="stitch-stat-card">
+            <CardContent className="stitch-stat-card__content stitch-stat-card__content--icon">
+              <div className="stitch-stat-card__icon">
+                <Flame size={20} />
+              </div>
+              <div>
+                <div className="stitch-stat-card__label">Streak</div>
+                <div className="stitch-stat-card__value">{`${streakDays}d`}</div>
+              </div>
+            </CardContent>
+          </Card>
 
-                  <div className="app-plan-queue">
-                    {queuePlans.length > 0 ? (
-                      queuePlans.map((card, index) => (
-                        <button key={`${card.title}-${index}`} className="app-plan-queue__item" onClick={() => openPlan(card)} type="button">
-                          <div className="app-plan-queue__symbol">{planSymbol(card.type)}</div>
-                          <div className="app-plan-queue__body">
-                            <div className="app-plan-queue__row">
-                              <span className="app-plan-queue__title">{card.title}</span>
-                              <span className="app-plan-queue__time">{card.time}</span>
-                            </div>
-                            <div className="app-plan-queue__text">{compactText(card.reason || card.unit, 72)}</div>
-                          </div>
-                        </button>
-                      ))
-                    ) : (
-                      <div className="app-plan-queue__empty">
-                        <div className="app-plan-queue__empty-title">One clear next move</div>
-                        <div className="app-plan-queue__empty-text">Finish it and the queue refreshes.</div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="app-launch-grid">
-                  {launchTiles.slice(0, 3).map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                      <button key={tile.key} className="app-launch-tile app-launch-tile--empty" onClick={tile.action} type="button">
-                        <div className="app-launch-tile__icon">
-                          <Icon size={18} />
-                        </div>
-                        <div className="app-launch-tile__body">
-                          <div className="app-launch-tile__title">{tile.title}</div>
-                          <div className="app-launch-tile__text">{tile.body}</div>
-                        </div>
-                        <ArrowUpRight size={16} />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+          <Card className="stitch-stat-card">
+            <CardContent className="stitch-stat-card__content stitch-stat-card__content--icon">
+              <div className="stitch-stat-card__icon">
+                <Clock3 size={20} />
+              </div>
+              <div>
+                <div className="stitch-stat-card__label">Accuracy</div>
+                <div className="stitch-stat-card__value">{`${weeklyAccuracy}%`}</div>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="app-home-side">
-          <Card className="app-mentor-card">
-            <div className="app-mentor-card__eyebrow">AI mentor</div>
-            <div className="app-mentor-card__quote">
-              {mentor.data?.message
-                ? `“${compactText(mentor.data.message.replace(/^"|"$/g, ''), 108)}”`
-                : '“No study data yet. Pick one lane and start.”'}
+        <div className="stitch-dashboard-grid">
+          <div className="stitch-dashboard-grid__main">
+            <div className="stitch-section-head">
+              <h2>Today&apos;s Plan</h2>
+              <button onClick={() => navigate('/app/learn')} type="button">
+                Map
+              </button>
             </div>
-            <div className="app-mentor-card__meta">
-              {compactText(mentor.data?.strength ?? 'Strength and next-move signals appear here once the week has enough evidence.', 88)}
-            </div>
-          </Card>
 
-          <Card className="app-pulse-card">
-            <CardContent className="app-panel-stack">
-              <SectionHeading meta={`${mastery.data?.length ?? 0} units`} title="Snapshot" />
-              <div className="app-pulse-card__stats">
-                <div className="app-pulse-card__stat">
-                  <span className="app-pulse-card__label">Average</span>
-                  <span className="app-pulse-card__value">{averageMastery}%</span>
-                </div>
-                <div className="app-pulse-card__stat">
-                  <span className="app-pulse-card__label">Review</span>
-                  <span className="app-pulse-card__value">{reviewCount}</span>
-                </div>
-                <div className="app-pulse-card__stat">
-                  <span className="app-pulse-card__label">Band</span>
-                  <span className="app-pulse-card__value">{gradeBand(summary.data?.expectedGrade ?? null)}</span>
-                </div>
-              </div>
+            {featuredPlan ? (
+              <article className="stitch-feature-card">
+                <div className="stitch-feature-card__glow" />
+                <span className="stitch-chip">{featuredPlan.tag}</span>
+                <h3>{featuredPlan.title}</h3>
+                <p>{compactText(featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`)}</p>
+                <button className="stitch-primary-button" onClick={() => openPlan(featuredPlan)} type="button">
+                  Open
+                  <ArrowRight size={16} />
+                </button>
+              </article>
+            ) : (
+              <article className="stitch-feature-card">
+                <span className="stitch-chip">{classLabel}</span>
+                <h3>{fallbackCard.title}</h3>
+                <p>{fallbackCard.body}</p>
+                <button className="stitch-primary-button" onClick={fallbackCard.action} type="button">
+                  Open
+                  <ArrowRight size={16} />
+                </button>
+              </article>
+            )}
 
-              {masteryRows.length > 0 ? (
-                <div className="app-pulse-card__list">
-                  {masteryRows.map((row) => (
-                    <div key={row.unitId} className="app-pulse-card__row">
-                      <div className="app-pulse-card__row-meta">
-                        <span>{row.subject}</span>
-                        <span>{row.value}%</span>
-                      </div>
-                      <Progress value={row.value} />
+            <div className="stitch-queue-list">
+              {queuePlans.length > 0 ? queuePlans.map((card, index) => (
+                <button key={`${card.title}-${index}`} className="stitch-queue-item" onClick={() => openPlan(card)} type="button">
+                  <div className="stitch-queue-item__symbol">{planSymbol(card.type)}</div>
+                  <div className="stitch-queue-item__body">
+                    <div className="stitch-queue-item__title">{card.title}</div>
+                    <div className="stitch-queue-item__meta">
+                      {compactText(card.reason || card.unit, 52)}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  description="Finish a lesson, solve, or mock to fill this in."
-                  title="Mastery is warming up"
-                />
+                  </div>
+                  <ArrowRight size={16} />
+                </button>
+              )) : (
+                <button className="stitch-queue-item" onClick={() => navigate('/app/notes')} type="button">
+                  <div className="stitch-queue-item__symbol">≠</div>
+                  <div className="stitch-queue-item__body">
+                    <div className="stitch-queue-item__title">Review notes</div>
+                    <div className="stitch-queue-item__meta">Flagged notes.</div>
+                  </div>
+                  <ArrowRight size={16} />
+                </button>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+
+          <div className="stitch-dashboard-grid__side">
+            <div className="stitch-section-head stitch-section-head--plain">
+              <h2>Quick Tools</h2>
+            </div>
+            <div className="stitch-quick-grid">
+              {launchTiles.map((tile) => {
+                const Icon = tile.icon;
+
+                return (
+                  <button key={tile.key} className="stitch-tool-card" onClick={tile.action} type="button">
+                    <div className="stitch-tool-card__icon">
+                      <Icon size={20} />
+                    </div>
+                    <div className="stitch-tool-card__title">{tile.title}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <Card className="stitch-consistency-card">
+              <CardContent className="stitch-consistency-card__content">
+                <div className="stitch-section-head stitch-section-head--plain">
+                  <h2>Consistency</h2>
+                </div>
+                <LearningHeatmap />
+                <div className="stitch-consistency-card__meta">
+                  {activityCount > 0 ? `${activityCount} units active this week` : 'Start solving to light the graph up'}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </AppScaffold>

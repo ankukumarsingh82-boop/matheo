@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Download, LogOut, Settings, ShieldCheck, Sparkles } from 'lucide-react';
+import { BarChart3, Download, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -44,9 +44,9 @@ export function MeScreen() {
 
   return (
     <AppScaffold footer={<TabBar />}>
-      <AppTopBar contextIcon={<Sparkles size={12} />} contextLabel="Profile and account" name={userName} />
+      <AppTopBar contextIcon={<Settings size={12} />} contextLabel="Profile and account" name={userName} />
 
-      <PageIntro title="Me" />
+      <PageIntro title="Me" description="Account, study rhythm, installs, and shortcuts in one place." />
 
       <div className="app-me-shell">
         <div className="app-me-main">
