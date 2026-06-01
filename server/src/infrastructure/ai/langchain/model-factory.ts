@@ -39,7 +39,7 @@ export function buildChatModel(opts: ChatModelOptions = {}): BaseChatModel {
     return new AzureChatOpenAI({
       azureOpenAIApiKey: process.env.AZURE_OPENAI_API_KEY,
       azureOpenAIApiInstanceName: process.env.AZURE_OPENAI_INSTANCE,
-      azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT ?? 'gpt-4o',
+      azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT ?? 'gpt-5.4-mini',
       azureOpenAIApiVersion: process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21-preview',
       temperature,
       maxTokens,
@@ -49,7 +49,7 @@ export function buildChatModel(opts: ChatModelOptions = {}): BaseChatModel {
   if (provider === 'openai') {
     return new ChatOpenAI({
       apiKey: process.env.OPENAI_API_KEY ?? process.env.AI_LLM_API_KEY,
-      model: process.env.AI_LLM_MODEL ?? 'gpt-4o',
+      model: process.env.AI_LLM_MODEL ?? 'gpt-5.4-mini',
       temperature,
       maxTokens,
     }) as unknown as BaseChatModel;

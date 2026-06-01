@@ -17,6 +17,7 @@
     "dev:app": "npm -w app run dev",
     "dev:math-helper": "node scripts/dev-math-helper.cjs",
     "math-helper:install": "python -m pip install -r services/math-helper/app/requirements.txt",
+    "math-helper:seed-marking": "cd services/math-helper/app && python seed_marking_schemes.py",
     "build": "npm -w server run build && npm -w app run build",
     "typecheck": "npm -w server run build -- --noEmit 2>&1 || true && npm -w app exec tsc -- --noEmit",
     "lint": "npm -w server run lint && npm -w app run lint",

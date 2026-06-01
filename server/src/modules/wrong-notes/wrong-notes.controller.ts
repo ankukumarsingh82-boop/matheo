@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Patch, Body, Query, Param, UploadedFile, UseInterceptors, UseGuards } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Get, Post, Patch, Body, Query, Param, UploadedFiles, UseInterceptors, UseGuards } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { WrongNotesService } from './wrong-notes.service';
 import { CreateWrongNoteDto } from './dto/create-wrong-note.dto';
 import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
@@ -56,15 +56,31 @@ export class WrongNotesController {
   }
 
   @Post('upload-photo')
-  @UseInterceptors(FileInterceptor('image'))
-  uploadPhoto(@CurrentUser('id') userId: string, @CurrentLang() lang: Lang, @UploadedFile() file: Express.Multer.File) {
-    return this.service.uploadPhoto(userId, file, lang);
+  @UseInterceptors(FilesInterceptor('image', 10))
+  uploadPhoto(
+    @CurrentUser('id') userId: string,
+    @CurrentLang() lang: Lang,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body('classLevel') classLevel?: string,
+    @Body('question') question?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    return this.service.uploadPhoto(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer });
   }
 
   @Post('upload-pdf')
-  @UseInterceptors(FileInterceptor('pdf'))
-  uploadPdf(@CurrentUser('id') userId: string, @CurrentLang() lang: Lang, @UploadedFile() file: Express.Multer.File) {
-    return this.service.uploadPdf(userId, file, lang);
+  @UseInterceptors(FilesInterceptor('pdf', 10))
+  uploadPdf(
+    @CurrentUser('id') userId: string,
+    @CurrentLang() lang: Lang,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body('classLevel') classLevel?: string,
+    @Body('question') question?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    return this.service.uploadPdf(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer });
   }
 
   @Patch(':id/status')

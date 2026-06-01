@@ -1,0 +1,19 @@
+model MarkingScheme {
+  id          String   @id @default(uuid())
+  board       String   @default("CBSE")
+  subject     String   @default("Math")
+  chapter     String?
+  topic       String?
+  concept     String?
+  source      String?
+  question    String
+  answer      String?
+  totalMarks  Int
+  rubric      Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([board, subject])
+  @@index([chapter, topic])
+  @@index([concept])
+}

@@ -16,7 +16,7 @@ export interface LlmRequest {
   jsonObject?: boolean;
   /**
    * Optional vision input. Base64-encoded image bytes (no data: prefix).
-   * Supported on OpenAI gpt-4o family. On Anthropic providers the image is
+   * Supported on GPT vision models. On Anthropic providers the image is
    * dropped and only the textual prompt is sent.
    */
   imageBase64?: string;
@@ -31,7 +31,7 @@ export interface LlmResponse {
 
 /**
  * 외부 LLM 호출 어댑터.
- *   AI_LLM_PROVIDER=anthropic | openai
+  *   AI_LLM_PROVIDER=anthropic | openai | azure-openai
  *
  * 도메인 코드(ai-coach, study-sessions, wrong-notes)는 이 클래스만 의존한다.
  */
@@ -84,6 +84,10 @@ export class LlmProvider {
       };
     }
 
+    if (this.provider === 'azure-openai') {
+      return this.generateWithAzureOpenAI(req);
+    }
+
     if (this.provider === 'openai' && this.openai) {
       const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
       if (req.system) messages.push({ role: 'system', content: req.system });
@@ -100,9 +104,9 @@ export class LlmProvider {
         messages.push({ role: 'user', content: req.prompt });
       }
       const res = await this.openai.chat.completions.create({
-        model: this.model || 'gpt-4o',
+        model: this.model || 'gpt-5.4-mini',
         max_completion_tokens: req.maxTokens ?? 1024,
-        temperature: req.temperature ?? 0.4,
+        ...this.temperatureParam(req.temperature),
         messages,
         ...(req.jsonObject ? { response_format: { type: 'json_object' as const } } : {}),
       });
@@ -115,5 +119,61 @@ export class LlmProvider {
     }
 
     throw new Error(`LlmProvider: provider=${this.provider} not wired (configured? ${this.isConfigured()}).`);
+  }
+
+  private async generateWithAzureOpenAI(req: LlmRequest): Promise<LlmResponse> {
+    const endpoint = this.azureEndpoint();
+    const deployment = process.env.AZURE_OPENAI_DEPLOYMENT ?? this.model;
+    const apiKey = process.env.AZURE_OPENAI_API_KEY ?? this.apiKey;
+    if (!endpoint || !deployment || !apiKey) throw new Error('AZURE_OPENAI_NOT_CONFIGURED');
+
+    const messages: any[] = [];
+    if (req.system) messages.push({ role: 'system', content: req.system });
+    if (req.imageBase64) {
+      const mime = req.imageMimeType ?? 'image/jpeg';
+      messages.push({
+        role: 'user',
+        content: [
+          { type: 'text', text: req.prompt },
+          { type: 'image_url', image_url: { url: `data:${mime};base64,${req.imageBase64}` } },
+        ],
+      });
+    } else {
+      messages.push({ role: 'user', content: req.prompt });
+    }
+
+    const res = await fetch(`${endpoint}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21')}`, {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        max_completion_tokens: req.maxTokens ?? 1024,
+        ...this.temperatureParam(req.temperature),
+        messages,
+        ...(req.jsonObject ? { response_format: { type: 'json_object' } } : {}),
+      }),
+    });
+    const json: any = await res.json();
+    if (!res.ok) throw new Error(`Azure OpenAI failed (${res.status}): ${JSON.stringify(json).slice(0, 300)}`);
+    return {
+      text: json.choices?.[0]?.message?.content ?? '',
+      inputTokens: json.usage?.prompt_tokens ?? 0,
+      outputTokens: json.usage?.completion_tokens ?? 0,
+    };
+  }
+
+  private azureEndpoint(): string {
+    const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
+    if (endpoint) return endpoint.replace(/\/$/, '');
+    const instance = process.env.AZURE_OPENAI_INSTANCE;
+    if (!instance) return '';
+    if (instance.startsWith('http://') || instance.startsWith('https://')) return instance.replace(/\/$/, '');
+    if (instance.endsWith('.openai.azure.com')) return `https://${instance}`;
+    return `https://${instance}.openai.azure.com`;
+  }
+
+  private temperatureParam(temperature?: number): Record<string, number> {
+    const normalized = (this.model || '').toLowerCase();
+    if (normalized.startsWith('gpt-5') || normalized.startsWith('o1') || normalized.startsWith('o3') || normalized.startsWith('o4')) return {};
+    return { temperature: temperature ?? 0.4 };
   }
 }

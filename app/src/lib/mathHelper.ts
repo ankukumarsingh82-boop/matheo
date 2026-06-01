@@ -18,9 +18,32 @@ export type MathHelperSolveResponse = {
   };
   answer: string;
   isStudentCorrect?: boolean | null;
+  steps: string[];
   explanation: string;
   personalizedLearning?: string | null;
   mistakeDiagnosis?: string | null;
+  markingScheme?: Record<string, unknown> | null;
+  stepwiseMarking?: {
+    totalMarks?: number;
+    awardedMarks?: number;
+    finalAnswerCorrect?: boolean | null;
+    hasConceptualError?: boolean | null;
+    isComplete?: boolean | null;
+    overallFeedback?: string;
+    improvementFocus?: string;
+    satisfiedSteps?: string[];
+    missingSteps?: string[];
+    stepResults?: Array<{
+      order: number;
+      criterion: string;
+      expectedEvidence?: string | null;
+      studentEvidence?: string | null;
+      marks: number;
+      awarded: number;
+      isSatisfied: boolean;
+      feedback: string;
+    }>;
+  } | null;
   hints: string[];
   nextPractice: string[];
   verification: {
@@ -38,8 +61,17 @@ export type MathHelperOcrSolveResponse = {
   extractedText: string;
   latex?: string | null;
   confidence?: number | null;
-  source: 'mathpix';
+  source: 'azure-openai';
+  extracted?: {
+    question?: string;
+    studentWork?: string | null;
+    studentAnswer?: string | null;
+    hasStudentWork?: boolean;
+    confidence?: number;
+  };
   result: MathHelperSolveResponse;
+  savedWrongNote?: boolean;
+  message?: string;
 };
 
 export type MathHelperAssessmentQuestion = {
@@ -74,9 +106,9 @@ export type MathHelperAssessmentResponse = {
 export const solveMathHelper = (body: MathHelperSolveRequest) =>
   post<MathHelperSolveResponse>('/math-helper/solve', body);
 
-export const ocrSolveMathHelper = (body: { file: File; classLevel?: number; studentAnswer?: string }) => {
+export const ocrSolveMathHelper = (body: { files: File[]; classLevel?: number; studentAnswer?: string }) => {
   const fd = new FormData();
-  fd.append('file', body.file);
+  body.files.forEach((file) => fd.append('file', file));
   if (body.classLevel) fd.append('classLevel', String(body.classLevel));
   if (body.studentAnswer?.trim()) fd.append('studentAnswer', body.studentAnswer.trim());
   return post<MathHelperOcrSolveResponse>('/math-helper/ocr-solve', fd, { isMultipart: true });

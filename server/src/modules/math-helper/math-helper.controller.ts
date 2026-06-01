@@ -1,5 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { BadRequestException, Body, Controller, Get, Post, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
@@ -22,7 +22,7 @@ export class MathHelperController {
   }
 
   @Post('ocr-solve')
-  @UseInterceptors(FileInterceptor('file', {
+  @UseInterceptors(FilesInterceptor('file', 10, {
     limits: { fileSize: 12 * 1024 * 1024 },
     fileFilter: (_req, file, cb) => {
       const ok = file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf');
@@ -31,16 +31,16 @@ export class MathHelperController {
   }))
   ocrSolve(
     @CurrentUser('id') userId: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
     @Body('classLevel') classLevel?: string,
     @Body('studentAnswer') studentAnswer?: string,
   ) {
-    if (!file) throw new BadRequestException('file is required (multipart field "file")');
+    if (!files?.length) throw new BadRequestException('file is required (multipart field "file")');
     const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
     if (parsedClassLevel !== undefined && (!Number.isInteger(parsedClassLevel) || parsedClassLevel < 7 || parsedClassLevel > 12)) {
       throw new BadRequestException('classLevel must be an integer between 7 and 12');
     }
-    return this.service.ocrSolve(userId, file, { classLevel: parsedClassLevel, studentAnswer });
+    return this.service.ocrSolve(userId, files, { classLevel: parsedClassLevel, studentAnswer });
   }
 
   @Post('assessments/chapter-test')

@@ -20,6 +20,7 @@ RUN npm ci --workspace=mathema-backend --include-workspace-root=false --include=
 # ----- stage 2: build (TypeScript + Prisma client) -----
 FROM node:20-alpine AS build
 WORKDIR /repo
+RUN apk add --no-cache openssl libssl3
 # npm workspaces hoist everything into /repo/node_modules; there is no
 # server/node_modules at the deps stage (server resolves up the tree).
 COPY --from=deps /repo/node_modules ./node_modules

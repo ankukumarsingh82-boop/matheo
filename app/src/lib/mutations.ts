@@ -1,4 +1,5 @@
 import { api, post, patch } from './api';
+import type { MathHelperSolveResponse } from './mathHelper';
 
 // ===== Wrong Notes =====
 export const updateWrongNoteStatus = (id: string, status: 'PENDING' | 'ANALYZING' | 'MASTERED') =>
@@ -14,18 +15,27 @@ export const reviewWrongNote = (id: string, quality: ReviewQuality) =>
 export const createWrongNote = (body: { problemId: string; errorType: string; insight?: string }) =>
   post<{ id: string }>('/wrong-notes', body);
 
-async function uploadFormFile<T>(url: string, field: 'image' | 'pdf', file: File): Promise<T> {
+export type WrongNoteUploadResponse = {
+  ok: boolean;
+  message?: string;
+  ocr?: { text?: string; latex?: string | null; confidence?: number | null; source?: string };
+  extracted?: { question?: string; studentWork?: string | null; studentAnswer?: string | null; hasStudentWork?: boolean; confidence?: number };
+  result?: MathHelperSolveResponse;
+  savedWrongNote?: boolean;
+};
+
+async function uploadFormFile<T>(url: string, field: 'image' | 'pdf', files: File[]): Promise<T> {
   const fd = new FormData();
-  fd.append(field, file);
+  files.forEach((file) => fd.append(field, file));
   const r = await api.post(url, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
   return r.data.data as T;
 }
 
-export const uploadWrongNotePhoto = (file: File) =>
-  uploadFormFile<{ ok: boolean; message: string }>('/wrong-notes/upload-photo', 'image', file);
+export const uploadWrongNotePhoto = (files: File[]) =>
+  uploadFormFile<WrongNoteUploadResponse>('/wrong-notes/upload-photo', 'image', files);
 
-export const uploadWrongNotePdf = (file: File) =>
-  uploadFormFile<{ ok: boolean; message: string }>('/wrong-notes/upload-pdf', 'pdf', file);
+export const uploadWrongNotePdf = (files: File[]) =>
+  uploadFormFile<WrongNoteUploadResponse>('/wrong-notes/upload-pdf', 'pdf', files);
 
 // ===== Study Sessions =====
 export const startStudySession = (body: { unitId: string; sessionNumber?: number; totalSessions?: number }) =>
