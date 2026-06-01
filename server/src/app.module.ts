@@ -13,6 +13,7 @@ import aiApiConfig from './config/ai-api.config';
 import storageConfig from './config/storage.config';
 import mathHelperConfig from './config/math-helper.config';
 import mathOcrConfig from './config/math-ocr.config';
+import agentsConfig from './config/agents.config';
 
 // infrastructure (전역)
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -56,7 +57,17 @@ import { AgentsModule } from './modules/agents/agents.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathOcrConfig],
+      load: [
+        appConfig,
+        dbConfig,
+        redisConfig,
+        jwtConfig,
+        aiApiConfig,
+        storageConfig,
+        mathHelperConfig,
+        mathOcrConfig,
+        agentsConfig,
+      ],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
