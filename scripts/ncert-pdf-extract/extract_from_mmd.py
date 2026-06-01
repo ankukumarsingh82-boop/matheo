@@ -110,7 +110,7 @@ def extract_chapter_problems_old(
     """Old-style NCERT (EXERCISE N.M) — Grades 8/10/11/12."""
     problems: list[ExtractedProblem] = []
     end_marker = _WHAT_DISCUSSED_RE.search(chapter_text)
-    end_pos = end_marker.start() if end_marker else len(chapter_text)
+    end_pos = end_marker.start() if end_marker else len(chapter_text)   
 
     matches = list(_MMD_EXERCISE_SECTION_RE.finditer(chapter_text[:end_pos]))
     for i, m in enumerate(matches):

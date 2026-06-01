@@ -1015,7 +1015,6 @@ model MasteryTrajectory {
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
-
   @@unique([userId, conceptId])
   @@index([tenantId, masteryScore])
   @@index([userId, lastAttemptAt])
@@ -1210,7 +1209,7 @@ model Feedback {
   targetType FeedbackTargetType
   /// Target row id (LLMAnalysisLog / WeeklyReport / RecommendationLog / Problem.explanation, etc.).
   targetId   String
-
+  
   raterType FeedbackRaterType
   /// Rater's User.id (admin/teacher/parent are assumed to have separate accounts; for students it's their own user.id).
   raterId   String

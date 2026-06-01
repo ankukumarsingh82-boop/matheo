@@ -41,3 +41,8 @@ pgdata/
 .local/
 __pycache__/
 *.pyc
+
+stitch_matheo_adaptive_math_studio/
+ui-handoff/
+tmp-qa
+.mcp-repo-agent/

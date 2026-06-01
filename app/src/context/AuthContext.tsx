@@ -39,6 +39,25 @@ const DEMO_PASSWORD = (import.meta as any).env?.VITE_DEMO_PASSWORD ?? 'password1
 
 const APP_HOME = '/app';
 
+function getJwtExpiryMs(token: string): number | null {
+  try {
+    const [, payload] = token.split('.');
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const decoded = JSON.parse(atob(padded)) as { exp?: number };
+    return typeof decoded.exp === 'number' ? decoded.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+function shouldRefreshAccessToken(token: string): boolean {
+  const expiryMs = getJwtExpiryMs(token);
+  if (!expiryMs) return false;
+  return expiryMs <= Date.now() + 30_000;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
@@ -93,7 +112,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        await establishSession(access, refresh);
+        if (shouldRefreshAccessToken(access)) {
+          const t = await post<{ accessToken: string; refreshToken: string }>('/auth/refresh', {
+            refreshToken: refresh,
+          });
+          await establishSession(t.accessToken, t.refreshToken);
+        } else {
+          await establishSession(access, refresh);
+        }
       } catch {
         clearSession();
       } finally {

@@ -88,10 +88,11 @@ function listeningPid(port) {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: 'pipe',
+      timeout: 3000,
       windowsHide: true,
     });
 
-    if (result.status !== 0) {
+    if (result.error || result.status !== 0) {
       return null;
     }
 
@@ -100,6 +101,32 @@ function listeningPid(port) {
   }
 
   return null;
+}
+
+function listeningPidFast(port) {
+  if (!isWindows) {
+    return listeningPid(port);
+  }
+
+  const result = spawnSync('netstat', ['-ano', '-p', 'tcp'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    stdio: 'pipe',
+    timeout: 3000,
+    windowsHide: true,
+  });
+
+  if (result.error || result.status !== 0) {
+    return listeningPid(port);
+  }
+
+  const marker = `:${port}`;
+  const line = result.stdout
+    .split(/\r?\n/)
+    .find((entry) => entry.includes(marker) && /\bLISTENING\b/i.test(entry));
+
+  const match = line?.trim().match(/\s(\d+)$/);
+  return match ? Number(match[1]) : null;
 }
 
 function isPortOpen() {
@@ -123,8 +150,9 @@ function wait(ms) {
 }
 
 async function clearStaleDevPorts() {
+  console.log('[dev] checking stale dev ports');
   for (const port of [4000, 5173, 8020]) {
-    const pid = listeningPid(port);
+    const pid = listeningPidFast(port);
     if (!pid) {
       continue;
     }
@@ -133,6 +161,7 @@ async function clearStaleDevPorts() {
     killTree(pid);
     await wait(500);
   }
+  console.log('[dev] stale port check complete');
 }
 
 function canQueryDatabase() {
@@ -217,11 +246,21 @@ async function main() {
   await clearStaleDevPorts();
 
   const scriptName = mode === 'web' ? 'dev:web:stack' : 'dev:stack';
+  console.log(`[dev] starting ${scriptName}`);
   const child = spawn(npmCommand(), ['run', scriptName], {
     cwd: ROOT,
     stdio: 'inherit',
     windowsHide: true,
     shell: shouldUseShell(npmCommand()),
+  });
+
+  child.once('spawn', () => {
+    console.log(`[dev] ${scriptName} spawned (pid ${child.pid})`);
+  });
+
+  child.once('error', (error) => {
+    console.error(`[dev] failed to start ${scriptName}: ${error.message}`);
+    process.exit(1);
   });
 
   child.once('exit', (code) => {

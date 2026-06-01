@@ -1,0 +1,3 @@
+change difficulty levels: easy,  average, above average, hard, very hard
+mock exam type: unit test, chapter test, custom test, recommended, wrong questions, time crunch, full
+check for Consent table for being ok to use
