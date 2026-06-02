@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { GradeLevel, MasteryUpdateSource, ProblemStep } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { normalizeConfidencePair } from '../../common/utils/confidence-scale.util';
+import { SubmitDiagnosticAnswerDto } from './dto/submit-diagnostic-answer.dto';
 
 /**
  * 4문항 진단 — 온보딩 06번 화면.
@@ -68,7 +70,7 @@ export class DiagnosticService {
 
   async submitAnswer(
     userId: string,
-    body: { sessionId: string; problemId: string; choiceId: string; confidence?: number },
+    body: SubmitDiagnosticAnswerDto,
   ) {
     const session = await this.prisma.studySession.findUnique({ where: { id: body.sessionId } });
     if (!session || session.userId !== userId) throw new NotFoundException('Session not found');
@@ -78,6 +80,7 @@ export class DiagnosticService {
       select: { id: true, isCorrect: true, text: true, stepId: true },
     });
     if (!choice) throw new BadRequestException('Invalid choiceId');
+    const normalizedConfidence = normalizeConfidencePair({ confidence: body.confidence });
 
     const attempt = await this.prisma.attempt.create({
       data: {
@@ -88,9 +91,10 @@ export class DiagnosticService {
         answer: choice.text,
         isCorrect: choice.isCorrect,
         durationSec: 0,
+        confidence: normalizedConfidence.confidence,
+        selfConfidenceScore: normalizedConfidence.selfConfidenceScore,
         stepIndex: 1,
         studySessionId: body.sessionId,
-        selfConfidenceScore: typeof body.confidence === 'number' ? body.confidence : null,
       },
     });
 

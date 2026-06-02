@@ -2,6 +2,7 @@ import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
 import { DiagnosticService } from './diagnostic.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { SubmitDiagnosticAnswerDto } from './dto/submit-diagnostic-answer.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('diagnostic')
@@ -18,7 +19,7 @@ export class DiagnosticController {
   @Post('answer')
   answer(
     @CurrentUser('id') userId: string,
-    @Body() body: { sessionId: string; problemId: string; choiceId: string; confidence?: number },
+    @Body() body: SubmitDiagnosticAnswerDto,
   ) {
     return this.service.submitAnswer(userId, body);
   }

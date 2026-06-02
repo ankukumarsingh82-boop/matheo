@@ -4,6 +4,7 @@ import {
   errorTypeFromErrorCodes,
   normalizeErrorCodes,
 } from '../../common/utils/error-classification.util';
+import { normalizeConfidencePair } from '../../common/utils/confidence-scale.util';
 import { GradingService } from '../grading/grading.service';
 
 /**
@@ -76,6 +77,11 @@ export class AttemptsRepository {
       typeof dto.deviceType === 'string' && ['android', 'ios', 'web'].includes(dto.deviceType)
         ? dto.deviceType
         : null;
+    const normalizedConfidence = normalizeConfidencePair({
+      confidence: typeof dto.confidence === 'number' ? dto.confidence : null,
+      selfConfidenceScore:
+        typeof dto.selfConfidenceScore === 'number' ? dto.selfConfidenceScore : null,
+    });
 
     // GradingService 로 rule-based errorCodes + legacyErrorType 1차 추정.
     const stepByStepInput = Array.isArray(dto.stepByStepInput) ? dto.stepByStepInput : null;
@@ -86,7 +92,7 @@ export class AttemptsRepository {
       expectedTimeSec: problem.expectedTimeSec ?? null,
       hintUsed: dto.hintUsed === true,
       hintCount: dto.hintCount,
-      confidence: typeof dto.confidence === 'number' ? dto.confidence : null,
+      confidence: normalizedConfidence.confidence,
       stepByStepInput,
       problemHasSteps: !!problem.expectedSolutionSteps,
     });
@@ -113,14 +119,8 @@ export class AttemptsRepository {
           typeof dto.responseTimeMs === 'number'
             ? Math.max(0, Math.floor(dto.responseTimeMs))
             : null,
-        confidence:
-          typeof dto.confidence === 'number'
-            ? Math.max(0, Math.min(100, Math.round(dto.confidence)))
-            : null,
-        selfConfidenceScore:
-          typeof dto.selfConfidenceScore === 'number'
-            ? Math.max(1, Math.min(5, Math.round(dto.selfConfidenceScore)))
-            : null,
+        confidence: normalizedConfidence.confidence,
+        selfConfidenceScore: normalizedConfidence.selfConfidenceScore,
         hintUsed: dto.hintUsed === true,
         hintCount: typeof dto.hintCount === 'number' ? Math.max(0, Math.floor(dto.hintCount)) : 0,
         stepByStepInput: stepByStepInput ?? undefined,
