@@ -2,8 +2,6 @@ import { Module } from '@nestjs/common';
 import { WrongNotesController } from './wrong-notes.controller';
 import { WrongNotesService } from './wrong-notes.service';
 import { WrongNotesRepository } from './wrong-notes.repository';
-import { OcrService } from './services/ocr.service';
-import { PdfExtractorService } from './services/pdf-extractor.service';
 import { SimilarFinderService } from './services/similar-finder.service';
 import { SpacedRepetitionService } from './services/spaced-repetition.service';
 import { MathHelperModule } from '../math-helper/math-helper.module';
@@ -19,8 +17,6 @@ import { MathHelperModule } from '../math-helper/math-helper.module';
   providers: [
     WrongNotesService,
     WrongNotesRepository,
-    OcrService,
-    PdfExtractorService,
     SimilarFinderService,
     SpacedRepetitionService,
   ],

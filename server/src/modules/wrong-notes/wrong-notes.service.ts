@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { WrongNotesRepository } from './wrong-notes.repository';
-import { OcrService } from './services/ocr.service';
-import { PdfExtractorService } from './services/pdf-extractor.service';
 import { SimilarFinderService } from './services/similar-finder.service';
 import { SpacedRepetitionService } from './services/spaced-repetition.service';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -16,8 +14,6 @@ import { MathHelperService } from '../math-helper/math-helper.service';
 export class WrongNotesService {
   constructor(
     private readonly repo: WrongNotesRepository,
-    private readonly ocr: OcrService,
-    private readonly pdf: PdfExtractorService,
     private readonly similar: SimilarFinderService,
     private readonly sr: SpacedRepetitionService,
     private readonly prisma: PrismaService,
@@ -25,16 +21,26 @@ export class WrongNotesService {
     private readonly mathHelper: MathHelperService,
   ) {}
 
-  getStats(userId: string) { return this.repo.aggregateStats(userId); }
-  getRecent(userId: string, limit: number, lang: Lang = 'ko') { return this.repo.findRecent(userId, limit, lang); }
-  list(userId: string, query: QueryWrongNotesDto, lang: Lang = 'ko') { return this.repo.list(userId, query, lang); }
-  getDue(userId: string, limit?: number, lang: Lang = 'ko') { return this.repo.findDue(userId, limit, lang); }
+  getStats(userId: string) {
+    return this.repo.aggregateStats(userId);
+  }
+  getRecent(userId: string, limit: number, lang: Lang = 'ko') {
+    return this.repo.findRecent(userId, limit, lang);
+  }
+  list(userId: string, query: QueryWrongNotesDto, lang: Lang = 'ko') {
+    return this.repo.list(userId, query, lang);
+  }
+  getDue(userId: string, limit?: number, lang: Lang = 'ko') {
+    return this.repo.findDue(userId, limit, lang);
+  }
   async getOne(userId: string, id: string, lang: Lang = 'ko') {
     const note = await this.repo.findOne(userId, id, lang);
     const similar = await this.similar.findSimilar(note.problemId, 5);
     return { ...note, similar };
   }
-  create(userId: string, dto: CreateWrongNoteDto) { return this.repo.create(userId, dto); }
+  create(userId: string, dto: CreateWrongNoteDto) {
+    return this.repo.create(userId, dto);
+  }
   async uploadPhoto(
     userId: string,
     files: Express.Multer.File[],
@@ -74,11 +80,14 @@ export class WrongNotesService {
       where: { id, userId },
     });
     const q = SpacedRepetitionService.parseQuality(dto.quality);
-    const sm2 = this.sr.apply({
-      easinessFactor: current.easinessFactor,
-      repetitionCount: current.repetitionCount,
-      intervalDays: current.intervalDays,
-    }, q);
+    const sm2 = this.sr.apply(
+      {
+        easinessFactor: current.easinessFactor,
+        repetitionCount: current.repetitionCount,
+        intervalDays: current.intervalDays,
+      },
+      q,
+    );
 
     const updated = await this.repo.applyReview(userId, id, sm2);
 

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RecommendationsController } from './recommendations.controller';
-import { RecommendationsService } from './recommendations.service';
+import { RecommendationEngineService } from './recommendation-engine.service';
 import { FocusOnMistakesStrategy } from './strategies/focus-on-mistakes.strategy';
 import { ReinforceWeaknessStrategy } from './strategies/reinforce-weakness.strategy';
 import { MaintainStrengthStrategy } from './strategies/maintain-strength.strategy';
@@ -9,11 +9,13 @@ import { AdaptiveNextProblemService } from './services/adaptive-next-problem.ser
 import { SimilarProblemService } from './services/similar-problem.service';
 import { ReviewScheduleService } from './services/review-schedule.service';
 import { RecommendationMetricsService } from './services/recommendation-metrics.service';
+import { WrongNotesModule } from '../wrong-notes/wrong-notes.module';
 
 @Module({
+  imports: [WrongNotesModule],
   controllers: [RecommendationsController],
   providers: [
-    RecommendationsService,
+    RecommendationEngineService,
     FocusOnMistakesStrategy,
     ReinforceWeaknessStrategy,
     MaintainStrengthStrategy,
@@ -24,7 +26,7 @@ import { RecommendationMetricsService } from './services/recommendation-metrics.
     RecommendationMetricsService,
   ],
   exports: [
-    RecommendationsService,
+    RecommendationEngineService,
     StudyBalanceService,
     AdaptiveNextProblemService,
     SimilarProblemService,

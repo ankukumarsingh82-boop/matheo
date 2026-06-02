@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MockExamsRepository } from './mock-exams.repository';
 import { GradingService } from '../grading/grading.service';
-import { AiRecommendExamService } from './services/ai-recommend-exam.service';
 import { SubmitExamDto } from './dto/submit-exam.dto';
 import { pointsToNextGrade } from '../../common/utils/grade-calculator.util';
 import { AttemptsService } from '../attempts/attempts.service';
 import { SessionContext } from '../../common/enums/session-context.enum';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { Lang } from '../../common/i18n/current-lang.decorator';
+import { RecommendationEngineService } from '../recommendations/recommendation-engine.service';
 import {
   PROBLEM_EN,
   STEP_PROMPT_EN,
@@ -102,7 +102,7 @@ export class MockExamsService {
   constructor(
     private readonly repo: MockExamsRepository,
     private readonly grading: GradingService,
-    private readonly aiRec: AiRecommendExamService,
+    private readonly recommendations: RecommendationEngineService,
     private readonly attempts: AttemptsService,
     private readonly prisma: PrismaService,
   ) {}
@@ -256,7 +256,7 @@ export class MockExamsService {
   }
 
   async startRecommended(userId: string, lang: Lang = 'en') {
-    const { problems } = await this.aiRec.compose(userId);
+    const { problems } = await this.recommendations.composeRecommendedMockExam(userId);
     return this.beginSession(
       userId,
       { name: 'AI-tailored Mock', type: 'RECOMMENDED' as any, totalMinutes: 50, problems },
@@ -265,7 +265,7 @@ export class MockExamsService {
   }
 
   async startTyped(userId: string, kind: 'mini' | 'wrong-redo' | 'real', lang: Lang = 'en') {
-    const result = await this.aiRec.composeTyped(userId, kind);
+    const result = await this.recommendations.composeTypedMockExam(userId, kind);
     const fb = (result as any).fallbackReason as string | undefined;
     const meta: Record<string, { name: string; type: any; totalMinutes: number }> = {
       mini: { name: 'Unit Mini Test', type: 'MINI', totalMinutes: 15 },

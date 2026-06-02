@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { RecommendationsService } from './recommendations.service';
+import { RecommendationEngineService } from './recommendation-engine.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { CurrentLang, Lang } from '../../common/i18n/current-lang.decorator';
@@ -12,7 +12,7 @@ import { RecommendationMetricsService } from './services/recommendation-metrics.
 @Controller('recommendations')
 export class RecommendationsController {
   constructor(
-    private readonly service: RecommendationsService,
+    private readonly engine: RecommendationEngineService,
     private readonly nextProblem: AdaptiveNextProblemService,
     private readonly similar: SimilarProblemService,
     private readonly review: ReviewScheduleService,
@@ -34,13 +34,13 @@ export class RecommendationsController {
 
   @Get('today')
   today(@CurrentUser('id') userId: string, @CurrentLang() lang: Lang) {
-    return this.service.today(userId, lang);
+    return this.engine.today(userId, lang);
   }
 
   /** 단원별 공부 시간 균형 분석 — Weakness Dashboard 의 데이터 원천. */
   @Get('balance')
   balance(@CurrentUser('id') userId: string, @CurrentLang() lang: Lang) {
-    return this.service.balanceAnalysis(userId, lang);
+    return this.engine.balanceAnalysis(userId, lang);
   }
 
   /**
@@ -54,7 +54,7 @@ export class RecommendationsController {
     @Query('minutes') minutes?: string,
   ) {
     const m = minutes ? Math.max(15, Math.min(120, parseInt(minutes, 10))) : 45;
-    return this.service.adaptivePlan(userId, lang, m);
+    return this.engine.adaptivePlan(userId, lang, m);
   }
 
   /**
@@ -80,7 +80,8 @@ export class RecommendationsController {
   recordResult(
     @CurrentUser('id') _userId: string,
     @Param('id') id: string,
-    @Body() body: { accepted?: boolean; solved?: boolean; result?: 'CORRECT' | 'INCORRECT' | 'SKIPPED' },
+    @Body()
+    body: { accepted?: boolean; solved?: boolean; result?: 'CORRECT' | 'INCORRECT' | 'SKIPPED' },
   ) {
     return this.nextProblem.recordResult(id, body);
   }
