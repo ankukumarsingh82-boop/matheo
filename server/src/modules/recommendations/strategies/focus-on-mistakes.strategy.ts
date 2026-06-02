@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { Lang } from '../../../common/i18n/current-lang.decorator';
@@ -12,52 +13,80 @@ export class FocusOnMistakesStrategy {
   constructor(private readonly prisma: PrismaService) {}
 
   async recommend(userId: string, lang: Lang = 'ko') {
-    const notes = await this.prisma.wrongNote.findMany({
-      where: { userId, status: { not: 'MASTERED' } },
-      include: { problem: { include: { unit: true, subUnit: true } } },
-      orderBy: { updatedAt: 'desc' },
-    });
+    const [top] = await this.prisma.$queryRaw<
+      Array<{
+        unitId: string;
+        unitName: string;
+        subUnitName: string | null;
+        occurrences: number;
+        totalNotes: number;
+      }>
+    >(Prisma.sql`
+      with scoped as (
+        select
+          wn."occurrences",
+          p."unitId",
+          p."subUnitId"
+        from "WrongNote" wn
+        join "Problem" p on p."id" = wn."problemId"
+        where wn."userId" = ${userId}
+          and wn."status" <> 'MASTERED'
+      ),
+      bucketed as (
+        select
+          "unitId",
+          "subUnitId",
+          sum("occurrences")::int as "occurrences"
+        from scoped
+        group by "unitId", "subUnitId"
+      ),
+      unit_totals as (
+        select
+          "unitId",
+          count(*)::int as "totalNotes"
+        from scoped
+        group by "unitId"
+      )
+      select
+        b."unitId" as "unitId",
+        u."name" as "unitName",
+        su."name" as "subUnitName",
+        b."occurrences" as "occurrences",
+        ut."totalNotes" as "totalNotes"
+      from bucketed b
+      join unit_totals ut on ut."unitId" = b."unitId"
+      join "Unit" u on u."id" = b."unitId"
+      left join "SubUnit" su on su."id" = b."subUnitId"
+      order by
+        b."occurrences" desc,
+        ut."totalNotes" desc,
+        u."name" asc,
+        su."name" asc nulls first
+      limit 1
+    `);
 
-    if (notes.length === 0) {
+    if (!top) {
       return null;
     }
-
-    const buckets = new Map<string, { occurrences: number; latestAt: Date; unitName: string; subUnitName: string; unitId: string; lastInsight: string }>();
-    for (const n of notes) {
-      const key = n.problem.unitId + ':' + (n.problem.subUnitId ?? '');
-      const cur = buckets.get(key);
-      if (cur) {
-        cur.occurrences += n.occurrences;
-        if (n.updatedAt > cur.latestAt) cur.latestAt = n.updatedAt;
-      } else {
-        buckets.set(key, {
-          occurrences: n.occurrences,
-          latestAt: n.updatedAt,
-          unitName: n.problem.unit.name,
-          subUnitName: n.problem.subUnit?.name ?? '',
-          unitId: n.problem.unitId,
-          lastInsight: n.insight,
-        });
-      }
-    }
-
-    const top = [...buckets.values()].sort((a, b) => b.occurrences - a.occurrences)[0];
-    const totalNotes = notes.filter((n) => n.problem.unitId === top.unitId).length;
+    const totalNotes = Number(top.totalNotes);
+    const subUnitName = top.subUnitName ?? '';
 
     if (lang !== 'ko') {
       const D = lang === 'hi' ? RECOMMENDATION_HI : RECOMMENDATION_EN;
-      const unitLocal = lang === 'hi'
-        ? (UNIT_NAME_HI[top.unitName] ?? UNIT_NAME_EN[top.unitName] ?? top.unitName)
-        : (UNIT_NAME_EN[top.unitName] ?? top.unitName);
-      const subLocal = lang === 'hi'
-        ? (SUB_UNIT_NAME_HI[top.subUnitName] ?? SUB_UNIT_NAME_EN[top.subUnitName] ?? top.subUnitName)
-        : (SUB_UNIT_NAME_EN[top.subUnitName] ?? top.subUnitName);
+      const unitLocal =
+        lang === 'hi'
+          ? (UNIT_NAME_HI[top.unitName] ?? UNIT_NAME_EN[top.unitName] ?? top.unitName)
+          : (UNIT_NAME_EN[top.unitName] ?? top.unitName);
+      const subLocal =
+        lang === 'hi'
+          ? (SUB_UNIT_NAME_HI[subUnitName] ?? SUB_UNIT_NAME_EN[subUnitName] ?? subUnitName)
+          : (SUB_UNIT_NAME_EN[subUnitName] ?? subUnitName);
       return {
         tag: D.tagFocus,
         tagColor: '#8B3A1F',
         unitId: top.unitId,
         unit: D.focusUnit(unitLocal, subLocal),
-        title: top.subUnitName ? D.focusTitleSub(subLocal) : D.focusTitleUnit(unitLocal),
+        title: subUnitName ? D.focusTitleSub(subLocal) : D.focusTitleUnit(unitLocal),
         reason: D.focusReason(top.occurrences, totalNotes),
         time: this.estimateTime(top.occurrences, lang),
         type: lang === 'hi' ? 'इंटरैक्टिव अभ्यास' : 'Interactive practice',
@@ -68,8 +97,8 @@ export class FocusOnMistakesStrategy {
       tag: '오답 집중',
       tagColor: '#8B3A1F',
       unitId: top.unitId,
-      unit: `${top.unitName} · ${top.subUnitName || '핵심 영역'}`,
-      title: top.subUnitName ? `${top.subUnitName} 한 번에 끝내기` : `${top.unitName} 약점 보강`,
+      unit: `${top.unitName} · ${subUnitName || '핵심 영역'}`,
+      title: subUnitName ? `${subUnitName} 한 번에 끝내기` : `${top.unitName} 약점 보강`,
       reason: `누적 오답 ${top.occurrences}회 (${totalNotes}문제) — 즉시 보강 필요`,
       time: this.estimateTime(top.occurrences, lang),
       type: '인터랙티브 학습',

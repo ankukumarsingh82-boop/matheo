@@ -210,7 +210,12 @@ export class MockExamsService {
   async summary(userId: string) {
     // 최근 10개 + 전체 count 동시 조회.
     const [recent, attemptCount] = await Promise.all([
-      this.repo.findRecent(userId, 10),
+      this.prisma.mockExamResult.findMany({
+        where: { userId },
+        orderBy: { takenAt: 'desc' },
+        take: 10,
+        select: { score: true, grade: true, percentile: true },
+      }),
       this.prisma.mockExamResult.count({ where: { userId } }),
     ]);
     const last = recent[0];

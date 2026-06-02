@@ -4,8 +4,23 @@ import { NoteStatus } from '../../common/enums/note-status.enum';
 import { ERROR_TYPE_LABEL_KO } from '../../common/enums/error-type.enum';
 import { DIFFICULTY_LABEL_KO } from '../../common/enums/difficulty.enum';
 import { Lang } from '../../common/i18n/current-lang.decorator';
-import { UNIT_NAME_EN, SUB_UNIT_NAME_EN, DIFFICULTY_EN, ERROR_TYPE_EN, SOURCE_EN, INSIGHT_EN, PROBLEM_EN, CONCEPT_EN, FORMULA_EN } from '../../common/i18n/content-en';
-import { UNIT_NAME_HI, SUB_UNIT_NAME_HI, DIFFICULTY_HI, ERROR_TYPE_HI } from '../../common/i18n/content-hi';
+import {
+  UNIT_NAME_EN,
+  SUB_UNIT_NAME_EN,
+  DIFFICULTY_EN,
+  ERROR_TYPE_EN,
+  SOURCE_EN,
+  INSIGHT_EN,
+  PROBLEM_EN,
+  CONCEPT_EN,
+  FORMULA_EN,
+} from '../../common/i18n/content-en';
+import {
+  UNIT_NAME_HI,
+  SUB_UNIT_NAME_HI,
+  DIFFICULTY_HI,
+  ERROR_TYPE_HI,
+} from '../../common/i18n/content-hi';
 
 function pickUnit(name: string, lang: Lang): string {
   if (lang === 'hi') return UNIT_NAME_HI[name] ?? UNIT_NAME_EN[name] ?? name;
@@ -23,7 +38,8 @@ function pickDifficulty(key: string, lang: Lang): string {
   return DIFFICULTY_LABEL_KO[key as keyof typeof DIFFICULTY_LABEL_KO] ?? key;
 }
 function pickErrorType(key: string, lang: Lang): string {
-  if (lang === 'hi') return ERROR_TYPE_HI[key] ?? ERROR_TYPE_EN[key as keyof typeof ERROR_TYPE_EN] ?? key;
+  if (lang === 'hi')
+    return ERROR_TYPE_HI[key] ?? ERROR_TYPE_EN[key as keyof typeof ERROR_TYPE_EN] ?? key;
   if (lang === 'en') return ERROR_TYPE_EN[key as keyof typeof ERROR_TYPE_EN] ?? key;
   return ERROR_TYPE_LABEL_KO[key as keyof typeof ERROR_TYPE_LABEL_KO] ?? key;
 }
@@ -67,41 +83,67 @@ const formatDueIn = (next: Date | null, lang: Lang): string | null => {
   return `${days}일 후`;
 };
 
-const toCardShape = (n: any, lang: Lang = 'ko') => {
+const wrongNoteSummaryProblemSelect = {
+  source: true,
+  body: true,
+  difficulty: true,
+  unit: { select: { name: true } },
+  subUnit: { select: { name: true } },
+  conceptLesson: { select: { chapterCode: true } },
+} as const;
+
+const wrongNoteSummarySelect = {
+  id: true,
+  problemId: true,
+  errorType: true,
+  insight: true,
+  createdAt: true,
+  similarCount: true,
+  status: true,
+  easinessFactor: true,
+  repetitionCount: true,
+  intervalDays: true,
+  nextReviewAt: true,
+  lapseCount: true,
+  problem: {
+    select: wrongNoteSummaryProblemSelect,
+  },
+} as const;
+
+const wrongNoteDetailSelect = {
+  ...wrongNoteSummarySelect,
+  insightJson: true,
+  problem: {
+    select: {
+      ...wrongNoteSummaryProblemSelect,
+      answer: true,
+      concept: true,
+      formula: true,
+    },
+  },
+} as const;
+
+const toSummaryShape = (n: any, lang: Lang = 'ko') => {
   const unitKo = n.problem.unit.name;
   const subUnitKo = n.problem.subUnit?.name ?? '';
   const sourceKo = n.problem.source;
   const insightKo = n.insight;
-  // 문제 본문 — EN 모드면 PROBLEM_EN 사전에서 영문 치환, 없으면 KO 본문 그대로.
   const bodyKo = n.problem.body as string;
-  const answerKo = n.problem.answer as string;
-  const conceptKo = (n.problem.concept ?? null) as string | null;
-  const formulaKo = (n.problem.formula ?? null) as string | null;
   const en = PROBLEM_EN[sourceKo];
   const problemBody = lang !== 'ko' && en?.body ? en.body : bodyKo;
-  const problemAnswer = lang !== 'ko' && en?.answer ? en.answer : answerKo;
-  const problemConcept = lang !== 'ko' && CONCEPT_EN[sourceKo] ? CONCEPT_EN[sourceKo] : conceptKo;
-  const problemFormula = lang !== 'ko' && FORMULA_EN[sourceKo] ? FORMULA_EN[sourceKo] : formulaKo;
   return {
     id: n.id,
     problemId: n.problemId,
-    /** ConceptLesson chapter code (e.g. "C11-CH04-COMPLEX") — frontend uses this to deep-link the card to /app/learn/:code. Null only for legacy seed problems with no lesson mapping. */
-    chapterCode: (n.problem as { conceptLesson?: { chapterCode?: string | null } | null })?.conceptLesson?.chapterCode ?? null,
+    chapterCode:
+      (n.problem as { conceptLesson?: { chapterCode?: string | null } | null })?.conceptLesson
+        ?.chapterCode ?? null,
     problem: lang !== 'ko' ? (SOURCE_EN[sourceKo] ?? sourceKo) : sourceKo,
-    /** 실제 문제 본문 (오답노트에서 어떤 문제였는지 즉시 확인 가능) */
     problemBody,
-    /** 정답 — 오답노트 상세에서 노출 */
-    problemAnswer,
-    /** 핵심 개념 — 학습 피드백 / 오답노트 상세에 노출 */
-    problemConcept,
-    /** 관련 공식 — 개념 패널 안의 공식 라인 */
-    problemFormula,
     unit: pickUnit(unitKo, lang),
     subUnit: pickSub(subUnitKo, lang),
     errorType: pickErrorType(n.errorType, lang),
     errorTypeRaw: n.errorType,
     insight: lang !== 'ko' ? (INSIGHT_EN[insightKo] ?? insightKo) : insightKo,
-    markingAnalysis: n.insightJson ?? null,
     diff: pickDifficulty(n.problem.difficulty, lang),
     date: formatDate(n.createdAt, lang),
     similarCount: n.similarCount,
@@ -113,6 +155,22 @@ const toCardShape = (n: any, lang: Lang = 'ko') => {
     dueIn: formatDueIn(n.nextReviewAt, lang),
     isDue: n.nextReviewAt ? n.nextReviewAt.getTime() <= Date.now() : true,
     lapseCount: n.lapseCount ?? 0,
+  };
+};
+
+const toDetailShape = (n: any, lang: Lang = 'ko') => {
+  const sourceKo = n.problem.source;
+  const en = PROBLEM_EN[sourceKo];
+  const answerKo = n.problem.answer as string;
+  const conceptKo = (n.problem.concept ?? null) as string | null;
+  const formulaKo = (n.problem.formula ?? null) as string | null;
+
+  return {
+    ...toSummaryShape(n, lang),
+    problemAnswer: lang !== 'ko' && en?.answer ? en.answer : answerKo,
+    problemConcept: lang !== 'ko' && CONCEPT_EN[sourceKo] ? CONCEPT_EN[sourceKo] : conceptKo,
+    problemFormula: lang !== 'ko' && FORMULA_EN[sourceKo] ? FORMULA_EN[sourceKo] : formulaKo,
+    markingAnalysis: n.insightJson ?? null,
   };
 };
 
@@ -144,9 +202,8 @@ export class WrongNotesRepository {
         return a.createdAt.getTime() > first.getTime();
       });
       const correctCount = onlyRetries.filter((a) => a.isCorrect).length;
-      retryAccuracy = onlyRetries.length > 0
-        ? Math.round((correctCount / onlyRetries.length) * 100)
-        : 0;
+      retryAccuracy =
+        onlyRetries.length > 0 ? Math.round((correctCount / onlyRetries.length) * 100) : 0;
     }
 
     return {
@@ -165,21 +222,28 @@ export class WrongNotesRepository {
         userId,
         status: { not: 'MASTERED' },
         OR: [
-          { nextReviewAt: null },                // 미복습
-          { nextReviewAt: { lte: now } },         // 만기
+          { nextReviewAt: null }, // 미복습
+          { nextReviewAt: { lte: now } }, // 만기
         ],
       },
-      orderBy: [
-        { nextReviewAt: { sort: 'asc', nulls: 'first' } },
-        { occurrences: 'desc' },
-      ],
+      orderBy: [{ nextReviewAt: { sort: 'asc', nulls: 'first' } }, { occurrences: 'desc' }],
       ...(limit ? { take: limit } : {}),
-      include: { problem: { include: { unit: true, subUnit: true, conceptLesson: { select: { chapterCode: true } } } } },
+      select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toCardShape(r, lang));
+    return rows.map((r) => toSummaryShape(r, lang));
   }
 
-  async applyReview(userId: string, id: string, sm2: { easinessFactor: number; repetitionCount: number; intervalDays: number; nextReviewAt: Date; lapsed: boolean }) {
+  async applyReview(
+    userId: string,
+    id: string,
+    sm2: {
+      easinessFactor: number;
+      repetitionCount: number;
+      intervalDays: number;
+      nextReviewAt: Date;
+      lapsed: boolean;
+    },
+  ) {
     return this.prisma.wrongNote.update({
       where: { id },
       data: {
@@ -188,7 +252,9 @@ export class WrongNotesRepository {
         intervalDays: sm2.intervalDays,
         nextReviewAt: sm2.nextReviewAt,
         lastReviewedAt: new Date(),
-        ...(sm2.lapsed ? { lapseCount: { increment: 1 }, status: 'ANALYZING' as const } : { status: 'ANALYZING' as const }),
+        ...(sm2.lapsed
+          ? { lapseCount: { increment: 1 }, status: 'ANALYZING' as const }
+          : { status: 'ANALYZING' as const }),
       },
     });
   }
@@ -198,26 +264,26 @@ export class WrongNotesRepository {
       where: { userId },
       orderBy: { createdAt: 'desc' },
       take: limit,
-      include: { problem: { include: { unit: true, subUnit: true, conceptLesson: { select: { chapterCode: true } } } } },
+      select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toCardShape(r, lang));
+    return rows.map((r) => toSummaryShape(r, lang));
   }
 
   async list(userId: string, query: any, lang: Lang = 'ko') {
     const rows = await this.prisma.wrongNote.findMany({
       where: { userId, ...this.buildWhere(query) },
       orderBy: this.buildOrderBy(query),
-      include: { problem: { include: { unit: true, subUnit: true, conceptLesson: { select: { chapterCode: true } } } } },
+      select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toCardShape(r, lang));
+    return rows.map((r) => toSummaryShape(r, lang));
   }
 
   async findOne(userId: string, id: string, lang: Lang = 'ko') {
     const n = await this.prisma.wrongNote.findFirstOrThrow({
       where: { id, userId },
-      include: { problem: { include: { unit: true, subUnit: true, conceptLesson: { select: { chapterCode: true } } } } },
+      select: wrongNoteDetailSelect,
     });
-    return toCardShape(n, lang);
+    return toDetailShape(n, lang);
   }
 
   create(userId: string, dto: any) {

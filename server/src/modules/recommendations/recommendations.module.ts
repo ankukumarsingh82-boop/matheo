@@ -9,10 +9,8 @@ import { AdaptiveNextProblemService } from './services/adaptive-next-problem.ser
 import { SimilarProblemService } from './services/similar-problem.service';
 import { ReviewScheduleService } from './services/review-schedule.service';
 import { RecommendationMetricsService } from './services/recommendation-metrics.service';
-import { WrongNotesModule } from '../wrong-notes/wrong-notes.module';
 
 @Module({
-  imports: [WrongNotesModule],
   controllers: [RecommendationsController],
   providers: [
     RecommendationEngineService,

@@ -21,6 +21,7 @@
     "build": "npm -w server run build && npm -w app run build",
     "typecheck": "npm -w server run build -- --noEmit 2>&1 || true && npm -w app exec tsc -- --noEmit",
     "lint": "npm -w server run lint && npm -w app run lint",
+    "perf:load": "node scripts/load-test-backend.cjs",
     "prisma:ensure": "node scripts/ensure-prisma-client.cjs",
     "db:up": "node scripts/dev-infra.cjs up",
     "db:down": "node scripts/dev-infra.cjs down",

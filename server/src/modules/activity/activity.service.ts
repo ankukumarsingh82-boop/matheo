@@ -21,11 +21,14 @@ export class ActivityService {
       where: { userId, intensity: { gt: 0 } },
       orderBy: { date: 'desc' },
       take: 365,
+      select: { date: true },
     });
     let streak = 0;
-    let cursor = new Date(); cursor.setHours(0, 0, 0, 0);
+    let cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
     for (const a of acts) {
-      const d = new Date(a.date); d.setHours(0, 0, 0, 0);
+      const d = new Date(a.date);
+      d.setHours(0, 0, 0, 0);
       if (d.getTime() === cursor.getTime()) {
         streak++;
         cursor.setDate(cursor.getDate() - 1);
@@ -37,7 +40,8 @@ export class ActivityService {
   }
 
   async today(userId: string) {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const a = await this.prisma.dailyActivity.findUnique({
       where: { userId_date: { userId, date: today } },
     });

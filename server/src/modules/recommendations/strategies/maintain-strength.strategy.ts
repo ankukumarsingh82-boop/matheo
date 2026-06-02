@@ -11,24 +11,44 @@ import { UNIT_NAME_HI, RECOMMENDATION_HI } from '../../../common/i18n/content-hi
 export class MaintainStrengthStrategy {
   constructor(private readonly prisma: PrismaService) {}
 
+  recommendFromMasteries(
+    masteries: Array<{ score: number; unitId: string; unit: { name: string } }>,
+    excludeUnitIds: string[] = [],
+    lang: Lang = 'ko',
+  ) {
+    const top = [...masteries]
+      .reverse()
+      .find((mastery) => !excludeUnitIds.includes(mastery.unitId));
+
+    if (!top) return null;
+    return this.buildCard(top, lang);
+  }
+
   async recommend(userId: string, excludeUnitIds: string[] = [], lang: Lang = 'ko') {
-    const masteries = await this.prisma.masterySnapshot.findMany({
+    const top = await this.prisma.masterySnapshot.findFirst({
       where: { userId, ...(excludeUnitIds.length ? { unitId: { notIn: excludeUnitIds } } : {}) },
-      include: { unit: true },
+      select: {
+        score: true,
+        unitId: true,
+        unit: { select: { name: true } },
+      },
       orderBy: { score: 'desc' },
     });
 
-    if (masteries.length === 0) return null;
-    const top = masteries[0];
-    if (top.score < 70) return null; // 강점이라 부르기엔 부족
+    if (!top) return null;
+    return this.buildCard(top, lang);
+  }
 
+  private buildCard(top: { score: number; unitId: string; unit: { name: string } }, lang: Lang) {
+    if (top.score < 70) return null;
     const score = Math.round(top.score);
 
     if (lang !== 'ko') {
       const D = lang === 'hi' ? RECOMMENDATION_HI : RECOMMENDATION_EN;
-      const unitLocal = lang === 'hi'
-        ? (UNIT_NAME_HI[top.unit.name] ?? UNIT_NAME_EN[top.unit.name] ?? top.unit.name)
-        : (UNIT_NAME_EN[top.unit.name] ?? top.unit.name);
+      const unitLocal =
+        lang === 'hi'
+          ? (UNIT_NAME_HI[top.unit.name] ?? UNIT_NAME_EN[top.unit.name] ?? top.unit.name)
+          : (UNIT_NAME_EN[top.unit.name] ?? top.unit.name);
       return {
         tag: D.tagStrong,
         tagColor: '#4A5D3A',

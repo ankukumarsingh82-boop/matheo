@@ -12,24 +12,47 @@ export class ReinforceWeaknessStrategy {
   private static readonly PEER_AVG = 71;
   constructor(private readonly prisma: PrismaService) {}
 
+  recommendFromMasteries(
+    masteries: Array<{ score: number; unitId: string; unit: { name: string } }>,
+    excludeUnitIds: string[] = [],
+    lang: Lang = 'ko',
+  ) {
+    const weakest = masteries.find((mastery) => !excludeUnitIds.includes(mastery.unitId));
+
+    if (!weakest) return null;
+    return this.buildCard(weakest, lang);
+  }
+
   async recommend(userId: string, excludeUnitIds: string[] = [], lang: Lang = 'ko') {
-    const masteries = await this.prisma.masterySnapshot.findMany({
+    const weakest = await this.prisma.masterySnapshot.findFirst({
       where: { userId, ...(excludeUnitIds.length ? { unitId: { notIn: excludeUnitIds } } : {}) },
-      include: { unit: true },
+      select: {
+        score: true,
+        unitId: true,
+        unit: { select: { name: true } },
+      },
       orderBy: { score: 'asc' },
     });
 
-    if (masteries.length === 0) return null;
+    if (!weakest) return null;
+    return this.buildCard(weakest, lang);
+  }
 
-    const weakest = masteries[0];
+  private buildCard(
+    weakest: { score: number; unitId: string; unit: { name: string } },
+    lang: Lang = 'ko',
+  ) {
     const score = Math.round(weakest.score);
     const gap = ReinforceWeaknessStrategy.PEER_AVG - score;
 
     if (lang !== 'ko') {
       const D = lang === 'hi' ? RECOMMENDATION_HI : RECOMMENDATION_EN;
-      const unitLocal = lang === 'hi'
-        ? (UNIT_NAME_HI[weakest.unit.name] ?? UNIT_NAME_EN[weakest.unit.name] ?? weakest.unit.name)
-        : (UNIT_NAME_EN[weakest.unit.name] ?? weakest.unit.name);
+      const unitLocal =
+        lang === 'hi'
+          ? (UNIT_NAME_HI[weakest.unit.name] ??
+            UNIT_NAME_EN[weakest.unit.name] ??
+            weakest.unit.name)
+          : (UNIT_NAME_EN[weakest.unit.name] ?? weakest.unit.name);
       return {
         tag: D.tagWeak,
         tagColor: '#B45309',
@@ -48,9 +71,10 @@ export class ReinforceWeaknessStrategy {
       unitId: weakest.unitId,
       unit: `${weakest.unit.name} · 핵심 개념`,
       title: `${weakest.unit.name} 직관적 이해`,
-      reason: gap > 0
-        ? `숙련도 ${score}% — 또래 평균 대비 ${gap}%p 낮음`
-        : `숙련도 ${score}% — 안정 단계로 끌어올리기`,
+      reason:
+        gap > 0
+          ? `숙련도 ${score}% — 또래 평균 대비 ${gap}%p 낮음`
+          : `숙련도 ${score}% — 안정 단계로 끌어올리기`,
       time: this.estimateTime(score, lang),
       type: '시각화 영상',
       icon: 'Eye',

@@ -558,6 +558,7 @@ model WrongNote {
   @@index([userId, status])
   @@index([userId, errorType])
   @@index([userId, nextReviewAt])
+  @@index([userId, createdAt])
 }
 
 // ---------- STUDY SESSION ----------
@@ -666,6 +667,7 @@ model MasterySnapshot {
   unit Unit @relation(fields: [unitId], references: [id])
 
   @@unique([userId, unitId])
+  @@index([userId, score])
 }
 
 // ---------- DEVICE TOKEN (FCM Push) ----------

@@ -9,7 +9,6 @@ import {
   generateAdaptivePlan,
 } from '../../infrastructure/ai/langchain/chains/adaptive-recommendation.chain';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { WrongNotesRepository } from '../wrong-notes/wrong-notes.repository';
 import { Difficulty } from '../../common/enums/difficulty.enum';
 import { examDifficultyDistribution } from '../../common/utils/difficulty-matcher.util';
 
@@ -31,7 +30,6 @@ export class RecommendationEngineService {
     private readonly maintain: MaintainStrengthStrategy,
     private readonly balance: StudyBalanceService,
     private readonly prisma: PrismaService,
-    private readonly wrongNotes: WrongNotesRepository,
   ) {}
 
   balanceAnalysis(userId: string, lang: Lang = 'en') {
@@ -87,19 +85,31 @@ export class RecommendationEngineService {
     const excludedUnitIds: string[] = [];
     const cards: any[] = [];
 
-    const first = await this.focus.recommend(userId, lang);
+    const [first, masteries] = await Promise.all([
+      this.focus.recommend(userId, lang),
+      this.prisma.masterySnapshot.findMany({
+        where: { userId },
+        select: {
+          score: true,
+          unitId: true,
+          unit: { select: { name: true } },
+        },
+        orderBy: { score: 'asc' },
+      }),
+    ]);
+
     if (first) {
       cards.push(first);
       if (first.unitId) excludedUnitIds.push(first.unitId);
     }
 
-    const second = await this.reinforce.recommend(userId, excludedUnitIds, lang);
+    const second = this.reinforce.recommendFromMasteries(masteries, excludedUnitIds, lang);
     if (second) {
       cards.push(second);
       if (second.unitId) excludedUnitIds.push(second.unitId);
     }
 
-    const third = await this.maintain.recommend(userId, excludedUnitIds, lang);
+    const third = this.maintain.recommendFromMasteries(masteries, excludedUnitIds, lang);
     if (third) cards.push(third);
 
     return cards;
@@ -157,7 +167,16 @@ export class RecommendationEngineService {
 
   async composeTypedMockExam(userId: string, kind: MockExamKind) {
     if (kind === 'wrong-redo') {
-      const due = await this.wrongNotes.findDue(userId, 20);
+      const due = await this.prisma.wrongNote.findMany({
+        where: {
+          userId,
+          status: { not: 'MASTERED' },
+          OR: [{ nextReviewAt: null }, { nextReviewAt: { lte: new Date() } }],
+        },
+        orderBy: [{ nextReviewAt: { sort: 'asc', nulls: 'first' } }, { occurrences: 'desc' }],
+        take: 20,
+        select: { problemId: true },
+      });
       const problemIds = due.map((note) => note.problemId);
 
       if (problemIds.length === 0) {
