@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ErrorCode, ErrorType } from '@prisma/client';
 import { calcGrade, calcPercentile } from '../../common/utils/grade-calculator.util';
+import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 export interface AttemptGradingSignals {
@@ -54,26 +55,17 @@ export class GradingService {
       codes.add(ErrorCode.CON);
     }
 
-    if (
-      signals.expectedTimeSec &&
-      signals.durationSec > signals.expectedTimeSec * 1.5 &&
-      codes.size === 0
-    ) {
-      codes.add(ErrorCode.LOGIC);
+    if (signals.expectedTimeSec && signals.durationSec > signals.expectedTimeSec * 1.5) {
+      codes.add(ErrorCode.TIME);
+    }
+
+    if (codes.size === 0) {
+      if (signals.durationSec > 240) codes.add(ErrorCode.TIME);
+      else codes.add(ErrorCode.OTHER);
     }
 
     const errorCodes = Array.from(codes);
-
-    let legacyErrorType: ErrorType = ErrorType.OTHER;
-    if (codes.has(ErrorCode.CON)) legacyErrorType = ErrorType.CONCEPT_MISUNDERSTANDING;
-    else if (codes.has(ErrorCode.CALC)) legacyErrorType = ErrorType.CALCULATION_MISTAKE;
-    else if (codes.has(ErrorCode.LOGIC)) legacyErrorType = ErrorType.CONCEPT_MISUNDERSTANDING;
-    else if (
-      (signals.expectedTimeSec && signals.durationSec > signals.expectedTimeSec * 1.5) ||
-      signals.durationSec > 240
-    )
-      legacyErrorType = ErrorType.TIME_SHORTAGE;
-    else legacyErrorType = ErrorType.CALCULATION_MISTAKE;
+    const legacyErrorType = errorTypeFromErrorCodes(errorCodes, ErrorType.OTHER);
 
     return { errorCodes, legacyErrorType };
   }

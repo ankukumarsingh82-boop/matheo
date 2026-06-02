@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import {
+  errorTypeFromErrorCodes,
+  normalizeErrorCodes,
+} from '../../common/utils/error-classification.util';
 import { GradingService } from '../grading/grading.service';
 
 /**
@@ -86,6 +90,8 @@ export class AttemptsRepository {
       stepByStepInput,
       problemHasSteps: !!problem.expectedSolutionSteps,
     });
+    const normalizedErrorCodes = normalizeErrorCodes(errorCodes, legacyErrorType);
+    const normalizedErrorType = errorTypeFromErrorCodes(normalizedErrorCodes, legacyErrorType);
 
     // tenantId — User 로부터 lookup (denormalize).
     const user = await this.prisma.user.findUnique({
@@ -118,7 +124,7 @@ export class AttemptsRepository {
         hintUsed: dto.hintUsed === true,
         hintCount: typeof dto.hintCount === 'number' ? Math.max(0, Math.floor(dto.hintCount)) : 0,
         stepByStepInput: stepByStepInput ?? undefined,
-        errorCodes,
+        errorCodes: normalizedErrorCodes,
         deviceType,
         timeOfDay,
         stepIndex: typeof dto.stepIndex === 'number' ? dto.stepIndex : null,
@@ -132,11 +138,16 @@ export class AttemptsRepository {
     if (!isCorrect && !isRetry) {
       await this.prisma.wrongNote.upsert({
         where: { userId_problemId: { userId, problemId: dto.problemId } },
-        update: { occurrences: { increment: 1 } },
+        update: {
+          occurrences: { increment: 1 },
+          errorType: normalizedErrorType,
+          errorCodes: normalizedErrorCodes,
+        },
         create: {
           userId,
           problemId: dto.problemId,
-          errorType: legacyErrorType,
+          errorType: normalizedErrorType,
+          errorCodes: normalizedErrorCodes,
           insight: '',
           status: 'PENDING',
         },
@@ -152,8 +163,8 @@ export class AttemptsRepository {
     });
     return Object.assign(attempt, {
       isRetry,
-      errorTypeForSnapshot: legacyErrorType,
-      errorCodes,
+      errorTypeForSnapshot: normalizedErrorType,
+      errorCodes: normalizedErrorCodes,
       tenantId,
       conceptIds,
       conceptTags: conceptCodes.map((c) => c.code), // 명세서 §1-2

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { ConfigService } from '@nestjs/config';
-import { LLMValidationStatus, MasteryUpdateSource } from '@prisma/client';
+import { ErrorCode, ErrorType, LLMValidationStatus, MasteryUpdateSource } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AiService } from '../../infrastructure/ai/ai.service';
 import {
@@ -11,6 +11,10 @@ import {
   PROMPT_VERSION,
   buildAttemptAnalysisPrompt,
 } from '../../infrastructure/ai/prompts/attempt-analyze.prompt';
+import {
+  errorTypeFromErrorCodes,
+  normalizeErrorCodes,
+} from '../../common/utils/error-classification.util';
 import { MasteryTrajectoryService } from '../mastery/mastery-trajectory.service';
 import { ErrorPatternService } from '../mastery/error-pattern.service';
 
@@ -91,7 +95,7 @@ export class LLMAnalysisService {
       hintUsed: attempt.hintUsed,
       hintCount: attempt.hintCount,
       conceptTags: attempt.problem.concepts.map((pc) => pc.concept.code),
-      lang: 'ko',   // i18n 확장 시 user.locale 로 전환
+      lang: 'ko', // i18n 확장 시 user.locale 로 전환
     };
     const prompt = buildAttemptAnalysisPrompt(input);
     const inputHash = this.hashInput(input);
@@ -107,7 +111,8 @@ export class LLMAnalysisService {
       const res = await this.ai.generateText(
         {
           prompt,
-          system: 'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences.',
+          system:
+            'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences.',
           maxTokens: 800,
           temperature: 0.2,
         },
@@ -130,17 +135,26 @@ export class LLMAnalysisService {
         // 명세서 §3-4 검증 1: errorCodes 가 Problem.commonErrorCodes 또는 enum 안에 있는지.
         const allowedCodes = new Set([
           ...attempt.problem.commonErrorCodes,
-          // commonErrorCodes 가 비어있어도 enum 8종은 모두 허용 (Zod 가 이미 강제하지만 명시).
-          'SIGN','ALG','CON','FORMULA','GRAPH','UNIT','CALC','LOGIC',
+          ErrorCode.SIGN,
+          ErrorCode.ALG,
+          ErrorCode.CON,
+          ErrorCode.FORMULA,
+          ErrorCode.GRAPH,
+          ErrorCode.UNIT,
+          ErrorCode.CALC,
+          ErrorCode.LOGIC,
+          ErrorCode.TIME,
+          ErrorCode.OTHER,
         ]);
         const allErrorsAllowed = parsed.errorCodes.every((c) => allowedCodes.has(c));
 
         // 명세서 §3-4 검증 2: conceptWeakness 가 Problem.concepts (의 code) 와 매칭되는지.
         // Phase 1 단순화: 최소 1 개라도 매칭되면 OK. 매칭 안 되면 약한 신호 → NEEDS_REVIEW.
         const conceptCodes = new Set(attempt.problem.concepts.map((pc) => pc.concept.code));
-        const conceptOverlap = parsed.conceptWeakness.length === 0
-          ? true                                       // LLM 이 weakness 보고 X 면 통과
-          : parsed.conceptWeakness.some((w) => conceptCodes.has(w));
+        const conceptOverlap =
+          parsed.conceptWeakness.length === 0
+            ? true // LLM 이 weakness 보고 X 면 통과
+            : parsed.conceptWeakness.some((w) => conceptCodes.has(w));
 
         // 명세서 §3-4 임계값:
         //   confidence >= 0.75 AND 검증 통과 → VALIDATED (자동 반영)
@@ -183,14 +197,21 @@ export class LLMAnalysisService {
 
     // VALIDATED 인 경우에만 비즈니스 로직 반영.
     if (validationStatus !== LLMValidationStatus.VALIDATED || !parsed) {
-      this.logger.log(`Attempt ${attemptId} LLM analysis status=${validationStatus} — no DB mutation`);
+      this.logger.log(
+        `Attempt ${attemptId} LLM analysis status=${validationStatus} — no DB mutation`,
+      );
       return;
     }
+    const finalErrorCodes = normalizeErrorCodes(
+      parsed.errorCodes,
+      attempt.isCorrect ? null : ErrorType.OTHER,
+    );
+    const finalErrorType = errorTypeFromErrorCodes(finalErrorCodes, ErrorType.OTHER);
 
     // 1) Attempt.errorCodes 를 LLM 결과로 덮어쓰기 (rule-based 1차 추정 → LLM 검증된 값).
     await this.prisma.attempt.update({
       where: { id: attempt.id },
-      data: { errorCodes: parsed.errorCodes },
+      data: { errorCodes: finalErrorCodes },
     });
 
     // 2) ErrorPatternProfile 갱신 — LLM errorCodes 로 재계산.
@@ -205,7 +226,7 @@ export class LLMAnalysisService {
       tenantId: attempt.tenantId,
       attemptId: attempt.id,
       conceptIds,
-      errorCodes: parsed.errorCodes,
+      errorCodes: finalErrorCodes,
       isCorrect: attempt.isCorrect,
       masteryScoreByConcept: masteryByConcept,
     });
@@ -227,10 +248,17 @@ export class LLMAnalysisService {
     // 4) WrongNote.insight 갱신 (LLM reasoningSummary 로).
     await this.prisma.wrongNote.updateMany({
       where: { userId: attempt.userId, problemId: attempt.problemId },
-      data: { insight: parsed.reasoningSummary, status: 'ANALYZING' },
+      data: {
+        errorType: finalErrorType,
+        errorCodes: finalErrorCodes,
+        insight: parsed.reasoningSummary,
+        status: 'ANALYZING',
+      },
     });
 
-    this.logger.log(`Attempt ${attemptId} LLM analysis VALIDATED — errorCodes=${parsed.errorCodes.join(',')} conf=${confidenceScore.toFixed(2)}`);
+    this.logger.log(
+      `Attempt ${attemptId} LLM analysis VALIDATED — errorCodes=${finalErrorCodes.join(',')} conf=${confidenceScore.toFixed(2)}`,
+    );
   }
 
   /** Canonical JSON SHA-256 — 같은 입력 반복 호출 시 inputHash 일치. */

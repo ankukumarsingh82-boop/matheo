@@ -1,8 +1,10 @@
-import { IsEnum, IsString, IsUUID, IsOptional } from 'class-validator';
+import { ErrorCode } from '@prisma/client';
+import { IsArray, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
 import { ErrorType } from '../../../common/enums/error-type.enum';
 
 export class CreateWrongNoteDto {
   @IsUUID() problemId!: string;
   @IsEnum(ErrorType) errorType!: ErrorType;
+  @IsOptional() @IsArray() @IsEnum(ErrorCode, { each: true }) errorCodes?: ErrorCode[];
   @IsOptional() @IsString() insight?: string;
 }

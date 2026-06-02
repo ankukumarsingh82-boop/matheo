@@ -1,8 +1,14 @@
+import { ErrorCode, ErrorType } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { NoteStatus } from '../../common/enums/note-status.enum';
 import { ERROR_TYPE_LABEL_KO } from '../../common/enums/error-type.enum';
 import { DIFFICULTY_LABEL_KO } from '../../common/enums/difficulty.enum';
+import {
+  errorTypeFromErrorCodes,
+  normalizeErrorCodes,
+  primaryErrorCode,
+} from '../../common/utils/error-classification.util';
 import { Lang } from '../../common/i18n/current-lang.decorator';
 import {
   UNIT_NAME_EN,
@@ -96,6 +102,7 @@ const wrongNoteSummarySelect = {
   id: true,
   problemId: true,
   errorType: true,
+  errorCodes: true,
   insight: true,
   createdAt: true,
   similarCount: true,
@@ -131,6 +138,11 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
   const bodyKo = n.problem.body as string;
   const en = PROBLEM_EN[sourceKo];
   const problemBody = lang !== 'ko' && en?.body ? en.body : bodyKo;
+  const normalizedErrorCodes = normalizeErrorCodes(
+    n.errorCodes as ErrorCode[] | undefined,
+    n.errorType as ErrorType,
+  );
+  const resolvedErrorType = errorTypeFromErrorCodes(normalizedErrorCodes, n.errorType as ErrorType);
   return {
     id: n.id,
     problemId: n.problemId,
@@ -141,8 +153,10 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
     problemBody,
     unit: pickUnit(unitKo, lang),
     subUnit: pickSub(subUnitKo, lang),
-    errorType: pickErrorType(n.errorType, lang),
-    errorTypeRaw: n.errorType,
+    errorType: pickErrorType(resolvedErrorType, lang),
+    errorTypeRaw: resolvedErrorType,
+    errorCodes: normalizedErrorCodes,
+    primaryErrorCode: primaryErrorCode(normalizedErrorCodes, resolvedErrorType),
     insight: lang !== 'ko' ? (INSIGHT_EN[insightKo] ?? insightKo) : insightKo,
     diff: pickDifficulty(n.problem.difficulty, lang),
     date: formatDate(n.createdAt, lang),
@@ -287,7 +301,15 @@ export class WrongNotesRepository {
   }
 
   create(userId: string, dto: any) {
-    return this.prisma.wrongNote.create({ data: { userId, ...dto } });
+    const errorCodes = normalizeErrorCodes(dto.errorCodes, dto.errorType);
+    return this.prisma.wrongNote.create({
+      data: {
+        userId,
+        ...dto,
+        errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType ?? ErrorType.OTHER),
+        errorCodes,
+      },
+    });
   }
 
   updateStatus(userId: string, id: string, status: NoteStatus) {

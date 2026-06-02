@@ -1,0 +1,22 @@
+ALTER TYPE "ErrorCode" ADD VALUE IF NOT EXISTS 'TIME';
+ALTER TYPE "ErrorCode" ADD VALUE IF NOT EXISTS 'OTHER';
+
+ALTER TABLE "WrongNote"
+ADD COLUMN IF NOT EXISTS "errorCodes" "ErrorCode"[] NOT NULL DEFAULT ARRAY[]::"ErrorCode"[];
+
+UPDATE "WrongNote"
+SET "errorCodes" = CASE "errorType"
+  WHEN 'CONCEPT_MISUNDERSTANDING' THEN ARRAY['CON']::"ErrorCode"[]
+  WHEN 'CALCULATION_MISTAKE' THEN ARRAY['CALC']::"ErrorCode"[]
+  WHEN 'TIME_SHORTAGE' THEN ARRAY['TIME']::"ErrorCode"[]
+  ELSE ARRAY['OTHER']::"ErrorCode"[]
+END
+WHERE coalesce(array_length("errorCodes", 1), 0) = 0;
+
+UPDATE "Attempt"
+SET "errorCodes" = CASE
+  WHEN "durationSec" > 240 THEN ARRAY['TIME']::"ErrorCode"[]
+  ELSE ARRAY['OTHER']::"ErrorCode"[]
+END
+WHERE "isCorrect" = false
+  AND coalesce(array_length("errorCodes", 1), 0) = 0;

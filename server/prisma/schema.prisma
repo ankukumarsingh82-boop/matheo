@@ -165,6 +165,8 @@ enum ErrorCode {
   UNIT // unit conversion
   CALC // calculation mistake
   LOGIC // logical flow / case separation
+  TIME // time shortage / time-pressure collapse
+  OTHER // known mistake, but not specific enough yet
 }
 
 /// Status of a recurring-mistake pattern — expressed to the student as an "improvable state", not a fixed ability.
@@ -264,31 +266,31 @@ enum CountryCode {
 // ---------- USER ----------
 
 model User {
-  id           String       @id @default(uuid())
-  email        String       @unique
-  passwordHash String
-  name         String // e.g., Arjun
-  examDate     DateTime // exam date → D-day calculation
-  targetGrade  Int // target grade (1~9)
+  id            String       @id @default(uuid())
+  email         String       @unique
+  passwordHash  String
+  name          String // e.g., Arjun
+  examDate      DateTime // exam date → D-day calculation
+  targetGrade   Int // target grade (1~9)
   /// Grade selected at signup — used to recommend / filter units. Nullable for backward compatibility with existing users.
-  gradeLevel   GradeLevel?  @default(CLASS_12)
+  gradeLevel    GradeLevel?  @default(CLASS_12)
   /// User country — determines curriculum / currency / date format. Defaults to GLOBAL when unspecified.
-  country      CountryCode  @default(IN)
+  country       CountryCode  @default(IN)
   /// School level — corresponds to the spec's Student.schoolLevel. Derivable from gradeLevel, but storing it explicitly simplifies analytics.
-  schoolLevel  SchoolLevel?
+  schoolLevel   SchoolLevel?
   /// Study goal — onboarding screen 05. NULL = unspecified (legacy users).
-  studyGoal    StudyGoal?
+  studyGoal     StudyGoal?
   /// Role — basis for the spec §1 split UI of student / parent / teacher / admin. Defaults to STUDENT.
-  role         UserRole     @default(STUDENT)
+  role          UserRole     @default(STUDENT)
   /// Parent-child mapping (Parent → Student.id). Used only when role is PARENT.
   /// (Future phase: when a parent manages multiple children, split into a dedicated ParentChildLink model)
   childOfUserId String?
   /// Academy / institution (multi-tenant). null = solo student.
-  tenantId     String?
+  tenantId      String?
   /// Soft delete — null means active user. If set, authentication is blocked but analytics assets are preserved.
-  deletedAt    DateTime?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   tenant Tenant? @relation(fields: [tenantId], references: [id])
 
@@ -526,22 +528,23 @@ model Attempt {
 // ---------- WRONG NOTE ----------
 
 model WrongNote {
-  id           String     @id @default(uuid())
+  id           String      @id @default(uuid())
   userId       String
   problemId    String
   errorType    ErrorType
-  insight      String     @db.Text // AI insight (summary text, kept for compatibility)
+  errorCodes   ErrorCode[] @default([])
+  insight      String      @db.Text // AI insight (summary text, kept for compatibility)
   /// Structured LLM output — schema:
   ///   { rootCause: string, correctConcept: string, drillSteps: string[],
   ///     similarPatterns: string[], confidenceCalibration: 'over'|'under'|'aligned',
   ///     reviewIntervalDays: number, lang: 'ko'|'en'|'hi' }
   insightJson  Json?
-  status       NoteStatus @default(PENDING)
-  similarCount Int        @default(0)
-  occurrences  Int        @default(1) // cumulative occurrences of the same pattern
+  status       NoteStatus  @default(PENDING)
+  similarCount Int         @default(0)
+  occurrences  Int         @default(1) // cumulative occurrences of the same pattern
   masteredAt   DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   // SM-2 spaced repetition
   easinessFactor  Float     @default(2.5) // must be >= 1.3
@@ -1017,6 +1020,7 @@ model MasteryTrajectory {
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
   @@unique([userId, conceptId])
   @@index([tenantId, masteryScore])
   @@index([userId, lastAttemptAt])
@@ -1117,26 +1121,26 @@ model LLMAnalysisLog {
 ///   1 LLMAnalysisJob ↔ 0..1 LLMAnalysisLog (Log is created only on success)
 ///   When retryCount > maxRetries → FAILED, kept permanently in dead-letter (admin reprocessing target).
 model LLMAnalysisJob {
-  id             String       @id @default(uuid())
-  attemptId      String       @unique           // 1:1 — prevents duplicate enqueue of the same attempt.
-  userId         String
-  problemId      String
-  tenantId       String?
-  status         LLMJobStatus @default(PENDING)
-  retryCount     Int          @default(0)
-  maxRetries     Int          @default(3)
+  id            String       @id @default(uuid())
+  attemptId     String       @unique // 1:1 — prevents duplicate enqueue of the same attempt.
+  userId        String
+  problemId     String
+  tenantId      String?
+  status        LLMJobStatus @default(PENDING)
+  retryCount    Int          @default(0)
+  maxRetries    Int          @default(3)
   /// BullMQ job id (result of queue.add). Used to query queue state.
-  bullJobId      String?
+  bullJobId     String?
   /// Last failure reason (truncated).
-  lastError      String?      @db.Text
+  lastError     String?      @db.Text
   /// Last worker-start time — used to detect stale jobs.
-  startedAt      DateTime?
+  startedAt     DateTime?
   /// Last state-change time.
-  lastChangedAt  DateTime     @default(now())
+  lastChangedAt DateTime     @default(now())
   /// LLMAnalysisLog id created on success.
-  resultLogId    String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  resultLogId   String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   @@index([status, lastChangedAt])
   @@index([userId, status])
@@ -1211,7 +1215,7 @@ model Feedback {
   targetType FeedbackTargetType
   /// Target row id (LLMAnalysisLog / WeeklyReport / RecommendationLog / Problem.explanation, etc.).
   targetId   String
-  
+
   raterType FeedbackRaterType
   /// Rater's User.id (admin/teacher/parent are assumed to have separate accounts; for students it's their own user.id).
   raterId   String
@@ -1263,12 +1267,12 @@ enum ContentDraftStatus {
 /// One unit of content-ingestion work. Same model for both PDF upload and EBS API pull.
 /// Which source it is gets branched on sourceType; source-specific settings live in sourceConfigJson.
 model ContentIngestJob {
-  id           String              @id @default(uuid())
+  id           String @id @default(uuid())
   uploadedById String
-  uploadedBy   User                @relation("UploadedIngestJobs", fields: [uploadedById], references: [id])
+  uploadedBy   User   @relation("UploadedIngestJobs", fields: [uploadedById], references: [id])
 
   /// What is being fetched
-  sourceType   ContentSourceType
+  sourceType       ContentSourceType
   /// Free-form per-adapter configuration — e.g.:
   ///   PDF:      { fileName, fileSize, sha256, filePath }
   ///   HTTP_API: { url, authRef, query, pagination, headersRef }
@@ -1276,7 +1280,7 @@ model ContentIngestJob {
   sourceConfigJson Json
 
   /// Prevents re-running the same source — PDF=sha256, API=hash of url+query, etc. Filled by the adapter.
-  sourceDigest String  @unique
+  sourceDigest String @unique
   /// UI label (e.g., "NCERT_Math_Class_7_to_12.pdf" or "EBS API · Suneung Special · 2026").
   label        String
 
@@ -1307,42 +1311,42 @@ model ContentIngestJob {
 
 /// 3-step MC problem draft generated by the LLM. Review → approve → publish as a Problem.
 model ContentDraft {
-  id          String             @id @default(uuid())
+  id          String            @id @default(uuid())
   ingestJobId String?
-  ingestJob   ContentIngestJob?  @relation(fields: [ingestJobId], references: [id], onDelete: SetNull)
+  ingestJob   ContentIngestJob? @relation(fields: [ingestJobId], references: [id], onDelete: SetNull)
 
   /// Mapped ConceptLesson (auto-populated via class/chapter matching). If NULL, a human must map it manually.
   conceptLessonId String?
   conceptLesson   ConceptLesson? @relation(fields: [conceptLessonId], references: [id], onDelete: SetNull)
 
   /// Source label — for debugging / UI display. e.g., "NCERT · CLASS_8 · Ch5 · Ex5.1 · Q1"
-  sourceLabel    String
+  sourceLabel  String
   /// Extracted NCERT original text (also used as LLM input).
-  originalText   String  @db.Text
+  originalText String @db.Text
   /// Extracted page number (the raw text of that page can be retrieved from it).
-  sourcePage     Int?
+  sourcePage   Int?
 
   /// Raw response (JSON) generated by the LLM — entire 3-step + choices + rationale.
   aiModel        String?
   aiPromptVer    String?
   aiResponseJson Json?
   aiTokensIn     Int?
-  aiTokensOut   Int?
+  aiTokensOut    Int?
   aiCostUsd      Decimal? @db.Decimal(10, 6)
 
   /// Reviewer-edited version — the human-edited final. If NULL, aiResponseJson is used.
-  editedJson     Json?
+  editedJson Json?
 
   /// Proposed difficulty (based on LLM analysis).
   proposedDifficulty      Difficulty @default(MIDDLE)
   proposedDifficultyLevel Int        @default(3)
 
-  status         ContentDraftStatus @default(PENDING)
+  status       ContentDraftStatus @default(PENDING)
   /// Reviewer
-  reviewedById   String?
-  reviewedBy     User?  @relation("ReviewedDrafts", fields: [reviewedById], references: [id], onDelete: SetNull)
-  reviewedAt     DateTime?
-  reviewerNote   String? @db.Text
+  reviewedById String?
+  reviewedBy   User?              @relation("ReviewedDrafts", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  reviewerNote String?            @db.Text
 
   /// On approval → publish: the resulting Problem id (back-reference).
   publishedProblemId String? @unique

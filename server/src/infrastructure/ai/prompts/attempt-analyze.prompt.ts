@@ -16,14 +16,14 @@ import { ErrorCode } from '@prisma/client';
  *     - LLM 출력을 바로 비즈니스 로직에 반영 X — validation 단계 거침.
  *     - promptVersion + inputHash 모두 LLMAnalysisLog 에 저장하여
  *       prompt v3 ↔ v4 의 판단 차이를 회귀 분석 가능.
- *     - errorCodes 는 Prisma ErrorCode enum 의 8개 값만 허용 (스키마 강제).
+ *     - errorCodes 는 Prisma ErrorCode enum 값만 허용 (스키마 강제).
  */
 
 export const PROMPT_VERSION = 'attempt-analyze@v1';
 
 /**
  * Zod 스키마 — LLM 응답을 이 스키마로 검증 후에만 DB 반영.
- *   errorCodes 는 ErrorCode enum 의 8개 값 그대로.
+ *   errorCodes 는 ErrorCode enum 값 그대로.
  */
 const ErrorCodeSchema = z.enum([
   ErrorCode.SIGN,
@@ -34,6 +34,8 @@ const ErrorCodeSchema = z.enum([
   ErrorCode.UNIT,
   ErrorCode.CALC,
   ErrorCode.LOGIC,
+  ErrorCode.TIME,
+  ErrorCode.OTHER,
 ] as [ErrorCode, ...ErrorCode[]]);
 
 export const AttemptAnalysisSchema = z.object({
@@ -54,16 +56,16 @@ export interface AttemptAnalysisInput {
   problemBody: string;
   problemAnswer: string;
   problemExplanation?: string | null;
-  expectedSolutionSteps?: unknown;          // Json — 풀이 단계 시퀀스
-  commonErrorCodes: ErrorCode[];            // 출제자가 사전 분류한 흔한 오답
+  expectedSolutionSteps?: unknown; // Json — 풀이 단계 시퀀스
+  commonErrorCodes: ErrorCode[]; // 출제자가 사전 분류한 흔한 오답
   studentAnswer: string;
   isCorrect: boolean;
-  stepByStepInput: unknown;                 // string[] (학생 풀이)
+  stepByStepInput: unknown; // string[] (학생 풀이)
   responseTimeSec: number;
-  selfConfidenceScore?: number | null;      // 1~5
+  selfConfidenceScore?: number | null; // 1~5
   hintUsed: boolean;
   hintCount: number;
-  conceptTags: string[];                    // Problem 의 Concept 들의 code
+  conceptTags: string[]; // Problem 의 Concept 들의 code
   lang: 'ko' | 'en' | 'hi';
 }
 
@@ -83,6 +85,8 @@ errorCodes 가능 값 (필요한 것만 골라 최대 4개):
   UNIT     — 단위 변환 오류
   CALC     — 단순 계산 실수
   LOGIC    — 풀이 단계 누락 / 케이스 분리 실패
+  TIME     — 시간 압박으로 풀이가 무너짐
+  OTHER    — 오류는 보이지만 아직 세부 분류가 애매함
 `.trim();
 
 /**
