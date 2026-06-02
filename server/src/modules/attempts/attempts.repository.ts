@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { GradingService } from './grading.service';
+import { GradingService } from '../grading/grading.service';
 
 /**
  * AttemptsRepository — Attempt 1 row 저장 + WrongNote upsert + 이벤트 페이로드 구성.
@@ -51,24 +51,31 @@ export class AttemptsRepository {
     }
 
     // 재시도 판정 — 학습 모드에서 같은 (session, problem, stepIndex) 의 이전 attempt 가 있으면 retry.
-    const isRetry = !!(dto.studySessionId && typeof dto.stepIndex === 'number'
-      && (await this.prisma.attempt.count({
+    const isRetry = !!(
+      dto.studySessionId &&
+      typeof dto.stepIndex === 'number' &&
+      (await this.prisma.attempt.count({
         where: {
-          userId, problemId: dto.problemId,
+          userId,
+          problemId: dto.problemId,
           studySessionId: dto.studySessionId,
           stepIndex: dto.stepIndex,
         },
-      })) > 0);
+      })) > 0
+    );
 
-    const timeOfDay = typeof dto.timeOfDay === 'number'
-      ? Math.max(0, Math.min(23, Math.floor(dto.timeOfDay)))
-      : new Date().getHours();
-    const deviceType = typeof dto.deviceType === 'string'
-      && ['android', 'ios', 'web'].includes(dto.deviceType) ? dto.deviceType : null;
+    const timeOfDay =
+      typeof dto.timeOfDay === 'number'
+        ? Math.max(0, Math.min(23, Math.floor(dto.timeOfDay)))
+        : new Date().getHours();
+    const deviceType =
+      typeof dto.deviceType === 'string' && ['android', 'ios', 'web'].includes(dto.deviceType)
+        ? dto.deviceType
+        : null;
 
     // GradingService 로 rule-based errorCodes + legacyErrorType 1차 추정.
     const stepByStepInput = Array.isArray(dto.stepByStepInput) ? dto.stepByStepInput : null;
-    const { errorCodes, legacyErrorType } = this.grading.analyze({
+    const { errorCodes, legacyErrorType } = this.grading.gradeAttempt({
       isCorrect,
       distractorType,
       durationSec: dto.durationSec ?? 0,
@@ -82,22 +89,32 @@ export class AttemptsRepository {
 
     // tenantId — User 로부터 lookup (denormalize).
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }, select: { tenantId: true },
+      where: { id: userId },
+      select: { tenantId: true },
     });
     const tenantId = user?.tenantId ?? null;
 
     const attempt = await this.prisma.attempt.create({
       data: {
-        userId, problemId: dto.problemId, tenantId,
+        userId,
+        problemId: dto.problemId,
+        tenantId,
         context: dto.context ?? 'STUDY',
-        answer: answerText, isCorrect,
+        answer: answerText,
+        isCorrect,
         durationSec: dto.durationSec ?? 0,
-        responseTimeMs: typeof dto.responseTimeMs === 'number'
-          ? Math.max(0, Math.floor(dto.responseTimeMs)) : null,
-        confidence: typeof dto.confidence === 'number'
-          ? Math.max(0, Math.min(100, Math.round(dto.confidence))) : null,
-        selfConfidenceScore: typeof dto.selfConfidenceScore === 'number'
-          ? Math.max(1, Math.min(5, Math.round(dto.selfConfidenceScore))) : null,
+        responseTimeMs:
+          typeof dto.responseTimeMs === 'number'
+            ? Math.max(0, Math.floor(dto.responseTimeMs))
+            : null,
+        confidence:
+          typeof dto.confidence === 'number'
+            ? Math.max(0, Math.min(100, Math.round(dto.confidence)))
+            : null,
+        selfConfidenceScore:
+          typeof dto.selfConfidenceScore === 'number'
+            ? Math.max(1, Math.min(5, Math.round(dto.selfConfidenceScore)))
+            : null,
         hintUsed: dto.hintUsed === true,
         hintCount: typeof dto.hintCount === 'number' ? Math.max(0, Math.floor(dto.hintCount)) : 0,
         stepByStepInput: stepByStepInput ?? undefined,
@@ -117,7 +134,8 @@ export class AttemptsRepository {
         where: { userId_problemId: { userId, problemId: dto.problemId } },
         update: { occurrences: { increment: 1 } },
         create: {
-          userId, problemId: dto.problemId,
+          userId,
+          problemId: dto.problemId,
           errorType: legacyErrorType,
           insight: '',
           status: 'PENDING',
@@ -129,7 +147,8 @@ export class AttemptsRepository {
     //   명세서 §1-2: conceptTags / difficultyLevel 도 API 응답에 명시 노출 (Attempt 자체에는 정규화 안 됨, Problem 참조).
     const conceptIds = problem.concepts.map((c) => c.conceptId);
     const conceptCodes = await this.prisma.concept.findMany({
-      where: { id: { in: conceptIds } }, select: { code: true },
+      where: { id: { in: conceptIds } },
+      select: { code: true },
     });
     return Object.assign(attempt, {
       isRetry,
@@ -137,8 +156,8 @@ export class AttemptsRepository {
       errorCodes,
       tenantId,
       conceptIds,
-      conceptTags: conceptCodes.map((c) => c.code),       // 명세서 §1-2
-      difficultyLevel: problem.difficultyLevel,           // 명세서 §1-2
+      conceptTags: conceptCodes.map((c) => c.code), // 명세서 §1-2
+      difficultyLevel: problem.difficultyLevel, // 명세서 §1-2
     });
   }
 }

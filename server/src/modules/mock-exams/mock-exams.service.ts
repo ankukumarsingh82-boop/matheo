@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MockExamsRepository } from './mock-exams.repository';
-import { GradingService } from './services/grading.service';
+import { GradingService } from '../grading/grading.service';
 import { AiRecommendExamService } from './services/ai-recommend-exam.service';
 import { SubmitExamDto } from './dto/submit-exam.dto';
 import { pointsToNextGrade } from '../../common/utils/grade-calculator.util';
@@ -8,7 +8,15 @@ import { AttemptsService } from '../attempts/attempts.service';
 import { SessionContext } from '../../common/enums/session-context.enum';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { Lang } from '../../common/i18n/current-lang.decorator';
-import { PROBLEM_EN, STEP_PROMPT_EN, CHOICE_EN, SOURCE_EN, HINT_EN, CONCEPT_EN, FORMULA_EN } from '../../common/i18n/content-en';
+import {
+  PROBLEM_EN,
+  STEP_PROMPT_EN,
+  CHOICE_EN,
+  SOURCE_EN,
+  HINT_EN,
+  CONCEPT_EN,
+  FORMULA_EN,
+} from '../../common/i18n/content-en';
 
 /**
  * MockExam name → English short label.
@@ -18,13 +26,27 @@ function translateExamName(name: string): string {
   if (!name) return name;
   let s = name;
   const monthMap: Record<string, string> = {
-    '1월': 'Jan', '2월': 'Feb', '3월': 'Mar', '4월': 'Apr', '5월': 'May', '6월': 'Jun',
-    '7월': 'Jul', '8월': 'Aug', '9월': 'Sep', '10월': 'Oct', '11월': 'Nov', '12월': 'Dec',
+    '1월': 'Jan',
+    '2월': 'Feb',
+    '3월': 'Mar',
+    '4월': 'Apr',
+    '5월': 'May',
+    '6월': 'Jun',
+    '7월': 'Jul',
+    '8월': 'Aug',
+    '9월': 'Sep',
+    '10월': 'Oct',
+    '11월': 'Nov',
+    '12월': 'Dec',
   };
   for (const [k, v] of Object.entries(monthMap)) s = s.replace(k, v);
-  s = s.replace('모의평가', 'Mock').replace('학력평가', 'Practice')
-       .replace('수능', 'SAT').replace('교육청', 'Edu')
-       .replace(/\s+/g, ' ').trim();
+  s = s
+    .replace('모의평가', 'Mock')
+    .replace('학력평가', 'Practice')
+    .replace('수능', 'SAT')
+    .replace('교육청', 'Edu')
+    .replace(/\s+/g, ' ')
+    .trim();
   return s;
 }
 
@@ -58,12 +80,15 @@ function sanitizeForExam(p: any, lang: Lang = 'ko'): any {
       const choices = (s.choices ?? []).map((c: any) => {
         const choiceEn = CHOICE_EN[`${p.source}:${s.stepIndex}:${c.choiceIndex}`];
         return {
-          id: c.id, choiceIndex: c.choiceIndex,
+          id: c.id,
+          choiceIndex: c.choiceIndex,
           text: lang !== 'ko' && choiceEn ? choiceEn.text : c.text,
         };
       });
       return {
-        id: s.id, stepIndex: s.stepIndex, stepType: s.stepType,
+        id: s.id,
+        stepIndex: s.stepIndex,
+        stepType: s.stepType,
         prompt: lang !== 'ko' && promptEn ? promptEn : s.prompt,
         choices: shuffle(choices),
       };
@@ -87,14 +112,21 @@ export class MockExamsService {
     // 목표선 — 사용자 targetGrade 기반 동적 환산. 가짜 고정값 80 제거.
     // 등급당 ~8점 (1등급=96, 2등급=88, 3등급=80, 4등급=72 ...)
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }, select: { targetGrade: true },
+      where: { id: userId },
+      select: { targetGrade: true },
     });
     const target = user?.targetGrade ? Math.max(40, 100 - (user.targetGrade - 1) * 8) : null;
     return rows.map((r: any) => ({
-      name: lang !== 'ko'
-        ? translateExamName(r.mockExam.name)
-        : r.mockExam.name.replace(/^2024\s+/, '').replace('학력평가', '학평').replace('모의평가', '모평'),
-      score: r.score, grade: r.grade, target,
+      name:
+        lang !== 'ko'
+          ? translateExamName(r.mockExam.name)
+          : r.mockExam.name
+              .replace(/^2024\s+/, '')
+              .replace('학력평가', '학평')
+              .replace('모의평가', '모평'),
+      score: r.score,
+      grade: r.grade,
+      target,
     }));
   }
 
@@ -107,10 +139,13 @@ export class MockExamsService {
         id: r.id,
         name: lang !== 'ko' ? translateExamName(r.mockExam.name) : r.mockExam.name,
         date: lang !== 'ko' ? iso : dateKo,
-        score: r.score, grade: r.grade, percentile: r.percentile,
-        time: lang !== 'ko'
-          ? `${r.durationMin}min / ${r.mockExam.totalMinutes}min`
-          : `${r.durationMin}분/${r.mockExam.totalMinutes}분`,
+        score: r.score,
+        grade: r.grade,
+        percentile: r.percentile,
+        time:
+          lang !== 'ko'
+            ? `${r.durationMin}min / ${r.mockExam.totalMinutes}min`
+            : `${r.durationMin}분/${r.mockExam.totalMinutes}분`,
       };
     });
   }
@@ -141,9 +176,10 @@ export class MockExamsService {
       const key = a.problemId;
       const cur = byProblem.get(key) ?? {
         problemId: a.problemId,
-        source: lang !== 'ko' && SOURCE_EN[a.problem.source]
-          ? SOURCE_EN[a.problem.source]
-          : a.problem.source,
+        source:
+          lang !== 'ko' && SOURCE_EN[a.problem.source]
+            ? SOURCE_EN[a.problem.source]
+            : a.problem.source,
         body: a.problem.body,
         steps: [],
         allCorrect: true,
@@ -205,11 +241,11 @@ export class MockExamsService {
     }
 
     return {
-      lastScore:         last?.score ?? null,
-      expectedGrade:     last?.grade ?? null,
+      lastScore: last?.score ?? null,
+      expectedGrade: last?.grade ?? null,
       reliability,
       pointsToNextGrade: last ? pointsToNextGrade(last.score) : null,
-      percentile:        last?.percentile ?? null,
+      percentile: last?.percentile ?? null,
       // 신규 — frontend stat 라벨과 1:1 매칭.
       bestScore,
       avgScore,
@@ -232,9 +268,9 @@ export class MockExamsService {
     const result = await this.aiRec.composeTyped(userId, kind);
     const fb = (result as any).fallbackReason as string | undefined;
     const meta: Record<string, { name: string; type: any; totalMinutes: number }> = {
-      mini:        { name: 'Unit Mini Test',                  type: 'MINI',       totalMinutes: 15 },
-      'wrong-redo':{ name: 'Wrong-Redo Exam',                 type: 'WRONG_REDO', totalMinutes: 30 },
-      real:        { name: 'Full Mock Exam (Grade-wide)',     type: 'REAL',       totalMinutes: 60 },
+      mini: { name: 'Unit Mini Test', type: 'MINI', totalMinutes: 15 },
+      'wrong-redo': { name: 'Wrong-Redo Exam', type: 'WRONG_REDO', totalMinutes: 30 },
+      real: { name: 'Full Mock Exam (Grade-wide)', type: 'REAL', totalMinutes: 60 },
     };
     const m = { ...meta[kind] };
     // Override name if a fallback kicked in — keep user informed.
@@ -246,17 +282,29 @@ export class MockExamsService {
     return this.beginSession(userId, { ...m, problems: result.problems }, lang);
   }
 
-  private async beginSession(userId: string, p: {
-    name: string; type: any; totalMinutes: number;
-    problems: Array<{ id: string; source: string; difficulty: string }>;
-  }, lang: Lang = 'ko') {
+  private async beginSession(
+    userId: string,
+    p: {
+      name: string;
+      type: any;
+      totalMinutes: number;
+      problems: Array<{ id: string; source: string; difficulty: string }>;
+    },
+    lang: Lang = 'ko',
+  ) {
     if (!p.problems || p.problems.length === 0) {
       return { resultId: null, name: p.name, totalMinutes: p.totalMinutes, problems: [] };
     }
     const { result } = await this.repo.createSession(userId, {
-      name: p.name, type: p.type, totalProblems: p.problems.length, totalMinutes: p.totalMinutes,
+      name: p.name,
+      type: p.type,
+      totalProblems: p.problems.length,
+      totalMinutes: p.totalMinutes,
     });
-    const fullProblems = await this.fetchFullProblems(p.problems.map((x) => x.id), lang);
+    const fullProblems = await this.fetchFullProblems(
+      p.problems.map((x) => x.id),
+      lang,
+    );
     return {
       resultId: result.id,
       name: p.name,
@@ -288,10 +336,18 @@ export class MockExamsService {
    * choice를 선택하면 attempt 생성 + isCorrect/distractorType/rationale 즉시 반환.
    * 학습페이지의 study-sessions/:id/answer 와 동일한 흐름.
    */
-  async submitStepAnswer(userId: string, resultId: string, dto: {
-    problemId: string; choiceId: string;
-    stepIndex: number; durationSec: number; confidence?: number;
-  }, lang: Lang = 'ko') {
+  async submitStepAnswer(
+    userId: string,
+    resultId: string,
+    dto: {
+      problemId: string;
+      choiceId: string;
+      stepIndex: number;
+      durationSec: number;
+      confidence?: number;
+    },
+    lang: Lang = 'ko',
+  ) {
     const attempt = await this.attempts.create(userId, {
       problemId: dto.problemId,
       answer: '',
@@ -305,14 +361,23 @@ export class MockExamsService {
     const choice = await this.prisma.problemChoice.findUnique({
       where: { id: dto.choiceId },
       select: {
-        id: true, choiceIndex: true, text: true, isCorrect: true, distractorType: true, rationale: true,
+        id: true,
+        choiceIndex: true,
+        text: true,
+        isCorrect: true,
+        distractorType: true,
+        rationale: true,
         step: { select: { stepIndex: true, problem: { select: { source: true } } } },
       },
     });
     if (choice && lang !== 'ko' && choice.step) {
       const key = `${choice.step.problem.source}:${choice.step.stepIndex}:${choice.choiceIndex}`;
       const en = CHOICE_EN[key];
-      if (en) return { ...attempt, choice: { ...choice, text: en.text, rationale: en.rationale ?? null } };
+      if (en)
+        return {
+          ...attempt,
+          choice: { ...choice, text: en.text, rationale: en.rationale ?? null },
+        };
     }
     return { ...attempt, choice };
   }
@@ -324,7 +389,10 @@ export class MockExamsService {
   async finalize(userId: string, resultId: string) {
     const result = await this.prisma.mockExamResult.findFirstOrThrow({
       where: { id: resultId, userId },
-      include: { attempts: { include: { choice: true } }, mockExam: { select: { totalProblems: true } } },
+      include: {
+        attempts: { include: { choice: true } },
+        mockExam: { select: { totalProblems: true } },
+      },
     });
     // 한 문제당 모든 단계가 정답이어야 정답으로 카운트 (mock 채점: 부분 점수 X).
     // 단일 step 만 응시한 경우(예: AI Diagnostic) 도 동일 기준 적용 — totalSteps.size == correctSteps.size.
@@ -346,11 +414,25 @@ export class MockExamsService {
     const attemptedTotal = byProblem.size;
     const totalProblems = Math.max(intendedTotal, attemptedTotal, 1);
     const score = Math.round((correctCount / totalProblems) * 100);
-    const grade = score >= 96 ? 1 : score >= 88 ? 2 : score >= 78 ? 3 : score >= 65 ? 4 : score >= 50 ? 5 : score >= 33 ? 6 : 7;
+    const grade =
+      score >= 96
+        ? 1
+        : score >= 88
+          ? 2
+          : score >= 78
+            ? 3
+            : score >= 65
+              ? 4
+              : score >= 50
+                ? 5
+                : score >= 33
+                  ? 6
+                  : 7;
     const percentile = Math.min(99, Math.max(1, score));
-    const durationMin = Math.max(1, Math.round(
-      result.attempts.reduce((s, a) => s + (a.durationSec ?? 0), 0) / 60,
-    ));
+    const durationMin = Math.max(
+      1,
+      Math.round(result.attempts.reduce((s, a) => s + (a.durationSec ?? 0), 0) / 60),
+    );
     const saved = await this.repo.saveResult(resultId, { score, grade, percentile, durationMin });
     return {
       ...saved,
@@ -398,7 +480,7 @@ export class MockExamsService {
         });
       }
     }
-    const graded = await this.grading.grade(userId, resultId, dto);
+    const graded = await this.grading.gradeMockExamResult(resultId, dto);
     return this.repo.saveResult(resultId, graded);
   }
 }
