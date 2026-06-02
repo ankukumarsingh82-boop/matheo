@@ -1115,6 +1115,7 @@ model LLMAnalysisLog {
   @@index([userId, createdAt])
   @@index([attemptId])
   @@index([promptVersion, modelName])
+  @@index([promptVersion, inputHash, validationStatus, createdAt])
 }
 
 /// DB tracking for BullMQ LLM analysis jobs — persistent record separate from queue state.

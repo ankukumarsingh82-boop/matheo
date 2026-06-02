@@ -1,9 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { ConfigService } from '@nestjs/config';
-import { ErrorCode, ErrorType, LLMValidationStatus, MasteryUpdateSource } from '@prisma/client';
+import {
+  ErrorCode,
+  ErrorType,
+  LLMValidationStatus,
+  MasteryUpdateSource,
+  Prisma,
+} from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AiService } from '../../infrastructure/ai/ai.service';
+import { RedisService } from '../../infrastructure/redis/redis.service';
 import {
   AttemptAnalysis,
   AttemptAnalysisInput,
@@ -17,6 +24,14 @@ import {
 } from '../../common/utils/error-classification.util';
 import { MasteryTrajectoryService } from '../mastery/mastery-trajectory.service';
 import { ErrorPatternService } from '../mastery/error-pattern.service';
+
+type AnalysisRawOutput = {
+  raw?: string;
+  parseError: string | null;
+  cacheHit?: boolean;
+  cacheSource?: 'redis' | 'db';
+  reusedFromLogId?: string | null;
+};
 
 /**
  * LLMAnalysisService — 명세서 Flow 3 (LLM 분석) 의 핵심 구현.
@@ -44,6 +59,7 @@ import { ErrorPatternService } from '../mastery/error-pattern.service';
 @Injectable()
 export class LLMAnalysisService {
   private readonly logger = new Logger(LLMAnalysisService.name);
+  private static readonly RESULT_CACHE_TTL_SEC = 7 * 24 * 60 * 60;
   /**
    * 명세서 §3-4 권장 임계값:
    *   confidenceScore >= 0.75 → 자동 반영 (VALIDATED)
@@ -56,6 +72,7 @@ export class LLMAnalysisService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiService,
+    private readonly redis: RedisService,
     private readonly config: ConfigService,
     private readonly trajectory: MasteryTrajectoryService,
     private readonly errorPattern: ErrorPatternService,
@@ -101,85 +118,105 @@ export class LLMAnalysisService {
     const inputHash = this.hashInput(input);
     const modelName = this.config.get<string>('ai.llm.model') ?? 'gpt-5.4-mini';
 
-    let raw: string;
+    let rawOutput: AnalysisRawOutput;
     let parsed: AttemptAnalysis | null = null;
     let validationStatus: LLMValidationStatus = LLMValidationStatus.PENDING;
     let confidenceScore = 0;
     let parseErrorMessage: string | null = null;
 
-    try {
-      const res = await this.ai.generateText(
-        {
-          prompt,
-          system:
-            'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences.',
-          maxTokens: 800,
-          temperature: 0.2,
-        },
-        { userId: attempt.userId },
-      );
-      raw = res.text;
+    const reused = await this.lookupReusableAnalysis(inputHash);
+    if (reused) {
+      parsed = reused.parsed;
+      validationStatus = reused.validationStatus;
+      confidenceScore = reused.confidenceScore;
+      rawOutput = {
+        cacheHit: true,
+        cacheSource: reused.source,
+        reusedFromLogId: reused.reusedFromLogId,
+        parseError: null,
+      };
+    } else {
+      try {
+        const res = await this.ai.generateText(
+          {
+            prompt,
+            system:
+              'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences.',
+            maxTokens: 800,
+            temperature: 0.2,
+          },
+          { userId: attempt.userId },
+        );
+        const raw = res.text;
+        rawOutput = { raw, parseError: null };
 
-      // JSON 파싱 — 코드펜스/주변 텍스트 제거 후 파싱.
-      const jsonMatch = raw.match(/\{[\s\S]*\}/);
-      const jsonStr = jsonMatch ? jsonMatch[0] : raw;
-      const parsedJson = JSON.parse(jsonStr);
-      const validated = AttemptAnalysisSchema.safeParse(parsedJson);
-      if (!validated.success) {
-        validationStatus = LLMValidationStatus.REJECTED;
-        parseErrorMessage = validated.error.message.slice(0, 500);
-      } else {
-        parsed = validated.data;
-        confidenceScore = parsed.confidenceScore;
-
-        // 명세서 §3-4 검증 1: errorCodes 가 Problem.commonErrorCodes 또는 enum 안에 있는지.
-        const allowedCodes = new Set([
-          ...attempt.problem.commonErrorCodes,
-          ErrorCode.SIGN,
-          ErrorCode.ALG,
-          ErrorCode.CON,
-          ErrorCode.FORMULA,
-          ErrorCode.GRAPH,
-          ErrorCode.UNIT,
-          ErrorCode.CALC,
-          ErrorCode.LOGIC,
-          ErrorCode.TIME,
-          ErrorCode.OTHER,
-        ]);
-        const allErrorsAllowed = parsed.errorCodes.every((c) => allowedCodes.has(c));
-
-        // 명세서 §3-4 검증 2: conceptWeakness 가 Problem.concepts (의 code) 와 매칭되는지.
-        // Phase 1 단순화: 최소 1 개라도 매칭되면 OK. 매칭 안 되면 약한 신호 → NEEDS_REVIEW.
-        const conceptCodes = new Set(attempt.problem.concepts.map((pc) => pc.concept.code));
-        const conceptOverlap =
-          parsed.conceptWeakness.length === 0
-            ? true // LLM 이 weakness 보고 X 면 통과
-            : parsed.conceptWeakness.some((w) => conceptCodes.has(w));
-
-        // 명세서 §3-4 임계값:
-        //   confidence >= 0.75 AND 검증 통과 → VALIDATED (자동 반영)
-        //   0.5 ~ 0.75 또는 conceptWeakness 매칭 X → NEEDS_REVIEW
-        //   confidence < 0.5 또는 errorCodes 범위 밖 → REJECTED
-        if (!allErrorsAllowed) {
+        // JSON 파싱 — 코드펜스/주변 텍스트 제거 후 파싱.
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        const jsonStr = jsonMatch ? jsonMatch[0] : raw;
+        const parsedJson = JSON.parse(jsonStr);
+        const validated = AttemptAnalysisSchema.safeParse(parsedJson);
+        if (!validated.success) {
           validationStatus = LLMValidationStatus.REJECTED;
-          parseErrorMessage = `LLM errorCodes outside allowed set: ${parsed.errorCodes.join(',')}`;
-        } else if (confidenceScore < LLMAnalysisService.NEEDS_REVIEW) {
-          validationStatus = LLMValidationStatus.REJECTED;
-        } else if (confidenceScore < LLMAnalysisService.AUTO_APPLY || !conceptOverlap) {
-          validationStatus = LLMValidationStatus.NEEDS_REVIEW;
+          parseErrorMessage = validated.error.message.slice(0, 500);
+          rawOutput.parseError = parseErrorMessage;
         } else {
-          validationStatus = LLMValidationStatus.VALIDATED;
+          parsed = validated.data;
+          confidenceScore = parsed.confidenceScore;
+
+          // 명세서 §3-4 검증 1: errorCodes 가 Problem.commonErrorCodes 또는 enum 안에 있는지.
+          const allowedCodes = new Set([
+            ...attempt.problem.commonErrorCodes,
+            ErrorCode.SIGN,
+            ErrorCode.ALG,
+            ErrorCode.CON,
+            ErrorCode.FORMULA,
+            ErrorCode.GRAPH,
+            ErrorCode.UNIT,
+            ErrorCode.CALC,
+            ErrorCode.LOGIC,
+            ErrorCode.TIME,
+            ErrorCode.OTHER,
+          ]);
+          const allErrorsAllowed = parsed.errorCodes.every((c) => allowedCodes.has(c));
+
+          // 명세서 §3-4 검증 2: conceptWeakness 가 Problem.concepts (의 code) 와 매칭되는지.
+          // Phase 1 단순화: 최소 1 개라도 매칭되면 OK. 매칭 안 되면 약한 신호 → NEEDS_REVIEW.
+          const conceptCodes = new Set(attempt.problem.concepts.map((pc) => pc.concept.code));
+          const conceptOverlap =
+            parsed.conceptWeakness.length === 0
+              ? true // LLM 이 weakness 보고 X 면 통과
+              : parsed.conceptWeakness.some((w) => conceptCodes.has(w));
+
+          // 명세서 §3-4 임계값:
+          //   confidence >= 0.75 AND 검증 통과 → VALIDATED (자동 반영)
+          //   0.5 ~ 0.75 또는 conceptWeakness 매칭 X → NEEDS_REVIEW
+          //   confidence < 0.5 또는 errorCodes 범위 밖 → REJECTED
+          if (!allErrorsAllowed) {
+            validationStatus = LLMValidationStatus.REJECTED;
+            parseErrorMessage = `LLM errorCodes outside allowed set: ${parsed.errorCodes.join(',')}`;
+            rawOutput.parseError = parseErrorMessage;
+          } else if (confidenceScore < LLMAnalysisService.NEEDS_REVIEW) {
+            validationStatus = LLMValidationStatus.REJECTED;
+          } else if (confidenceScore < LLMAnalysisService.AUTO_APPLY || !conceptOverlap) {
+            validationStatus = LLMValidationStatus.NEEDS_REVIEW;
+          } else {
+            validationStatus = LLMValidationStatus.VALIDATED;
+          }
         }
+      } catch (err) {
+        rawOutput = {
+          raw: JSON.stringify({ error: (err as Error).message }),
+          parseError: null,
+        };
+        validationStatus = LLMValidationStatus.REJECTED;
+        parseErrorMessage = (err as Error).message;
+        rawOutput.parseError = parseErrorMessage;
+        this.logger.warn(`LLM analyzeAttempt error for ${attemptId}: ${parseErrorMessage}`);
       }
-    } catch (err) {
-      raw = JSON.stringify({ error: (err as Error).message });
-      validationStatus = LLMValidationStatus.REJECTED;
-      parseErrorMessage = (err as Error).message;
-      this.logger.warn(`LLM analyzeAttempt error for ${attemptId}: ${parseErrorMessage}`);
     }
 
     // LLMAnalysisLog 무조건 1 row 저장.
-    await this.prisma.lLMAnalysisLog.create({
+    const log = await this.prisma.lLMAnalysisLog.create({
       data: {
         userId: attempt.userId,
         attemptId: attempt.id,
@@ -188,12 +225,13 @@ export class LLMAnalysisService {
         modelName,
         promptVersion: PROMPT_VERSION,
         inputHash,
-        rawOutput: { raw, parseError: parseErrorMessage },
+        rawOutput: rawOutput as Prisma.InputJsonObject,
         parsedOutput: (parsed as unknown as object) ?? { rejected: true },
         confidenceScore,
         validationStatus,
       },
     });
+    await this.storeReusableAnalysis(inputHash, log.id, parsed, validationStatus, confidenceScore);
 
     // VALIDATED 인 경우에만 비즈니스 로직 반영.
     if (validationStatus !== LLMValidationStatus.VALIDATED || !parsed) {
@@ -263,7 +301,168 @@ export class LLMAnalysisService {
 
   /** Canonical JSON SHA-256 — 같은 입력 반복 호출 시 inputHash 일치. */
   private hashInput(input: AttemptAnalysisInput): string {
-    const canonical = JSON.stringify(input, Object.keys(input).sort());
+    const canonical = JSON.stringify(this.canonicalize(input));
     return createHash('sha256').update(canonical).digest('hex');
+  }
+
+  private canonicalize(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      return value.map((item) => this.canonicalize(item));
+    }
+    if (value && typeof value === 'object') {
+      return Object.keys(value as Record<string, unknown>)
+        .sort()
+        .reduce<Record<string, unknown>>((acc, key) => {
+          acc[key] = this.canonicalize((value as Record<string, unknown>)[key]);
+          return acc;
+        }, {});
+    }
+    return value;
+  }
+
+  private async lookupReusableAnalysis(inputHash: string): Promise<{
+    parsed: AttemptAnalysis;
+    validationStatus:
+      | typeof LLMValidationStatus.VALIDATED
+      | typeof LLMValidationStatus.NEEDS_REVIEW;
+    confidenceScore: number;
+    reusedFromLogId: string | null;
+    source: 'redis' | 'db';
+  } | null> {
+    const cacheKey = this.cacheKey(inputHash);
+    const cached = await this.redis.get(cacheKey);
+    if (cached) {
+      try {
+        const parsedCache = JSON.parse(cached) as {
+          parsed: unknown;
+          validationStatus: LLMValidationStatus;
+          confidenceScore: number;
+          reusedFromLogId: string | null;
+        };
+        const validated = this.toReusableAnalysis(
+          parsedCache.parsed,
+          parsedCache.validationStatus,
+          parsedCache.confidenceScore,
+        );
+        if (validated) {
+          return {
+            ...validated,
+            reusedFromLogId: parsedCache.reusedFromLogId ?? null,
+            source: 'redis',
+          };
+        }
+      } catch (err) {
+        this.logger.warn(`LLM reusable cache parse failed for ${inputHash}: ${(err as Error).message}`);
+      }
+    }
+
+    const since = new Date(Date.now() - LLMAnalysisService.RESULT_CACHE_TTL_SEC * 1000);
+    const existing = await this.prisma.lLMAnalysisLog.findFirst({
+      where: {
+        promptVersion: PROMPT_VERSION,
+        inputHash,
+        validationStatus: { in: [LLMValidationStatus.VALIDATED, LLMValidationStatus.NEEDS_REVIEW] },
+        createdAt: { gte: since },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        parsedOutput: true,
+        validationStatus: true,
+        confidenceScore: true,
+      },
+    });
+    if (!existing) {
+      return null;
+    }
+
+    const reusable = this.toReusableAnalysis(
+      existing.parsedOutput,
+      existing.validationStatus,
+      existing.confidenceScore,
+    );
+    if (!reusable) {
+      return null;
+    }
+
+    await this.redis.set(
+      cacheKey,
+      JSON.stringify({
+        parsed: reusable.parsed,
+        validationStatus: reusable.validationStatus,
+        confidenceScore: reusable.confidenceScore,
+        reusedFromLogId: existing.id,
+      }),
+      LLMAnalysisService.RESULT_CACHE_TTL_SEC,
+    );
+
+    return {
+      ...reusable,
+      reusedFromLogId: existing.id,
+      source: 'db',
+    };
+  }
+
+  private async storeReusableAnalysis(
+    inputHash: string,
+    logId: string,
+    parsed: AttemptAnalysis | null,
+    validationStatus: LLMValidationStatus,
+    confidenceScore: number,
+  ) {
+    if (!parsed) {
+      return;
+    }
+    if (
+      validationStatus !== LLMValidationStatus.VALIDATED &&
+      validationStatus !== LLMValidationStatus.NEEDS_REVIEW
+    ) {
+      return;
+    }
+
+    await this.redis.set(
+      this.cacheKey(inputHash),
+      JSON.stringify({
+        parsed,
+        validationStatus,
+        confidenceScore,
+        reusedFromLogId: logId,
+      }),
+      LLMAnalysisService.RESULT_CACHE_TTL_SEC,
+    );
+  }
+
+  private toReusableAnalysis(
+    parsedOutput: unknown,
+    validationStatus: LLMValidationStatus,
+    confidenceScore: number,
+  ): {
+    parsed: AttemptAnalysis;
+    validationStatus:
+      | typeof LLMValidationStatus.VALIDATED
+      | typeof LLMValidationStatus.NEEDS_REVIEW;
+    confidenceScore: number;
+  } | null {
+    if (
+      validationStatus !== LLMValidationStatus.VALIDATED &&
+      validationStatus !== LLMValidationStatus.NEEDS_REVIEW
+    ) {
+      return null;
+    }
+
+    const validated = AttemptAnalysisSchema.safeParse(parsedOutput);
+    if (!validated.success) {
+      return null;
+    }
+
+    return {
+      parsed: validated.data,
+      validationStatus,
+      confidenceScore,
+    };
+  }
+
+  private cacheKey(inputHash: string) {
+    return `llm-analysis:attempt:${PROMPT_VERSION}:${inputHash}`;
   }
 }
