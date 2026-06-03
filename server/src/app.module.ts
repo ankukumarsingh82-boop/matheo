@@ -13,6 +13,7 @@ import aiApiConfig from './config/ai-api.config';
 import storageConfig from './config/storage.config';
 import mathHelperConfig from './config/math-helper.config';
 import mathOcrConfig from './config/math-ocr.config';
+import agentsConfig from './config/agents.config';
 
 // infrastructure (전역)
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -50,6 +51,7 @@ import { DiagnosticModule } from './modules/diagnostic/diagnostic.module';
 import { ContentIngestModule } from './modules/content-ingest/content-ingest.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
+import { AgentsModule } from './modules/agents/agents.module';
 
 const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [LlmAnalysisModule];
 
@@ -57,7 +59,17 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathOcrConfig],
+      load: [
+        appConfig,
+        dbConfig,
+        redisConfig,
+        jwtConfig,
+        aiApiConfig,
+        storageConfig,
+        mathHelperConfig,
+        mathOcrConfig,
+        agentsConfig,
+      ],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -99,6 +111,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     ContentIngestModule,
     UploadsModule,
     MathHelperModule,
+    AgentsModule,
   ],
 })
 export class AppModule {}

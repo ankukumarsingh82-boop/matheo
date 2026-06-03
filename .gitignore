@@ -10,6 +10,7 @@ node_modules/
 .env.local
 **/.env
 **/.env.local
+.env.agent-tool.credentials
 # OS / Editor
 .DS_Store
 .vscode/
