@@ -91,7 +91,7 @@ const ko = {
   'reg.parent.childEmail': '자녀의 가입 이메일',
   'reg.parent.childEmail.hint': '자녀가 먼저 가입해야 매칭됩니다.',
 
-  'reg.teacher.tenantCode': '학원/기관 코드 (선택)',
+  'reg.teacher.tenantCode': '기관 초대 코드 (선택)',
   'reg.teacher.tenantCode.hint': '코드가 없으면 개인(solo) 강사로 가입됩니다.',
 
   'reg.step3.eyebrow': '03단계 · 개인정보',
@@ -560,8 +560,8 @@ const en: typeof ko = {
   'reg.parent.childEmail': 'Child\'s registered email',
   'reg.parent.childEmail.hint': 'Your child must sign up first so we can link the accounts.',
 
-  'reg.teacher.tenantCode': 'Institute code (optional)',
-  'reg.teacher.tenantCode.hint': 'Leave blank to sign up as a solo tutor.',
+  'reg.teacher.tenantCode': 'Institute invite code (optional)',
+  'reg.teacher.tenantCode.hint': 'Ask your institute admin for the invite code, or leave blank to sign up solo.',
 
   'reg.step3.eyebrow': 'Step 03 · Privacy',
   'reg.step3.title': 'Your data, your call.',
@@ -1031,8 +1031,8 @@ const hi: Partial<typeof ko> = {
   'reg.parent.childEmail': 'बच्चे का पंजीकृत ईमेल',
   'reg.parent.childEmail.hint': 'बच्चे को पहले साइन अप करना होगा ताकि हम खातों को जोड़ सकें।',
 
-  'reg.teacher.tenantCode': 'संस्थान कोड (वैकल्पिक)',
-  'reg.teacher.tenantCode.hint': 'कोड न डालने पर सोलो ट्यूटर के रूप में पंजीकरण।',
+  'reg.teacher.tenantCode': 'संस्थान आमंत्रण कोड (वैकल्पिक)',
+  'reg.teacher.tenantCode.hint': 'संस्थान से मिला आमंत्रण कोड डालें, या खाली छोड़कर सोलो ट्यूटर बनें।',
 
   'reg.step3.eyebrow': 'चरण 03 · गोपनीयता',
   'reg.step3.title': 'आपका डेटा, आपका फ़ैसला।',

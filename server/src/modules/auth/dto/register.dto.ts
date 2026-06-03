@@ -25,7 +25,7 @@ export class RegisterDto {
   /** PARENT 일 때만 사용. 자녀(이미 가입한 STUDENT)의 이메일. */
   @IsOptional() @IsEmail() childEmail?: string;
 
-  /** TEACHER 일 때만 사용. 학원/기관 코드 (Tenant.code). 없으면 solo 교사. */
+  /** TEACHER 일 때만 사용. 기관 초대 코드. 없으면 solo 교사. */
   @IsOptional() @IsString() tenantCode?: string;
 
   // ─── STUDENT 만 의미 — PARENT/TEACHER 일 때는 무시 ─────────────

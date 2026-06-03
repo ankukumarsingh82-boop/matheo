@@ -945,6 +945,7 @@ model Tenant {
   name         String // "Mathēma Academy"
   /// Short code for URL / login (e.g., "mathema", "demo-academy").
   code         String   @unique
+  joinToken    String   @unique
   /// Operator contact (optional).
   contactEmail String?
   /// 'active' | 'suspended' — tenant-level deactivation.

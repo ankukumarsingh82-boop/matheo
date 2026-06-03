@@ -392,7 +392,7 @@ function StepTeacher({ tenantCode, setTenantCode, t }: any) {
       </div>
       <div className="field">
         <label>{t('reg.teacher.tenantCode')}</label>
-        <input value={tenantCode} onChange={(e) => setTenantCode(e.target.value)} placeholder="MATHEMA-A1B2" />
+        <input value={tenantCode} onChange={(e) => setTenantCode(e.target.value)} placeholder="8F9C2D41A7B34E6F92A1C4D8" />
         <span className="caption" style={{ marginTop: 6 }}>{t('reg.teacher.tenantCode.hint')}</span>
       </div>
     </>

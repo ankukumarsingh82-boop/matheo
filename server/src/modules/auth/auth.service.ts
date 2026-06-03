@@ -70,9 +70,12 @@ export class AuthService {
       let tenantId: string | null = null;
       if (role === 'TEACHER' && dto.tenantCode) {
         const tenant = await this.prisma.tenant.findUnique({
-          where: { code: dto.tenantCode.trim() },
+          where: { joinToken: this.normalizeTenantJoinToken(dto.tenantCode) },
+          select: { id: true, status: true },
         });
-        if (!tenant) throw new BadRequestException('invalid tenant code');
+        if (!tenant || tenant.status !== 'active') {
+          throw new BadRequestException('invalid institute invite code');
+        }
         tenantId = tenant.id;
       }
 
@@ -710,6 +713,10 @@ export class AuthService {
 
   private normalizeEmail(email: string) {
     return email.trim().toLowerCase();
+  }
+
+  private normalizeTenantJoinToken(value: string) {
+    return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
 
   private errorMessage(error: unknown) {
