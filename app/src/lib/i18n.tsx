@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { translations, TranslationKey } from './translations';
 
-export type Lang = 'ko' | 'en' | 'hi';
+export type Lang = 'en' | 'hi';
 
 type I18nContext = {
   lang: Lang;
@@ -12,24 +12,11 @@ type I18nContext = {
 const Ctx = createContext<I18nContext | null>(null);
 const STORAGE_KEY = 'mathema.lang';
 
-/**
- * 다국어 컨텍스트 — UI 라벨 번역 (ko/en).
- *
- * 백엔드 생성 텍스트(문제 본문·AI 코치 메시지·distractor rationale 등)는
- * KO/EN 양방향 사전(content-en.ts) 으로 동시 지원.
- * 1차 launch 인도 시장: EN 디폴트, 명시적 한국어 사용자만 KO.
- *
- * 사용:
- *   const { t, lang, setLang } = useT();
- *   <h1>{t('nav.dashboard')}</h1>
- */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     if (typeof window === 'undefined') return 'en';
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'ko' || saved === 'en' || saved === 'hi') return saved;
-    // 인도 PoC 디폴트 = EN. 브라우저 언어가 hi 이면 hi, 그 외 (ko 포함)는 모두 EN.
-    // KO 는 사용자가 토글로 명시 선택해야만 활성화 (한국인 개발자 편의용 — 제품 타깃은 인도 EN/HI).
+    if (saved === 'en' || saved === 'hi') return saved;
     const nav = navigator.language.toLowerCase();
     if (nav.startsWith('hi')) return 'hi';
     return 'en';
@@ -54,10 +41,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = (key: TranslationKey, params?: Record<string, string | number>): string => {
     const dict = translations[lang] as Record<string, string>;
-    // HI 가 누락된 키는 EN 으로, EN도 없으면 KO 로, 모두 없으면 key 그대로.
     const en = translations.en as Record<string, string>;
-    const ko = translations.ko as Record<string, string>;
-    let str = dict[key] ?? en[key] ?? ko[key] ?? key;
+    let str = dict[key] ?? en[key] ?? key;
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));

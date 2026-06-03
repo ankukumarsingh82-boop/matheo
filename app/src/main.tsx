@@ -36,7 +36,7 @@ initCapacitorBridge().catch(() => { /* ignore */ });
  * which wipes the page and looks like "Backspace doesn't work" to the user.
  *
  * Policy:
- *   - IME composition (Korean / Japanese / Chinese): never interfere — let the
+ *   - IME composition (Hindi / Japanese / Chinese and other IMEs): never interfere — let the
  *     IME consume the key to delete jamo / kana / hanzi normally.
  *   - <input>, <textarea>, contenteditable: never prevent default (normal char
  *     deletion).
@@ -44,7 +44,7 @@ initCapacitorBridge().catch(() => { /* ignore */ });
  */
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Backspace') return;
-  // IME composition — Korean Hangul jamo deletion, Japanese romaji, etc.
+  // IME composition — Indic scripts, Japanese romaji, etc.
   // Letting the browser handle it is mandatory or composition state breaks.
   if (e.isComposing || (e as KeyboardEvent).keyCode === 229) return;
 

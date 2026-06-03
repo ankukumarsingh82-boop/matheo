@@ -104,7 +104,7 @@ api.interceptors.request.use((cfg) => {
   // 현재 i18n 언어를 매 요청마다 자동 첨부
   try {
     const lang = localStorage.getItem('mathema.lang');
-    if (lang === 'ko' || lang === 'en' || lang === 'hi') {
+    if (lang === 'en' || lang === 'hi') {
       cfg.headers['Accept-Language'] = lang;
     }
   } catch { /* ignore */ }

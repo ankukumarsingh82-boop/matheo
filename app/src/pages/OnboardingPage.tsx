@@ -85,7 +85,7 @@ function mapSessionStep(step: string | null | undefined): StepKey {
 }
 
 function normalizeLang(value: string | null | undefined): Lang {
-  return value === 'hi' || value === 'ko' ? value : 'en';
+  return value === 'hi' ? value : 'en';
 }
 
 function daysUntil(date: string) {
@@ -185,25 +185,21 @@ export default function OnboardingPage() {
   }, [booting, params, ready, step, user]);
 
   const copy = useMemo(() => {
-    const languageName = flowLang === 'hi' ? 'Hindi' : flowLang === 'ko' ? 'Korean' : 'English';
+    const languageName = flowLang === 'hi' ? 'Hindi' : 'English';
     return {
-      welcomeEyebrow: flowLang === 'hi' ? 'शुरुआत' : flowLang === 'ko' ? '시작' : 'Fast setup',
+      welcomeEyebrow: flowLang === 'hi' ? 'शुरुआत' : 'Fast setup',
       welcomeTitle:
         flowLang === 'hi'
           ? 'पहले पाँच मिनट में शुरू करें।'
-          : flowLang === 'ko'
-            ? '5분 안에 시작하세요.'
-            : 'Get to value in five minutes.',
+          : 'Get to value in five minutes.',
       welcomeBody:
         flowLang === 'hi'
           ? 'खाता बनाएं, ईमेल सत्यापित करें और अपना पहला अध्ययन पथ शुरू करें।'
-          : flowLang === 'ko'
-            ? '계정을 만들고 이메일을 확인한 뒤 바로 학습을 시작하세요.'
-            : 'Create your account, verify your email, and start learning without the long quiz upfront.',
+          : 'Create your account, verify your email, and start learning without the long quiz upfront.',
       languageCaption: `Interface language: ${languageName}`,
-      roleTitle: flowLang === 'hi' ? 'आप यहाँ किस भूमिका में हैं?' : flowLang === 'ko' ? '어떤 역할로 사용할까요?' : 'How will you use Matheo?',
-      profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : flowLang === 'ko' ? '기본 프로필을 마무리하세요' : 'Finish the basics',
-      finish: flowLang === 'hi' ? 'ऐप खोलें' : flowLang === 'ko' ? '앱 열기' : 'Open Matheo',
+      roleTitle: flowLang === 'hi' ? 'आप यहाँ किस भूमिका में हैं?' : 'How will you use Matheo?',
+      profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
+      finish: flowLang === 'hi' ? 'ऐप खोलें' : 'Open Matheo',
     };
   }, [flowLang]);
 
@@ -812,7 +808,6 @@ function LanguagePicker({ value, onChange }: { value: Lang; onChange: (value: La
   const options: Array<{ value: Lang; label: string; caption: string }> = [
     { value: 'en', label: 'English', caption: 'Default for NCERT content' },
     { value: 'hi', label: 'Hindi', caption: 'Useful for Hindi-first learners' },
-    { value: 'ko', label: 'Korean', caption: 'Available for team and legacy users' },
   ];
 
   return (

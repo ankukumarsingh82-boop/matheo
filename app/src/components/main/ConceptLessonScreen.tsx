@@ -229,9 +229,9 @@ function ConceptPhase({ steps, bigIdea, onContinue, ctaLabel }: {
 function ConceptStepBlock({ step }: { step: ConceptStep }) {
   const tone = STEP_TONE[step.kind] ?? STEP_TONE.ABSTRACT;
   const mc = step.misconception;
-  const hasMisconception = !!(mc && (mc.wrongEn || mc.whyEn || mc.correctEn || mc.wrongKo || mc.whyKo || mc.correctKo));
+  const hasMisconception = !!(mc && (mc.wrongEn || mc.whyEn || mc.correctEn));
   const hasWorked = !!(step.workedSteps && step.workedSteps.length > 0);
-  const reflectList = step.reflectPrompts?.promptsEn ?? step.reflectPrompts?.promptsKo ?? [];
+  const reflectList = step.reflectPrompts?.promptsEn ?? [];
   const hasReflect = reflectList.length > 0;
 
   // 의미 있는 콘텐츠가 하나도 없으면 통째로 숨김 (빈 껍데기 카드 방지).
@@ -301,9 +301,9 @@ function BulletizedMathText({ text }: { text: string }) {
 
 function Misconception({ data }: { data: ConceptStep['misconception'] }) {
   if (!data) return null;
-  const wrong = data.wrongEn || data.wrongKo;
-  const why = data.whyEn || data.whyKo;
-  const correct = data.correctEn || data.correctKo;
+  const wrong = data.wrongEn;
+  const why = data.whyEn;
+  const correct = data.correctEn;
   if (!wrong && !why && !correct) return null;
   return (
     <div className="card" style={{ marginTop: 10, padding: 14, borderColor: 'var(--p-danger)' }}>
@@ -328,7 +328,7 @@ function WorkedExample({ steps }: { steps: NonNullable<ConceptStep['workedSteps'
             <span className="chip primary" style={{ fontSize: 10.5, padding: '2px 8px' }}>STEP {i + 1}</span>
           </div>
           <div className="math-big" style={{ fontSize: 16 }}><MathText text={s.math} /></div>
-          <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--p-ink-2)' }}><MathText text={s.narrationEn || s.narrationKo} /></div>
+          <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--p-ink-2)' }}><MathText text={s.narrationEn} /></div>
         </div>
       ))}
     </div>

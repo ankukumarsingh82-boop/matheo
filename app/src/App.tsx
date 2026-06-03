@@ -11,9 +11,7 @@ import { trackPageView } from './lib/analytics';
  *   /login      → sage 로그인
  *   /app/*      → MainAppPage (5탭 + lesson + settings)
  *
- *   옛 web UI (StudentDashboard / ParentDashboard / TeacherDashboard /
- *   ConceptHub / 옛 ConceptLessonPage / MathLearningApp) 는 라우팅에서 제외 —
- *   소스는 보존하되 진입 차단.
+ *   옛 web UI 는 제거됨. 앱은 단일 /app 진입점만 유지한다.
  *
  *   /settings, /learn/:code 는 sage 화면으로 redirect 처리 (외부 링크 호환).
  */
