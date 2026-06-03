@@ -78,5 +78,12 @@ export class AuthController {
 function requestContext(req: any) {
   const ip = (req?.ip ?? req?.headers?.['x-forwarded-for'] ?? null) as string | null;
   const ua = (req?.headers?.['user-agent'] ?? null) as string | null;
-  return { ip: ip ?? undefined, ua: ua ?? undefined };
+  const deviceIdHeader = req?.headers?.['x-device-id'];
+  const deviceId =
+    typeof deviceIdHeader === 'string'
+      ? deviceIdHeader
+      : Array.isArray(deviceIdHeader)
+        ? deviceIdHeader[0]
+        : null;
+  return { ip: ip ?? undefined, ua: ua ?? undefined, deviceId: deviceId ?? undefined };
 }

@@ -15,6 +15,33 @@ export const api = axios.create({
 
 const TOKEN_KEY = 'mathema.access';
 const REFRESH_KEY = 'mathema.refresh';
+const DEVICE_ID_KEY = 'mathema.device';
+let memoryDeviceId: string | null = null;
+
+function createDeviceId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `device-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+}
+
+function getDeviceId(): string {
+  if (memoryDeviceId) return memoryDeviceId;
+  try {
+    const current = sessionStorage.getItem(DEVICE_ID_KEY);
+    if (current) {
+      memoryDeviceId = current;
+      return current;
+    }
+    const next = createDeviceId();
+    sessionStorage.setItem(DEVICE_ID_KEY, next);
+    memoryDeviceId = next;
+    return next;
+  } catch {
+    memoryDeviceId = createDeviceId();
+    return memoryDeviceId;
+  }
+}
 
 function readSessionToken(key: string): string | null {
   try {
@@ -73,6 +100,7 @@ export const tokens = {
 api.interceptors.request.use((cfg) => {
   const t = tokens.get();
   if (t) cfg.headers.Authorization = `Bearer ${t}`;
+  cfg.headers['X-Device-Id'] = getDeviceId();
   // 현재 i18n 언어를 매 요청마다 자동 첨부
   try {
     const lang = localStorage.getItem('mathema.lang');
@@ -109,6 +137,10 @@ api.interceptors.response.use(
       try {
         const { data } = await axios.post(`${API_BASE}/auth/refresh`, {
           refreshToken: tokens.getRefresh(),
+        }, {
+          headers: {
+            'X-Device-Id': getDeviceId(),
+          },
         });
         const access = data.data.accessToken;
         const refresh = data.data.refreshToken;

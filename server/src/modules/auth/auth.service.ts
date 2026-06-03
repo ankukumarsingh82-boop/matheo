@@ -18,12 +18,14 @@ import { AuthAuditService } from './auth-audit.service';
 const RESET_TOKEN_TTL_MIN = 30;
 const VERIFY_TOKEN_TTL_HOURS = 24;
 const REFRESH_REVOKE_NAMESPACE = 'jwt:refresh:revoked:';
+const REFRESH_FINGERPRINT_NAMESPACE = 'jwt:refresh:fingerprint:';
 const MIN_AUTH_RESPONSE_MS = 500;
 const DUMMY_PASSWORD_HASH = '$2b$10$E9Tfb2t6x4Rhnt1QO04JPOEZVeIupzta16IVTXiU/3UtoCqRuTsG2';
 
 type AuthRequestContext = {
   ip?: string;
   ua?: string;
+  deviceId?: string;
 };
 
 @Injectable()
@@ -179,7 +181,7 @@ export class AuthService {
         userAgent: ctx.ua,
       });
 
-      return this.issueTokens(user.id);
+      return this.issueTokens(user.id, ctx);
     });
   }
 
@@ -224,6 +226,21 @@ export class AuthService {
       throw new UnauthorizedException('refresh token revoked');
     }
 
+    const storedFingerprint = await this.redis.get(`${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`);
+    const presentedFingerprint = this.refreshTokenFingerprint(ctx);
+    if (!storedFingerprint || storedFingerprint !== presentedFingerprint) {
+      await this.audit.record({
+        userId: payload.sub,
+        eventType: 'auth.refresh',
+        success: false,
+        failureReason: 'refresh token fingerprint mismatch',
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { hasStoredFingerprint: !!storedFingerprint, hasDeviceId: !!ctx.deviceId },
+      });
+      throw new UnauthorizedException('invalid refresh token');
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: { id: true, email: true, deletedAt: true, emailVerifiedAt: true },
@@ -256,6 +273,7 @@ export class AuthService {
     const now = Math.floor(Date.now() / 1000);
     const remainSec = Math.max(60, (payload.exp ?? now) - now);
     await this.redis.set(`${REFRESH_REVOKE_NAMESPACE}${payload.jti}`, '1', remainSec);
+    await this.redis.del(`${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`);
 
     await this.audit.record({
       userId: user.id,
@@ -266,7 +284,7 @@ export class AuthService {
       userAgent: ctx.ua,
     });
 
-    return this.issueTokens(user.id);
+    return this.issueTokens(user.id, ctx);
   }
 
   async logout(token: string, ctx: AuthRequestContext = {}) {
@@ -279,6 +297,7 @@ export class AuthService {
           const now = Math.floor(Date.now() / 1000);
           const ttl = Math.max(60, payload.exp - now);
           await this.redis.set(`${REFRESH_REVOKE_NAMESPACE}${payload.jti}`, '1', ttl);
+          await this.redis.del(`${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`);
         }
       } catch {
         userId = null;
@@ -401,7 +420,7 @@ export class AuthService {
       metadata: { created },
     });
 
-    return this.issueTokens(user.id);
+    return this.issueTokens(user.id, ctx);
   }
 
   async forgotPassword(emailInput: string, requestIp?: string, ctx: AuthRequestContext = {}) {
@@ -648,7 +667,7 @@ export class AuthService {
     await this.mail.sendEmailVerification(email, raw);
   }
 
-  private issueTokens(userId: string) {
+  private async issueTokens(userId: string, ctx: AuthRequestContext = {}) {
     const jti = randomUUID();
     const accessSecret = this.config.getOrThrow<string>('jwt.accessSecret');
     const refreshSecret = this.config.getOrThrow<string>('jwt.refreshSecret');
@@ -669,8 +688,24 @@ export class AuthService {
         expiresIn: refreshTtl,
       },
     );
+    const refreshPayload = this.jwt.decode(refreshToken) as { exp?: number } | null;
+    const refreshTtlSeconds = Math.max(
+      60,
+      (refreshPayload?.exp ?? Math.floor(Date.now() / 1000) + 60) - Math.floor(Date.now() / 1000),
+    );
+    await this.redis.set(
+      `${REFRESH_FINGERPRINT_NAMESPACE}${jti}`,
+      this.refreshTokenFingerprint(ctx),
+      refreshTtlSeconds,
+    );
 
     return { accessToken, refreshToken };
+  }
+
+  private refreshTokenFingerprint(ctx: AuthRequestContext) {
+    return createHash('sha256')
+      .update(`${ctx.deviceId?.trim() ?? ''}|${ctx.ua?.trim().toLowerCase() ?? ''}`)
+      .digest('hex');
   }
 
   private normalizeEmail(email: string) {
