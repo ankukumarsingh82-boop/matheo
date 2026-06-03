@@ -10,24 +10,56 @@ export class UsersRepository {
   findByEmail(email: string) { return this.prisma.user.findUnique({ where: { email } }); }
   update(id: string, data: any) { return this.prisma.user.update({ where: { id }, data }); }
 
-  /**
-   * Soft delete — deletedAt 표시. 분석 데이터(attempts, events) 보존.
-   * 이메일은 충돌 회피를 위해 deleted-{uuid}-{원본} 형태로 변경.
-   */
-  async softDelete(id: string) {
-    const u = await this.prisma.user.findUnique({ where: { id }, select: { email: true } });
-    if (!u) return null;
-    const shadowed = `deleted-${id}-${u.email}`.slice(0, 320);
-    return this.prisma.user.update({
+  async hardDelete(id: string) {
+    const user = await this.prisma.user.findUnique({
       where: { id },
-      data: { deletedAt: new Date(), email: shadowed },
+      select: { id: true, email: true },
     });
+    if (!user) return null;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.updateMany({
+        where: { childOfUserId: id },
+        data: { childOfUserId: null },
+      });
+
+      await tx.authAuditLog.deleteMany({
+        where: {
+          OR: [{ userId: id }, { email: user.email }],
+        },
+      });
+      await tx.passwordResetToken.deleteMany({ where: { userId: id } });
+      await tx.emailVerificationToken.deleteMany({ where: { userId: id } });
+      await tx.analyticsEvent.deleteMany({ where: { userId: id } });
+      await tx.contentIngestJob.deleteMany({ where: { uploadedById: id } });
+      await tx.feedback.deleteMany({ where: { raterId: id } });
+      await tx.teacherOverride.deleteMany({
+        where: {
+          OR: [{ teacherId: id }, { userId: id }],
+        },
+      });
+      await tx.recommendationLog.deleteMany({ where: { userId: id } });
+      await tx.errorPatternProfile.deleteMany({ where: { userId: id } });
+      await tx.masteryEvent.deleteMany({ where: { userId: id } });
+      await tx.masteryTrajectory.deleteMany({ where: { userId: id } });
+      await tx.lLMAnalysisLog.deleteMany({ where: { userId: id } });
+      await tx.lLMAnalysisJob.deleteMany({ where: { userId: id } });
+      await tx.wrongNote.deleteMany({ where: { userId: id } });
+      await tx.attempt.deleteMany({ where: { userId: id } });
+      await tx.studySession.deleteMany({ where: { userId: id } });
+      await tx.mockExamResult.deleteMany({ where: { userId: id } });
+      await tx.dailyActivity.deleteMany({ where: { userId: id } });
+      await tx.masterySnapshot.deleteMany({ where: { userId: id } });
+      await tx.conceptProgress.deleteMany({ where: { userId: id } });
+      await tx.weeklyReport.deleteMany({ where: { userId: id } });
+      await tx.deviceToken.deleteMany({ where: { userId: id } });
+      await tx.consent.deleteMany({ where: { userId: id } });
+      await tx.user.delete({ where: { id } });
+    });
+
+    return { ok: true };
   }
 
-  /**
-   * 사용자의 모든 데이터 export — GDPR Art. 20 / Play Data Safety 자기데이터 다운로드.
-   * Prisma include 사용 — 추가 모델 생기면 여기 한곳에서 확장.
-   */
   async exportAll(id: string) {
     return this.prisma.user.findUnique({
       where: { id },

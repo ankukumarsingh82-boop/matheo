@@ -61,21 +61,12 @@ export class UsersService {
     return { ok: true };
   }
 
-  /**
-   * 자기계정 삭제 — Play Console 정책상 앱 안에서 가능해야 함.
-   * Soft delete: deletedAt 마킹 + 이메일 충돌 회피용 shadowing.
-   * 분석 데이터 보존 — 같은 이메일로 재가입 시 통계 영향 없음.
-   */
   async deleteSelf(id: string) {
-    const result = await this.repo.softDelete(id);
+    const result = await this.repo.hardDelete(id);
     if (!result) throw new NotFoundException('User not found');
-    return { ok: true, deletedAt: result.deletedAt };
+    return { ok: true };
   }
 
-  /**
-   * GDPR Art. 20 / Play Data Safety — 사용자 자기데이터 export.
-   * passwordHash 등 보안 필드는 제거하고 JSON 으로 반환.
-   */
   async exportSelf(id: string) {
     const data = await this.repo.exportAll(id);
     if (!data) throw new NotFoundException('User not found');

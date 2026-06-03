@@ -31,19 +31,11 @@ export class UsersController {
     return this.service.changePassword(id, dto.current, dto.next);
   }
 
-  /**
-   * 자기계정 삭제 — Play Console 2024 정책 필수.
-   * Soft delete: deletedAt 마킹, JWT 차단 처리됨 (JwtStrategy.validate).
-   */
   @Delete('me')
   async deleteAccount(@CurrentUser('id') id: string) {
     return this.service.deleteSelf(id);
   }
 
-  /**
-   * 자기데이터 다운로드 — GDPR Art. 20.
-   * JSON 파일로 직접 다운로드 트리거 (브라우저 Save As).
-   */
   @Get('me/export')
   @Header('Content-Type', 'application/json')
   @Header('Content-Disposition', 'attachment; filename="matheo-data-export.json"')

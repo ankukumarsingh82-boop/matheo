@@ -60,7 +60,7 @@ export class PrivacyService {
   async revoke(userId: string, kind: ConsentKind) {
     if (kind === ConsentKind.DATA_PROCESSING) {
       throw new BadRequestException(
-        'DATA_PROCESSING consent cannot be revoked directly. Use DELETE /users/me to request account deletion.',
+        'DATA_PROCESSING consent cannot be revoked directly. Use DELETE /users/me to permanently delete the account.',
       );
     }
     const current = await this.currentRow(userId, kind);
