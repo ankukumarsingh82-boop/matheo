@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { post } from '../lib/api';
+import { track } from '../lib/analytics';
 import { useAuth } from '../context/AuthContext';
 import { useT } from '../lib/i18n';
 import { AuthShell } from './LoginPage';
@@ -21,14 +22,24 @@ export default function VerifyEmailPage() {
   const [resent, setResent] = useState(false);
 
   useEffect(() => {
+    if (sent && email) {
+      track('onboarding.verify.pending', { next });
+    }
+  }, [email, next, sent]);
+
+  useEffect(() => {
     if (!token) return;
     post<{ accessToken: string; refreshToken: string }>('/auth/verify-email', { token })
       .then(async (result) => {
+        track('onboarding.verify.complete', { next });
         await establishSession(result.accessToken, result.refreshToken);
         setStatus('success');
         navigate(next, { replace: true });
       })
-      .catch(() => setStatus('failed'));
+      .catch(() => {
+        track('onboarding.verify.failed', { next });
+        setStatus('failed');
+      });
   }, [establishSession, navigate, next, token]);
 
   const onResend = async () => {
@@ -36,6 +47,7 @@ export default function VerifyEmailPage() {
     setBusy(true);
     try {
       await post('/auth/resend-verification', { email });
+      track('onboarding.verify.resent', { next });
       setResent(true);
     } finally {
       setBusy(false);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { track } from '../lib/analytics';
 import { useT, Lang } from '../lib/i18n';
 import type { GradeLevel } from '../lib/queries';
 import { Glyph } from '../components/onboarding/Glyph';
@@ -171,6 +172,18 @@ export default function OnboardingPage() {
     };
   }, [lang, navigate, ready, user]);
 
+  useEffect(() => {
+    if (booting || !ready) {
+      return;
+    }
+    track('onboarding.step.view', {
+      step,
+      entryPoint: params.get('from') ?? loadPendingDraft().entryPoint ?? 'email',
+      resume: params.get('resume') === '1',
+      authenticated: !!user,
+    });
+  }, [booting, params, ready, step, user]);
+
   const copy = useMemo(() => {
     const languageName = flowLang === 'hi' ? 'Hindi' : flowLang === 'ko' ? 'Korean' : 'English';
     return {
@@ -230,6 +243,7 @@ export default function OnboardingPage() {
       name: fallbackName,
       role: 'STUDENT',
     });
+    track('onboarding.account.created', { method: 'email' });
 
     persistDraft({
       email: normalizedEmail,
@@ -274,6 +288,7 @@ export default function OnboardingPage() {
               onConfirmPasswordChange={setConfirmPassword}
               onGoogleSession={async (accessToken, refreshToken) => {
                 await establishSession(accessToken, refreshToken);
+                track('onboarding.account.created', { method: 'google' });
                 persistDraft({ entryPoint: 'google' });
                 navigate('/onboarding?resume=1&from=google', { replace: true });
               }}
@@ -287,6 +302,7 @@ export default function OnboardingPage() {
               onRoleChange={setRole}
               onBack={user ? undefined : () => setStep('account')}
               onNext={async () => {
+                track('onboarding.step.complete', { step: 'role', role });
                 persistDraft({ role });
                 await persistSession({
                   currentStep: 'profile',
@@ -329,6 +345,11 @@ export default function OnboardingPage() {
                   role,
                   ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
                   language: flowLang,
+                });
+                track('onboarding.complete', {
+                  role,
+                  language: flowLang,
+                  gradeLevel: role === 'STUDENT' ? grade : null,
                 });
                 clearPendingDraft();
                 if (flowLang !== lang) {

@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, tokens } from './api';
 
 /**
  * 사용자 행동 트래킹 — POC funnel/retention 분석용.
@@ -37,7 +37,7 @@ function getSessionId(): string {
 }
 
 // 단순 큐 (네트워크 한 번에 묶지 않고 순차 발사 — 1개씩 fire and forget)
-const queue: Array<{ eventType: string; payload: any; t: number }> = [];
+const queue: Array<{ eventType: string; payload: any; t: number; authenticated: boolean }> = [];
 let flushScheduled = false;
 
 function scheduleFlush() {
@@ -52,7 +52,7 @@ async function flush() {
   while (queue.length > 0) {
     const item = queue.shift()!;
     try {
-      await api.post('/analytics/events', {
+      await api.post(item.authenticated ? '/analytics/events' : '/analytics/public-events', {
         eventType: item.eventType,
         payload: item.payload,
         sessionId: sid,
@@ -64,7 +64,7 @@ async function flush() {
 }
 
 export function track(eventType: string, payload: Record<string, any> = {}) {
-  queue.push({ eventType, payload, t: Date.now() });
+  queue.push({ eventType, payload, t: Date.now(), authenticated: !!tokens.get() });
   scheduleFlush();
 }
 
