@@ -99,7 +99,7 @@ export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { user, ready, establishSession } = useAuth();
-  const { lang } = useT();
+  const { lang, setLang } = useT();
   const [booting, setBooting] = useState(true);
   const [step, setStep] = useState<StepKey>('welcome');
   const [email, setEmail] = useState('');
@@ -324,7 +324,6 @@ export default function OnboardingPage() {
                   examPreset,
                   language: flowLang,
                 });
-                localStorage.setItem('mathema.lang', flowLang);
                 await post('/onboarding/complete', {
                   name: name.trim(),
                   role,
@@ -332,6 +331,11 @@ export default function OnboardingPage() {
                   language: flowLang,
                 });
                 clearPendingDraft();
+                if (flowLang !== lang) {
+                  setLang(flowLang);
+                } else {
+                  localStorage.setItem('mathema.lang', flowLang);
+                }
                 if (access && refresh) {
                   await establishSession(access, refresh);
                 }

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScreen';
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
@@ -21,16 +20,6 @@ import '../styles/main-app-adaptive.css';
 import '../styles/main-app-stitch.css';
 
 export default function MainAppPage() {
-  useEffect(() => {
-    const saved = localStorage.getItem('mathema.lang');
-    if (saved === 'ko') {
-      localStorage.setItem('mathema.lang', 'en');
-      window.location.reload();
-    } else if (!saved) {
-      localStorage.setItem('mathema.lang', 'en');
-    }
-  }, []);
-
   return (
     <div className="matheo-main-app mathema-app">
       <div className="mathema-viewport">

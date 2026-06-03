@@ -24,20 +24,14 @@ export interface ConsentStatus {
 export class PrivacyService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** 가입 시 호출 — 필수 동의(DATA_PROCESSING) 부여 + 선택 동의 부여. */
+  /** 가입 시 호출 — 필수 동의(DATA_PROCESSING) 부여. */
   async grantInitial(userId: string, opts: {
-    analytics?: boolean;
-    marketing?: boolean;
-    aiTraining?: boolean;
     ipAddress?: string;
     userAgent?: string;
   } = {}) {
     const rows: Prisma.ConsentCreateManyInput[] = [
       { userId, kind: ConsentKind.DATA_PROCESSING, policyVersion: CURRENT_POLICY_VERSION, ipAddress: opts.ipAddress, userAgent: opts.userAgent },
     ];
-    if (opts.analytics)  rows.push({ userId, kind: ConsentKind.ANALYTICS,   policyVersion: CURRENT_POLICY_VERSION, ipAddress: opts.ipAddress, userAgent: opts.userAgent });
-    if (opts.marketing)  rows.push({ userId, kind: ConsentKind.MARKETING,   policyVersion: CURRENT_POLICY_VERSION, ipAddress: opts.ipAddress, userAgent: opts.userAgent });
-    if (opts.aiTraining) rows.push({ userId, kind: ConsentKind.AI_TRAINING, policyVersion: CURRENT_POLICY_VERSION, ipAddress: opts.ipAddress, userAgent: opts.userAgent });
     await this.prisma.consent.createMany({ data: rows });
   }
 

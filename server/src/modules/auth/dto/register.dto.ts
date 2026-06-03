@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
 import { GRADE_LEVELS, GradeLevel } from '../../../common/enums/unit.enum';
 
 export const USER_ROLES = ['STUDENT', 'PARENT', 'TEACHER'] as const;
@@ -35,9 +35,4 @@ export class RegisterDto {
   gradeLevel?: GradeLevel;
   @IsOptional() @IsString() @IsIn(STUDY_GOALS as unknown as string[])
   studyGoal?: StudyGoal;
-
-  // DPDP/GDPR 선택 동의 (필수 동의 DATA_PROCESSING 는 가입 자체로 간주 — 별도 필드 X)
-  @IsOptional() @IsBoolean() consentAnalytics?: boolean;
-  @IsOptional() @IsBoolean() consentMarketing?: boolean;
-  @IsOptional() @IsBoolean() consentAiTraining?: boolean;
 }

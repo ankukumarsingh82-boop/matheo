@@ -13,6 +13,7 @@ import {
 import { ocrSolveMathHelper, solveMathHelper, type MathHelperSolveResponse } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
+import { ConsentPromptCard } from './ConsentPromptCard';
 import { TabBar } from './TabBar';
 
 const classLevels = [7, 8, 9, 10, 11, 12];
@@ -216,6 +217,15 @@ export function MathHelperScreen() {
           <h1>Solve</h1>
           <p>Paste a problem and get the next move.</p>
         </header>
+
+        <ConsentPromptCard
+          allowLabel="Share anonymized solver samples"
+          description="If you opt in here, we can use de-identified solver interactions to improve future hints and worked examples."
+          kind="AI_TRAINING"
+          placement="solve"
+          snoozeDays={7}
+          title="Help improve AI tutoring"
+        />
 
         <div className="stitch-solver-grid">
           <div className="stitch-solver-grid__main">

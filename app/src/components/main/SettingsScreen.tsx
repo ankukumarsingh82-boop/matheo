@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { del, downloadExport, get, patch, post } from '../../lib/api';
+import { type ConsentStatus, fetchConsents } from '../../lib/consents';
 import { useAuth } from '../../context/AuthContext';
 import { fetchMe, type GradeLevel, type Me, type StudyGoal } from '../../lib/queries';
 import {
@@ -16,14 +17,6 @@ import {
   SectionHeading,
 } from './AppScaffold';
 import { TabBar } from './TabBar';
-
-type Consent = {
-  kind: 'DATA_PROCESSING' | 'ANALYTICS' | 'AI_TRAINING' | 'MARKETING';
-  active: boolean;
-  grantedAt: string | null;
-  revokedAt: string | null;
-  policyVersion: string | null;
-};
 
 type ProfileForm = {
   name: string;
@@ -71,7 +64,7 @@ export function SettingsScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const consents = useQuery({
     queryKey: ['consents'],
-    queryFn: () => get<Consent[]>('/privacy/consents'),
+    queryFn: fetchConsents,
   });
   const [deletingConfirm, setDeletingConfirm] = useState(false);
   const [profile, setProfile] = useState<ProfileForm>(profileDefaults(undefined));
@@ -82,7 +75,7 @@ export function SettingsScreen() {
   }, [me.data]);
 
   const toggle = useMutation({
-    mutationFn: async (consent: { kind: Consent['kind']; active: boolean }) => {
+    mutationFn: async (consent: { kind: ConsentStatus['kind']; active: boolean }) => {
       if (consent.active) {
         await del(`/privacy/consents/${consent.kind.toLowerCase()}`);
       } else {
@@ -118,7 +111,7 @@ export function SettingsScreen() {
     },
   });
 
-  const items: Array<{ kind: Consent['kind']; name: string; desc: string; req?: boolean }> = [
+  const items: Array<{ kind: ConsentStatus['kind']; name: string; desc: string; req?: boolean }> = [
     { kind: 'DATA_PROCESSING', name: 'Essential data', desc: 'Required to run lessons, solver history, notes, and reports.', req: true },
     { kind: 'ANALYTICS', name: 'Learning analytics', desc: 'Helps the app surface weak patterns and weekly report insights.' },
     { kind: 'AI_TRAINING', name: 'Improve AI for everyone', desc: 'Allows anonymised samples to improve tutoring quality over time.' },

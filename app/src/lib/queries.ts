@@ -105,6 +105,7 @@ export type StudyGoal = 'BOARD' | 'JEE' | 'SCHOOL' | 'CATCHUP';
 export type Me = {
   id: string; name: string; email: string;
   examDate: string; targetGrade: number; dDay: number;
+  createdAt: string;
   emailVerifiedAt?: string | null;
   gradeLevel?: GradeLevel | null;
   studyGoal?: StudyGoal | null;

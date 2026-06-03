@@ -12,6 +12,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { track } from '../../lib/analytics';
+import { ConsentPromptCard } from './ConsentPromptCard';
 import {
   fetchConceptLessonsForUnit,
   fetchDashboardSummary,
@@ -244,6 +245,14 @@ export function HomeScreen() {
                 </button>
               )}
             </div>
+
+            <ConsentPromptCard
+              allowLabel="Turn on analytics"
+              description="Allow weak-pattern tracking and weekly insight cards after you have already started exploring."
+              kind="ANALYTICS"
+              placement="home"
+              title="Unlock learning analytics"
+            />
 
             <Card className="stitch-consistency-card" style={{ marginTop: 16 }}>
               <CardContent className="stitch-consistency-card__content">

@@ -101,9 +101,6 @@ export class AuthService {
       });
 
       await this.privacy.grantInitial(user.id, {
-        analytics: dto.consentAnalytics === true,
-        marketing: dto.consentMarketing === true,
-        aiTraining: dto.consentAiTraining === true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
       });

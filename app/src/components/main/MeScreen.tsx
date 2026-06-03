@@ -14,6 +14,7 @@ import {
   PageIntro,
   SectionHeading,
 } from './AppScaffold';
+import { ConsentPromptCard } from './ConsentPromptCard';
 import { TabBar } from './TabBar';
 import { usePwaInstall } from './usePwaInstall';
 
@@ -41,6 +42,9 @@ export function MeScreen() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'A';
+  const accountAgeDays = me.data?.createdAt
+    ? Math.floor((Date.now() - new Date(me.data.createdAt).getTime()) / 86400000)
+    : 0;
 
   return (
     <AppScaffold footer={<TabBar />}>
@@ -106,6 +110,16 @@ export function MeScreen() {
               </div>
             </CardContent>
           </Card>
+
+          <ConsentPromptCard
+            allowLabel="Allow product updates"
+            description="Get occasional emails about new chapters, mocks, and major platform improvements once you have settled in."
+            kind="MARKETING"
+            placement="me"
+            snoozeDays={14}
+            title="Stay in the loop"
+            visible={accountAgeDays >= 7}
+          />
         </div>
 
         <div className="app-me-side">
