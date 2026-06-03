@@ -108,6 +108,24 @@ export class AuthService {
         userAgent: ctx.ua,
       });
 
+      await this.prisma.onboardingSession.upsert({
+        where: { userId: user.id },
+        update: {
+          entryPoint: 'email',
+          currentStep: 'verify',
+          screensViewed: ['account', 'verify'],
+          draft: { email },
+          completedAt: null,
+        },
+        create: {
+          userId: user.id,
+          entryPoint: 'email',
+          currentStep: 'verify',
+          screensViewed: ['account', 'verify'],
+          draft: { email },
+        },
+      });
+
       this.issueVerificationToken(user.id, user.email).catch((error) =>
         this.logger.error(`verification token issue failed: ${error?.message}`),
       );
@@ -423,6 +441,26 @@ export class AuthService {
       metadata: { created },
     });
 
+    if (created) {
+      await this.prisma.onboardingSession.upsert({
+        where: { userId: user.id },
+        update: {
+          entryPoint: 'google',
+          currentStep: 'role',
+          screensViewed: ['account', 'role'],
+          draft: { email, name },
+          completedAt: null,
+        },
+        create: {
+          userId: user.id,
+          entryPoint: 'google',
+          currentStep: 'role',
+          screensViewed: ['account', 'role'],
+          draft: { email, name },
+        },
+      });
+    }
+
     return this.issueTokens(user.id, ctx);
   }
 
@@ -607,6 +645,21 @@ export class AuthService {
             where: { id: rec.userId },
             data: { emailVerifiedAt: now },
           });
+          await tx.onboardingSession.upsert({
+            where: { userId: rec.userId },
+            update: {
+              entryPoint: 'email',
+              currentStep: 'role',
+              screensViewed: ['account', 'verify', 'role'],
+              completedAt: null,
+            },
+            create: {
+              userId: rec.userId,
+              entryPoint: 'email',
+              currentStep: 'role',
+              screensViewed: ['account', 'verify', 'role'],
+            },
+          });
           await tx.emailVerificationToken.updateMany({
             where: { userId: rec.userId, usedAt: null },
             data: { usedAt: now },
@@ -637,7 +690,11 @@ export class AuthService {
         userAgent: ctx.ua,
       });
 
-      return { ok: true, email: result.email };
+      return {
+        ok: true,
+        email: result.email,
+        ...await this.issueTokens(result.userId, ctx),
+      };
     } catch (error) {
       if (!(error instanceof BadRequestException)) {
         await this.audit.record({

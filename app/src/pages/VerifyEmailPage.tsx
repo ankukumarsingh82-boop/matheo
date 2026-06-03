@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { post } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import { useT } from '../lib/i18n';
 import { AuthShell } from './LoginPage';
 
 export default function VerifyEmailPage() {
   const { t } = useT();
+  const { establishSession } = useAuth();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const email = params.get('email')?.trim().toLowerCase() ?? '';
   const sent = params.get('sent') === '1';
+  const next = params.get('next') ?? '/onboarding?resume=1';
   const [status, setStatus] = useState<'pending' | 'verifying' | 'success' | 'failed'>(
     token ? 'verifying' : sent ? 'pending' : 'failed',
   );
@@ -18,10 +22,14 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     if (!token) return;
-    post('/auth/verify-email', { token })
-      .then(() => setStatus('success'))
+    post<{ accessToken: string; refreshToken: string }>('/auth/verify-email', { token })
+      .then(async (result) => {
+        await establishSession(result.accessToken, result.refreshToken);
+        setStatus('success');
+        navigate(next, { replace: true });
+      })
       .catch(() => setStatus('failed'));
-  }, [token]);
+  }, [establishSession, navigate, next, token]);
 
   const onResend = async () => {
     if (!email || busy) return;
@@ -82,7 +90,9 @@ export default function VerifyEmailPage() {
       )}
       {status !== 'verifying' && (
         <div style={{ textAlign: 'center', marginTop: 14 }}>
-          <Link to="/login" style={{ color: '#142850', fontWeight: 600, fontSize: 13 }}>{t('verify.goLogin')}</Link>
+          <Link to={next.startsWith('/onboarding') ? '/onboarding' : '/login'} style={{ color: '#142850', fontWeight: 600, fontSize: 13 }}>
+            {next.startsWith('/onboarding') ? 'Back to setup' : t('verify.goLogin')}
+          </Link>
         </div>
       )}
     </AuthShell>

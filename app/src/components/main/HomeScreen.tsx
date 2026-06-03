@@ -244,6 +244,28 @@ export function HomeScreen() {
                 </button>
               )}
             </div>
+
+            <Card className="stitch-consistency-card" style={{ marginTop: 16 }}>
+              <CardContent className="stitch-consistency-card__content">
+                <div className="stitch-section-head stitch-section-head--plain">
+                  <h2>Personalize later</h2>
+                </div>
+                <p style={{ margin: 0, color: 'var(--ink-soft, #5c6b85)', lineHeight: 1.5 }}>
+                  The diagnostic is optional now. Explore the app first, then run a baseline when you want deeper personalization.
+                </p>
+                <button
+                  className="stitch-primary-button"
+                  onClick={() => {
+                    track('home.optional_diagnostic_click');
+                    navigate('/app/mocks');
+                  }}
+                  type="button"
+                >
+                  Open diagnostic
+                  <ArrowUpRight size={16} />
+                </button>
+              </CardContent>
+            </Card>
           </div>
 
           <div className="stitch-dashboard-grid__side">

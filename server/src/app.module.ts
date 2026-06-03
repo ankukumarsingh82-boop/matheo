@@ -50,6 +50,7 @@ import { DiagnosticModule } from './modules/diagnostic/diagnostic.module';
 import { ContentIngestModule } from './modules/content-ingest/content-ingest.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
+import { OnboardingModule } from './modules/onboarding/onboarding.module';
 
 const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [LlmAnalysisModule];
 
@@ -99,6 +100,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     ContentIngestModule,
     UploadsModule,
     MathHelperModule,
+    OnboardingModule,
   ],
 })
 export class AppModule {}

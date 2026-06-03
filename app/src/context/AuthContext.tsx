@@ -12,27 +12,10 @@ type AuthState = {
   establishSession: (accessToken: string, refreshToken: string) => Promise<Me>;
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
-  register: (input: RegisterInput) => Promise<RegisterResult>;
   logout: () => Promise<void>;
 };
 
 export type GradeLevel = 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
-export type RegisterRole = 'STUDENT' | 'PARENT' | 'TEACHER';
-
-export type RegisterInput = {
-  email: string; password: string; name: string;
-  role: RegisterRole;
-  examDate?: string; targetGrade?: number; gradeLevel?: GradeLevel;
-  childEmail?: string;
-  tenantCode?: string;
-  consentAnalytics?: boolean; consentMarketing?: boolean; consentAiTraining?: boolean;
-};
-
-type RegisterResult = {
-  ok: true;
-  email: string;
-  emailVerificationRequired: boolean;
-};
 
 const Ctx = createContext<AuthState | null>(null);
 
@@ -147,12 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate(APP_HOME, { replace: true });
   };
 
-  const register = async (input: RegisterInput) => {
-    const result = await post<RegisterResult>('/auth/register', input);
-    track('auth.register', { role: input.role, targetGrade: input.targetGrade });
-    return result;
-  };
-
   const logout = async () => {
     track('auth.logout');
     const refresh = tokens.getRefresh();
@@ -184,7 +161,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         establishSession,
         login,
         loginWithGoogle,
-        register,
         logout,
       }}
     >

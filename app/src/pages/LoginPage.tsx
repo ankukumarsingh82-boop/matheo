@@ -31,7 +31,7 @@ export default function LoginPage() {
     } catch (e: any) {
       const message = e?.response?.data?.error?.message ?? e?.message ?? 'Login failed';
       if (message === 'email verification required' && email.trim()) {
-        navigate(`/verify-email?sent=1&email=${encodeURIComponent(email.trim().toLowerCase())}`, {
+        navigate(`/verify-email?sent=1&email=${encodeURIComponent(email.trim().toLowerCase())}&next=${encodeURIComponent('/onboarding?resume=1')}`, {
           replace: true,
         });
         return;
@@ -153,8 +153,8 @@ export default function LoginPage() {
               <div style={{ flex: 1 }} />
 
               <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <Link to="/register" style={{ color: 'var(--p-primary)', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
-                  Create an account →
+                <Link to="/onboarding" style={{ color: 'var(--p-primary)', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+                  Start setup →
                 </Link>
                 <Link to="/forgot-password" style={{ color: 'var(--p-muted)', fontSize: 12, textDecoration: 'none' }}>
                   Forgot your password?

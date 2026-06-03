@@ -7,7 +7,7 @@ import { trackPageView } from './lib/analytics';
 /**
  * Mathēma — Sage 통합 앱 라우팅 (인도 PoC).
  *   /          → /app  (인증 후 단일 앱 진입점)
- *   /onboarding → 9 화면 sage 온보딩 → /app
+ *   /onboarding → fast verified signup flow → /app
  *   /login      → sage 로그인
  *   /app/*      → MainAppPage (5탭 + lesson + settings)
  *
@@ -20,7 +20,7 @@ import { trackPageView } from './lib/analytics';
 
 // 인증 진입점
 const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
@@ -54,8 +54,8 @@ export default function App() {
         <Routes>
           {/* Auth flow */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/onboarding" element={<Navigate to="/register" replace />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/register" element={<Navigate to="/onboarding" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
