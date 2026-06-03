@@ -81,7 +81,7 @@ export default function RegisterPage() {
     if (step !== 2) return;
     setErr(null); setBusy(true);
     try {
-      await register({
+      const result = await register({
         email, password, name,
         role,
         ...(role === 'STUDENT' ? {
@@ -93,6 +93,7 @@ export default function RegisterPage() {
         ...(role === 'TEACHER' ? (tenantCode ? { tenantCode } : {}) : {}),
         consentAnalytics, consentAiTraining, consentMarketing,
       });
+      navigate(`/verify-email?sent=1&email=${encodeURIComponent(result.email)}`, { replace: true });
     } catch (e: any) {
       setErr(e?.response?.data?.error?.message ?? t('auth.register.failed'));
     } finally { setBusy(false); }

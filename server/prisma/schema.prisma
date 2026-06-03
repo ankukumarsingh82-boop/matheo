@@ -289,6 +289,7 @@ model User {
   tenantId      String?
   /// Soft delete — null means active user. If set, authentication is blocked but analytics assets are preserved.
   deletedAt     DateTime?
+  emailVerifiedAt DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -305,6 +306,7 @@ model User {
   deviceTokens            DeviceToken[]
   conceptProgress         ConceptProgress[]
   consents                Consent[]
+  authAuditLogs           AuthAuditLog[]
   masteryTrajectories     MasteryTrajectory[]
   masteryEvents           MasteryEvent[]
   errorPatterns           ErrorPatternProfile[]
@@ -741,6 +743,26 @@ model EmailVerificationToken {
   createdAt DateTime  @default(now())
 
   @@index([userId, expiresAt])
+}
+
+model AuthAuditLog {
+  id            String   @id @default(uuid())
+  userId        String?
+  email         String?
+  eventType     String
+  success       Boolean
+  failureReason String?  @db.Text
+  ipAddress     String?
+  userAgent     String?  @db.Text
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+  @@index([eventType, createdAt])
+  @@index([ipAddress, createdAt])
 }
 
 /// Admin-action audit log — who accessed / modified which user data, and when.

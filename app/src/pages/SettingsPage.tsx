@@ -32,7 +32,7 @@ export default function SettingsPage() {
 
         <Section title={t('settings.section.account')}>
           <ChangePasswordForm />
-          <ResendVerification />
+          <ResendVerification email={user?.email ?? ''} verified={!!user?.emailVerifiedAt} />
         </Section>
 
         <Section title={t('settings.section.data')}>
@@ -106,14 +106,14 @@ function ChangePasswordForm() {
   );
 }
 
-function ResendVerification() {
+function ResendVerification({ email, verified }: { email: string; verified: boolean }) {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const onClick = async () => {
     setBusy(true);
     try {
-      await post('/auth/resend-verification', {});
+      await post('/auth/resend-verification', { email });
       setSent(true);
       toast(t('settings.verification.sent'));
     } catch {/* ignore */}
@@ -122,11 +122,15 @@ function ResendVerification() {
   return (
     <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px dashed ${NAVY}20` }}>
       <strong style={{ fontSize: 14 }}>{t('settings.verification.title')}</strong>
-      <div style={{ marginTop: 8 }}>
-        <button onClick={onClick} disabled={busy || sent} style={{ ...secondaryBtn, opacity: busy || sent ? 0.6 : 1 }}>
-          {sent ? t('settings.verification.sent') : t('settings.verification.send')}
-        </button>
-      </div>
+      {verified ? (
+        <div style={{ marginTop: 8, fontSize: 13, color: OK }}>{t('verify.success')}</div>
+      ) : (
+        <div style={{ marginTop: 8 }}>
+          <button onClick={onClick} disabled={busy || sent} style={{ ...secondaryBtn, opacity: busy || sent ? 0.6 : 1 }}>
+            {sent ? t('settings.verification.sent') : t('settings.verification.send')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

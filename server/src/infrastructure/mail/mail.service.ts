@@ -16,10 +16,16 @@ export class MailService {
     return this.config.get<string>('app.webOrigin') ?? 'http://localhost:5173';
   }
 
+  private shouldExposeStubLinks(): boolean {
+    return this.config.get<string>('MAIL_STUB_EXPOSE_TOKENS') === 'true';
+  }
+
   async sendPasswordResetEmail(to: string, token: string): Promise<void> {
     const link = `${this.appUrl()}/reset-password?token=${encodeURIComponent(token)}`;
     this.logger.warn(`[MAIL stub] password-reset → ${to}`);
-    this.logger.warn(`           link: ${link}`);
+    if (this.shouldExposeStubLinks()) {
+      this.logger.warn(`           link: ${link}`);
+    }
     // 추후 SMTP 연결 시:
     // await this.transporter.sendMail({ to, subject, html })
   }
@@ -27,6 +33,8 @@ export class MailService {
   async sendEmailVerification(to: string, token: string): Promise<void> {
     const link = `${this.appUrl()}/verify-email?token=${encodeURIComponent(token)}`;
     this.logger.warn(`[MAIL stub] verify-email → ${to}`);
-    this.logger.warn(`           link: ${link}`);
+    if (this.shouldExposeStubLinks()) {
+      this.logger.warn(`           link: ${link}`);
+    }
   }
 }

@@ -199,7 +199,7 @@ function ScreenAuth({
   email: string; setEmail: (v: string) => void;
   password: string; setPassword: (v: string) => void;
 }) {
-  const { user, establishSession, loginDev } = useAuth();
+  const { user, establishSession } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const gsiRef = useRef<HTMLDivElement | null>(null);
@@ -209,17 +209,6 @@ function ScreenAuth({
     setErr(null);
 
     if (user || tokens.get()) { onNext(); return; }
-
-    if (import.meta.env.DEV && (!email || !password)) {
-      setBusy(true);
-      try {
-        await loginDev();
-        onNext();
-      } catch (e: any) {
-        setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Dev sign-in failed');
-      } finally { setBusy(false); }
-      return;
-    }
 
     if (!email.includes('@')) { setErr('Please enter a valid email.'); return; }
     if (password.length < 8)  { setErr('Password must be at least 8 characters.'); return; }
@@ -817,7 +806,7 @@ function ScreenReady({
   step: number; name: string; role: Role; grade: GradeId; goal: GoalId;
   consents: ConsentMap; notif: boolean; onFinish: () => void;
 }) {
-  const { user, loginDev } = useAuth();
+  const { user } = useAuth();
   const [busy, setBusy] = useState(false);
 
   async function finalize() {
@@ -825,12 +814,8 @@ function ScreenReady({
     setBusy(true);
     try {
       if (!user && !tokens.get()) {
-        if (import.meta.env.DEV) {
-          await loginDev();
-        } else {
-          window.location.assign('/login');
-          return;
-        }
+        window.location.assign('/login');
+        return;
       }
       // 프로필 best-effort 반영 — name, gradeLevel, studyGoal 모두 백엔드 User row 에 저장.
       try {
@@ -850,8 +835,7 @@ function ScreenReady({
       }));
       try { await get<Me>('/users/me'); } catch { /* ignore */ }
       onFinish();
-    } catch (e) {
-      console.warn('dev-login failed', e);
+    } catch {
       onFinish();
     } finally {
       setBusy(false);

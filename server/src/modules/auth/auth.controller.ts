@@ -7,9 +7,8 @@ import { GoogleSignInDto } from './dto/google-signin.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { Public } from '../../common/decorators/public.decorator';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @UseGuards(ThrottlerGuard)
 @Controller('auth')
@@ -28,52 +27,56 @@ export class AuthController {
   // 로그인: 분당 5회/IP — credential stuffing 차단.
   @Throttle({ auth: { ttl: 60_000, limit: 5 } })
   @Public() @Post('login')
-  login(@Body() dto: LoginDto) { return this.service.login(dto); }
-
-  /** PoC dev login — admin/admin (or any creds). 자동 admin 시드 + DPDP 동의 + 토큰 발급. non-production only. */
-  @Throttle({ auth: { ttl: 60_000, limit: 30 } })
-  @Public() @Post('dev-login')
-  devLogin(@Req() req: any) {
-    const ip = (req?.ip ?? req?.headers?.['x-forwarded-for'] ?? null) as string | null;
-    const ua = (req?.headers?.['user-agent'] ?? null) as string | null;
-    return this.service.devLogin({ ip: ip ?? undefined, ua: ua ?? undefined });
+  login(@Body() dto: LoginDto, @Req() req: any) {
+    return this.service.login(dto, requestContext(req));
   }
 
   @Throttle({ auth: { ttl: 60_000, limit: 10 } })
   @Public() @Post('google/id-token')
-  googleIdToken(@Body() dto: GoogleSignInDto) { return this.service.signInWithGoogle(dto.idToken); }
+  googleIdToken(@Body() dto: GoogleSignInDto, @Req() req: any) {
+    return this.service.signInWithGoogle(dto.idToken, requestContext(req));
+  }
 
   @Throttle({ auth: { ttl: 60_000, limit: 10 } })
   @Public() @Post('refresh')
-  refresh(@Body('refreshToken') token: string) { return this.service.refresh(token); }
+  refresh(@Body('refreshToken') token: string, @Req() req: any) {
+    return this.service.refresh(token, requestContext(req));
+  }
 
   @Public()
   @Post('logout')
-  logout(@Body('refreshToken') token: string) { return this.service.logout(token); }
+  logout(@Body('refreshToken') token: string, @Req() req: any) {
+    return this.service.logout(token, requestContext(req));
+  }
 
   // 비밀번호 재설정 요청 — 응답은 항상 200 (enumeration 방지).
   @Throttle({ auth: { ttl: 60_000, limit: 3 } })
   @Public() @Post('forgot-password')
-  forgotPassword(@Body() dto: ForgotPasswordDto, @Ip() ip: string) {
-    return this.service.forgotPassword(dto.email, ip);
+  forgotPassword(@Body() dto: ForgotPasswordDto, @Ip() ip: string, @Req() req: any) {
+    return this.service.forgotPassword(dto.email, ip, requestContext(req));
   }
 
   @Throttle({ auth: { ttl: 60_000, limit: 5 } })
   @Public() @Post('reset-password')
-  resetPassword(@Body() dto: ResetPasswordDto) {
-    return this.service.resetPassword(dto.token, dto.password);
+  resetPassword(@Body() dto: ResetPasswordDto, @Req() req: any) {
+    return this.service.resetPassword(dto.token, dto.password, requestContext(req));
   }
 
   @Throttle({ auth: { ttl: 60_000, limit: 20 } })
   @Public() @Post('verify-email')
-  verifyEmail(@Body() dto: VerifyEmailDto) {
-    return this.service.verifyEmail(dto.token);
+  verifyEmail(@Body() dto: VerifyEmailDto, @Req() req: any) {
+    return this.service.verifyEmail(dto.token, requestContext(req));
   }
 
-  @UseGuards(JwtAuthGuard)
   @Throttle({ auth: { ttl: 60_000, limit: 3 } })
-  @Post('resend-verification')
-  resendVerification(@CurrentUser('id') id: string) {
-    return this.service.resendVerification(id);
+  @Public() @Post('resend-verification')
+  resendVerification(@Body() dto: ResendVerificationDto, @Req() req: any) {
+    return this.service.resendVerification(dto.email, requestContext(req));
   }
+}
+
+function requestContext(req: any) {
+  const ip = (req?.ip ?? req?.headers?.['x-forwarded-for'] ?? null) as string | null;
+  const ua = (req?.headers?.['user-agent'] ?? null) as string | null;
+  return { ip: ip ?? undefined, ua: ua ?? undefined };
 }

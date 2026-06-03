@@ -458,9 +458,12 @@ const ko = {
   'reset.success': '변경되었습니다. 다시 로그인해주세요.',
   'reset.invalidToken': '유효하지 않거나 만료된 링크입니다.',
   'verify.title': '이메일 검증',
+  'verify.pending': '검증 메일을 보냈습니다.',
+  'verify.pendingHint': '{email} 주소의 받은편지함을 확인해주세요.',
   'verify.verifying': '검증 중...',
   'verify.success': '이메일이 확인되었습니다.',
   'verify.failed': '검증 실패 — 링크가 만료되었거나 유효하지 않습니다.',
+  'verify.goLogin': '로그인으로 이동',
   'verify.goHome': '홈으로 이동',
 
   // ===== Concept Learning banner (study tab) =====
@@ -923,9 +926,12 @@ const en: typeof ko = {
   'reset.success': 'Password updated. Please sign in again.',
   'reset.invalidToken': 'Invalid or expired link.',
   'verify.title': 'Email verification',
+  'verify.pending': 'We sent you a verification email.',
+  'verify.pendingHint': 'Check the inbox for {email}.',
   'verify.verifying': 'Verifying...',
   'verify.success': 'Your email has been verified.',
   'verify.failed': 'Verification failed — link expired or invalid.',
+  'verify.goLogin': 'Go to login',
   'verify.goHome': 'Go home',
 
   // Concept Learning banner (study tab)

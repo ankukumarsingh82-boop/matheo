@@ -1,7 +1,4 @@
-/* LoginPage — sage-themed mobile-app login.
- * Production: email/password via Azure backend only.
- * DEV: admin/admin → dev-login (backend NODE_ENV !== production).
- */
+/* LoginPage — sage-themed mobile-app login. */
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,10 +9,10 @@ import '../styles/onboarding.css';
 const GOOGLE_CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID ?? '';
 
 export default function LoginPage() {
-  const { user, ready, login, loginDev, loginWithGoogle } = useAuth();
+  const { user, ready, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState(import.meta.env.DEV ? 'admin' : '');
-  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin' : '');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const gsiRef = useRef<HTMLDivElement | null>(null);
@@ -29,14 +26,17 @@ export default function LoginPage() {
     setErr(null);
     setBusy(true);
     try {
-      if (import.meta.env.DEV && email.trim().toLowerCase() === 'admin' && password === 'admin') {
-        await loginDev();
-      } else {
-        await login(email, password);
-      }
+      await login(email, password);
       navigate('/app', { replace: true });
     } catch (e: any) {
-      setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Login failed');
+      const message = e?.response?.data?.error?.message ?? e?.message ?? 'Login failed';
+      if (message === 'email verification required' && email.trim()) {
+        navigate(`/verify-email?sent=1&email=${encodeURIComponent(email.trim().toLowerCase())}`, {
+          replace: true,
+        });
+        return;
+      }
+      setErr(message);
     } finally {
       setBusy(false);
     }
@@ -111,12 +111,12 @@ export default function LoginPage() {
 
               <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div className="field">
-                  <label>Email or username</label>
+                  <label>Email</label>
                   <input
-                    type="text"
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="username"
+                    autoComplete="email"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -150,17 +150,11 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {import.meta.env.DEV && (
-                <div className="card" style={{ padding: 12, background: 'var(--p-surface-2)', borderColor: 'transparent', fontSize: 12, color: 'var(--p-ink-2)' }}>
-                  PoC dev login — type <strong style={{ color: 'var(--p-primary)' }}>admin / admin</strong> to enter without an account.
-                </div>
-              )}
-
               <div style={{ flex: 1 }} />
 
               <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <Link to="/onboarding" style={{ color: 'var(--p-primary)', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
-                  Start the onboarding flow →
+                <Link to="/register" style={{ color: 'var(--p-primary)', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+                  Create an account →
                 </Link>
                 <Link to="/forgot-password" style={{ color: 'var(--p-muted)', fontSize: 12, textDecoration: 'none' }}>
                   Forgot your password?

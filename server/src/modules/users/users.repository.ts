@@ -41,6 +41,7 @@ export class UsersRepository {
         weeklyReports: { take: 200, orderBy: { generatedAt: 'desc' } },
         analyticsEvents: { take: 5000, orderBy: { createdAt: 'desc' } },
         deviceTokens: true,
+        authAuditLogs: { take: 1000, orderBy: { createdAt: 'desc' } },
       },
     });
   }

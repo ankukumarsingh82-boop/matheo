@@ -11,10 +11,8 @@ type AuthState = {
   /** Persist tokens and load /users/me into React state (required before ProtectedRoute). */
   establishSession: (accessToken: string, refreshToken: string) => Promise<Me>;
   login: (email: string, password: string) => Promise<void>;
-  /** DEV only — POST /auth/dev-login (disabled on Azure production backend). */
-  loginDev: () => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
-  register: (input: RegisterInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<RegisterResult>;
   logout: () => Promise<void>;
 };
 
@@ -28,6 +26,12 @@ export type RegisterInput = {
   childEmail?: string;
   tenantCode?: string;
   consentAnalytics?: boolean; consentMarketing?: boolean; consentAiTraining?: boolean;
+};
+
+type RegisterResult = {
+  ok: true;
+  email: string;
+  emailVerificationRequired: boolean;
 };
 
 const Ctx = createContext<AuthState | null>(null);
@@ -136,15 +140,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate(APP_HOME, { replace: true });
   };
 
-  const loginDev = async () => {
-    if (import.meta.env.PROD) {
-      throw new Error('dev-login is not available in production builds');
-    }
-    const t = await post<{ accessToken: string; refreshToken: string }>('/auth/dev-login', {});
-    await establishSession(t.accessToken, t.refreshToken);
-    track('auth.login', { method: 'dev' });
-  };
-
   const loginWithGoogle = async (idToken: string) => {
     const t = await post<{ accessToken: string; refreshToken: string }>('/auth/google/id-token', { idToken });
     await establishSession(t.accessToken, t.refreshToken);
@@ -153,10 +148,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const register = async (input: RegisterInput) => {
-    const t = await post<{ accessToken: string; refreshToken: string }>('/auth/register', input);
-    await establishSession(t.accessToken, t.refreshToken);
+    const result = await post<RegisterResult>('/auth/register', input);
     track('auth.register', { role: input.role, targetGrade: input.targetGrade });
-    navigate(APP_HOME, { replace: true });
+    return result;
   };
 
   const logout = async () => {
@@ -189,7 +183,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ready,
         establishSession,
         login,
-        loginDev,
         loginWithGoogle,
         register,
         logout,

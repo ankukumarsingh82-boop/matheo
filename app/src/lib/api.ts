@@ -5,7 +5,7 @@ const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? '/api/v1';
 
 function isAuthEndpoint(url?: string): boolean {
   if (!url) return false;
-  return /\/auth\/(login|register|refresh|dev-login|google)/.test(url);
+  return /\/auth\/(login|register|refresh|google)/.test(url);
 }
 
 export const api = axios.create({
@@ -16,16 +16,57 @@ export const api = axios.create({
 const TOKEN_KEY = 'mathema.access';
 const REFRESH_KEY = 'mathema.refresh';
 
+function readSessionToken(key: string): string | null {
+  try {
+    const current = sessionStorage.getItem(key);
+    if (current) return current;
+    const legacy = localStorage.getItem(key);
+    if (legacy) {
+      sessionStorage.setItem(key, legacy);
+      localStorage.removeItem(key);
+    }
+    return legacy;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionToken(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    return;
+  }
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
+function clearSessionToken(key: string) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
 export const tokens = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  getRefresh: () => localStorage.getItem(REFRESH_KEY),
+  get: () => readSessionToken(TOKEN_KEY),
+  getRefresh: () => readSessionToken(REFRESH_KEY),
   set: (a: string, r: string) => {
-    localStorage.setItem(TOKEN_KEY, a);
-    localStorage.setItem(REFRESH_KEY, r);
+    writeSessionToken(TOKEN_KEY, a);
+    writeSessionToken(REFRESH_KEY, r);
   },
   clear: () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_KEY);
+    clearSessionToken(TOKEN_KEY);
+    clearSessionToken(REFRESH_KEY);
   },
 };
 

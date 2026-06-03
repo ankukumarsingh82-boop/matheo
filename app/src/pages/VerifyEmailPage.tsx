@@ -8,26 +8,81 @@ export default function VerifyEmailPage() {
   const { t } = useT();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
-  const [status, setStatus] = useState<'verifying' | 'success' | 'failed'>('verifying');
+  const email = params.get('email')?.trim().toLowerCase() ?? '';
+  const sent = params.get('sent') === '1';
+  const [status, setStatus] = useState<'pending' | 'verifying' | 'success' | 'failed'>(
+    token ? 'verifying' : sent ? 'pending' : 'failed',
+  );
+  const [busy, setBusy] = useState(false);
+  const [resent, setResent] = useState(false);
 
   useEffect(() => {
-    if (!token) { setStatus('failed'); return; }
+    if (!token) return;
     post('/auth/verify-email', { token })
       .then(() => setStatus('success'))
       .catch(() => setStatus('failed'));
   }, [token]);
 
+  const onResend = async () => {
+    if (!email || busy) return;
+    setBusy(true);
+    try {
+      await post('/auth/resend-verification', { email });
+      setResent(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const tone = status === 'success' ? '#5A8A45' : status === 'failed' ? '#C25E2E' : '#5C6B85';
-  const msg = status === 'verifying' ? t('verify.verifying') : status === 'success' ? t('verify.success') : t('verify.failed');
+  const msg =
+    status === 'pending'
+      ? t('verify.pending')
+      : status === 'verifying'
+        ? t('verify.verifying')
+        : status === 'success'
+          ? t('verify.success')
+          : t('verify.failed');
+  const hint =
+    status === 'pending'
+      ? t('verify.pendingHint', { email })
+      : resent
+        ? t('settings.verification.sent')
+        : '';
 
   return (
     <AuthShell title={t('verify.title')} subtitle={t('app.brand')}>
       <div style={{ padding: 14, fontSize: 13, color: tone, backgroundColor: `${tone}15`, borderRadius: 4, marginBottom: 14 }}>
         {msg}
       </div>
+      {hint && (
+        <div style={{ marginTop: -4, marginBottom: 14, fontSize: 12, color: '#5C6B85' }}>
+          {hint}
+        </div>
+      )}
+      {(status === 'pending' || status === 'failed') && email && (
+        <button
+          type="button"
+          onClick={onResend}
+          disabled={busy || resent}
+          style={{
+            padding: '10px 14px',
+            borderRadius: 4,
+            border: '1px solid #14285033',
+            backgroundColor: 'transparent',
+            color: '#142850',
+            fontSize: 13,
+            fontWeight: 600,
+            cursor: busy || resent ? 'default' : 'pointer',
+            opacity: busy || resent ? 0.6 : 1,
+          }}
+        >
+          {resent ? t('settings.verification.sent') : t('settings.verification.send')}
+        </button>
+      )}
       {status !== 'verifying' && (
-        <div style={{ textAlign: 'center' }}>
-          <Link to="/" style={{ color: '#142850', fontWeight: 600, fontSize: 13 }}>{t('verify.goHome')}</Link>
+        <div style={{ textAlign: 'center', marginTop: 14 }}>
+          <Link to="/login" style={{ color: '#142850', fontWeight: 600, fontSize: 13 }}>{t('verify.goLogin')}</Link>
         </div>
       )}
     </AuthShell>

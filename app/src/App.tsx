@@ -8,7 +8,7 @@ import { trackPageView } from './lib/analytics';
  * Mathēma — Sage 통합 앱 라우팅 (인도 PoC).
  *   /          → /app  (인증 후 단일 앱 진입점)
  *   /onboarding → 9 화면 sage 온보딩 → /app
- *   /login      → sage 로그인 (admin/admin PoC dev-login)
+ *   /login      → sage 로그인
  *   /app/*      → MainAppPage (5탭 + lesson + settings)
  *
  *   옛 web UI (StudentDashboard / ParentDashboard / TeacherDashboard /
@@ -20,7 +20,6 @@ import { trackPageView } from './lib/analytics';
 
 // 인증 진입점
 const LoginPage = lazy(() => import('./pages/LoginPage'));
-const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -55,7 +54,7 @@ export default function App() {
         <Routes>
           {/* Auth flow */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<Navigate to="/register" replace />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

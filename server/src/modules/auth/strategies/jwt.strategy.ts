@@ -20,10 +20,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   async validate(payload: { sub: string }) {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, deletedAt: true },
+      select: { id: true, deletedAt: true, emailVerifiedAt: true },
     });
     if (!user) throw new UnauthorizedException('User not found');
     if (user.deletedAt) throw new UnauthorizedException('Account deactivated');
+    if (!user.emailVerifiedAt) throw new UnauthorizedException('Email verification required');
     return { id: user.id };
   }
 }
