@@ -1,0 +1,76 @@
+<svg width="720" height="220" viewBox="0 0 720 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Edvera STEM concept-memory logo</title>
+  <desc id="desc">A sleek adaptive learning logo where mathematics, physics, chemistry, and biology symbols orbit one concept-memory core.</desc>
+  <defs>
+    <linearGradient id="coreBlue" x1="34" y1="20" x2="170" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8BA2FF"/>
+      <stop offset="0.58" stop-color="#5A76F0"/>
+      <stop offset="1" stop-color="#3756D7"/>
+    </linearGradient>
+    <linearGradient id="warmRust" x1="24" y1="34" x2="154" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F0A06F"/>
+      <stop offset="1" stop-color="#B76843"/>
+    </linearGradient>
+    <linearGradient id="livingSage" x1="34" y1="170" x2="168" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#64D1B0"/>
+      <stop offset="1" stop-color="#1F7A63"/>
+    </linearGradient>
+    <filter id="softShadow" x="-18" y="-18" width="220" height="220" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0E1426" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <rect x="24" y="22" width="168" height="168" rx="42" fill="#FFFFFF"/>
+    <rect x="24.75" y="22.75" width="166.5" height="166.5" rx="41.25" stroke="#E5E7EF" stroke-width="1.5"/>
+    <path d="M108 42C143.346 42 172 70.654 172 106C172 141.346 143.346 170 108 170C72.654 170 44 141.346 44 106C44 70.654 72.654 42 108 42Z" fill="#FBFAF6"/>
+    <path d="M74 72C89.5 53 126.5 53 142 72C157.5 91 157.5 121 142 140C126.5 159 89.5 159 74 140C58.5 121 58.5 91 74 72Z" stroke="url(#coreBlue)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M50 106C68.5 93.5 147.5 93.5 166 106" stroke="url(#warmRust)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M50 106C68.5 118.5 147.5 118.5 166 106" stroke="url(#livingSage)" stroke-width="4.5" stroke-linecap="round"/>
+
+    <circle cx="108" cy="106" r="22" fill="#0E1426"/>
+    <circle cx="108" cy="106" r="13" fill="url(#coreBlue)"/>
+    <circle cx="108" cy="106" r="3.5" fill="#FFFFFF"/>
+
+    <g stroke="#0E1426" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M72 83H91"/>
+      <path d="M81.5 73.5V92.5"/>
+      <path d="M72 137C77 128.5 85 128.5 90 137"/>
+      <path d="M126.5 72.5C132 68 140.5 68 146 72.5C140.5 77 132 77 126.5 72.5Z"/>
+      <path d="M130 137H148L139 122L130 137Z"/>
+    </g>
+
+    <g stroke="#5A76F0" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M66 106C66 99.9 72.5 96.3 78.2 99.1C83.9 101.9 83.9 110.1 78.2 112.9C72.5 115.7 66 112.1 66 106Z"/>
+      <path d="M79 106H90"/>
+      <path d="M86 101L91 106L86 111"/>
+    </g>
+
+    <g stroke="#B76843" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M141 97L153 104V118L141 125L129 118V104L141 97Z"/>
+      <path d="M133 106L141 101L149 106"/>
+    </g>
+
+    <g stroke="#1F7A63" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M97 145C103 136 113 136 119 145"/>
+      <path d="M97 159C103 150 113 150 119 159"/>
+      <path d="M101 140L115 164"/>
+      <path d="M115 140L101 164"/>
+    </g>
+  </g>
+
+  <g>
+    <text x="230" y="95" fill="#0E1426" font-family="Plus Jakarta Sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="58" font-weight="800" letter-spacing="-3.2">Edvera</text>
+    <text x="233" y="128" fill="#6F7788" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="2.2">ADAPTIVE CONCEPT MEMORY</text>
+    <path d="M234 154H448" stroke="#E5E7EF" stroke-width="2" stroke-linecap="round"/>
+    <g font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.4">
+      <text x="232" y="181" fill="#3756D7">MATH</text>
+      <circle cx="285" cy="176" r="3" fill="#D9DEEA"/>
+      <text x="301" y="181" fill="#3756D7">PHYSICS</text>
+      <circle cx="381" cy="176" r="3" fill="#D9DEEA"/>
+      <text x="397" y="181" fill="#B76843">CHEM</text>
+      <circle cx="454" cy="176" r="3" fill="#D9DEEA"/>
+      <text x="470" y="181" fill="#1F7A63">BIO</text>
+    </g>
+  </g>
+</svg>
