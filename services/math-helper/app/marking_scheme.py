@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from llm import embed_text
+from llm import embed_text, embed_texts
 
 try:
     import asyncpg
@@ -16,7 +16,10 @@ except ImportError:  # pragma: no cover - optional in local fallback mode
 
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = APP_DIR.parents[1] / "data" / "markingScheme"
-SEED_FILE = DATA_DIR / "cbse_marking_schemes_general_seed.json"
+SEED_FILES = [
+    DATA_DIR / "cbse_marking_schemes_general_seed.json",
+    DATA_DIR / "cbse_marking_schemes_from_zip_with_classlevel_seed.json",
+]
 
 
 def _tokens(value: str) -> set[str]:
@@ -38,11 +41,66 @@ def _score(query: str, text: str) -> float:
 
 @lru_cache(maxsize=1)
 def load_seed_marking_schemes() -> list[dict[str, Any]]:
-    if not SEED_FILE.exists():
-        return []
-    with SEED_FILE.open("r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data.get("markingSchemes", [])
+    schemes: dict[str, dict[str, Any]] = {}
+    for seed_file in SEED_FILES:
+        if not seed_file.exists():
+            continue
+        with seed_file.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        for scheme in data.get("markingSchemes", []) or []:
+            normalized = _normalize_scheme(scheme)
+            if normalized.get("id"):
+                schemes[normalized["id"]] = normalized
+    return list(schemes.values())
+
+
+@lru_cache(maxsize=1)
+def load_seed_chunks() -> dict[str, list[dict[str, Any]]]:
+    chunks_by_scheme: dict[str, list[dict[str, Any]]] = {}
+    for seed_file in SEED_FILES:
+        if not seed_file.exists():
+            continue
+        with seed_file.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        for chunk in data.get("chunks", []) or []:
+            scheme_id = chunk.get("markingSchemeId") or chunk.get("marking_scheme_id")
+            if not scheme_id:
+                continue
+            chunks_by_scheme.setdefault(str(scheme_id), []).append(_normalize_chunk(chunk))
+    return chunks_by_scheme
+
+
+def _normalize_scheme(scheme: dict[str, Any]) -> dict[str, Any]:
+    # classLevel may exist in source files, but current retrieval and DB schema are class-independent.
+    return {
+        "id": str(scheme.get("id")),
+        "board": scheme.get("board", "CBSE"),
+        "subject": scheme.get("subject", "Math"),
+        "chapter": scheme.get("chapter"),
+        "topic": scheme.get("topic"),
+        "concept": scheme.get("concept"),
+        "source": scheme.get("source"),
+        "sourcePaperCodes": scheme.get("sourcePaperCodes", []),
+        "question": scheme.get("question") or "CBSE marking scheme entry",
+        "answer": scheme.get("answer"),
+        "totalMarks": scheme.get("totalMarks") or 1,
+        "rubric": scheme.get("rubric", {}) or {},
+    }
+
+
+def _normalize_chunk(chunk: dict[str, Any]) -> dict[str, Any]:
+    metadata = chunk.get("metadata", {}) or {}
+    metadata.pop("classLevel", None)
+    return {
+        "markingSchemeId": str(chunk.get("markingSchemeId") or chunk.get("marking_scheme_id")),
+        "board": chunk.get("board", "CBSE"),
+        "subject": chunk.get("subject", "Math"),
+        "chapter": chunk.get("chapter"),
+        "topic": chunk.get("topic"),
+        "concept": chunk.get("concept"),
+        "content": chunk.get("content") or "",
+        "metadata": metadata,
+    }
 
 
 def build_scheme_content(scheme: dict[str, Any]) -> str:
@@ -237,60 +295,125 @@ async def seed_pgvector_index() -> dict[str, Any]:
         raise RuntimeError("asyncpg is required to seed marking scheme vectors.")
 
     schemes = load_seed_marking_schemes()
+    chunks_by_scheme = load_seed_chunks()
     if not schemes:
         return {"insertedSchemes": 0, "insertedChunks": 0}
 
     conn = await _connect_db(database_url)
     inserted_chunks = 0
+    batch_size = max(1, int(os.getenv("MARKING_SCHEME_EMBED_BATCH_SIZE", "64")))
+    skip_existing = os.getenv("MARKING_SCHEME_SKIP_EXISTING", "0") == "1"
     try:
         await _ensure_schema(conn)
+        print(
+            f"Loaded {len(schemes)} marking schemes. Preparing chunks for embedding...",
+            flush=True,
+        )
+
+        chunk_records: list[dict[str, Any]] = []
         for scheme in schemes:
             await _upsert_scheme(conn, scheme)
-            await conn.execute(
-                "DELETE FROM marking_scheme_chunks WHERE marking_scheme_id = $1::uuid",
-                scheme["id"],
-            )
-            content = build_scheme_content(scheme)
-            embedding = await embed_text(content)
-            if len(embedding) != 1536:
-                raise RuntimeError(
-                    "Marking scheme embeddings must be 1536-dimensional. "
-                    "Use AI_EMBEDDING_MODEL=text-embedding-ada-002 or update the SQL vector dimension."
+            if skip_existing:
+                existing_count = await conn.fetchval(
+                    "SELECT count(*) FROM marking_scheme_chunks WHERE marking_scheme_id = $1::uuid",
+                    scheme["id"],
                 )
-            vector = "[" + ",".join(f"{value:.8f}" for value in embedding) + "]"
-            await conn.execute(
+                if existing_count:
+                    continue
+            else:
+                await conn.execute(
+                    "DELETE FROM marking_scheme_chunks WHERE marking_scheme_id = $1::uuid",
+                    scheme["id"],
+                )
+            chunks = chunks_by_scheme.get(scheme["id"]) or [_scheme_as_chunk(scheme)]
+            for chunk in chunks:
+                content = chunk.get("content") or build_scheme_content(scheme)
+                chunk_records.append(
+                    {
+                        "schemeId": scheme["id"],
+                        "board": chunk.get("board") or scheme.get("board", "CBSE"),
+                        "subject": chunk.get("subject") or scheme.get("subject", "Math"),
+                        "chapter": chunk.get("chapter") or scheme.get("chapter"),
+                        "topic": chunk.get("topic") or scheme.get("topic"),
+                        "concept": chunk.get("concept") or scheme.get("concept"),
+                        "content": content,
+                        "metadata": {
+                            **(chunk.get("metadata", {}) or {}),
+                            "sourcePaperCodes": scheme.get("sourcePaperCodes", []),
+                        },
+                    }
+                )
+
+        total_chunks = len(chunk_records)
+        print(
+            f"Embedding {total_chunks} marking-scheme chunks in batches of {batch_size}...",
+            flush=True,
+        )
+
+        for start in range(0, total_chunks, batch_size):
+            batch = chunk_records[start:start + batch_size]
+            embeddings = await embed_texts([record["content"] for record in batch])
+            rows = []
+            for record, embedding in zip(batch, embeddings):
+                if len(embedding) != 1536:
+                    raise RuntimeError(
+                        "Marking scheme embeddings must be 1536-dimensional. "
+                        "Use AI_EMBEDDING_MODEL=text-embedding-ada-002 or update the SQL vector dimension."
+                    )
+                vector = "[" + ",".join(f"{value:.8f}" for value in embedding) + "]"
+                rows.append((
+                    record["schemeId"],
+                    record["board"],
+                    record["subject"],
+                    record["chapter"],
+                    record["topic"],
+                    record["concept"],
+                    record["content"],
+                    vector,
+                    json.dumps(record["metadata"]),
+                ))
+
+            await conn.executemany(
                 """
                 INSERT INTO marking_scheme_chunks
                   (marking_scheme_id, board, subject, chapter, topic, concept, content, embedding, metadata)
                 VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8::vector, $9::jsonb)
                 """,
-                scheme["id"],
-                scheme.get("board", "CBSE"),
-                scheme.get("subject", "Math"),
-                scheme.get("chapter"),
-                scheme.get("topic"),
-                scheme.get("concept"),
-                content,
-                vector,
-                json.dumps({"sourcePaperCodes": scheme.get("sourcePaperCodes", [])}),
+                rows,
             )
-            inserted_chunks += 1
+            inserted_chunks += len(rows)
+            print(f"Indexed {inserted_chunks}/{total_chunks} chunks", flush=True)
     finally:
         await conn.close()
 
     return {"insertedSchemes": len(schemes), "insertedChunks": inserted_chunks}
 
 
+def _scheme_as_chunk(scheme: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "markingSchemeId": scheme["id"],
+        "board": scheme.get("board", "CBSE"),
+        "subject": scheme.get("subject", "Math"),
+        "chapter": scheme.get("chapter"),
+        "topic": scheme.get("topic"),
+        "concept": scheme.get("concept"),
+        "content": build_scheme_content(scheme),
+        "metadata": {},
+    }
+
+
 async def _connect_db(database_url: str) -> Any:
     dsn, schema = _strip_prisma_schema(database_url)
-    timeout = float(os.getenv("DATABASE_CONNECT_TIMEOUT_SECONDS", "10"))
+    timeout = float(os.getenv("DATABASE_CONNECT_TIMEOUT_SECONDS", "30"))
     try:
         conn = await asyncpg.connect(dsn=dsn, timeout=timeout)
     except TimeoutError as exc:
         raise RuntimeError(
             f"Timed out connecting to PostgreSQL at {_database_target(dsn)}. "
             "Check that the database is running, reachable from this machine, "
-            "and DATABASE_URL points to the correct host/port. For local dev, run `docker compose up -d postgres`."
+            "and DATABASE_URL points to the correct host/port. For Azure Postgres, allow this client IP in "
+            "firewall rules or run the seed from the same VNet/private endpoint as the database. For local dev, "
+            "run `docker compose up -d postgres`."
         ) from exc
     if schema and re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", schema):
         await conn.execute(f'SET search_path TO "{schema}"')
@@ -309,12 +432,17 @@ def _strip_prisma_schema(database_url: str) -> tuple[str, str | None]:
     parts = urlsplit(database_url)
     query = parse_qsl(parts.query, keep_blank_values=True)
     schema = None
+    has_sslmode = False
     filtered: list[tuple[str, str]] = []
     for key, value in query:
         if key == "schema":
             schema = value
         else:
+            if key == "sslmode":
+                has_sslmode = True
             filtered.append((key, value))
+    if parts.hostname and parts.hostname.endswith(".postgres.database.azure.com") and not has_sslmode:
+        filtered.append(("sslmode", "require"))
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment)), schema
 
 

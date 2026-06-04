@@ -174,6 +174,32 @@ async def embed_text(text: str) -> list[float]:
         ) from exc
 
 
+async def embed_texts(texts: list[str]) -> list[list[float]]:
+    global _embeddings
+    if _embeddings is None:
+        _embeddings = make_embeddings()
+
+    try:
+        return await _embeddings.aembed_documents(texts)
+    except APIConnectionError as exc:
+        provider = os.getenv("AI_EMBEDDING_PROVIDER", os.getenv("AI_LLM_PROVIDER", "openai")).strip().lower()
+        if _is_azure_provider(provider) or (provider == "openai" and _has_azure_config()):
+            deployment = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT") or os.getenv(
+                "AI_EMBEDDING_MODEL",
+                "text-embedding-ada-002",
+            )
+            raise RuntimeError(
+                "Could not connect to Azure OpenAI embeddings at "
+                f"{_azure_host()} using deployment {deployment!r}. "
+                "Check AZURE_OPENAI_ENDPOINT/AZURE_OPENAI_INSTANCE, firewall/private networking, proxy settings, "
+                "and that the endpoint is only the resource base URL, e.g. https://<resource>.openai.azure.com/."
+            ) from exc
+
+        raise RuntimeError(
+            "Could not connect to OpenAI embeddings. Check network/proxy settings and API key configuration."
+        ) from exc
+
+
 async def structured(prompt: str, schema: type[BaseModel]):
     try:
         response = await get_llm().ainvoke(prompt)
