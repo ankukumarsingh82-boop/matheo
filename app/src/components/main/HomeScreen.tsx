@@ -26,6 +26,7 @@ import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 import { LearningHeatmap } from './ui/LearningHeatmap';
 import { ProgressRing } from './ui/ProgressRing';
+import { getDisplayName, getFirstName, getInitials } from '../../lib/user-name';
 
 const gradeLabels: Record<string, string> = {
   CLASS_7: 'Class 7',
@@ -63,14 +64,9 @@ export function HomeScreen() {
     track('today.cards.shown', { count: today.data.length, tags: today.data.map((card) => card.tag) });
   }, [today.data]);
 
-  const userName = me.data?.name ?? 'Aarav';
-  const firstName = userName.split(' ')[0] || userName;
-  const initials = userName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'A';
+  const userName = getDisplayName(me.data?.name);
+  const firstName = getFirstName(me.data?.name, 'friend');
+  const initials = getInitials(me.data?.name);
   const classLabel = gradeLabels[me.data?.gradeLevel ?? 'CLASS_11'] ?? 'Class 11';
   const todayMinutes = summary.data?.todayMinutes ?? 0;
   const goalMinutes = summary.data?.todayGoalMinutes ?? 180;

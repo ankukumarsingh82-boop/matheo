@@ -20,6 +20,7 @@ import {
   SectionHeading,
 } from './AppScaffold';
 import { TabBar } from './TabBar';
+import { getDisplayName, getFirstName } from '../../lib/user-name';
 
 export function ReportScreen() {
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -29,7 +30,7 @@ export function ReportScreen() {
   const ach = useQuery({ queryKey: ['achievements'], queryFn: fetchAchievements });
   const mentor = useQuery({ queryKey: ['mentor'], queryFn: fetchMentorMessage });
 
-  const userName = (me.data?.name ?? 'Aarav').split(' ')[0];
+  const userName = getFirstName(me.data?.name, 'friend');
   const today = new Date();
   const weekStart = new Date(today);
   weekStart.setDate(today.getDate() - today.getDay() + 1);
@@ -53,7 +54,7 @@ export function ReportScreen() {
 
   return (
     <AppScaffold footer={<TabBar />}>
-      <AppTopBar contextIcon={<BarChart3 size={12} />} contextLabel="Weekly report" name={me.data?.name} />
+      <AppTopBar contextIcon={<BarChart3 size={12} />} contextLabel="Weekly report" name={getDisplayName(me.data?.name, '')} />
 
       <PageIntro
         eyebrow={weekLabel}

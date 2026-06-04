@@ -374,9 +374,14 @@ export class AuthService {
     }
 
     const email = this.normalizeEmail(payload.email);
-    const name = payload.name ?? payload.given_name ?? email.split('@')[0];
+    const googleName = this.googleProfileName(payload, email);
     let created = false;
     let user = await this.users.findByEmail(email);
+    let onboardingSession: {
+      currentStep: string;
+      completedAt: Date | null;
+      draft: Prisma.JsonValue | null;
+    } | null = null;
 
     if (user?.deletedAt) {
       await this.audit.record({
@@ -398,7 +403,7 @@ export class AuthService {
       user = await this.users.create({
         email,
         passwordHash: await bcrypt.hash(`google:${payload.sub}:${Date.now()}`, 10),
-        name,
+        name: googleName,
         examDate: placeholderExam,
         targetGrade: 1,
         country: 'IN',
@@ -423,6 +428,16 @@ export class AuthService {
           ua: ctx.ua,
         });
       }
+      onboardingSession = await this.prisma.onboardingSession.findUnique({
+        where: { userId: user.id },
+        select: { currentStep: true, completedAt: true, draft: true },
+      });
+      if (this.shouldSyncGoogleName(user.name, googleName, email, onboardingSession?.completedAt ?? null)) {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: { name: googleName },
+        });
+      }
     }
 
     await this.audit.record({
@@ -444,7 +459,7 @@ export class AuthService {
           entryPoint: 'google',
           currentStep: 'role',
           screensViewed: ['account', 'role'],
-          draft: { email, name },
+          draft: { email, name: googleName },
           completedAt: null,
         },
         create: {
@@ -452,16 +467,25 @@ export class AuthService {
           entryPoint: 'google',
           currentStep: 'role',
           screensViewed: ['account', 'role'],
-          draft: { email, name },
+          draft: { email, name: googleName },
         },
       });
       onboardingRequired = true;
     } else {
-      const session = await this.prisma.onboardingSession.findUnique({
-        where: { userId: user.id },
-        select: { currentStep: true, completedAt: true },
-      });
-      onboardingRequired = !!session && !session.completedAt && session.currentStep !== 'done';
+      onboardingRequired = !!onboardingSession && !onboardingSession.completedAt && onboardingSession.currentStep !== 'done';
+      if (onboardingRequired && onboardingSession) {
+        const existingDraft =
+          onboardingSession.draft && typeof onboardingSession.draft === 'object' && !Array.isArray(onboardingSession.draft)
+            ? onboardingSession.draft as Record<string, unknown>
+            : {};
+        await this.prisma.onboardingSession.update({
+          where: { userId: user.id },
+          data: {
+            entryPoint: 'google',
+            draft: { ...existingDraft, email, name: googleName },
+          },
+        }).catch(() => undefined);
+      }
     }
 
     return {
@@ -773,6 +797,40 @@ export class AuthService {
     return createHash('sha256')
       .update(`${ctx.deviceId?.trim() ?? ''}|${ctx.ua?.trim().toLowerCase() ?? ''}`)
       .digest('hex');
+  }
+
+  private googleProfileName(payload: any, email: string) {
+    const candidates = [
+      payload?.name,
+      [payload?.given_name, payload?.family_name].filter(Boolean).join(' '),
+      payload?.given_name,
+      email.split('@')[0],
+    ];
+    const picked = candidates.find((value) => typeof value === 'string' && value.trim());
+    return (picked as string | undefined)?.trim() || 'Learner';
+  }
+
+  private shouldSyncGoogleName(
+    currentName: string | null | undefined,
+    googleName: string,
+    email: string,
+    completedAt: Date | null,
+  ) {
+    const normalizedCurrent = currentName?.trim().toLowerCase() ?? '';
+    const normalizedGoogle = googleName.trim().toLowerCase();
+    if (!normalizedGoogle || normalizedCurrent === normalizedGoogle) {
+      return false;
+    }
+    if (!normalizedCurrent) {
+      return true;
+    }
+
+    const emailPrefix = email.split('@')[0]?.replace(/[._-]+/g, ' ').trim().toLowerCase() ?? '';
+    const sampleNames = new Set(['aarav', 'aarav sharma', 'student', 'learner', 'user']);
+    if (normalizedCurrent === emailPrefix || sampleNames.has(normalizedCurrent)) {
+      return true;
+    }
+    return !completedAt && normalizedCurrent.length <= 2;
   }
 
   private allowDevRefreshRecovery() {

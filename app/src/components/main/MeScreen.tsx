@@ -17,6 +17,7 @@ import {
 import { ConsentPromptCard } from './ConsentPromptCard';
 import { TabBar } from './TabBar';
 import { usePwaInstall } from './usePwaInstall';
+import { getDisplayName, getInitials } from '../../lib/user-name';
 
 const gradeLabels: Record<string, string> = {
   CLASS_7: 'Class 7',
@@ -35,13 +36,8 @@ export function MeScreen() {
   const report = useQuery({ queryKey: ['report-current-me'], queryFn: fetchReportCurrent });
   const mocks = useQuery({ queryKey: ['mock-summary-me'], queryFn: fetchMockSummary });
   const { canInstall, install, installed } = usePwaInstall();
-  const userName = me.data?.name ?? 'Aarav';
-  const initials = userName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'A';
+  const userName = getDisplayName(me.data?.name);
+  const initials = getInitials(me.data?.name);
   const accountAgeDays = me.data?.createdAt
     ? Math.floor((Date.now() - new Date(me.data.createdAt).getTime()) / 86400000)
     : 0;

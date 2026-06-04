@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { getInitials } from '@/lib/user-name';
 import { cn } from '@/lib/utils';
 
 type AppScaffoldProps = {
@@ -68,19 +69,14 @@ export function AppScaffold({ children, footer, className }: AppScaffoldProps) {
 }
 
 export function AppTopBar({
-  name = 'Aarav',
+  name,
   contextLabel,
   contextIcon,
   trailing,
   supportingText = 'Adaptive NCERT workspace',
 }: AppTopBarProps) {
   const navigate = useNavigate();
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'M';
+  const initials = getInitials(name);
 
   return (
     <div className="app-topbar">

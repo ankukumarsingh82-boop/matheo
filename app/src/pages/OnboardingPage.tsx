@@ -719,7 +719,7 @@ function ProfileScreen({
 
         <div className="field">
           <label>Your name</label>
-          <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Aarav Sharma" />
+          <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Your full name" />
         </div>
 
         <LanguagePicker value={flowLang} onChange={onLangChange} />
