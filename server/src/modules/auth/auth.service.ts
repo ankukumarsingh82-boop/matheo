@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { ConsentKind, Prisma } from '@prisma/client';
@@ -30,7 +30,6 @@ type AuthRequestContext = {
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
   private googleClient: OAuth2Client | null = null;
 
   constructor(
@@ -86,6 +85,7 @@ export class AuthService {
       const gradeLevel = isStudent ? dto.gradeLevel : undefined;
       const studyGoal = isStudent ? dto.studyGoal : undefined;
       const passwordHash = await bcrypt.hash(dto.password, 10);
+      const emailVerifiedAt = new Date();
 
       const user = await this.users.create({
         email,
@@ -94,6 +94,7 @@ export class AuthService {
         role,
         examDate,
         targetGrade,
+        emailVerifiedAt,
         ...(gradeLevel ? { gradeLevel } : {}),
         ...(studyGoal ? { studyGoal } : {}),
         ...(childOfUserId ? { childOfUserId } : {}),
@@ -109,23 +110,19 @@ export class AuthService {
         where: { userId: user.id },
         update: {
           entryPoint: 'email',
-          currentStep: 'verify',
-          screensViewed: ['account', 'verify'],
+          currentStep: 'role',
+          screensViewed: ['account', 'role'],
           draft: { email },
           completedAt: null,
         },
         create: {
           userId: user.id,
           entryPoint: 'email',
-          currentStep: 'verify',
-          screensViewed: ['account', 'verify'],
+          currentStep: 'role',
+          screensViewed: ['account', 'role'],
           draft: { email },
         },
       });
-
-      this.issueVerificationToken(user.id, user.email).catch((error) =>
-        this.logger.error(`verification token issue failed: ${error?.message}`),
-      );
 
       await this.audit.record({
         userId: user.id,
@@ -134,13 +131,14 @@ export class AuthService {
         success: true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
-        metadata: { role, emailVerificationRequired: true },
+        metadata: { role, emailVerificationRequired: false },
       });
 
       return {
         ok: true,
         email,
-        emailVerificationRequired: true,
+        emailVerificationRequired: false,
+        ...await this.issueTokens(user.id, ctx),
       };
     } catch (error) {
       await this.audit.record({
@@ -175,19 +173,6 @@ export class AuthService {
           userAgent: ctx.ua,
         });
         throw new UnauthorizedException('invalid credentials');
-      }
-
-      if (!user.emailVerifiedAt) {
-        await this.audit.record({
-          userId: user.id,
-          email,
-          eventType: 'auth.login',
-          success: false,
-          failureReason: 'email verification required',
-          ipAddress: ctx.ip,
-          userAgent: ctx.ua,
-        });
-        throw new UnauthorizedException('email verification required');
       }
 
       await this.audit.record({
@@ -261,7 +246,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, deletedAt: true, emailVerifiedAt: true },
+      select: { id: true, email: true, deletedAt: true },
     });
     if (!user || user.deletedAt) {
       await this.audit.record({
@@ -275,19 +260,6 @@ export class AuthService {
       });
       throw new UnauthorizedException('invalid refresh token');
     }
-    if (!user.emailVerifiedAt) {
-      await this.audit.record({
-        userId: user.id,
-        email: user.email,
-        eventType: 'auth.refresh',
-        success: false,
-        failureReason: 'email verification required',
-        ipAddress: ctx.ip,
-        userAgent: ctx.ua,
-      });
-      throw new UnauthorizedException('email verification required');
-    }
-
     const now = Math.floor(Date.now() / 1000);
     const remainSec = Math.max(60, (payload.exp ?? now) - now);
     await this.redis.set(`${REFRESH_REVOKE_NAMESPACE}${payload.jti}`, '1', remainSec);

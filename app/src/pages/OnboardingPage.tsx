@@ -194,8 +194,8 @@ export default function OnboardingPage() {
           : 'Get to value in five minutes.',
       welcomeBody:
         flowLang === 'hi'
-          ? 'खाता बनाएं, ईमेल सत्यापित करें और अपना पहला अध्ययन पथ शुरू करें।'
-          : 'Create your account, verify your email, and start learning without the long quiz upfront.',
+          ? 'खाता बनाएं और अपना पहला अध्ययन पथ तुरंत शुरू करें।'
+          : 'Create your account and start learning without the long quiz upfront.',
       languageCaption: `Interface language: ${languageName}`,
       roleTitle: flowLang === 'hi' ? 'आप यहाँ किस भूमिका में हैं?' : 'How will you use Matheo?',
       profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
@@ -233,7 +233,7 @@ export default function OnboardingPage() {
     }
 
     const fallbackName = normalizedEmail.split('@')[0]?.slice(0, 40) || 'Student';
-    await post('/auth/register', {
+    const result = await post<{ accessToken: string; refreshToken: string }>('/auth/register', {
       email: normalizedEmail,
       password,
       name: fallbackName,
@@ -246,10 +246,8 @@ export default function OnboardingPage() {
       entryPoint: 'email',
     });
 
-    navigate(
-      `/verify-email?sent=1&email=${encodeURIComponent(normalizedEmail)}&next=${encodeURIComponent('/onboarding?resume=1')}`,
-      { replace: true },
-    );
+    await establishSession(result.accessToken, result.refreshToken);
+    navigate('/onboarding?resume=1', { replace: true });
   }
 
   if (!ready || booting) {
@@ -505,7 +503,7 @@ function AccountScreen({
         <div>
           <span className="eyebrow">Step 01 · Account</span>
           <h2 className="title" style={{ marginTop: 10 }}>Create your account</h2>
-          <p className="subtitle">We only need your email and password before verification.</p>
+          <p className="subtitle">We only need your email and password to get you into the app.</p>
         </div>
 
         <LanguagePicker value={flowLang} onChange={onLangChange} />

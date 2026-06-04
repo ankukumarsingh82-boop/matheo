@@ -10,7 +10,6 @@ const BG = '#EFEBDF';
 const CARD = '#F8F4E9';
 const TEXT_MUTED = '#5C6B85';
 const DANGER = '#C25E2E';
-const OK = '#5A8A45';
 
 export default function SettingsPage() {
   const { t } = useT();
@@ -32,7 +31,6 @@ export default function SettingsPage() {
 
         <Section title={t('settings.section.account')}>
           <ChangePasswordForm />
-          <ResendVerification email={user?.email ?? ''} verified={!!user?.emailVerifiedAt} />
         </Section>
 
         <Section title={t('settings.section.data')}>
@@ -106,35 +104,6 @@ function ChangePasswordForm() {
   );
 }
 
-function ResendVerification({ email, verified }: { email: string; verified: boolean }) {
-  const { t } = useT();
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const onClick = async () => {
-    setBusy(true);
-    try {
-      await post('/auth/resend-verification', { email });
-      setSent(true);
-      toast(t('settings.verification.sent'));
-    } catch {/* ignore */}
-    finally { setBusy(false); }
-  };
-  return (
-    <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px dashed ${NAVY}20` }}>
-      <strong style={{ fontSize: 14 }}>{t('settings.verification.title')}</strong>
-      {verified ? (
-        <div style={{ marginTop: 8, fontSize: 13, color: OK }}>{t('verify.success')}</div>
-      ) : (
-        <div style={{ marginTop: 8 }}>
-          <button onClick={onClick} disabled={busy || sent} style={{ ...secondaryBtn, opacity: busy || sent ? 0.6 : 1 }}>
-            {sent ? t('settings.verification.sent') : t('settings.verification.send')}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function ExportData() {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
@@ -147,7 +116,7 @@ function ExportData() {
   return (
     <div>
       <p style={{ margin: 0, marginBottom: 12, fontSize: 13, color: TEXT_MUTED }}>{t('settings.exportHint')}</p>
-      <button onClick={onClick} disabled={busy} style={{ ...primaryBtn, backgroundColor: OK }}>
+      <button onClick={onClick} disabled={busy} style={{ ...primaryBtn, backgroundColor: '#5A8A45' }}>
         {busy ? t('settings.exporting') : t('settings.export')}
       </button>
     </div>

@@ -29,14 +29,7 @@ export default function LoginPage() {
       await login(email, password);
       navigate('/app', { replace: true });
     } catch (e: any) {
-      const message = e?.response?.data?.error?.message ?? e?.message ?? 'Login failed';
-      if (message === 'email verification required' && email.trim()) {
-        navigate(`/verify-email?sent=1&email=${encodeURIComponent(email.trim().toLowerCase())}&next=${encodeURIComponent('/onboarding?resume=1')}`, {
-          replace: true,
-        });
-        return;
-      }
-      setErr(message);
+      setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Login failed');
     } finally {
       setBusy(false);
     }
