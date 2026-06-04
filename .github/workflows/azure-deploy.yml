@@ -129,6 +129,18 @@ jobs:
           az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
+      - name: Smoke check onboarding route registration
+        run: |
+          FQDN=$(az containerapp show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          URL="https://${FQDN}/api/v1/onboarding/session"
+          CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL")
+          if [ "$CODE" != "401" ]; then
+            echo "::error::Expected onboarding session route to return 401 without auth, got ${CODE}"
+            az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
+            exit 1
+          fi
+
   deploy-math-helper:
     needs: changes
     if: |
@@ -196,10 +208,18 @@ jobs:
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
 
   deploy-frontend:
-    needs: changes
+    needs:
+      - changes
+      - deploy-backend
     if: |
-      (github.event_name == 'workflow_dispatch' && inputs.deploy_frontend) ||
-      (github.event_name == 'push' && needs.changes.outputs.frontend == 'true')
+      (
+        (github.event_name == 'workflow_dispatch' && inputs.deploy_frontend) ||
+        (github.event_name == 'push' && needs.changes.outputs.frontend == 'true')
+      ) &&
+      (
+        needs.changes.outputs.backend != 'true' ||
+        needs.deploy-backend.result == 'success'
+      )
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -233,6 +253,7 @@ jobs:
         env:
           VITE_API_BASE_URL: ${{ steps.api.outputs.base }}
           VITE_ENABLE_DEMO_AUTO_LOGIN: 'false'
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: npm -w app run build
 
       - name: Deploy to Static Web App
