@@ -239,9 +239,11 @@ export class AuthService {
       throw new UnauthorizedException('refresh token revoked');
     }
 
-    const storedFingerprint = await this.redis.get(`${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`);
+    const fingerprintKey = `${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`;
+    const storedFingerprint = await this.redis.get(fingerprintKey);
     const presentedFingerprint = this.refreshTokenFingerprint(ctx);
-    if (!storedFingerprint || storedFingerprint !== presentedFingerprint) {
+    const allowDevRefreshRecovery = this.allowDevRefreshRecovery();
+    if (storedFingerprint && storedFingerprint !== presentedFingerprint) {
       await this.audit.record({
         userId: payload.sub,
         eventType: 'auth.refresh',
@@ -250,6 +252,18 @@ export class AuthService {
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
         metadata: { hasStoredFingerprint: !!storedFingerprint, hasDeviceId: !!ctx.deviceId },
+      });
+      throw new UnauthorizedException('invalid refresh token');
+    }
+    if (!storedFingerprint && !allowDevRefreshRecovery) {
+      await this.audit.record({
+        userId: payload.sub,
+        eventType: 'auth.refresh',
+        success: false,
+        failureReason: 'refresh token fingerprint missing',
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { hasDeviceId: !!ctx.deviceId },
       });
       throw new UnauthorizedException('invalid refresh token');
     }
@@ -273,7 +287,7 @@ export class AuthService {
     const now = Math.floor(Date.now() / 1000);
     const remainSec = Math.max(60, (payload.exp ?? now) - now);
     await this.redis.set(`${REFRESH_REVOKE_NAMESPACE}${payload.jti}`, '1', remainSec);
-    await this.redis.del(`${REFRESH_FINGERPRINT_NAMESPACE}${payload.jti}`);
+    await this.redis.del(fingerprintKey);
 
     await this.audit.record({
       userId: user.id,
@@ -282,6 +296,7 @@ export class AuthService {
       success: true,
       ipAddress: ctx.ip,
       userAgent: ctx.ua,
+      metadata: { recoveredAfterRedisReset: !storedFingerprint && allowDevRefreshRecovery },
     });
 
     return this.issueTokens(user.id, ctx);
@@ -758,6 +773,10 @@ export class AuthService {
     return createHash('sha256')
       .update(`${ctx.deviceId?.trim() ?? ''}|${ctx.ua?.trim().toLowerCase() ?? ''}`)
       .digest('hex');
+  }
+
+  private allowDevRefreshRecovery() {
+    return process.env.NODE_ENV !== 'production' && process.env.REDIS_MOCK === 'true';
   }
 
   private normalizeEmail(email: string) {
