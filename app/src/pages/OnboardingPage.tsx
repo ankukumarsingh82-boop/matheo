@@ -612,7 +612,13 @@ function RoleScreen({
             const selected = role === option.id;
             const Icon = option.Icon;
             return (
-              <div key={option.id} className={`option-card ${selected ? 'selected' : ''}`}>
+              <button
+                key={option.id}
+                type="button"
+                className={`option-card ${selected ? 'selected' : ''}`}
+                disabled={busy}
+                onClick={() => onRoleChange(option.id)}
+              >
                 <div style={{
                   width: 44,
                   height: 44,
@@ -634,17 +640,7 @@ function RoleScreen({
                 <div className="check" style={{ width: 22, height: 22 }}>
                   {selected && <Glyph.Check accent="#fff" size={14} />}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!busy) {
-                      onRoleChange(option.id);
-                    }
-                  }}
-                  style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}
-                  aria-label={option.label}
-                />
-              </div>
+              </button>
             );
           })}
         </div>
