@@ -11,8 +11,18 @@ type AuthState = {
   /** Persist tokens and load /users/me into React state (required before ProtectedRoute). */
   establishSession: (accessToken: string, refreshToken: string) => Promise<Me>;
   login: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
+  loginWithGoogle: (idToken: string) => Promise<GoogleLoginResult>;
   logout: () => Promise<void>;
+};
+
+export type GoogleLoginResult = {
+  onboardingRequired: boolean;
+  isNewUser: boolean;
+};
+
+type GoogleAuthResponse = GoogleLoginResult & {
+  accessToken: string;
+  refreshToken: string;
 };
 
 export type GradeLevel = 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
@@ -123,11 +133,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate(APP_HOME, { replace: true });
   };
 
-  const loginWithGoogle = async (idToken: string) => {
-    const t = await post<{ accessToken: string; refreshToken: string }>('/auth/google/id-token', { idToken });
+  const loginWithGoogle = async (idToken: string): Promise<GoogleLoginResult> => {
+    const t = await post<GoogleAuthResponse>('/auth/google/id-token', { idToken });
     await establishSession(t.accessToken, t.refreshToken);
-    track('auth.login', { method: 'google' });
-    navigate(APP_HOME, { replace: true });
+    track('auth.login', {
+      method: 'google',
+      onboardingRequired: t.onboardingRequired,
+      isNewUser: t.isNewUser,
+    });
+    return {
+      onboardingRequired: t.onboardingRequired,
+      isNewUser: t.isNewUser,
+    };
   };
 
   const logout = async () => {

@@ -28,6 +28,16 @@ type AuthRequestContext = {
   deviceId?: string;
 };
 
+type IssuedTokens = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+type GoogleAuthResult = IssuedTokens & {
+  onboardingRequired: boolean;
+  isNewUser: boolean;
+};
+
 @Injectable()
 export class AuthService {
   private googleClient: OAuth2Client | null = null;
@@ -306,7 +316,7 @@ export class AuthService {
     return { ok: true };
   }
 
-  async signInWithGoogle(idToken: string, ctx: AuthRequestContext = {}) {
+  async signInWithGoogle(idToken: string, ctx: AuthRequestContext = {}): Promise<GoogleAuthResult> {
     if (!this.googleClient) {
       await this.audit.record({
         eventType: 'auth.google',
@@ -410,6 +420,8 @@ export class AuthService {
       metadata: { created },
     });
 
+    let onboardingRequired = false;
+
     if (created) {
       await this.prisma.onboardingSession.upsert({
         where: { userId: user.id },
@@ -428,9 +440,20 @@ export class AuthService {
           draft: { email, name },
         },
       });
+      onboardingRequired = true;
+    } else {
+      const session = await this.prisma.onboardingSession.findUnique({
+        where: { userId: user.id },
+        select: { currentStep: true, completedAt: true },
+      });
+      onboardingRequired = !!session && !session.completedAt && session.currentStep !== 'done';
     }
 
-    return this.issueTokens(user.id, ctx);
+    return {
+      ...await this.issueTokens(user.id, ctx),
+      onboardingRequired,
+      isNewUser: created,
+    };
   }
 
   async forgotPassword(emailInput: string, requestIp?: string, ctx: AuthRequestContext = {}) {
@@ -696,7 +719,7 @@ export class AuthService {
     await this.mail.sendEmailVerification(email, raw);
   }
 
-  private async issueTokens(userId: string, ctx: AuthRequestContext = {}) {
+  private async issueTokens(userId: string, ctx: AuthRequestContext = {}): Promise<IssuedTokens> {
     const jti = randomUUID();
     const accessSecret = this.config.getOrThrow<string>('jwt.accessSecret');
     const refreshSecret = this.config.getOrThrow<string>('jwt.refreshSecret');

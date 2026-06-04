@@ -46,8 +46,8 @@ export default function LoginPage() {
           setErr(null);
           setBusy(true);
           try {
-            await loginWithGoogle(resp.credential);
-            navigate('/app', { replace: true });
+            const result = await loginWithGoogle(resp.credential);
+            navigate(result.onboardingRequired ? '/onboarding?resume=1&from=google' : '/app', { replace: true });
           } catch (e: any) {
             setErr(e?.response?.data?.error?.message ?? 'Google sign-in failed');
           } finally {

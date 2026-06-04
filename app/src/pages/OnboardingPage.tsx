@@ -99,7 +99,7 @@ function daysUntil(date: string) {
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { user, ready, establishSession } = useAuth();
+  const { user, ready, establishSession, loginWithGoogle } = useAuth();
   const { lang, setLang } = useT();
   const [booting, setBooting] = useState(true);
   const [step, setStep] = useState<StepKey>('welcome');
@@ -250,6 +250,20 @@ export default function OnboardingPage() {
     navigate('/onboarding?resume=1', { replace: true });
   }
 
+  async function handleGoogleSignup(idToken: string) {
+    const result = await loginWithGoogle(idToken);
+    if (result.isNewUser) {
+      track('onboarding.account.created', { method: 'google' });
+    }
+    if (result.onboardingRequired) {
+      persistDraft({ entryPoint: 'google' });
+      navigate('/onboarding?resume=1&from=google', { replace: true });
+      return;
+    }
+    clearPendingDraft();
+    navigate('/app', { replace: true });
+  }
+
   if (!ready || booting) {
     return (
       <div className="mathema-app" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -280,12 +294,7 @@ export default function OnboardingPage() {
               onLangChange={setFlowLang}
               onPasswordChange={setPassword}
               onConfirmPasswordChange={setConfirmPassword}
-              onGoogleSession={async (accessToken, refreshToken) => {
-                await establishSession(accessToken, refreshToken);
-                track('onboarding.account.created', { method: 'google' });
-                persistDraft({ entryPoint: 'google' });
-                navigate('/onboarding?resume=1&from=google', { replace: true });
-              }}
+              onGoogleSignIn={handleGoogleSignup}
               onSubmit={handleEmailSignup}
               password={password}
             />
@@ -432,7 +441,7 @@ function AccountScreen({
   onConfirmPasswordChange,
   onLangChange,
   onSubmit,
-  onGoogleSession,
+  onGoogleSignIn,
 }: {
   email: string;
   password: string;
@@ -443,7 +452,7 @@ function AccountScreen({
   onConfirmPasswordChange: (value: string) => void;
   onLangChange: (value: Lang) => void;
   onSubmit: () => Promise<void>;
-  onGoogleSession: (accessToken: string, refreshToken: string) => Promise<void>;
+  onGoogleSignIn: (idToken: string) => Promise<void>;
 }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -461,10 +470,7 @@ function AccountScreen({
           setErr(null);
           setBusy(true);
           try {
-            const t = await post<{ accessToken: string; refreshToken: string }>('/auth/google/id-token', {
-              idToken: resp.credential,
-            });
-            await onGoogleSession(t.accessToken, t.refreshToken);
+            await onGoogleSignIn(resp.credential);
           } catch (error: any) {
             setErr(error?.response?.data?.error?.message ?? 'Google sign-in failed');
           } finally {
@@ -491,7 +497,7 @@ function AccountScreen({
     script.defer = true;
     script.onload = init;
     document.body.appendChild(script);
-  }, [onGoogleSession]);
+  }, [onGoogleSignIn]);
 
   const strengthLabel = password.length >= 12 ? 'Strong' : password.length >= 8 ? 'Fair' : 'Weak';
   const strengthTone = password.length >= 12 ? '#5A8A45' : password.length >= 8 ? '#B07C2A' : '#C25E2E';
