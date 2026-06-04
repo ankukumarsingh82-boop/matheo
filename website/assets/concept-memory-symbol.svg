@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Concept lattice symbol</title>
+  <desc id="desc">A single-color fine concept lattice with an adaptive repair path.</desc>
+  <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="24" d="M118 86h214l62 62v278H180l-62-62V86Z"/>
+  <path fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="12" d="M332 88v61h61"/>
+  <path fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="8" d="M172 178h154M172 230h108M172 282h154M172 334h88M172 178l108 104 46-104M172 282l108-52 46 52M260 334l66-52"/>
+  <path fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" d="M164 344c31-55 66-78 105-69 32 7 49-6 57-39 8-31 27-50 57-57"/>
+  <g fill="currentColor">
+    <circle cx="172" cy="178" r="17"/>
+    <circle cx="326" cy="178" r="17"/>
+    <circle cx="172" cy="282" r="17"/>
+    <circle cx="326" cy="282" r="17"/>
+    <circle cx="260" cy="230" r="15"/>
+    <circle cx="260" cy="334" r="15"/>
+    <circle cx="383" cy="179" r="22"/>
+  </g>
+</svg>

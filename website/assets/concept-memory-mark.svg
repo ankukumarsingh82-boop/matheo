@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Concept lattice mark</title>
+  <desc id="desc">A refined learning logo built from a fine concept lattice, repair path, and precision marker.</desc>
+  <defs>
+    <linearGradient id="paper" x1="88" x2="424" y1="62" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#edf6f1"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="95" x2="417" y1="72" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10253f"/>
+      <stop offset="0.58" stop-color="#0f6353"/>
+      <stop offset="1" stop-color="#071b1f"/>
+    </linearGradient>
+    <linearGradient id="path" x1="142" x2="383" y1="345" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b76843"/>
+      <stop offset="0.45" stop-color="#1f7a63"/>
+      <stop offset="1" stop-color="#5a76f0"/>
+    </linearGradient>
+    <filter id="lift" x="-14%" y="-10%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0e1426" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="88" fill="url(#ink)"/>
+  <path fill="url(#paper)" filter="url(#lift)" d="M118 86h214l62 62v278H180l-62-62V86Z"/>
+  <path fill="none" stroke="#0e1426" stroke-opacity="0.82" stroke-width="10" stroke-linejoin="round" d="M118 86h214l62 62v278H180l-62-62V86Z"/>
+  <path fill="none" stroke="#0e1426" stroke-opacity="0.22" stroke-width="7" d="M332 88v61h61"/>
+  <path fill="none" stroke="#0e1426" stroke-opacity="0.12" stroke-width="3" d="M172 178h154M172 230h108M172 282h154M172 334h88"/>
+  <path fill="none" stroke="#0e1426" stroke-opacity="0.14" stroke-width="3" d="M172 178l108 104 46-104M172 282l108-52 46 52M260 334l66-52"/>
+  <path fill="none" stroke="url(#path)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M164 344c31-55 66-78 105-69 32 7 49-6 57-39 8-31 27-50 57-57"/>
+  <path fill="none" stroke="#fffaf0" stroke-opacity="0.82" stroke-width="5" stroke-linecap="round" d="M180 331c25-35 53-49 84-42"/>
+  <g fill="#fffaf0" stroke="#0e1426" stroke-width="7">
+    <circle cx="172" cy="178" r="13"/>
+    <circle cx="326" cy="178" r="13"/>
+    <circle cx="172" cy="282" r="13"/>
+    <circle cx="326" cy="282" r="13"/>
+    <circle cx="260" cy="230" r="11"/>
+    <circle cx="260" cy="334" r="11"/>
+  </g>
+  <circle cx="383" cy="179" r="20" fill="#fffaf0" stroke="#0e1426" stroke-width="7"/>
+  <circle cx="383" cy="179" r="7" fill="#b76843"/>
+  <path fill="#0e1426" d="M378 374l19 7-19 7-7 19-7-19-19-7 19-7 7-19 7 19Z"/>
+</svg>

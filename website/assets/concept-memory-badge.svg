@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Concept lattice badge</title>
+  <desc id="desc">A crisp app badge with a fine concept lattice and adaptive repair path.</desc>
+  <defs>
+    <linearGradient id="badgeBg" x1="64" x2="448" y1="48" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10253f"/>
+      <stop offset="0.52" stop-color="#0f6353"/>
+      <stop offset="1" stop-color="#071b1f"/>
+    </linearGradient>
+    <linearGradient id="badgePaper" x1="122" x2="390" y1="88" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#edf6f1"/>
+    </linearGradient>
+    <linearGradient id="badgePath" x1="158" x2="370" y1="342" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b76843"/>
+      <stop offset="0.48" stop-color="#1f7a63"/>
+      <stop offset="1" stop-color="#5a76f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#badgeBg)"/>
+  <path fill="url(#badgePaper)" d="M126 86h214l58 58v282H184l-58-58V86Z"/>
+  <path fill="none" stroke="#071b1f" stroke-opacity="0.86" stroke-width="11" stroke-linejoin="round" d="M126 86h214l58 58v282H184l-58-58V86Z"/>
+  <path fill="none" stroke="#071b1f" stroke-opacity="0.2" stroke-width="7" d="M340 88v58h58"/>
+  <path fill="none" stroke="#071b1f" stroke-opacity="0.14" stroke-width="3.5" d="M176 178h150M176 230h108M176 282h150M176 334h88M176 178l108 104 42-104M176 282l108-52 42 52M264 334l62-52"/>
+  <path fill="none" stroke="url(#badgePath)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M166 344c31-55 66-78 105-69 32 7 49-6 57-39 8-31 27-50 55-57"/>
+  <g fill="#fffaf0" stroke="#071b1f" stroke-width="7">
+    <circle cx="176" cy="178" r="13"/>
+    <circle cx="326" cy="178" r="13"/>
+    <circle cx="176" cy="282" r="13"/>
+    <circle cx="326" cy="282" r="13"/>
+    <circle cx="264" cy="230" r="11"/>
+    <circle cx="264" cy="334" r="11"/>
+    <circle cx="383" cy="179" r="20"/>
+  </g>
+  <circle cx="383" cy="179" r="7" fill="#b76843"/>
+  <path fill="#fffaf0" d="M390 354l18 7-18 7-7 18-7-18-18-7 18-7 7-18 7 18Z"/>
+</svg>
