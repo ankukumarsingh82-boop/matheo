@@ -1,5 +1,5 @@
 # =============================================================
-#  Mathēma backend — production Dockerfile (monorepo-aware)
+#  EdVera backend — production Dockerfile (monorepo-aware)
 #  Build context = repo root. We use npm workspaces so dependencies
 #  live in the root package-lock.json; this Dockerfile copies that
 #  lock + the server workspace manifest, then `npm ci --workspace=...`
@@ -34,8 +34,7 @@ RUN npm prune --omit=dev --workspace=mathema-backend --include-workspace-root=fa
 
 # ----- stage 3: runtime -----
 FROM node:20-alpine
-LABEL org.opencontainers.image.title="mathema-backend" \
-      org.opencontainers.image.source="https://github.com/ankukumarsingh82-boop/matheo"
+LABEL org.opencontainers.image.title="edvera-backend"
 
 # Prisma's prebuilt engines link against OpenSSL at runtime. Alpine 3.17+ ships
 # OpenSSL 3.x, and we tell schema.prisma to use the matching engine target —

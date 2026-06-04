@@ -1,4 +1,4 @@
-package ai.matheo.app;
+package ai.edvera.app;
 
 import com.getcapacitor.BridgeActivity;
 

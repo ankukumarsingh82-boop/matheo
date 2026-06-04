@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">matheo</string>
-    <string name="title_activity_main">matheo</string>
-    <string name="package_name">ai.matheo.app</string>
-    <string name="custom_url_scheme">ai.matheo.app</string>
+    <string name="app_name">EdVera</string>
+    <string name="title_activity_main">EdVera</string>
+    <string name="package_name">ai.edvera.app</string>
+    <string name="custom_url_scheme">ai.edvera.app</string>
 </resources>

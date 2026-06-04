@@ -52,7 +52,7 @@ type MetricPanelProps = {
 export function AppBrandMonogram({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" className={cn('app-brand-monogram', className)}>
-      M
+      E
     </span>
   );
 }
@@ -85,7 +85,7 @@ export function AppTopBar({
           <AppBrandMonogram />
         </button>
         <div className="app-topbar__brand-copy">
-          <div className="app-topbar__brand">Matheo</div>
+          <div className="app-topbar__brand">EdVera</div>
           <div className="app-topbar__brand-kicker">Socratic learning</div>
           {contextLabel ? (
             <Badge className="app-topbar__context" variant="chip">

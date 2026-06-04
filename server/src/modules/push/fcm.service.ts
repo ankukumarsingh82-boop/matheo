@@ -31,7 +31,7 @@ export class FcmService {
       const privateKey = privateKeyRaw.replace(/\\n/g, '\n');
       this.app = admin.initializeApp({
         credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
-      }, 'matheo');
+      }, 'edvera');
       this.logger.log('FCM initialized');
     } else {
       this.logger.warn('FCM credentials not set — push notifications disabled');

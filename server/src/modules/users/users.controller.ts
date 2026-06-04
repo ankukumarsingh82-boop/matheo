@@ -38,7 +38,7 @@ export class UsersController {
 
   @Get('me/export')
   @Header('Content-Type', 'application/json')
-  @Header('Content-Disposition', 'attachment; filename="matheo-data-export.json"')
+  @Header('Content-Disposition', 'attachment; filename="edvera-data-export.json"')
   async exportData(@CurrentUser('id') id: string, @Res() res: Response) {
     const data = await this.service.exportSelf(id);
     res.json(data);

@@ -108,7 +108,7 @@ async function bootstrap() {
   // Bind to all interfaces explicitly — required inside Container Apps /
   // Docker so the Container Apps gateway can route to the replica.
   await app.listen(port, '0.0.0.0');
-  logger.log(`Matheo backend listening on 0.0.0.0:${port}`);
+  logger.log(`EdVera backend listening on 0.0.0.0:${port}`);
 }
 
 bootstrap();

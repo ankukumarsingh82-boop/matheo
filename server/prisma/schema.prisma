@@ -1,5 +1,5 @@
 // =============================================================
-//  Mathēma — Single Source of Truth
+//  EdVera — Single Source of Truth
 //  Unified naming for subject (User) / objects (Problem, WrongNote, Attempt, ...)
 // =============================================================
 
@@ -959,7 +959,7 @@ model WeeklyReport {
 /// Academy / institution. The base unit of multi-tenant. For solo students, tenantId=null.
 model Tenant {
   id           String   @id @default(uuid())
-  name         String // "Mathēma Academy"
+  name         String // "EdVera Academy"
   /// Short code for URL / login (e.g., "mathema", "demo-academy").
   code         String   @unique
   joinToken    String   @unique

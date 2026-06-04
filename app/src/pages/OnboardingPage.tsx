@@ -197,9 +197,9 @@ export default function OnboardingPage() {
           ? 'खाता बनाएं और अपना पहला अध्ययन पथ तुरंत शुरू करें।'
           : 'Create your account and start learning without the long quiz upfront.',
       languageCaption: `Interface language: ${languageName}`,
-      roleTitle: flowLang === 'hi' ? 'आप यहाँ किस भूमिका में हैं?' : 'How will you use Matheo?',
+      roleTitle: flowLang === 'hi' ? 'आप EdVera का उपयोग किस तरह करेंगे?' : 'How will you use EdVera?',
       profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
-      finish: flowLang === 'hi' ? 'ऐप खोलें' : 'Open Matheo',
+      finish: flowLang === 'hi' ? 'EdVera खोलें' : 'Open EdVera',
     };
   }, [flowLang]);
 

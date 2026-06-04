@@ -138,7 +138,7 @@ export function MeScreen() {
                 <div className="app-setting-row">
                   <div className="app-setting-row__body">
                     <div className="app-setting-row__title">Standalone app</div>
-                    <div className="app-setting-row__description">Launch Matheo from the desktop or home screen.</div>
+                    <div className="app-setting-row__description">Launch EdVera from the desktop or home screen.</div>
                   </div>
                   {canInstall ? (
                     <Button onClick={() => void install()} size="sm" variant="secondary">

@@ -18,7 +18,7 @@ export class HealthController {
 
   @Public() @Get()
   ok() {
-    return { status: 'ok', service: 'mathema-backend', time: new Date().toISOString() };
+    return { status: 'ok', service: 'edvera-backend', time: new Date().toISOString() };
   }
 
   @Public() @Get('live')

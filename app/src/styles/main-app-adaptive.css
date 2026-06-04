@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
-.matheo-main-app {
+.edvera-main-app {
   --app-paper: #fbf9f6;
   --app-surface: rgba(255, 255, 255, 0.96);
   --app-surface-strong: #ffffff;
@@ -44,22 +44,22 @@
   font-family: 'Inter', sans-serif;
 }
 
-.matheo-main-app * {
+.edvera-main-app * {
   box-sizing: border-box;
 }
 
-.matheo-main-app .mathema-viewport {
+.edvera-main-app .mathema-viewport {
   background:
     linear-gradient(180deg, rgba(244, 248, 255, 0.82) 0%, rgba(251, 249, 246, 0.98) 14%, var(--app-paper) 100%);
   color: var(--app-ink);
   min-height: 100vh;
 }
 
-.matheo-main-app .mathema-workspace {
+.edvera-main-app .mathema-workspace {
   padding: 0;
 }
 
-.matheo-main-app .mathema-stage {
+.edvera-main-app .mathema-stage {
   background: var(--app-paper);
   border-radius: 0;
   box-shadow: none;
@@ -68,7 +68,7 @@
   position: relative;
 }
 
-.matheo-main-app .mathema-stage::before {
+.edvera-main-app .mathema-stage::before {
   background-image: radial-gradient(circle at 1px 1px, var(--app-grid-dot) 1px, transparent 0);
   background-size: 22px 22px;
   content: '';
@@ -78,28 +78,28 @@
   position: absolute;
 }
 
-.matheo-main-app .app-screen,
-.matheo-main-app .screen {
+.edvera-main-app .app-screen,
+.edvera-main-app .screen {
   min-height: 100vh;
   position: relative;
   z-index: 1;
 }
 
-.matheo-main-app .app-screen {
+.edvera-main-app .app-screen {
   padding-bottom: 92px;
 }
 
-.matheo-main-app .app-screen__scroll {
+.edvera-main-app .app-screen__scroll {
   overflow: hidden;
 }
 
-.matheo-main-app .app-screen__scroll [data-radix-scroll-area-viewport] > div {
+.edvera-main-app .app-screen__scroll [data-radix-scroll-area-viewport] > div {
   display: block !important;
   min-width: 100% !important;
   width: 100%;
 }
 
-.matheo-main-app .app-screen__content {
+.edvera-main-app .app-screen__content {
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -111,59 +111,59 @@
   z-index: 1;
 }
 
-.matheo-main-app .app-screen__content > * {
+.edvera-main-app .app-screen__content > * {
   animation: app-rise 420ms ease both;
 }
 
-.matheo-main-app .app-screen__content > *:nth-child(2) {
+.edvera-main-app .app-screen__content > *:nth-child(2) {
   animation-delay: 40ms;
 }
 
-.matheo-main-app .app-screen__content > *:nth-child(3) {
+.edvera-main-app .app-screen__content > *:nth-child(3) {
   animation-delay: 80ms;
 }
 
-.matheo-main-app .app-screen__content > *:nth-child(4) {
+.edvera-main-app .app-screen__content > *:nth-child(4) {
   animation-delay: 120ms;
 }
 
-.matheo-main-app .ui-card,
-.matheo-main-app .card,
-.matheo-main-app .app-bottom-nav,
-.matheo-main-app .app-topbar,
-.matheo-main-app .app-plan-feature,
-.matheo-main-app .app-plan-queue__item,
-.matheo-main-app .app-launch-tile,
-.matheo-main-app .app-focus-button,
-.matheo-main-app .app-shortcut-card,
-.matheo-main-app .app-note-card,
-.matheo-main-app .app-link-card,
-.matheo-main-app .app-mock-launch,
-.matheo-main-app .app-setting-row,
-.matheo-main-app .app-support-item,
-.matheo-main-app .app-solve-result,
-.matheo-main-app .choice {
+.edvera-main-app .ui-card,
+.edvera-main-app .card,
+.edvera-main-app .app-bottom-nav,
+.edvera-main-app .app-topbar,
+.edvera-main-app .app-plan-feature,
+.edvera-main-app .app-plan-queue__item,
+.edvera-main-app .app-launch-tile,
+.edvera-main-app .app-focus-button,
+.edvera-main-app .app-shortcut-card,
+.edvera-main-app .app-note-card,
+.edvera-main-app .app-link-card,
+.edvera-main-app .app-mock-launch,
+.edvera-main-app .app-setting-row,
+.edvera-main-app .app-support-item,
+.edvera-main-app .app-solve-result,
+.edvera-main-app .choice {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   box-shadow: var(--app-shadow);
 }
 
-.matheo-main-app .ui-card,
-.matheo-main-app .card {
+.edvera-main-app .ui-card,
+.edvera-main-app .card {
   border-radius: var(--app-radius-lg);
   overflow: hidden;
 }
 
-.matheo-main-app .ui-card__header,
-.matheo-main-app .ui-card__content,
-.matheo-main-app .ui-card__footer {
+.edvera-main-app .ui-card__header,
+.edvera-main-app .ui-card__content,
+.edvera-main-app .ui-card__footer {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 24px;
 }
 
-.matheo-main-app .ui-card__title {
+.edvera-main-app .ui-card__title {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.1vw, 2rem);
@@ -172,26 +172,26 @@
   line-height: 1;
 }
 
-.matheo-main-app .ui-card__description,
-.matheo-main-app .app-intro__description,
-.matheo-main-app .app-form-note,
-.matheo-main-app .app-setting-row__description,
-.matheo-main-app .app-link-card__description,
-.matheo-main-app .app-launch-tile__text,
-.matheo-main-app .app-shortcut-card__description,
-.matheo-main-app .app-note-card__body,
-.matheo-main-app .app-mentor-card__meta,
-.matheo-main-app .app-solve-result__support,
-.matheo-main-app .app-support-item span,
-.matheo-main-app .subtitle {
+.edvera-main-app .ui-card__description,
+.edvera-main-app .app-intro__description,
+.edvera-main-app .app-form-note,
+.edvera-main-app .app-setting-row__description,
+.edvera-main-app .app-link-card__description,
+.edvera-main-app .app-launch-tile__text,
+.edvera-main-app .app-shortcut-card__description,
+.edvera-main-app .app-note-card__body,
+.edvera-main-app .app-mentor-card__meta,
+.edvera-main-app .app-solve-result__support,
+.edvera-main-app .app-support-item span,
+.edvera-main-app .subtitle {
   color: var(--app-ink-soft);
   font-size: 14px;
   line-height: 1.65;
 }
 
-.matheo-main-app .ui-input,
-.matheo-main-app .ui-textarea,
-.matheo-main-app .app-select {
+.edvera-main-app .ui-input,
+.edvera-main-app .ui-textarea,
+.edvera-main-app .app-select {
   background: rgba(247, 249, 253, 0.94);
   border: 1px solid var(--app-border);
   border-radius: 12px;
@@ -201,29 +201,29 @@
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
-.matheo-main-app .ui-input:focus,
-.matheo-main-app .ui-textarea:focus,
-.matheo-main-app .app-select:focus {
+.edvera-main-app .ui-input:focus,
+.edvera-main-app .ui-textarea:focus,
+.edvera-main-app .app-select:focus {
   border-color: rgba(194, 65, 12, 0.38);
   box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.08);
   outline: none;
 }
 
-.matheo-main-app .ui-textarea {
+.edvera-main-app .ui-textarea {
   min-height: 168px;
 }
 
-.matheo-main-app .app-select-wrap {
+.edvera-main-app .app-select-wrap {
   position: relative;
 }
 
-.matheo-main-app .app-select {
+.edvera-main-app .app-select {
   appearance: none;
   padding: 0 42px 0 16px;
   width: 100%;
 }
 
-.matheo-main-app .app-select-icon {
+.edvera-main-app .app-select-icon {
   color: var(--app-muted);
   pointer-events: none;
   position: absolute;
@@ -232,7 +232,7 @@
   transform: translateY(-50%);
 }
 
-.matheo-main-app .ui-button {
+.edvera-main-app .ui-button {
   align-items: center;
   border-radius: 12px;
   cursor: pointer;
@@ -247,43 +247,43 @@
     transform 180ms ease;
 }
 
-.matheo-main-app .ui-button:hover:not(:disabled),
-.matheo-main-app .app-launch-tile:hover,
-.matheo-main-app .app-focus-button:hover,
-.matheo-main-app .app-note-card:hover,
-.matheo-main-app .app-link-card:hover,
-.matheo-main-app .app-shortcut-card:hover,
-.matheo-main-app .app-mock-launch:hover,
-.matheo-main-app .choice:hover {
+.edvera-main-app .ui-button:hover:not(:disabled),
+.edvera-main-app .app-launch-tile:hover,
+.edvera-main-app .app-focus-button:hover,
+.edvera-main-app .app-note-card:hover,
+.edvera-main-app .app-link-card:hover,
+.edvera-main-app .app-shortcut-card:hover,
+.edvera-main-app .app-mock-launch:hover,
+.edvera-main-app .choice:hover {
   border-color: rgba(194, 65, 12, 0.34);
   box-shadow: var(--app-shadow-hover);
   transform: translateY(-2px);
 }
 
-.matheo-main-app .ui-button--md,
-.matheo-main-app .ui-button--lg {
+.edvera-main-app .ui-button--md,
+.edvera-main-app .ui-button--lg {
   min-height: 48px;
   padding: 0 16px;
 }
 
-.matheo-main-app .ui-button--sm {
+.edvera-main-app .ui-button--sm {
   min-height: 40px;
   padding: 0 14px;
 }
 
-.matheo-main-app .ui-button--icon {
+.edvera-main-app .ui-button--icon {
   height: 42px;
   min-height: 42px;
   padding: 0;
   width: 42px;
 }
 
-.matheo-main-app .ui-button--full {
+.edvera-main-app .ui-button--full {
   width: 100%;
 }
 
-.matheo-main-app .ui-button--default,
-.matheo-main-app .btn {
+.edvera-main-app .ui-button--default,
+.edvera-main-app .btn {
   background: var(--app-primary);
   border: 1px solid var(--app-primary);
   color: #fff;
@@ -292,48 +292,48 @@
   letter-spacing: 0.04em;
 }
 
-.matheo-main-app .ui-button--secondary,
-.matheo-main-app .ui-button--outline,
-.matheo-main-app .btn.outline {
+.edvera-main-app .ui-button--secondary,
+.edvera-main-app .ui-button--outline,
+.edvera-main-app .btn.outline {
   background: #fff;
   border: 1px solid var(--app-border-strong);
   color: var(--app-ink);
 }
 
-.matheo-main-app .ui-button--subtle {
+.edvera-main-app .ui-button--subtle {
   background: var(--app-primary-soft);
   border: 1px solid rgba(79, 70, 229, 0.18);
   color: #312e81;
 }
 
-.matheo-main-app .ui-button--ghost {
+.edvera-main-app .ui-button--ghost {
   background: transparent;
   border: 0;
   color: var(--app-ink-soft);
 }
 
-.matheo-main-app .ui-button--destructive {
+.edvera-main-app .ui-button--destructive {
   background: var(--app-danger-soft);
   border: 1px solid rgba(194, 65, 12, 0.14);
   color: var(--app-danger);
 }
 
-.matheo-main-app .ui-button:disabled,
-.matheo-main-app .btn:disabled {
+.edvera-main-app .ui-button:disabled,
+.edvera-main-app .btn:disabled {
   cursor: not-allowed;
   opacity: 0.58;
   transform: none;
 }
 
-.matheo-main-app .ui-badge,
-.matheo-main-app .chip,
-.matheo-main-app .step-pill,
-.matheo-main-app .app-inline-metric,
-.matheo-main-app .eyebrow,
-.matheo-main-app .caption,
-.matheo-main-app .label,
-.matheo-main-app .more,
-.matheo-main-app .k {
+.edvera-main-app .ui-badge,
+.edvera-main-app .chip,
+.edvera-main-app .step-pill,
+.edvera-main-app .app-inline-metric,
+.edvera-main-app .eyebrow,
+.edvera-main-app .caption,
+.edvera-main-app .label,
+.edvera-main-app .more,
+.edvera-main-app .k {
   align-items: center;
   border-radius: 999px;
   display: inline-flex;
@@ -345,78 +345,78 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .ui-badge {
+.edvera-main-app .ui-badge {
   gap: 8px;
   padding: 8px 12px;
 }
 
-.matheo-main-app .ui-badge--default {
+.edvera-main-app .ui-badge--default {
   background: var(--app-primary-soft);
   color: #312e81;
 }
 
-.matheo-main-app .ui-badge--secondary,
-.matheo-main-app .ui-badge--chip,
-.matheo-main-app .chip,
-.matheo-main-app .step-pill,
-.matheo-main-app .app-inline-metric {
+.edvera-main-app .ui-badge--secondary,
+.edvera-main-app .ui-badge--chip,
+.edvera-main-app .chip,
+.edvera-main-app .step-pill,
+.edvera-main-app .app-inline-metric {
   background: rgba(245, 247, 251, 0.9);
   border: 1px solid var(--app-border);
   color: var(--app-muted);
 }
 
-.matheo-main-app .ui-badge--warning {
+.edvera-main-app .ui-badge--warning {
   background: var(--app-secondary-soft);
   color: var(--app-secondary);
 }
 
-.matheo-main-app .ui-badge--success {
+.edvera-main-app .ui-badge--success {
   background: var(--app-success-soft);
   color: var(--app-success);
 }
 
-.matheo-main-app .ui-badge--accent {
+.edvera-main-app .ui-badge--accent {
   background: rgba(79, 70, 229, 0.1);
   color: #4338ca;
 }
 
-.matheo-main-app .ui-badge--destructive {
+.edvera-main-app .ui-badge--destructive {
   background: var(--app-danger-soft);
   color: var(--app-danger);
 }
 
-.matheo-main-app .ui-progress {
+.edvera-main-app .ui-progress {
   background: #e8eef7;
   border-radius: 999px;
   height: 8px;
   overflow: hidden;
 }
 
-.matheo-main-app .ui-progress__indicator {
+.edvera-main-app .ui-progress__indicator {
   background: linear-gradient(90deg, var(--app-secondary), #ea580c);
   border-radius: inherit;
 }
 
-.matheo-main-app .ui-avatar {
+.edvera-main-app .ui-avatar {
   border-radius: 999px;
   box-shadow: 0 10px 24px rgba(79, 70, 229, 0.14);
   overflow: hidden;
 }
 
-.matheo-main-app .ui-avatar__fallback {
+.edvera-main-app .ui-avatar__fallback {
   background: linear-gradient(135deg, #dbeafe 0%, #2563eb 100%);
   color: #fff;
   font-style: normal;
   font-weight: 700;
 }
 
-.matheo-main-app .ui-tabs__list {
+.edvera-main-app .ui-tabs__list {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.matheo-main-app .ui-tabs__trigger {
+.edvera-main-app .ui-tabs__trigger {
   align-items: center;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--app-border);
@@ -432,13 +432,13 @@
   transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.matheo-main-app .ui-tabs__trigger[data-state='active'] {
+.edvera-main-app .ui-tabs__trigger[data-state='active'] {
   background: var(--app-primary);
   border-color: var(--app-primary);
   color: #fff;
 }
 
-.matheo-main-app .app-topbar {
+.edvera-main-app .app-topbar {
   align-items: center;
   backdrop-filter: blur(18px);
   background: rgba(255, 255, 255, 0.74);
@@ -453,15 +453,15 @@
   z-index: 30;
 }
 
-.matheo-main-app .app-topbar__brand-wrap {
+.edvera-main-app .app-topbar__brand-wrap {
   align-items: center;
   display: flex;
   gap: 14px;
   min-width: 0;
 }
 
-.matheo-main-app .app-topbar__brand-mark,
-.matheo-main-app .app-bottom-nav__brand-icon {
+.edvera-main-app .app-topbar__brand-mark,
+.edvera-main-app .app-bottom-nav__brand-icon {
   align-items: center;
   background: linear-gradient(135deg, #dbeafe 0%, #2563eb 100%);
   border: 1px solid rgba(37, 99, 235, 0.12);
@@ -473,12 +473,12 @@
   width: 44px;
 }
 
-.matheo-main-app .app-topbar__brand-mark {
+.edvera-main-app .app-topbar__brand-mark {
   cursor: pointer;
   padding: 0;
 }
 
-.matheo-main-app .app-brand-monogram {
+.edvera-main-app .app-brand-monogram {
   color: inherit;
   font-family: var(--font-display);
   font-size: 1.45rem;
@@ -488,15 +488,15 @@
   transform: translateY(-1px);
 }
 
-.matheo-main-app .app-topbar__brand-copy {
+.edvera-main-app .app-topbar__brand-copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
 
-.matheo-main-app .app-topbar__brand,
-.matheo-main-app .app-bottom-nav__brand-wordmark {
+.edvera-main-app .app-topbar__brand,
+.edvera-main-app .app-bottom-nav__brand-wordmark {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: 32px;
@@ -505,13 +505,13 @@
   line-height: 0.9;
 }
 
-.matheo-main-app .app-topbar__brand-kicker,
-.matheo-main-app .app-bottom-nav__brand-kicker,
-.matheo-main-app .app-topbar__meta-label,
-.matheo-main-app .app-section-heading__meta,
-.matheo-main-app .app-field__label,
-.matheo-main-app .app-pulse-card__label,
-.matheo-main-app .app-metric-panel__label {
+.edvera-main-app .app-topbar__brand-kicker,
+.edvera-main-app .app-bottom-nav__brand-kicker,
+.edvera-main-app .app-topbar__meta-label,
+.edvera-main-app .app-section-heading__meta,
+.edvera-main-app .app-field__label,
+.edvera-main-app .app-pulse-card__label,
+.edvera-main-app .app-metric-panel__label {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -520,46 +520,46 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-topbar__context {
+.edvera-main-app .app-topbar__context {
   max-width: fit-content;
 }
 
-.matheo-main-app .app-topbar__meta {
+.edvera-main-app .app-topbar__meta {
   display: none;
   min-width: 0;
   text-align: right;
 }
 
-.matheo-main-app .app-topbar__meta-text {
+.edvera-main-app .app-topbar__meta-text {
   color: var(--app-ink-soft);
   display: block;
   font-size: 13px;
   margin-top: 5px;
 }
 
-.matheo-main-app .app-topbar__actions {
+.edvera-main-app .app-topbar__actions {
   align-items: center;
   display: flex;
   gap: 10px;
 }
 
-.matheo-main-app .app-topbar__separator {
+.edvera-main-app .app-topbar__separator {
   display: none;
 }
 
-.matheo-main-app .app-topbar__avatar-button {
+.edvera-main-app .app-topbar__avatar-button {
   background: transparent;
   border: 0;
   cursor: pointer;
   padding: 0;
 }
 
-.matheo-main-app .app-topbar__avatar {
+.edvera-main-app .app-topbar__avatar {
   height: 42px;
   width: 42px;
 }
 
-.matheo-main-app .app-bottom-nav {
+.edvera-main-app .app-bottom-nav {
   backdrop-filter: blur(20px);
   background: rgba(255, 255, 255, 0.9);
   border-radius: 24px 24px 0 0;
@@ -574,24 +574,24 @@
   z-index: 40;
 }
 
-.matheo-main-app .app-bottom-nav__desktop-brand,
-.matheo-main-app .app-bottom-nav__desktop-separator,
-.matheo-main-app .app-bottom-nav__cta,
-.matheo-main-app .app-bottom-nav__brand-note,
-.matheo-main-app .app-bottom-nav__utilities,
-.matheo-main-app .app-bottom-nav__profile-copy,
-.matheo-main-app .app-bottom-nav__hint {
+.edvera-main-app .app-bottom-nav__desktop-brand,
+.edvera-main-app .app-bottom-nav__desktop-separator,
+.edvera-main-app .app-bottom-nav__cta,
+.edvera-main-app .app-bottom-nav__brand-note,
+.edvera-main-app .app-bottom-nav__utilities,
+.edvera-main-app .app-bottom-nav__profile-copy,
+.edvera-main-app .app-bottom-nav__hint {
   display: none;
 }
 
-.matheo-main-app .app-bottom-nav__items {
+.edvera-main-app .app-bottom-nav__items {
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   width: 100%;
 }
 
-.matheo-main-app .app-bottom-nav__item {
+.edvera-main-app .app-bottom-nav__item {
   align-items: center;
   background: transparent;
   border: 0;
@@ -606,7 +606,7 @@
   position: relative;
 }
 
-.matheo-main-app .app-bottom-nav__item::after {
+.edvera-main-app .app-bottom-nav__item::after {
   background: var(--app-secondary);
   border-radius: 999px;
   content: '';
@@ -620,16 +620,16 @@
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.matheo-main-app .app-bottom-nav__item--active {
+.edvera-main-app .app-bottom-nav__item--active {
   color: var(--app-secondary);
 }
 
-.matheo-main-app .app-bottom-nav__item--active::after {
+.edvera-main-app .app-bottom-nav__item--active::after {
   opacity: 1;
   transform: scaleX(1);
 }
 
-.matheo-main-app .app-bottom-nav__icon {
+.edvera-main-app .app-bottom-nav__icon {
   align-items: center;
   background: rgba(239, 244, 255, 0.8);
   border: 1px solid rgba(219, 228, 240, 0.8);
@@ -640,13 +640,13 @@
   width: 34px;
 }
 
-.matheo-main-app .app-bottom-nav__item--active .app-bottom-nav__icon {
+.edvera-main-app .app-bottom-nav__item--active .app-bottom-nav__icon {
   background: var(--app-secondary-soft);
   border-color: rgba(194, 65, 12, 0.14);
   color: var(--app-secondary);
 }
 
-.matheo-main-app .app-bottom-nav__label {
+.edvera-main-app .app-bottom-nav__label {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.05em;
@@ -654,112 +654,112 @@
   text-align: center;
 }
 
-.matheo-main-app .app-bottom-nav__profile {
+.edvera-main-app .app-bottom-nav__profile {
   display: none;
 }
 
-.matheo-main-app .app-panel-stack,
-.matheo-main-app .app-stack,
-.matheo-main-app .app-home-main,
-.matheo-main-app .app-home-side,
-.matheo-main-app .app-learn-main,
-.matheo-main-app .app-learn-side,
-.matheo-main-app .app-solve-main,
-.matheo-main-app .app-solve-side,
-.matheo-main-app .app-mocks-main,
-.matheo-main-app .app-mocks-side,
-.matheo-main-app .app-notes-main,
-.matheo-main-app .app-notes-side,
-.matheo-main-app .app-report-main,
-.matheo-main-app .app-report-side,
-.matheo-main-app .app-me-main,
-.matheo-main-app .app-me-side {
+.edvera-main-app .app-panel-stack,
+.edvera-main-app .app-stack,
+.edvera-main-app .app-home-main,
+.edvera-main-app .app-home-side,
+.edvera-main-app .app-learn-main,
+.edvera-main-app .app-learn-side,
+.edvera-main-app .app-solve-main,
+.edvera-main-app .app-solve-side,
+.edvera-main-app .app-mocks-main,
+.edvera-main-app .app-mocks-side,
+.edvera-main-app .app-notes-main,
+.edvera-main-app .app-notes-side,
+.edvera-main-app .app-report-main,
+.edvera-main-app .app-report-side,
+.edvera-main-app .app-me-main,
+.edvera-main-app .app-me-side {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.matheo-main-app .app-home-shell,
-.matheo-main-app .app-learn-shell,
-.matheo-main-app .app-solve-shell,
-.matheo-main-app .app-mocks-shell,
-.matheo-main-app .app-notes-shell,
-.matheo-main-app .app-report-shell,
-.matheo-main-app .app-me-shell,
-.matheo-main-app .app-dashboard-layout,
-.matheo-main-app .app-home-overview,
-.matheo-main-app .app-home-secondary-grid,
-.matheo-main-app .app-grid-2,
-.matheo-main-app .app-dashboard-metric-grid,
-.matheo-main-app .app-launch-grid,
-.matheo-main-app .app-shortcut-grid,
-.matheo-main-app .app-settings-profile-grid,
-.matheo-main-app .app-solve-detail-grid,
-.matheo-main-app .app-mocks-builder-grid,
-.matheo-main-app .app-note-grid,
-.matheo-main-app .app-mock-grid,
-.matheo-main-app .app-action-grid,
-.matheo-main-app .app-pulse-card__stats,
-.matheo-main-app .app-module-grid {
+.edvera-main-app .app-home-shell,
+.edvera-main-app .app-learn-shell,
+.edvera-main-app .app-solve-shell,
+.edvera-main-app .app-mocks-shell,
+.edvera-main-app .app-notes-shell,
+.edvera-main-app .app-report-shell,
+.edvera-main-app .app-me-shell,
+.edvera-main-app .app-dashboard-layout,
+.edvera-main-app .app-home-overview,
+.edvera-main-app .app-home-secondary-grid,
+.edvera-main-app .app-grid-2,
+.edvera-main-app .app-dashboard-metric-grid,
+.edvera-main-app .app-launch-grid,
+.edvera-main-app .app-shortcut-grid,
+.edvera-main-app .app-settings-profile-grid,
+.edvera-main-app .app-solve-detail-grid,
+.edvera-main-app .app-mocks-builder-grid,
+.edvera-main-app .app-note-grid,
+.edvera-main-app .app-mock-grid,
+.edvera-main-app .app-action-grid,
+.edvera-main-app .app-pulse-card__stats,
+.edvera-main-app .app-module-grid {
   display: grid;
   gap: 18px;
 }
 
-.matheo-main-app .app-home-shell,
-.matheo-main-app .app-learn-shell,
-.matheo-main-app .app-solve-shell,
-.matheo-main-app .app-mocks-shell,
-.matheo-main-app .app-notes-shell,
-.matheo-main-app .app-report-shell,
-.matheo-main-app .app-me-shell,
-.matheo-main-app .app-dashboard-layout,
-.matheo-main-app .app-home-overview,
-.matheo-main-app .app-home-secondary-grid,
-.matheo-main-app .app-grid-2,
-.matheo-main-app .app-dashboard-metric-grid,
-.matheo-main-app .app-settings-profile-grid,
-.matheo-main-app .app-solve-detail-grid,
-.matheo-main-app .app-mocks-builder-grid,
-.matheo-main-app .app-note-grid,
-.matheo-main-app .app-mock-grid,
-.matheo-main-app .app-action-grid,
-.matheo-main-app .app-pulse-card__stats,
-.matheo-main-app .app-module-grid {
+.edvera-main-app .app-home-shell,
+.edvera-main-app .app-learn-shell,
+.edvera-main-app .app-solve-shell,
+.edvera-main-app .app-mocks-shell,
+.edvera-main-app .app-notes-shell,
+.edvera-main-app .app-report-shell,
+.edvera-main-app .app-me-shell,
+.edvera-main-app .app-dashboard-layout,
+.edvera-main-app .app-home-overview,
+.edvera-main-app .app-home-secondary-grid,
+.edvera-main-app .app-grid-2,
+.edvera-main-app .app-dashboard-metric-grid,
+.edvera-main-app .app-settings-profile-grid,
+.edvera-main-app .app-solve-detail-grid,
+.edvera-main-app .app-mocks-builder-grid,
+.edvera-main-app .app-note-grid,
+.edvera-main-app .app-mock-grid,
+.edvera-main-app .app-action-grid,
+.edvera-main-app .app-pulse-card__stats,
+.edvera-main-app .app-module-grid {
   grid-template-columns: 1fr;
 }
 
-.matheo-main-app .app-home-shell > *,
-.matheo-main-app .app-home-overview > *,
-.matheo-main-app .app-home-secondary-grid > *,
-.matheo-main-app .app-launch-grid > *,
-.matheo-main-app .app-grid-2 > *,
-.matheo-main-app .app-dashboard-layout > *,
-.matheo-main-app .app-dashboard-metric-grid > *,
-.matheo-main-app .app-settings-profile-grid > *,
-.matheo-main-app .app-solve-detail-grid > *,
-.matheo-main-app .app-mocks-builder-grid > *,
-.matheo-main-app .app-note-grid > *,
-.matheo-main-app .app-mock-grid > *,
-.matheo-main-app .app-action-grid > *,
-.matheo-main-app .app-pulse-card__stats > *,
-.matheo-main-app .app-module-grid > * {
+.edvera-main-app .app-home-shell > *,
+.edvera-main-app .app-home-overview > *,
+.edvera-main-app .app-home-secondary-grid > *,
+.edvera-main-app .app-launch-grid > *,
+.edvera-main-app .app-grid-2 > *,
+.edvera-main-app .app-dashboard-layout > *,
+.edvera-main-app .app-dashboard-metric-grid > *,
+.edvera-main-app .app-settings-profile-grid > *,
+.edvera-main-app .app-solve-detail-grid > *,
+.edvera-main-app .app-mocks-builder-grid > *,
+.edvera-main-app .app-note-grid > *,
+.edvera-main-app .app-mock-grid > *,
+.edvera-main-app .app-action-grid > *,
+.edvera-main-app .app-pulse-card__stats > *,
+.edvera-main-app .app-module-grid > * {
   max-width: 100%;
   min-width: 0;
 }
 
-.matheo-main-app .app-chip-row,
-.matheo-main-app .app-inline-meta {
+.edvera-main-app .app-chip-row,
+.edvera-main-app .app-inline-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.matheo-main-app .app-launch-tile,
-.matheo-main-app .app-launch-tile__body {
+.edvera-main-app .app-launch-tile,
+.edvera-main-app .app-launch-tile__body {
   min-width: 0;
 }
 
-.matheo-main-app .app-section-heading {
+.edvera-main-app .app-section-heading {
   align-items: flex-end;
   border-bottom: 1px solid rgba(219, 228, 240, 0.82);
   display: flex;
@@ -768,8 +768,8 @@
   padding-bottom: 10px;
 }
 
-.matheo-main-app .app-section-heading__title,
-.matheo-main-app .section-h .label {
+.edvera-main-app .app-section-heading__title,
+.edvera-main-app .section-h .label {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 1.8vw, 2.2rem);
@@ -778,13 +778,13 @@
   line-height: 0.95;
 }
 
-.matheo-main-app .app-intro {
+.edvera-main-app .app-intro {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .app-intro__eyebrow {
+.edvera-main-app .app-intro__eyebrow {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -792,7 +792,7 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-intro__title {
+.edvera-main-app .app-intro__title {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(3.4rem, 5vw, 5.2rem);
@@ -802,30 +802,30 @@
   margin: 0;
 }
 
-.matheo-main-app .app-home-intro .app-intro__title,
-.matheo-main-app .app-learn-hero__title,
-.matheo-main-app .app-mocks-hero__title,
-.matheo-main-app .app-report-hero__title,
-.matheo-main-app .app-me-hero__title,
-.matheo-main-app .app-curriculum-module__title-wrap h3,
-.matheo-main-app .app-mock-launch__title,
-.matheo-main-app .app-mentor-card__quote {
+.edvera-main-app .app-home-intro .app-intro__title,
+.edvera-main-app .app-learn-hero__title,
+.edvera-main-app .app-mocks-hero__title,
+.edvera-main-app .app-report-hero__title,
+.edvera-main-app .app-me-hero__title,
+.edvera-main-app .app-curriculum-module__title-wrap h3,
+.edvera-main-app .app-mock-launch__title,
+.edvera-main-app .app-mentor-card__quote {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.04em;
 }
 
-.matheo-main-app .app-home-intro .app-intro__description {
+.edvera-main-app .app-home-intro .app-intro__description {
   font-size: 15px;
   max-width: 34rem;
 }
 
-.matheo-main-app .app-dashboard-metric {
+.edvera-main-app .app-dashboard-metric {
   min-height: 160px;
 }
 
-.matheo-main-app .app-dashboard-metric__content {
+.edvera-main-app .app-dashboard-metric__content {
   align-items: center;
   display: flex;
   flex-direction: column;
@@ -834,24 +834,24 @@
   text-align: center;
 }
 
-.matheo-main-app .app-dashboard-metric--primary .app-dashboard-metric__content {
+.edvera-main-app .app-dashboard-metric--primary .app-dashboard-metric__content {
   align-items: center;
   flex-direction: row;
   justify-content: flex-start;
   text-align: left;
 }
 
-.matheo-main-app .app-dashboard-metric__copy,
-.matheo-main-app .app-dashboard-metric__mini {
+.edvera-main-app .app-dashboard-metric__copy,
+.edvera-main-app .app-dashboard-metric__mini {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .app-dashboard-metric__copy h3,
-.matheo-main-app .app-dashboard-metric__mini strong,
-.matheo-main-app .app-metric-panel__value,
-.matheo-main-app .app-pulse-card__value {
+.edvera-main-app .app-dashboard-metric__copy h3,
+.edvera-main-app .app-dashboard-metric__mini strong,
+.edvera-main-app .app-metric-panel__value,
+.edvera-main-app .app-pulse-card__value {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(2rem, 2.4vw, 3rem);
@@ -861,43 +861,43 @@
   margin: 0;
 }
 
-.matheo-main-app .app-dashboard-metric__mini span,
-.matheo-main-app .app-metric-panel__meta {
+.edvera-main-app .app-dashboard-metric__mini span,
+.edvera-main-app .app-metric-panel__meta {
   color: var(--app-muted);
   font-size: 13px;
 }
 
-.matheo-main-app .app-metric-panel__content {
+.edvera-main-app .app-metric-panel__content {
   align-items: flex-start;
   min-height: 148px;
   justify-content: center;
 }
 
-.matheo-main-app .app-session-board .ui-card__content,
-.matheo-main-app .app-command-card__content,
-.matheo-main-app .app-heatmap-card .ui-card__content,
-.matheo-main-app .app-learn-board .ui-card__content {
+.edvera-main-app .app-session-board .ui-card__content,
+.edvera-main-app .app-command-card__content,
+.edvera-main-app .app-heatmap-card .ui-card__content,
+.edvera-main-app .app-learn-board .ui-card__content {
   gap: 18px;
 }
 
-.matheo-main-app .app-session-board__layout {
+.edvera-main-app .app-session-board__layout {
   display: grid;
   gap: 16px;
   grid-template-columns: 1fr;
 }
 
-.matheo-main-app .app-plan-feature,
-.matheo-main-app .app-learn-hero,
-.matheo-main-app .app-mocks-hero,
-.matheo-main-app .app-report-hero,
-.matheo-main-app .app-solve-hero,
-.matheo-main-app .app-me-hero {
+.edvera-main-app .app-plan-feature,
+.edvera-main-app .app-learn-hero,
+.edvera-main-app .app-mocks-hero,
+.edvera-main-app .app-report-hero,
+.edvera-main-app .app-solve-hero,
+.edvera-main-app .app-me-hero {
   background:
     radial-gradient(circle at top right, rgba(219, 234, 254, 0.65) 0, rgba(219, 234, 254, 0.2) 18%, transparent 38%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 252, 255, 0.94));
 }
 
-.matheo-main-app .app-plan-feature {
+.edvera-main-app .app-plan-feature {
   border-radius: var(--app-radius-xl);
   color: var(--app-ink);
   cursor: pointer;
@@ -909,31 +909,31 @@
   text-align: left;
 }
 
-.matheo-main-app .app-plan-feature--alert {
+.edvera-main-app .app-plan-feature--alert {
   border-color: rgba(194, 65, 12, 0.28);
 }
 
-.matheo-main-app .app-plan-feature__row,
-.matheo-main-app .app-plan-feature__footer,
-.matheo-main-app .app-plan-queue__row,
-.matheo-main-app .app-curriculum-module__topline,
-.matheo-main-app .app-curriculum-module__footer,
-.matheo-main-app .app-curriculum-module__progress-row,
-.matheo-main-app .app-momentum-row__top {
+.edvera-main-app .app-plan-feature__row,
+.edvera-main-app .app-plan-feature__footer,
+.edvera-main-app .app-plan-queue__row,
+.edvera-main-app .app-curriculum-module__topline,
+.edvera-main-app .app-curriculum-module__footer,
+.edvera-main-app .app-curriculum-module__progress-row,
+.edvera-main-app .app-momentum-row__top {
   align-items: center;
   display: flex;
   gap: 12px;
   justify-content: space-between;
 }
 
-.matheo-main-app .app-plan-feature__symbol,
-.matheo-main-app .app-plan-queue__symbol,
-.matheo-main-app .app-launch-tile__icon,
-.matheo-main-app .app-shortcut-card__icon,
-.matheo-main-app .app-focus-button__icon,
-.matheo-main-app .app-link-card__icon,
-.matheo-main-app .app-curriculum-module__symbol,
-.matheo-main-app .app-note-preview__icon {
+.edvera-main-app .app-plan-feature__symbol,
+.edvera-main-app .app-plan-queue__symbol,
+.edvera-main-app .app-launch-tile__icon,
+.edvera-main-app .app-shortcut-card__icon,
+.edvera-main-app .app-focus-button__icon,
+.edvera-main-app .app-link-card__icon,
+.edvera-main-app .app-curriculum-module__symbol,
+.edvera-main-app .app-note-preview__icon {
   align-items: center;
   background: var(--app-primary-soft);
   border: 1px solid rgba(79, 70, 229, 0.1);
@@ -946,36 +946,36 @@
   width: 44px;
 }
 
-.matheo-main-app .app-plan-feature__symbol {
+.edvera-main-app .app-plan-feature__symbol {
   color: var(--app-secondary);
   font-family: var(--font-display);
   font-size: 1.7rem;
 }
 
-.matheo-main-app .app-plan-feature__time,
-.matheo-main-app .app-plan-queue__time,
-.matheo-main-app .app-note-card__meta,
-.matheo-main-app .app-curriculum-module__meta-row,
-.matheo-main-app .app-sparkline-label,
-.matheo-main-app .app-link-card__description,
-.matheo-main-app .app-focus-button__meta,
-.matheo-main-app .app-bottom-nav__hint,
-.matheo-main-app .delta,
-.matheo-main-app .section-h .more {
+.edvera-main-app .app-plan-feature__time,
+.edvera-main-app .app-plan-queue__time,
+.edvera-main-app .app-note-card__meta,
+.edvera-main-app .app-curriculum-module__meta-row,
+.edvera-main-app .app-sparkline-label,
+.edvera-main-app .app-link-card__description,
+.edvera-main-app .app-focus-button__meta,
+.edvera-main-app .app-bottom-nav__hint,
+.edvera-main-app .delta,
+.edvera-main-app .section-h .more {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
 }
 
-.matheo-main-app .app-plan-feature__title {
+.edvera-main-app .app-plan-feature__title {
   font-size: clamp(2.6rem, 3.2vw, 4rem);
   line-height: 0.96;
   margin: 0;
   max-width: 14ch;
 }
 
-.matheo-main-app .app-plan-feature__cta {
+.edvera-main-app .app-plan-feature__cta {
   align-items: center;
   color: var(--app-secondary);
   display: inline-flex;
@@ -983,24 +983,24 @@
   gap: 8px;
 }
 
-.matheo-main-app .app-plan-queue,
-.matheo-main-app .app-link-list,
-.matheo-main-app .app-support-list,
-.matheo-main-app .app-achievement-list,
-.matheo-main-app .app-setting-list,
-.matheo-main-app .app-compact-list,
-.matheo-main-app .app-focus-list {
+.edvera-main-app .app-plan-queue,
+.edvera-main-app .app-link-list,
+.edvera-main-app .app-support-list,
+.edvera-main-app .app-achievement-list,
+.edvera-main-app .app-setting-list,
+.edvera-main-app .app-compact-list,
+.edvera-main-app .app-focus-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.matheo-main-app .app-plan-queue__item,
-.matheo-main-app .app-launch-tile,
-.matheo-main-app .app-focus-button,
-.matheo-main-app .app-shortcut-card,
-.matheo-main-app .app-link-card,
-.matheo-main-app .app-note-preview {
+.edvera-main-app .app-plan-queue__item,
+.edvera-main-app .app-launch-tile,
+.edvera-main-app .app-focus-button,
+.edvera-main-app .app-shortcut-card,
+.edvera-main-app .app-link-card,
+.edvera-main-app .app-note-preview {
   align-items: flex-start;
   border-radius: var(--app-radius-md);
   cursor: pointer;
@@ -1010,10 +1010,10 @@
   text-align: left;
 }
 
-.matheo-main-app .app-launch-tile__body,
-.matheo-main-app .app-link-card__body,
-.matheo-main-app .app-focus-button__body,
-.matheo-main-app .app-note-preview__body {
+.edvera-main-app .app-launch-tile__body,
+.edvera-main-app .app-link-card__body,
+.edvera-main-app .app-focus-button__body,
+.edvera-main-app .app-note-preview__body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1021,38 +1021,38 @@
   min-width: 0;
 }
 
-.matheo-main-app .app-launch-tile__title,
-.matheo-main-app .app-link-card__title,
-.matheo-main-app .app-focus-button__title,
-.matheo-main-app .app-note-preview__title,
-.matheo-main-app .app-setting-row__title,
-.matheo-main-app .app-shortcut-card__title {
+.edvera-main-app .app-launch-tile__title,
+.edvera-main-app .app-link-card__title,
+.edvera-main-app .app-focus-button__title,
+.edvera-main-app .app-note-preview__title,
+.edvera-main-app .app-setting-row__title,
+.edvera-main-app .app-shortcut-card__title {
   color: var(--app-ink);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-.matheo-main-app .app-launch-grid {
+.edvera-main-app .app-launch-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .app-launch-tile,
-.matheo-main-app .app-shortcut-card {
+.edvera-main-app .app-launch-tile,
+.edvera-main-app .app-shortcut-card {
   min-height: 136px;
 }
 
-.matheo-main-app .app-shortcut-card {
+.edvera-main-app .app-shortcut-card {
   flex-direction: column;
 }
 
-.matheo-main-app .app-mentor-card {
+.edvera-main-app .app-mentor-card {
   border-radius: var(--app-radius-lg);
   padding: 24px;
   position: relative;
 }
 
-.matheo-main-app .app-mentor-card::before {
+.edvera-main-app .app-mentor-card::before {
   background: linear-gradient(180deg, rgba(194, 65, 12, 0.08), transparent);
   content: '';
   inset: 0;
@@ -1061,11 +1061,11 @@
   position: absolute;
 }
 
-.matheo-main-app .app-mentor-card > * {
+.edvera-main-app .app-mentor-card > * {
   position: relative;
 }
 
-.matheo-main-app .app-mentor-card__eyebrow {
+.edvera-main-app .app-mentor-card__eyebrow {
   color: var(--app-secondary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1074,13 +1074,13 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-mentor-card__quote {
+.edvera-main-app .app-mentor-card__quote {
   font-size: clamp(2rem, 2.2vw, 2.9rem);
   line-height: 0.98;
   margin-bottom: 14px;
 }
 
-.matheo-main-app .app-pulse-card__stat {
+.edvera-main-app .app-pulse-card__stat {
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid var(--app-border);
   border-radius: 18px;
@@ -1090,9 +1090,9 @@
   padding: 16px 18px;
 }
 
-.matheo-main-app .app-pulse-card__row,
-.matheo-main-app .app-mock-preview-row,
-.matheo-main-app .app-focus-item {
+.edvera-main-app .app-pulse-card__row,
+.edvera-main-app .app-mock-preview-row,
+.edvera-main-app .app-focus-item {
   border-top: 1px solid rgba(219, 228, 240, 0.8);
   display: flex;
   flex-direction: column;
@@ -1100,85 +1100,85 @@
   padding-top: 12px;
 }
 
-.matheo-main-app .app-pulse-card__row-meta,
-.matheo-main-app .app-mock-preview-row__meta {
+.edvera-main-app .app-pulse-card__row-meta,
+.edvera-main-app .app-mock-preview-row__meta {
   align-items: center;
   display: flex;
   justify-content: space-between;
 }
 
-.matheo-main-app .app-focus-item {
+.edvera-main-app .app-focus-item {
   align-items: flex-start;
   flex-direction: row;
   padding-top: 14px;
 }
 
-.matheo-main-app .app-focus-item:first-child,
-.matheo-main-app .app-pulse-card__row:first-child,
-.matheo-main-app .app-mock-preview-row:first-child {
+.edvera-main-app .app-focus-item:first-child,
+.edvera-main-app .app-pulse-card__row:first-child,
+.edvera-main-app .app-mock-preview-row:first-child {
   border-top: 0;
   padding-top: 0;
 }
 
-.matheo-main-app .app-focus-item__dot {
+.edvera-main-app .app-focus-item__dot {
   border-radius: 999px;
   height: 10px;
   margin-top: 8px;
   width: 10px;
 }
 
-.matheo-main-app .app-focus-item__body {
+.edvera-main-app .app-focus-item__body {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.matheo-main-app .app-focus-item__title {
+.edvera-main-app .app-focus-item__title {
   color: var(--app-ink);
   font-weight: 600;
 }
 
-.matheo-main-app .app-learn-main {
+.edvera-main-app .app-learn-main {
   gap: 18px;
 }
 
-.matheo-main-app .app-learn-hero__row,
-.matheo-main-app .app-mocks-hero__row,
-.matheo-main-app .app-report-hero__row {
+.edvera-main-app .app-learn-hero__row,
+.edvera-main-app .app-mocks-hero__row,
+.edvera-main-app .app-report-hero__row {
   display: grid;
   gap: 16px;
 }
 
-.matheo-main-app .app-learn-hero__copy,
-.matheo-main-app .app-mocks-hero__copy,
-.matheo-main-app .app-report-hero__copy,
-.matheo-main-app .app-me-hero__body {
+.edvera-main-app .app-learn-hero__copy,
+.edvera-main-app .app-mocks-hero__copy,
+.edvera-main-app .app-report-hero__copy,
+.edvera-main-app .app-me-hero__body {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .app-learn-hero__title,
-.matheo-main-app .app-mocks-hero__title,
-.matheo-main-app .app-report-hero__title,
-.matheo-main-app .app-me-hero__title {
+.edvera-main-app .app-learn-hero__title,
+.edvera-main-app .app-mocks-hero__title,
+.edvera-main-app .app-report-hero__title,
+.edvera-main-app .app-me-hero__title {
   font-size: clamp(2.8rem, 3vw, 4rem);
   line-height: 0.95;
   margin: 0;
 }
 
-.matheo-main-app .app-learn-hero__stats,
-.matheo-main-app .app-mocks-hero__stats,
-.matheo-main-app .app-report-hero__stats {
+.edvera-main-app .app-learn-hero__stats,
+.edvera-main-app .app-mocks-hero__stats,
+.edvera-main-app .app-report-hero__stats {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .app-learn-hero__stat,
-.matheo-main-app .app-mocks-hero__stat,
-.matheo-main-app .app-report-hero__stat,
-.matheo-main-app .app-learning-heatmap__pill {
+.edvera-main-app .app-learn-hero__stat,
+.edvera-main-app .app-mocks-hero__stat,
+.edvera-main-app .app-report-hero__stat,
+.edvera-main-app .app-learning-heatmap__pill {
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid var(--app-border);
   border-radius: 18px;
@@ -1188,10 +1188,10 @@
   padding: 16px 18px;
 }
 
-.matheo-main-app .app-learn-hero__stat strong,
-.matheo-main-app .app-mocks-hero__stat strong,
-.matheo-main-app .app-report-hero__stat strong,
-.matheo-main-app .app-learning-heatmap__pill strong {
+.edvera-main-app .app-learn-hero__stat strong,
+.edvera-main-app .app-mocks-hero__stat strong,
+.edvera-main-app .app-report-hero__stat strong,
+.edvera-main-app .app-learning-heatmap__pill strong {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(2rem, 2.2vw, 2.9rem);
@@ -1199,24 +1199,24 @@
   line-height: 0.95;
 }
 
-.matheo-main-app .app-module-grid {
+.edvera-main-app .app-module-grid {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
-.matheo-main-app .app-curriculum-module {
+.edvera-main-app .app-curriculum-module {
   border-radius: var(--app-radius-lg);
   height: 100%;
 }
 
-.matheo-main-app .app-curriculum-module[data-state='needs-review'] {
+.edvera-main-app .app-curriculum-module[data-state='needs-review'] {
   border-left: 3px solid var(--app-secondary);
 }
 
-.matheo-main-app .app-curriculum-module[data-state='completed'] {
+.edvera-main-app .app-curriculum-module[data-state='completed'] {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(238, 248, 245, 0.88));
 }
 
-.matheo-main-app .app-curriculum-module__content {
+.edvera-main-app .app-curriculum-module__content {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1225,7 +1225,7 @@
   padding: 22px;
 }
 
-.matheo-main-app .app-curriculum-module__headline {
+.edvera-main-app .app-curriculum-module__headline {
   align-items: flex-start;
   display: flex;
   flex: 1;
@@ -1233,7 +1233,7 @@
   min-width: 0;
 }
 
-.matheo-main-app .app-curriculum-module__title-wrap {
+.edvera-main-app .app-curriculum-module__title-wrap {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1241,65 +1241,65 @@
   min-width: 0;
 }
 
-.matheo-main-app .app-curriculum-module__title-wrap h3 {
+.edvera-main-app .app-curriculum-module__title-wrap h3 {
   font-size: clamp(1.8rem, 1.9vw, 2.35rem);
   line-height: 0.96;
   margin: 0;
 }
 
-.matheo-main-app .app-curriculum-module__meta-row {
+.edvera-main-app .app-curriculum-module__meta-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.matheo-main-app .app-curriculum-module__progress {
+.edvera-main-app .app-curriculum-module__progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .app-curriculum-module__progress-row strong,
-.matheo-main-app .app-curriculum-module__progress-row span {
+.edvera-main-app .app-curriculum-module__progress-row strong,
+.edvera-main-app .app-curriculum-module__progress-row span {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-curriculum-module__footer {
+.edvera-main-app .app-curriculum-module__footer {
   margin-top: auto;
 }
 
-.matheo-main-app .app-field {
+.edvera-main-app .app-field {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .app-field-grid {
+.edvera-main-app .app-field-grid {
   display: grid;
   gap: 14px;
   grid-template-columns: 1fr;
 }
 
-.matheo-main-app .app-action-row {
+.edvera-main-app .app-action-row {
   display: grid;
   gap: 12px;
   grid-template-columns: 1fr;
 }
 
-.matheo-main-app .app-solve-composer,
-.matheo-main-app .app-solve-detail-grid {
+.edvera-main-app .app-solve-composer,
+.edvera-main-app .app-solve-detail-grid {
   gap: 18px;
 }
 
-.matheo-main-app .app-solve-result {
+.edvera-main-app .app-solve-result {
   border-radius: 18px;
   padding: 18px;
 }
 
-.matheo-main-app .app-solve-result__label {
+.edvera-main-app .app-solve-result__label {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1307,14 +1307,14 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-solve-result__value {
+.edvera-main-app .app-solve-result__value {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 2.4vw, 3.3rem);
   line-height: 1;
 }
 
-.matheo-main-app .app-support-item {
+.edvera-main-app .app-support-item {
   border-radius: 18px;
   display: flex;
   flex-direction: column;
@@ -1322,7 +1322,7 @@
   padding: 16px 18px;
 }
 
-.matheo-main-app .app-support-item strong {
+.edvera-main-app .app-support-item strong {
   color: var(--app-secondary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1330,13 +1330,13 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-step-list {
+.edvera-main-app .app-step-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.matheo-main-app .app-step {
+.edvera-main-app .app-step {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--app-border);
   border-radius: 18px;
@@ -1346,7 +1346,7 @@
   padding: 18px;
 }
 
-.matheo-main-app .app-step__index {
+.edvera-main-app .app-step__index {
   align-items: center;
   border: 2px solid rgba(194, 65, 12, 0.18);
   border-radius: 999px;
@@ -1359,41 +1359,41 @@
   width: 34px;
 }
 
-.matheo-main-app .app-step__title {
+.edvera-main-app .app-step__title {
   color: var(--app-ink);
   font-weight: 600;
 }
 
-.matheo-main-app .app-step__body {
+.edvera-main-app .app-step__body {
   color: var(--app-ink-soft);
   grid-column: 2;
   line-height: 1.65;
 }
 
-.matheo-main-app .app-note-card {
+.edvera-main-app .app-note-card {
   cursor: pointer;
   overflow: hidden;
 }
 
-.matheo-main-app .app-note-card__content {
+.edvera-main-app .app-note-card__content {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 100%;
 }
 
-.matheo-main-app .app-note-card__meta {
+.edvera-main-app .app-note-card__meta {
   font-size: 11px;
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-note-card__body {
+.edvera-main-app .app-note-card__body {
   color: var(--app-ink);
   font-size: 15px;
   line-height: 1.75;
 }
 
-.matheo-main-app .app-note-card__footer {
+.edvera-main-app .app-note-card__footer {
   align-items: center;
   display: flex;
   gap: 10px;
@@ -1401,7 +1401,7 @@
   margin-top: auto;
 }
 
-.matheo-main-app .app-fab {
+.edvera-main-app .app-fab {
   align-items: center;
   background: var(--app-primary);
   border-radius: 999px;
@@ -1418,13 +1418,13 @@
   z-index: 32;
 }
 
-.matheo-main-app .app-chart {
+.edvera-main-app .app-chart {
   display: block;
   height: auto;
   width: 100%;
 }
 
-.matheo-main-app .app-mock-launch {
+.edvera-main-app .app-mock-launch {
   align-items: flex-start;
   border-radius: var(--app-radius-lg);
   cursor: pointer;
@@ -1436,7 +1436,7 @@
   text-align: left;
 }
 
-.matheo-main-app .app-mock-launch__tag {
+.edvera-main-app .app-mock-launch__tag {
   color: #4338ca;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1444,37 +1444,37 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-mock-launch__title {
+.edvera-main-app .app-mock-launch__title {
   font-size: clamp(1.9rem, 2vw, 2.6rem);
   line-height: 0.98;
 }
 
-.matheo-main-app .app-mock-launch__subtitle {
+.edvera-main-app .app-mock-launch__subtitle {
   color: var(--app-ink-soft);
   line-height: 1.6;
 }
 
-.matheo-main-app .app-link-card__content,
-.matheo-main-app .app-note-preview {
+.edvera-main-app .app-link-card__content,
+.edvera-main-app .app-note-preview {
   align-items: center;
   flex-direction: row;
 }
 
-.matheo-main-app .app-link-card__icon {
+.edvera-main-app .app-link-card__icon {
   font-family: var(--font-display);
   font-size: 2rem;
 }
 
-.matheo-main-app .app-mock-grid {
+.edvera-main-app .app-mock-grid {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.matheo-main-app .app-shortcut-grid,
-.matheo-main-app .app-note-grid {
+.edvera-main-app .app-shortcut-grid,
+.edvera-main-app .app-note-grid {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.matheo-main-app .app-setting-row {
+.edvera-main-app .app-setting-row {
   align-items: flex-start;
   border-radius: 18px;
   display: flex;
@@ -1483,7 +1483,7 @@
   padding: 16px 18px;
 }
 
-.matheo-main-app .app-setting-row__body {
+.edvera-main-app .app-setting-row__body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1491,7 +1491,7 @@
   min-width: 0;
 }
 
-.matheo-main-app .app-toggle-button {
+.edvera-main-app .app-toggle-button {
   background: #fff;
   border: 1px solid var(--app-border);
   border-radius: 999px;
@@ -1502,20 +1502,20 @@
   padding: 10px 14px;
 }
 
-.matheo-main-app .app-toggle-button--active {
+.edvera-main-app .app-toggle-button--active {
   background: var(--app-primary);
   border-color: var(--app-primary);
   color: #fff;
 }
 
-.matheo-main-app .app-empty__content {
+.edvera-main-app .app-empty__content {
   align-items: center;
   justify-content: center;
   min-height: 160px;
   text-align: center;
 }
 
-.matheo-main-app .app-empty__icon {
+.edvera-main-app .app-empty__icon {
   align-items: center;
   background: var(--app-primary-soft);
   border-radius: 999px;
@@ -1526,42 +1526,42 @@
   width: 48px;
 }
 
-.matheo-main-app .app-empty__body {
+.edvera-main-app .app-empty__body {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .app-empty__title {
+.edvera-main-app .app-empty__title {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: 2rem;
 }
 
-.matheo-main-app .app-empty__description {
+.edvera-main-app .app-empty__description {
   color: var(--app-ink-soft);
   max-width: 28rem;
 }
 
-.matheo-main-app .app-progress-ring {
+.edvera-main-app .app-progress-ring {
   display: grid;
   place-items: center;
   position: relative;
 }
 
-.matheo-main-app .app-progress-ring svg {
+.edvera-main-app .app-progress-ring svg {
   height: 100%;
   transform: rotate(-90deg);
   width: 100%;
 }
 
-.matheo-main-app .app-progress-ring__track {
+.edvera-main-app .app-progress-ring__track {
   fill: none;
   stroke: #dfe7f3;
   stroke-width: 10;
 }
 
-.matheo-main-app .app-progress-ring__value {
+.edvera-main-app .app-progress-ring__value {
   fill: none;
   stroke: var(--app-secondary);
   stroke-linecap: round;
@@ -1569,7 +1569,7 @@
   transition: stroke-dashoffset 260ms ease;
 }
 
-.matheo-main-app .app-progress-ring__center {
+.edvera-main-app .app-progress-ring__center {
   align-items: center;
   display: flex;
   flex-direction: column;
@@ -1579,7 +1579,7 @@
   position: absolute;
 }
 
-.matheo-main-app .app-progress-ring__center strong {
+.edvera-main-app .app-progress-ring__center strong {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: 2rem;
@@ -1587,8 +1587,8 @@
   line-height: 0.95;
 }
 
-.matheo-main-app .app-progress-ring__center span,
-.matheo-main-app .app-progress-ring__center small {
+.edvera-main-app .app-progress-ring__center span,
+.edvera-main-app .app-progress-ring__center small {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -1596,70 +1596,70 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-learning-heatmap {
+.edvera-main-app .app-learning-heatmap {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.matheo-main-app .app-learning-heatmap__summary {
+.edvera-main-app .app-learning-heatmap__summary {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.matheo-main-app .app-learning-heatmap__pill span,
-.matheo-main-app .app-learning-heatmap__months,
-.matheo-main-app .app-learning-heatmap__weekdays,
-.matheo-main-app .app-learning-heatmap__footer,
-.matheo-main-app .app-learning-heatmap__empty {
+.edvera-main-app .app-learning-heatmap__pill span,
+.edvera-main-app .app-learning-heatmap__months,
+.edvera-main-app .app-learning-heatmap__weekdays,
+.edvera-main-app .app-learning-heatmap__footer,
+.edvera-main-app .app-learning-heatmap__empty {
   color: var(--app-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
 }
 
-.matheo-main-app .app-learning-heatmap__board {
+.edvera-main-app .app-learning-heatmap__board {
   border: 1px solid var(--app-border);
   border-radius: 18px;
   overflow: auto;
   padding: 16px;
 }
 
-.matheo-main-app .app-learning-heatmap__months {
+.edvera-main-app .app-learning-heatmap__months {
   display: grid;
   gap: 6px;
   grid-template-columns: 28px repeat(13, minmax(12px, 1fr));
   margin-bottom: 8px;
 }
 
-.matheo-main-app .app-learning-heatmap__graph {
+.edvera-main-app .app-learning-heatmap__graph {
   display: grid;
   gap: 10px;
   grid-template-columns: 28px 1fr;
 }
 
-.matheo-main-app .app-learning-heatmap__weekdays {
+.edvera-main-app .app-learning-heatmap__weekdays {
   display: grid;
   gap: 5px;
   grid-template-rows: repeat(7, 11px);
 }
 
-.matheo-main-app .app-learning-heatmap__weeks {
+.edvera-main-app .app-learning-heatmap__weeks {
   display: grid;
   gap: 5px;
   grid-auto-columns: 11px;
   grid-auto-flow: column;
 }
 
-.matheo-main-app .app-learning-heatmap__week {
+.edvera-main-app .app-learning-heatmap__week {
   display: grid;
   gap: 5px;
   grid-template-rows: repeat(7, 11px);
 }
 
-.matheo-main-app .app-learning-heatmap__cell,
-.matheo-main-app .app-learning-heatmap__legend i {
+.edvera-main-app .app-learning-heatmap__cell,
+.edvera-main-app .app-learning-heatmap__legend i {
   background: #edf2f9;
   border-radius: 4px;
   display: inline-block;
@@ -1667,44 +1667,44 @@
   width: 11px;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='1'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='1'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='1'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='1'] {
   background: #fff1e7;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='2'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='2'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='2'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='2'] {
   background: #f8c5aa;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='3'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='3'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='3'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='3'] {
   background: #ed996e;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='4'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='4'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='4'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='4'] {
   background: #de6831;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='5'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='5'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='5'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='5'] {
   background: var(--app-secondary);
 }
 
-.matheo-main-app .app-learning-heatmap__footer,
-.matheo-main-app .app-learning-heatmap__legend {
+.edvera-main-app .app-learning-heatmap__footer,
+.edvera-main-app .app-learning-heatmap__legend {
   align-items: center;
   display: flex;
   gap: 8px;
   justify-content: space-between;
 }
 
-.matheo-main-app .app-learning-heatmap__legend {
+.edvera-main-app .app-learning-heatmap__legend {
   justify-content: flex-start;
 }
 
-.matheo-main-app .screen {
+.edvera-main-app .screen {
   background: transparent;
   display: flex;
   flex-direction: column;
@@ -1712,7 +1712,7 @@
   padding: 18px 18px 112px;
 }
 
-.matheo-main-app .prob-head {
+.edvera-main-app .prob-head {
   align-items: center;
   backdrop-filter: blur(18px);
   background: rgba(255, 255, 255, 0.78);
@@ -1727,26 +1727,26 @@
   z-index: 20;
 }
 
-.matheo-main-app .steps {
+.edvera-main-app .steps {
   display: flex;
   gap: 8px;
   margin-top: 10px;
   padding: 6px 2px 0;
 }
 
-.matheo-main-app .dot {
+.edvera-main-app .dot {
   background: #e6edf7;
   border-radius: 999px;
   flex: 1;
   height: 5px;
 }
 
-.matheo-main-app .dot.active,
-.matheo-main-app .dot.done {
+.edvera-main-app .dot.active,
+.edvera-main-app .dot.done {
   background: var(--app-secondary);
 }
 
-.matheo-main-app .title {
+.edvera-main-app .title {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-weight: 400;
@@ -1754,13 +1754,13 @@
   margin: 0;
 }
 
-.matheo-main-app .math-big {
+.edvera-main-app .math-big {
   color: var(--app-ink);
   font-family: var(--font-display);
   line-height: 1.3;
 }
 
-.matheo-main-app .choice {
+.edvera-main-app .choice {
   align-items: center;
   border-radius: 18px;
   cursor: pointer;
@@ -1769,16 +1769,16 @@
   padding: 14px 16px;
 }
 
-.matheo-main-app .choice.selected {
+.edvera-main-app .choice.selected {
   border-color: rgba(194, 65, 12, 0.34);
 }
 
-.matheo-main-app .choice.correct {
+.edvera-main-app .choice.correct {
   background: var(--app-success-soft);
   border-color: rgba(15, 118, 110, 0.2);
 }
 
-.matheo-main-app .choice .letter {
+.edvera-main-app .choice .letter {
   align-items: center;
   border: 1px solid var(--app-border);
   border-radius: 999px;
@@ -1791,20 +1791,20 @@
   width: 30px;
 }
 
-.matheo-main-app .choice.selected .letter,
-.matheo-main-app .choice.correct .letter {
+.edvera-main-app .choice.selected .letter,
+.edvera-main-app .choice.correct .letter {
   background: var(--app-secondary-soft);
   border-color: rgba(194, 65, 12, 0.18);
   color: var(--app-secondary);
 }
 
-.matheo-main-app .choice .text {
+.edvera-main-app .choice .text {
   color: var(--app-ink);
   flex: 1;
   line-height: 1.55;
 }
 
-.matheo-main-app .screen-foot {
+.edvera-main-app .screen-foot {
   background: linear-gradient(180deg, rgba(251, 249, 246, 0), rgba(251, 249, 246, 0.96) 22%, rgba(251, 249, 246, 0.98) 100%);
   bottom: 72px;
   left: 0;
@@ -1813,7 +1813,7 @@
   right: 0;
 }
 
-.matheo-main-app .btn {
+.edvera-main-app .btn {
   align-items: center;
   border-radius: 12px;
   cursor: pointer;
@@ -1825,13 +1825,13 @@
   width: 100%;
 }
 
-.matheo-main-app .stat-grid {
+.edvera-main-app .stat-grid {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .stat {
+.edvera-main-app .stat {
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--app-border);
   border-radius: 18px;
@@ -1843,14 +1843,14 @@
   padding: 16px 18px;
 }
 
-.matheo-main-app .stat .v {
+.edvera-main-app .stat .v {
   color: var(--app-ink);
   font-family: var(--font-display);
   font-size: clamp(2rem, 2vw, 2.8rem);
   line-height: 0.95;
 }
 
-.matheo-main-app .section-h {
+.edvera-main-app .section-h {
   align-items: flex-end;
   display: flex;
   justify-content: space-between;
@@ -1858,71 +1858,71 @@
 }
 
 @media (min-width: 760px) {
-  .matheo-main-app .app-topbar {
+  .edvera-main-app .app-topbar {
     grid-template-columns: auto 1fr auto auto;
   }
 
-  .matheo-main-app .app-topbar__meta,
-  .matheo-main-app .app-topbar__separator {
+  .edvera-main-app .app-topbar__meta,
+  .edvera-main-app .app-topbar__separator {
     display: block;
   }
 
-  .matheo-main-app .app-home-overview,
-  .matheo-main-app .app-home-secondary-grid,
-  .matheo-main-app .app-grid-2,
-  .matheo-main-app .app-settings-profile-grid,
-  .matheo-main-app .app-solve-detail-grid,
-  .matheo-main-app .app-mocks-builder-grid,
-  .matheo-main-app .app-action-grid,
-  .matheo-main-app .stat-grid {
+  .edvera-main-app .app-home-overview,
+  .edvera-main-app .app-home-secondary-grid,
+  .edvera-main-app .app-grid-2,
+  .edvera-main-app .app-settings-profile-grid,
+  .edvera-main-app .app-solve-detail-grid,
+  .edvera-main-app .app-mocks-builder-grid,
+  .edvera-main-app .app-action-grid,
+  .edvera-main-app .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-dashboard-metric-grid {
+  .edvera-main-app .app-dashboard-metric-grid {
     grid-template-columns: 1.25fr repeat(2, minmax(0, 0.85fr));
   }
 
-  .matheo-main-app .app-learn-hero__row,
-  .matheo-main-app .app-mocks-hero__row,
-  .matheo-main-app .app-report-hero__row {
+  .edvera-main-app .app-learn-hero__row,
+  .edvera-main-app .app-mocks-hero__row,
+  .edvera-main-app .app-report-hero__row {
     align-items: flex-start;
     grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
   }
 
-  .matheo-main-app .app-field-grid {
+  .edvera-main-app .app-field-grid {
     grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
   }
 
-  .matheo-main-app .app-action-row {
+  .edvera-main-app .app-action-row {
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(240px, 1.2fr);
   }
 
-  .matheo-main-app .app-note-grid {
+  .edvera-main-app .app-note-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-learning-heatmap__board {
+  .edvera-main-app .app-learning-heatmap__board {
     overflow: visible;
   }
 }
 
 @media (min-width: 1080px) {
-  .matheo-main-app .app-screen {
+  .edvera-main-app .app-screen {
     padding-left: calc(var(--app-shell-width) + 34px);
   }
 
-  .matheo-main-app .screen {
+  .edvera-main-app .screen {
     padding: 24px 24px 120px calc(var(--app-shell-width) + 38px);
   }
 
-  .matheo-main-app .app-screen__content {
+  .edvera-main-app .app-screen__content {
     gap: 24px;
     margin: 0;
     max-width: none;
     padding: 18px 24px 32px;
   }
 
-  .matheo-main-app .app-bottom-nav {
+  .edvera-main-app .app-bottom-nav {
     bottom: 24px;
     display: flex;
     flex-direction: column;
@@ -1934,50 +1934,50 @@
     width: var(--app-shell-width);
   }
 
-  .matheo-main-app .app-bottom-nav__desktop-brand,
-  .matheo-main-app .app-bottom-nav__desktop-separator,
-  .matheo-main-app .app-bottom-nav__cta,
-  .matheo-main-app .app-bottom-nav__brand-note,
-  .matheo-main-app .app-bottom-nav__utilities,
-  .matheo-main-app .app-bottom-nav__profile,
-  .matheo-main-app .app-bottom-nav__profile-copy,
-  .matheo-main-app .app-bottom-nav__hint {
+  .edvera-main-app .app-bottom-nav__desktop-brand,
+  .edvera-main-app .app-bottom-nav__desktop-separator,
+  .edvera-main-app .app-bottom-nav__cta,
+  .edvera-main-app .app-bottom-nav__brand-note,
+  .edvera-main-app .app-bottom-nav__utilities,
+  .edvera-main-app .app-bottom-nav__profile,
+  .edvera-main-app .app-bottom-nav__profile-copy,
+  .edvera-main-app .app-bottom-nav__hint {
     display: flex;
   }
 
-  .matheo-main-app .app-bottom-nav__desktop-brand {
+  .edvera-main-app .app-bottom-nav__desktop-brand {
     flex-direction: column;
     gap: 14px;
   }
 
-  .matheo-main-app .app-bottom-nav__brand-lockup {
+  .edvera-main-app .app-bottom-nav__brand-lockup {
     align-items: center;
     display: flex;
     gap: 12px;
   }
 
-  .matheo-main-app .app-bottom-nav__brand-note {
+  .edvera-main-app .app-bottom-nav__brand-note {
     color: var(--app-ink-soft);
     font-size: 14px;
     line-height: 1.7;
     margin: 0;
   }
 
-  .matheo-main-app .app-bottom-nav__desktop-separator {
+  .edvera-main-app .app-bottom-nav__desktop-separator {
     margin: 0;
   }
 
-  .matheo-main-app .app-bottom-nav__cta {
+  .edvera-main-app .app-bottom-nav__cta {
     width: 100%;
   }
 
-  .matheo-main-app .app-bottom-nav__items {
+  .edvera-main-app .app-bottom-nav__items {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .matheo-main-app .app-bottom-nav__item {
+  .edvera-main-app .app-bottom-nav__item {
     align-items: center;
     border-radius: 18px;
     flex-direction: row;
@@ -1987,7 +1987,7 @@
     padding: 10px 12px;
   }
 
-  .matheo-main-app .app-bottom-nav__item::after {
+  .edvera-main-app .app-bottom-nav__item::after {
     border-radius: 999px;
     bottom: 12px;
     height: auto;
@@ -1999,40 +1999,40 @@
     width: 3px;
   }
 
-  .matheo-main-app .app-bottom-nav__item--active {
+  .edvera-main-app .app-bottom-nav__item--active {
     background: rgba(255, 255, 255, 0.78);
   }
 
-  .matheo-main-app .app-bottom-nav__item--active::after {
+  .edvera-main-app .app-bottom-nav__item--active::after {
     opacity: 1;
     transform: scaleY(1);
   }
 
-  .matheo-main-app .app-bottom-nav__copy {
+  .edvera-main-app .app-bottom-nav__copy {
     align-items: flex-start;
     display: flex;
     flex-direction: column;
     gap: 3px;
   }
 
-  .matheo-main-app .app-bottom-nav__hint {
+  .edvera-main-app .app-bottom-nav__hint {
     color: var(--app-muted);
     font-size: 10px;
   }
 
-  .matheo-main-app .app-bottom-nav__extras {
+  .edvera-main-app .app-bottom-nav__extras {
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin-top: auto;
   }
 
-  .matheo-main-app .app-bottom-nav__utilities {
+  .edvera-main-app .app-bottom-nav__utilities {
     flex-direction: column;
     gap: 8px;
   }
 
-  .matheo-main-app .app-bottom-nav__utility {
+  .edvera-main-app .app-bottom-nav__utility {
     align-items: center;
     background: transparent;
     border: 0;
@@ -2044,13 +2044,13 @@
     padding: 10px 12px;
   }
 
-  .matheo-main-app .app-bottom-nav__utility--active,
-  .matheo-main-app .app-bottom-nav__utility:hover {
+  .edvera-main-app .app-bottom-nav__utility--active,
+  .edvera-main-app .app-bottom-nav__utility:hover {
     background: rgba(255, 255, 255, 0.78);
     color: var(--app-secondary);
   }
 
-  .matheo-main-app .app-bottom-nav__profile {
+  .edvera-main-app .app-bottom-nav__profile {
     align-items: center;
     background: rgba(255, 255, 255, 0.88);
     border: 1px solid var(--app-border);
@@ -2061,175 +2061,175 @@
     width: 100%;
   }
 
-  .matheo-main-app .app-bottom-nav__profile-copy {
+  .edvera-main-app .app-bottom-nav__profile-copy {
     flex-direction: column;
     gap: 6px;
     min-width: 0;
   }
 
-  .matheo-main-app .app-bottom-nav__profile-copy span {
+  .edvera-main-app .app-bottom-nav__profile-copy span {
     color: var(--app-ink);
     font-weight: 600;
   }
 
-  .matheo-main-app .app-home-shell,
-  .matheo-main-app .app-notes-shell,
-  .matheo-main-app .app-mocks-shell,
-  .matheo-main-app .app-report-shell,
-  .matheo-main-app .app-me-shell,
-  .matheo-main-app .app-dashboard-layout {
+  .edvera-main-app .app-home-shell,
+  .edvera-main-app .app-notes-shell,
+  .edvera-main-app .app-mocks-shell,
+  .edvera-main-app .app-report-shell,
+  .edvera-main-app .app-me-shell,
+  .edvera-main-app .app-dashboard-layout {
     align-items: start;
     gap: 14px;
     grid-template-columns: minmax(0, 1.76fr) minmax(260px, 0.72fr);
   }
 
-  .matheo-main-app .app-solve-shell {
+  .edvera-main-app .app-solve-shell {
     align-items: start;
     grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
   }
 
-  .matheo-main-app .app-home-overview {
+  .edvera-main-app .app-home-overview {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .matheo-main-app .app-home-secondary-grid {
+  .edvera-main-app .app-home-secondary-grid {
     gap: 12px;
     grid-template-columns: minmax(0, 1.4fr) minmax(252px, 0.66fr);
   }
 
-  .matheo-main-app .app-session-board__layout {
+  .edvera-main-app .app-session-board__layout {
     gap: 10px;
     grid-template-columns: minmax(0, 1fr) 208px;
   }
 
-  .matheo-main-app .app-session-board__layout--solo {
+  .edvera-main-app .app-session-board__layout--solo {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .matheo-main-app .app-learn-shell {
+  .edvera-main-app .app-learn-shell {
     align-items: start;
     grid-template-columns: minmax(280px, 0.76fr) minmax(0, 1.24fr);
   }
 
-  .matheo-main-app .app-learn-main {
+  .edvera-main-app .app-learn-main {
     order: 2;
   }
 
-  .matheo-main-app .app-learn-side {
+  .edvera-main-app .app-learn-side {
     order: 1;
     position: sticky;
     top: 108px;
   }
 
-  .matheo-main-app .app-launch-grid {
+  .edvera-main-app .app-launch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-mocks-builder-grid {
+  .edvera-main-app .app-mocks-builder-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-note-grid {
+  .edvera-main-app .app-note-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-grid-2,
-  .matheo-main-app .app-settings-profile-grid,
-  .matheo-main-app .app-action-grid,
-  .matheo-main-app .stat-grid {
+  .edvera-main-app .app-grid-2,
+  .edvera-main-app .app-settings-profile-grid,
+  .edvera-main-app .app-action-grid,
+  .edvera-main-app .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-learning-heatmap__summary {
+  .edvera-main-app .app-learning-heatmap__summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .matheo-main-app .app-fab {
+  .edvera-main-app .app-fab {
     display: none;
   }
 
-  .matheo-main-app .app-home-intro .app-intro__title {
+  .edvera-main-app .app-home-intro .app-intro__title {
     font-size: clamp(34px, 4vw, 52px);
     max-width: 9ch;
   }
 
-  .matheo-main-app .app-home-intro .app-intro__description {
+  .edvera-main-app .app-home-intro .app-intro__description {
     max-width: 40ch;
   }
 
-  .matheo-main-app .app-dashboard-metric {
+  .edvera-main-app .app-dashboard-metric {
     min-height: 132px;
   }
 
-  .matheo-main-app .app-dashboard-metric__content,
-  .matheo-main-app .app-dashboard-metric__mini {
+  .edvera-main-app .app-dashboard-metric__content,
+  .edvera-main-app .app-dashboard-metric__mini {
     gap: 10px;
   }
 
-  .matheo-main-app .app-dashboard-metric__mini {
+  .edvera-main-app .app-dashboard-metric__mini {
     padding: 12px 14px;
   }
 
-  .matheo-main-app .app-dashboard-metric__copy h3 {
+  .edvera-main-app .app-dashboard-metric__copy h3 {
     font-size: 20px;
   }
 
-  .matheo-main-app .app-plan-feature {
+  .edvera-main-app .app-plan-feature {
     gap: 10px;
     padding: 18px;
   }
 
-  .matheo-main-app .app-plan-feature__title {
+  .edvera-main-app .app-plan-feature__title {
     font-size: clamp(1.95rem, 2.25vw, 2.8rem);
     max-width: 12ch;
   }
 
-  .matheo-main-app .app-plan-feature__description {
+  .edvera-main-app .app-plan-feature__description {
     max-width: 62ch;
   }
 
-  .matheo-main-app .app-mentor-card {
+  .edvera-main-app .app-mentor-card {
     padding: 18px;
   }
 
-  .matheo-main-app .app-mentor-card__quote {
+  .edvera-main-app .app-mentor-card__quote {
     font-size: clamp(1.7rem, 1.95vw, 2.45rem);
     line-height: 0.94;
   }
 }
 
 @media (max-width: 759px) {
-  .matheo-main-app .app-screen__content,
-  .matheo-main-app .screen {
+  .edvera-main-app .app-screen__content,
+  .edvera-main-app .screen {
     padding-left: 16px;
     padding-right: 16px;
   }
 
-  .matheo-main-app .app-topbar {
+  .edvera-main-app .app-topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 12px 14px;
   }
 
-  .matheo-main-app .app-topbar__brand {
+  .edvera-main-app .app-topbar__brand {
     font-size: 30px;
   }
 
-  .matheo-main-app .app-intro__title {
+  .edvera-main-app .app-intro__title {
     font-size: clamp(2.9rem, 12vw, 4rem);
   }
 
-  .matheo-main-app .app-dashboard-metric-grid {
+  .edvera-main-app .app-dashboard-metric-grid {
     display: flex;
     flex-direction: column;
     width: 100%;
   }
 
-  .matheo-main-app .app-dashboard-metric {
+  .edvera-main-app .app-dashboard-metric {
     width: 100%;
   }
 
-  .matheo-main-app .app-dashboard-metric--primary .app-dashboard-metric__content,
-  .matheo-main-app .app-dashboard-metric__content {
+  .edvera-main-app .app-dashboard-metric--primary .app-dashboard-metric__content,
+  .edvera-main-app .app-dashboard-metric__content {
     align-items: flex-start;
     display: flex !important;
     flex-direction: column;
@@ -2238,44 +2238,44 @@
     width: 100%;
   }
 
-  .matheo-main-app .app-dashboard-metric__copy,
-  .matheo-main-app .app-dashboard-metric__mini {
+  .edvera-main-app .app-dashboard-metric__copy,
+  .edvera-main-app .app-dashboard-metric__mini {
     width: 100%;
   }
 
-  .matheo-main-app .app-plan-feature {
+  .edvera-main-app .app-plan-feature {
     padding: 22px;
   }
 
-  .matheo-main-app .app-plan-feature__title {
+  .edvera-main-app .app-plan-feature__title {
     font-size: clamp(2rem, 9vw, 3rem);
   }
 
-  .matheo-main-app .app-launch-grid,
-  .matheo-main-app .app-learning-heatmap__summary,
-  .matheo-main-app .app-pulse-card__stats {
+  .edvera-main-app .app-launch-grid,
+  .edvera-main-app .app-learning-heatmap__summary,
+  .edvera-main-app .app-pulse-card__stats {
     grid-template-columns: 1fr 1fr;
   }
 
-  .matheo-main-app .app-learning-heatmap__summary {
+  .edvera-main-app .app-learning-heatmap__summary {
     gap: 10px;
   }
 
-  .matheo-main-app .app-learning-heatmap__graph {
+  .edvera-main-app .app-learning-heatmap__graph {
     grid-template-columns: 24px 1fr;
   }
 
-  .matheo-main-app .app-module-grid {
+  .edvera-main-app .app-module-grid {
     grid-template-columns: 1fr;
   }
 
-  .matheo-main-app .app-learn-hero__stats,
-  .matheo-main-app .app-mocks-hero__stats,
-  .matheo-main-app .app-report-hero__stats {
+  .edvera-main-app .app-learn-hero__stats,
+  .edvera-main-app .app-mocks-hero__stats,
+  .edvera-main-app .app-report-hero__stats {
     grid-template-columns: 1fr;
   }
 
-  .matheo-main-app .screen-foot {
+  .edvera-main-app .screen-foot {
     bottom: 74px;
   }
 }

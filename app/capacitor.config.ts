@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * Capacitor 설정 — matheo Android 앱 래퍼.
+ * Capacitor 설정 — EdVera Android 앱 래퍼.
  *
  * 빌드:
  *   npm run build                # Vite production build → dist/
@@ -14,13 +14,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
  *   3) npm run build && npx cap sync android && npx cap open android
  *
  * Play Store 등록:
- *   - applicationId 변경 X (matheo 도메인 확정 후 ai.matheo.app 등으로 변경)
+ *   - applicationId 변경 시 Android package 와 함께 동기화
  *   - signing key 별도 관리 (.gitignore)
  *   - Play Console 에서 Internal Testing → Closed → Open → Production
  */
 const config: CapacitorConfig = {
-  appId: 'ai.matheo.app',
-  appName: 'Matheo',
+  appId: 'ai.edvera.app',
+  appName: 'EdVera',
   webDir: 'dist',
   server: {
     // 운영: WebView 가 dist/ 정적 자산을 로드.

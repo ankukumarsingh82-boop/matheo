@@ -20,6 +20,8 @@ const tabs: Array<{
   { id: 'mocks', label: 'Mocks', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
 ];
 
+const SUPPORT_EMAIL = 'support@edvera.app';
+
 export function TabBar({
   profileInitials = 'A',
   variant = 'studio',
@@ -52,13 +54,13 @@ export function TabBar({
               <span>{profileInitials}</span>
             </button>
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              Matheo AI
+              EdVera
             </button>
           </div>
 
           <div className="stitch-classic-topbar__left">
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              Matheo AI
+              EdVera
             </button>
             <label className="stitch-classic-topbar__search" htmlFor="dashboard-search">
               <Search size={16} />
@@ -84,7 +86,7 @@ export function TabBar({
               aria-label="Help"
               className="stitch-classic-topbar__icon stitch-classic-topbar__icon--desktop"
               onClick={() => {
-                window.location.href = 'mailto:support@mathema.app';
+                window.location.href = `mailto:${SUPPORT_EMAIL}`;
               }}
               type="button"
             >
@@ -142,7 +144,7 @@ export function TabBar({
             <button
               className="stitch-classic-rail__utility"
               onClick={() => {
-                window.location.href = 'mailto:support@mathema.app';
+                window.location.href = `mailto:${SUPPORT_EMAIL}`;
               }}
               type="button"
             >
@@ -182,9 +184,9 @@ export function TabBar({
     <>
       <aside className="stitch-rail" aria-label="Primary">
         <div className="stitch-rail__brand">
-          <div className="stitch-rail__brand-mark">M</div>
+          <div className="stitch-rail__brand-mark">E</div>
           <div>
-            <div className="stitch-rail__wordmark">Matheo AI</div>
+            <div className="stitch-rail__wordmark">EdVera</div>
             <div className="stitch-rail__tag">Socratic Learning</div>
           </div>
         </div>
@@ -230,7 +232,7 @@ export function TabBar({
           <button
             className="stitch-rail__utility"
             onClick={() => {
-              window.location.href = 'mailto:support@mathema.app';
+              window.location.href = `mailto:${SUPPORT_EMAIL}`;
             }}
             type="button"
           >

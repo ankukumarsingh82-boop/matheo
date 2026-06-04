@@ -21,7 +21,7 @@ import '../styles/main-app-stitch.css';
 
 export default function MainAppPage() {
   return (
-    <div className="matheo-main-app mathema-app">
+    <div className="edvera-main-app mathema-app">
       <div className="mathema-viewport">
         <div className="mathema-workspace">
           <div className="mathema-stage">

@@ -1,4 +1,4 @@
-.matheo-main-app {
+.edvera-main-app {
   --stitch-bg: #fbf9f6;
   --stitch-surface: #ffffff;
   --stitch-surface-muted: #f8fafc;
@@ -27,71 +27,71 @@
   text-rendering: optimizeLegibility;
 }
 
-.matheo-main-app ::selection {
+.edvera-main-app ::selection {
   background: var(--stitch-selection-bg);
   color: var(--stitch-text);
 }
 
-.matheo-main-app ::-moz-selection {
+.edvera-main-app ::-moz-selection {
   background: var(--stitch-selection-bg);
   color: var(--stitch-text);
 }
 
-.matheo-main-app,
-.matheo-main-app * {
+.edvera-main-app,
+.edvera-main-app * {
   scrollbar-color: var(--stitch-scrollbar-thumb) transparent;
   scrollbar-width: thin;
 }
 
-.matheo-main-app *::-webkit-scrollbar {
+.edvera-main-app *::-webkit-scrollbar {
   height: 12px;
   width: 12px;
 }
 
-.matheo-main-app *::-webkit-scrollbar-track {
+.edvera-main-app *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.matheo-main-app *::-webkit-scrollbar-thumb {
+.edvera-main-app *::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--stitch-scrollbar-thumb), rgba(194, 65, 12, 0.34));
   background-clip: padding-box;
   border: 3px solid transparent;
   border-radius: 999px;
 }
 
-.matheo-main-app *::-webkit-scrollbar-thumb:hover {
+.edvera-main-app *::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, var(--stitch-scrollbar-thumb-strong), rgba(194, 65, 12, 0.5));
 }
 
-.matheo-main-app *::-webkit-scrollbar-corner {
+.edvera-main-app *::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-.matheo-main-app .mathema-viewport,
-.matheo-main-app .mathema-stage {
+.edvera-main-app .mathema-viewport,
+.edvera-main-app .mathema-stage {
   background: var(--stitch-bg);
 }
 
-.matheo-main-app .mathema-stage::before {
+.edvera-main-app .mathema-stage::before {
   background-image: radial-gradient(circle at center, rgba(203, 213, 225, 0.78) 1px, transparent 1px);
   background-size: 24px 24px;
   opacity: 0.55;
 }
 
-.matheo-main-app .app-screen {
+.edvera-main-app .app-screen {
   display: block;
   padding-bottom: 112px;
   padding-left: 0;
 }
 
-.matheo-main-app .app-screen__content {
+.edvera-main-app .app-screen__content {
   gap: 18px;
   margin: 0;
   max-width: none;
   padding: 20px 20px 104px;
 }
 
-.matheo-main-app .app-screen__scroll {
+.edvera-main-app .app-screen__scroll {
   display: block;
   grid-column: auto;
   grid-row: auto;
@@ -99,27 +99,27 @@
   width: auto;
 }
 
-.matheo-main-app .stitch-page {
+.edvera-main-app .stitch-page {
   display: flex;
   flex-direction: column;
   gap: 18px;
   min-height: 100%;
 }
 
-.matheo-main-app .stitch-page-header {
+.edvera-main-app .stitch-page-header {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .stitch-page-header h1,
-.matheo-main-app .stitch-card-title h2,
-.matheo-main-app .stitch-section-head h2,
-.matheo-main-app .stitch-feature-card h3,
-.matheo-main-app .stitch-module-card__top h3,
-.matheo-main-app .stitch-note-card__title,
-.matheo-main-app .stitch-mock-brief .stitch-card-title h2,
-.matheo-main-app .stitch-trajectory-card .stitch-card-title h2 {
+.edvera-main-app .stitch-page-header h1,
+.edvera-main-app .stitch-card-title h2,
+.edvera-main-app .stitch-section-head h2,
+.edvera-main-app .stitch-feature-card h3,
+.edvera-main-app .stitch-module-card__top h3,
+.edvera-main-app .stitch-note-card__title,
+.edvera-main-app .stitch-mock-brief .stitch-card-title h2,
+.edvera-main-app .stitch-trajectory-card .stitch-card-title h2 {
   color: var(--stitch-text);
   font-family: var(--font-display);
   font-weight: 700;
@@ -127,12 +127,12 @@
   margin: 0;
 }
 
-.matheo-main-app .stitch-page-header h1 {
+.edvera-main-app .stitch-page-header h1 {
   font-size: clamp(2.75rem, 4vw, 4.2rem);
   line-height: 0.94;
 }
 
-.matheo-main-app .stitch-page-header p {
+.edvera-main-app .stitch-page-header p {
   color: var(--stitch-text-soft);
   font-size: 14px;
   line-height: 1.45;
@@ -140,24 +140,24 @@
   max-width: 40rem;
 }
 
-.matheo-main-app .stitch-page-header__quote {
+.edvera-main-app .stitch-page-header__quote {
   color: var(--stitch-muted);
   font-size: 16px;
   font-style: italic;
 }
 
-.matheo-main-app .stitch-page-header__kicker,
-.matheo-main-app .stitch-stat-card__label,
-.matheo-main-app .stitch-card-title span,
-.matheo-main-app .stitch-launchpad__label,
-.matheo-main-app .stitch-note-card__meta,
-.matheo-main-app .stitch-module-card__stats span,
-.matheo-main-app .stitch-filter-tabs__item,
-.matheo-main-app .stitch-filter-chip,
-.matheo-main-app .stitch-pill,
-.matheo-main-app .stitch-status-badge,
-.matheo-main-app .stitch-note-card__footer,
-.matheo-main-app .stitch-brief-card__status span {
+.edvera-main-app .stitch-page-header__kicker,
+.edvera-main-app .stitch-stat-card__label,
+.edvera-main-app .stitch-card-title span,
+.edvera-main-app .stitch-launchpad__label,
+.edvera-main-app .stitch-note-card__meta,
+.edvera-main-app .stitch-module-card__stats span,
+.edvera-main-app .stitch-filter-tabs__item,
+.edvera-main-app .stitch-filter-chip,
+.edvera-main-app .stitch-pill,
+.edvera-main-app .stitch-status-badge,
+.edvera-main-app .stitch-note-card__footer,
+.edvera-main-app .stitch-brief-card__status span {
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
@@ -165,108 +165,108 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-italic {
+.edvera-main-app .stitch-italic {
   font-style: italic;
 }
 
-.matheo-main-app .stitch-surface-card,
-.matheo-main-app .stitch-stat-card,
-.matheo-main-app .stitch-feature-card,
-.matheo-main-app .stitch-queue-item,
-.matheo-main-app .stitch-tool-card,
-.matheo-main-app .stitch-consistency-card,
-.matheo-main-app .stitch-module-card,
-.matheo-main-app .stitch-note-card,
-.matheo-main-app .stitch-upload-card,
-.matheo-main-app .stitch-brief-card,
-.matheo-main-app .stitch-step-card,
-.matheo-main-app .stitch-results-row,
-.matheo-main-app .stitch-launch-card {
+.edvera-main-app .stitch-surface-card,
+.edvera-main-app .stitch-stat-card,
+.edvera-main-app .stitch-feature-card,
+.edvera-main-app .stitch-queue-item,
+.edvera-main-app .stitch-tool-card,
+.edvera-main-app .stitch-consistency-card,
+.edvera-main-app .stitch-module-card,
+.edvera-main-app .stitch-note-card,
+.edvera-main-app .stitch-upload-card,
+.edvera-main-app .stitch-brief-card,
+.edvera-main-app .stitch-step-card,
+.edvera-main-app .stitch-results-row,
+.edvera-main-app .stitch-launch-card {
   background: var(--stitch-surface);
   border: 1px solid var(--stitch-border);
   border-radius: 18px;
   box-shadow: var(--stitch-shadow);
 }
 
-.matheo-main-app .stitch-surface-card,
-.matheo-main-app .stitch-brief-card {
+.edvera-main-app .stitch-surface-card,
+.edvera-main-app .stitch-brief-card {
   padding: 20px;
 }
 
-.matheo-main-app .ui-scroll-area__scrollbar {
+.edvera-main-app .ui-scroll-area__scrollbar {
   opacity: 1;
 }
 
-.matheo-main-app .ui-scroll-area__scrollbar--vertical {
+.edvera-main-app .ui-scroll-area__scrollbar--vertical {
   padding: 3px 2px;
   width: 12px;
 }
 
-.matheo-main-app .ui-scroll-area__scrollbar--horizontal {
+.edvera-main-app .ui-scroll-area__scrollbar--horizontal {
   height: 12px;
   padding: 2px 3px;
 }
 
-.matheo-main-app .ui-scroll-area__thumb {
+.edvera-main-app .ui-scroll-area__thumb {
   background: linear-gradient(180deg, var(--stitch-scrollbar-thumb), rgba(194, 65, 12, 0.34));
   border: 2px solid transparent;
   border-radius: 999px;
   min-height: 28px;
 }
 
-.matheo-main-app .ui-scroll-area__thumb:hover {
+.edvera-main-app .ui-scroll-area__thumb:hover {
   background: linear-gradient(180deg, var(--stitch-scrollbar-thumb-strong), rgba(194, 65, 12, 0.5));
 }
 
-.matheo-main-app .ui-scroll-area__corner {
+.edvera-main-app .ui-scroll-area__corner {
   background: transparent;
 }
 
-.matheo-main-app .ui-tabs__list,
-.matheo-main-app .app-chip-row,
-.matheo-main-app .stitch-dashboard-page .stitch-metric-row {
+.edvera-main-app .ui-tabs__list,
+.edvera-main-app .app-chip-row,
+.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
   scrollbar-width: thin;
 }
 
-.matheo-main-app .ui-tabs__list::-webkit-scrollbar,
-.matheo-main-app .app-chip-row::-webkit-scrollbar,
-.matheo-main-app .stitch-dashboard-page .stitch-metric-row::-webkit-scrollbar {
+.edvera-main-app .ui-tabs__list::-webkit-scrollbar,
+.edvera-main-app .app-chip-row::-webkit-scrollbar,
+.edvera-main-app .stitch-dashboard-page .stitch-metric-row::-webkit-scrollbar {
   display: block;
   height: 10px;
 }
 
-.matheo-main-app select,
-.matheo-main-app .app-select,
-.matheo-main-app .stitch-select {
+.edvera-main-app select,
+.edvera-main-app .app-select,
+.edvera-main-app .stitch-select {
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
-.matheo-main-app select:focus,
-.matheo-main-app select:focus-visible,
-.matheo-main-app .app-select:focus,
-.matheo-main-app .app-select:focus-visible,
-.matheo-main-app .stitch-select:focus,
-.matheo-main-app .stitch-select:focus-visible {
+.edvera-main-app select:focus,
+.edvera-main-app select:focus-visible,
+.edvera-main-app .app-select:focus,
+.edvera-main-app .app-select:focus-visible,
+.edvera-main-app .stitch-select:focus,
+.edvera-main-app .stitch-select:focus-visible {
   background: #fff;
   border-color: rgba(194, 65, 12, 0.42);
   box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.12);
 }
 
-.matheo-main-app select option,
-.matheo-main-app .app-select option,
-.matheo-main-app .stitch-select option {
+.edvera-main-app select option,
+.edvera-main-app .app-select option,
+.edvera-main-app .stitch-select option {
   background: #fff;
   color: var(--stitch-text);
 }
 
-.matheo-main-app select option:checked,
-.matheo-main-app .app-select option:checked,
-.matheo-main-app .stitch-select option:checked {
+.edvera-main-app select option:checked,
+.edvera-main-app .app-select option:checked,
+.edvera-main-app .stitch-select option:checked {
   background: #fff1e7;
   color: var(--stitch-text);
 }
 
-.matheo-main-app .stitch-classic-topbar {
+.edvera-main-app .stitch-classic-topbar {
   align-items: center;
   backdrop-filter: blur(10px);
   background: rgba(255, 255, 255, 0.82);
@@ -280,19 +280,19 @@
   z-index: 55;
 }
 
-.matheo-main-app .stitch-classic-topbar__mobilebrand {
+.edvera-main-app .stitch-classic-topbar__mobilebrand {
   align-items: center;
   display: flex;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-classic-topbar__left {
+.edvera-main-app .stitch-classic-topbar__left {
   align-items: center;
   display: flex;
   gap: 26px;
 }
 
-.matheo-main-app .stitch-classic-topbar__brand {
+.edvera-main-app .stitch-classic-topbar__brand {
   background: transparent;
   border: 0;
   color: var(--stitch-text);
@@ -302,7 +302,7 @@
   padding: 0;
 }
 
-.matheo-main-app .stitch-classic-topbar__search {
+.edvera-main-app .stitch-classic-topbar__search {
   align-items: center;
   background: rgba(249, 250, 251, 0.98);
   border: 1px solid var(--stitch-border);
@@ -315,7 +315,7 @@
   width: min(380px, 35vw);
 }
 
-.matheo-main-app .stitch-classic-topbar__search input {
+.edvera-main-app .stitch-classic-topbar__search input {
   background: transparent;
   border: 0;
   color: var(--stitch-text);
@@ -324,15 +324,15 @@
   outline: none;
 }
 
-.matheo-main-app .stitch-classic-topbar__actions {
+.edvera-main-app .stitch-classic-topbar__actions {
   align-items: center;
   display: flex;
   gap: 12px;
 }
 
-.matheo-main-app .stitch-classic-topbar__icon,
-.matheo-main-app .stitch-classic-topbar__avatar,
-.matheo-main-app .stitch-classic-topbar__mobile-avatar {
+.edvera-main-app .stitch-classic-topbar__icon,
+.edvera-main-app .stitch-classic-topbar__avatar,
+.edvera-main-app .stitch-classic-topbar__mobile-avatar {
   align-items: center;
   background: transparent;
   border: 0;
@@ -343,8 +343,8 @@
   padding: 0;
 }
 
-.matheo-main-app .stitch-classic-topbar__avatar,
-.matheo-main-app .stitch-classic-topbar__mobile-avatar {
+.edvera-main-app .stitch-classic-topbar__avatar,
+.edvera-main-app .stitch-classic-topbar__mobile-avatar {
   background: #111827;
   border-radius: 999px;
   color: #fff;
@@ -352,19 +352,19 @@
   width: 40px;
 }
 
-.matheo-main-app .stitch-classic-topbar__avatar span,
-.matheo-main-app .stitch-classic-topbar__mobile-avatar span {
+.edvera-main-app .stitch-classic-topbar__avatar span,
+.edvera-main-app .stitch-classic-topbar__mobile-avatar span {
   color: #fff;
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
 }
 
-.matheo-main-app .stitch-classic-topbar__icon--desktop {
+.edvera-main-app .stitch-classic-topbar__icon--desktop {
   display: none;
 }
 
-.matheo-main-app .stitch-classic-rail {
+.edvera-main-app .stitch-classic-rail {
   background: rgba(255, 255, 255, 0.92);
   border-right: 1px solid var(--stitch-border);
   bottom: 0;
@@ -378,14 +378,14 @@
   z-index: 45;
 }
 
-.matheo-main-app .stitch-classic-rail__items {
+.edvera-main-app .stitch-classic-rail__items {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-classic-rail__item,
-.matheo-main-app .stitch-classic-rail__utility {
+.edvera-main-app .stitch-classic-rail__item,
+.edvera-main-app .stitch-classic-rail__utility {
   align-items: center;
   background: transparent;
   border: 0;
@@ -401,19 +401,19 @@
   width: 100%;
 }
 
-.matheo-main-app .stitch-classic-rail__item span:last-child,
-.matheo-main-app .stitch-classic-rail__utility span:last-child {
+.edvera-main-app .stitch-classic-rail__item span:last-child,
+.edvera-main-app .stitch-classic-rail__utility span:last-child {
   font-family: var(--font-mono);
   font-size: 15px;
   letter-spacing: 0.05em;
 }
 
-.matheo-main-app .stitch-classic-rail__item--active {
+.edvera-main-app .stitch-classic-rail__item--active {
   background: rgba(248, 250, 252, 0.94);
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-classic-rail__item--active::after {
+.edvera-main-app .stitch-classic-rail__item--active::after {
   background: var(--stitch-accent);
   border-radius: 999px;
   bottom: 10px;
@@ -424,11 +424,11 @@
   width: 2px;
 }
 
-.matheo-main-app .stitch-classic-rail__cta-wrap {
+.edvera-main-app .stitch-classic-rail__cta-wrap {
   margin-top: 28px;
 }
 
-.matheo-main-app .stitch-classic-rail__cta {
+.edvera-main-app .stitch-classic-rail__cta {
   align-items: center;
   background: var(--stitch-accent-strong);
   border-radius: 12px;
@@ -440,7 +440,7 @@
   width: 100%;
 }
 
-.matheo-main-app .stitch-classic-rail__footer {
+.edvera-main-app .stitch-classic-rail__footer {
   border-top: 1px solid var(--stitch-border);
   display: flex;
   flex-direction: column;
@@ -449,11 +449,11 @@
   padding-top: 24px;
 }
 
-.matheo-main-app .stitch-classic-rail__utility--active {
+.edvera-main-app .stitch-classic-rail__utility--active {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-rail {
+.edvera-main-app .stitch-rail {
   background: rgba(255, 255, 255, 0.92);
   border-right: 1px solid var(--stitch-border);
   bottom: 0;
@@ -467,14 +467,14 @@
   z-index: 40;
 }
 
-.matheo-main-app .stitch-rail__brand {
+.edvera-main-app .stitch-rail__brand {
   align-items: center;
   display: flex;
   gap: 14px;
   padding: 8px 10px 24px;
 }
 
-.matheo-main-app .stitch-rail__brand-mark {
+.edvera-main-app .stitch-rail__brand-mark {
   align-items: center;
   background: linear-gradient(180deg, #8bb0ff, #4f76e8);
   border-radius: 10px;
@@ -487,13 +487,13 @@
   width: 44px;
 }
 
-.matheo-main-app .stitch-rail__wordmark {
+.edvera-main-app .stitch-rail__wordmark {
   font-family: var(--font-display);
   font-size: 26px;
   line-height: 1;
 }
 
-.matheo-main-app .stitch-rail__tag {
+.edvera-main-app .stitch-rail__tag {
   color: var(--stitch-text-soft);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -502,7 +502,7 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-rail__cta {
+.edvera-main-app .stitch-rail__cta {
   align-items: center;
   background: var(--stitch-accent-strong);
   border-radius: 12px;
@@ -515,11 +515,11 @@
   width: calc(100% - 20px);
 }
 
-.matheo-main-app .stitch-rail__cta:hover {
+.edvera-main-app .stitch-rail__cta:hover {
   background: #1f2937;
 }
 
-.matheo-main-app .stitch-rail__items {
+.edvera-main-app .stitch-rail__items {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -527,8 +527,8 @@
   padding: 0 10px;
 }
 
-.matheo-main-app .stitch-rail__item,
-.matheo-main-app .stitch-rail__utility {
+.edvera-main-app .stitch-rail__item,
+.edvera-main-app .stitch-rail__utility {
   align-items: center;
   background: transparent;
   border: 0;
@@ -544,19 +544,19 @@
   width: 100%;
 }
 
-.matheo-main-app .stitch-rail__item:hover,
-.matheo-main-app .stitch-rail__utility:hover {
+.edvera-main-app .stitch-rail__item:hover,
+.edvera-main-app .stitch-rail__utility:hover {
   background: rgba(255, 255, 255, 0.72);
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-rail__item--active,
-.matheo-main-app .stitch-rail__utility--active {
+.edvera-main-app .stitch-rail__item--active,
+.edvera-main-app .stitch-rail__utility--active {
   background: rgba(255, 255, 255, 0.86);
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-rail__item--active::after {
+.edvera-main-app .stitch-rail__item--active::after {
   background: var(--stitch-accent);
   border-radius: 999px;
   bottom: 12px;
@@ -567,24 +567,24 @@
   width: 3px;
 }
 
-.matheo-main-app .stitch-rail__item-copy {
+.edvera-main-app .stitch-rail__item-copy {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
 }
 
-.matheo-main-app .stitch-rail__item-label {
+.edvera-main-app .stitch-rail__item-label {
   font-family: var(--font-mono);
   font-size: 15px;
 }
 
-.matheo-main-app .stitch-rail__item-hint {
+.edvera-main-app .stitch-rail__item-hint {
   color: var(--stitch-muted);
   font-size: 13px;
 }
 
-.matheo-main-app .stitch-rail__footer {
+.edvera-main-app .stitch-rail__footer {
   border-top: 1px solid var(--stitch-border);
   display: flex;
   flex-direction: column;
@@ -593,7 +593,7 @@
   padding: 18px 10px 0;
 }
 
-.matheo-main-app .stitch-mobile-nav {
+.edvera-main-app .stitch-mobile-nav {
   align-items: stretch;
   background: rgba(255, 255, 255, 0.94);
   border-top: 1px solid var(--stitch-border);
@@ -604,7 +604,7 @@
   z-index: 50;
 }
 
-.matheo-main-app .stitch-mobile-nav__item {
+.edvera-main-app .stitch-mobile-nav__item {
   align-items: center;
   background: transparent;
   border: 0;
@@ -617,23 +617,23 @@
   padding: 12px 8px 10px;
 }
 
-.matheo-main-app .stitch-mobile-nav__item--active {
+.edvera-main-app .stitch-mobile-nav__item--active {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-mobile-nav__label {
+.edvera-main-app .stitch-mobile-nav__label {
   font-family: var(--font-mono);
   font-size: 11px;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar {
+.edvera-main-app .stitch-dashboard-toolbar {
   align-items: center;
   display: flex;
   gap: 18px;
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__search {
+.edvera-main-app .stitch-dashboard-toolbar__search {
   align-items: center;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--stitch-border);
@@ -645,7 +645,7 @@
   width: 100%;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__search input {
+.edvera-main-app .stitch-dashboard-toolbar__search input {
   background: transparent;
   border: 0;
   color: var(--stitch-text);
@@ -654,13 +654,13 @@
   outline: none;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__actions {
+.edvera-main-app .stitch-dashboard-toolbar__actions {
   align-items: center;
   display: flex;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__actions button {
+.edvera-main-app .stitch-dashboard-toolbar__actions button {
   align-items: center;
   background: transparent;
   border: 0;
@@ -671,7 +671,7 @@
   padding: 0;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__avatar {
+.edvera-main-app .stitch-dashboard-toolbar__avatar {
   background: #111827;
   border-radius: 999px;
   color: #fff !important;
@@ -679,26 +679,26 @@
   width: 40px;
 }
 
-.matheo-main-app .stitch-dashboard-toolbar__avatar span {
+.edvera-main-app .stitch-dashboard-toolbar__avatar span {
   color: #fff;
   font-weight: 700;
 }
 
-.matheo-main-app .stitch-metric-row,
-.matheo-main-app .stitch-stats-grid {
+.edvera-main-app .stitch-metric-row,
+.edvera-main-app .stitch-stats-grid {
   display: grid;
   gap: 12px;
 }
 
-.matheo-main-app .stitch-metric-row {
+.edvera-main-app .stitch-metric-row {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.matheo-main-app .stitch-stat-card {
+.edvera-main-app .stitch-stat-card {
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-stat-card__content {
+.edvera-main-app .stitch-stat-card__content {
   align-items: center;
   display: flex;
   gap: 14px;
@@ -706,11 +706,11 @@
   padding: 12px 14px;
 }
 
-.matheo-main-app .stitch-stat-card__content--icon {
+.edvera-main-app .stitch-stat-card__content--icon {
   gap: 10px;
 }
 
-.matheo-main-app .stitch-stat-card__icon {
+.edvera-main-app .stitch-stat-card__icon {
   align-items: center;
   background: #e6efff;
   border-radius: 999px;
@@ -721,14 +721,14 @@
   width: 36px;
 }
 
-.matheo-main-app .stitch-stat-card__label {
+.edvera-main-app .stitch-stat-card__label {
   color: var(--stitch-muted);
   margin-bottom: 4px;
 }
 
-.matheo-main-app .stitch-stat-card__value,
-.matheo-main-app .stitch-band-card strong,
-.matheo-main-app .stitch-stat-block__value {
+.edvera-main-app .stitch-stat-card__value,
+.edvera-main-app .stitch-band-card strong,
+.edvera-main-app .stitch-stat-block__value {
   color: var(--stitch-text);
   font-family: var(--font-display);
   font-size: clamp(1.45rem, 1.9vw, 2.1rem);
@@ -737,70 +737,70 @@
   line-height: 0.98;
 }
 
-.matheo-main-app .stitch-dashboard-grid,
-.matheo-main-app .stitch-solver-grid,
-.matheo-main-app .stitch-notes-layout,
-.matheo-main-app .stitch-mocks-grid {
+.edvera-main-app .stitch-dashboard-grid,
+.edvera-main-app .stitch-solver-grid,
+.edvera-main-app .stitch-notes-layout,
+.edvera-main-app .stitch-mocks-grid {
   display: grid;
   gap: 18px;
 }
 
-.matheo-main-app .stitch-dashboard-grid {
+.edvera-main-app .stitch-dashboard-grid {
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.84fr);
 }
 
-.matheo-main-app .stitch-dashboard-grid__main,
-.matheo-main-app .stitch-dashboard-grid__side,
-.matheo-main-app .stitch-curriculum-layout__aside,
-.matheo-main-app .stitch-solver-grid__main,
-.matheo-main-app .stitch-solver-grid__side,
-.matheo-main-app .stitch-notes-layout__aside {
+.edvera-main-app .stitch-dashboard-grid__main,
+.edvera-main-app .stitch-dashboard-grid__side,
+.edvera-main-app .stitch-curriculum-layout__aside,
+.edvera-main-app .stitch-solver-grid__main,
+.edvera-main-app .stitch-solver-grid__side,
+.edvera-main-app .stitch-notes-layout__aside {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.matheo-main-app .stitch-dashboard-page {
+.edvera-main-app .stitch-dashboard-page {
   gap: 18px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-page-header {
+.edvera-main-app .stitch-dashboard-page .stitch-page-header {
   gap: 8px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-page-header h1 {
+.edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
   font-size: clamp(2.8rem, 3.6vw, 4.05rem);
   line-height: 0.96;
 }
 
-.matheo-main-app .stitch-dashboard-header__quote {
+.edvera-main-app .stitch-dashboard-header__quote {
   display: none;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-metric-row {
+.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
   gap: 12px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-stat-card__content {
+.edvera-main-app .stitch-dashboard-page .stitch-stat-card__content {
   min-height: 80px;
   padding: 12px 14px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-stat-card__value {
+.edvera-main-app .stitch-dashboard-page .stitch-stat-card__value {
   font-size: clamp(1.5rem, 1.8vw, 2.1rem);
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-feature-card {
+.edvera-main-app .stitch-dashboard-page .stitch-feature-card {
   padding: 22px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-feature-card h3 {
+.edvera-main-app .stitch-dashboard-page .stitch-feature-card h3 {
   font-size: clamp(1.95rem, 2.45vw, 2.85rem);
   margin-top: 12px;
   max-width: 10ch;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-feature-card p {
+.edvera-main-app .stitch-dashboard-page .stitch-feature-card p {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   display: -webkit-box;
@@ -809,40 +809,40 @@
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-tool-card {
+.edvera-main-app .stitch-dashboard-page .stitch-tool-card {
   min-height: 72px;
 }
 
-.matheo-main-app .stitch-dashboard-page .stitch-consistency-card__content {
+.edvera-main-app .stitch-dashboard-page .stitch-consistency-card__content {
   padding: 14px;
 }
 
-.matheo-main-app .stitch-section-head,
-.matheo-main-app .stitch-card-title {
+.edvera-main-app .stitch-section-head,
+.edvera-main-app .stitch-card-title {
   align-items: center;
   display: flex;
   gap: 12px;
 }
 
-.matheo-main-app .stitch-section-head {
+.edvera-main-app .stitch-section-head {
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-card-title {
+.edvera-main-app .stitch-card-title {
   justify-content: flex-start;
 }
 
-.matheo-main-app .stitch-card-title--spread {
+.edvera-main-app .stitch-card-title--spread {
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-section-head h2,
-.matheo-main-app .stitch-card-title h2 {
+.edvera-main-app .stitch-section-head h2,
+.edvera-main-app .stitch-card-title h2 {
   font-size: clamp(1.5rem, 1.8vw, 2.15rem);
   line-height: 0.98;
 }
 
-.matheo-main-app .stitch-section-head button {
+.edvera-main-app .stitch-section-head button {
   background: transparent;
   border: 0;
   color: var(--stitch-accent);
@@ -853,12 +853,12 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-section-head--plain {
+.edvera-main-app .stitch-section-head--plain {
   justify-content: flex-start;
 }
 
-.matheo-main-app .stitch-chip,
-.matheo-main-app .stitch-pill {
+.edvera-main-app .stitch-chip,
+.edvera-main-app .stitch-pill {
   align-items: center;
   background: var(--stitch-accent-soft);
   border: 1px solid var(--stitch-border);
@@ -868,23 +868,23 @@
   padding: 6px 10px;
 }
 
-.matheo-main-app .stitch-pill--muted {
+.edvera-main-app .stitch-pill--muted {
   background: #f8fafc;
   color: var(--stitch-text-soft);
 }
 
-.matheo-main-app .stitch-pill--accent {
+.edvera-main-app .stitch-pill--accent {
   background: var(--stitch-accent-soft);
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-feature-card {
+.edvera-main-app .stitch-feature-card {
   overflow: hidden;
   padding: 20px;
   position: relative;
 }
 
-.matheo-main-app .stitch-feature-card__glow {
+.edvera-main-app .stitch-feature-card__glow {
   background: radial-gradient(circle at top right, rgba(255, 219, 208, 0.64), transparent 58%);
   content: '';
   inset: 0;
@@ -892,18 +892,18 @@
   position: absolute;
 }
 
-.matheo-main-app .stitch-feature-card > * {
+.edvera-main-app .stitch-feature-card > * {
   position: relative;
 }
 
-.matheo-main-app .stitch-feature-card h3 {
+.edvera-main-app .stitch-feature-card h3 {
   font-size: clamp(1.8rem, 2.2vw, 2.65rem);
   line-height: 0.94;
   margin-top: 12px;
   max-width: 11ch;
 }
 
-.matheo-main-app .stitch-feature-card p {
+.edvera-main-app .stitch-feature-card p {
   color: var(--stitch-text-soft);
   font-size: 14px;
   line-height: 1.45;
@@ -911,8 +911,8 @@
   max-width: 28rem;
 }
 
-.matheo-main-app .stitch-primary-button,
-.matheo-main-app .stitch-link-button {
+.edvera-main-app .stitch-primary-button,
+.edvera-main-app .stitch-link-button {
   align-items: center;
   background: var(--stitch-accent-strong);
   border: 0;
@@ -928,34 +928,34 @@
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
-.matheo-main-app .stitch-primary-button:hover,
-.matheo-main-app .stitch-link-button:hover {
+.edvera-main-app .stitch-primary-button:hover,
+.edvera-main-app .stitch-link-button:hover {
   box-shadow: var(--stitch-shadow-hover);
   transform: translateY(-1px);
 }
 
-.matheo-main-app .stitch-primary-button:disabled {
+.edvera-main-app .stitch-primary-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.matheo-main-app .stitch-link-button {
+.edvera-main-app .stitch-link-button {
   background: transparent;
   color: var(--stitch-accent);
   padding: 0;
 }
 
-.matheo-main-app .stitch-link-button--muted {
+.edvera-main-app .stitch-link-button--muted {
   color: var(--stitch-text-soft);
 }
 
-.matheo-main-app .stitch-queue-list {
+.edvera-main-app .stitch-queue-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-queue-item {
+.edvera-main-app .stitch-queue-item {
   align-items: center;
   cursor: pointer;
   display: flex;
@@ -965,17 +965,17 @@
   transition: border-color 180ms ease, transform 180ms ease;
 }
 
-.matheo-main-app .stitch-queue-item:hover,
-.matheo-main-app .stitch-tool-card:hover,
-.matheo-main-app .stitch-launch-card:hover,
-.matheo-main-app .stitch-module-card:hover,
-.matheo-main-app .stitch-note-card:hover,
-.matheo-main-app .stitch-upload-card:hover {
+.edvera-main-app .stitch-queue-item:hover,
+.edvera-main-app .stitch-tool-card:hover,
+.edvera-main-app .stitch-launch-card:hover,
+.edvera-main-app .stitch-module-card:hover,
+.edvera-main-app .stitch-note-card:hover,
+.edvera-main-app .stitch-upload-card:hover {
   border-color: rgba(194, 65, 12, 0.28);
   transform: translateY(-1px);
 }
 
-.matheo-main-app .stitch-queue-item__symbol {
+.edvera-main-app .stitch-queue-item__symbol {
   align-items: center;
   background: var(--stitch-accent-soft);
   border-radius: 12px;
@@ -988,7 +988,7 @@
   width: 34px;
 }
 
-.matheo-main-app .stitch-queue-item__body {
+.edvera-main-app .stitch-queue-item__body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -996,37 +996,37 @@
   min-width: 0;
 }
 
-.matheo-main-app .stitch-queue-item__title,
-.matheo-main-app .stitch-tool-card__title,
-.matheo-main-app .stitch-focus-row__title,
-.matheo-main-app .stitch-note-card__title,
-.matheo-main-app .stitch-results-row strong {
+.edvera-main-app .stitch-queue-item__title,
+.edvera-main-app .stitch-tool-card__title,
+.edvera-main-app .stitch-focus-row__title,
+.edvera-main-app .stitch-note-card__title,
+.edvera-main-app .stitch-results-row strong {
   color: var(--stitch-text);
   font-size: 15px;
   font-weight: 600;
 }
 
-.matheo-main-app .stitch-queue-item__meta,
-.matheo-main-app .stitch-tool-card__copy,
-.matheo-main-app .stitch-upload-card__copy,
-.matheo-main-app .stitch-note-card__copy,
-.matheo-main-app .stitch-note-card__solution,
-.matheo-main-app .stitch-mock-brief__body,
-.matheo-main-app .stitch-launch-card__copy,
-.matheo-main-app .stitch-step-card p,
-.matheo-main-app .stitch-cue-item p {
+.edvera-main-app .stitch-queue-item__meta,
+.edvera-main-app .stitch-tool-card__copy,
+.edvera-main-app .stitch-upload-card__copy,
+.edvera-main-app .stitch-note-card__copy,
+.edvera-main-app .stitch-note-card__solution,
+.edvera-main-app .stitch-mock-brief__body,
+.edvera-main-app .stitch-launch-card__copy,
+.edvera-main-app .stitch-step-card p,
+.edvera-main-app .stitch-cue-item p {
   color: var(--stitch-text-soft);
   font-size: 14px;
   line-height: 1.45;
 }
 
-.matheo-main-app .stitch-quick-grid {
+.edvera-main-app .stitch-quick-grid {
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .stitch-tool-card {
+.edvera-main-app .stitch-tool-card {
   align-items: center;
   cursor: pointer;
   display: flex;
@@ -1037,18 +1037,18 @@
   padding: 12px;
 }
 
-.matheo-main-app .stitch-tool-card__icon {
+.edvera-main-app .stitch-tool-card__icon {
   color: var(--stitch-text-soft);
 }
 
-.matheo-main-app .stitch-consistency-card__content {
+.edvera-main-app .stitch-consistency-card__content {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px;
 }
 
-.matheo-main-app .stitch-consistency-card__meta {
+.edvera-main-app .stitch-consistency-card__meta {
   color: var(--stitch-muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1056,64 +1056,64 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-learning-heatmap {
+.edvera-main-app .app-learning-heatmap {
   gap: 14px;
 }
 
-.matheo-main-app .app-learning-heatmap__summary {
+.edvera-main-app .app-learning-heatmap__summary {
   display: none;
 }
 
-.matheo-main-app .app-learning-heatmap__board {
+.edvera-main-app .app-learning-heatmap__board {
   background: transparent;
   border: 0;
   padding: 0;
 }
 
-.matheo-main-app .app-learning-heatmap__graph {
+.edvera-main-app .app-learning-heatmap__graph {
   gap: 10px;
 }
 
-.matheo-main-app .app-learning-heatmap__weeks {
+.edvera-main-app .app-learning-heatmap__weeks {
   gap: 4px;
 }
 
-.matheo-main-app .app-learning-heatmap__week {
+.edvera-main-app .app-learning-heatmap__week {
   gap: 4px;
 }
 
-.matheo-main-app .app-learning-heatmap__cell {
+.edvera-main-app .app-learning-heatmap__cell {
   border-radius: 4px;
   height: 11px;
   width: 11px;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='1'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='1'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='1'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='1'] {
   background: #eff6ff;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='2'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='2'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='2'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='2'] {
   background: #dbeafe;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='3'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='3'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='3'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='3'] {
   background: #bfdbfe;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='4'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='4'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='4'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='4'] {
   background: #93c5fd;
 }
 
-.matheo-main-app .app-learning-heatmap__cell[data-level='5'],
-.matheo-main-app .app-learning-heatmap__legend i[data-level='5'] {
+.edvera-main-app .app-learning-heatmap__cell[data-level='5'],
+.edvera-main-app .app-learning-heatmap__legend i[data-level='5'] {
   background: #6366f1;
 }
 
-.matheo-main-app .app-learning-heatmap__footer {
+.edvera-main-app .app-learning-heatmap__footer {
   color: var(--stitch-muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1121,13 +1121,13 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .app-progress-ring__track {
+.edvera-main-app .app-progress-ring__track {
   fill: none;
   stroke: #dbe4f0;
   stroke-width: 10;
 }
 
-.matheo-main-app .app-progress-ring__value {
+.edvera-main-app .app-progress-ring__value {
   fill: none;
   stroke: var(--stitch-accent);
   stroke-linecap: round;
@@ -1136,7 +1136,7 @@
   transform-origin: center;
 }
 
-.matheo-main-app .app-progress-ring__center strong {
+.edvera-main-app .app-progress-ring__center strong {
   color: var(--stitch-text);
   font-family: var(--font-display);
   font-size: 16px;
@@ -1144,8 +1144,8 @@
   line-height: 1;
 }
 
-.matheo-main-app .app-progress-ring__center span,
-.matheo-main-app .app-progress-ring__center small {
+.edvera-main-app .app-progress-ring__center span,
+.edvera-main-app .app-progress-ring__center small {
   color: var(--stitch-muted);
   font-family: var(--font-mono);
   font-size: 9px;
@@ -1153,14 +1153,14 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-curriculum-header,
-.matheo-main-app .stitch-mocks-header {
+.edvera-main-app .stitch-curriculum-header,
+.edvera-main-app .stitch-mocks-header {
   align-items: end;
   flex-direction: row;
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-band-card {
+.edvera-main-app .stitch-band-card {
   align-items: stretch;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--stitch-border);
@@ -1173,15 +1173,15 @@
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-band-card > div {
+.edvera-main-app .stitch-band-card > div {
   padding: 24px 28px;
 }
 
-.matheo-main-app .stitch-band-card > div + div {
+.edvera-main-app .stitch-band-card > div + div {
   border-left: 1px solid var(--stitch-border);
 }
 
-.matheo-main-app .stitch-band-card span {
+.edvera-main-app .stitch-band-card span {
   color: var(--stitch-accent);
   display: block;
   font-family: var(--font-mono);
@@ -1191,7 +1191,7 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-filter-tabs {
+.edvera-main-app .stitch-filter-tabs {
   border-bottom: 1px solid var(--stitch-border);
   display: flex;
   flex-wrap: wrap;
@@ -1199,7 +1199,7 @@
   padding-bottom: 12px;
 }
 
-.matheo-main-app .stitch-filter-tabs__item {
+.edvera-main-app .stitch-filter-tabs__item {
   background: transparent;
   border: 0;
   color: var(--stitch-text);
@@ -1208,11 +1208,11 @@
   position: relative;
 }
 
-.matheo-main-app .stitch-filter-tabs__item--active {
+.edvera-main-app .stitch-filter-tabs__item--active {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-filter-tabs__item--active::after {
+.edvera-main-app .stitch-filter-tabs__item--active::after {
   background: var(--stitch-accent);
   bottom: 0;
   content: '';
@@ -1222,40 +1222,40 @@
   right: 0;
 }
 
-.matheo-main-app .stitch-filter-tabs__count {
+.edvera-main-app .stitch-filter-tabs__count {
   background: var(--stitch-accent-soft);
   border-radius: 8px;
   margin-left: 8px;
   padding: 4px 6px;
 }
 
-.matheo-main-app .stitch-curriculum-layout {
+.edvera-main-app .stitch-curriculum-layout {
   display: grid;
   gap: 14px;
   grid-template-columns: minmax(280px, 0.9fr) minmax(0, 2.1fr);
 }
 
-.matheo-main-app .stitch-recovery-card {
+.edvera-main-app .stitch-recovery-card {
   border-left: 4px solid var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-recovery-card p {
+.edvera-main-app .stitch-recovery-card p {
   color: var(--stitch-text-soft);
   font-size: 14px;
   line-height: 1.45;
   margin: 10px 0 16px;
 }
 
-.matheo-main-app .stitch-recovery-list,
-.matheo-main-app .stitch-momentum-list,
-.matheo-main-app .stitch-cue-list,
-.matheo-main-app .stitch-results-list {
+.edvera-main-app .stitch-recovery-list,
+.edvera-main-app .stitch-momentum-list,
+.edvera-main-app .stitch-cue-list,
+.edvera-main-app .stitch-results-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-recovery-item {
+.edvera-main-app .stitch-recovery-item {
   align-items: center;
   background: var(--stitch-surface-muted);
   border: 1px solid var(--stitch-border);
@@ -1268,57 +1268,57 @@
   text-align: left;
 }
 
-.matheo-main-app .stitch-recovery-item strong,
-.matheo-main-app .stitch-momentum-item__row span,
-.matheo-main-app .stitch-cue-item span {
+.edvera-main-app .stitch-recovery-item strong,
+.edvera-main-app .stitch-momentum-item__row span,
+.edvera-main-app .stitch-cue-item span {
   display: block;
   font-weight: 600;
 }
 
-.matheo-main-app .stitch-recovery-item span,
-.matheo-main-app .stitch-focus-row__meta,
-.matheo-main-app .stitch-results-row span {
+.edvera-main-app .stitch-recovery-item span,
+.edvera-main-app .stitch-focus-row__meta,
+.edvera-main-app .stitch-results-row span {
   color: var(--stitch-muted);
   font-size: 13px;
   line-height: 1.4;
 }
 
-.matheo-main-app .stitch-momentum-item {
+.edvera-main-app .stitch-momentum-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.matheo-main-app .stitch-momentum-item__row {
+.edvera-main-app .stitch-momentum-item__row {
   align-items: center;
   display: flex;
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-progress-bar {
+.edvera-main-app .stitch-progress-bar {
   background: #dbeafe;
   border-radius: 999px;
   height: 8px;
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-progress-bar span {
+.edvera-main-app .stitch-progress-bar span {
   background: var(--stitch-accent);
   display: block;
   height: 100%;
 }
 
-.matheo-main-app .stitch-curriculum-layout__modules {
+.edvera-main-app .stitch-curriculum-layout__modules {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .stitch-module-card {
+.edvera-main-app .stitch-module-card {
   height: 100%;
 }
 
-.matheo-main-app .stitch-module-card__content {
+.edvera-main-app .stitch-module-card__content {
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1326,14 +1326,14 @@
   padding: 20px;
 }
 
-.matheo-main-app .stitch-module-card__top {
+.edvera-main-app .stitch-module-card__top {
   align-items: start;
   display: flex;
   justify-content: space-between;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-module-card__top h3 {
+.edvera-main-app .stitch-module-card__top h3 {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   display: -webkit-box;
@@ -1344,7 +1344,7 @@
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-module-card__badge {
+.edvera-main-app .stitch-module-card__badge {
   background: #f8fafc;
   border: 1px solid var(--stitch-border);
   border-radius: 10px;
@@ -1355,13 +1355,13 @@
   padding: 5px 8px;
 }
 
-.matheo-main-app .stitch-module-card__body {
+.edvera-main-app .stitch-module-card__body {
   align-items: center;
   display: flex;
   gap: 16px;
 }
 
-.matheo-main-app .stitch-module-card__ring {
+.edvera-main-app .stitch-module-card__ring {
   align-items: center;
   background:
     radial-gradient(circle closest-side, #fff 76%, transparent 77% 100%),
@@ -1377,14 +1377,14 @@
   width: 64px;
 }
 
-.matheo-main-app .stitch-module-card__stats {
+.edvera-main-app .stitch-module-card__stats {
   display: grid;
   gap: 8px 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
 }
 
-.matheo-main-app .stitch-module-card__stats strong {
+.edvera-main-app .stitch-module-card__stats strong {
   color: var(--stitch-text);
   display: block;
   font-size: 16px;
@@ -1392,42 +1392,42 @@
   margin-top: 2px;
 }
 
-.matheo-main-app .stitch-module-card__footer {
+.edvera-main-app .stitch-module-card__footer {
   border-top: 1px solid var(--stitch-border);
   margin-top: auto;
   padding-top: 14px;
 }
 
-.matheo-main-app .stitch-module-card--review {
+.edvera-main-app .stitch-module-card--review {
   border-left: 4px solid var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-module-card--completed .stitch-module-card__ring {
+.edvera-main-app .stitch-module-card--completed .stitch-module-card__ring {
   background:
     radial-gradient(circle closest-side, #fff 76%, transparent 77% 100%),
     conic-gradient(#94a3b8 100%, #e2e8f0 0);
 }
 
-.matheo-main-app .stitch-solver-grid {
+.edvera-main-app .stitch-solver-grid {
   align-items: start;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.88fr);
 }
 
-.matheo-main-app .stitch-solver-composer {
+.edvera-main-app .stitch-solver-composer {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-solver-composer__chips {
+.edvera-main-app .stitch-solver-composer__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.matheo-main-app .stitch-solver-composer__textarea,
-.matheo-main-app .stitch-input,
-.matheo-main-app .stitch-select {
+.edvera-main-app .stitch-solver-composer__textarea,
+.edvera-main-app .stitch-input,
+.edvera-main-app .stitch-select {
   background: var(--stitch-surface-muted);
   border: 1px solid var(--stitch-border);
   border-radius: 10px;
@@ -1438,7 +1438,7 @@
   width: 100%;
 }
 
-.matheo-main-app .stitch-solver-composer__textarea {
+.edvera-main-app .stitch-solver-composer__textarea {
   background: transparent;
   border: 0;
   font-size: 16px;
@@ -1447,7 +1447,7 @@
   resize: vertical;
 }
 
-.matheo-main-app .stitch-input-label {
+.edvera-main-app .stitch-input-label {
   color: var(--stitch-text-soft);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1455,21 +1455,21 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-solver-composer__answer-row {
+.edvera-main-app .stitch-solver-composer__answer-row {
   display: grid;
   gap: 14px;
   grid-template-columns: minmax(160px, 200px) minmax(0, 1fr);
 }
 
-.matheo-main-app .stitch-select-wrap {
+.edvera-main-app .stitch-select-wrap {
   position: relative;
 }
 
-.matheo-main-app .stitch-select {
+.edvera-main-app .stitch-select {
   appearance: none;
 }
 
-.matheo-main-app .stitch-select__icon {
+.edvera-main-app .stitch-select__icon {
   color: var(--stitch-muted);
   pointer-events: none;
   position: absolute;
@@ -1478,7 +1478,7 @@
   transform: translateY(-50%);
 }
 
-.matheo-main-app .stitch-solver-composer__actions {
+.edvera-main-app .stitch-solver-composer__actions {
   align-items: center;
   border-top: 1px solid var(--stitch-border);
   display: flex;
@@ -1487,32 +1487,32 @@
   padding-top: 16px;
 }
 
-.matheo-main-app .stitch-inline-note,
-.matheo-main-app .stitch-inline-error {
+.edvera-main-app .stitch-inline-note,
+.edvera-main-app .stitch-inline-error {
   color: var(--stitch-muted);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
 }
 
-.matheo-main-app .stitch-inline-error,
-.matheo-main-app .stitch-inline-note--warning {
+.edvera-main-app .stitch-inline-error,
+.edvera-main-app .stitch-inline-note--warning {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-solver-path {
+.edvera-main-app .stitch-solver-path {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-step-list {
+.edvera-main-app .stitch-step-list {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-step-card {
+.edvera-main-app .stitch-step-card {
   align-items: start;
   display: grid;
   gap: 14px;
@@ -1520,7 +1520,7 @@
   padding: 16px;
 }
 
-.matheo-main-app .stitch-step-card__index {
+.edvera-main-app .stitch-step-card__index {
   align-items: center;
   border: 2px solid var(--stitch-accent);
   border-radius: 999px;
@@ -1532,17 +1532,17 @@
   width: 32px;
 }
 
-.matheo-main-app .stitch-step-card h3 {
+.edvera-main-app .stitch-step-card h3 {
   margin: 0 0 6px;
 }
 
-.matheo-main-app .stitch-brief-card {
+.edvera-main-app .stitch-brief-card {
   background: #fff1de;
   border-color: rgba(194, 65, 12, 0.28);
 }
 
-.matheo-main-app .stitch-brief-card__seal,
-.matheo-main-app .stitch-circle-icon {
+.edvera-main-app .stitch-brief-card__seal,
+.edvera-main-app .stitch-circle-icon {
   align-items: center;
   background: rgba(17, 24, 39, 0.06);
   border-radius: 999px;
@@ -1552,7 +1552,7 @@
   width: 34px;
 }
 
-.matheo-main-app .stitch-brief-card__quote {
+.edvera-main-app .stitch-brief-card__quote {
   color: #9a5f1f;
   font-size: 16px;
   font-style: italic;
@@ -1560,14 +1560,14 @@
   margin: 14px 0;
 }
 
-.matheo-main-app .stitch-brief-card__status {
+.edvera-main-app .stitch-brief-card__status {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(194, 65, 12, 0.2);
   border-radius: 12px;
   padding: 14px;
 }
 
-.matheo-main-app .stitch-brief-card__status strong {
+.edvera-main-app .stitch-brief-card__status strong {
   color: var(--stitch-accent);
   display: block;
   font-family: var(--font-mono);
@@ -1576,31 +1576,31 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-cue-item {
+.edvera-main-app .stitch-cue-item {
   align-items: start;
   display: grid;
   gap: 12px;
   grid-template-columns: 24px minmax(0, 1fr);
 }
 
-.matheo-main-app .stitch-cue-item__icon {
+.edvera-main-app .stitch-cue-item__icon {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-notes-layout {
+.edvera-main-app .stitch-notes-layout {
   align-items: start;
   grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.6fr);
 }
 
-.matheo-main-app .stitch-stats-grid--4 {
+.edvera-main-app .stitch-stats-grid--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.matheo-main-app .stitch-stat-block {
+.edvera-main-app .stitch-stat-block {
   padding: 18px;
 }
 
-.matheo-main-app .stitch-stat-block span {
+.edvera-main-app .stitch-stat-block span {
   color: var(--stitch-muted);
   display: block;
   font-family: var(--font-mono);
@@ -1610,11 +1610,11 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-stat-block__value--accent {
+.edvera-main-app .stitch-stat-block__value--accent {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-filter-row {
+.edvera-main-app .stitch-filter-row {
   align-items: center;
   border-bottom: 1px solid var(--stitch-border);
   display: flex;
@@ -1623,13 +1623,13 @@
   padding-bottom: 12px;
 }
 
-.matheo-main-app .stitch-chip-row {
+.edvera-main-app .stitch-chip-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-filter-chip {
+.edvera-main-app .stitch-filter-chip {
   background: #fff;
   border: 1px solid var(--stitch-border);
   border-radius: 999px;
@@ -1638,25 +1638,25 @@
   padding: 10px 18px;
 }
 
-.matheo-main-app .stitch-filter-chip--active {
+.edvera-main-app .stitch-filter-chip--active {
   background: #111827;
   border-color: #111827;
   color: #fff;
 }
 
-.matheo-main-app .stitch-filter-row__tools {
+.edvera-main-app .stitch-filter-row__tools {
   display: flex;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-filter-row__tools button {
+.edvera-main-app .stitch-filter-row__tools button {
   background: transparent;
   border: 0;
   color: var(--stitch-muted);
   cursor: pointer;
 }
 
-.matheo-main-app .stitch-pattern-card__body {
+.edvera-main-app .stitch-pattern-card__body {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   display: -webkit-box;
@@ -1666,7 +1666,7 @@
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-upload-card {
+.edvera-main-app .stitch-upload-card {
   align-items: center;
   border-style: dashed;
   cursor: pointer;
@@ -1679,7 +1679,7 @@
   text-align: center;
 }
 
-.matheo-main-app .stitch-upload-card__icon {
+.edvera-main-app .stitch-upload-card__icon {
   align-items: center;
   border: 1px solid var(--stitch-border);
   border-radius: 999px;
@@ -1689,97 +1689,97 @@
   width: 42px;
 }
 
-.matheo-main-app .stitch-upload-card__title,
-.matheo-main-app .stitch-focus-card__title {
+.edvera-main-app .stitch-upload-card__title,
+.edvera-main-app .stitch-focus-card__title {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-focus-card {
+.edvera-main-app .stitch-focus-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.matheo-main-app .stitch-focus-card__title {
+.edvera-main-app .stitch-focus-card__title {
   border-bottom: 1px solid var(--stitch-border);
   color: var(--stitch-muted);
   margin: 0;
   padding: 0 0 10px;
 }
 
-.matheo-main-app .stitch-focus-list {
+.edvera-main-app .stitch-focus-list {
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
-.matheo-main-app .stitch-focus-row {
+.edvera-main-app .stitch-focus-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 10px 0;
 }
 
-.matheo-main-app .stitch-focus-row + .stitch-focus-row {
+.edvera-main-app .stitch-focus-row + .stitch-focus-row {
   border-top: 1px solid var(--stitch-border);
 }
 
-.matheo-main-app .stitch-notes-layout__list {
+.edvera-main-app .stitch-notes-layout__list {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.matheo-main-app .stitch-note-card {
+.edvera-main-app .stitch-note-card {
   cursor: pointer;
   padding: 20px;
   text-align: left;
 }
 
-.matheo-main-app .stitch-note-card__meta,
-.matheo-main-app .stitch-note-card__footer,
-.matheo-main-app .stitch-note-card__badges {
+.edvera-main-app .stitch-note-card__meta,
+.edvera-main-app .stitch-note-card__footer,
+.edvera-main-app .stitch-note-card__badges {
   align-items: center;
   display: flex;
   gap: 8px;
   justify-content: space-between;
 }
 
-.matheo-main-app .stitch-note-card__badges {
+.edvera-main-app .stitch-note-card__badges {
   justify-content: flex-start;
 }
 
-.matheo-main-app .stitch-status-badge {
+.edvera-main-app .stitch-status-badge {
   border-radius: 8px;
   padding: 7px 10px;
 }
 
-.matheo-main-app .stitch-status-badge--mastered {
+.edvera-main-app .stitch-status-badge--mastered {
   background: var(--stitch-accent-soft);
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-status-badge--analyzing {
+.edvera-main-app .stitch-status-badge--analyzing {
   background: #e0e7ff;
   color: #1d4ed8;
 }
 
-.matheo-main-app .stitch-status-badge--pending,
-.matheo-main-app .stitch-status-badge--new {
+.edvera-main-app .stitch-status-badge--pending,
+.edvera-main-app .stitch-status-badge--new {
   background: #f8fafc;
   color: var(--stitch-text-soft);
 }
 
-.matheo-main-app .stitch-note-card__title {
+.edvera-main-app .stitch-note-card__title {
   font-size: clamp(1.65rem, 1.8vw, 2.25rem);
   line-height: 0.96;
   margin: 12px 0 10px;
 }
 
-.matheo-main-app .stitch-note-card__solution {
+.edvera-main-app .stitch-note-card__solution {
   background: var(--stitch-surface-muted);
   border-left: 3px solid var(--stitch-accent);
   border-radius: 10px;
@@ -1787,18 +1787,18 @@
   padding: 14px;
 }
 
-.matheo-main-app .stitch-note-card__footer {
+.edvera-main-app .stitch-note-card__footer {
   border-top: 1px solid var(--stitch-border);
   color: var(--stitch-muted);
   margin-top: 14px;
   padding-top: 12px;
 }
 
-.matheo-main-app .stitch-mocks-grid {
+.edvera-main-app .stitch-mocks-grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
 }
 
-.matheo-main-app .stitch-mock-brief__callout {
+.edvera-main-app .stitch-mock-brief__callout {
   background: var(--stitch-surface-muted);
   border-left: 3px solid var(--stitch-accent);
   border-radius: 10px;
@@ -1806,7 +1806,7 @@
   padding: 18px;
 }
 
-.matheo-main-app .stitch-mock-brief__callout span {
+.edvera-main-app .stitch-mock-brief__callout span {
   color: var(--stitch-accent);
   display: block;
   font-family: var(--font-mono);
@@ -1816,19 +1816,19 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-trajectory-chart {
+.edvera-main-app .stitch-trajectory-chart {
   height: auto;
   width: 100%;
 }
 
-.matheo-main-app .stitch-trajectory-chart text {
+.edvera-main-app .stitch-trajectory-chart text {
   fill: var(--stitch-muted);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
 }
 
-.matheo-main-app .stitch-results-row {
+.edvera-main-app .stitch-results-row {
   align-items: center;
   background: transparent;
   cursor: pointer;
@@ -1841,44 +1841,44 @@
   box-shadow: none;
 }
 
-.matheo-main-app .stitch-results-row:last-child {
+.edvera-main-app .stitch-results-row:last-child {
   border-bottom: 0;
 }
 
-.matheo-main-app .stitch-results-row__score {
+.edvera-main-app .stitch-results-row__score {
   text-align: right;
 }
 
-.matheo-main-app .stitch-results-row__score strong {
+.edvera-main-app .stitch-results-row__score strong {
   color: var(--stitch-accent);
 }
 
-.matheo-main-app .stitch-launchpad {
+.edvera-main-app .stitch-launchpad {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.matheo-main-app .stitch-launchpad__grid {
+.edvera-main-app .stitch-launchpad__grid {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.matheo-main-app .stitch-launch-card {
+.edvera-main-app .stitch-launch-card {
   cursor: pointer;
   padding: 18px;
   text-align: left;
 }
 
-.matheo-main-app .stitch-launch-card__title {
+.edvera-main-app .stitch-launch-card__title {
   color: var(--stitch-text);
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 1.6vw, 2rem);
   line-height: 0.96;
 }
 
-.matheo-main-app .stitch-launch-card__copy {
+.edvera-main-app .stitch-launch-card__copy {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   display: -webkit-box;
@@ -1886,7 +1886,7 @@
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-launch-card__cta {
+.edvera-main-app .stitch-launch-card__cta {
   color: var(--stitch-accent);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1895,13 +1895,13 @@
   text-transform: uppercase;
 }
 
-.matheo-main-app .stitch-empty-inline {
+.edvera-main-app .stitch-empty-inline {
   color: var(--stitch-muted);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.matheo-main-app .stitch-empty-inline--card {
+.edvera-main-app .stitch-empty-inline--card {
   background: var(--stitch-surface);
   border: 1px solid var(--stitch-border);
   border-radius: 16px;
@@ -1909,147 +1909,147 @@
   padding: 18px;
 }
 
-.matheo-main-app .stitch-note-card__copy,
-.matheo-main-app .stitch-note-card__solution,
-.matheo-main-app .stitch-mock-brief__body,
-.matheo-main-app .stitch-brief-card__quote {
+.edvera-main-app .stitch-note-card__copy,
+.edvera-main-app .stitch-note-card__solution,
+.edvera-main-app .stitch-mock-brief__body,
+.edvera-main-app .stitch-brief-card__quote {
   -webkit-box-orient: vertical;
   display: -webkit-box;
   overflow: hidden;
 }
 
-.matheo-main-app .stitch-note-card__copy,
-.matheo-main-app .stitch-note-card__solution,
-.matheo-main-app .stitch-mock-brief__body {
+.edvera-main-app .stitch-note-card__copy,
+.edvera-main-app .stitch-note-card__solution,
+.edvera-main-app .stitch-mock-brief__body {
   -webkit-line-clamp: 3;
 }
 
-.matheo-main-app .stitch-brief-card__quote {
+.edvera-main-app .stitch-brief-card__quote {
   -webkit-line-clamp: 5;
 }
 
 @media (min-width: 1024px) {
-  .matheo-main-app .app-screen.stitch-shell--curriculum .app-screen__content {
+  .edvera-main-app .app-screen.stitch-shell--curriculum .app-screen__content {
     max-width: 1440px;
   }
 
-  .matheo-main-app .stitch-curriculum-layout {
+  .edvera-main-app .stitch-curriculum-layout {
     grid-template-columns: 1fr;
   }
 
-  .matheo-main-app .stitch-curriculum-layout__aside {
+  .edvera-main-app .stitch-curriculum-layout__aside {
     display: grid;
     gap: 14px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .matheo-main-app .stitch-curriculum-layout__modules {
+  .edvera-main-app .stitch-curriculum-layout__modules {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .matheo-main-app .stitch-rail {
+  .edvera-main-app .stitch-rail {
     display: flex;
   }
 
-  .matheo-main-app .stitch-mobile-nav {
+  .edvera-main-app .stitch-mobile-nav {
     display: none;
   }
 
-  .matheo-main-app .app-screen__content {
+  .edvera-main-app .app-screen__content {
     margin-left: calc(var(--stitch-rail-width) + 32px);
     margin-right: 0;
     max-width: 1280px;
     padding: 24px 28px 40px 0;
   }
 
-  .matheo-main-app .app-screen.stitch-shell--dashboard .app-screen__content {
+  .edvera-main-app .app-screen.stitch-shell--dashboard .app-screen__content {
     margin-left: var(--stitch-dashboard-rail-width);
     max-width: 1280px;
     padding: calc(var(--stitch-topbar-height) + 24px) 28px 40px 32px;
   }
 
-  .matheo-main-app .stitch-classic-topbar {
+  .edvera-main-app .stitch-classic-topbar {
     display: flex;
   }
 
-  .matheo-main-app .stitch-classic-topbar__mobilebrand {
+  .edvera-main-app .stitch-classic-topbar__mobilebrand {
     display: none;
   }
 
-  .matheo-main-app .stitch-classic-topbar__search,
-  .matheo-main-app .stitch-classic-topbar__icon--desktop,
-  .matheo-main-app .stitch-classic-rail {
+  .edvera-main-app .stitch-classic-topbar__search,
+  .edvera-main-app .stitch-classic-topbar__icon--desktop,
+  .edvera-main-app .stitch-classic-rail {
     display: flex;
   }
 }
 
 @media (min-width: 1440px) {
-  .matheo-main-app .stitch-curriculum-layout__modules {
+  .edvera-main-app .stitch-curriculum-layout__modules {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1023px) {
-  .matheo-main-app .app-screen__content {
+  .edvera-main-app .app-screen__content {
     padding: 16px 14px 96px;
   }
 
-  .matheo-main-app .stitch-dashboard-toolbar {
+  .edvera-main-app .stitch-dashboard-toolbar {
     align-items: center;
     flex-direction: row;
     justify-content: space-between;
   }
 
-  .matheo-main-app .stitch-metric-row,
-  .matheo-main-app .stitch-dashboard-grid,
-  .matheo-main-app .stitch-curriculum-layout,
-  .matheo-main-app .stitch-solver-grid,
-  .matheo-main-app .stitch-notes-layout,
-  .matheo-main-app .stitch-mocks-grid,
-  .matheo-main-app .stitch-curriculum-layout__modules,
-  .matheo-main-app .stitch-launchpad__grid,
-  .matheo-main-app .stitch-stats-grid--4 {
+  .edvera-main-app .stitch-metric-row,
+  .edvera-main-app .stitch-dashboard-grid,
+  .edvera-main-app .stitch-curriculum-layout,
+  .edvera-main-app .stitch-solver-grid,
+  .edvera-main-app .stitch-notes-layout,
+  .edvera-main-app .stitch-mocks-grid,
+  .edvera-main-app .stitch-curriculum-layout__modules,
+  .edvera-main-app .stitch-launchpad__grid,
+  .edvera-main-app .stitch-stats-grid--4 {
     grid-template-columns: 1fr;
   }
 
-  .matheo-main-app .stitch-curriculum-header,
-  .matheo-main-app .stitch-mocks-header {
+  .edvera-main-app .stitch-curriculum-header,
+  .edvera-main-app .stitch-mocks-header {
     align-items: start;
     flex-direction: column;
   }
 
-  .matheo-main-app .stitch-band-card {
+  .edvera-main-app .stitch-band-card {
     min-width: 0;
     width: 100%;
   }
 
-  .matheo-main-app .stitch-solver-composer__answer-row {
+  .edvera-main-app .stitch-solver-composer__answer-row {
     grid-template-columns: 1fr;
   }
 
-  .matheo-main-app .stitch-dashboard-toolbar__search {
+  .edvera-main-app .stitch-dashboard-toolbar__search {
     display: none;
   }
 
-  .matheo-main-app .stitch-dashboard-toolbar__actions {
+  .edvera-main-app .stitch-dashboard-toolbar__actions {
     justify-content: space-between;
     width: 100%;
   }
 
-  .matheo-main-app .app-screen.stitch-shell--dashboard .app-screen__content {
+  .edvera-main-app .app-screen.stitch-shell--dashboard .app-screen__content {
     padding-top: 80px;
   }
 
-  .matheo-main-app .stitch-classic-topbar {
+  .edvera-main-app .stitch-classic-topbar {
     display: flex;
     padding: 0 18px;
   }
 
-  .matheo-main-app .stitch-classic-topbar__left {
+  .edvera-main-app .stitch-classic-topbar__left {
     display: none;
   }
 
-  .matheo-main-app .stitch-dashboard-page .stitch-metric-row {
+  .edvera-main-app .stitch-dashboard-page .stitch-metric-row {
     display: flex;
     gap: 10px;
     overflow-x: auto;
@@ -2057,118 +2057,118 @@
     scroll-snap-type: x proximity;
   }
 
-  .matheo-main-app .stitch-dashboard-page .stitch-stat-card {
+  .edvera-main-app .stitch-dashboard-page .stitch-stat-card {
     flex: 0 0 194px;
     min-width: 194px;
     scroll-snap-align: start;
   }
 
-  .matheo-main-app .stitch-dashboard-header__quote {
+  .edvera-main-app .stitch-dashboard-header__quote {
     display: none;
   }
 }
 
 @media (max-width: 720px) {
-  .matheo-main-app .stitch-page {
+  .edvera-main-app .stitch-page {
     gap: 16px;
   }
 
-  .matheo-main-app .stitch-page-header h1 {
+  .edvera-main-app .stitch-page-header h1 {
     font-size: 3rem;
   }
 
-  .matheo-main-app .stitch-dashboard-page .stitch-page-header h1 {
+  .edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
     font-size: 3.1rem;
   }
 
-  .matheo-main-app .stitch-page-header p,
-  .matheo-main-app .stitch-page-header__quote {
+  .edvera-main-app .stitch-page-header p,
+  .edvera-main-app .stitch-page-header__quote {
     font-size: 15px;
   }
 
-  .matheo-main-app .stitch-band-card {
+  .edvera-main-app .stitch-band-card {
     grid-template-columns: 1fr 1fr;
   }
 
-  .matheo-main-app .stitch-band-card > div:last-child {
+  .edvera-main-app .stitch-band-card > div:last-child {
     border-left: 0;
     border-top: 1px solid var(--stitch-border);
     grid-column: 1 / -1;
   }
 
-  .matheo-main-app .stitch-feature-card,
-  .matheo-main-app .stitch-surface-card,
-  .matheo-main-app .stitch-brief-card,
-  .matheo-main-app .stitch-note-card,
-  .matheo-main-app .stitch-launch-card {
+  .edvera-main-app .stitch-feature-card,
+  .edvera-main-app .stitch-surface-card,
+  .edvera-main-app .stitch-brief-card,
+  .edvera-main-app .stitch-note-card,
+  .edvera-main-app .stitch-launch-card {
     padding: 18px;
   }
 
-  .matheo-main-app .stitch-feature-card h3,
-  .matheo-main-app .stitch-note-card__title,
-  .matheo-main-app .stitch-module-card__top h3 {
+  .edvera-main-app .stitch-feature-card h3,
+  .edvera-main-app .stitch-note-card__title,
+  .edvera-main-app .stitch-module-card__top h3 {
     font-size: 2rem;
   }
 
-  .matheo-main-app .stitch-stat-card__content {
+  .edvera-main-app .stitch-stat-card__content {
     min-height: 0;
     padding: 12px 14px;
   }
 
-  .matheo-main-app .stitch-quick-grid {
+  .edvera-main-app .stitch-quick-grid {
     gap: 10px;
   }
 
-  .matheo-main-app .stitch-tool-card {
+  .edvera-main-app .stitch-tool-card {
     min-height: 82px;
   }
 
-  .matheo-main-app .stitch-metric-row {
+  .edvera-main-app .stitch-metric-row {
     gap: 10px;
   }
 
-  .matheo-main-app .stitch-section-head {
+  .edvera-main-app .stitch-section-head {
     align-items: end;
   }
 
-  .matheo-main-app .stitch-section-head h2,
-  .matheo-main-app .stitch-card-title h2 {
+  .edvera-main-app .stitch-section-head h2,
+  .edvera-main-app .stitch-card-title h2 {
     font-size: 2.2rem;
   }
 
-  .matheo-main-app .stitch-dashboard-page .stitch-feature-card {
+  .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
     padding: 20px;
   }
 
-  .matheo-main-app .stitch-dashboard-page .stitch-feature-card h3 {
+  .edvera-main-app .stitch-dashboard-page .stitch-feature-card h3 {
     font-size: 2.2rem;
   }
 
-  .matheo-main-app .stitch-module-card__content {
+  .edvera-main-app .stitch-module-card__content {
     gap: 14px;
     padding: 16px;
   }
 
-  .matheo-main-app .stitch-module-card__body {
+  .edvera-main-app .stitch-module-card__body {
     gap: 12px;
   }
 
-  .matheo-main-app .stitch-module-card__ring {
+  .edvera-main-app .stitch-module-card__ring {
     flex-basis: 58px;
     font-size: 14px;
     height: 58px;
     width: 58px;
   }
 
-  .matheo-main-app .stitch-module-card__stats strong {
+  .edvera-main-app .stitch-module-card__stats strong {
     font-size: 15px;
   }
 
-  .matheo-main-app .stitch-solver-composer__textarea {
+  .edvera-main-app .stitch-solver-composer__textarea {
     min-height: 96px;
   }
 
-  .matheo-main-app .stitch-upload-card {
+  .edvera-main-app .stitch-upload-card {
     min-height: 128px;
   }
 }

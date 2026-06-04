@@ -97,7 +97,7 @@ export default function LoginPage() {
                 <span className="eyebrow">Welcome back</span>
                 <h1 className="display" style={{ marginTop: 10, fontSize: 36, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
                   <span>Sign in to</span>
-                  <img src="/matheo-logo.png" alt="Matheo" style={{ height: 72, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }} />
+                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 54, lineHeight: 1, letterSpacing: '-0.03em' }}>EdVera</span>
                 </h1>
                 <p className="subtitle">Pick up where you left off — your progress and notes are saved.</p>
               </div>

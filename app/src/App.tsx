@@ -5,7 +5,7 @@ import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 
 /**
- * Mathēma — Sage 통합 앱 라우팅 (인도 PoC).
+ * EdVera — Sage 통합 앱 라우팅 (인도 PoC).
  *   /          → /app  (인증 후 단일 앱 진입점)
  *   /onboarding → fast signup flow → /app
  *   /login      → sage 로그인

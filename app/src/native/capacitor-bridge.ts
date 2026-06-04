@@ -44,11 +44,11 @@ export async function initCapacitorBridge() {
           window.history.back();
           return;
         }
-        if ((window as any).__matheoLastBack && Date.now() - (window as any).__matheoLastBack < 2000) {
+        if ((window as any).__edveraLastBack && Date.now() - (window as any).__edveraLastBack < 2000) {
           appPlugin.App.exitApp();
           return;
         }
-        (window as any).__matheoLastBack = Date.now();
+        (window as any).__edveraLastBack = Date.now();
         window.dispatchEvent(new CustomEvent('mathema-toast', {
           detail: { id: Date.now(), kind: 'info', text: 'Press back again to exit' },
         }));

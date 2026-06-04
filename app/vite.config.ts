@@ -9,11 +9,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['matheo-logo.png'],
       manifest: {
         id: '/app',
-        name: 'Matheo',
-        short_name: 'Matheo',
+        name: 'EdVera',
+        short_name: 'EdVera',
         description: 'Adaptive NCERT math practice, notes, mocks, and solver workflows.',
         theme_color: '#0f6353',
         background_color: '#faf7f0',
