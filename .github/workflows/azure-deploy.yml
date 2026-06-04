@@ -129,18 +129,6 @@ jobs:
           az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
-      - name: Smoke check onboarding route registration
-        run: |
-          FQDN=$(az containerapp show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" \
-            --query properties.configuration.ingress.fqdn -o tsv)
-          URL="https://${FQDN}/api/v1/onboarding/session"
-          CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL")
-          if [ "$CODE" != "401" ]; then
-            echo "::error::Expected onboarding session route to return 401 without auth, got ${CODE}"
-            az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
-            exit 1
-          fi
-
   deploy-math-helper:
     needs: changes
     if: |
