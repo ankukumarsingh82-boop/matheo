@@ -23,6 +23,24 @@ USING ("errorCodes"::text[]::"ErrorCode"[]);
 ALTER TABLE "Attempt"
 ALTER COLUMN "errorCodes" SET DEFAULT ARRAY[]::"ErrorCode"[];
 
+ALTER TABLE "Problem"
+ALTER COLUMN "commonErrorCodes" DROP DEFAULT;
+
+ALTER TABLE "Problem"
+ALTER COLUMN "commonErrorCodes" TYPE "ErrorCode"[]
+USING ("commonErrorCodes"::text[]::"ErrorCode"[]);
+
+ALTER TABLE "Problem"
+ALTER COLUMN "commonErrorCodes" SET DEFAULT ARRAY[]::"ErrorCode"[];
+
+ALTER TABLE "ErrorPatternProfile"
+ALTER COLUMN "errorCode" TYPE "ErrorCode"
+USING ("errorCode"::text::"ErrorCode");
+
+ALTER TABLE "Recommendation"
+ALTER COLUMN "targetErrorCode" TYPE "ErrorCode"
+USING ("targetErrorCode"::text::"ErrorCode");
+
 ALTER TABLE "WrongNote"
 ADD COLUMN IF NOT EXISTS "errorCodes" "ErrorCode"[] NOT NULL DEFAULT ARRAY[]::"ErrorCode"[];
 
