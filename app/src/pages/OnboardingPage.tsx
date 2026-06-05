@@ -43,6 +43,12 @@ function isMissingOnboardingRoute(error: any) {
   return error?.response?.status === 404 && url.includes('/onboarding/');
 }
 
+function isLegacyTargetUpdateFailure(error: any) {
+  const url = String(error?.config?.url ?? '');
+  const status = Number(error?.response?.status ?? 0);
+  return url.includes('/users/me/target') && (status === 404 || status >= 500);
+}
+
 const GRADE_OPTIONS: Array<{ id: GradeId; label: string }> = [
   { id: 'CLASS_7', label: 'Class 7' },
   { id: 'CLASS_8', label: 'Class 8' },
@@ -257,7 +263,13 @@ export default function OnboardingPage() {
     });
 
     if (role === 'STUDENT') {
-      await patch('/users/me/target', { examDate });
+      try {
+        await patch('/users/me/target', { examDate });
+      } catch (error) {
+        if (!isLegacyTargetUpdateFailure(error)) {
+          throw error;
+        }
+      }
     }
   }
 
