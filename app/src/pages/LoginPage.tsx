@@ -4,9 +4,8 @@ import { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Glyph } from '../components/onboarding/Glyph';
+import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/onboarding.css';
-
-const GOOGLE_CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID ?? '';
 
 export default function LoginPage() {
   const { user, ready, login, loginWithGoogle } = useAuth();
@@ -15,6 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState(getStaticGoogleClientId());
   const gsiRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -36,12 +36,25 @@ export default function LoginPage() {
   };
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !gsiRef.current) return;
+    if (googleClientId || !ready) return;
+    let active = true;
+    void resolveGoogleClientId().then((clientId) => {
+      if (active && clientId) {
+        setGoogleClientId(clientId);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [googleClientId, ready]);
+
+  useEffect(() => {
+    if (!googleClientId || !gsiRef.current) return;
     const init = () => {
       const g = (window as any).google;
       if (!g?.accounts?.id) return;
       g.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
+        client_id: googleClientId,
         callback: async (resp: { credential: string }) => {
           setErr(null);
           setBusy(true);
@@ -72,7 +85,7 @@ export default function LoginPage() {
     s.defer = true;
     s.onload = init;
     document.body.appendChild(s);
-  }, [loginWithGoogle, navigate]);
+  }, [googleClientId, loginWithGoogle, navigate]);
 
   if (!ready) {
     return (
@@ -132,7 +145,7 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              {GOOGLE_CLIENT_ID && (
+              {googleClientId && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />

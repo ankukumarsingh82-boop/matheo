@@ -3,12 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
+import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import { useT, Lang } from '../lib/i18n';
 import type { GradeLevel } from '../lib/queries';
 import { Glyph } from '../components/onboarding/Glyph';
 import '../styles/onboarding.css';
 
-const GOOGLE_CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID ?? '';
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
 
 type StepKey = 'welcome' | 'account' | 'role' | 'profile';
@@ -253,9 +253,12 @@ export default function OnboardingPage() {
 
     await patch('/users/me', {
       name: name.trim(),
-      role,
-      ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
+      ...(role === 'STUDENT' ? { gradeLevel: grade } : {}),
     });
+
+    if (role === 'STUDENT') {
+      await patch('/users/me/target', { examDate });
+    }
   }
 
   async function handleEmailSignup() {
@@ -490,15 +493,29 @@ function AccountScreen({
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [googleClientId, setGoogleClientId] = useState(getStaticGoogleClientId());
   const gsiRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !gsiRef.current) return;
+    if (googleClientId) return;
+    let active = true;
+    void resolveGoogleClientId().then((clientId) => {
+      if (active && clientId) {
+        setGoogleClientId(clientId);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [googleClientId]);
+
+  useEffect(() => {
+    if (!googleClientId || !gsiRef.current) return;
     const init = () => {
       const google = (window as any).google;
       if (!google?.accounts?.id) return;
       google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
+        client_id: googleClientId,
         callback: async (resp: { credential: string }) => {
           setErr(null);
           setBusy(true);
@@ -530,7 +547,7 @@ function AccountScreen({
     script.defer = true;
     script.onload = init;
     document.body.appendChild(script);
-  }, [onGoogleSignIn]);
+  }, [googleClientId, onGoogleSignIn]);
 
   const strengthLabel = password.length >= 12 ? 'Strong' : password.length >= 8 ? 'Fair' : 'Weak';
   const strengthTone = password.length >= 12 ? '#5A8A45' : password.length >= 8 ? '#B07C2A' : '#C25E2E';
@@ -587,7 +604,7 @@ function AccountScreen({
           <Glyph.ChevronR />
         </button>
 
-        {GOOGLE_CLIENT_ID && (
+        {googleClientId && (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
               <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />

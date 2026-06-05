@@ -1,4 +1,4 @@
-import { Body, Controller, Ip, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -14,6 +14,11 @@ import { Public } from '../../common/decorators/public.decorator';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly service: AuthService) {}
+
+  @Public() @Get('google/config')
+  googleConfig() {
+    return { clientId: this.service.getGoogleClientId() };
+  }
 
   // 가입: 분당 5회/IP — 신규 botspam 방지.
   @Throttle({ auth: { ttl: 60_000, limit: 5 } })

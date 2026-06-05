@@ -52,8 +52,13 @@ export class AuthService {
     private readonly privacy: PrivacyService,
     private readonly audit: AuthAuditService,
   ) {
+    const cid = this.getGoogleClientId();
+    if (cid) this.googleClient = new OAuth2Client(cid);
+  }
+
+  getGoogleClientId() {
     const cid = this.config.get<string>('GOOGLE_CLIENT_ID');
-    if (cid && cid !== 'api입력칸') this.googleClient = new OAuth2Client(cid);
+    return cid && cid !== 'api입력칸' ? cid : '';
   }
 
   async register(dto: RegisterDto, ctx: AuthRequestContext = {}) {
