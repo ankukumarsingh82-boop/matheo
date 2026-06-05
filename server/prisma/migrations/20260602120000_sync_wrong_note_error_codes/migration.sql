@@ -37,7 +37,7 @@ ALTER TABLE "ErrorPatternProfile"
 ALTER COLUMN "errorCode" TYPE "ErrorCode"
 USING ("errorCode"::text::"ErrorCode");
 
-ALTER TABLE "Recommendation"
+ALTER TABLE "RecommendationLog"
 ALTER COLUMN "targetErrorCode" TYPE "ErrorCode"
 USING ("targetErrorCode"::text::"ErrorCode");
 
