@@ -34,6 +34,10 @@ type PendingOnboardingDraft = {
   entryPoint?: string;
 };
 
+function apiErrorMessage(error: any, fallback: string) {
+  return error?.response?.data?.error?.message ?? error?.message ?? fallback;
+}
+
 const GRADE_OPTIONS: Array<{ id: GradeId; label: string }> = [
   { id: 'CLASS_7', label: 'Class 7' },
   { id: 'CLASS_8', label: 'Class 8' },
@@ -472,7 +476,7 @@ function AccountScreen({
           try {
             await onGoogleSignIn(resp.credential);
           } catch (error: any) {
-            setErr(error?.response?.data?.error?.message ?? 'Google sign-in failed');
+            setErr(apiErrorMessage(error, 'Google sign-in failed'));
           } finally {
             setBusy(false);
           }
@@ -539,7 +543,12 @@ function AccountScreen({
             try {
               await onSubmit();
             } catch (error: any) {
-              setErr(error?.message ?? 'Could not create account');
+              const message = apiErrorMessage(error, 'Could not create account');
+              setErr(
+                message === 'email already used'
+                  ? 'That email already has an account. Sign in instead, or use Google if you created it there.'
+                  : message,
+              );
             } finally {
               setBusy(false);
             }

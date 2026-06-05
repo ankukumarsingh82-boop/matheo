@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { ConsentKind, Prisma } from '@prisma/client';
@@ -61,7 +61,7 @@ export class AuthService {
 
     try {
       const exists = await this.users.findByEmail(email);
-      if (exists) throw new UnauthorizedException('email already used');
+      if (exists) throw new ConflictException('email already used');
 
       const role = dto.role ?? 'STUDENT';
       let childOfUserId: string | null = null;
