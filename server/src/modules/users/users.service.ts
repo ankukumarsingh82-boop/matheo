@@ -30,8 +30,15 @@ export class UsersService {
       data.email = email;
     }
 
+    if (dto.role !== undefined) data.role = dto.role;
     if (dto.gradeLevel !== undefined) data.gradeLevel = dto.gradeLevel;
     if (dto.studyGoal !== undefined) data.studyGoal = dto.studyGoal;
+    if (dto.examDate !== undefined) data.examDate = new Date(dto.examDate);
+
+    if (dto.role && dto.role !== 'STUDENT') {
+      data.gradeLevel = null;
+      data.studyGoal = null;
+    }
 
     if (Object.keys(data).length === 0) {
       throw new BadRequestException('no profile changes submitted');

@@ -38,6 +38,11 @@ function apiErrorMessage(error: any, fallback: string) {
   return error?.response?.data?.error?.message ?? error?.message ?? fallback;
 }
 
+function isMissingOnboardingRoute(error: any) {
+  const url = String(error?.config?.url ?? '');
+  return error?.response?.status === 404 && url.includes('/onboarding/');
+}
+
 const GRADE_OPTIONS: Array<{ id: GradeId; label: string }> = [
   { id: 'CLASS_7', label: 'Class 7' },
   { id: 'CLASS_8', label: 'Class 8' },
@@ -218,9 +223,38 @@ export default function OnboardingPage() {
 
   async function persistSession(partial: { currentStep?: string; screensViewed?: string[]; draft?: Record<string, unknown> }) {
     if (!user) return;
-    await patch('/onboarding/session', {
-      entryPoint: params.get('from') ?? loadPendingDraft().entryPoint ?? 'email',
-      ...partial,
+    try {
+      await patch('/onboarding/session', {
+        entryPoint: params.get('from') ?? loadPendingDraft().entryPoint ?? 'email',
+        ...partial,
+      });
+    } catch (error) {
+      if (isMissingOnboardingRoute(error)) {
+        return;
+      }
+      throw error;
+    }
+  }
+
+  async function completeOnboarding() {
+    try {
+      await post('/onboarding/complete', {
+        name: name.trim(),
+        role,
+        ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
+        language: flowLang,
+      });
+      return;
+    } catch (error) {
+      if (!isMissingOnboardingRoute(error)) {
+        throw error;
+      }
+    }
+
+    await patch('/users/me', {
+      name: name.trim(),
+      role,
+      ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
     });
   }
 
@@ -347,12 +381,7 @@ export default function OnboardingPage() {
                   examPreset,
                   language: flowLang,
                 });
-                await post('/onboarding/complete', {
-                  name: name.trim(),
-                  role,
-                  ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
-                  language: flowLang,
-                });
+                await completeOnboarding();
                 track('onboarding.complete', {
                   role,
                   language: flowLang,
