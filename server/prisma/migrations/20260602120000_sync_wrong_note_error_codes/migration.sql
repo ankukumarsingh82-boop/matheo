@@ -14,8 +14,14 @@ CREATE TYPE "ErrorCode" AS ENUM (
 );
 
 ALTER TABLE "Attempt"
+ALTER COLUMN "errorCodes" DROP DEFAULT;
+
+ALTER TABLE "Attempt"
 ALTER COLUMN "errorCodes" TYPE "ErrorCode"[]
 USING ("errorCodes"::text[]::"ErrorCode"[]);
+
+ALTER TABLE "Attempt"
+ALTER COLUMN "errorCodes" SET DEFAULT ARRAY[]::"ErrorCode"[];
 
 ALTER TABLE "WrongNote"
 ADD COLUMN IF NOT EXISTS "errorCodes" "ErrorCode"[] NOT NULL DEFAULT ARRAY[]::"ErrorCode"[];
