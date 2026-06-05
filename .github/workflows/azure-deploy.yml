@@ -30,6 +30,7 @@ env:
   BACKEND_APP: mathema-backend
   MATH_HELPER_APP: mathema-math-helper
   SWA_NAME: mathema-swa
+  GOOGLE_CLIENT_ID: 1053298985028-i8hjuh60d66c2vqoejdfq0otq7gg1bc5.apps.googleusercontent.com
 
 jobs:
   changes:
@@ -109,7 +110,8 @@ jobs:
           az containerapp update \
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
-            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
+            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            --set-env-vars "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
 
       - name: Wait for health
         run: |
@@ -241,7 +243,7 @@ jobs:
         env:
           VITE_API_BASE_URL: ${{ steps.api.outputs.base }}
           VITE_ENABLE_DEMO_AUTO_LOGIN: 'false'
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ env.GOOGLE_CLIENT_ID }}
         run: npm -w app run build
 
       - name: Deploy to Static Web App
