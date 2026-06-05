@@ -1,5 +1,21 @@
-ALTER TYPE "ErrorCode" ADD VALUE IF NOT EXISTS 'TIME';
-ALTER TYPE "ErrorCode" ADD VALUE IF NOT EXISTS 'OTHER';
+ALTER TYPE "ErrorCode" RENAME TO "ErrorCode_old";
+
+CREATE TYPE "ErrorCode" AS ENUM (
+  'SIGN',
+  'ALG',
+  'CON',
+  'FORMULA',
+  'GRAPH',
+  'UNIT',
+  'CALC',
+  'LOGIC',
+  'TIME',
+  'OTHER'
+);
+
+ALTER TABLE "Attempt"
+ALTER COLUMN "errorCodes" TYPE "ErrorCode"[]
+USING ("errorCodes"::text[]::"ErrorCode"[]);
 
 ALTER TABLE "WrongNote"
 ADD COLUMN IF NOT EXISTS "errorCodes" "ErrorCode"[] NOT NULL DEFAULT ARRAY[]::"ErrorCode"[];
@@ -20,3 +36,5 @@ SET "errorCodes" = CASE
 END
 WHERE "isCorrect" = false
   AND coalesce(array_length("errorCodes", 1), 0) = 0;
+
+DROP TYPE "ErrorCode_old";
