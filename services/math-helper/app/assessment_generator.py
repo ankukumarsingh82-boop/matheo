@@ -3,6 +3,7 @@ from typing import Any, Optional
 
 from curriculum_data import load_ncert_data, _score
 from llm import structured
+from marking_scheme import retrieve_marking_scheme_context
 from schemas import ChapterTestRequest, WeeklyAssessmentRequest
 from student_store import get_student_profile
 
@@ -11,7 +12,10 @@ class GeneratedQuestion(BaseModel):
     body: str
     answer: str
     difficultyLevel: int = Field(ge=1, le=5)
+    difficultyTag: str = "medium"
     estimatedTimeSec: int = 60
+    questionType: str = "FREE_RESPONSE"
+    options: Optional[list[str]] = None
     conceptCodes: list[str] = []
     hints: list[str] = []
     solution: dict[str, Any]
@@ -90,8 +94,10 @@ def _problem_to_question(problem: dict[str, Any], reason: str) -> dict[str, Any]
         "topicCode": problem.get("topicCode"),
         "conceptCodes": problem.get("conceptCodes", []),
         "difficultyLevel": problem.get("difficultyLevel", 2),
+        "difficultyTag": _difficulty_tag(problem.get("difficultyLevel", 2)),
         "estimatedTimeSec": problem.get("estimatedTimeSec", 60),
         "questionType": problem.get("questionType", "FREE_RESPONSE"),
+        "options": problem.get("options"),
         "body": problem.get("body"),
         "answer": problem.get("answer"),
         "hints": problem.get("hints", []),
@@ -224,6 +230,219 @@ Use only the provided concept codes. If none are provided, use an empty conceptC
     return questions
 
 
+async def _generate_complete_chapter_questions(
+    class_level: int,
+    chapter: dict[str, Any],
+    concept_codes: list[str],
+    ncert_references: list[dict[str, Any]],
+    exam_references: list[dict[str, Any]],
+    profile: dict[str, Any],
+    requested_count: Optional[int] = None,
+) -> list[dict[str, Any]]:
+    concept_names = [f"{code}: {_concept_name(code)}" for code in concept_codes]
+    target_instruction = (
+        f"Generate about {requested_count} questions only if that is enough to cover the chapter well. "
+        "If coverage needs more questions, generate more."
+        if requested_count
+        else "Generate as many questions as needed to cover the chapter well. Do not use a fixed category quota."
+    )
+    prompt = f"""
+Create a full chapter-wise NCERT/CBSE maths test for a Class {class_level} student.
+
+Return JSON only:
+{{
+  "questions": [
+    {{
+      "body": "question text",
+      "answer": "final answer or correct option",
+      "difficultyLevel": 3,
+      "difficultyTag": "easy | medium | difficult",
+      "estimatedTimeSec": 120,
+      "questionType": "MCQ | FREE_RESPONSE",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "conceptCodes": ["concept code"],
+      "hints": ["specific hint"],
+      "solution": {{"finalAnswer": "answer", "steps": ["Step 1: ..."], "explanation": "short explanation"}}
+    }}
+  ]
+}}
+
+Chapter:
+{chapter}
+
+Allowed concept codes and names:
+{concept_names}
+
+NCERT/book problem references. Use these to understand textbook style and concept coverage; do not copy exact questions:
+{ncert_references}
+
+CBSE marking-scheme / actual-exam style references retrieved for this chapter. Use these to understand question patterns, step requirements, marks, and common mistakes; do not copy exact questions:
+{exam_references}
+
+Student profile for adaptive emphasis:
+{profile}
+
+Generation rules:
+- {target_instruction}
+- Cover every allowed concept code at least once when concept codes are provided.
+- Include mixed concept questions where the chapter naturally requires them.
+- Include both MCQ and FREE_RESPONSE questions.
+- MCQ questions must include exactly four options and the answer must identify the correct option and value.
+- FREE_RESPONSE questions must require steps and include a stepwise solution aligned with CBSE marking-scheme style.
+- Label each question with difficultyTag: easy, medium, or difficult. Do not force a fixed number in each category.
+- difficultyLevel must match the tag: easy 1-2, medium 3, difficult 4-5.
+- Prefer exam-like phrasing, theorem/application/proof/calculation patterns, and common traps from the references.
+- Adapt extra coverage toward weak concepts and recent wrong-note concepts, but still cover the whole chapter.
+- Use only provided concept codes. If a question is integrative, include all relevant provided codes.
+- Hints must be question-specific and must not reveal the final answer.
+- Avoid duplicate templates, numeric-only clones, and generic questions like "solve using formula" without context.
+"""
+    generated = await structured(prompt, GeneratedQuestions)
+    questions = []
+    for index, question in enumerate(generated.questions, start=1):
+        data = question.model_dump()
+        tag = _normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3))
+        question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
+        questions.append({
+            "questionId": f"AI-CHAPTER_TEST-{index}",
+            "source": "AI_GENERATED_CHAPTER_EXAM",
+            "classLevel": class_level,
+            "chapterCode": chapter.get("chapterCode"),
+            "topicCode": None,
+            "conceptCodes": _allowed_codes(data.get("conceptCodes", []), concept_codes),
+            "difficultyLevel": _difficulty_level_for_tag(tag, data.get("difficultyLevel", 3)),
+            "difficultyTag": tag,
+            "estimatedTimeSec": data.get("estimatedTimeSec", 90),
+            "questionType": question_type,
+            "options": _clean_options(data.get("options")) if question_type == "MCQ" else None,
+            "body": data.get("body"),
+            "answer": data.get("answer"),
+            "hints": data.get("hints", []),
+            "solution": data.get("solution"),
+            "adaptiveReason": "generated from chapter concepts, NCERT references, and CBSE marking-scheme patterns",
+        })
+    return questions
+
+
+async def _chapter_exam_references(chapter: dict[str, Any], concept_codes: list[str], profile: dict[str, Any]) -> dict[str, Any]:
+    concept_names = [_concept_name(code) for code in concept_codes]
+    weak, _, recent_wrong = _student_sets(profile)
+    query = "\n".join([
+        f"Class {chapter.get('classLevel')} Mathematics chapter test",
+        f"Chapter: {chapter.get('titleEn')} {chapter.get('chapterCode')}",
+        f"Unit: {chapter.get('unitName')}",
+        f"Topics: {', '.join(topic.get('titleEn', '') for topic in chapter.get('topics', []))}",
+        f"Concepts: {', '.join(concept_names)}",
+        f"Student weak/recent concepts: {', '.join(code for code in [*weak, *recent_wrong] if code)}",
+        "Retrieve actual exam-style marking schemes and question patterns for this chapter.",
+    ])
+    return await retrieve_marking_scheme_context(
+        query,
+        {
+            "chapter": chapter.get("titleEn"),
+            "topic": ", ".join(topic.get("titleEn", "") for topic in chapter.get("topics", [])),
+            "concepts": concept_names,
+        },
+        limit=12,
+    )
+
+
+def _chapter_ncert_references(candidates: list[dict[str, Any]], concept_codes: list[str]) -> list[dict[str, Any]]:
+    refs = []
+    covered: set[str] = set()
+    ordered = sorted(
+        candidates,
+        key=lambda p: (
+            len(set(p.get("conceptCodes", [])) - covered) == 0,
+            p.get("difficultyLevel", 3),
+            p.get("problemKey", ""),
+        ),
+    )
+    for problem in ordered:
+        concepts = set(problem.get("conceptCodes", []))
+        if concept_codes and not concepts.intersection(concept_codes):
+            continue
+        refs.append(_summarize_problem_reference(problem))
+        covered.update(concepts)
+        if len(refs) >= 30 and (not concept_codes or covered.issuperset(set(concept_codes))):
+            break
+    return refs[:40]
+
+
+def _summarize_problem_reference(problem: dict[str, Any]) -> dict[str, Any]:
+    solution = problem.get("solution") or {}
+    return {
+        "source": problem.get("source", "NCERT"),
+        "questionType": problem.get("questionType", "FREE_RESPONSE"),
+        "difficultyLevel": problem.get("difficultyLevel", 3),
+        "conceptCodes": problem.get("conceptCodes", []),
+        "body": problem.get("body"),
+        "answer": problem.get("answer"),
+        "solutionPattern": {
+            "steps": solution.get("steps", [])[:4],
+            "explanation": solution.get("explanation"),
+        } if solution else None,
+    }
+
+
+def _normalize_difficulty_tag(tag: Any, level: int) -> str:
+    value = str(tag or "").strip().lower()
+    if value in {"easy", "medium", "difficult"}:
+        return value
+    return _difficulty_tag(level)
+
+
+def _difficulty_tag(level: Any) -> str:
+    try:
+        value = int(level)
+    except Exception:
+        value = 3
+    if value <= 2:
+        return "easy"
+    if value >= 4:
+        return "difficult"
+    return "medium"
+
+
+def _difficulty_level_for_tag(tag: str, level: Any) -> int:
+    try:
+        value = int(level)
+    except Exception:
+        value = 3
+    if tag == "easy":
+        return min(max(value, 1), 2)
+    if tag == "difficult":
+        return min(max(value, 4), 5)
+    return 3
+
+
+def _normalize_question_type(question_type: Any, options: Any) -> str:
+    value = str(question_type or "").strip().upper()
+    if value in {"MCQ", "MULTIPLE_CHOICE"}:
+        return "MCQ"
+    if isinstance(options, list) and len(options) >= 4:
+        return "MCQ"
+    return "FREE_RESPONSE"
+
+
+def _clean_options(options: Any) -> list[str] | None:
+    if not isinstance(options, list):
+        return None
+    cleaned = [" ".join(str(option).split()) for option in options if str(option).strip()]
+    return cleaned[:4] if len(cleaned) >= 4 else None
+
+
+def _allowed_codes(codes: list[str], allowed: list[str]) -> list[str]:
+    if not allowed:
+        return []
+    allowed_set = set(allowed)
+    result = []
+    for code in codes:
+        if code in allowed_set and code not in result:
+            result.append(code)
+    return result
+
+
 def _revision_focus(questions: list[dict[str, Any]], profile: dict[str, Any]) -> list[str]:
     weak, _, recent_wrong = _student_sets(profile)
     ordered: list[str] = []
@@ -245,40 +464,69 @@ async def generate_chapter_test(req: ChapterTestRequest) -> dict[str, Any]:
     if not chapter:
         raise ValueError("chapterCode or chapter is required")
 
-    question_count = req.questionCount or blueprint.get("questionCount", 10)
     chapter_code = chapter.get("chapterCode")
     class_level = chapter.get("classLevel") or req.classLevel
     candidates = [
         problem for problem in data["problems"].get("problems", [])
         if problem.get("classLevel") == class_level and problem.get("chapterCode") == chapter_code
     ]
-    difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), question_count)
-    selected = _select_questions(candidates, question_count, difficulties, profile, chapter_code)
-
     concept_codes = []
     for topic in chapter.get("topics", []):
         concept_codes.extend(topic.get("conceptCodes", []))
-    selected.extend(await _generate_fill_questions(
-        "CHAPTER_TEST",
-        class_level,
-        question_count - len(selected),
-        concept_codes,
-        chapter,
-        profile,
-    ))
+    concept_codes = list(dict.fromkeys(concept_codes))
+
+    ncert_references = _chapter_ncert_references(candidates, concept_codes)
+    exam_context = await _chapter_exam_references(chapter, concept_codes, profile)
+    try:
+        selected = await _generate_complete_chapter_questions(
+            class_level=class_level,
+            chapter=chapter,
+            concept_codes=concept_codes,
+            ncert_references=ncert_references,
+            exam_references=exam_context.get("matches", []),
+            profile=profile,
+            requested_count=req.questionCount,
+        )
+    except Exception:
+        selected = []
+
+    if not selected:
+        fallback_count = req.questionCount or max(12, min(40, len(concept_codes) * 2 or blueprint.get("questionCount", 10)))
+        difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), fallback_count)
+        selected = _select_questions(candidates, fallback_count, difficulties, profile, chapter_code)
+        selected.extend(await _generate_fill_questions(
+            "CHAPTER_TEST",
+            class_level,
+            fallback_count - len(selected),
+            concept_codes,
+            chapter,
+            profile,
+        ))
+
+    duration_minutes = max(
+        blueprint.get("durationMinutes", 20),
+        round(sum(q.get("estimatedTimeSec", 60) for q in selected) / 60),
+    )
 
     return {
         "assessmentType": "CHAPTER_TEST",
         "title": f"{chapter.get('titleEn', chapter_code)} Adaptive Chapter Test",
         "classLevel": class_level,
         "chapterCode": chapter_code,
-        "durationMinutes": blueprint.get("durationMinutes", 20),
+        "durationMinutes": duration_minutes,
         "questionCount": len(selected),
         "adaptiveBasis": {
             "blueprintCode": blueprint.get("blueprintCode"),
             "weakConcepts": profile.get("weakConcepts", []),
             "frequentUnits": profile.get("frequentUnits", []),
-            "selectionPolicy": blueprint.get("selectionPolicy", {}),
+            "selectionPolicy": {
+                "mode": "chapter-wide-ai-generation",
+                "coverage": "all chapter concepts with MCQ and descriptive questions",
+                "difficulty": "tagged as easy, medium, or difficult without fixed category quotas",
+            },
+            "markingSchemeSource": exam_context.get("source"),
+            "markingSchemeReferences": len(exam_context.get("matches", [])),
+            "ncertProblemReferences": len(ncert_references),
         },
         "revisionFocus": _revision_focus(selected, profile),
         "questions": selected,

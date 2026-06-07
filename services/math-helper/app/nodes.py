@@ -24,6 +24,11 @@ class SolutionDraft(BaseModel):
     explanation: str
 
 
+class HintDraft(BaseModel):
+    learningFocus: str
+    hints: List[str]
+
+
 class AiVerification(BaseModel):
     isVerified: bool
     issues: List[str]
@@ -411,6 +416,14 @@ async def format_response(state):
             mistake = marking_evaluation.get("improvementFocus") or marking_evaluation.get("overallFeedback")
     matched_problem = context.get("matchedProblem") or {}
     stored_hints = matched_problem.get("hints", [])
+    generated_hints = await _generate_hint_pack(
+        state=state,
+        answer=answer,
+        draft=draft,
+        marking_evaluation=marking_evaluation,
+        mistake=mistake,
+    )
+    hints = _dedupe_texts([*stored_hints[:2], *generated_hints.get("hints", [])])[:4]
 
     return {
         "finalResponse": {
@@ -419,15 +432,11 @@ async def format_response(state):
             "isStudentCorrect": is_correct,
             "steps": draft.get("steps", []),
             "explanation": _stepwise_explanation(draft),
-            "personalizedLearning": _personalized_learning_summary(state),
+            "personalizedLearning": _personalized_learning_summary(state, generated_hints.get("learningFocus")),
             "mistakeDiagnosis": mistake,
             "markingScheme": _marking_scheme_summary(marking_context),
             "stepwiseMarking": marking_evaluation,
-            "hints": [
-                *stored_hints[:2],
-                f"Identify the topic: {detected['topic']}.",
-                _hint_for_question(state),
-            ][:4],
+            "hints": hints or _fallback_hints(state, draft, mistake)[:4],
             "nextPractice": _next_practice(state),
             "verification": verification,
         }
@@ -617,8 +626,115 @@ def _rubric_mark_text(rubric_steps: list[dict[str, Any]], index: int) -> str | N
     return f"{value} {unit}"
 
 
-def _hint_for_question(state):
-    return "Start from the given information, then apply the relevant theorem/formula before concluding."
+async def _generate_hint_pack(state, answer, draft, marking_evaluation, mistake):
+    detected = state.get("detected", {})
+    profile = state.get("studentProfile", {})
+    personalized_context = state.get("personalizedContext", {})
+    marking_context = state.get("markingSchemeContext", {})
+    prompt = f"""
+Create high-quality tutoring hints for this exact Class {detected.get("classLevel")} maths question.
+
+Return JSON only:
+{{
+  "learningFocus": "one specific sentence about what to practise or notice next",
+  "hints": ["hint 1", "hint 2", "hint 3"]
+}}
+
+Rules:
+- Hints must be question-specific. Mention the actual theorem, formula, substitution, diagram relation, sign check, or algebraic move needed here.
+- Do not reveal the final answer: {answer}
+- Hint 1 should be a gentle setup cue.
+- Hint 2 should name the key move/formula/theorem and the exact quantity to substitute or compare.
+- Hint 3 should be a check-yourself cue based on the likely slip or marking requirement.
+- If the student has no weak concepts, still produce useful hints from the detected topic and solution steps. Do not say there is no weak concept.
+- If student work is present, aim the hints at the missing or incorrect step instead of giving a generic study tip.
+- Keep each hint under 28 words and usable before reading the full solution.
+
+Question:
+{state.get("question")}
+
+Detected topic/concepts:
+{detected}
+
+Solution steps, for internal reference only:
+{draft.get("steps", [])}
+
+Marking/evaluation context:
+{marking_evaluation or marking_context.get("selected")}
+
+Mistake diagnosis:
+{mistake}
+
+Student profile and teaching focus:
+{profile}
+{personalized_context}
+"""
+    try:
+        result = await structured(prompt, HintDraft)
+        hints = _dedupe_texts(result.hints)
+        if hints:
+            return {"learningFocus": result.learningFocus, "hints": hints}
+    except Exception:
+        pass
+    return {"learningFocus": _fallback_learning_focus(state, mistake), "hints": _fallback_hints(state, draft, mistake)}
+
+
+def _fallback_hints(state, draft, mistake):
+    detected = state.get("detected", {})
+    hints = []
+    topic = detected.get("topic")
+    concepts = detected.get("concepts") or []
+    if topic:
+        hints.append(f"Frame the question as a {topic} problem before starting the calculation.")
+    if concepts:
+        hints.append(f"Use {concepts[0]} to decide the first equation or relation.")
+    first_step = _first_mathematical_step(draft)
+    if first_step:
+        hints.append(f"Your first move should mirror this idea: {first_step}")
+    if mistake:
+        hints.append(f"Before finalising, check this issue: {mistake}")
+    hints.append("After substituting, simplify one line at a time and verify the result against the original condition.")
+    return _dedupe_texts(hints)
+
+
+def _fallback_learning_focus(state, mistake):
+    detected = state.get("detected", {})
+    if mistake and mistake != "Your answer matches the verified answer.":
+        return f"Focus on fixing this exact step: {mistake}"
+    concepts = detected.get("concepts") or []
+    if concepts:
+        return f"Practice recognizing when to use {concepts[0]} in {detected.get('topic', 'this topic')} questions."
+    if detected.get("topic"):
+        return f"Practice setting up the first relation for {detected['topic']} questions before solving."
+    return "Practice identifying the givens, the target quantity, and the first valid mathematical relation."
+
+
+def _first_mathematical_step(draft):
+    for step in draft.get("steps", []) or []:
+        text = str(step).strip()
+        if not text:
+            continue
+        import re
+
+        text = re.sub(r"^Step\s+\d+(?:\s*\([^)]*\))?\s*:\s*", "", text, flags=re.IGNORECASE)
+        if len(text) > 110:
+            text = text[:107].rstrip() + "..."
+        return text
+    return None
+
+
+def _dedupe_texts(items):
+    result = []
+    seen = set()
+    for item in items or []:
+        if not item:
+            continue
+        text = " ".join(str(item).split())
+        key = text.lower()
+        if text and key not in seen:
+            seen.add(key)
+            result.append(text)
+    return result
 
 
 async def _ai_answer_equivalence(question: str, expected_answer: str, student_answer: str) -> bool:
@@ -688,10 +804,10 @@ def _concept_label(code: str | None) -> str | None:
     return " ".join(word if i and word in small else word.capitalize() for i, word in enumerate(words))
 
 
-def _personalized_learning_summary(state):
+def _personalized_learning_summary(state, generated_focus=None):
     context = state.get("personalizedContext", {})
     if not context.get("hasProfile"):
-        return None
+        return generated_focus or _fallback_learning_focus(state, None)
 
     focus = context.get("teachingFocus")
     if focus:
@@ -704,7 +820,7 @@ def _personalized_learning_summary(state):
         parts.append(f"Practice this with weak concepts: {', '.join(weak)}")
     if frequent:
         parts.append(f"Connect it with units you study often: {', '.join(frequent)}")
-    return " ".join(parts) if parts else None
+    return " ".join(parts) if parts else generated_focus or _fallback_learning_focus(state, None)
 
 
 async def record_learning(state):

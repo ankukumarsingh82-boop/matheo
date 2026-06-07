@@ -20,7 +20,6 @@ export class ChapterTestDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(30)
   questionCount?: number;
 }
 

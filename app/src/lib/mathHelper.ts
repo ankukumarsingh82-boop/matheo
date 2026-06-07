@@ -82,8 +82,10 @@ export type MathHelperAssessmentQuestion = {
   topicCode?: string | null;
   conceptCodes: string[];
   difficultyLevel: number;
+  difficultyTag?: 'easy' | 'medium' | 'difficult' | string | null;
   estimatedTimeSec: number;
   questionType: string;
+  options?: string[] | null;
   body: string;
   answer?: string | null;
   hints: string[];

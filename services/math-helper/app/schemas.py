@@ -62,7 +62,7 @@ class ChapterTestRequest(BaseModel):
     classLevel: int = Field(ge=7, le=12)
     chapterCode: Optional[str] = None
     chapter: Optional[str] = None
-    questionCount: Optional[int] = Field(default=None, ge=1, le=30)
+    questionCount: Optional[int] = Field(default=None, ge=1)
     studentProfile: Optional[dict[str, Any]] = None
 
 
@@ -81,9 +81,11 @@ class AssessmentQuestion(BaseModel):
     topicCode: Optional[str] = None
     conceptCodes: List[str] = []
     difficultyLevel: int = Field(ge=1, le=5)
+    difficultyTag: Optional[str] = None
     estimatedTimeSec: int = 60
     questionType: str = "FREE_RESPONSE"
     body: str
+    options: Optional[List[str]] = None
     answer: Optional[str] = None
     hints: List[str] = []
     solution: Optional[dict] = None
