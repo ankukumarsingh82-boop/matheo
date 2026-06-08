@@ -71,7 +71,7 @@ export async function initCapacitorBridge() {
         await PN.register();
         PN.addListener('registration', async (token: { value: string }) => {
           try {
-            await post('/push/register', {
+            await post('/devices/register', {
               token: token.value,
               platform: 'android',
               appVersion: '0.1.0',
