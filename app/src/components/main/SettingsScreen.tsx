@@ -89,7 +89,6 @@ export function SettingsScreen() {
     mutationFn: () =>
       patch<Me>('/users/me', {
         name: profile.name.trim(),
-        email: profile.email.trim().toLowerCase(),
         gradeLevel: profile.gradeLevel || undefined,
         studyGoal: profile.studyGoal || undefined,
       }),
@@ -121,7 +120,6 @@ export function SettingsScreen() {
   const initialProfile = profileDefaults(me.data);
   const hasProfileChanges =
     profile.name.trim() !== initialProfile.name
-    || profile.email.trim().toLowerCase() !== initialProfile.email
     || profile.gradeLevel !== initialProfile.gradeLevel
     || profile.studyGoal !== initialProfile.studyGoal;
 
@@ -151,11 +149,8 @@ export function SettingsScreen() {
                 <div className="app-field">
                   <label className="app-field__label">Email</label>
                   <Input
-                    onChange={(event) => {
-                      setProfileNotice(null);
-                      setProfile((current) => ({ ...current, email: event.target.value }));
-                    }}
                     placeholder="you@example.com"
+                    readOnly
                     type="email"
                     value={profile.email}
                   />
@@ -223,7 +218,6 @@ export function SettingsScreen() {
                     updateProfile.isPending
                     || !hasProfileChanges
                     || profile.name.trim().length < 2
-                    || profile.email.trim().length < 5
                   }
                   onClick={() => updateProfile.mutate()}
                   variant="default"
