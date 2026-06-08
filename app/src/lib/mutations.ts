@@ -12,8 +12,8 @@ export const reviewWrongNote = (id: string, quality: ReviewQuality) =>
     intervalDays: number; nextReviewAt: string | null; lapsed: boolean; autoMastered: boolean;
   }>(`/wrong-notes/${id}/review`, { quality });
 
-export const createWrongNote = (body: { problemId: string; errorType: string; insight?: string }) =>
-  post<{ id: string }>('/wrong-notes', body);
+export const createWrongNote = (body: { problemId: string; errorType: string; insight?: string; studentAnswer?: string }) =>
+  post<{ id: string | null; savedWrongNote?: boolean; message?: string; result?: MathHelperSolveResponse }>('/wrong-notes', body);
 
 export type WrongNoteUploadResponse = {
   ok: boolean;

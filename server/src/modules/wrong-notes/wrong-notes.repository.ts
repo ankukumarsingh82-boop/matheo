@@ -302,13 +302,24 @@ export class WrongNotesRepository {
 
   create(userId: string, dto: any) {
     const errorCodes = normalizeErrorCodes(dto.errorCodes, dto.errorType);
-    return this.prisma.wrongNote.create({
-      data: {
+    const data = { ...dto };
+    delete data.studentAnswer;
+    return this.prisma.wrongNote.upsert({
+      where: { userId_problemId: { userId, problemId: dto.problemId } },
+      update: {
+        occurrences: { increment: 1 },
+        errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType ?? ErrorType.OTHER),
+        errorCodes,
+        insight: dto.insight ?? '',
+      },
+      create: {
         userId,
-        ...dto,
+        ...data,
+        insight: dto.insight ?? '',
         errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType ?? ErrorType.OTHER),
         errorCodes,
       },
+      select: { id: true },
     });
   }
 

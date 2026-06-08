@@ -55,6 +55,7 @@ export type MathHelperSolveResponse = {
     attempts: number;
     caution?: string | null;
   };
+  savedWrongNote?: boolean;
 };
 
 export type MathHelperOcrSolveResponse = {

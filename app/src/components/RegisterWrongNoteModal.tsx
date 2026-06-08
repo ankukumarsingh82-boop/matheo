@@ -23,6 +23,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   const [mode, setMode] = useState<Mode>(initialMode);
   const [problemId, setProblemId] = useState('');
   const [insight, setInsight] = useState('');
+  const [studentAnswer, setStudentAnswer] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [analysisResult, setAnalysisResult] = useState<WrongNoteUploadResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -47,7 +48,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     enabled: open && mode === 'text',
   });
 
-  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setFiles([]); setAnalysisResult(null); };
+  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setStudentAnswer(''); setFiles([]); setAnalysisResult(null); };
   const close = () => { reset(); onClose(); };
 
   const selectMode = (nextMode: Mode) => {
@@ -88,9 +89,18 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   };
 
   const createMut = useMutation({
-    mutationFn: () => createWrongNote({ problemId, errorType, insight: insight || undefined }),
-    onSuccess: () => {
-      toast(t('toast.wn.added'), 'success');
+    mutationFn: () => createWrongNote({
+      problemId,
+      errorType,
+      insight: insight.trim() || undefined,
+      studentAnswer: studentAnswer.trim() || undefined,
+    }),
+    onSuccess: (r) => {
+      if (r.savedWrongNote === false) {
+        toast(r.message ?? 'The answer was not marked wrong, so no wrong note was saved.', 'info');
+        return;
+      }
+      toast(r.message ?? t('toast.wn.added'), 'success');
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
@@ -171,6 +181,14 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
             <select value={errorType} onChange={(e) => setErrorType(e.target.value)} style={inputStyle}>
               {ERROR_TYPES.map((et) => <option key={et.key} value={et.key}>{et.label}</option>)}
             </select>
+          </Field>
+          <Field label="Your answer">
+            <input
+              value={studentAnswer}
+              onChange={(e) => setStudentAnswer(e.target.value)}
+              placeholder="e.g. x = 4"
+              style={inputStyle}
+            />
           </Field>
           <Field label={t('wn.regModal.field.note')}>
             <textarea

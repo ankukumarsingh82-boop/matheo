@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
   Camera,
@@ -66,6 +66,7 @@ export function MathHelperScreen() {
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
+  const queryClient = useQueryClient();
 
   const solve = useMutation({
     mutationFn: () =>
@@ -76,6 +77,7 @@ export function MathHelperScreen() {
       }),
     onSuccess: (data) => {
       setSolveResult(data);
+      if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
     },
     onError: (mutationError: unknown) => {
@@ -98,6 +100,7 @@ export function MathHelperScreen() {
         setStudentAnswer(extractedAnswer);
       }
       setSolveResult(data.result);
+      if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
       clearQueuedFiles();
     },
@@ -524,6 +527,12 @@ export function MathHelperScreen() {
       </div>
     </AppScaffold>
   );
+}
+
+function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ['wn-list'] });
+  queryClient.invalidateQueries({ queryKey: ['wn-stats'] });
+  queryClient.invalidateQueries({ queryKey: ['wn-recent'] });
 }
 
 function CircleHelpIcon() {

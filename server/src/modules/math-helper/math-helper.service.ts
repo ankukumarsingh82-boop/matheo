@@ -86,11 +86,37 @@ export class MathHelperService {
       }),
     )) as SolveHelperResponse;
 
-    await this.recordWrongSolveAttempt(userId, dto, response, classLevel).catch((err) => {
+    const savedWrongNote = await this.recordWrongSolveAttempt(userId, dto, response, classLevel).catch((err) => {
       this.logger.warn(`Could not record solved wrong answer: ${(err as Error).message}`);
+      return false;
     });
 
-    return response;
+    return { ...response, savedWrongNote };
+  }
+
+  async evaluateWrongNoteAnswer(userId: string, dto: SolveMathHelperDto) {
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+    ]);
+
+    const response = (await this.request(
+      'POST',
+      '/solve',
+      this.withoutUndefined({
+        classLevel: classLevel ?? 12,
+        question: dto.question,
+        studentAnswer: dto.studentAnswer,
+        studentProfile: profile,
+      }),
+    )) as SolveHelperResponse;
+
+    return {
+      response,
+      shouldSave: this.shouldSaveWrongNote(response),
+      errorCodes: this.errorCodesForResponse(response),
+      insight: this.stepMarkingInsight(response),
+    };
   }
 
   async ocrSolve(

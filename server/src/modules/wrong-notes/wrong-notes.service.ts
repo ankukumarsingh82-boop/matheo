@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ErrorType, NoteStatus, Prisma } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { WrongNotesRepository } from './wrong-notes.repository';
 import { SimilarFinderService } from './services/similar-finder.service';
@@ -9,6 +10,7 @@ import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
 import { ReviewWrongNoteDto } from './dto/review-wrong-note.dto';
 import { Lang } from '../../common/i18n/current-lang.decorator';
 import { MathHelperService } from '../math-helper/math-helper.service';
+import { errorTypeFromErrorCodes, normalizeErrorCodes } from '../../common/utils/error-classification.util';
 
 @Injectable()
 export class WrongNotesService {
@@ -38,8 +40,61 @@ export class WrongNotesService {
     const similar = await this.similar.findSimilar(note.problemId, 5);
     return { ...note, similar };
   }
-  create(userId: string, dto: CreateWrongNoteDto) {
-    return this.repo.create(userId, dto);
+  async create(userId: string, dto: CreateWrongNoteDto) {
+    const studentAnswer = dto.studentAnswer?.trim();
+    if (!studentAnswer) return this.repo.create(userId, dto);
+
+    const problem = await this.prisma.problem.findUnique({
+      where: { id: dto.problemId },
+      select: { id: true, body: true },
+    });
+    if (!problem) throw new NotFoundException('Problem not found');
+
+    const evaluated = await this.mathHelper.evaluateWrongNoteAnswer(userId, {
+      question: problem.body,
+      studentAnswer,
+    });
+    if (!evaluated.shouldSave || !evaluated.response.answer) {
+      return {
+        id: null,
+        savedWrongNote: false,
+        message: 'The submitted answer was not marked wrong, so no wrong note was saved.',
+        result: evaluated.response,
+      };
+    }
+
+    const errorCodes = normalizeErrorCodes(evaluated.errorCodes, dto.errorType as ErrorType);
+    const insight = [dto.insight?.trim(), evaluated.insight]
+      .filter((value): value is string => !!value)
+      .join(' ');
+    const note = await this.prisma.wrongNote.upsert({
+      where: { userId_problemId: { userId, problemId: dto.problemId } },
+      update: {
+        occurrences: { increment: 1 },
+        errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType as ErrorType),
+        errorCodes,
+        insight,
+        insightJson: evaluated.response.stepwiseMarking as Prisma.InputJsonValue,
+        status: NoteStatus.ANALYZING,
+      },
+      create: {
+        userId,
+        problemId: dto.problemId,
+        errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType as ErrorType),
+        errorCodes,
+        insight,
+        insightJson: evaluated.response.stepwiseMarking as Prisma.InputJsonValue,
+        status: NoteStatus.ANALYZING,
+      },
+      select: { id: true },
+    });
+
+    return {
+      ...note,
+      savedWrongNote: true,
+      message: 'Wrong answer detected and saved to wrong notes for review.',
+      result: evaluated.response,
+    };
   }
   async uploadPhoto(
     userId: string,
