@@ -197,7 +197,7 @@ Example format:
 {{
   "answer": "\\(-3\\)",
   "steps": [
-    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{x}\\).",
+    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{{x}}\\).",
     "Step 2: Apply the required theorem/formula using LaTeX notation.",
     "Step 3: Conclude the final answer in LaTeX."
   ],
@@ -257,7 +257,7 @@ Example format:
 {{
   "answer": "\\(-3\\)",
   "steps": [
-    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{x}\\).",
+    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{{x}}\\).",
     "Step 2: Apply the required theorem/formula using LaTeX notation.",
     "Step 3: Conclude the final answer in LaTeX."
   ],
