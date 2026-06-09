@@ -194,15 +194,15 @@ export class MathHelperService {
   ): Promise<boolean> {
     const result = response.result;
     const extracted = response.extracted;
-    if (!result || !extracted?.question || !extracted?.hasStudentWork || !extracted.studentWork)
-      return false;
+    const submittedAnswer = (extracted?.studentWork ?? extracted?.studentAnswer)?.trim();
+    if (!result || !extracted?.question || !submittedAnswer) return false;
 
     return this.recordWrongSolveAttempt(
       userId,
       {
         classLevel,
         question: extracted.question,
-        studentAnswer: extracted.studentWork,
+        studentAnswer: submittedAnswer,
       },
       result,
       classLevel,
@@ -644,13 +644,13 @@ export class MathHelperService {
     extracted: WrongNoteOcrMarkResponse['extracted'],
     savedWrongNote: boolean,
   ): string {
-    if (!extracted?.hasStudentWork) {
-      return 'No student working was detected, so I solved it as a reference question. No wrong note was saved.';
-    }
     if (savedWrongNote) {
       if (response?.isStudentCorrect === false)
         return 'Issue detected and saved to wrong notes for review.';
       return 'Incomplete or missing marking steps detected and saved to wrong notes for review.';
+    }
+    if (!extracted?.hasStudentWork) {
+      return 'No student working was detected, so I solved it as a reference question. No wrong note was saved.';
     }
     if (this.isCompleteStepwiseAnswer(response)) {
       return 'Well done. All required steps are present.';
