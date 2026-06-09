@@ -2103,6 +2103,194 @@
   text-transform: uppercase;
 }
 
+.edvera-main-app .stitch-generated-page__back {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.edvera-main-app .stitch-generated-layout {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(260px, 308px) minmax(0, 1fr);
+}
+
+.edvera-main-app .stitch-generated-rail {
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-generated-summary {
+  position: sticky;
+  top: 20px;
+}
+
+.edvera-main-app .stitch-generated-summary__header,
+.edvera-main-app .stitch-generated-paper__header {
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 14px;
+}
+
+.edvera-main-app .stitch-generated-summary__eyebrow,
+.edvera-main-app .stitch-generated-paper__eyebrow {
+  align-items: center;
+  color: var(--stitch-muted);
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  gap: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-generated-summary__content {
+  display: grid;
+  gap: 16px;
+  padding: 0 18px 18px;
+}
+
+.edvera-main-app .stitch-generated-summary__stats {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .stitch-generated-summary__stat {
+  align-items: center;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.9), rgba(255, 255, 255, 0.96));
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  padding: 12px 14px;
+}
+
+.edvera-main-app .stitch-generated-summary__stat svg {
+  color: var(--stitch-accent);
+}
+
+.edvera-main-app .stitch-generated-summary__stat span {
+  color: var(--stitch-muted);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-generated-summary__stat strong {
+  color: var(--stitch-text);
+  display: block;
+  font-size: 18px;
+  margin-top: 4px;
+}
+
+.edvera-main-app .stitch-generated-summary__focus,
+.edvera-main-app .stitch-generated-summary__actions {
+  display: grid;
+  gap: 12px;
+}
+
+.edvera-main-app .stitch-generated-summary__label {
+  color: var(--stitch-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-generated-summary__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edvera-main-app .stitch-generated-paper {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.edvera-main-app .stitch-generated-paper__header {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.edvera-main-app .stitch-generated-paper__scroll {
+  height: min(72vh, 980px);
+}
+
+.edvera-main-app .stitch-generated-paper__list {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.edvera-main-app .stitch-generated-question {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 246, 241, 0.92));
+}
+
+.edvera-main-app .stitch-generated-question__content {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.edvera-main-app .stitch-generated-question__meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edvera-main-app .stitch-generated-question__meta > span:last-child {
+  color: var(--stitch-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin-left: auto;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-generated-question__body {
+  color: var(--stitch-text);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.edvera-main-app .stitch-generated-question__options {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .stitch-generated-question__option {
+  align-items: start;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding: 12px 14px;
+}
+
+.edvera-main-app .stitch-generated-question__option-label {
+  align-items: center;
+  background: rgba(125, 91, 69, 0.1);
+  border-radius: 999px;
+  color: var(--stitch-accent);
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
 .edvera-main-app .stitch-empty-inline {
   color: var(--stitch-muted);
   font-size: 14px;
@@ -2140,7 +2328,8 @@
   .edvera-main-app .stitch-dashboard-grid,
   .edvera-main-app .stitch-solver-grid,
   .edvera-main-app .stitch-notes-layout,
-  .edvera-main-app .stitch-mocks-grid {
+  .edvera-main-app .stitch-mocks-grid,
+  .edvera-main-app .stitch-generated-layout {
     grid-template-columns: 1fr;
   }
 }
@@ -2242,6 +2431,19 @@
   .edvera-main-app .stitch-dashboard-toolbar__actions {
     justify-content: space-between;
     width: 100%;
+  }
+
+  .edvera-main-app .stitch-generated-summary {
+    position: static;
+  }
+
+  .edvera-main-app .stitch-generated-paper__header {
+    grid-template-columns: 1fr;
+  }
+
+  .edvera-main-app .stitch-generated-paper__scroll {
+    height: auto;
+    max-height: none;
   }
 
   .edvera-main-app .stitch-dashboard-page .stitch-metric-row {

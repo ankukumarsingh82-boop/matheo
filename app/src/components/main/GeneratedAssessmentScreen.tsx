@@ -1,0 +1,229 @@
+import { useEffect, useMemo } from 'react';
+import { ArrowLeft, BookCheck, Clock3, ListChecks, Sparkles } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import type { MathHelperAssessmentQuestion, MathHelperAssessmentResponse } from '../../lib/mathHelper';
+import MathText from '../MathText';
+import { AppScaffold, EmptyState } from './AppScaffold';
+import { TabBar } from './TabBar';
+
+const STORAGE_KEY = 'mathema.generated-assessment';
+
+type GeneratedAssessmentState = {
+  assessment: MathHelperAssessmentResponse;
+  source: 'weekly' | 'chapter';
+};
+
+function isGeneratedAssessmentState(value: unknown): value is GeneratedAssessmentState {
+  const candidate = value as GeneratedAssessmentState | null;
+  return !!candidate?.assessment && Array.isArray(candidate.assessment.questions) && typeof candidate.source === 'string';
+}
+
+function loadStoredAssessment(): GeneratedAssessmentState | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return isGeneratedAssessmentState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function formatQuestionType(value: string) {
+  return value
+    .toLowerCase()
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function formatDifficulty(question: MathHelperAssessmentQuestion) {
+  if (question.difficultyTag?.trim()) {
+    return question.difficultyTag.charAt(0).toUpperCase() + question.difficultyTag.slice(1);
+  }
+  return `Level ${question.difficultyLevel}`;
+}
+
+function formatSourceLabel(source: GeneratedAssessmentState['source']) {
+  return source === 'chapter' ? 'Chapter test' : 'Weekly test';
+}
+
+export function GeneratedAssessmentScreen() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const state = useMemo<GeneratedAssessmentState | null>(() => {
+    if (isGeneratedAssessmentState(location.state)) return location.state;
+    return loadStoredAssessment();
+  }, [location.state]);
+
+  useEffect(() => {
+    if (!state) return;
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }, [state]);
+
+  if (!state) {
+    return (
+      <AppScaffold footer={<TabBar />}>
+        <div className="stitch-page">
+          <header className="stitch-page-header">
+            <div className="stitch-generated-page__back">
+              <Button onClick={() => navigate('/app/mocks')} size="sm" type="button" variant="ghost">
+                <ArrowLeft size={16} />
+                Back to mocks
+              </Button>
+            </div>
+            <h1>Generated paper</h1>
+            <p>There is no active generated paper to review right now.</p>
+          </header>
+          <EmptyState
+            action={(
+              <Button onClick={() => navigate('/app/mocks')} type="button" variant="outline">
+                Open mocks
+              </Button>
+            )}
+            description="Generate a weekly or chapter test from the mocks launchpad and it will open here."
+            title="Nothing queued"
+          />
+        </div>
+      </AppScaffold>
+    );
+  }
+
+  const { assessment, source } = state;
+  const focus = assessment.revisionFocus.filter(Boolean);
+
+  return (
+    <AppScaffold footer={<TabBar />}>
+      <div className="stitch-page stitch-generated-page">
+        <header className="stitch-page-header">
+          <div className="stitch-generated-page__back">
+            <Button onClick={() => navigate('/app/mocks')} size="sm" type="button" variant="ghost">
+              <ArrowLeft size={16} />
+              Back to mocks
+            </Button>
+            <Badge variant="accent">{formatSourceLabel(source)}</Badge>
+          </div>
+          <h1>{assessment.title}</h1>
+          <p>Generated papers now open in their own review workspace so the mocks dashboard stays clean.</p>
+        </header>
+
+        <div className="stitch-generated-layout">
+          <div className="stitch-generated-rail">
+            <Card className="stitch-generated-summary">
+              <CardHeader className="stitch-generated-summary__header">
+                <div className="stitch-generated-summary__eyebrow">
+                  <Sparkles size={14} />
+                  <span>Assessment overview</span>
+                </div>
+                <CardTitle>{assessment.title}</CardTitle>
+                <CardDescription>Review the generated set, then work through it without the mocks page stretching underneath.</CardDescription>
+              </CardHeader>
+              <CardContent className="stitch-generated-summary__content">
+                <div className="stitch-generated-summary__stats">
+                  <div className="stitch-generated-summary__stat">
+                    <ListChecks size={16} />
+                    <div>
+                      <span>Questions</span>
+                      <strong>{assessment.questionCount}</strong>
+                    </div>
+                  </div>
+                  <div className="stitch-generated-summary__stat">
+                    <Clock3 size={16} />
+                    <div>
+                      <span>Duration</span>
+                      <strong>{`${assessment.durationMinutes} min`}</strong>
+                    </div>
+                  </div>
+                  <div className="stitch-generated-summary__stat">
+                    <BookCheck size={16} />
+                    <div>
+                      <span>Class</span>
+                      <strong>{assessment.classLevel ? `Class ${assessment.classLevel}` : 'Adaptive mix'}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="stitch-generated-summary__focus">
+                  <div className="stitch-generated-summary__label">Revision focus</div>
+                  {focus.length ? (
+                    <div className="stitch-generated-summary__chips">
+                      {focus.map((item) => (
+                        <Badge key={item} variant="outline">{item}</Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="stitch-empty-inline">No focus tags were returned for this paper.</div>
+                  )}
+                </div>
+
+                <Separator />
+
+                <div className="stitch-generated-summary__actions">
+                  <Button onClick={() => navigate('/app/mocks')} type="button">
+                    Generate another
+                  </Button>
+                  <Button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} type="button" variant="outline">
+                    Back to top
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="stitch-generated-paper">
+            <CardHeader className="stitch-generated-paper__header">
+              <div>
+                <div className="stitch-generated-paper__eyebrow">Question set</div>
+                <CardTitle>{`${assessment.questionCount} questions`}</CardTitle>
+                <CardDescription>Contained in a dedicated panel instead of the mocks homepage.</CardDescription>
+              </div>
+              <Badge variant="secondary">{`${assessment.durationMinutes} min`}</Badge>
+            </CardHeader>
+            <Separator />
+            <ScrollArea className="stitch-generated-paper__scroll" scrollbars="vertical">
+              <div className="stitch-generated-paper__list">
+                {assessment.questions.map((question, index) => (
+                  <Card className="stitch-generated-question" key={question.questionId || `${question.body}-${index}`}>
+                    <CardContent className="stitch-generated-question__content">
+                      <div className="stitch-generated-question__meta">
+                        <Badge variant="accent">{`Q${index + 1}`}</Badge>
+                        <Badge variant="outline">{formatQuestionType(question.questionType)}</Badge>
+                        <Badge variant="outline">{formatDifficulty(question)}</Badge>
+                        <span>{`~${Math.max(1, Math.ceil(question.estimatedTimeSec / 60))} min`}</span>
+                      </div>
+
+                      <div className="stitch-generated-question__body">
+                        <MathText text={question.body} />
+                      </div>
+
+                      {question.options?.length ? (
+                        <div className="stitch-generated-question__options">
+                          {question.options.map((option, optionIndex) => (
+                            <div className="stitch-generated-question__option" key={`${question.questionId}-${optionIndex}`}>
+                              <span className="stitch-generated-question__option-label">
+                                {String.fromCharCode(65 + optionIndex)}
+                              </span>
+                              <MathText text={option} />
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </ScrollArea>
+          </Card>
+        </div>
+      </div>
+    </AppScaffold>
+  );
+}

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BookOpenCheck, CalendarDays, ClipboardList, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { generateChapterTest, generateWeeklyAssessment, type MathHelperAssessmentResponse } from '../../lib/mathHelper';
+import { generateChapterTest, generateWeeklyAssessment } from '../../lib/mathHelper';
 import { fetchExamResults, fetchMockSummary, fetchTrajectory } from '../../lib/queries';
 import { post } from '../../lib/api';
 import { AppScaffold } from './AppScaffold';
@@ -25,7 +25,6 @@ export function MocksScreen() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [generatedAssessment, setGeneratedAssessment] = useState<MathHelperAssessmentResponse | null>(null);
 
   const summary = useQuery({ queryKey: ['mock-summary'], queryFn: fetchMockSummary });
   const trajectory = useQuery({ queryKey: ['traj'], queryFn: fetchTrajectory });
@@ -34,8 +33,8 @@ export function MocksScreen() {
   const weeklyTest = useMutation({
     mutationFn: () => generateWeeklyAssessment({}),
     onSuccess: (assessment) => {
-      setGeneratedAssessment(assessment);
       setMessage(null);
+      navigate('/app/mocks/generated', { state: { assessment, source: 'weekly' } });
     },
     onError: (error: any) => {
       setMessage(`Could not generate weekly test: ${error?.response?.data?.message ?? 'backend error'}`);
@@ -46,8 +45,8 @@ export function MocksScreen() {
     mutationFn: ({ classLevel, chapter }: { classLevel: number; chapter: string }) =>
       generateChapterTest({ classLevel, chapter }),
     onSuccess: (assessment) => {
-      setGeneratedAssessment(assessment);
       setMessage(null);
+      navigate('/app/mocks/generated', { state: { assessment, source: 'chapter' } });
     },
     onError: (error: any) => {
       setMessage(`Could not generate chapter test: ${error?.response?.data?.message ?? 'backend error'}`);
@@ -259,52 +258,8 @@ export function MocksScreen() {
 
             {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
           </section>
-
-          {generatedAssessment ? <GeneratedAssessmentPanel assessment={generatedAssessment} /> : null}
         </div>
       </div>
     </AppScaffold>
-  );
-}
-
-function GeneratedAssessmentPanel({ assessment }: { assessment: MathHelperAssessmentResponse }) {
-  return (
-    <section className="stitch-surface-card" style={{ display: 'grid', gap: 16 }}>
-      <div className="stitch-card-title stitch-card-title--spread">
-        <div>
-          <h2>{assessment.title}</h2>
-          <div className="stitch-inline-note">
-            {`${assessment.questionCount} questions · ${assessment.durationMinutes} min`}
-          </div>
-        </div>
-        <span className="stitch-pill stitch-pill--accent">Generated</span>
-      </div>
-
-      <div style={{ display: 'grid', gap: 12 }}>
-        {assessment.questions.map((question, index) => (
-          <article
-            key={question.questionId || `${question.body}-${index}`}
-            style={{
-              border: '1px solid var(--stitch-line, rgba(26, 36, 54, 0.12))',
-              borderRadius: 18,
-              padding: 16,
-              background: 'rgba(255,255,255,0.72)',
-            }}
-          >
-            <div className="stitch-inline-note">
-              {`Q${index + 1} · ${question.questionType} · ${question.difficultyTag ?? `Level ${question.difficultyLevel}`}`}
-            </div>
-            <p style={{ color: 'var(--stitch-ink, #1a2436)', lineHeight: 1.6, margin: '8px 0 0' }}>{question.body}</p>
-            {question.options?.length ? (
-              <div style={{ display: 'grid', gap: 6, marginTop: 10 }}>
-                {question.options.map((option) => (
-                  <div key={option} className="stitch-inline-note">{option}</div>
-                ))}
-              </div>
-            ) : null}
-          </article>
-        ))}
-      </div>
-    </section>
   );
 }
