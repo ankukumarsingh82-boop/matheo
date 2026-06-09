@@ -153,7 +153,7 @@ function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
           </p>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('settings.deleteConfirmInput')}
             style={{ padding: '10px 12px', width: '100%', fontSize: 14, border: `1px solid ${DANGER}50`,
-              borderRadius: 4, backgroundColor: BG, outline: 'none', fontFamily: 'JetBrains Mono, monospace' }} />
+              borderRadius: 4, backgroundColor: BG, outline: 'none', fontFamily: 'Source Serif 4, Georgia, serif' }} />
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button onClick={() => { setOpen(false); setTyped(''); }} style={secondaryBtn}>
               {t('common.cancel')}

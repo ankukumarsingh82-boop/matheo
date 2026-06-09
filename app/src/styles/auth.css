@@ -1,0 +1,408 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap');
+
+.edvera-auth {
+  --auth-bg: #fbf9f6;
+  --auth-surface: rgba(255, 255, 255, 0.88);
+  --auth-surface-strong: #ffffff;
+  --auth-border: rgba(26, 36, 54, 0.1);
+  --auth-border-strong: rgba(125, 91, 69, 0.18);
+  --auth-text: #0f172a;
+  --auth-text-soft: #475569;
+  --auth-text-muted: #64748b;
+  --auth-accent: #7d5b45;
+  --auth-accent-deep: #634636;
+  --auth-accent-soft: #f3ebe4;
+  --auth-shadow: 0 30px 70px rgba(15, 23, 42, 0.08);
+  --auth-display: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --auth-body: 'Source Serif 4', Georgia, serif;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(125, 91, 69, 0.14), transparent 26%),
+    radial-gradient(circle at 88% 18%, rgba(148, 163, 184, 0.2), transparent 24%),
+    linear-gradient(180deg, #fdfbf7 0%, var(--auth-bg) 100%);
+  color: var(--auth-text);
+  font-family: var(--auth-body);
+  min-height: 100vh;
+  padding: 28px;
+}
+
+.edvera-auth,
+.edvera-auth * {
+  box-sizing: border-box;
+}
+
+.edvera-auth--center {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.edvera-auth__shell {
+  align-items: stretch;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(320px, 1.05fr) minmax(0, 0.95fr);
+  margin: 0 auto;
+  max-width: 1240px;
+  min-height: min(840px, calc(100vh - 56px));
+}
+
+.edvera-auth__hero,
+.edvera-auth__panel {
+  backdrop-filter: blur(24px);
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  border-radius: 28px;
+  box-shadow: var(--auth-shadow);
+}
+
+.edvera-auth__hero {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 4vh, 42px);
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 30px;
+  position: relative;
+}
+
+.edvera-auth__hero::before {
+  background:
+    linear-gradient(rgba(125, 91, 69, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 91, 69, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: '';
+  inset: 0;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent 82%);
+  pointer-events: none;
+  position: absolute;
+}
+
+.edvera-auth__hero > * {
+  position: relative;
+}
+
+.edvera-auth__brand {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: flex-start;
+}
+
+.edvera-auth__badge,
+.edvera-auth__eyebrow,
+.edvera-auth__meta-label,
+.edvera-auth__meta-value {
+  color: var(--auth-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edvera-auth__badge {
+  background: rgba(125, 91, 69, 0.08);
+  border: 1px solid rgba(125, 91, 69, 0.14);
+  border-radius: 999px;
+  line-height: 1;
+  padding: 8px 12px;
+}
+
+.edvera-auth__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 22rem;
+}
+
+.edvera-auth__headline h1,
+.edvera-auth__headline h2,
+.edvera-auth__panel h1,
+.edvera-auth__panel h2 {
+  font-family: var(--auth-display);
+  font-size: clamp(3.2rem, 5vw, 5.6rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  margin: 0;
+}
+
+.edvera-auth__headline p,
+.edvera-auth__supporting,
+.edvera-auth__panel-intro p,
+.edvera-auth__status,
+.edvera-auth__divider span {
+  color: var(--auth-text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.edvera-auth__visual {
+  align-items: end;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 8px;
+  width: 100%;
+}
+
+.edvera-auth__visual-art {
+  align-self: flex-end;
+  background: #eadfd2;
+  border: 1px solid rgba(125, 91, 69, 0.14);
+  border-radius: 26px;
+  box-shadow: 0 18px 36px rgba(99, 70, 54, 0.12);
+  min-height: clamp(300px, 42vh, 430px);
+  overflow: hidden;
+  width: 100%;
+}
+
+.edvera-auth__visual-image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+}
+
+.edvera-auth__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  justify-content: center;
+  padding: 34px;
+}
+
+.edvera-auth__nav {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.edvera-auth__back {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--auth-text-soft);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--auth-body);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  padding: 0;
+}
+
+.edvera-auth__back:hover {
+  color: var(--auth-accent);
+}
+
+.edvera-auth__panel-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edvera-auth__panel-intro h1,
+.edvera-auth__panel-intro h2 {
+  font-size: clamp(2.5rem, 4vw, 4rem);
+}
+
+.edvera-auth__body,
+.edvera-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.edvera-auth__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edvera-auth__field label {
+  color: var(--auth-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edvera-auth__field input,
+.edvera-auth__field select {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--auth-border);
+  border-radius: 14px;
+  color: var(--auth-text);
+  font-family: var(--auth-body);
+  font-size: 16px;
+  min-height: 54px;
+  outline: none;
+  padding: 0 16px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.edvera-auth__field input:focus,
+.edvera-auth__field select:focus {
+  background: #fff;
+  border-color: rgba(125, 91, 69, 0.36);
+  box-shadow: 0 0 0 4px rgba(125, 91, 69, 0.1);
+}
+
+.edvera-auth__field input::placeholder {
+  color: #94a3b8;
+}
+
+.edvera-auth__button,
+.edvera-auth__link-button {
+  align-items: center;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--auth-body);
+  font-size: 16px;
+  font-weight: 600;
+  gap: 10px;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 18px;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.edvera-auth__button {
+  background: linear-gradient(135deg, var(--auth-accent), var(--auth-accent-deep));
+  box-shadow: 0 18px 34px rgba(99, 70, 54, 0.2);
+  color: #fff;
+}
+
+.edvera-auth__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.edvera-auth__button:not(:disabled):hover,
+.edvera-auth__link-button:hover {
+  transform: translateY(-1px);
+}
+
+.edvera-auth__link-button {
+  background: transparent;
+  color: var(--auth-accent);
+  min-height: auto;
+  padding: 0;
+}
+
+.edvera-auth__subtle-link {
+  color: var(--auth-text-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.edvera-auth__divider {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.edvera-auth__divider::before,
+.edvera-auth__divider::after {
+  background: var(--auth-border);
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.edvera-auth__google {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.edvera-auth__error,
+.edvera-auth__success {
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 14px 16px;
+}
+
+.edvera-auth__error {
+  background: rgba(125, 91, 69, 0.1);
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  color: var(--auth-accent-deep);
+}
+
+.edvera-auth__success {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.16);
+  color: #166534;
+}
+
+.edvera-auth__footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.edvera-auth__footer--center {
+  justify-content: center;
+}
+
+.edvera-auth__shell--entry {
+  grid-template-columns: minmax(360px, 1.08fr) minmax(0, 0.92fr);
+}
+
+.edvera-auth__entry-card {
+  background: var(--auth-surface-strong);
+  border: 1px solid var(--auth-border);
+  border-radius: 24px;
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.edvera-auth__step {
+  color: var(--auth-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1023px) {
+  .edvera-auth {
+    padding: 16px;
+  }
+
+  .edvera-auth__shell,
+  .edvera-auth__shell--entry {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .edvera-auth__hero,
+  .edvera-auth__panel {
+    padding: 24px 20px;
+  }
+
+  .edvera-auth__visual {
+    justify-content: flex-start;
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .edvera-auth__headline h1,
+  .edvera-auth__headline h2 {
+    font-size: clamp(2.6rem, 12vw, 4.2rem);
+  }
+
+  .edvera-auth__visual-art {
+    min-height: 240px;
+  }
+}

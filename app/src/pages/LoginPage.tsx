@@ -1,11 +1,13 @@
-/* LoginPage — sage-themed mobile-app login. */
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { FormEvent } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { Glyph } from '../components/onboarding/Glyph';
+import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
+import { useAuth } from '../context/AuthContext';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
+import '../styles/auth.css';
 import '../styles/onboarding.css';
+
+const GOOGLE_BUTTON_WIDTH = 360;
 
 export default function LoginPage() {
   const { user, ready, login, loginWithGoogle } = useAuth();
@@ -21,15 +23,15 @@ export default function LoginPage() {
     if (ready && user) navigate('/app', { replace: true });
   }, [ready, user, navigate]);
 
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setErr(null);
     setBusy(true);
     try {
       await login(email, password);
       navigate('/app', { replace: true });
-    } catch (e: any) {
-      setErr(e?.response?.data?.error?.message ?? e?.message ?? 'Login failed');
+    } catch (error: any) {
+      setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Login failed');
     } finally {
       setBusy(false);
     }
@@ -51,9 +53,9 @@ export default function LoginPage() {
   useEffect(() => {
     if (!googleClientId || !gsiRef.current) return;
     const init = () => {
-      const g = (window as any).google;
-      if (!g?.accounts?.id) return;
-      g.accounts.id.initialize({
+      const google = (window as any).google;
+      if (!google?.accounts?.id) return;
+      google.accounts.id.initialize({
         client_id: googleClientId,
         callback: async (resp: { credential: string }) => {
           setErr(null);
@@ -61,148 +63,113 @@ export default function LoginPage() {
           try {
             const result = await loginWithGoogle(resp.credential);
             navigate(result.onboardingRequired ? '/onboarding?resume=1&from=google' : '/app', { replace: true });
-          } catch (e: any) {
-            setErr(e?.response?.data?.error?.message ?? 'Google sign-in failed');
+          } catch (error: any) {
+            setErr(error?.response?.data?.error?.message ?? 'Google sign-in failed');
           } finally {
             setBusy(false);
           }
         },
       });
-      g.accounts.id.renderButton(gsiRef.current, {
+      google.accounts.id.renderButton(gsiRef.current, {
         theme: 'outline',
         size: 'large',
-        width: 280,
+        width: GOOGLE_BUTTON_WIDTH,
         text: 'continue_with',
       });
     };
+
     if ((window as any).google?.accounts?.id) {
       init();
       return;
     }
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.defer = true;
-    s.onload = init;
-    document.body.appendChild(s);
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = init;
+    document.body.appendChild(script);
   }, [googleClientId, loginWithGoogle, navigate]);
 
   if (!ready) {
     return (
-      <div className="mathema-app" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span className="caption">Loading…</span>
+      <div className="edvera-auth edvera-auth--center">
+        <span className="edvera-auth__status">Loading…</span>
       </div>
     );
   }
 
   return (
-    <div className="mathema-app">
-      <div className="mathema-viewport">
-        <div className="mathema-phone">
-          <div className="screen">
-            <div style={{ padding: '20px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Glyph.Logo accent="var(--p-ink)" />
-              <span className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em' }}>NCERT · 7–12</span>
-            </div>
+    <AuthShell
+      description="Sign in to continue."
+      eyebrow="Welcome Back"
+      title="Sign in to EdVera"
+      footer={
+        <>
+          <Link className="edvera-auth__link-button" to="/onboarding">
+            Start setup
+          </Link>
+          <Link className="edvera-auth__subtle-link" to="/forgot-password">
+            Forgot your password?
+          </Link>
+        </>
+      }
+      hero={<LoginHero />}
+    >
+      <form className="edvera-auth__form" onSubmit={onSubmit}>
+        <AuthField
+          autoComplete="email"
+          label="Email"
+          placeholder="you@example.com"
+          type="email"
+          value={email}
+          onChange={setEmail}
+        />
+        <AuthField
+          autoComplete="current-password"
+          label="Password"
+          placeholder="Enter your password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+        />
 
-            <div className="screen-body" style={{ gap: 24, paddingTop: 32 }}>
-              <div>
-                <span className="eyebrow">Welcome back</span>
-                <h1 className="display" style={{ marginTop: 10, fontSize: 36, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
-                  <span>Sign in to</span>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 54, lineHeight: 1, letterSpacing: '-0.03em' }}>EdVera</span>
-                </h1>
-                <p className="subtitle">Pick up where you left off — your progress and notes are saved.</p>
-              </div>
+        {err ? <div className="edvera-auth__error">{err}</div> : null}
 
-              <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div className="field">
-                  <label>Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                  />
-                </div>
-                <div className="field">
-                  <label>Password</label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    placeholder="••••••"
-                  />
-                </div>
-                {err && (
-                  <div style={{ color: 'var(--p-danger)', fontSize: 13 }}>{err}</div>
-                )}
-                <button className="btn" type="submit" disabled={busy} style={{ marginTop: 4 }}>
-                  {busy ? 'Signing in…' : 'Sign in'}
-                  <Glyph.ChevronR />
-                </button>
-              </form>
+        <button className="edvera-auth__button" disabled={busy} type="submit">
+          {busy ? 'Signing in…' : 'Sign in'}
+          <Glyph.ChevronR />
+        </button>
+      </form>
 
-              {googleClientId && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />
-                    <span className="caption" style={{ fontSize: 11 }}>OR</span>
-                    <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />
-                  </div>
-                  <div ref={gsiRef} style={{ display: 'flex', justifyContent: 'center' }} />
-                </div>
-              )}
-
-              <div style={{ flex: 1 }} />
-
-              <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <Link to="/onboarding" style={{ color: 'var(--p-primary)', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
-                  Start setup →
-                </Link>
-                <Link to="/forgot-password" style={{ color: 'var(--p-muted)', fontSize: 12, textDecoration: 'none' }}>
-                  Forgot your password?
-                </Link>
-              </div>
-            </div>
+      {googleClientId ? (
+        <>
+          <div className="edvera-auth__divider">
+            <span>Or continue with Google</span>
           </div>
-        </div>
-      </div>
-    </div>
+          <div className="edvera-auth__google" ref={gsiRef} />
+        </>
+      ) : null}
+    </AuthShell>
   );
 }
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+function LoginHero() {
   return (
-    <div className="mathema-app">
-      <div className="mathema-viewport">
-        <div className="mathema-phone">
-          <div className="screen">
-            <div style={{ padding: '20px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Glyph.Logo accent="var(--p-ink)" />
-              <span className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em' }}>{subtitle}</span>
-            </div>
-            <div className="screen-body" style={{ gap: 24, paddingTop: 32 }}>
-              <div>
-                <span className="eyebrow">{subtitle}</span>
-                <h1 className="title" style={{ marginTop: 10, fontSize: 28 }}>{title}</h1>
-              </div>
-              {children}
-            </div>
-          </div>
-        </div>
+    <>
+      <div className="edvera-auth__brand">
+        <Glyph.Logo accent="var(--auth-text)" />
+        <span className="edvera-auth__badge">Workspace Access</span>
       </div>
-    </div>
-  );
-}
 
-export function Field({ label, type = 'text', value, onChange }: { label: string; type?: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="field">
-      <label>{label}</label>
-      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
+      <div className="edvera-auth__headline">
+        <span className="edvera-auth__eyebrow">Account Access</span>
+        <h2>Sign in</h2>
+      </div>
+
+      <div className="edvera-auth__visual">
+        <AuthHeroArtwork alt="Sunlit study desk with open mathematics notebook" />
+      </div>
+    </>
   );
 }

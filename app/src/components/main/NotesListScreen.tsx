@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BookMarked, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { fetchPatterns, fetchWrongNotes, fetchWrongNotesStats } from '../../lib/queries';
 import MathText from '../MathText';
 import WrongNoteDetailModal from '../WrongNoteDetailModal';
@@ -99,7 +101,11 @@ export function NotesListScreen() {
               <p className="stitch-pattern-card__body">
                 {patterns.data?.[0]?.desc ?? 'Recurring slips show up here.'}
               </p>
-              {patterns.data?.[0]?.title ? <span className="stitch-pill stitch-pill--muted">{patterns.data[0].title}</span> : null}
+              {patterns.data?.[0]?.title ? (
+                <Badge className="stitch-pattern-card__badge" variant="outline">
+                  {patterns.data[0].title}
+                </Badge>
+              ) : null}
               <button className="stitch-link-button" onClick={() => navigate('/app/report')} type="button">
                 Review
               </button>
@@ -136,8 +142,15 @@ export function NotesListScreen() {
               >
                 <div className="stitch-note-card__meta">
                   <div className="stitch-note-card__badges">
-                    <span className={`stitch-status-badge stitch-status-badge--${note.status.toLowerCase()}`}>{note.status}</span>
-                    <span className="stitch-pill stitch-pill--muted">{note.unit}</span>
+                    <Badge
+                      className={`stitch-status-badge stitch-status-badge--${note.status.toLowerCase()}`}
+                      variant="secondary"
+                    >
+                      {formatStatusLabel(note.status)}
+                    </Badge>
+                    <Badge className="stitch-note-card__unit" variant="outline">
+                      {note.unit}
+                    </Badge>
                   </div>
                   <span>{index === 0 ? 'Latest' : 'Earlier'}</span>
                 </div>
@@ -182,9 +195,11 @@ export function NotesListScreen() {
 
 function StatCard({ label, tone, value }: { label: string; tone?: 'accent'; value: string }) {
   return (
-    <div className="stitch-surface-card stitch-stat-block">
-      <span>{label}</span>
-      <strong className={tone === 'accent' ? 'stitch-stat-block__value stitch-stat-block__value--accent' : 'stitch-stat-block__value'}>{value}</strong>
-    </div>
+    <Card className="stitch-surface-card stitch-card-shell stitch-stat-block">
+      <CardContent className="stitch-card-shell__content stitch-stat-block__content">
+        <span>{label}</span>
+        <strong className={tone === 'accent' ? 'stitch-stat-block__value stitch-stat-block__value--accent' : 'stitch-stat-block__value'}>{value}</strong>
+      </CardContent>
+    </Card>
   );
 }

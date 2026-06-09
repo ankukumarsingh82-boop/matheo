@@ -6,7 +6,9 @@ import { track } from '../lib/analytics';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import { useT, Lang } from '../lib/i18n';
 import type { GradeLevel } from '../lib/queries';
+import { AuthHeroArtwork } from '../components/auth/AuthFrame';
 import { Glyph } from '../components/onboarding/Glyph';
+import '../styles/auth.css';
 import '../styles/onboarding.css';
 
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
@@ -202,15 +204,15 @@ export default function OnboardingPage() {
   const copy = useMemo(() => {
     const languageName = flowLang === 'hi' ? 'Hindi' : 'English';
     return {
-      welcomeEyebrow: flowLang === 'hi' ? 'शुरुआत' : 'Fast setup',
+      welcomeEyebrow: flowLang === 'hi' ? 'शुरू करें' : 'Start',
       welcomeTitle:
         flowLang === 'hi'
-          ? 'पहले पाँच मिनट में शुरू करें।'
-          : 'Get to value in five minutes.',
+          ? 'अपना खाता बनाएं।'
+          : 'Create your account.',
       welcomeBody:
         flowLang === 'hi'
-          ? 'खाता बनाएं और अपना पहला अध्ययन पथ तुरंत शुरू करें।'
-          : 'Create your account and start learning without the long quiz upfront.',
+          ? 'जारी रखने के लिए ईमेल या Google चुनें।'
+          : 'Choose email or Google to continue.',
       languageCaption: `Interface language: ${languageName}`,
       roleTitle: flowLang === 'hi' ? 'आप EdVera का उपयोग किस तरह करेंगे?' : 'How will you use EdVera?',
       profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
@@ -317,6 +319,14 @@ export default function OnboardingPage() {
     navigate('/app', { replace: true });
   }
 
+  function goBackFromOnboardingStart() {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate('/login');
+  }
+
   if (!ready || booting) {
     return (
       <div className="mathema-app" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -326,14 +336,15 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="mathema-app">
-      <div className="mathema-viewport">
-        <div className="mathema-phone">
+    <>
+      {(step === 'welcome' || step === 'account') ? (
+        <>
           {step === 'welcome' && (
             <WelcomeScreen
               body={copy.welcomeBody}
               eyebrow={copy.welcomeEyebrow}
               languageCaption={copy.languageCaption}
+              onBack={goBackFromOnboardingStart}
               onNext={() => setStep('account')}
               title={copy.welcomeTitle}
             />
@@ -343,6 +354,7 @@ export default function OnboardingPage() {
               confirmPassword={confirmPassword}
               email={email}
               flowLang={flowLang}
+              onBack={() => setStep('welcome')}
               onEmailChange={setEmail}
               onLangChange={setFlowLang}
               onPasswordChange={setPassword}
@@ -352,7 +364,12 @@ export default function OnboardingPage() {
               password={password}
             />
           )}
-          {step === 'role' && (
+        </>
+      ) : (
+        <div className="mathema-app">
+          <div className="mathema-viewport">
+            <div className="mathema-phone">
+              {step === 'role' && (
             <RoleScreen
               role={role}
               onRoleChange={setRole}
@@ -421,9 +438,11 @@ export default function OnboardingPage() {
               finishLabel={copy.finish}
             />
           )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
 
@@ -432,48 +451,52 @@ function WelcomeScreen({
   title,
   body,
   languageCaption,
+  onBack,
   onNext,
 }: {
   eyebrow: string;
   title: string;
   body: string;
   languageCaption: string;
+  onBack: () => void;
   onNext: () => void;
 }) {
   return (
-    <div className="screen">
-      <div style={{ padding: '20px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Glyph.Logo accent="var(--p-ink)" />
-        <span className="caption" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em' }}>NCERT · 7–12</span>
-      </div>
-      <div className="screen-body" style={{ paddingTop: 28, gap: 24 }}>
-        <div className="hero-glyph">
-          <div className="grid-bg" />
-          <div style={{ position: 'absolute', inset: 0, padding: '20px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.12em', opacity: 0.8 }}>FAST PATH</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, opacity: 0.6 }}>~5 min</span>
-            </div>
-            <div style={{ flex: 1, marginTop: -8 }}>
-              <Glyph.WelcomeHero accent="#fff" />
-            </div>
+    <div className="edvera-auth">
+      <div className="edvera-auth__shell edvera-auth__shell--entry">
+        <aside className="edvera-auth__hero">
+          <div className="edvera-auth__brand">
+            <Glyph.Logo accent="var(--auth-text)" />
+            <span className="edvera-auth__badge">NCERT 7-12</span>
           </div>
-        </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <span className="eyebrow">{eyebrow}</span>
-          <h1 className="display" style={{ marginTop: 10 }}>{title}</h1>
-          <p className="subtitle" style={{ maxWidth: 320 }}>{body}</p>
-          <p className="caption" style={{ marginTop: 10 }}>{languageCaption}</p>
-        </div>
-      </div>
-      <div className="screen-foot">
-        <button className="btn" onClick={onNext}>
-          Continue
-          <Glyph.ChevronR />
-        </button>
-        <Link to="/login" className="btn text" style={{ textDecoration: 'none', justifyContent: 'center' }}>
-          I already have an account
-        </Link>
+          <div className="edvera-auth__headline">
+            <span className="edvera-auth__eyebrow">Start</span>
+            <h2>{title}</h2>
+            <span className="edvera-auth__supporting">{languageCaption}</span>
+          </div>
+          <div className="edvera-auth__visual">
+            <AuthHeroArtwork alt="Sunlit mathematics study setup by a window" />
+          </div>
+        </aside>
+
+        <section className="edvera-auth__panel">
+          <AuthStepBackButton onBack={onBack} />
+          <div className="edvera-auth__panel-intro">
+            <span className="edvera-auth__eyebrow">{eyebrow}</span>
+            <h1>Create your account</h1>
+            <p>Continue with email or Google.</p>
+          </div>
+          <div className="edvera-auth__entry-card">
+            <span className="edvera-auth__step">Step 01</span>
+            <button className="edvera-auth__button" onClick={onNext}>
+              Continue
+              <Glyph.ChevronR />
+            </button>
+            <Link className="edvera-auth__subtle-link" to="/login">
+              I already have an account
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -484,6 +507,7 @@ function AccountScreen({
   password,
   confirmPassword,
   flowLang,
+  onBack,
   onEmailChange,
   onPasswordChange,
   onConfirmPasswordChange,
@@ -495,6 +519,7 @@ function AccountScreen({
   password: string;
   confirmPassword: string;
   flowLang: Lang;
+  onBack: () => void;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onConfirmPasswordChange: (value: string) => void;
@@ -543,7 +568,7 @@ function AccountScreen({
       google.accounts.id.renderButton(gsiRef.current, {
         theme: 'outline',
         size: 'large',
-        width: 280,
+        width: 360,
         text: 'signup_with',
       });
     };
@@ -565,82 +590,104 @@ function AccountScreen({
   const strengthTone = password.length >= 12 ? '#5A8A45' : password.length >= 8 ? '#B07C2A' : '#C25E2E';
 
   return (
-    <div className="screen">
-      <TopScaffold step={0} total={3} showBack={false} />
-      <div className="screen-body" style={{ gap: 20 }}>
-        <div>
-          <span className="eyebrow">Step 01 · Account</span>
-          <h2 className="title" style={{ marginTop: 10 }}>Create your account</h2>
-          <p className="subtitle">We only need your email and password to get you into the app.</p>
-        </div>
+    <div className="edvera-auth">
+      <div className="edvera-auth__shell edvera-auth__shell--entry">
+        <aside className="edvera-auth__hero">
+          <div className="edvera-auth__brand">
+            <Glyph.Logo accent="var(--auth-text)" />
+            <span className="edvera-auth__badge">Google + Email</span>
+          </div>
+          <div className="edvera-auth__headline">
+            <span className="edvera-auth__eyebrow">Step 01</span>
+            <h2>Create your account</h2>
+          </div>
+          <div className="edvera-auth__visual">
+            <AuthHeroArtwork alt="Open notebook and book on a warm study desk" />
+          </div>
+        </aside>
 
-        <LanguagePicker value={flowLang} onChange={onLangChange} />
+        <section className="edvera-auth__panel">
+          <AuthStepBackButton onBack={onBack} />
+          <div className="edvera-auth__panel-intro">
+            <span className="edvera-auth__eyebrow">Step 01 · Account</span>
+            <h1>Create your account</h1>
+            <p>Enter your email and password, or use Google.</p>
+          </div>
 
-        <div className="field">
-          <label>Email</label>
-          <input type="email" autoComplete="email" value={email} onChange={(e) => onEmailChange(e.target.value)} placeholder="you@example.com" />
-        </div>
-        <div className="field">
-          <label>Password</label>
-          <input type="password" autoComplete="new-password" value={password} onChange={(e) => onPasswordChange(e.target.value)} placeholder="At least 8 characters" />
-          <span className="caption" style={{ color: strengthTone, marginTop: 6 }}>{`Strength: ${strengthLabel}`}</span>
-        </div>
-        <div className="field">
-          <label>Confirm password</label>
-          <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => onConfirmPasswordChange(e.target.value)} placeholder="Re-enter password" />
-        </div>
+          <div className="edvera-auth__body">
+            <LanguagePicker value={flowLang} onChange={onLangChange} />
 
-        {err && <div style={{ color: 'var(--p-danger)', fontSize: 13 }}>{err}</div>}
-
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            setErr(null);
-            setBusy(true);
-            try {
-              await onSubmit();
-            } catch (error: any) {
-              const message = apiErrorMessage(error, 'Could not create account');
-              setErr(
-                message === 'email already used'
-                  ? 'That email already has an account. Sign in instead, or use Google if you created it there.'
-                  : message,
-              );
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Working…' : 'Continue with email'}
-          <Glyph.ChevronR />
-        </button>
-
-        {googleClientId && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
-              <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />
-              <span className="caption" style={{ fontSize: 11 }}>OR</span>
-              <div style={{ flex: 1, height: 1, background: 'var(--p-border)' }} />
+            <div className="edvera-auth__form">
+              <div className="edvera-auth__field">
+                <label>Email</label>
+                <input autoComplete="email" placeholder="you@example.com" type="email" value={email} onChange={(e) => onEmailChange(e.target.value)} />
+              </div>
+              <div className="edvera-auth__field">
+                <label>Password</label>
+                <input autoComplete="new-password" placeholder="At least 8 characters" type="password" value={password} onChange={(e) => onPasswordChange(e.target.value)} />
+                <span className="edvera-auth__supporting" style={{ color: strengthTone }}>{`Strength: ${strengthLabel}`}</span>
+              </div>
+              <div className="edvera-auth__field">
+                <label>Confirm password</label>
+                <input autoComplete="new-password" placeholder="Re-enter password" type="password" value={confirmPassword} onChange={(e) => onConfirmPasswordChange(e.target.value)} />
+              </div>
             </div>
-            <div ref={gsiRef} style={{ display: 'flex', justifyContent: 'center' }} />
-          </>
-        )}
 
-        <div style={{ flex: 1 }} />
+            {err ? <div className="edvera-auth__error">{err}</div> : null}
 
-        <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--p-muted)' }}>
-          Already have an account?{' '}
-          <button
-            type="button"
-            className="btn text"
-            style={{ width: 'auto', padding: 0, display: 'inline-flex' }}
-            onClick={() => navigate('/login')}
-          >
-            Sign in
-          </button>
-        </div>
+            <button
+              className="edvera-auth__button"
+              disabled={busy}
+              onClick={async () => {
+                setErr(null);
+                setBusy(true);
+                try {
+                  await onSubmit();
+                } catch (error: any) {
+                  const message = apiErrorMessage(error, 'Could not create account');
+                  setErr(
+                    message === 'email already used'
+                      ? 'That email already has an account. Sign in instead, or use Google if you created it there.'
+                      : message,
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? 'Working…' : 'Continue with email'}
+              <Glyph.ChevronR />
+            </button>
+
+            {googleClientId ? (
+              <>
+                <div className="edvera-auth__divider">
+                  <span>Or sign up with Google</span>
+                </div>
+                <div className="edvera-auth__google" ref={gsiRef} />
+              </>
+            ) : null}
+
+            <div className="edvera-auth__footer edvera-auth__footer--center">
+              <span className="edvera-auth__status">Already have an account?</span>
+              <button className="edvera-auth__link-button" onClick={() => navigate('/login')} type="button">
+                Sign in
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
+    </div>
+  );
+}
+
+function AuthStepBackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="edvera-auth__nav">
+      <button className="edvera-auth__back" onClick={onBack} type="button">
+        <Glyph.ArrowL />
+        Back
+      </button>
     </div>
   );
 }
@@ -672,7 +719,7 @@ function RoleScreen({
         <div>
           <span className="eyebrow">Step 02 · Role</span>
           <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">This only changes the app shape. Child linking and institute setup happen after you enter the app.</p>
+          <p className="subtitle">Choose the account type.</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {options.map((option) => {
@@ -777,7 +824,7 @@ function ProfileScreen({
         <div>
           <span className="eyebrow">Step 03 · Basics</span>
           <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">We’ll keep the rest optional so you can start using the app right away.</p>
+          <p className="subtitle">Add the basics to continue.</p>
         </div>
 
         <div className="field">

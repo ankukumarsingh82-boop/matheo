@@ -261,7 +261,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
                 </div>
                 {files.map((file, index) => (
                   <div key={fileKey(file)} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', padding: '8px 9px', background: '#EFEBDF', border: '1px solid #14285018', borderRadius: 4 }}>
-                    <span style={{ minWidth: 0, fontSize: 11, color: '#142850', fontFamily: 'JetBrains Mono, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ minWidth: 0, fontSize: 11, color: '#142850', fontFamily: 'Source Serif 4, Georgia, serif', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {index + 1}. {file.name} · {(file.size / 1024).toFixed(1)}KB
                     </span>
                     <button type="button" onClick={() => removeFile(index)} style={{ border: 'none', background: 'transparent', color: '#C25E2E', cursor: 'pointer', fontSize: 11 }}>
@@ -332,7 +332,7 @@ function WrongNoteMarkingResult({ data }: { data: WrongNoteUploadResponse }) {
       {marking && (
         <div style={{ fontSize: 13, color: '#142850', lineHeight: 1.6 }}>
           <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
-          {allPresent ? 'All required steps are present.' : marking.overallFeedback}
+          <MathText mode="llm-math" text={allPresent ? 'All required steps are present.' : (marking.overallFeedback ?? '')} />
         </div>
       )}
       {missing.length > 0 && (
@@ -357,7 +357,7 @@ function StepFeedbackList({ title, items, tone }: { title: string; items: string
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {items.map((item, index) => (
           <div key={index} style={{ padding: '8px 10px', borderRadius: 4, background: tone === 'warn' ? '#FFF8E1' : '#FFFFFF80', border: '1px solid #14285014', fontSize: 12.5, lineHeight: 1.55 }}>
-            <MathText text={item} />
+            <MathText mode="llm-math" text={item} />
           </div>
         ))}
       </div>

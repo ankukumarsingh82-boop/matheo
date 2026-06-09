@@ -33,7 +33,7 @@ export default function MockExamResultModal({ result, onClose }: Props) {
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                   <span style={{
                     fontSize: 32, fontWeight: 500, letterSpacing: '-0.04em',
-                    fontFamily: 'JetBrains Mono, monospace', color: s.color,
+                    fontFamily: 'Source Serif 4, Georgia, serif', color: s.color,
                   }}>
                     {s.value}
                   </span>

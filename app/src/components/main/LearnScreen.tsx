@@ -2,6 +2,9 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ArrowRight, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fetchConceptLessons, fetchMe, type ConceptLessonSummary, type NcertClass } from '../../lib/queries';
 import { AppScaffold } from './AppScaffold';
 import { CurriculumModuleCard } from './curriculum/CurriculumModuleCard';
@@ -128,19 +131,22 @@ export function LearnScreen() {
           </div>
         </header>
 
-        <div className="stitch-filter-tabs">
-          {filters.map((item) => (
-            <button
-              key={item.value}
-              className={item.value === filter ? 'stitch-filter-tabs__item stitch-filter-tabs__item--active' : 'stitch-filter-tabs__item'}
-              onClick={() => setFilter(item.value)}
-              type="button"
-            >
-              {item.label}
-              {item.value === 'needs-review' && stats.review > 0 ? <span className="stitch-filter-tabs__count">{stats.review}</span> : null}
-            </button>
-          ))}
-        </div>
+        <Tabs onValueChange={(value) => setFilter(value as LessonFilter)} value={filter}>
+          <div className="stitch-filter-tabs">
+            <TabsList className="stitch-filter-tabs__list">
+              {filters.map((item) => (
+                <TabsTrigger key={item.value} className="stitch-filter-tabs__trigger" value={item.value}>
+                  {item.label}
+                  {item.value === 'needs-review' && stats.review > 0 ? (
+                    <Badge className="stitch-filter-tabs__count" variant="secondary">
+                      {stats.review}
+                    </Badge>
+                  ) : null}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </Tabs>
 
         <div className="stitch-curriculum-layout">
           <div className="stitch-curriculum-layout__aside">
@@ -250,5 +256,9 @@ function CardContentBlock({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={`stitch-surface-card ${className ?? ''}`.trim()}>{children}</div>;
+  return (
+    <Card className={`stitch-surface-card stitch-card-shell ${className ?? ''}`.trim()}>
+      <CardContent className="stitch-card-shell__content">{children}</CardContent>
+    </Card>
+  );
 }

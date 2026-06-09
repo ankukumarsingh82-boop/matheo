@@ -4,8 +4,14 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
+const SERVER_DIR = path.join(ROOT, 'server');
 const SCHEMA = path.join(ROOT, 'server', 'prisma', 'schema.prisma');
 const GENERATED = path.join(ROOT, 'node_modules', '.prisma', 'client', 'index.js');
+const PRISMA_BIN_NAME = process.platform === 'win32' ? 'prisma.cmd' : 'prisma';
+const PRISMA_BIN = [
+  path.join(ROOT, 'node_modules', '.bin', PRISMA_BIN_NAME),
+  path.join(SERVER_DIR, 'node_modules', '.bin', PRISMA_BIN_NAME),
+].find((file) => fs.existsSync(file));
 
 function exists(file) {
   return fs.existsSync(file);
@@ -27,12 +33,20 @@ if (!shouldGenerate()) {
 }
 
 console.log('[prisma] generating client');
-
-const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const result = spawnSync(command, ['-w', 'server', 'run', 'prisma:generate'], {
-  cwd: ROOT,
+if (!PRISMA_BIN) {
+  console.error('[prisma] could not find the local prisma binary');
+  process.exit(1);
+}
+const command = process.platform === 'win32' ? 'cmd.exe' : PRISMA_BIN;
+const args = process.platform === 'win32' ? ['/d', '/s', '/c', `${PRISMA_BIN} generate`] : ['generate'];
+const result = spawnSync(command, args, {
+  cwd: SERVER_DIR,
   encoding: 'utf8',
   stdio: 'pipe',
+  env: {
+    ...process.env,
+    PRISMA_SKIP_ENGINE_CHECK: '1',
+  },
 });
 
 if (result.stdout) process.stdout.write(result.stdout);

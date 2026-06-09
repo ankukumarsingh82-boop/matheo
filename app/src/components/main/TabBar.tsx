@@ -184,11 +184,10 @@ export function TabBar({
     <>
       <aside className="stitch-rail" aria-label="Primary">
         <div className="stitch-rail__brand">
-          <div className="stitch-rail__brand-mark">E</div>
-          <div>
+          <button className="stitch-rail__brand-lockup" onClick={() => navigate('/app')} type="button">
             <div className="stitch-rail__wordmark">EdVera</div>
             <div className="stitch-rail__tag">Socratic Learning</div>
-          </div>
+          </button>
         </div>
 
         <Button className="stitch-rail__cta" onClick={() => navigate('/app/solve')} variant="default">

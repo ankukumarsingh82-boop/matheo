@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -7,9 +7,9 @@ import {
   FileUp,
   Lightbulb,
   PenSquare,
-  TriangleAlert,
   X,
 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { ocrSolveMathHelper, solveMathHelper, type MathHelperSolveResponse } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
@@ -67,6 +67,7 @@ export function MathHelperScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
   const queryClient = useQueryClient();
+  const resultPanelRef = useRef<HTMLElement>(null);
 
   const solve = useMutation({
     mutationFn: () =>
@@ -132,6 +133,13 @@ export function MathHelperScreen() {
     [],
   );
 
+  useEffect(() => {
+    if (!solveResult || !resultPanelRef.current) return;
+    window.requestAnimationFrame(() => {
+      resultPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [solveResult]);
+
   function releaseQueuedFiles(items: QueuedFile[]) {
     items.forEach((item) => {
       if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
@@ -143,13 +151,13 @@ export function MathHelperScreen() {
     if (!accepted.length) return;
 
     setError(null);
-    setQueuedFiles((current) => [
-      ...current,
-      ...accepted.map((file) => ({
-        file,
-        previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
-      })),
-    ]);
+    releaseQueuedFiles(queuedFilesRef.current);
+    const nextFiles = accepted.map((file) => ({
+      file,
+      previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+    }));
+    setQueuedFiles(nextFiles);
+    ocrSolve.mutate(accepted);
   }
 
   function clearQueuedFiles() {
@@ -166,55 +174,11 @@ export function MathHelperScreen() {
     });
   }
 
-  function uploadQueuedFiles() {
-    if (!queuedFiles.length) return;
-    setError(null);
-    ocrSolve.mutate(queuedFiles.map((item) => item.file));
-  }
-
   const busy = solve.isPending || ocrSolve.isPending;
   const solveSteps = solveResult ? buildSolveSteps(solveResult) : [];
-  const cueList = solveResult
-    ? [
-        {
-          title: 'Main cue',
-          body: solveResult.hints[0] ?? solveResult.personalizedLearning ?? 'Anchor the setup before expanding the algebra.',
-          icon: <Lightbulb size={18} />,
-        },
-        {
-          title: 'Watch-out',
-          body:
-            solveResult.verification.caution ??
-            solveResult.mistakeDiagnosis ??
-            'Check definitions, units, and sign assumptions before moving on.',
-          icon: <TriangleAlert size={18} />,
-        },
-        {
-          title: 'Hint strategy',
-          body: solveResult.hints[1] ?? solveResult.explanation,
-          icon: <PenSquare size={18} />,
-        },
-      ]
-    : [
-        {
-          title: 'Main cue',
-          body: 'Establish the chapter lens first.',
-          icon: <Lightbulb size={18} />,
-        },
-        {
-          title: 'Watch-out',
-          body: 'Check the variable, unit, and hidden assumptions.',
-          icon: <TriangleAlert size={18} />,
-        },
-        {
-          title: 'Hint strategy',
-          body: 'The next hint appears after you submit.',
-          icon: <PenSquare size={18} />,
-        },
-      ];
 
   return (
-    <AppScaffold footer={<TabBar />}>
+    <AppScaffold className="stitch-shell--solver" footer={<TabBar />}>
       <div className="stitch-page stitch-solver-page">
         <header className="stitch-page-header">
           <h1>Solve</h1>
@@ -283,7 +247,7 @@ export function MathHelperScreen() {
               <div className="stitch-solver-composer__actions">
                 <button className="stitch-link-button" onClick={() => fileInputRef.current?.click()} type="button">
                   <Camera size={18} />
-                  Snap photo
+                  Use photo
                 </button>
                 <button
                   className="stitch-link-button stitch-link-button--muted"
@@ -314,84 +278,30 @@ export function MathHelperScreen() {
               />
 
               {queuedFiles.length ? (
-                <div
-                  className="stitch-upload-queue"
-                  style={{
-                    display: 'grid',
-                    gap: 12,
-                    borderTop: '1px solid var(--stitch-line, rgba(26, 36, 54, 0.12))',
-                    paddingTop: 14,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 12,
-                      flexWrap: 'wrap',
-                    }}
-                  >
+                <div className="stitch-upload-queue">
+                  <div className="stitch-upload-queue__head">
                     <div className="stitch-inline-note">
                       {ocrSolve.isPending
-                        ? `Reading ${queuedFiles.length} upload${queuedFiles.length > 1 ? 's' : ''}...`
-                        : 'Uploads stay queued until you start OCR.'}
+                        ? `Solving ${queuedFiles.length} upload${queuedFiles.length > 1 ? 's' : ''}...`
+                        : `Solved from ${queuedFiles.length} upload${queuedFiles.length > 1 ? 's' : ''}.`}
                     </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <button
-                        className="stitch-link-button stitch-link-button--muted"
-                        disabled={busy}
-                        onClick={clearQueuedFiles}
-                        type="button"
-                      >
-                        Clear
-                      </button>
-                      <button
-                        className="stitch-link-button"
-                        disabled={busy || queuedFiles.length === 0}
-                        onClick={uploadQueuedFiles}
-                        type="button"
-                      >
-                        {ocrSolve.isPending ? 'Uploading...' : `Upload ${queuedFiles.length}`}
-                      </button>
-                    </div>
+                    <button
+                      className="stitch-link-button stitch-link-button--muted"
+                      disabled={busy}
+                      onClick={clearQueuedFiles}
+                      type="button"
+                    >
+                      Clear
+                    </button>
                   </div>
 
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                      gap: 10,
-                    }}
-                  >
+                  <div className="stitch-upload-queue__grid">
                     {queuedFiles.map((item, index) => (
-                      <div
-                        key={`${item.file.name}-${index}`}
-                        style={{
-                          position: 'relative',
-                          border: '1px solid var(--stitch-line, rgba(26, 36, 54, 0.12))',
-                          borderRadius: 16,
-                          overflow: 'hidden',
-                          background: 'rgba(255, 255, 255, 0.88)',
-                        }}
-                      >
+                      <div key={`${item.file.name}-${index}`} className="stitch-upload-queue__item">
                         <button
                           aria-label={`Remove ${item.file.name}`}
+                          className="stitch-upload-queue__remove"
                           onClick={() => removeQueuedFile(index)}
-                          style={{
-                            position: 'absolute',
-                            top: 8,
-                            right: 8,
-                            width: 28,
-                            height: 28,
-                            borderRadius: 999,
-                            border: '1px solid rgba(26, 36, 54, 0.12)',
-                            background: 'rgba(255, 255, 255, 0.92)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
                           type="button"
                         >
                           <X size={14} />
@@ -399,40 +309,13 @@ export function MathHelperScreen() {
                         {item.previewUrl ? (
                           <img
                             alt="Queued problem preview"
+                            className="stitch-upload-queue__preview"
                             src={item.previewUrl}
-                            style={{
-                              display: 'block',
-                              width: '100%',
-                              height: 120,
-                              objectFit: 'contain',
-                              background: 'rgba(244, 247, 251, 0.8)',
-                            }}
                           />
                         ) : (
-                          <div
-                            style={{
-                              height: 120,
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 13,
-                              color: 'rgba(73, 88, 112, 0.82)',
-                              background: 'rgba(244, 247, 251, 0.8)',
-                            }}
-                          >
-                            PDF
-                          </div>
+                          <div className="stitch-upload-queue__preview stitch-upload-queue__preview--file">PDF</div>
                         )}
-                        <div
-                          className="stitch-inline-note"
-                          style={{
-                            padding: '10px 12px',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {item.file.name}
-                        </div>
+                        <div className="stitch-inline-note stitch-upload-queue__name">{item.file.name}</div>
                       </div>
                     ))}
                   </div>
@@ -442,85 +325,54 @@ export function MathHelperScreen() {
               {error ? <div className="stitch-inline-error">{error}</div> : null}
             </section>
 
-            <section className="stitch-solver-path">
-              <div className="stitch-card-title">
-                <PenSquare size={18} />
-                <h2>Path</h2>
-              </div>
-
-              <div className="stitch-step-list">
-                {(solveSteps.length > 0
-                  ? solveSteps
-                  : [
-                      {
-                        title: 'Spot the chapter lens',
-                        body: 'Identify the topic before writing equations.',
-                      },
-                      {
-                        title: 'Use the strongest hint',
-                        body: 'The next move appears once the solver has context.',
-                      },
-                    ]
-                ).map((step, index) => (
-                  <div key={`${step.title}-${index}`} className="stitch-step-card">
-                    <div className="stitch-step-card__index">{index + 1}</div>
-                    <div className="stitch-step-card__body">
-                      <h3>{step.title}</h3>
-                      <p>{step.body}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {solveResult ? <SolveResultPanel data={solveResult} /> : null}
+            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} /> : null}
           </div>
 
           <div className="stitch-solver-grid__side">
-            <section className="stitch-brief-card">
-              <div className="stitch-card-title">
-                <span className="stitch-brief-card__seal">✦</span>
-                <h2>Brief</h2>
-              </div>
-              <p className="stitch-brief-card__quote">
-                {solveResult?.personalizedLearning
-                  ? `“${solveResult.personalizedLearning}”`
-                  : '“Add the problem to get a verified next move.”'}
-              </p>
-              <div className="stitch-brief-card__status">
-                <span>Answer status</span>
-                <strong>
-                  {solveResult ? (solveResult.verification.isVerified ? 'Verified' : 'Needs revision') : 'Awaiting input'}
-                </strong>
-              </div>
-            </section>
-
-            <section className="stitch-surface-card">
-              <div className="stitch-card-title">
-                <CircleHelpIcon />
-                <h2>Support Cues</h2>
-              </div>
-              <div className="stitch-cue-list">
-                {cueList.map((cue, index) => (
-                  <div key={`${cue.title}-${index}`} className="stitch-cue-item">
-                    <div className="stitch-cue-item__icon">{cue.icon}</div>
-                    <div className="stitch-cue-item__body">
-                      <span>{cue.title}</span>
-                      <p>{cue.body}</p>
+            <Card className="stitch-surface-card stitch-card-shell stitch-solver-path">
+              <CardContent className="stitch-card-shell__content">
+                <div className="stitch-card-title">
+                  <PenSquare size={18} />
+                  <h2>Path</h2>
+                </div>
+                <div className="stitch-step-list">
+                  {(solveSteps.length > 0
+                    ? solveSteps
+                    : [
+                        {
+                          title: 'Spot the chapter lens',
+                          body: 'Identify the topic before writing equations.',
+                        },
+                        {
+                          title: 'Use the strongest hint',
+                          body: 'The next move appears once the solver has context.',
+                        },
+                      ]
+                  ).map((step, index) => (
+                      <div key={`${step.title}-${index}`} className="stitch-step-card">
+                      <div className="stitch-step-card__index">{index + 1}</div>
+                      <div className="stitch-step-card__body">
+                        <h3>{step.title}</h3>
+                        <p>
+                          <MathText mode="llm-math" text={step.body} />
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
             {solveResult ? (
-              <section className="stitch-surface-card">
-                <div className="stitch-card-title">
-                  <Lightbulb size={18} />
-                  <h2>Next Practice</h2>
-                </div>
-                <MiniList items={solveResult.nextPractice} />
-              </section>
+              <Card className="stitch-surface-card stitch-card-shell">
+                <CardContent className="stitch-card-shell__content">
+                  <div className="stitch-card-title">
+                    <Lightbulb size={18} />
+                    <h2>Next Practice</h2>
+                  </div>
+                  <MiniList items={solveResult.nextPractice} />
+                </CardContent>
+              </Card>
             ) : null}
           </div>
         </div>
@@ -535,20 +387,12 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ['wn-recent'] });
 }
 
-function CircleHelpIcon() {
-  return (
-    <span className="stitch-circle-icon" aria-hidden="true">
-      i
-    </span>
-  );
-}
-
-function SolveResultPanel({ data }: { data: MathHelperSolveResponse }) {
+function SolveResultPanel({ data, panelRef }: { data: MathHelperSolveResponse; panelRef: RefObject<HTMLElement> }) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
   const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
 
   return (
-    <section className="stitch-surface-card" style={{ display: 'grid', gap: 16 }}>
+    <section ref={panelRef} className="stitch-surface-card stitch-solver-result" style={{ display: 'grid', gap: 16 }}>
       <div className="stitch-card-title">
         <Lightbulb size={18} />
         <h2>Verified Answer</h2>
@@ -557,7 +401,7 @@ function SolveResultPanel({ data }: { data: MathHelperSolveResponse }) {
       <div style={{ display: 'grid', gap: 10 }}>
         <span className="stitch-inline-note">{`${data.detected.chapter} · ${data.detected.topic}`}</span>
         <div style={{ fontSize: '1.65rem', lineHeight: 1.2, color: 'var(--stitch-ink, #1a2436)' }}>
-          <MathText text={data.answer} />
+          <MathText mode="llm-math" text={data.answer} />
         </div>
         {checked ? (
           <div className="stitch-inline-note">
@@ -572,7 +416,7 @@ function SolveResultPanel({ data }: { data: MathHelperSolveResponse }) {
 
       {!data.steps.length && data.explanation ? (
         <div style={{ color: 'rgba(73, 88, 112, 0.94)', lineHeight: 1.7 }}>
-          <MathText text={data.explanation} />
+          <MathText mode="llm-math" text={data.explanation} />
         </div>
       ) : null}
 
@@ -609,7 +453,10 @@ function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwi
       <span className="stitch-inline-note">Descriptive answer check</span>
       <div style={{ color: 'var(--stitch-ink, #1a2436)', lineHeight: 1.6 }}>
         <strong>{`${marking.awardedMarks ?? 0}/${marking.totalMarks ?? 0} marks`}</strong>{' '}
-        {allPresent ? 'All required steps are present for full descriptive-answer marks.' : marking.overallFeedback}
+        <MathText
+          mode="llm-math"
+          text={allPresent ? 'All required steps are present for full descriptive-answer marks.' : (marking.overallFeedback ?? '')}
+        />
       </div>
       {missing.length > 0 ? <MiniList items={missing} title="Steps to add" /> : null}
       {!allPresent && satisfied.length > 0 ? <MiniList items={satisfied} title="Steps present" /> : null}
@@ -652,7 +499,7 @@ function StepList({ items }: { items: string[] }) {
             lineHeight: 1.65,
           }}
         >
-          <MathText text={item} />
+          <MathText mode="llm-math" text={item} />
         </div>
       ))}
     </div>
@@ -678,7 +525,7 @@ function MiniList({ items, title }: { items?: string[]; title?: string }) {
             }}
           >
             <span style={{ color: 'var(--stitch-accent, #8a4b2a)' }}>•</span>
-            <span>{item}</span>
+            <MathText mode="llm-math" text={item} />
           </div>
         ))}
       </div>
@@ -699,7 +546,7 @@ function Pill({ text, tone }: { text: string; tone?: 'warn' }) {
         border: `1px solid ${tone === 'warn' ? 'rgba(183, 109, 52, 0.22)' : 'rgba(26, 36, 54, 0.08)'}`,
       }}
     >
-      {text}
+      <MathText mode="llm-math" text={text} />
     </div>
   );
 }

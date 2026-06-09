@@ -272,10 +272,10 @@ export function SettingsScreen() {
 
         <div className="app-panel-stack">
           <Card className="app-mentor-card">
-            <div className="app-mentor-card__eyebrow">Data and trust</div>
-            <div className="app-mentor-card__quote">“You should be able to study hard without losing control of your data.”</div>
+            <div className="app-mentor-card__eyebrow">Privacy</div>
+            <div className="app-mentor-card__quote">Manage exports, consent choices, and account removal from one place.</div>
             <div className="app-mentor-card__meta">
-              Export your data, revisit privacy choices, or wipe the account clean.
+              Your profile data and tutoring history stay portable and removable here.
             </div>
           </Card>
 

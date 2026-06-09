@@ -15,12 +15,12 @@
   --app-shadow-hover: 0 18px 32px rgba(15, 23, 42, 0.08);
   --app-primary: #111827;
   --app-primary-soft: #e8eefc;
-  --app-secondary: #c2410c;
-  --app-secondary-soft: #fff1e7;
+  --app-secondary: #7d5b45;
+  --app-secondary-soft: #f3ebe4;
   --app-success: #0f766e;
   --app-success-soft: #e8f8f5;
-  --app-danger: #c2410c;
-  --app-danger-soft: #fff2eb;
+  --app-danger: #a45045;
+  --app-danger-soft: #f7e9e7;
   --app-radius-sm: 10px;
   --app-radius-md: 16px;
   --app-radius-lg: 22px;
@@ -30,7 +30,7 @@
   --app-content-width: 1320px;
   --app-grid-dot: rgba(148, 163, 184, 0.2);
   --p-primary: var(--app-secondary);
-  --p-primary-tint: #fff4eb;
+  --p-primary-tint: #f6eee7;
   --p-accent-tint: #f0f4ff;
   --p-surface-2: #f5f7fb;
   --p-ink: var(--app-ink);
@@ -38,10 +38,10 @@
   --p-muted: var(--app-muted);
   --p-success: var(--app-success);
   --p-danger: var(--app-danger);
-  --font-display: 'Instrument Serif', serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Source Serif 4', Georgia, serif;
   color: var(--app-ink);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Source Serif 4', Georgia, serif;
 }
 
 .edvera-main-app * {
@@ -204,8 +204,8 @@
 .edvera-main-app .ui-input:focus,
 .edvera-main-app .ui-textarea:focus,
 .edvera-main-app .app-select:focus {
-  border-color: rgba(194, 65, 12, 0.38);
-  box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.08);
+  border-color: rgba(125, 91, 69, 0.38);
+  box-shadow: 0 0 0 4px rgba(125, 91, 69, 0.08);
   outline: none;
 }
 
@@ -255,7 +255,7 @@
 .edvera-main-app .app-shortcut-card:hover,
 .edvera-main-app .app-mock-launch:hover,
 .edvera-main-app .choice:hover {
-  border-color: rgba(194, 65, 12, 0.34);
+  border-color: rgba(125, 91, 69, 0.34);
   box-shadow: var(--app-shadow-hover);
   transform: translateY(-2px);
 }
@@ -314,7 +314,7 @@
 
 .edvera-main-app .ui-button--destructive {
   background: var(--app-danger-soft);
-  border: 1px solid rgba(194, 65, 12, 0.14);
+  border: 1px solid rgba(125, 91, 69, 0.14);
   color: var(--app-danger);
 }
 
@@ -460,32 +460,16 @@
   min-width: 0;
 }
 
-.edvera-main-app .app-topbar__brand-mark,
 .edvera-main-app .app-bottom-nav__brand-icon {
   align-items: center;
-  background: linear-gradient(135deg, #dbeafe 0%, #2563eb 100%);
-  border: 1px solid rgba(37, 99, 235, 0.12);
+  background: rgba(125, 91, 69, 0.1);
+  border: 1px solid rgba(125, 91, 69, 0.16);
   border-radius: 16px;
-  color: #fff;
+  color: var(--app-secondary);
   display: flex;
   height: 44px;
   justify-content: center;
   width: 44px;
-}
-
-.edvera-main-app .app-topbar__brand-mark {
-  cursor: pointer;
-  padding: 0;
-}
-
-.edvera-main-app .app-brand-monogram {
-  color: inherit;
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  transform: translateY(-1px);
 }
 
 .edvera-main-app .app-topbar__brand-copy {
@@ -493,6 +477,20 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+
+.edvera-main-app .app-topbar__brand-link {
+  align-items: flex-start;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
 }
 
 .edvera-main-app .app-topbar__brand,
@@ -642,7 +640,7 @@
 
 .edvera-main-app .app-bottom-nav__item--active .app-bottom-nav__icon {
   background: var(--app-secondary-soft);
-  border-color: rgba(194, 65, 12, 0.14);
+  border-color: rgba(125, 91, 69, 0.14);
   color: var(--app-secondary);
 }
 
@@ -910,7 +908,7 @@
 }
 
 .edvera-main-app .app-plan-feature--alert {
-  border-color: rgba(194, 65, 12, 0.28);
+  border-color: rgba(125, 91, 69, 0.28);
 }
 
 .edvera-main-app .app-plan-feature__row,
@@ -1053,7 +1051,7 @@
 }
 
 .edvera-main-app .app-mentor-card::before {
-  background: linear-gradient(180deg, rgba(194, 65, 12, 0.08), transparent);
+  background: linear-gradient(180deg, rgba(125, 91, 69, 0.08), transparent);
   content: '';
   inset: 0;
   opacity: 0.8;
@@ -1348,7 +1346,7 @@
 
 .edvera-main-app .app-step__index {
   align-items: center;
-  border: 2px solid rgba(194, 65, 12, 0.18);
+  border: 2px solid rgba(125, 91, 69, 0.18);
   border-radius: 999px;
   color: var(--app-secondary);
   display: flex;
@@ -1669,7 +1667,7 @@
 
 .edvera-main-app .app-learning-heatmap__cell[data-level='1'],
 .edvera-main-app .app-learning-heatmap__legend i[data-level='1'] {
-  background: #fff1e7;
+  background: #f3ebe4;
 }
 
 .edvera-main-app .app-learning-heatmap__cell[data-level='2'],
@@ -1712,6 +1710,10 @@
   padding: 18px 18px 112px;
 }
 
+.edvera-main-app .lesson-screen {
+  padding-top: 12px;
+}
+
 .edvera-main-app .prob-head {
   align-items: center;
   backdrop-filter: blur(18px);
@@ -1727,11 +1729,20 @@
   z-index: 20;
 }
 
+.edvera-main-app .lesson-screen .prob-head {
+  top: 12px;
+}
+
 .edvera-main-app .steps {
   display: flex;
   gap: 8px;
   margin-top: 10px;
   padding: 6px 2px 0;
+}
+
+.edvera-main-app .lesson-screen .steps {
+  margin-top: 8px;
+  padding-top: 2px;
 }
 
 .edvera-main-app .dot {
@@ -1770,7 +1781,7 @@
 }
 
 .edvera-main-app .choice.selected {
-  border-color: rgba(194, 65, 12, 0.34);
+  border-color: rgba(125, 91, 69, 0.34);
 }
 
 .edvera-main-app .choice.correct {
@@ -1794,7 +1805,7 @@
 .edvera-main-app .choice.selected .letter,
 .edvera-main-app .choice.correct .letter {
   background: var(--app-secondary-soft);
-  border-color: rgba(194, 65, 12, 0.18);
+  border-color: rgba(125, 91, 69, 0.18);
   color: var(--app-secondary);
 }
 
@@ -1811,6 +1822,28 @@
   padding: 16px 18px calc(10px + env(safe-area-inset-bottom));
   position: sticky;
   right: 0;
+}
+
+.edvera-main-app .lesson-screen__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 10px 6px 124px;
+}
+
+.edvera-main-app .lesson-screen__body--done {
+  align-items: center;
+  justify-content: center;
+  min-height: min(56vh, 480px);
+  padding-top: 24px;
+  text-align: center;
+}
+
+.edvera-main-app .lesson-screen__foot {
+  margin-top: 8px;
+  padding-top: 14px;
+  z-index: 12;
 }
 
 .edvera-main-app .btn {

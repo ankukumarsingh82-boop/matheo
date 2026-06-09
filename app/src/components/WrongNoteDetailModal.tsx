@@ -144,7 +144,7 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
                       {s.correctChoice && (
                         <div style={{
                           fontSize: 13, color: '#142850',
-                          fontFamily: 'JetBrains Mono, monospace',
+                          fontFamily: 'Source Serif 4, Georgia, serif',
                           padding: '6px 10px',
                           backgroundColor: '#5A8A4515',
                           border: '1px solid #5A8A4540',
@@ -175,7 +175,7 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
                 <span style={{ fontSize: 10, letterSpacing: '0.18em', color: '#5A8A45', textTransform: 'uppercase', fontWeight: 700 }}>
                   {t('wn.detail.answer')}
                 </span>
-                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 15, color: '#142850', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'Source Serif 4, Georgia, serif', fontSize: 15, color: '#142850', fontWeight: 600 }}>
                   <MathText text={detail.data.problemAnswer} />
                 </span>
               </div>
@@ -203,7 +203,7 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
                     <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#1FB8C4', fontWeight: 700, marginBottom: 4 }}>
                       {t('wn.detail.formula')}
                     </div>
-                    <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, color: '#142850' }}>
+                    <div style={{ fontFamily: 'Source Serif 4, Georgia, serif', fontSize: 13, color: '#142850' }}>
                       <MathText text={detail.data.problemFormula} />
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
                 </div>
                 <div style={{ marginLeft: 'auto', fontSize: 11, color: '#5C6B85', display: 'flex', gap: 10 }}>
                   <span><Clock size={10} style={{ verticalAlign: -1, marginRight: 4 }}/>{detail.data.dueIn ?? t('wn.detail.review.unreviewed')}</span>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace' }}>rep {detail.data.repetitionCount} · EF {detail.data.easinessFactor}</span>
+                  <span style={{ fontFamily: 'Source Serif 4, Georgia, serif' }}>rep {detail.data.repetitionCount} · EF {detail.data.easinessFactor}</span>
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
@@ -277,7 +277,7 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#F8F4E9'; }}
                   >
                     <span style={{ fontSize: 14, fontWeight: 600, color: b.color }}>{b.label}</span>
-                    <span style={{ fontSize: 10, color: '#8B95AB', fontFamily: 'JetBrains Mono, monospace' }}>{b.sub}</span>
+                    <span style={{ fontSize: 10, color: '#8B95AB', fontFamily: 'Source Serif 4, Georgia, serif' }}>{b.sub}</span>
                   </button>
                 ))}
               </div>

@@ -49,14 +49,6 @@ type MetricPanelProps = {
   meta?: string;
 };
 
-export function AppBrandMonogram({ className }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn('app-brand-monogram', className)}>
-      E
-    </span>
-  );
-}
-
 export function AppScaffold({ children, footer, className }: AppScaffoldProps) {
   return (
     <div className={cn('app-screen app-shell', className)}>
@@ -81,12 +73,11 @@ export function AppTopBar({
   return (
     <div className="app-topbar">
       <div className="app-topbar__brand-wrap">
-        <button className="app-topbar__brand-mark" onClick={() => navigate('/app')} type="button">
-          <AppBrandMonogram />
-        </button>
         <div className="app-topbar__brand-copy">
-          <div className="app-topbar__brand">EdVera</div>
-          <div className="app-topbar__brand-kicker">Socratic learning</div>
+          <button className="app-topbar__brand-link" onClick={() => navigate('/app')} type="button">
+            <div className="app-topbar__brand">EdVera</div>
+            <div className="app-topbar__brand-kicker">Socratic learning</div>
+          </button>
           {contextLabel ? (
             <Badge className="app-topbar__context" variant="chip">
               {contextIcon}

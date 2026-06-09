@@ -1,8 +1,9 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AuthField, AuthShell } from '../components/auth/AuthFrame';
 import { post } from '../lib/api';
 import { useT } from '../lib/i18n';
-import { AuthShell, Field } from './LoginPage';
+import '../styles/auth.css';
 
 export default function ForgotPasswordPage() {
   const { t } = useT();
@@ -23,28 +24,31 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthShell title={t('forgot.title')} subtitle={t('app.brand')}>
+    <AuthShell
+      description={t('forgot.hint')}
+      eyebrow={t('app.brand')}
+      title={t('forgot.title')}
+    >
       {sent ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ padding: 14, fontSize: 13, color: '#142850', backgroundColor: '#5A8A4520', borderRadius: 4 }}>
-            {t('forgot.sent')}
-          </div>
-          <Link to="/login" style={{ textAlign: 'center', color: '#142850', fontWeight: 600, fontSize: 13 }}>
+        <div className="edvera-auth__form">
+          <div className="edvera-auth__success">{t('forgot.sent')}</div>
+          <Link className="edvera-auth__link-button" to="/login">
             {t('forgot.backToLogin')}
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <p style={{ margin: 0, fontSize: 13, color: '#5C6B85' }}>{t('forgot.hint')}</p>
-          <Field label={t('auth.email')} type="email" value={email} onChange={setEmail} />
-          <button disabled={busy || !email} type="submit" style={{
-            padding: '14px', backgroundColor: '#142850', color: '#EFEBDF',
-            border: 'none', borderRadius: 4, fontSize: 14, fontWeight: 600,
-            cursor: busy ? 'wait' : 'pointer', opacity: busy || !email ? 0.6 : 1,
-          }}>
+        <form className="edvera-auth__form" onSubmit={onSubmit}>
+          <AuthField
+            label={t('auth.email')}
+            onChange={setEmail}
+            placeholder="you@example.com"
+            type="email"
+            value={email}
+          />
+          <button className="edvera-auth__button" disabled={busy || !email} type="submit">
             {busy ? t('auth.login.busy') : t('forgot.submit')}
           </button>
-          <Link to="/login" style={{ textAlign: 'center', color: '#5C6B85', fontSize: 12 }}>
+          <Link className="edvera-auth__subtle-link" to="/login">
             {t('forgot.backToLogin')}
           </Link>
         </form>

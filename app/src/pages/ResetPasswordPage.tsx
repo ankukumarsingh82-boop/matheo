@@ -1,8 +1,9 @@
 import { FormEvent, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { AuthField, AuthShell } from '../components/auth/AuthFrame';
 import { post } from '../lib/api';
 import { useT } from '../lib/i18n';
-import { AuthShell, Field } from './LoginPage';
+import '../styles/auth.css';
 
 export default function ResetPasswordPage() {
   const { t } = useT();
@@ -32,32 +33,29 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <AuthShell title={t('reset.title')} subtitle={t('app.brand')}>
-        <div style={{ padding: 14, fontSize: 13, color: '#C25E2E', backgroundColor: '#C25E2E15', borderRadius: 4 }}>
+      <AuthShell description={t('reset.invalidToken')} eyebrow={t('app.brand')} title={t('reset.title')}>
+        <div className="edvera-auth__error">
           {t('reset.invalidToken')}
         </div>
-        <div style={{ marginTop: 12, textAlign: 'center' }}>
-          <Link to="/login" style={{ color: '#142850', fontWeight: 600, fontSize: 13 }}>{t('forgot.backToLogin')}</Link>
-        </div>
+        <Link className="edvera-auth__link-button" to="/login">{t('forgot.backToLogin')}</Link>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title={t('reset.title')} subtitle={t('app.brand')}>
+    <AuthShell description="Set a new password." eyebrow={t('app.brand')} title={t('reset.title')}>
       {done ? (
-        <div style={{ padding: 14, fontSize: 13, color: '#142850', backgroundColor: '#5A8A4520', borderRadius: 4 }}>
+        <div className="edvera-auth__success">
           {t('reset.success')}
         </div>
       ) : (
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Field label={t('reset.password')} type="password" value={pw} onChange={setPw} />
-          <Field label={t('reset.confirm')} type="password" value={confirm} onChange={setConfirm} />
-          {err && <div style={{ color: '#C25E2E', fontSize: 13 }}>{err}</div>}
-          <button disabled={busy} type="submit" style={{
-            padding: '14px', backgroundColor: '#142850', color: '#EFEBDF',
-            border: 'none', borderRadius: 4, fontSize: 14, fontWeight: 600, cursor: 'pointer',
-          }}>{busy ? t('auth.login.busy') : t('reset.submit')}</button>
+        <form className="edvera-auth__form" onSubmit={onSubmit}>
+          <AuthField label={t('reset.password')} onChange={setPw} type="password" value={pw} />
+          <AuthField label={t('reset.confirm')} onChange={setConfirm} type="password" value={confirm} />
+          {err ? <div className="edvera-auth__error">{err}</div> : null}
+          <button className="edvera-auth__button" disabled={busy} type="submit">
+            {busy ? t('auth.login.busy') : t('reset.submit')}
+          </button>
         </form>
       )}
     </AuthShell>

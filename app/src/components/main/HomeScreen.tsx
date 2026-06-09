@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Clock3,
   Flame,
+  Goal,
   PenSquare,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -142,7 +143,7 @@ export function HomeScreen() {
   const fallbackCard = launchTiles[0];
 
   return (
-    <AppScaffold className="stitch-shell--dashboard" footer={<TabBar profileInitials={initials} variant="dashboard" />}>
+    <AppScaffold footer={<TabBar profileInitials={initials} />}>
       <div className="stitch-page stitch-dashboard-page">
         <header className="stitch-page-header stitch-dashboard-header">
           <h1>{`Welcome back, ${firstName}.`}</h1>
@@ -153,10 +154,16 @@ export function HomeScreen() {
         <div className="stitch-metric-row">
           <Card className="stitch-stat-card stitch-stat-card--goal">
             <CardContent className="stitch-stat-card__content">
-              <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={58} value={goalPct} />
-              <div>
-                <div className="stitch-stat-card__label">Goal</div>
+              <div className="stitch-stat-card__icon stitch-stat-card__icon--ring">
+                <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={62} value={goalPct} />
+              </div>
+              <div className="stitch-stat-card__copy">
+                <div className="stitch-stat-card__eyebrow">
+                  <Goal size={13} />
+                  Daily goal
+                </div>
                 <div className="stitch-stat-card__value">{`${Math.max(0, Math.round(todayMinutes / 60))}/${Math.max(1, Math.round(goalMinutes / 60))}h`}</div>
+                <div className="stitch-stat-card__meta">{goalPct > 0 ? `${goalPct}% completed today` : 'Start a session to log time'}</div>
               </div>
             </CardContent>
           </Card>
@@ -166,9 +173,12 @@ export function HomeScreen() {
               <div className="stitch-stat-card__icon">
                 <Flame size={20} />
               </div>
-              <div>
-                <div className="stitch-stat-card__label">Streak</div>
+              <div className="stitch-stat-card__copy">
+                <div className="stitch-stat-card__eyebrow">Streak</div>
                 <div className="stitch-stat-card__value">{`${streakDays}d`}</div>
+                <div className="stitch-stat-card__meta">
+                  {streakDays > 0 ? `${streakDays} day${streakDays === 1 ? '' : 's'} in rhythm` : 'Build momentum with one solved question'}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -178,9 +188,12 @@ export function HomeScreen() {
               <div className="stitch-stat-card__icon">
                 <Clock3 size={20} />
               </div>
-              <div>
-                <div className="stitch-stat-card__label">Accuracy</div>
+              <div className="stitch-stat-card__copy">
+                <div className="stitch-stat-card__eyebrow">Accuracy</div>
                 <div className="stitch-stat-card__value">{`${weeklyAccuracy}%`}</div>
+                <div className="stitch-stat-card__meta">
+                  {weeklyAccuracy > 0 ? 'Checked against this week’s attempts' : 'Accuracy appears after solved work is graded'}
+                </div>
               </div>
             </CardContent>
           </Card>

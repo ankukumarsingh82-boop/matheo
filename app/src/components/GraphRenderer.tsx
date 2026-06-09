@@ -316,7 +316,7 @@ function Frame({ w, h, caption, children }: { w: number; h: number; caption: str
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={caption}>
         {children}
       </svg>
-      <div style={{ fontSize: 11, color: COLORS.textMuted, textAlign: 'center', marginTop: 4, fontFamily: 'JetBrains Mono, monospace' }}>
+      <div style={{ fontSize: 11, color: COLORS.textMuted, textAlign: 'center', marginTop: 4, fontFamily: 'Source Serif 4, Georgia, serif' }}>
         {caption}
       </div>
     </div>

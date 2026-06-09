@@ -412,19 +412,19 @@ function ResultPhase({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {solve.steps.map((step, i) => (
                 <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
-                  <MathText text={step} />
+                  <MathText mode="llm-math" text={step} />
                 </div>
               ))}
             </div>
           ) : (
-            <MathText text={solve.explanation || '—'} />
+            <MathText mode="llm-math" text={solve.explanation || '—'} />
           )}
         </Section>
       )}
 
       {!hasStudentWork && !solve.steps?.length && solve.explanation && (
         <Section label="Summary">
-          <MathText text={solve.explanation} />
+          <MathText mode="llm-math" text={solve.explanation} />
         </Section>
       )}
 
@@ -436,7 +436,7 @@ function ResultPhase({
           Answer
         </div>
         <div style={{ marginTop: 4, fontSize: 15 }}>
-          <MathText text={solve.answer || '—'} />
+          <MathText mode="llm-math" text={solve.answer || '—'} />
         </div>
       </div>
 
@@ -472,11 +472,11 @@ function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result'][
       <div style={{ padding: 12, borderRadius: 10, background: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ fontSize: 13, lineHeight: 1.55 }}>
           <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
-          {allPresent ? 'All required steps are present for full marks.' : marking.overallFeedback}
+          <MathText mode="llm-math" text={allPresent ? 'All required steps are present for full marks.' : (marking.overallFeedback ?? '')} />
         </div>
         {missing.length > 0 && <FeedbackList title="Steps to add" items={missing} />}
         {!allPresent && satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
-        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText text={marking.improvementFocus} /></div>}
+        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText mode="llm-math" text={marking.improvementFocus} /></div>}
       </div>
     </Section>
   );
@@ -520,7 +520,7 @@ function FeedbackList({ title, items }: { title: string; items: string[] }) {
     <div>
       <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5C6B85', marginBottom: 5 }}>{title}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText text={item} /></div>)}
+        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText mode="llm-math" text={item} /></div>)}
       </div>
     </div>
   );

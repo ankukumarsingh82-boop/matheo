@@ -170,7 +170,7 @@ function Shell({ children, back, title, subtitle, pill }: {
   children: React.ReactNode; back: () => void; title?: string; subtitle?: string; pill?: string;
 }) {
   return (
-    <div className="screen">
+    <div className="screen lesson-screen">
       <div className="prob-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
           <button onClick={back} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }} aria-label="Back">
@@ -205,7 +205,7 @@ function ConceptPhase({ steps, bigIdea, onContinue, ctaLabel }: {
 }) {
   return (
     <>
-      <div style={{ flex: 1, overflow: 'auto', padding: '14px 22px 8px', minHeight: 0 }}>
+      <div className="lesson-screen__body">
         {bigIdea && (
           <div style={{ marginBottom: 16 }}>
             <span className="eyebrow" style={{ color: 'var(--p-primary)' }}>BIG IDEA</span>
@@ -216,7 +216,7 @@ function ConceptPhase({ steps, bigIdea, onContinue, ctaLabel }: {
           {steps.map((s) => <ConceptStepBlock key={s.id} step={s} />)}
         </div>
       </div>
-      <div className="screen-foot" style={{ paddingTop: 6 }}>
+      <div className="screen-foot lesson-screen__foot">
         <button className="btn" onClick={onContinue}>
           {ctaLabel}
           <Glyph.ChevronR />
@@ -412,7 +412,7 @@ function PracticePhase({ problem, step, stepIdx, stepTotal, problemIdx, problemT
 
   return (
     <>
-      <div style={{ flex: 1, overflow: 'auto', padding: '14px 22px 8px', minHeight: 0 }}>
+      <div className="lesson-screen__body">
         <div style={{ marginBottom: 12 }}>
           <span className="eyebrow" style={{ color: 'var(--p-primary)' }}>
             QUESTION {problemIdx} OF {problemTotal} · STEP {stepIdx} OF {stepTotal} · {STEP_TYPE_LABEL[step.stepType] ?? step.stepType}
@@ -452,7 +452,7 @@ function PracticePhase({ problem, step, stepIdx, stepTotal, problemIdx, problemT
 
         {result && <FeedbackCard result={result} />}
       </div>
-      <div className="screen-foot" style={{ paddingTop: 6 }}>
+      <div className="screen-foot lesson-screen__foot">
         {!result ? (
           <button className="btn" disabled={!pickedId || submit.isPending} onClick={() => submit.mutate()}>
             {submit.isPending ? 'Checking…' : 'Check answer'}
@@ -528,7 +528,7 @@ function FeedbackCard({ result }: { result: StepResult }) {
 function DonePhase({ chapterTitle, onBack }: { chapterTitle: string; onBack: () => void }) {
   return (
     <>
-      <div style={{ flex: 1, overflow: 'auto', padding: '24px 22px 8px', minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 16 }}>
+      <div className="lesson-screen__body lesson-screen__body--done">
         <div style={{
           width: 72, height: 72, borderRadius: 24, background: 'var(--p-primary-tint)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -543,7 +543,7 @@ function DonePhase({ chapterTitle, onBack }: { chapterTitle: string; onBack: () 
           </p>
         </div>
       </div>
-      <div className="screen-foot" style={{ paddingTop: 6 }}>
+      <div className="screen-foot lesson-screen__foot">
         <button className="btn" onClick={onBack}>
           Back to chapters
           <Glyph.ChevronR />

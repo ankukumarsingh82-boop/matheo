@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { formatMathText, type MathTextMode } from '../lib/format-math-text';
 
 /**
  * MathText — 문제 본문/개념/공식 텍스트에서 LaTeX 수식을 KaTeX 로 렌더링.
@@ -14,8 +15,16 @@ import 'katex/dist/katex.min.css';
  *
  * KaTeX 는 SSR-safe, throwOnError=false 로 잘못된 LaTeX 도 빨갛게 표시만 하고 중단 안함.
  */
-export default function MathText({ text, className }: { text: string; className?: string }) {
-  const html = useMemo(() => renderInline(text ?? ''), [text]);
+export default function MathText({
+  text,
+  className,
+  mode = 'llm-math',
+}: {
+  text: string;
+  className?: string;
+  mode?: MathTextMode;
+}) {
+  const html = useMemo(() => renderInline(formatMathText(text ?? '', mode)), [mode, text]);
   return (
     <span
       className={className}

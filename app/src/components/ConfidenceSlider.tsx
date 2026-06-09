@@ -30,7 +30,7 @@ export default function ConfidenceSlider({ value, onChange, label }: Props) {
         <span>{displayLabel}</span>
         <span style={{
           color, fontWeight: 600,
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'Source Serif 4, Georgia, serif',
           textTransform: 'none', letterSpacing: 0,
         }}>
           {value}% · {labelText}
@@ -50,7 +50,7 @@ export default function ConfidenceSlider({ value, onChange, label }: Props) {
       <div style={{
         display: 'flex', justifyContent: 'space-between',
         fontSize: 10, color: '#AAB4C5', marginTop: 4,
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'Source Serif 4, Georgia, serif',
       }}>
         <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
       </div>

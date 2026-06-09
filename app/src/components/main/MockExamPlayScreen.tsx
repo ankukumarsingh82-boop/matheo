@@ -197,7 +197,7 @@ export function MockExamPlayScreen() {
   const letters = ['A', 'B', 'C', 'D', 'E'];
 
   return (
-    <div className="screen">
+    <div className="screen lesson-screen">
       <div className="prob-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
           <button onClick={() => nav('/app/mocks')} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }} aria-label="Back">
@@ -218,7 +218,7 @@ export function MockExamPlayScreen() {
         ))}
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: '14px 22px 8px', minHeight: 0 }}>
+      <div className="lesson-screen__body">
         {!cur || !curStep ? (
           <div style={{ padding: 22, textAlign: 'center', color: 'var(--p-muted)' }}>No questions in this exam.</div>
         ) : (
@@ -283,7 +283,7 @@ export function MockExamPlayScreen() {
           </>
         )}
       </div>
-      <div className="screen-foot">
+      <div className="screen-foot lesson-screen__foot">
         {!feedback ? (
           <button className="btn" onClick={submitStep} disabled={!pickedId || busy} style={{ opacity: pickedId ? 1 : 0.45 }}>
             {busy ? 'Saving…' : 'Submit'}

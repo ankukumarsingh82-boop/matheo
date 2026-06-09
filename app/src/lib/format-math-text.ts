@@ -1,0 +1,97 @@
+const FENCED_MATH_BLOCK_RE = /```(?:latex|tex|math)?\s*([\s\S]*?)```/gi;
+const HAS_MATH_DELIMITER_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/;
+const LEADING_MARKER_RE = /^(\s*(?:[-*•]|\d+[.)])\s+)(.*)$/;
+const COLON_LEAD_RE = /^([^:]{1,48}:)\s+(.+)$/;
+const DISPLAY_ENV_RE =
+  /\\begin\{(?:aligned|align\*?|gather\*?|cases|matrix|pmatrix|bmatrix|vmatrix|Vmatrix)\}/;
+const MATH_SIGNAL_RE =
+  /(?:\\(?:frac|sqrt|times|div|cdot|boxed|left|right|sum|int|lim|theta|pi|alpha|beta|gamma|Delta|ldots|cdots|therefore)|[=+\-*/^_<>]|[×÷√∑∫≈≤≥]|(?:\d+[a-zA-Z])|(?:[A-Za-z]\s*=\s*))/;
+
+const KNOWN_MATH_WORDS = new Set([
+  'add',
+  'answer',
+  'area',
+  'base',
+  'divide',
+  'equation',
+  'factor',
+  'find',
+  'height',
+  'minus',
+  'multiply',
+  'perimeter',
+  'plus',
+  'product',
+  'radius',
+  'ratio',
+  'result',
+  'root',
+  'simplify',
+  'solve',
+  'sum',
+  'therefore',
+  'value',
+]);
+
+export type MathTextMode = 'default' | 'llm-math';
+
+export function formatMathText(text: string, mode: MathTextMode = 'default') {
+  if (mode !== 'llm-math') return text;
+
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(FENCED_MATH_BLOCK_RE, (_match, block: string) => {
+      const body = block.trim();
+      return body ? `\n\\[\n${body}\n\\]\n` : '';
+    })
+    .split('\n')
+    .map((line) => formatMathLine(line))
+    .join('\n');
+}
+
+function formatMathLine(line: string) {
+  const trimmed = line.trim();
+  if (!trimmed || HAS_MATH_DELIMITER_RE.test(trimmed)) return line;
+
+  const markerMatch = line.match(LEADING_MARKER_RE);
+  if (markerMatch) {
+    const [, prefix, rest] = markerMatch;
+    return `${prefix}${formatMathSegment(rest)}`;
+  }
+
+  return formatMathSegment(line);
+}
+
+function formatMathSegment(segment: string) {
+  const trimmed = segment.trim();
+  if (!trimmed || HAS_MATH_DELIMITER_RE.test(trimmed)) return segment;
+
+  const colonMatch = trimmed.match(COLON_LEAD_RE);
+  if (colonMatch && isLikelyMathExpression(colonMatch[2])) {
+    return `${colonMatch[1]} \\(${colonMatch[2].trim()}\\)`;
+  }
+
+  if (isLikelyMathExpression(trimmed)) {
+    return `\\[${trimmed}\\]`;
+  }
+
+  return segment;
+}
+
+function isLikelyMathExpression(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.length > 160) return false;
+  if (DISPLAY_ENV_RE.test(trimmed)) return true;
+  if (!MATH_SIGNAL_RE.test(trimmed)) return false;
+
+  const proseWords = (trimmed.match(/[A-Za-z]{4,}/g) ?? []).filter(
+    (word) => !KNOWN_MATH_WORDS.has(word.toLowerCase()),
+  );
+  if (proseWords.length > 2) return false;
+
+  const visible = trimmed.replace(/\s+/g, '');
+  const mathishChars = (visible.match(/[0-9A-Za-z=+\-*/^_<>()[\]{}\\.,:%|×÷√∑∫≈≤≥]/g) ?? []).length;
+
+  return visible.length > 0 && mathishChars / visible.length >= 0.72;
+}
