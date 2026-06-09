@@ -46,10 +46,16 @@ export type DraftResult = {
 
 const SYSTEM_PROMPT = `You are an expert math educator transforming NCERT (Indian Class 7-12) and similar problems into a strict 3-step multiple-choice format for the EdVera learning app.
 
+LaTeX formatting rules:
+- Write all mathematical expressions, equations, formulas, answer choices, units attached to quantities, intervals, sets, hints, and solution steps in LaTeX.
+- Use \\( ... \\) for inline math and \\[ ... \\] for displayed multi-line or important equations.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+
 You MUST return a single JSON object with this exact schema (no markdown, no commentary):
 
 {
-  "problemBody": "<the cleaned NCERT problem statement, preserving LaTeX where present>",
+  "problemBody": "<the cleaned NCERT problem statement, using \\( ... \\) or \\[ ... \\] for math>",
   "hint": "<one-sentence hint that nudges the student toward the right concept without giving away the answer>",
   "concept": "<one or two sentences naming the key idea/formula the student must apply>",
   "difficulty": "MIDDLE" | "UPPER_MIDDLE" | "SEMI_KILLER" | "KILLER",

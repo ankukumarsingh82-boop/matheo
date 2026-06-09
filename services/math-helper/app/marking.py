@@ -5,6 +5,16 @@ from pydantic import BaseModel, Field
 from llm import structured
 
 
+LATEX_OUTPUT_RULES = r"""
+LaTeX formatting rules for all student-facing math text:
+- Write mathematical expressions, equations, formulas, units attached to quantities, intervals, sets, and final answers in LaTeX.
+- Use \( ... \) for inline math and \[ ... \] for displayed multi-line or important equations.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+- Plain explanatory words may remain normal text; only mathematical notation needs LaTeX delimiters.
+""".strip()
+
+
 class StepAward(BaseModel):
     order: int
     criterion: str
@@ -63,6 +73,8 @@ async def evaluate_student_work(
     rubric = scheme.get("rubric", {}) or {}
     prompt = f"""
 You are a CBSE maths examiner. Mark the student's work step-by-step using the given marking scheme.
+
+{LATEX_OUTPUT_RULES}
 
 Return JSON only in this exact shape:
 {{
@@ -177,6 +189,8 @@ async def _adjudicate_student_work(
 ) -> MarkingAdjudication | None:
     prompt = f"""
 You are a senior CBSE maths marking adjudicator. A first-pass examiner may have matched the rubric too literally.
+
+{LATEX_OUTPUT_RULES}
 
 Review the student's actual work against the marking scheme and decide whether the first-pass marking should be kept or overridden.
 

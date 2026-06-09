@@ -8,6 +8,16 @@ from schemas import ChapterTestRequest, WeeklyAssessmentRequest
 from student_store import get_student_profile
 
 
+LATEX_OUTPUT_RULES = r"""
+LaTeX formatting rules for all generated math content:
+- Write mathematical expressions, equations, formulas, answer choices, units attached to quantities, intervals, sets, and final answers in LaTeX.
+- Use \( ... \) for inline math and \[ ... \] for displayed multi-line or important equations.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+- Plain explanatory words may remain normal text; only mathematical notation needs LaTeX delimiters.
+""".strip()
+
+
 class GeneratedQuestion(BaseModel):
     body: str
     answer: str
@@ -185,6 +195,8 @@ async def _generate_fill_questions(
     prompt = f"""
 Generate {count} original NCERT/CBSE-style maths questions for a Class {class_level} student.
 
+{LATEX_OUTPUT_RULES}
+
 Return JSON only:
 {{
   "questions": [
@@ -248,6 +260,8 @@ async def _generate_complete_chapter_questions(
     )
     prompt = f"""
 Create a full chapter-wise NCERT/CBSE maths test for a Class {class_level} student.
+
+{LATEX_OUTPUT_RULES}
 
 Return JSON only:
 {{

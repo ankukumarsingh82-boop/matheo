@@ -105,6 +105,8 @@ export function buildAttemptAnalysisPrompt(input: AttemptAnalysisInput): string 
 
 ${LANG_INSTRUCTION[input.lang]}
 
+수식, 식, 답, 단위가 포함된 양을 reasoningSummary 또는 recommendedAction 에 쓸 때는 반드시 LaTeX로 작성하세요. 인라인은 \\( ... \\), 표시식은 \\[ ... \\] 구분자를 사용하고 원시 $...$ 구분자는 쓰지 마세요.
+
 [문제]
 ${input.problemBody}
 

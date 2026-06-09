@@ -141,7 +141,7 @@ export class LLMAnalysisService {
           {
             prompt,
             system:
-              'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences.',
+              'You are a math learning diagnostician. Output strictly the JSON requested. No prose, no code fences. When any output string contains math notation, formulas, answers, or units attached to quantities, use LaTeX with \\( ... \\) inline and \\[ ... \\] display delimiters. Do not use raw $...$ delimiters.',
             maxTokens: 800,
             temperature: 0.2,
           },

@@ -32,14 +32,20 @@ export interface UploadResult {
 
 const VISION_SYSTEM_PROMPT = `You are an expert math educator. The user uploaded a photo or PDF scan of a single math problem (NCERT / CBSE / JEE level for an Indian student).
 
+LaTeX formatting rules:
+- Write all mathematical expressions, equations, formulas, units attached to quantities, intervals, sets, solution steps, and final answers in LaTeX.
+- Use \\( ... \\) for inline math and \\[ ... \\] for displayed multi-line or important equations.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+
 Return ONE JSON object — no markdown fence, no commentary. Schema:
 
 {
-  "extractedText": "<the problem statement transcribed verbatim, preserve LaTeX where present using $...$ inline or $$...$$ display. If the image is unreadable, set this to 'UNREADABLE'.>",
+  "extractedText": "<the problem statement transcribed verbatim, using \\( ... \\) inline or \\[ ... \\] display LaTeX. If the image is unreadable, set this to 'UNREADABLE'.>",
   "concept": "<one or two sentences naming the key idea / topic the problem tests>",
-  "formula": "<the principal formula or identity needed, in LaTeX (e.g. $a^2 + b^2 = c^2$). Empty string if not formula-driven.>",
+  "formula": "<the principal formula or identity needed, in LaTeX (e.g. \\(a^2 + b^2 = c^2\\)). Empty string if not formula-driven.>",
   "solutionSteps": ["<step 1>", "<step 2>", "..."],
-  "answer": "<the final canonical answer, e.g. '$x = 5$' or '12 cm'>",
+  "answer": "<the final canonical answer, e.g. '\\(x = 5\\)' or '\\(12\\text{ cm}\\)'>",
   "difficultyLevel": 1 | 2 | 3 | 4 | 5,
   "ncertClassGuess": "CLASS_7" | "CLASS_8" | "CLASS_9" | "CLASS_10" | "CLASS_11" | "CLASS_12" | null
 }

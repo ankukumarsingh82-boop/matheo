@@ -28,6 +28,12 @@ async def extract_wrong_note_parts(
     prompt = f"""
 Split this OCR text from a CBSE maths upload into the original question and any student's working/answer.
 
+LaTeX formatting rules:
+- Preserve and normalize mathematical notation using LaTeX where possible.
+- Use \\( ... \\) for inline math and \\[ ... \\] for display math in question, studentWork, and studentAnswer.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+
 Return JSON only:
 {{
   "question": "the problem statement visible in the image, or the supplied question if present",
@@ -48,7 +54,7 @@ Rules:
 - If the upload is only a student's worked answer sheet and the original question is not separately visible, infer the most likely question from the work when possible, keep the full worked answer in studentWork, and set hasStudentWork to true.
 - If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
 - If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
-- Preserve mathematical notation as much as possible.
+- Preserve mathematical notation as much as possible, using the LaTeX rules above.
 
 Supplied question:
 {supplied_question or ''}

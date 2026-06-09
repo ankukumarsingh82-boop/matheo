@@ -88,6 +88,8 @@ export function stepwiseGuidePrompt(ctx: StepwiseGuideContext): LlmRequest {
       'or the result of any decisive intermediate computation. Guide the student\'s thinking only. ' +
       'The student MUST do the actual calculation and arrive at the answer themselves; ' +
       'if you compute it for them, learning fails. ' +
+      'When mentioning formulas or math notation, use LaTeX with \\( ... \\) inline and \\[ ... \\] display delimiters. ' +
+      'Do not use raw $...$ delimiters. ' +
       'Use real problem context; do not invent unrelated examples. ' +
       'Respond ONLY with JSON: { "steps": [{num,title,desc,current,done} x5] }.',
     prompt: `${LANG_INSTRUCTION[ctx.lang]}

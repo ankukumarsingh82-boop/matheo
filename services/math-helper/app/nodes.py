@@ -56,6 +56,16 @@ class GeneratedMarkingScheme(BaseModel):
     commonMistakes: List[str] = []
 
 
+LATEX_OUTPUT_RULES = r"""
+LaTeX formatting rules for all student-facing math text:
+- Write mathematical expressions, equations, formulas, units attached to quantities, intervals, sets, and final answers in LaTeX.
+- Use \( ... \) for inline math and \[ ... \] for displayed multi-line or important equations.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+- Plain explanatory words may remain normal text; only mathematical notation needs LaTeX delimiters.
+""".strip()
+
+
 async def classify(state):
     prompt = f"""
 Classify this India NCERT/CBSE Class 7-12 maths question.
@@ -185,14 +195,16 @@ Solve this maths problem for a Class {detected["classLevel"]} student.
 Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
-  "answer": "-3",
+  "answer": "\\(-3\\)",
   "steps": [
-    "Step 1: Write the given/known result.",
-    "Step 2: Apply the required theorem/formula.",
-    "Step 3: Conclude the final answer."
+    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{x}\\).",
+    "Step 2: Apply the required theorem/formula using LaTeX notation.",
+    "Step 3: Conclude the final answer in LaTeX."
   ],
   "explanation": "One short summary sentence after the step-by-step solution."
 }}
+
+{LATEX_OUTPUT_RULES}
 
 Chapter: {detected["chapter"]}
 Topic: {detected["topic"]}
@@ -243,14 +255,16 @@ Re-solve this maths problem for a Class {detected["classLevel"]} student because
 Return JSON only. Put the actual solution in steps, not in explanation:
 Example format:
 {{
-  "answer": "-3",
+  "answer": "\\(-3\\)",
   "steps": [
-    "Step 1: Write the given/known result.",
-    "Step 2: Apply the required theorem/formula.",
-    "Step 3: Conclude the final answer."
+    "Step 1: Write the given relation in LaTeX, for example \\(y = 3\\sqrt{x}\\).",
+    "Step 2: Apply the required theorem/formula using LaTeX notation.",
+    "Step 3: Conclude the final answer in LaTeX."
   ],
   "explanation": "One short summary sentence after the step-by-step solution."
 }}
+
+{LATEX_OUTPUT_RULES}
 
 Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present. Each step must start with "Step N". Include marks only when the supplied CBSE marking scheme step has marks; never invent marks. Use the marking scheme as a scaffold, but each returned step must do the actual mathematics/proof for this specific question. Do not return generic rubric descriptions as the solution. Keep explanation to at most 2 summary sentences.
 
@@ -331,6 +345,8 @@ async def verify(state):
     prompt = f"""
 Verify this solution independently.
 
+{LATEX_OUTPUT_RULES}
+
 Return JSON only:
 Example format:
 {{
@@ -378,6 +394,7 @@ async def format_response(state):
     }
 
     answer = verification.get("verifiedAnswer") or draft["answer"]
+    display_answer = _latex_inline_math(answer)
     if not verification.get("isVerified"):
         verification = {
             **verification,
@@ -404,7 +421,7 @@ async def format_response(state):
         marking_evaluation = await evaluate_student_work(
             question=state["question"],
             student_work=student_answer,
-            correct_answer=answer,
+            correct_answer=display_answer,
             marking_context=marking_context,
             detected=detected,
             solution_draft=draft,
@@ -428,7 +445,7 @@ async def format_response(state):
     return {
         "finalResponse": {
             "detected": detected,
-            "answer": answer,
+            "answer": display_answer,
             "isStudentCorrect": is_correct,
             "steps": draft.get("steps", []),
             "explanation": _stepwise_explanation(draft),
@@ -492,6 +509,8 @@ async def _generate_marking_scheme(state: dict[str, Any], retrieved_context: dic
     reference = _reference_marking_context(retrieved_context)
     prompt = f"""
 Create a question-specific CBSE/NCERT maths marking scheme for this exact question.
+
+{LATEX_OUTPUT_RULES}
 
 Return JSON only with these keys:
 - questionPattern: short description of this exact question type
@@ -626,6 +645,15 @@ def _rubric_mark_text(rubric_steps: list[dict[str, Any]], index: int) -> str | N
     return f"{value} {unit}"
 
 
+def _latex_inline_math(value: Any) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return text
+    if "\\(" in text or "\\[" in text:
+        return text
+    return f"\\({text}\\)"
+
+
 async def _generate_hint_pack(state, answer, draft, marking_evaluation, mistake):
     detected = state.get("detected", {})
     profile = state.get("studentProfile", {})
@@ -633,6 +661,8 @@ async def _generate_hint_pack(state, answer, draft, marking_evaluation, mistake)
     marking_context = state.get("markingSchemeContext", {})
     prompt = f"""
 Create high-quality tutoring hints for this exact Class {detected.get("classLevel")} maths question.
+
+{LATEX_OUTPUT_RULES}
 
 Return JSON only:
 {{
@@ -740,6 +770,8 @@ def _dedupe_texts(items):
 async def _ai_answer_equivalence(question: str, expected_answer: str, student_answer: str) -> bool:
     prompt = f"""
 Decide whether the student's answer is mathematically equivalent to the expected answer.
+
+{LATEX_OUTPUT_RULES}
 
 Return JSON only:
 {{

@@ -84,7 +84,8 @@ export class VisionProvider {
           content:
             'You are a math OCR. Extract the problem text from the image. ' +
             'Output strict JSON: { "body": string, "answer": string|null, "source": string|null, "confidence": number }. ' +
-            'Use LaTeX-friendly symbols (∫, π, √, ²). Do not solve the problem — just transcribe.',
+            'Use LaTeX for math with \\( ... \\) inline and \\[ ... \\] display delimiters. ' +
+            'Do not use raw $...$ delimiters. Do not solve the problem — just transcribe.',
         },
         {
           role: 'user',
@@ -131,7 +132,8 @@ export class VisionProvider {
             content:
               'You are a math OCR. Extract the problem text from the image. ' +
               'Output strict JSON: { "body": string, "answer": string|null, "source": string|null, "confidence": number }. ' +
-              'Use LaTeX-friendly symbols (∫, π, √, ²). Do not solve the problem — just transcribe.',
+              'Use LaTeX for math with \\( ... \\) inline and \\[ ... \\] display delimiters. ' +
+              'Do not use raw $...$ delimiters. Do not solve the problem — just transcribe.',
           },
           {
             role: 'user',
@@ -174,7 +176,8 @@ export class VisionProvider {
       system:
         'You are a math OCR. Extract the problem text from the image. ' +
         'Output strict JSON: { "body": string, "answer": string|null, "source": string|null, "confidence": number }. ' +
-        'Use LaTeX-friendly symbols (∫, π, √, ²). Do not solve the problem — just transcribe.',
+        'Use LaTeX for math with \\( ... \\) inline and \\[ ... \\] display delimiters. ' +
+        'Do not use raw $...$ delimiters. Do not solve the problem — just transcribe.',
       messages: [{
         role: 'user',
         content: [
