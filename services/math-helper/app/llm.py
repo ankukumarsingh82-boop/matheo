@@ -202,11 +202,22 @@ async def embed_texts(texts: list[str]) -> list[list[float]]:
 
 async def structured(prompt: str, schema: type[BaseModel]):
     try:
+        result = await get_llm().with_structured_output(schema).ainvoke(prompt)
+        if isinstance(result, schema):
+            return result
+        return schema.model_validate(result)
+    except (NotImplementedError, AttributeError):
+        pass
+    except APIError as exc:
+        raise RuntimeError(f"LLM request failed: {getattr(exc, 'message', str(exc))}") from exc
+
+    try:
         response = await get_llm().ainvoke(prompt)
     except APIError as exc:
         raise RuntimeError(f"LLM request failed: {getattr(exc, 'message', str(exc))}") from exc
 
-    text = response.content.strip()
+    text = response.content if isinstance(response.content, str) else str(response.content)
+    text = text.strip()
 
     if text.startswith("```"):
         text = text.replace("```json", "").replace("```", "").strip()
