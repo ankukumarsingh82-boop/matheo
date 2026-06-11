@@ -561,16 +561,38 @@ export class MathHelperService {
     let subUnitId = lesson?.subUnitId ?? null;
 
     if (!unitId) {
-      const fallbackUnit = await this.prisma.unit.findFirst({
-        where: user?.gradeLevel ? { gradeLevels: { has: user.gradeLevel } } : {},
-        orderBy: { order: 'asc' },
-        select: {
-          id: true,
-          subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } },
-        },
-      });
+      const fallbackUnit =
+        (await this.prisma.unit.findFirst({
+          where: user?.gradeLevel ? { gradeLevels: { has: user.gradeLevel } } : {},
+          orderBy: { order: 'asc' },
+          select: {
+            id: true,
+            subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } },
+          },
+        })) ??
+        (await this.prisma.unit.findFirst({
+          orderBy: { order: 'asc' },
+          select: {
+            id: true,
+            subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } },
+          },
+        }));
       unitId = fallbackUnit?.id ?? null;
       subUnitId = fallbackUnit?.subUnits[0]?.id ?? null;
+    }
+
+    if (!unitId) {
+      const fallbackUnit = await this.prisma.unit.upsert({
+        where: { name: 'Uploaded Problems' },
+        update: {},
+        create: {
+          name: 'Uploaded Problems',
+          order: 999,
+          gradeLevels: user?.gradeLevel ? [user.gradeLevel] : [],
+        },
+        select: { id: true },
+      });
+      unitId = fallbackUnit?.id ?? null;
     }
 
     if (!unitId) {

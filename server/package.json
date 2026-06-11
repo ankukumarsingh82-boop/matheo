@@ -25,6 +25,7 @@
     "db:seed": "ts-node prisma/seed.ts",
     "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
     "db:seed-practice": "ts-node prisma/run-practice-seed.ts",
+    "db:seed-canonical-ncert": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma generate && ts-node prisma/seed-canonical-ncert.ts",
     "import:ncert": "ts-node scripts/import-ncert.ts",
     "publish:bulk": "ts-node scripts/bulk-publish.ts",
     "setup:ncert": "npm run import:ncert && npm run publish:bulk"
@@ -53,7 +54,7 @@
     "bullmq": "^5.76.8",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.0.0",
     "fraction.js": "^4.3.7",
     "google-auth-library": "^10.6.2",
     "helmet": "^7.1.0",
