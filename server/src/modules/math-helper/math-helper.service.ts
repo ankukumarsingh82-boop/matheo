@@ -131,7 +131,9 @@ export class MathHelperService {
     const response = await this.requestOcrMark(files, classLevel, profile, {
       studentAnswer: dto.studentAnswer,
     });
-    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel);
+    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel, {
+      studentAnswer: dto.studentAnswer,
+    });
     const ocr = response.ocr ?? {};
 
     return {
@@ -157,7 +159,7 @@ export class MathHelperService {
     ]);
 
     const response = await this.requestOcrMark(files, classLevel, profile, dto);
-    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel);
+    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel, dto);
     return {
       ...response,
       savedWrongNote,
@@ -191,17 +193,19 @@ export class MathHelperService {
     userId: string,
     response: WrongNoteOcrMarkResponse,
     classLevel?: number,
+    fallback: { question?: string; studentAnswer?: string } = {},
   ): Promise<boolean> {
     const result = response.result;
     const extracted = response.extracted;
-    const submittedAnswer = (extracted?.studentWork ?? extracted?.studentAnswer)?.trim();
-    if (!result || !extracted?.question || !submittedAnswer) return false;
+    const question = (extracted?.question ?? fallback.question)?.trim();
+    const submittedAnswer = (extracted?.studentWork ?? extracted?.studentAnswer ?? fallback.studentAnswer)?.trim();
+    if (!result || !question || !submittedAnswer) return false;
 
     return this.recordWrongSolveAttempt(
       userId,
       {
         classLevel,
-        question: extracted.question,
+        question,
         studentAnswer: submittedAnswer,
       },
       result,
