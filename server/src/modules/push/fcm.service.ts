@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import * as admin from 'firebase-admin';
+import { cert, initializeApp, type App } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /**
@@ -18,7 +19,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 @Injectable()
 export class FcmService {
   private readonly logger = new Logger(FcmService.name);
-  private app: admin.app.App | null = null;
+  private app: App | null = null;
 
   constructor(
     private readonly config: ConfigService,
@@ -29,8 +30,8 @@ export class FcmService {
     const privateKeyRaw = this.config.get<string>('FIREBASE_PRIVATE_KEY');
     if (projectId && clientEmail && privateKeyRaw) {
       const privateKey = privateKeyRaw.replace(/\\n/g, '\n');
-      this.app = admin.initializeApp({
-        credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
+      this.app = initializeApp({
+        credential: cert({ projectId, clientEmail, privateKey }),
       }, 'edvera');
       this.logger.log('FCM initialized');
     } else {
@@ -111,7 +112,7 @@ export class FcmService {
     let sent = 0, failed = 0, disabled = 0;
     for (const t of tokens) {
       try {
-        await this.app.messaging().send({
+        await getMessaging(this.app).send({
           token: t.token,
           notification: { title: payload.title, body: payload.body },
           data: payload.data,
