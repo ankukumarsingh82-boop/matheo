@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { fetchPatterns, fetchWrongNotes, fetchWrongNotesStats } from '../../lib/queries';
 import MathText from '../MathText';
 import WrongNoteDetailModal from '../WrongNoteDetailModal';
-import RegisterWrongNoteModal from '../RegisterWrongNoteModal';
+import { UploadProblemModal } from './UploadProblemModal';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 
@@ -176,7 +176,7 @@ export function NotesListScreen() {
         </div>
       </div>
 
-      <RegisterWrongNoteModal initialMode="manual" onClose={() => setUploadOpen(false)} open={uploadOpen} />
+      <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
       <WrongNoteDetailModal
         noteId={selectedNoteId}
         onClose={() => setSelectedNoteId(null)}

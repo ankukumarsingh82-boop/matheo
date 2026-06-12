@@ -4,19 +4,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { uploadProblemImage, UploadAnalysisResult } from '../../lib/queries';
+import { createManualWrongNote } from '../../lib/mutations';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
 
 type Props = { open: boolean; onClose: () => void };
 
+type Tab = 'ai' | 'manual';
 type Phase = 'pick' | 'analyzing' | 'result' | 'error';
 type QueuedUpload = { file: File; previewUrl: string | null };
 
 const MAX_UPLOAD_FILES = 10;
 
 export function UploadProblemModal({ open, onClose }: Props) {
+  const [tab, setTab] = useState<Tab>('ai');
   const [phase, setPhase] = useState<Phase>('pick');
   const [uploads, setUploads] = useState<QueuedUpload[]>([]);
+  const [manualUpload, setManualUpload] = useState<QueuedUpload | null>(null);
+  const [manualBusy, setManualBusy] = useState(false);
+  const [manualError, setManualError] = useState<string | null>(null);
   const [result, setResult] = useState<UploadAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
@@ -42,6 +48,14 @@ export function UploadProblemModal({ open, onClose }: Props) {
     });
   };
 
+  const addManualFile = (selected: File[]) => {
+    const file = selected.find((item) => item.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(item.name));
+    if (!file) return;
+    if (manualUpload?.previewUrl) URL.revokeObjectURL(manualUpload.previewUrl);
+    setManualError(null);
+    setManualUpload({ file, previewUrl: URL.createObjectURL(file) });
+  };
+
   const removeFile = (index: number) => {
     setResult(null);
     setUploads((current) => {
@@ -56,13 +70,22 @@ export function UploadProblemModal({ open, onClose }: Props) {
     setResult(null);
   };
 
+  const clearManualFile = () => {
+    if (manualUpload?.previewUrl) URL.revokeObjectURL(manualUpload.previewUrl);
+    setManualUpload(null);
+  };
+
   useEffect(() => {
     if (!open) {
       setPhase('pick');
+      setTab('ai');
       setResult(null);
       setError(null);
+      setManualError(null);
+      setManualBusy(false);
       setStudentAnswer('');
       clearFiles();
+      clearManualFile();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -73,7 +96,10 @@ export function UploadProblemModal({ open, onClose }: Props) {
     document.addEventListener('keydown', onKey);
     const onPaste = (e: ClipboardEvent) => {
       const pasted = Array.from(e.clipboardData?.files ?? []).filter((item) => item.type.startsWith('image/'));
-      if (pasted.length) addFiles(pasted);
+      if (pasted.length) {
+        if (tab === 'manual') addManualFile(pasted);
+        else addFiles(pasted);
+      }
     };
     document.addEventListener('paste', onPaste);
     document.body.style.overflow = 'hidden';
@@ -83,7 +109,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
       document.body.style.overflow = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onClose]);
+  }, [open, onClose, tab, manualUpload]);
 
   if (!open) return null;
 
@@ -110,6 +136,23 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const retry = () => {
     setPhase('pick');
     setError(null);
+  };
+
+  const addManual = async () => {
+    if (!manualUpload || manualBusy) return;
+    setManualBusy(true);
+    setManualError(null);
+    try {
+      await createManualWrongNote({ errorType: 'OTHER', image: manualUpload.file });
+      qc.invalidateQueries({ queryKey: ['wn-list'] });
+      qc.invalidateQueries({ queryKey: ['wn-stats'] });
+      qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      onClose();
+    } catch (e) {
+      setManualError(extractErrorMessage(e) ?? 'Could not add manual note');
+    } finally {
+      setManualBusy(false);
+    }
   };
 
   return (
@@ -148,6 +191,27 @@ export function UploadProblemModal({ open, onClose }: Props) {
         </div>
 
         {phase === 'pick' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+            <button
+              type="button"
+              onClick={() => setTab('ai')}
+              style={tabButtonStyle(tab === 'ai')}
+            >
+              AI solve
+              <span style={tabSubStyle(tab === 'ai')}>Current step-check flow</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('manual')}
+              style={tabButtonStyle(tab === 'manual')}
+            >
+              Manual
+              <span style={tabSubStyle(tab === 'manual')}>Add note, classify only</span>
+            </button>
+          </div>
+        )}
+
+        {phase === 'pick' && tab === 'ai' && (
           <PickPhase
             uploads={uploads}
             onAddFiles={addFiles}
@@ -157,6 +221,17 @@ export function UploadProblemModal({ open, onClose }: Props) {
             studentAnswer={studentAnswer}
             onStudentAnswer={setStudentAnswer}
             fileInputRef={fileInputRef}
+          />
+        )}
+
+        {phase === 'pick' && tab === 'manual' && (
+          <ManualPhase
+            upload={manualUpload}
+            busy={manualBusy}
+            error={manualError}
+            onAddFiles={addManualFile}
+            onClearFile={clearManualFile}
+            onAdd={addManual}
           />
         )}
 
@@ -334,6 +409,132 @@ function PickPhase({
           }}
         >
           Analyze {hasUploads ? `(${uploads.length})` : ''}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ManualPhase({
+  upload, busy, error, onAddFiles, onClearFile, onAdd,
+}: {
+  upload: QueuedUpload | null;
+  busy: boolean;
+  error: string | null;
+  onAddFiles: (files: File[]) => void;
+  onClearFile: () => void;
+  onAdd: () => void;
+}) {
+  return (
+    <div>
+      <p style={{ fontSize: 13, color: 'var(--p-ink-2)', margin: '0 0 14px', lineHeight: 1.5 }}>
+        Add a wrong note by hand. Drop, paste, take, or upload a question photo. AI will classify the unit/chapter only; it will not solve or mark the answer.
+      </p>
+
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          onAddFiles(Array.from(e.dataTransfer.files ?? []));
+        }}
+        style={{
+          border: '1.5px dashed var(--p-border)', borderRadius: 12,
+          padding: 14, textAlign: 'center', background: 'var(--p-bg)', minHeight: 190,
+          display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch', justifyContent: 'center',
+        }}
+      >
+        {upload ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {upload.previewUrl && (
+              <img src={upload.previewUrl} alt={upload.file.name} style={{ width: '100%', maxHeight: 260, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--p-border)', background: 'var(--p-surface)' }} />
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{upload.file.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--p-muted)', marginTop: 2 }}>{(upload.file.size / 1024).toFixed(1)} KB</div>
+              </div>
+              <button type="button" onClick={onClearFile} style={{ background: 'transparent', border: 'none', color: 'var(--p-primary)', cursor: 'pointer', fontSize: 12 }}>Remove</button>
+            </div>
+          </div>
+        ) : (
+          <div style={{ color: 'var(--p-muted)', fontSize: 13, lineHeight: 1.5 }}>
+            Drop a screenshot here, paste from clipboard, take a photo, or choose an image.
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+        <button
+          type="button"
+          onClick={() => document.getElementById('manual-note-camera')?.click()}
+          style={{
+            flex: 1, padding: '11px 12px', borderRadius: 10, fontSize: 13, fontWeight: 600,
+            background: 'var(--p-primary)', color: 'var(--p-primary-fg)', border: 'none', cursor: 'pointer',
+          }}
+        >
+          Take photo
+        </button>
+        <button
+          type="button"
+          onClick={() => document.getElementById('manual-note-file')?.click()}
+          style={{
+            flex: 1, padding: '11px 12px', borderRadius: 10, fontSize: 13, fontWeight: 600,
+            background: 'var(--p-surface)', color: 'var(--p-ink)', border: '1px solid var(--p-border)', cursor: 'pointer',
+          }}
+        >
+          {upload ? 'Replace image' : 'Choose image'}
+        </button>
+      </div>
+
+      <input
+        id="manual-note-camera"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          onAddFiles(Array.from(e.target.files ?? []));
+          e.currentTarget.value = '';
+        }}
+      />
+      <input
+        id="manual-note-file"
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          onAddFiles(Array.from(e.target.files ?? []));
+          e.currentTarget.value = '';
+        }}
+      />
+
+      {error && (
+        <div style={{ marginTop: 12, background: '#FDECEA', border: '1px solid #F8D7D6', color: '#811E1A', padding: 10, borderRadius: 10, fontSize: 12.5 }}>
+          {error}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
+        {upload && (
+          <button
+            onClick={onClearFile}
+            style={{
+              background: 'transparent', border: '1px solid var(--p-border)', color: 'var(--p-ink-2)',
+              padding: '9px 14px', borderRadius: 10, cursor: 'pointer', fontSize: 13,
+            }}
+          >Clear</button>
+        )}
+        <button
+          onClick={onAdd}
+          disabled={!upload || busy}
+          style={{
+            background: upload && !busy ? 'var(--p-primary)' : 'var(--p-border)',
+            color: upload && !busy ? 'var(--p-primary-fg)' : 'var(--p-muted)',
+            border: 'none', padding: '10px 18px', borderRadius: 10,
+            cursor: upload && !busy ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
+          }}
+        >
+          {busy ? 'Adding…' : 'Add'}
         </button>
       </div>
     </div>
@@ -528,6 +729,31 @@ function FeedbackList({ title, items }: { title: string; items: string[] }) {
 
 const fieldLabel: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 5, fontSize: 10.5, color: 'var(--p-muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase' };
 const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '10px 11px', borderRadius: 8, border: '1px solid var(--p-border)', background: 'var(--p-surface)', color: 'var(--p-ink)', font: 'inherit', fontSize: 12.5 };
+
+function tabButtonStyle(active: boolean): React.CSSProperties {
+  return {
+    border: `1px solid ${active ? 'var(--p-primary)' : 'var(--p-border)'}`,
+    background: active ? 'var(--p-primary-tint)' : 'var(--p-surface)',
+    color: active ? 'var(--p-primary)' : 'var(--p-ink)',
+    borderRadius: 12,
+    padding: '10px 12px',
+    textAlign: 'left',
+    cursor: 'pointer',
+    fontSize: 13,
+    fontWeight: 700,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 3,
+  };
+}
+
+function tabSubStyle(active: boolean): React.CSSProperties {
+  return {
+    fontSize: 11,
+    fontWeight: 500,
+    color: active ? 'var(--p-primary)' : 'var(--p-muted)',
+  };
+}
 
 function ErrorPhase({ error, onRetry, onClose }: { error: string; onRetry: () => void; onClose: () => void }) {
   return (
