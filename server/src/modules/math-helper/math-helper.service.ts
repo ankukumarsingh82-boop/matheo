@@ -13,6 +13,7 @@ import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
 import { AttemptsService } from "../attempts/attempts.service";
 import { ChapterTestDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
 import { SolveMathHelperDto } from "./dto/solve-math-helper.dto";
+import { TutorChatDto } from "./dto/tutor-chat.dto";
 
 type DbStudentProfile = {
   weakConcepts: Array<Record<string, unknown>>;
@@ -35,6 +36,12 @@ type SolveHelperResponse = {
   explanation?: string;
   markingScheme?: Prisma.InputJsonValue;
   stepwiseMarking?: Prisma.InputJsonValue;
+};
+
+type TutorChatResponse = {
+  text: string;
+  sessionId?: string | null;
+  raw: unknown;
 };
 
 type WrongNoteOcrMarkResponse = {
@@ -111,7 +118,17 @@ export class MathHelperService {
       return false;
     });
 
+    this.primeTutorBot(userId, dto.question, response).catch((err) => {
+      this.logger.warn(`Could not prime TutorBot context: ${(err as Error).message}`);
+    });
+
     return { ...response, savedWrongNote };
+  }
+
+  async tutorChat(userId: string, dto: TutorChatDto): Promise<TutorChatResponse> {
+    const profile = await this.buildStudentProfile(userId);
+    const content = this.buildTutorPrompt(dto.message, dto.question, dto.solveResult, profile);
+    return this.callDeepTutor(content, dto.sessionId);
   }
 
   async *solveStream(
@@ -168,6 +185,10 @@ export class MathHelperService {
         `Could not record solved wrong answer: ${(err as Error).message}`,
       );
       return false;
+    });
+
+    this.primeTutorBot(userId, dto.question, response).catch((err) => {
+      this.logger.warn(`Could not prime TutorBot context: ${(err as Error).message}`);
     });
 
     yield { type: "result", data: { ...response, savedWrongNote } };
@@ -661,6 +682,133 @@ export class MathHelperService {
 
   private requestFormStream(path: string, form: FormData) {
     return this.fetchNdjsonStream(path, { method: "POST", body: form });
+  }
+
+  private async primeTutorBot(
+    userId: string,
+    question: string,
+    response: SolveHelperResponse,
+  ): Promise<void> {
+    if (!this.config.get<string>("mathHelper.deepTutorUrl")) return;
+    const profile = await this.buildStudentProfile(userId);
+    const content = this.buildTutorPrompt(
+      "Store this solved question as the current tutoring context. Do not reteach it now; use it if the student asks a follow-up doubt.",
+      question,
+      response as Record<string, unknown>,
+      profile,
+    );
+    await this.callDeepTutor(content);
+  }
+
+  private buildTutorPrompt(
+    studentMessage: string,
+    question: string,
+    solveResult: Record<string, unknown>,
+    profile: DbStudentProfile,
+  ): string {
+    const safeSolveResult = JSON.stringify(solveResult).slice(0, 12000);
+    const safeProfile = JSON.stringify(profile).slice(0, 6000);
+    return [
+      "You are the follow-up tutor for a student using Mathema.",
+      "The canonical solution below was produced by Mathema's LangGraph solver. Treat it as the source of truth; do not contradict it unless there is an obvious mathematical error.",
+      "Help the student clear doubts using hints, simpler explanations, checks for understanding, and short examples. Do not solve a brand-new unrelated problem from scratch.",
+      "",
+      "Student follow-up:",
+      studentMessage,
+      "",
+      "Original question:",
+      question,
+      "",
+      "Canonical solver result JSON:",
+      safeSolveResult,
+      "",
+      "Student profile JSON:",
+      safeProfile,
+    ].join("\n");
+  }
+
+  private async callDeepTutor(content: string, sessionId?: string | null): Promise<TutorChatResponse> {
+    const baseUrl = (this.config.get<string>("mathHelper.deepTutorUrl") ?? "").replace(/\/$/, "");
+    const partnerId = this.config.get<string>("mathHelper.deepTutorPartnerId") ?? "my-math-tutor";
+    if (!baseUrl) {
+      throw new HttpException(
+        { message: "DeepTutor is not configured. Set DEEPTUTOR_URL to enable tutor chat." },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+
+    const timeoutMs = this.config.get<number>("mathHelper.deepTutorTimeoutMs") ?? 120000;
+    const token = this.config.get<string>("mathHelper.deepTutorToken") ?? "";
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/partners/${encodeURIComponent(partnerId)}/chat`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          content,
+          session_id: sessionId ?? null,
+          chat_id: null,
+          attachments: [],
+        }),
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      const payload = this.parseJson(text) ?? text;
+      if (!res.ok) {
+        throw new HttpException(
+          { message: `TutorBot failed: ${this.formatRemoteError(payload)}` },
+          res.status,
+        );
+      }
+      return {
+        text: this.extractTutorText(payload),
+        sessionId: this.extractTutorSessionId(payload),
+        raw: payload,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      const name = err instanceof Error ? err.name : "Error";
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.warn(`DeepTutor request failed at ${baseUrl}: ${name}: ${message}`);
+      throw new HttpException(
+        { message: name === "AbortError" ? "TutorBot timed out. Please retry." : `TutorBot unavailable: ${message}` },
+        name === "AbortError" ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private extractTutorText(payload: unknown): string {
+    if (typeof payload === "string") return payload;
+    if (!payload || typeof payload !== "object") return "";
+    const obj = payload as Record<string, any>;
+    const candidates = [
+      obj.text,
+      obj.content,
+      obj.message,
+      obj.response,
+      obj.answer,
+      obj.data?.text,
+      obj.data?.content,
+      obj.data?.message,
+      obj.data?.response,
+      obj.result?.text,
+      obj.result?.content,
+      obj.result?.message,
+    ];
+    const found = candidates.find((value) => typeof value === "string" && value.trim());
+    return found ?? JSON.stringify(payload);
+  }
+
+  private extractTutorSessionId(payload: unknown): string | null {
+    if (!payload || typeof payload !== "object") return null;
+    const obj = payload as Record<string, any>;
+    const candidates = [obj.session_id, obj.sessionId, obj.data?.session_id, obj.data?.sessionId, obj.metadata?.session_id];
+    return candidates.find((value) => typeof value === "string" && value.trim()) ?? null;
   }
 
   private async *fetchNdjsonStream(

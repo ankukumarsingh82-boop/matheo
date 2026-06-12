@@ -58,6 +58,12 @@ export type MathHelperSolveResponse = {
   savedWrongNote?: boolean;
 };
 
+export type TutorChatResponse = {
+  text: string;
+  sessionId?: string | null;
+  raw?: unknown;
+};
+
 export type MathHelperOcrSolveResponse = {
   extractedText: string;
   latex?: string | null;
@@ -111,6 +117,13 @@ export const solveMathHelper = (body: MathHelperSolveRequest) =>
 
 export const solveMathHelperStream = (body: MathHelperSolveRequest, onStage?: (stage: string, node?: string) => void) =>
   postStream<MathHelperSolveResponse>('/math-helper/solve-stream', body, { onStage });
+
+export const askTutorAboutSolution = (body: {
+  message: string;
+  question: string;
+  solveResult: MathHelperSolveResponse;
+  sessionId?: string | null;
+}) => post<TutorChatResponse>('/math-helper/tutor-chat', body);
 
 export const ocrSolveMathHelper = (body: { files: File[]; classLevel?: number; studentAnswer?: string }) => {
   const fd = new FormData();

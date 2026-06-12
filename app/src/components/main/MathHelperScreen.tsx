@@ -16,6 +16,7 @@ import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
 import { ConsentPromptCard } from './ConsentPromptCard';
 import { TabBar } from './TabBar';
+import { TutorChatPanel } from './tutor/TutorChatPanel';
 
 const classLevels = [7, 8, 9, 10, 11, 12];
 
@@ -405,6 +406,8 @@ export function MathHelperScreen() {
                 </CardContent>
               </Card>
             ) : null}
+
+            <TutorChatPanel question={question} solveResult={solveResult} />
           </div>
         </div>
       </div>

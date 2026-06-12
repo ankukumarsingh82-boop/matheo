@@ -5,6 +5,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
 import { SolveMathHelperDto } from './dto/solve-math-helper.dto';
+import { TutorChatDto } from './dto/tutor-chat.dto';
 import { MathHelperService } from './math-helper.service';
 
 @UseGuards(JwtAuthGuard)
@@ -20,6 +21,11 @@ export class MathHelperController {
   @Post('solve')
   solve(@CurrentUser('id') userId: string, @Body() dto: SolveMathHelperDto) {
     return this.service.solve(userId, dto);
+  }
+
+  @Post('tutor-chat')
+  tutorChat(@CurrentUser('id') userId: string, @Body() dto: TutorChatDto) {
+    return this.service.tutorChat(userId, dto);
   }
 
   @Post('solve-stream')
