@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Patch, Body, Query, Param, UploadedFiles, UseInterceptors, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Query, Param, Res, UploadedFiles, UseInterceptors, UseGuards } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { WrongNotesService } from './wrong-notes.service';
 import { CreateManualWrongNoteDto, CreateWrongNoteDto } from './dto/create-wrong-note.dto';
 import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
@@ -55,6 +56,15 @@ export class WrongNotesController {
     return this.service.create(userId, dto);
   }
 
+  @Post('stream')
+  async createStream(
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateWrongNoteDto,
+    @Res() res: Response,
+  ) {
+    await writeNdjson(res, this.service.createStream(userId, dto));
+  }
+
   @Post('manual')
   @UseInterceptors(FilesInterceptor('image', 1, { limits: { fileSize: 12 * 1024 * 1024 } }))
   createManual(
@@ -79,6 +89,21 @@ export class WrongNotesController {
     return this.service.uploadPhoto(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer });
   }
 
+  @Post('upload-photo-stream')
+  @UseInterceptors(FilesInterceptor('image', 10))
+  async uploadPhotoStream(
+    @CurrentUser('id') userId: string,
+    @CurrentLang() lang: Lang,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Res() res: Response,
+    @Body('classLevel') classLevel?: string,
+    @Body('question') question?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    await writeNdjson(res, this.service.uploadPhotoStream(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer }));
+  }
+
   @Post('upload-pdf')
   @UseInterceptors(FilesInterceptor('pdf', 10))
   uploadPdf(
@@ -91,6 +116,21 @@ export class WrongNotesController {
   ) {
     const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
     return this.service.uploadPdf(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer });
+  }
+
+  @Post('upload-pdf-stream')
+  @UseInterceptors(FilesInterceptor('pdf', 10))
+  async uploadPdfStream(
+    @CurrentUser('id') userId: string,
+    @CurrentLang() lang: Lang,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Res() res: Response,
+    @Body('classLevel') classLevel?: string,
+    @Body('question') question?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    await writeNdjson(res, this.service.uploadPdfStream(userId, files, lang, { classLevel: parsedClassLevel, question, studentAnswer }));
   }
 
   @Patch(':id/status')
@@ -109,5 +149,21 @@ export class WrongNotesController {
     @Body() dto: ReviewWrongNoteDto,
   ) {
     return this.service.review(userId, id, dto);
+  }
+}
+
+async function writeNdjson(res: Response, events: AsyncIterable<Record<string, unknown>>) {
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no');
+  try {
+    for await (const event of events) {
+      res.write(`${JSON.stringify(event)}\n`);
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Stream failed';
+    res.write(`${JSON.stringify({ type: 'error', message })}\n`);
+  } finally {
+    res.end();
   }
 }

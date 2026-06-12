@@ -1,4 +1,4 @@
-import { post } from './api';
+import { post, postStream } from './api';
 
 export type MathHelperSolveRequest = {
   classLevel?: number;
@@ -109,12 +109,26 @@ export type MathHelperAssessmentResponse = {
 export const solveMathHelper = (body: MathHelperSolveRequest) =>
   post<MathHelperSolveResponse>('/math-helper/solve', body);
 
+export const solveMathHelperStream = (body: MathHelperSolveRequest, onStage?: (stage: string, node?: string) => void) =>
+  postStream<MathHelperSolveResponse>('/math-helper/solve-stream', body, { onStage });
+
 export const ocrSolveMathHelper = (body: { files: File[]; classLevel?: number; studentAnswer?: string }) => {
   const fd = new FormData();
   body.files.forEach((file) => fd.append('file', file));
   if (body.classLevel) fd.append('classLevel', String(body.classLevel));
   if (body.studentAnswer?.trim()) fd.append('studentAnswer', body.studentAnswer.trim());
   return post<MathHelperOcrSolveResponse>('/math-helper/ocr-solve', fd, { isMultipart: true });
+};
+
+export const ocrSolveMathHelperStream = (
+  body: { files: File[]; classLevel?: number; studentAnswer?: string },
+  onStage?: (stage: string, node?: string) => void,
+) => {
+  const fd = new FormData();
+  body.files.forEach((file) => fd.append('file', file));
+  if (body.classLevel) fd.append('classLevel', String(body.classLevel));
+  if (body.studentAnswer?.trim()) fd.append('studentAnswer', body.studentAnswer.trim());
+  return postStream<MathHelperOcrSolveResponse>('/math-helper/ocr-solve-stream', fd, { isMultipart: true, onStage });
 };
 
 export const generateChapterTest = (body: {

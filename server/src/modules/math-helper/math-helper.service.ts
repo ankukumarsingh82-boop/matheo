@@ -1,18 +1,24 @@
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Difficulty, ErrorCode, ErrorType, NoteStatus, Prisma } from '@prisma/client';
-import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
-import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
-import { AttemptsService } from '../attempts/attempts.service';
-import { ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
-import { SolveMathHelperDto } from './dto/solve-math-helper.dto';
+import { HttpException, HttpStatus, Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import {
+  Difficulty,
+  ErrorCode,
+  ErrorType,
+  NoteStatus,
+  Prisma,
+} from "@prisma/client";
+import { errorTypeFromErrorCodes } from "../../common/utils/error-classification.util";
+import { PrismaService } from "../../infrastructure/prisma/prisma.service";
+import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
+import { AttemptsService } from "../attempts/attempts.service";
+import { ChapterTestDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
+import { SolveMathHelperDto } from "./dto/solve-math-helper.dto";
 
 type DbStudentProfile = {
   weakConcepts: Array<Record<string, unknown>>;
   frequentUnits: Array<Record<string, unknown>>;
   recentWrongNotes: Array<Record<string, unknown>>;
-  source: 'database';
+  source: "database";
 };
 
 type SolveHelperResponse = {
@@ -32,7 +38,12 @@ type SolveHelperResponse = {
 };
 
 type WrongNoteOcrMarkResponse = {
-  ocr?: { text?: string; latex?: string | null; confidence?: number | null; source?: string };
+  ocr?: {
+    text?: string;
+    latex?: string | null;
+    confidence?: number | null;
+    source?: string;
+  };
   extracted?: {
     question?: string;
     studentWork?: string | null;
@@ -66,18 +77,20 @@ export class MathHelperService {
   ) {}
 
   async health() {
-    return this.request('GET', '/health');
+    return this.request("GET", "/health");
   }
 
   async solve(userId: string, dto: SolveMathHelperDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
 
     const response = (await this.request(
-      'POST',
-      '/solve',
+      "POST",
+      "/solve",
       this.withoutUndefined({
         classLevel: classLevel ?? 12,
         question: dto.question,
@@ -86,23 +99,91 @@ export class MathHelperService {
       }),
     )) as SolveHelperResponse;
 
-    const savedWrongNote = await this.recordWrongSolveAttempt(userId, dto, response, classLevel).catch((err) => {
-      this.logger.warn(`Could not record solved wrong answer: ${(err as Error).message}`);
+    const savedWrongNote = await this.recordWrongSolveAttempt(
+      userId,
+      dto,
+      response,
+      classLevel,
+    ).catch((err) => {
+      this.logger.warn(
+        `Could not record solved wrong answer: ${(err as Error).message}`,
+      );
       return false;
     });
 
     return { ...response, savedWrongNote };
   }
 
+  async *solveStream(
+    userId: string,
+    dto: SolveMathHelperDto,
+  ): AsyncGenerator<Record<string, unknown>> {
+    yield {
+      type: "stage",
+      node: "build_student_profile",
+      stage: "Loading student profile for the AI workflow",
+    };
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
+    ]);
+
+    let response: SolveHelperResponse | null = null;
+    for await (const event of this.requestStream(
+      "/solve/stream",
+      this.withoutUndefined({
+        classLevel: classLevel ?? 12,
+        question: dto.question,
+        studentAnswer: dto.studentAnswer,
+        studentProfile: profile,
+      }),
+    )) {
+      if (event?.type === "result") {
+        response = event.data as SolveHelperResponse;
+      } else {
+        yield event;
+      }
+    }
+
+    if (!response)
+      throw new HttpException(
+        { message: "Solver stream ended without a result" },
+        HttpStatus.BAD_GATEWAY,
+      );
+
+    yield {
+      type: "stage",
+      node: "record_wrong_note",
+      stage: "Backend: saving wrong-note insight when needed",
+    };
+    const savedWrongNote = await this.recordWrongSolveAttempt(
+      userId,
+      dto,
+      response,
+      classLevel,
+    ).catch((err) => {
+      this.logger.warn(
+        `Could not record solved wrong answer: ${(err as Error).message}`,
+      );
+      return false;
+    });
+
+    yield { type: "result", data: { ...response, savedWrongNote } };
+  }
+
   async evaluateWrongNoteAnswer(userId: string, dto: SolveMathHelperDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
 
     const response = (await this.request(
-      'POST',
-      '/solve',
+      "POST",
+      "/solve",
       this.withoutUndefined({
         classLevel: classLevel ?? 12,
         question: dto.question,
@@ -119,51 +200,226 @@ export class MathHelperService {
     };
   }
 
+  async *evaluateWrongNoteAnswerStream(
+    userId: string,
+    dto: SolveMathHelperDto,
+  ): AsyncGenerator<Record<string, unknown>> {
+    yield {
+      type: "stage",
+      node: "build_student_profile",
+      stage: "Backend: loading student profile for wrong-note marking",
+    };
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
+    ]);
+
+    let response: SolveHelperResponse | null = null;
+    for await (const event of this.requestStream(
+      "/solve/stream",
+      this.withoutUndefined({
+        classLevel: classLevel ?? 12,
+        question: dto.question,
+        studentAnswer: dto.studentAnswer,
+        studentProfile: profile,
+      }),
+    )) {
+      if (event?.type === "result") {
+        response = event.data as SolveHelperResponse;
+      } else {
+        yield event;
+      }
+    }
+
+    if (!response)
+      throw new HttpException(
+        { message: "Solver stream ended without a result" },
+        HttpStatus.BAD_GATEWAY,
+      );
+    yield {
+      type: "result",
+      data: {
+        response,
+        shouldSave: this.shouldSaveWrongNote(response),
+        errorCodes: this.errorCodesForResponse(response),
+        insight: this.stepMarkingInsight(response),
+      },
+    };
+  }
+
   async ocrSolve(
     userId: string,
     files: Express.Multer.File[],
-    dto: Omit<SolveMathHelperDto, 'question'>,
+    dto: Omit<SolveMathHelperDto, "question">,
   ) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
     const response = await this.requestOcrMark(files, classLevel, profile, {
       studentAnswer: dto.studentAnswer,
     });
-    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel, {
-      studentAnswer: dto.studentAnswer,
-    });
+    const savedWrongNote = await this.recordOcrMarkedAttempt(
+      userId,
+      response,
+      classLevel,
+      {
+        studentAnswer: dto.studentAnswer,
+      },
+    );
     const ocr = response.ocr ?? {};
 
     return {
-      extractedText: ocr.text ?? '',
+      extractedText: ocr.text ?? "",
       latex: ocr.latex ?? null,
       confidence: ocr.confidence ?? null,
-      source: ocr.source ?? 'azure-openai',
+      source: ocr.source ?? "azure-openai",
       extracted: response.extracted,
       result: response.result,
       savedWrongNote,
-      message: this.ocrMarkMessage(response.result, response.extracted, savedWrongNote),
+      message: this.ocrMarkMessage(
+        response.result,
+        response.extracted,
+        savedWrongNote,
+      ),
+    };
+  }
+
+  async *ocrSolveStream(
+    userId: string,
+    files: Express.Multer.File[],
+    dto: Omit<SolveMathHelperDto, "question">,
+  ): AsyncGenerator<Record<string, unknown>> {
+    let response: WrongNoteOcrMarkResponse | null = null;
+    for await (const event of this.ocrMarkWrongNoteStream(userId, files, {
+      classLevel: dto.classLevel,
+      studentAnswer: dto.studentAnswer,
+    })) {
+      if (event.type === "result")
+        response = event.data as WrongNoteOcrMarkResponse;
+      else yield event;
+    }
+    if (!response)
+      throw new HttpException(
+        { message: "OCR solver stream ended without a result" },
+        HttpStatus.BAD_GATEWAY,
+      );
+    const ocr = response.ocr ?? {};
+    yield {
+      type: "result",
+      data: {
+        extractedText: ocr.text ?? "",
+        latex: ocr.latex ?? null,
+        confidence: ocr.confidence ?? null,
+        source: ocr.source ?? "azure-openai",
+        extracted: response.extracted,
+        result: response.result,
+        savedWrongNote: response.savedWrongNote,
+        message: response.message,
+      },
     };
   }
 
   async ocrMarkWrongNote(
     userId: string,
     files: Express.Multer.File[],
-    dto: { classLevel?: number; question?: string; studentAnswer?: string } = {},
+    dto: {
+      classLevel?: number;
+      question?: string;
+      studentAnswer?: string;
+    } = {},
   ) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
 
     const response = await this.requestOcrMark(files, classLevel, profile, dto);
-    const savedWrongNote = await this.recordOcrMarkedAttempt(userId, response, classLevel, dto);
+    const savedWrongNote = await this.recordOcrMarkedAttempt(
+      userId,
+      response,
+      classLevel,
+      dto,
+    );
     return {
       ...response,
       savedWrongNote,
-      message: this.ocrMarkMessage(response.result, response.extracted, savedWrongNote),
+      message: this.ocrMarkMessage(
+        response.result,
+        response.extracted,
+        savedWrongNote,
+      ),
+    };
+  }
+
+  async *ocrMarkWrongNoteStream(
+    userId: string,
+    files: Express.Multer.File[],
+    dto: {
+      classLevel?: number;
+      question?: string;
+      studentAnswer?: string;
+    } = {},
+  ): AsyncGenerator<Record<string, unknown>> {
+    yield {
+      type: "stage",
+      node: "build_student_profile",
+      stage: "Backend: loading student profile for OCR marking",
+    };
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
+    ]);
+
+    const form = this.buildOcrMarkForm(files, classLevel, profile, dto);
+    let response: WrongNoteOcrMarkResponse | null = null;
+    for await (const event of this.requestFormStream(
+      "/wrong-notes/ocr-mark/stream",
+      form,
+    )) {
+      if (event?.type === "result") {
+        response = event.data as WrongNoteOcrMarkResponse;
+      } else {
+        yield event;
+      }
+    }
+
+    if (!response)
+      throw new HttpException(
+        { message: "OCR solver stream ended without a result" },
+        HttpStatus.BAD_GATEWAY,
+      );
+
+    yield {
+      type: "stage",
+      node: "record_wrong_note",
+      stage: "Backend: saving wrong-note feedback when needed",
+    };
+    const savedWrongNote = await this.recordOcrMarkedAttempt(
+      userId,
+      response,
+      classLevel,
+      dto,
+    );
+    yield {
+      type: "result",
+      data: {
+        ...response,
+        savedWrongNote,
+        message: this.ocrMarkMessage(
+          response.result,
+          response.extracted,
+          savedWrongNote,
+        ),
+      },
     };
   }
 
@@ -173,20 +429,33 @@ export class MathHelperService {
     profile: DbStudentProfile,
     dto: { question?: string; studentAnswer?: string } = {},
   ): Promise<WrongNoteOcrMarkResponse> {
+    const form = this.buildOcrMarkForm(files, classLevel, profile, dto);
+
+    return this.requestForm(
+      "/wrong-notes/ocr-mark",
+      form,
+    ) as Promise<WrongNoteOcrMarkResponse>;
+  }
+
+  private buildOcrMarkForm(
+    files: Express.Multer.File[],
+    classLevel: number | undefined,
+    profile: DbStudentProfile,
+    dto: { question?: string; studentAnswer?: string } = {},
+  ) {
     const form = new FormData();
     for (const file of files) {
       form.append(
-        'file',
+        "file",
         new Blob([file.buffer], { type: file.mimetype }),
-        file.originalname || 'wrong-note.png',
+        file.originalname || "wrong-note.png",
       );
     }
-    form.append('classLevel', String(classLevel ?? 12));
-    form.append('studentProfileJson', JSON.stringify(profile));
-    if (dto.question) form.append('question', dto.question);
-    if (dto.studentAnswer) form.append('studentAnswer', dto.studentAnswer);
-
-    return this.requestForm('/wrong-notes/ocr-mark', form) as Promise<WrongNoteOcrMarkResponse>;
+    form.append("classLevel", String(classLevel ?? 12));
+    form.append("studentProfileJson", JSON.stringify(profile));
+    if (dto.question) form.append("question", dto.question);
+    if (dto.studentAnswer) form.append("studentAnswer", dto.studentAnswer);
+    return form;
   }
 
   private async recordOcrMarkedAttempt(
@@ -198,7 +467,11 @@ export class MathHelperService {
     const result = response.result;
     const extracted = response.extracted;
     const question = (extracted?.question ?? fallback.question)?.trim();
-    const submittedAnswer = (extracted?.studentWork ?? extracted?.studentAnswer ?? fallback.studentAnswer)?.trim();
+    const submittedAnswer = (
+      extracted?.studentWork ??
+      extracted?.studentAnswer ??
+      fallback.studentAnswer
+    )?.trim();
     if (!result || !question || !submittedAnswer) return false;
 
     return this.recordWrongSolveAttempt(
@@ -211,33 +484,41 @@ export class MathHelperService {
       result,
       classLevel,
     ).catch((err) => {
-      this.logger.warn(`Could not record OCR wrong-note marking: ${(err as Error).message}`);
+      this.logger.warn(
+        `Could not record OCR wrong-note marking: ${(err as Error).message}`,
+      );
       return false;
     });
   }
 
   private async extractFiles(files: Express.Multer.File[]) {
-    const parts = await Promise.all(files.map((file) => this.mathOcr.extract(file)));
+    const parts = await Promise.all(
+      files.map((file) => this.mathOcr.extract(file)),
+    );
     const confidences = parts
       .map((part) => part.confidence)
-      .filter((value): value is number => typeof value === 'number');
+      .filter((value): value is number => typeof value === "number");
     return {
-      text: parts.map((part, index) => `File ${index + 1}:\n${part.text}`).join('\n\n'),
-      latex: parts.map((part) => part.latex ?? part.text).join('\n\n'),
+      text: parts
+        .map((part, index) => `File ${index + 1}:\n${part.text}`)
+        .join("\n\n"),
+      latex: parts.map((part) => part.latex ?? part.text).join("\n\n"),
       confidence: confidences.length ? Math.min(...confidences) : null,
-      source: 'azure-openai' as const,
+      source: "azure-openai" as const,
     };
   }
 
   async chapterTest(userId: string, dto: ChapterTestDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
 
     return this.request(
-      'POST',
-      '/assessments/chapter-test',
+      "POST",
+      "/assessments/chapter-test",
       this.withoutUndefined({
         classLevel: classLevel ?? 12,
         chapterCode: dto.chapterCode,
@@ -251,12 +532,14 @@ export class MathHelperService {
   async weekly(userId: string, dto: WeeklyAssessmentDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
-      dto.classLevel ? Promise.resolve(dto.classLevel) : this.defaultClassLevel(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
     ]);
 
     return this.request(
-      'POST',
-      '/assessments/weekly',
+      "POST",
+      "/assessments/weekly",
       this.withoutUndefined({
         classLevel,
         questionCount: dto.questionCount,
@@ -265,19 +548,18 @@ export class MathHelperService {
     );
   }
 
-  private async request(method: 'GET' | 'POST', path: string, body?: unknown) {
-    const baseUrl = (this.config.get<string>('mathHelper.url') ?? 'http://127.0.0.1:8000').replace(
-      /\/$/,
-      '',
-    );
-    const timeoutMs = this.config.get<number>('mathHelper.timeoutMs') ?? 120000;
+  private async request(method: "GET" | "POST", path: string, body?: unknown) {
+    const baseUrl = (
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+    ).replace(/\/$/, "");
+    const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const res = await fetch(`${baseUrl}${path}`, {
         method,
-        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
         body: body ? JSON.stringify(body) : undefined,
         signal: controller.signal,
       });
@@ -288,15 +570,20 @@ export class MathHelperService {
         const detail = this.formatRemoteError(
           payload?.detail ?? payload?.message ?? (text || res.statusText),
         );
-        throw new HttpException({ message: `Solver failed: ${detail}` }, res.status);
+        throw new HttpException(
+          { message: `Solver failed: ${detail}` },
+          res.status,
+        );
       }
       return payload;
     } catch (err) {
       if (err instanceof HttpException) throw err;
       const message = err instanceof Error ? err.message : String(err);
-      const name = err instanceof Error ? err.name : 'Error';
-      this.logger.warn(`Math helper ${method} ${path} failed at ${baseUrl}: ${name}: ${message}`);
-      if (name === 'AbortError') {
+      const name = err instanceof Error ? err.name : "Error";
+      this.logger.warn(
+        `Math helper ${method} ${path} failed at ${baseUrl}: ${name}: ${message}`,
+      );
+      if (name === "AbortError") {
         throw new HttpException(
           {
             message: `Solver timed out after ${Math.round(timeoutMs / 1000)} seconds. Try fewer/smaller images or retry.`,
@@ -314,17 +601,16 @@ export class MathHelperService {
   }
 
   private async requestForm(path: string, form: FormData) {
-    const baseUrl = (this.config.get<string>('mathHelper.url') ?? 'http://127.0.0.1:8000').replace(
-      /\/$/,
-      '',
-    );
-    const timeoutMs = this.config.get<number>('mathHelper.timeoutMs') ?? 120000;
+    const baseUrl = (
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+    ).replace(/\/$/, "");
+    const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const res = await fetch(`${baseUrl}${path}`, {
-        method: 'POST',
+        method: "POST",
         body: form,
         signal: controller.signal,
       });
@@ -335,15 +621,20 @@ export class MathHelperService {
         const detail = this.formatRemoteError(
           payload?.detail ?? payload?.message ?? (text || res.statusText),
         );
-        throw new HttpException({ message: `Solver failed: ${detail}` }, res.status);
+        throw new HttpException(
+          { message: `Solver failed: ${detail}` },
+          res.status,
+        );
       }
       return payload;
     } catch (err) {
       if (err instanceof HttpException) throw err;
       const message = err instanceof Error ? err.message : String(err);
-      const name = err instanceof Error ? err.name : 'Error';
-      this.logger.warn(`Math helper POST ${path} failed at ${baseUrl}: ${name}: ${message}`);
-      if (name === 'AbortError') {
+      const name = err instanceof Error ? err.name : "Error";
+      this.logger.warn(
+        `Math helper POST ${path} failed at ${baseUrl}: ${name}: ${message}`,
+      );
+      if (name === "AbortError") {
         throw new HttpException(
           {
             message: `Solver timed out after ${Math.round(timeoutMs / 1000)} seconds. Try fewer/smaller images or retry.`,
@@ -360,6 +651,86 @@ export class MathHelperService {
     }
   }
 
+  private requestStream(path: string, body: unknown) {
+    return this.fetchNdjsonStream(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  private requestFormStream(path: string, form: FormData) {
+    return this.fetchNdjsonStream(path, { method: "POST", body: form });
+  }
+
+  private async *fetchNdjsonStream(
+    path: string,
+    init: RequestInit,
+  ): AsyncGenerator<any> {
+    const baseUrl = (
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+    ).replace(/\/$/, "");
+    const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        ...init,
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) {
+        const text = await res.text();
+        const payload = this.parseJson(text);
+        const detail = this.formatRemoteError(
+          payload?.detail ?? payload?.message ?? (text || res.statusText),
+        );
+        throw new HttpException(
+          { message: `Solver failed: ${detail}` },
+          res.status,
+        );
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed) yield JSON.parse(trimmed);
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) yield JSON.parse(buffer.trim());
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      const message = err instanceof Error ? err.message : String(err);
+      const name = err instanceof Error ? err.name : "Error";
+      this.logger.warn(
+        `Math helper stream ${path} failed at ${baseUrl}: ${name}: ${message}`,
+      );
+      if (name === "AbortError") {
+        throw new HttpException(
+          {
+            message: `Solver timed out after ${Math.round(timeoutMs / 1000)} seconds. Try fewer/smaller images or retry.`,
+          },
+          HttpStatus.GATEWAY_TIMEOUT,
+        );
+      }
+      throw new HttpException(
+        { message: `Solver stream failed: ${name}: ${message}` },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   private async defaultClassLevel(userId: string): Promise<number | undefined> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -369,53 +740,62 @@ export class MathHelperService {
   }
 
   private async buildStudentProfile(userId: string): Promise<DbStudentProfile> {
-    const [weakTrajectories, recentAttempts, recentWrongNotes] = await Promise.all([
-      this.prisma.masteryTrajectory.findMany({
-        where: { userId, masteryScore: { lt: 70 } },
-        orderBy: [{ masteryScore: 'asc' }, { evidenceCount: 'desc' }],
-        take: 5,
-        include: { concept: { select: { code: true, name: true } } },
-      }),
-      this.prisma.attempt.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
-        take: 300,
-        select: {
-          isCorrect: true,
-          problem: {
-            select: {
-              unit: { select: { name: true } },
-              conceptLesson: { select: { chapterCode: true, titleEn: true } },
+    const [weakTrajectories, recentAttempts, recentWrongNotes] =
+      await Promise.all([
+        this.prisma.masteryTrajectory.findMany({
+          where: { userId, masteryScore: { lt: 70 } },
+          orderBy: [{ masteryScore: "asc" }, { evidenceCount: "desc" }],
+          take: 5,
+          include: { concept: { select: { code: true, name: true } } },
+        }),
+        this.prisma.attempt.findMany({
+          where: { userId },
+          orderBy: { createdAt: "desc" },
+          take: 300,
+          select: {
+            isCorrect: true,
+            problem: {
+              select: {
+                unit: { select: { name: true } },
+                conceptLesson: { select: { chapterCode: true, titleEn: true } },
+              },
             },
           },
-        },
-      }),
-      this.prisma.wrongNote.findMany({
-        where: { userId, status: { not: 'MASTERED' } },
-        orderBy: { updatedAt: 'desc' },
-        take: 5,
-        include: {
-          problem: {
-            select: {
-              body: true,
-              answer: true,
-              conceptLesson: { select: { chapterCode: true } },
-              concepts: { include: { concept: { select: { code: true } } } },
+        }),
+        this.prisma.wrongNote.findMany({
+          where: { userId, status: { not: "MASTERED" } },
+          orderBy: { updatedAt: "desc" },
+          take: 5,
+          include: {
+            problem: {
+              select: {
+                body: true,
+                answer: true,
+                conceptLesson: { select: { chapterCode: true } },
+                concepts: { include: { concept: { select: { code: true } } } },
+              },
             },
           },
-        },
-      }),
-    ]);
+        }),
+      ]);
 
     const frequent = new Map<
       string,
-      { unit: string; attempts: number; correct: number; wrong: number; label?: string }
+      {
+        unit: string;
+        attempts: number;
+        correct: number;
+        wrong: number;
+        label?: string;
+      }
     >();
     for (const attempt of recentAttempts) {
-      const key = attempt.problem.conceptLesson?.chapterCode ?? attempt.problem.unit.name;
+      const key =
+        attempt.problem.conceptLesson?.chapterCode ?? attempt.problem.unit.name;
       const cur = frequent.get(key) ?? {
         unit: key,
-        label: attempt.problem.conceptLesson?.titleEn ?? attempt.problem.unit.name,
+        label:
+          attempt.problem.conceptLesson?.titleEn ?? attempt.problem.unit.name,
         attempts: 0,
         correct: 0,
         wrong: 0,
@@ -427,14 +807,17 @@ export class MathHelperService {
     }
 
     return {
-      source: 'database',
+      source: "database",
       weakConcepts: weakTrajectories.map((t) => ({
         conceptCode: t.concept.code,
         conceptName: t.concept.name,
         masteryScore: t.masteryScore,
         attempts: t.evidenceCount,
         recentAccuracy: t.recentAccuracy,
-        wrong: Math.max(0, Math.round(t.evidenceCount * (1 - t.recentAccuracy))),
+        wrong: Math.max(
+          0,
+          Math.round(t.evidenceCount * (1 - t.recentAccuracy)),
+        ),
       })),
       frequentUnits: Array.from(frequent.values())
         .sort((a, b) => b.attempts - a.attempts)
@@ -452,7 +835,9 @@ export class MathHelperService {
   }
 
   private withoutUndefined<T extends Record<string, unknown>>(value: T): T {
-    return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+    return Object.fromEntries(
+      Object.entries(value).filter(([, v]) => v !== undefined),
+    ) as T;
   }
 
   private parseJson(text: string): any {
@@ -465,17 +850,17 @@ export class MathHelperService {
   }
 
   private formatRemoteError(value: unknown): string {
-    if (value == null) return 'unknown error';
-    if (typeof value === 'string') return value;
+    if (value == null) return "unknown error";
+    if (typeof value === "string") return value;
     if (Array.isArray(value)) {
-      return value.map((item) => this.formatRemoteError(item)).join('; ');
+      return value.map((item) => this.formatRemoteError(item)).join("; ");
     }
-    if (typeof value === 'object') {
+    if (typeof value === "object") {
       const obj = value as Record<string, unknown>;
-      const loc = Array.isArray(obj.loc) ? obj.loc.join('.') : null;
-      const msg = typeof obj.msg === 'string' ? obj.msg : null;
-      const type = typeof obj.type === 'string' ? obj.type : null;
-      if (msg) return [loc, msg, type].filter(Boolean).join(': ');
+      const loc = Array.isArray(obj.loc) ? obj.loc.join(".") : null;
+      const msg = typeof obj.msg === "string" ? obj.msg : null;
+      const type = typeof obj.type === "string" ? obj.type : null;
+      if (msg) return [loc, msg, type].filter(Boolean).join(": ");
       try {
         return JSON.stringify(obj);
       } catch {
@@ -491,16 +876,26 @@ export class MathHelperService {
     response: SolveHelperResponse,
     classLevel?: number,
   ): Promise<boolean> {
-    if (!dto.studentAnswer || !this.shouldSaveWrongNote(response) || !response.answer) return false;
+    if (
+      !dto.studentAnswer ||
+      !this.shouldSaveWrongNote(response) ||
+      !response.answer
+    )
+      return false;
 
-    const problemId = await this.createPracticeProblem(userId, dto.question, response, classLevel);
+    const problemId = await this.createPracticeProblem(
+      userId,
+      dto.question,
+      response,
+      classLevel,
+    );
     if (!problemId) return false;
 
     await this.attempts.create(userId, {
       problemId,
       answer: dto.studentAnswer,
       durationSec: 1,
-      context: 'PRACTICE',
+      context: "PRACTICE",
     });
 
     const insight = this.stepMarkingInsight(response);
@@ -542,7 +937,10 @@ export class MathHelperService {
     const conceptCodes = detected.conceptCodes ?? [];
 
     const [user, lesson, concepts] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: userId }, select: { gradeLevel: true } }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { gradeLevel: true },
+      }),
       chapterCode
         ? this.prisma.conceptLesson.findUnique({
             where: { chapterCode },
@@ -557,24 +955,35 @@ export class MathHelperService {
         : Promise.resolve([]),
     ]);
 
-    let unitId = lesson?.unitId ?? concepts.find((c) => c.unitId)?.unitId ?? null;
+    let unitId =
+      lesson?.unitId ?? concepts.find((c) => c.unitId)?.unitId ?? null;
     let subUnitId = lesson?.subUnitId ?? null;
 
     if (!unitId) {
       const fallbackUnit =
         (await this.prisma.unit.findFirst({
-          where: user?.gradeLevel ? { gradeLevels: { has: user.gradeLevel } } : {},
-          orderBy: { order: 'asc' },
+          where: user?.gradeLevel
+            ? { gradeLevels: { has: user.gradeLevel } }
+            : {},
+          orderBy: { order: "asc" },
           select: {
             id: true,
-            subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } },
+            subUnits: {
+              orderBy: { order: "asc" },
+              take: 1,
+              select: { id: true },
+            },
           },
         })) ??
         (await this.prisma.unit.findFirst({
-          orderBy: { order: 'asc' },
+          orderBy: { order: "asc" },
           select: {
             id: true,
-            subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } },
+            subUnits: {
+              orderBy: { order: "asc" },
+              take: 1,
+              select: { id: true },
+            },
           },
         }));
       unitId = fallbackUnit?.id ?? null;
@@ -583,10 +992,10 @@ export class MathHelperService {
 
     if (!unitId) {
       const fallbackUnit = await this.prisma.unit.upsert({
-        where: { name: 'Uploaded Problems' },
+        where: { name: "Uploaded Problems" },
         update: {},
         create: {
-          name: 'Uploaded Problems',
+          name: "Uploaded Problems",
           order: 999,
           gradeLevels: user?.gradeLevel ? [user.gradeLevel] : [],
         },
@@ -596,14 +1005,15 @@ export class MathHelperService {
     }
 
     if (!unitId) {
-      this.logger.warn('No unit available to record math-helper wrong answer.');
+      this.logger.warn("No unit available to record math-helper wrong answer.");
       return null;
     }
 
-    const conceptText = [detected.chapter, detected.topic].filter(Boolean).join(' · ') || null;
+    const conceptText =
+      [detected.chapter, detected.topic].filter(Boolean).join(" · ") || null;
     const problem = await this.prisma.problem.create({
       data: {
-        source: `AI Solve · Class ${classLevel ?? detected.classLevel ?? '?'}`,
+        source: `AI Solve · Class ${classLevel ?? detected.classLevel ?? "?"}`,
         unitId,
         subUnitId,
         difficulty: Difficulty.MIDDLE,
@@ -640,13 +1050,18 @@ export class MathHelperService {
       | { totalMarks?: unknown; awardedMarks?: unknown }
       | null
       | undefined;
-    const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
-    const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
+    const total =
+      typeof marking?.totalMarks === "number" ? marking.totalMarks : null;
+    const awarded =
+      typeof marking?.awardedMarks === "number" ? marking.awardedMarks : null;
     return total !== null && awarded !== null && awarded < total;
   }
 
   private hasConceptualIssue(response: SolveHelperResponse): boolean {
-    const marking = response.stepwiseMarking as { hasConceptualError?: unknown } | null | undefined;
+    const marking = response.stepwiseMarking as
+      | { hasConceptualError?: unknown }
+      | null
+      | undefined;
     return marking?.hasConceptualError === true;
   }
 
@@ -667,27 +1082,29 @@ export class MathHelperService {
 
   private ocrMarkMessage(
     response: SolveHelperResponse | undefined,
-    extracted: WrongNoteOcrMarkResponse['extracted'],
+    extracted: WrongNoteOcrMarkResponse["extracted"],
     savedWrongNote: boolean,
   ): string {
     if (savedWrongNote) {
       if (response?.isStudentCorrect === false)
-        return 'Issue detected and saved to wrong notes for review.';
-      return 'Incomplete or missing marking steps detected and saved to wrong notes for review.';
+        return "Issue detected and saved to wrong notes for review.";
+      return "Incomplete or missing marking steps detected and saved to wrong notes for review.";
     }
     if (!extracted?.hasStudentWork) {
-      return 'No student working was detected, so I solved it as a reference question. No wrong note was saved.';
+      return "No student working was detected, so I solved it as a reference question. No wrong note was saved.";
     }
     if (this.isCompleteStepwiseAnswer(response)) {
-      return 'Well done. All required steps are present.';
+      return "Well done. All required steps are present.";
     }
     if (response?.isStudentCorrect === true) {
-      return 'Final answer looks correct. Review the step feedback for any presentation improvements.';
+      return "Final answer looks correct. Review the step feedback for any presentation improvements.";
     }
-    return 'Analysis complete.';
+    return "Analysis complete.";
   }
 
-  private isCompleteStepwiseAnswer(response: SolveHelperResponse | undefined): boolean {
+  private isCompleteStepwiseAnswer(
+    response: SolveHelperResponse | undefined,
+  ): boolean {
     const marking = response?.stepwiseMarking as
       | {
           isComplete?: unknown;
@@ -698,10 +1115,19 @@ export class MathHelperService {
       | null
       | undefined;
     if (marking?.isComplete === true) return true;
-    const total = typeof marking?.totalMarks === 'number' ? marking.totalMarks : null;
-    const awarded = typeof marking?.awardedMarks === 'number' ? marking.awardedMarks : null;
-    const missing = Array.isArray(marking?.missingSteps) ? marking.missingSteps : [];
-    return total !== null && awarded !== null && awarded >= total && missing.length === 0;
+    const total =
+      typeof marking?.totalMarks === "number" ? marking.totalMarks : null;
+    const awarded =
+      typeof marking?.awardedMarks === "number" ? marking.awardedMarks : null;
+    const missing = Array.isArray(marking?.missingSteps)
+      ? marking.missingSteps
+      : [];
+    return (
+      total !== null &&
+      awarded !== null &&
+      awarded >= total &&
+      missing.length === 0
+    );
   }
 
   private stepMarkingInsight(response: SolveHelperResponse): string {
@@ -715,12 +1141,14 @@ export class MathHelperService {
       | undefined;
     const missing =
       Array.isArray(marking?.missingSteps) && marking.missingSteps.length > 0
-        ? ` Missing steps: ${marking.missingSteps.map(String).join('; ')}`
-        : '';
+        ? ` Missing steps: ${marking.missingSteps.map(String).join("; ")}`
+        : "";
     return (
       [marking?.overallFeedback, marking?.improvementFocus]
-        .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
-        .join(' ') + missing
+        .filter(
+          (v): v is string => typeof v === "string" && v.trim().length > 0,
+        )
+        .join(" ") + missing
     );
   }
 }

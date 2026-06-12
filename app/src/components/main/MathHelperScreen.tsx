@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AiStageNotice } from '../AiStageNotice';
-import { ocrSolveMathHelper, solveMathHelper, type MathHelperSolveResponse } from '../../lib/mathHelper';
+import { ocrSolveMathHelperStream, solveMathHelperStream, type MathHelperSolveResponse } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
 import { ConsentPromptCard } from './ConsentPromptCard';
@@ -20,19 +20,20 @@ import { TabBar } from './TabBar';
 const classLevels = [7, 8, 9, 10, 11, 12];
 
 const typedSolveStages = [
-  'Reading the problem and detecting the chapter',
-  'Choosing the solving strategy',
-  'Working through the answer step by step',
-  'Checking your descriptive answer for missing steps',
-  'Verifying the final result and preparing feedback',
+  'LangGraph: classifying class, chapter, topic, and concepts',
+  'LangGraph: retrieving NCERT curriculum context',
+  'LangGraph: retrieving or generating the marking scheme',
+  'LangGraph: loading student profile and personalization context',
+  'LangGraph: solving with the selected curriculum and rubric',
+  'LangGraph: verifying the answer and retrying if needed',
+  'LangGraph: checking descriptive-answer marks and formatting feedback',
+  'LangGraph: recording the learning signal',
 ];
 
 const uploadSolveStages = [
-  'Reading your uploaded file',
-  'Extracting the question and student work',
-  'Solving the problem from the extracted text',
-  'Checking descriptive-answer marks step by step',
-  'Verifying the final answer and saving insights',
+  'OCR workflow: reading uploaded image/PDF content',
+  'OCR workflow: separating question, student work, and final answer',
+  ...typedSolveStages,
 ];
 
 type QueuedFile = {
@@ -80,6 +81,7 @@ export function MathHelperScreen() {
   const [studentAnswer, setStudentAnswer] = useState('');
   const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [aiStage, setAiStage] = useState<string | null>(null);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
@@ -88,28 +90,30 @@ export function MathHelperScreen() {
 
   const solve = useMutation({
     mutationFn: () =>
-      solveMathHelper({
+      solveMathHelperStream({
         classLevel,
         question,
         studentAnswer: studentAnswer.trim() || undefined,
-      }),
+      }, setAiStage),
     onSuccess: (data) => {
       setSolveResult(data);
       if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
+      setAiStage(null);
     },
     onError: (mutationError: unknown) => {
       setError(extractErrorMessage(mutationError) ?? 'Solver is unavailable right now. Please try again in a moment.');
+      setAiStage(null);
     },
   });
 
   const ocrSolve = useMutation({
     mutationFn: (files: File[]) =>
-      ocrSolveMathHelper({
+      ocrSolveMathHelperStream({
         files,
         classLevel,
         studentAnswer: studentAnswer.trim() || undefined,
-      }),
+      }, setAiStage),
     onSuccess: (data) => {
       const extractedQuestion = data.extracted?.question?.trim();
       const extractedAnswer = data.extracted?.studentAnswer?.trim();
@@ -120,10 +124,12 @@ export function MathHelperScreen() {
       setSolveResult(data.result);
       if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
+      setAiStage(null);
       clearQueuedFiles();
     },
     onError: (mutationError: unknown) => {
       setError(extractErrorMessage(mutationError) ?? 'OCR solve is unavailable right now. Please try again in a moment.');
+      setAiStage(null);
     },
   });
 
@@ -168,6 +174,7 @@ export function MathHelperScreen() {
     if (!accepted.length) return;
 
     setError(null);
+    setAiStage(null);
     releaseQueuedFiles(queuedFilesRef.current);
     const nextFiles = accepted.map((file) => ({
       file,
@@ -287,6 +294,7 @@ export function MathHelperScreen() {
 
               <AiStageNotice
                 active={busy}
+                stage={aiStage}
                 stages={ocrSolve.isPending ? uploadSolveStages : typedSolveStages}
                 title={ocrSolve.isPending ? 'AI is reading your upload' : 'AI solver is thinking'}
               />

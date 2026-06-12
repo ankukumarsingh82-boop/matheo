@@ -173,6 +173,68 @@ export async function post<T>(url: string, body?: any, opts?: { isMultipart?: bo
   const r = await api.post(url, body, cfg);
   return r.data.data as T;
 }
+
+export type StreamEvent<T> =
+  | { type: 'stage'; stage: string; node?: string }
+  | { type: 'result'; data: T }
+  | { type: 'error'; message: string };
+
+export async function postStream<T>(
+  url: string,
+  body?: BodyInit | Record<string, unknown>,
+  opts: { isMultipart?: boolean; onStage?: (stage: string, node?: string) => void } = {},
+): Promise<T> {
+  const headers = new Headers();
+  const token = tokens.get();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  headers.set('X-Device-Id', getDeviceId());
+  try {
+    const lang = localStorage.getItem('mathema.lang');
+    if (lang === 'en' || lang === 'hi') headers.set('Accept-Language', lang);
+  } catch { /* ignore */ }
+
+  let payload: BodyInit | undefined;
+  if (opts.isMultipart) {
+    payload = body as BodyInit;
+  } else {
+    headers.set('Content-Type', 'application/json');
+    payload = body ? JSON.stringify(body) : undefined;
+  }
+
+  const res = await fetch(`${API_BASE}${url}`, { method: 'POST', headers, body: payload });
+  if (!res.ok || !res.body) {
+    const text = await res.text();
+    throw new Error(text || res.statusText);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result: T | undefined;
+
+  const readLine = (line: string) => {
+    const event = JSON.parse(line) as StreamEvent<T>;
+    if (event.type === 'stage') opts.onStage?.(event.stage, event.node);
+    if (event.type === 'error') throw new Error(event.message);
+    if (event.type === 'result') result = event.data;
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed) readLine(trimmed);
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer.trim()) readLine(buffer.trim());
+  if (result === undefined) throw new Error('Stream ended without a result');
+  return result;
+}
 export async function patch<T>(url: string, body?: any): Promise<T> {
   const r = await api.patch(url, body);
   return r.data.data as T;

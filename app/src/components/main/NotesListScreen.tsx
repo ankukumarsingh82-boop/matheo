@@ -116,7 +116,7 @@ export function NotesListScreen() {
                 <Plus size={18} />
               </div>
               <div className="stitch-upload-card__title">Add Note</div>
-              <div className="stitch-upload-card__copy">Manual, photo, or PDF.</div>
+              <div className="stitch-upload-card__copy">Photo or PDF.</div>
             </button>
 
             <section className="stitch-surface-card stitch-focus-card">

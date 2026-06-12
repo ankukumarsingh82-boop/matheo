@@ -1,4 +1,4 @@
-import { api, post, patch } from './api';
+import { api, post, postStream, patch } from './api';
 import type { MathHelperSolveResponse } from './mathHelper';
 
 // ===== Wrong Notes =====
@@ -14,6 +14,11 @@ export const reviewWrongNote = (id: string, quality: ReviewQuality) =>
 
 export const createWrongNote = (body: { problemId: string; errorType: string; insight?: string; studentAnswer?: string }) =>
   post<{ id: string | null; savedWrongNote?: boolean; message?: string; result?: MathHelperSolveResponse }>('/wrong-notes', body);
+
+export const createWrongNoteStream = (
+  body: { problemId: string; errorType: string; insight?: string; studentAnswer?: string },
+  onStage?: (stage: string, node?: string) => void,
+) => postStream<{ id: string | null; savedWrongNote?: boolean; message?: string; result?: MathHelperSolveResponse }>('/wrong-notes/stream', body, { onStage });
 
 export type ManualWrongNoteInput = {
   question?: string;
@@ -57,6 +62,18 @@ export const uploadWrongNotePhoto = (files: File[]) =>
 
 export const uploadWrongNotePdf = (files: File[]) =>
   uploadFormFile<WrongNoteUploadResponse>('/wrong-notes/upload-pdf', 'pdf', files);
+
+export const uploadWrongNotePhotoStream = (files: File[], onStage?: (stage: string, node?: string) => void) =>
+  uploadFormFileStream<WrongNoteUploadResponse>('/wrong-notes/upload-photo-stream', 'image', files, onStage);
+
+export const uploadWrongNotePdfStream = (files: File[], onStage?: (stage: string, node?: string) => void) =>
+  uploadFormFileStream<WrongNoteUploadResponse>('/wrong-notes/upload-pdf-stream', 'pdf', files, onStage);
+
+async function uploadFormFileStream<T>(url: string, field: 'image' | 'pdf', files: File[], onStage?: (stage: string, node?: string) => void): Promise<T> {
+  const fd = new FormData();
+  files.forEach((file) => fd.append(field, file));
+  return postStream<T>(url, fd, { isMultipart: true, onStage });
+}
 
 // ===== Study Sessions =====
 export const startStudySession = (body: { unitId: string; sessionNumber?: number; totalSessions?: number }) =>

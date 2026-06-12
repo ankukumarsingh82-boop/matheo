@@ -1,37 +1,17 @@
-import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 
 type AiStageNoticeProps = {
   active: boolean;
   stages: string[];
+  stage?: string | null;
   title?: string;
   compact?: boolean;
   className?: string;
   style?: CSSProperties;
 };
 
-export function useAiStage(active: boolean, stages: string[], intervalMs = 2200) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (!active) {
-      setIndex(0);
-      return;
-    }
-
-    setIndex(0);
-    const timer = window.setInterval(() => {
-      setIndex((current) => Math.min(current + 1, Math.max(stages.length - 1, 0)));
-    }, intervalMs);
-
-    return () => window.clearInterval(timer);
-  }, [active, intervalMs, stages]);
-
-  return stages[index] ?? stages[0] ?? '';
-}
-
-export function AiStageNotice({ active, stages, title = 'AI is working', compact = false, className = '', style }: AiStageNoticeProps) {
-  const stage = useAiStage(active, stages);
+export function AiStageNotice({ active, stages, stage: liveStage, title = 'AI is working', compact = false, className = '', style }: AiStageNoticeProps) {
+  const stage = liveStage ?? stages[0] ?? '';
 
   if (!active || !stage) return null;
 

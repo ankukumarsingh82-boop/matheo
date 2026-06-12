@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Post, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
@@ -19,6 +20,15 @@ export class MathHelperController {
   @Post('solve')
   solve(@CurrentUser('id') userId: string, @Body() dto: SolveMathHelperDto) {
     return this.service.solve(userId, dto);
+  }
+
+  @Post('solve-stream')
+  async solveStream(
+    @CurrentUser('id') userId: string,
+    @Body() dto: SolveMathHelperDto,
+    @Res() res: Response,
+  ) {
+    await writeNdjson(res, this.service.solveStream(userId, dto));
   }
 
   @Post('ocr-solve')
@@ -43,6 +53,29 @@ export class MathHelperController {
     return this.service.ocrSolve(userId, files, { classLevel: parsedClassLevel, studentAnswer });
   }
 
+  @Post('ocr-solve-stream')
+  @UseInterceptors(FilesInterceptor('file', 10, {
+    limits: { fileSize: 12 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const ok = file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf');
+      cb(ok ? null : new BadRequestException('Only image/* or PDF files are supported'), ok);
+    },
+  }))
+  async ocrSolveStream(
+    @CurrentUser('id') userId: string,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+    @Res() res: Response,
+    @Body('classLevel') classLevel?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    if (!files?.length) throw new BadRequestException('file is required (multipart field "file")');
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    if (parsedClassLevel !== undefined && (!Number.isInteger(parsedClassLevel) || parsedClassLevel < 7 || parsedClassLevel > 12)) {
+      throw new BadRequestException('classLevel must be an integer between 7 and 12');
+    }
+    await writeNdjson(res, this.service.ocrSolveStream(userId, files, { classLevel: parsedClassLevel, studentAnswer }));
+  }
+
   @Post('assessments/chapter-test')
   chapterTest(@CurrentUser('id') userId: string, @Body() dto: ChapterTestDto) {
     return this.service.chapterTest(userId, dto);
@@ -51,5 +84,21 @@ export class MathHelperController {
   @Post('assessments/weekly')
   weekly(@CurrentUser('id') userId: string, @Body() dto: WeeklyAssessmentDto) {
     return this.service.weekly(userId, dto);
+  }
+}
+
+async function writeNdjson(res: Response, events: AsyncIterable<Record<string, unknown>>) {
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no');
+  try {
+    for await (const event of events) {
+      res.write(`${JSON.stringify(event)}\n`);
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Stream failed';
+    res.write(`${JSON.stringify({ type: 'error', message })}\n`);
+  } finally {
+    res.end();
   }
 }

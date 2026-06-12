@@ -6,7 +6,7 @@ import { toast } from './Toast';
 import { AiStageNotice } from './AiStageNotice';
 import { get } from '../lib/api';
 import type { Problem } from '../lib/queries';
-import { createManualWrongNote, createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf, type WrongNoteUploadResponse } from '../lib/mutations';
+import { createManualWrongNote, createWrongNoteStream, uploadWrongNotePhotoStream, uploadWrongNotePdfStream, type WrongNoteUploadResponse } from '../lib/mutations';
 import { useT } from '../lib/i18n';
 import MathText from './MathText';
 
@@ -20,24 +20,28 @@ type Props = {
 const MAX_UPLOAD_FILES = 10;
 
 const wrongNoteTextStages = [
-  'Loading the selected question',
-  'Comparing your answer with the expected solution',
-  'Checking descriptive-answer steps',
-  'Saving the wrong-note insight',
+  'Backend: loading the selected problem',
+  'LangGraph: classifying class, chapter, topic, and concepts',
+  'LangGraph: retrieving curriculum and marking scheme context',
+  'LangGraph: solving and verifying the expected answer',
+  'LangGraph: checking descriptive-answer marks',
+  'Backend: saving wrong-note insight when an issue is found',
 ];
 
 const wrongNoteManualStages = [
-  'Reading the question details',
-  'Classifying the chapter and topic',
-  'Saving the manual wrong note',
+  'Backend: reading the manual wrong-note details',
+  'AI classifier: identifying NCERT chapter and topic only',
+  'Backend: creating the wrong-note record',
 ];
 
 const wrongNoteUploadStages = [
-  'Reading the uploaded work',
-  'Extracting the question and answer steps',
-  'Solving the problem for comparison',
-  'Checking missing descriptive-answer steps',
-  'Saving the wrong note and feedback',
+  'OCR workflow: reading uploaded image/PDF content',
+  'OCR workflow: separating question, student work, and final answer',
+  'LangGraph: classifying class, chapter, topic, and concepts',
+  'LangGraph: retrieving curriculum and marking scheme context',
+  'LangGraph: solving and verifying the expected answer',
+  'LangGraph: checking missing descriptive-answer steps',
+  'Backend: saving wrong-note feedback when an issue is found',
 ];
 
 export default function RegisterWrongNoteModal({ open, initialMode = 'text', onClose }: Props) {
@@ -51,6 +55,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   const [manualImage, setManualImage] = useState<File | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [analysisResult, setAnalysisResult] = useState<WrongNoteUploadResponse | null>(null);
+  const [aiStage, setAiStage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
 
@@ -73,13 +78,14 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     enabled: open && mode === 'text',
   });
 
-  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setStudentAnswer(''); setManualQuestion(''); setManualAnswer(''); setManualImage(null); setFiles([]); setAnalysisResult(null); };
+  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setStudentAnswer(''); setManualQuestion(''); setManualAnswer(''); setManualImage(null); setFiles([]); setAnalysisResult(null); setAiStage(null); };
   const close = () => { reset(); onClose(); };
 
   const selectMode = (nextMode: Mode) => {
     if (nextMode !== mode) {
       setFiles([]);
       setAnalysisResult(null);
+      setAiStage(null);
     }
     setMode(nextMode);
   };
@@ -89,6 +95,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     const accepted = selected.filter((file) => isAcceptedUpload(mode, file));
     if (!accepted.length) return;
     setAnalysisResult(null);
+    setAiStage(null);
     setFiles((current) => {
       const seen = new Set(current.map(fileKey));
       const next = [...current];
@@ -105,23 +112,26 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
 
   const clearFiles = () => {
     setAnalysisResult(null);
+    setAiStage(null);
     setFiles([]);
   };
 
   const removeFile = (index: number) => {
     setAnalysisResult(null);
+    setAiStage(null);
     setFiles((current) => current.filter((_, i) => i !== index));
   };
 
   const createMut = useMutation({
-    mutationFn: () => createWrongNote({
+    mutationFn: () => createWrongNoteStream({
       problemId,
       errorType,
       insight: insight.trim() || undefined,
       studentAnswer: studentAnswer.trim() || undefined,
-    }),
+    }, setAiStage),
     onSuccess: (r) => {
       if (r.savedWrongNote === false) {
+        setAiStage(null);
         toast(r.message ?? 'The answer was not marked wrong, so no wrong note was saved.', 'info');
         return;
       }
@@ -129,52 +139,59 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      setAiStage(null);
       close();
     },
-    onError: (e: any) => toast(e?.response?.data?.error?.message ?? t('toast.wn.addFailed'), 'error'),
+    onError: (e: any) => { setAiStage(null); toast(e?.response?.data?.error?.message ?? e?.message ?? t('toast.wn.addFailed'), 'error'); },
   });
 
   const manualMut = useMutation({
-    mutationFn: () => createManualWrongNote({
-      question: manualQuestion,
-      answer: manualAnswer,
-      studentAnswer,
-      insight,
-      errorType,
-      image: manualImage,
-    }),
+    mutationFn: () => {
+      setAiStage('AI classifier: identifying NCERT chapter and topic only');
+      return createManualWrongNote({
+        question: manualQuestion,
+        answer: manualAnswer,
+        studentAnswer,
+        insight,
+        errorType,
+        image: manualImage,
+      });
+    },
     onSuccess: (r) => {
       toast(r.message ?? t('toast.wn.added'), 'success');
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      setAiStage(null);
       close();
     },
-    onError: (e: any) => toast(e?.response?.data?.error?.message ?? t('toast.wn.addFailed'), 'error'),
+    onError: (e: any) => { setAiStage(null); toast(e?.response?.data?.error?.message ?? t('toast.wn.addFailed'), 'error'); },
   });
 
   const photoMut = useMutation({
-    mutationFn: (selected: File[]) => uploadWrongNotePhoto(selected),
+    mutationFn: (selected: File[]) => uploadWrongNotePhotoStream(selected, setAiStage),
     onSuccess: (r) => {
       toast(r.message ?? t('toast.wn.uploadDone'), r.ok ? 'success' : 'info');
       setAnalysisResult(r);
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      setAiStage(null);
     },
-    onError: () => toast(t('toast.wn.uploadFailed'), 'error'),
+    onError: () => { setAiStage(null); toast(t('toast.wn.uploadFailed'), 'error'); },
   });
 
   const pdfMut = useMutation({
-    mutationFn: (selected: File[]) => uploadWrongNotePdf(selected),
+    mutationFn: (selected: File[]) => uploadWrongNotePdfStream(selected, setAiStage),
     onSuccess: (r) => {
       toast(r.message ?? t('toast.wn.pdfDone'), r.ok ? 'success' : 'info');
       setAnalysisResult(r);
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      setAiStage(null);
     },
-    onError: () => toast(t('toast.wn.pdfFailed'), 'error'),
+    onError: () => { setAiStage(null); toast(t('toast.wn.pdfFailed'), 'error'); },
   });
 
   const MODES: Array<{ key: Mode; label: string; sub: string; Icon: any; color: string }> = [
@@ -246,7 +263,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
           <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
             AI may classify the unit/chapter only. It will not solve, mark, or judge your descriptive answer.
           </div>
-          <AiStageNotice active={manualMut.isPending} stages={wrongNoteManualStages} compact style={aiStageStyle} />
+          <AiStageNotice active={manualMut.isPending} stage={aiStage} stages={wrongNoteManualStages} compact style={aiStageStyle} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
             <button
@@ -295,7 +312,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
               style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
             />
           </Field>
-          <AiStageNotice active={createMut.isPending} stages={wrongNoteTextStages} compact style={aiStageStyle} />
+          <AiStageNotice active={createMut.isPending} stage={aiStage} stages={wrongNoteTextStages} compact style={aiStageStyle} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
             <button
@@ -373,7 +390,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
           <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
             {t('wn.regModal.upload.aiNote')}
           </div>
-          <AiStageNotice active={uploadPending} stages={wrongNoteUploadStages} compact style={aiStageStyle} />
+          <AiStageNotice active={uploadPending} stage={aiStage} stages={wrongNoteUploadStages} compact style={aiStageStyle} />
           {analysisResult?.result && <WrongNoteMarkingResult data={analysisResult} />}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
