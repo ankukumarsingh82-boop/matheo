@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { fetchPatterns, fetchWrongNotes, fetchWrongNotesStats } from '../../lib/queries';
 import MathText from '../MathText';
 import WrongNoteDetailModal from '../WrongNoteDetailModal';
-import { UploadProblemModal } from './UploadProblemModal';
+import RegisterWrongNoteModal from '../RegisterWrongNoteModal';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 
@@ -116,7 +116,7 @@ export function NotesListScreen() {
                 <Plus size={18} />
               </div>
               <div className="stitch-upload-card__title">Add Note</div>
-              <div className="stitch-upload-card__copy">Photo or PDF.</div>
+              <div className="stitch-upload-card__copy">Manual, photo, or PDF.</div>
             </button>
 
             <section className="stitch-surface-card stitch-focus-card">
@@ -176,7 +176,7 @@ export function NotesListScreen() {
         </div>
       </div>
 
-      <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
+      <RegisterWrongNoteModal initialMode="manual" onClose={() => setUploadOpen(false)} open={uploadOpen} />
       <WrongNoteDetailModal
         noteId={selectedNoteId}
         onClose={() => setSelectedNoteId(null)}
