@@ -1673,6 +1673,69 @@
   color: var(--stitch-accent);
 }
 
+.edvera-main-app .ai-stage-notice {
+  align-items: center;
+  background: linear-gradient(135deg, rgba(20, 40, 80, 0.08), rgba(217, 160, 85, 0.12));
+  border: 1px solid rgba(20, 40, 80, 0.12);
+  border-radius: 16px;
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.edvera-main-app .ai-stage-notice--compact {
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.edvera-main-app .ai-stage-notice__pulse {
+  background: var(--stitch-accent, #c25e2e);
+  border-radius: 999px;
+  box-shadow: 0 0 0 0 rgba(194, 94, 46, 0.32);
+  flex: 0 0 auto;
+  height: 9px;
+  width: 9px;
+  animation: ai-stage-pulse 1.4s ease-out infinite;
+}
+
+.edvera-main-app .ai-stage-notice__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.edvera-main-app .ai-stage-notice__copy span {
+  color: var(--stitch-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .ai-stage-notice__copy strong {
+  color: var(--stitch-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+@keyframes ai-stage-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(194, 94, 46, 0.32);
+    transform: scale(0.96);
+  }
+
+  70% {
+    box-shadow: 0 0 0 9px rgba(194, 94, 46, 0);
+    transform: scale(1);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(194, 94, 46, 0);
+    transform: scale(0.96);
+  }
+}
+
 .edvera-main-app .stitch-solver-path {
   display: flex;
   flex-direction: column;

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, FilePenLine, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import Modal from './Modal';
 import { toast } from './Toast';
+import { AiStageNotice } from './AiStageNotice';
 import { get } from '../lib/api';
 import type { Problem } from '../lib/queries';
 import { createManualWrongNote, createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf, type WrongNoteUploadResponse } from '../lib/mutations';
@@ -17,6 +18,27 @@ type Props = {
 };
 
 const MAX_UPLOAD_FILES = 10;
+
+const wrongNoteTextStages = [
+  'Loading the selected question',
+  'Comparing your answer with the expected solution',
+  'Checking descriptive-answer steps',
+  'Saving the wrong-note insight',
+];
+
+const wrongNoteManualStages = [
+  'Reading the question details',
+  'Classifying the chapter and topic',
+  'Saving the manual wrong note',
+];
+
+const wrongNoteUploadStages = [
+  'Reading the uploaded work',
+  'Extracting the question and answer steps',
+  'Solving the problem for comparison',
+  'Checking missing descriptive-answer steps',
+  'Saving the wrong note and feedback',
+];
 
 export default function RegisterWrongNoteModal({ open, initialMode = 'text', onClose }: Props) {
   const { t } = useT();
@@ -161,6 +183,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     { key: 'text',  label: t('wn.register.text'),  sub: t('wn.register.textSub'),  Icon: FileText, color: '#C7791F' },
     { key: 'pdf',   label: t('wn.register.pdf'),   sub: t('wn.register.pdfSub'),   Icon: ImageIcon, color: '#5A8A45' },
   ];
+  const uploadPending = photoMut.isPending || pdfMut.isPending;
 
   return (
     <Modal open={open} onClose={close} subtitle={t('wn.regModal.label')} title={t('wn.regModal.title')} width={620}>
@@ -223,6 +246,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
           <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
             AI may classify the unit/chapter only. It will not solve, mark, or judge your descriptive answer.
           </div>
+          <AiStageNotice active={manualMut.isPending} stages={wrongNoteManualStages} compact style={aiStageStyle} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
             <button
@@ -271,6 +295,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
               style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
             />
           </Field>
+          <AiStageNotice active={createMut.isPending} stages={wrongNoteTextStages} compact style={aiStageStyle} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
             <button
@@ -348,6 +373,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
           <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
             {t('wn.regModal.upload.aiNote')}
           </div>
+          <AiStageNotice active={uploadPending} stages={wrongNoteUploadStages} compact style={aiStageStyle} />
           {analysisResult?.result && <WrongNoteMarkingResult data={analysisResult} />}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
@@ -460,4 +486,7 @@ const btnGhost: React.CSSProperties = {
   padding: '10px 18px', backgroundColor: 'transparent', color: '#142850',
   border: '1px solid #14285030', borderRadius: 4, fontSize: 13,
   cursor: 'pointer', fontFamily: 'inherit',
+};
+const aiStageStyle: React.CSSProperties = {
+  marginTop: 2,
 };

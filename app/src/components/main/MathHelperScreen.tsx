@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { AiStageNotice } from '../AiStageNotice';
 import { ocrSolveMathHelper, solveMathHelper, type MathHelperSolveResponse } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
@@ -17,6 +18,22 @@ import { ConsentPromptCard } from './ConsentPromptCard';
 import { TabBar } from './TabBar';
 
 const classLevels = [7, 8, 9, 10, 11, 12];
+
+const typedSolveStages = [
+  'Reading the problem and detecting the chapter',
+  'Choosing the solving strategy',
+  'Working through the answer step by step',
+  'Checking your descriptive answer for missing steps',
+  'Verifying the final result and preparing feedback',
+];
+
+const uploadSolveStages = [
+  'Reading your uploaded file',
+  'Extracting the question and student work',
+  'Solving the problem from the extracted text',
+  'Checking descriptive-answer marks step by step',
+  'Verifying the final answer and saving insights',
+];
 
 type QueuedFile = {
   file: File;
@@ -267,6 +284,12 @@ export function MathHelperScreen() {
                   <ArrowRight size={16} />
                 </button>
               </div>
+
+              <AiStageNotice
+                active={busy}
+                stages={ocrSolve.isPending ? uploadSolveStages : typedSolveStages}
+                title={ocrSolve.isPending ? 'AI is reading your upload' : 'AI solver is thinking'}
+              />
 
               <input
                 accept="image/*,application/pdf"
