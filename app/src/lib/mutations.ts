@@ -15,6 +15,27 @@ export const reviewWrongNote = (id: string, quality: ReviewQuality) =>
 export const createWrongNote = (body: { problemId: string; errorType: string; insight?: string; studentAnswer?: string }) =>
   post<{ id: string | null; savedWrongNote?: boolean; message?: string; result?: MathHelperSolveResponse }>('/wrong-notes', body);
 
+export type ManualWrongNoteInput = {
+  question?: string;
+  answer?: string;
+  studentAnswer?: string;
+  insight?: string;
+  errorType: string;
+  image?: File | null;
+};
+
+export async function createManualWrongNote(input: ManualWrongNoteInput) {
+  const fd = new FormData();
+  fd.append('errorType', input.errorType);
+  if (input.question?.trim()) fd.append('question', input.question.trim());
+  if (input.answer?.trim()) fd.append('answer', input.answer.trim());
+  if (input.studentAnswer?.trim()) fd.append('studentAnswer', input.studentAnswer.trim());
+  if (input.insight?.trim()) fd.append('insight', input.insight.trim());
+  if (input.image) fd.append('image', input.image);
+  const r = await api.post('/wrong-notes/manual', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+  return r.data.data as { id: string; savedWrongNote?: boolean; message?: string };
+}
+
 export type WrongNoteUploadResponse = {
   ok: boolean;
   message?: string;

@@ -111,6 +111,15 @@ export default function WrongNoteDetailModal({ noteId, onClose, onPracticeSimila
             </div>
           )}
 
+          {detail.data.problemImageUrl && (
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: '0.15em', color: '#8B95AB', textTransform: 'uppercase', marginBottom: 8 }}>
+                Attached image
+              </div>
+              <img src={detail.data.problemImageUrl} alt="Manual wrong note question" style={{ maxWidth: '100%', borderRadius: 4, border: '1px solid #14285018', backgroundColor: '#F8F4E9' }} />
+            </div>
+          )}
+
           {detail.data.markingAnalysis && (
             <MarkingAnalysisPanel marking={detail.data.markingAnalysis} />
           )}

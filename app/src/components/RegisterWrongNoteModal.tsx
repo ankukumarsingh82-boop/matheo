@@ -1,15 +1,15 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Camera, FileText, Image as ImageIcon, Upload } from 'lucide-react';
+import { Camera, FilePenLine, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import Modal from './Modal';
 import { toast } from './Toast';
 import { get } from '../lib/api';
 import type { Problem } from '../lib/queries';
-import { createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf, type WrongNoteUploadResponse } from '../lib/mutations';
+import { createManualWrongNote, createWrongNote, uploadWrongNotePhoto, uploadWrongNotePdf, type WrongNoteUploadResponse } from '../lib/mutations';
 import { useT } from '../lib/i18n';
 import MathText from './MathText';
 
-type Mode = 'text' | 'photo' | 'pdf';
+type Mode = 'manual' | 'text' | 'photo' | 'pdf';
 type Props = {
   open: boolean;
   initialMode?: Mode;
@@ -24,6 +24,9 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   const [problemId, setProblemId] = useState('');
   const [insight, setInsight] = useState('');
   const [studentAnswer, setStudentAnswer] = useState('');
+  const [manualQuestion, setManualQuestion] = useState('');
+  const [manualAnswer, setManualAnswer] = useState('');
+  const [manualImage, setManualImage] = useState<File | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [analysisResult, setAnalysisResult] = useState<WrongNoteUploadResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +51,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     enabled: open && mode === 'text',
   });
 
-  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setStudentAnswer(''); setFiles([]); setAnalysisResult(null); };
+  const reset = () => { setProblemId(''); setErrorType(ERROR_TYPES[0].key); setInsight(''); setStudentAnswer(''); setManualQuestion(''); setManualAnswer(''); setManualImage(null); setFiles([]); setAnalysisResult(null); };
   const close = () => { reset(); onClose(); };
 
   const selectMode = (nextMode: Mode) => {
@@ -109,6 +112,25 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
     onError: (e: any) => toast(e?.response?.data?.error?.message ?? t('toast.wn.addFailed'), 'error'),
   });
 
+  const manualMut = useMutation({
+    mutationFn: () => createManualWrongNote({
+      question: manualQuestion,
+      answer: manualAnswer,
+      studentAnswer,
+      insight,
+      errorType,
+      image: manualImage,
+    }),
+    onSuccess: (r) => {
+      toast(r.message ?? t('toast.wn.added'), 'success');
+      qc.invalidateQueries({ queryKey: ['wn-list'] });
+      qc.invalidateQueries({ queryKey: ['wn-stats'] });
+      qc.invalidateQueries({ queryKey: ['wn-recent'] });
+      close();
+    },
+    onError: (e: any) => toast(e?.response?.data?.error?.message ?? t('toast.wn.addFailed'), 'error'),
+  });
+
   const photoMut = useMutation({
     mutationFn: (selected: File[]) => uploadWrongNotePhoto(selected),
     onSuccess: (r) => {
@@ -134,6 +156,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   });
 
   const MODES: Array<{ key: Mode; label: string; sub: string; Icon: any; color: string }> = [
+    { key: 'manual', label: 'Manual', sub: 'AI classifies unit only', Icon: FilePenLine, color: '#5A8A45' },
     { key: 'photo', label: t('wn.register.photo'), sub: t('wn.register.photoSub'), Icon: Camera, color: '#C25E2E' },
     { key: 'text',  label: t('wn.register.text'),  sub: t('wn.register.textSub'),  Icon: FileText, color: '#C7791F' },
     { key: 'pdf',   label: t('wn.register.pdf'),   sub: t('wn.register.pdfSub'),   Icon: ImageIcon, color: '#5A8A45' },
@@ -141,7 +164,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
 
   return (
     <Modal open={open} onClose={close} subtitle={t('wn.regModal.label')} title={t('wn.regModal.title')} width={620}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 24 }}>
         {MODES.map((opt) => {
           const I = opt.Icon;
           const active = mode === opt.key;
@@ -162,6 +185,56 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
           );
         })}
       </div>
+
+      {mode === 'manual' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Field label="Question">
+            <textarea
+              value={manualQuestion}
+              onChange={(e) => setManualQuestion(e.target.value)}
+              rows={4}
+              placeholder="Type or paste the question. You can also attach a photo below."
+              style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
+            />
+          </Field>
+          <Field label="Question photo (optional)">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setManualImage(e.target.files?.[0] ?? null)}
+              style={inputStyle}
+            />
+            {manualImage && <span style={{ fontSize: 11, color: '#5C6B85' }}>{manualImage.name}</span>}
+          </Field>
+          <Field label="Correct answer (optional)">
+            <input value={manualAnswer} onChange={(e) => setManualAnswer(e.target.value)} placeholder="e.g. x = 4" style={inputStyle} />
+          </Field>
+          <Field label="Your wrong answer (optional)">
+            <input value={studentAnswer} onChange={(e) => setStudentAnswer(e.target.value)} placeholder="e.g. x = -4" style={inputStyle} />
+          </Field>
+          <Field label={t('wn.regModal.field.errorType')}>
+            <select value={errorType} onChange={(e) => setErrorType(e.target.value)} style={inputStyle}>
+              {ERROR_TYPES.map((et) => <option key={et.key} value={et.key}>{et.label}</option>)}
+            </select>
+          </Field>
+          <Field label={t('wn.regModal.field.note')}>
+            <textarea value={insight} onChange={(e) => setInsight(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }} />
+          </Field>
+          <div style={{ fontSize: 11, color: '#8B95AB', lineHeight: 1.6 }}>
+            AI may classify the unit/chapter only. It will not solve, mark, or judge your descriptive answer.
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button onClick={close} style={btnGhost}>{t('common.cancel')}</button>
+            <button
+              disabled={(!manualQuestion.trim() && !manualImage) || manualMut.isPending}
+              onClick={() => manualMut.mutate()}
+              style={btnPrimary}
+            >
+              {manualMut.isPending ? t('wn.regModal.submit.busy') : t('wn.regModal.submit.label')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {mode === 'text' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

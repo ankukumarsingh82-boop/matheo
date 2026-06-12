@@ -92,6 +92,7 @@ const formatDueIn = (next: Date | null, lang: Lang): string | null => {
 const wrongNoteSummaryProblemSelect = {
   source: true,
   body: true,
+  imageUrl: true,
   difficulty: true,
   unit: { select: { name: true } },
   subUnit: { select: { name: true } },
@@ -151,6 +152,7 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
         ?.chapterCode ?? null,
     problem: lang !== 'ko' ? (SOURCE_EN[sourceKo] ?? sourceKo) : sourceKo,
     problemBody,
+    problemImageUrl: n.problem.imageUrl ?? null,
     unit: pickUnit(unitKo, lang),
     subUnit: pickSub(subUnitKo, lang),
     errorType: pickErrorType(resolvedErrorType, lang),

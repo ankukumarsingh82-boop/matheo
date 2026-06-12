@@ -1,16 +1,26 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorType, NoteStatus, Prisma } from '@prisma/client';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Difficulty, ErrorType, NoteStatus, Prisma } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { WrongNotesRepository } from './wrong-notes.repository';
 import { SimilarFinderService } from './services/similar-finder.service';
 import { SpacedRepetitionService } from './services/spaced-repetition.service';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { CreateWrongNoteDto } from './dto/create-wrong-note.dto';
+import { CreateManualWrongNoteDto, CreateWrongNoteDto } from './dto/create-wrong-note.dto';
 import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
 import { ReviewWrongNoteDto } from './dto/review-wrong-note.dto';
 import { Lang } from '../../common/i18n/current-lang.decorator';
 import { MathHelperService } from '../math-helper/math-helper.service';
 import { errorTypeFromErrorCodes, normalizeErrorCodes } from '../../common/utils/error-classification.util';
+import { AiService } from '../../infrastructure/ai/ai.service';
+import { NCERT_CHAPTERS } from '../../common/curriculum/ncert-chapters';
+
+type ManualWrongNoteClassification = {
+  questionText?: string;
+  chapterCode?: string | null;
+  topic?: string | null;
+  difficultyLevel?: number | null;
+  confidence?: number | null;
+};
 
 @Injectable()
 export class WrongNotesService {
@@ -21,6 +31,7 @@ export class WrongNotesService {
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
     private readonly mathHelper: MathHelperService,
+    private readonly ai: AiService,
   ) {}
 
   getStats(userId: string) {
@@ -96,6 +107,66 @@ export class WrongNotesService {
       result: evaluated.response,
     };
   }
+
+  async createManual(userId: string, dto: CreateManualWrongNoteDto, files: Express.Multer.File[] = []) {
+    const question = dto.question?.trim() ?? '';
+    const answer = dto.answer?.trim() ?? '';
+    const studentAnswer = dto.studentAnswer?.trim() ?? '';
+    const image = files.find((file) => file.mimetype?.startsWith('image/'));
+
+    if (!question && !image) {
+      throw new BadRequestException('Question text or image is required.');
+    }
+
+    const classification = await this.classifyManualWrongNote(userId, question, image).catch(() => null);
+    const lesson = classification?.chapterCode
+      ? await this.prisma.conceptLesson.findUnique({
+          where: { chapterCode: classification.chapterCode },
+          select: { id: true, unitId: true, subUnitId: true, titleEn: true },
+        })
+      : null;
+    const fallback = lesson?.unitId ? null : await this.resolveManualProblemUnit(userId);
+    const unitId = lesson?.unitId ?? fallback!.unitId;
+    const subUnitId = lesson?.subUnitId ?? fallback!.subUnitId;
+    const classifiedQuestion = classification?.questionText?.trim();
+    const imageUrl = image ? `data:${image.mimetype};base64,${image.buffer.toString('base64')}` : null;
+    const problem = await this.prisma.problem.create({
+      data: {
+        source: lesson?.titleEn ? `Manual Wrong Note · ${lesson.titleEn}` : 'Manual Wrong Note',
+        unitId,
+        subUnitId,
+        difficulty: Difficulty.MIDDLE,
+        body: question || classifiedQuestion || 'Question image attached.',
+        concept: classification?.topic ?? null,
+        answer: answer || studentAnswer || '',
+        imageUrl,
+        difficultyLevel: this.normalizeDifficultyLevel(classification?.difficultyLevel),
+        conceptLessonId: lesson?.id ?? null,
+      },
+      select: { id: true },
+    });
+
+    const errorCodes = normalizeErrorCodes(undefined, dto.errorType as ErrorType);
+    const note = await this.prisma.wrongNote.create({
+      data: {
+        userId,
+        problemId: problem.id,
+        errorType: errorTypeFromErrorCodes(errorCodes, dto.errorType as ErrorType),
+        errorCodes,
+        insight: dto.insight?.trim() || '',
+        status: NoteStatus.PENDING,
+      },
+      select: { id: true },
+    });
+
+    return {
+      ...note,
+      savedWrongNote: true,
+      message: classification
+        ? 'Wrong note added manually. AI classified the unit only; no solving or marking was run.'
+        : 'Wrong note added manually. No solving or marking was run.',
+    };
+  }
   async uploadPhoto(
     userId: string,
     files: Express.Multer.File[],
@@ -123,6 +194,73 @@ export class WrongNotesService {
       this.events.emit('wrong-note.mastered', { userId, problemId: updated.problemId });
     }
     return updated;
+  }
+
+  private async resolveManualProblemUnit(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { gradeLevel: true } });
+    const fallbackUnit =
+      (await this.prisma.unit.findFirst({
+        where: user?.gradeLevel ? { gradeLevels: { has: user.gradeLevel } } : {},
+        orderBy: { order: 'asc' },
+        select: { id: true, subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } } },
+      })) ??
+      (await this.prisma.unit.findFirst({
+        orderBy: { order: 'asc' },
+        select: { id: true, subUnits: { orderBy: { order: 'asc' }, take: 1, select: { id: true } } },
+      }));
+
+    if (fallbackUnit) return { unitId: fallbackUnit.id, subUnitId: fallbackUnit.subUnits[0]?.id ?? null };
+
+    const unit = await this.prisma.unit.upsert({
+      where: { name: 'Manual Wrong Notes' },
+      update: {},
+      create: { name: 'Manual Wrong Notes', order: 999, gradeLevels: user?.gradeLevel ? [user.gradeLevel] : [] },
+      select: { id: true },
+    });
+    return { unitId: unit.id, subUnitId: null };
+  }
+
+  private async classifyManualWrongNote(
+    userId: string,
+    question: string,
+    image?: Express.Multer.File,
+  ): Promise<ManualWrongNoteClassification | null> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { gradeLevel: true } });
+    const classNumber = this.classNumberFromGrade(user?.gradeLevel ?? null);
+    const chapters = NCERT_CHAPTERS
+      .filter((chapter) => !classNumber || chapter.ncertClass === `CLASS_${classNumber}`)
+      .map((chapter) => `${chapter.chapterCode}: ${chapter.titleEn}`)
+      .join('\n');
+    const res = await this.ai.generateText(
+      {
+        system: `You classify NCERT/CBSE math questions for a wrong-note library. Do not solve the question. Do not compute an answer. Do not grade the student's work. Return JSON only with this schema: {"questionText":"transcription if visible, else empty string","chapterCode":"one chapterCode from the list or null","topic":"short topic name","difficultyLevel":1-5,"confidence":0-1}. Available chapters:\n${chapters}`,
+        prompt: question
+          ? `Classify this question only. Do not solve it.\n\nQuestion:\n"""\n${question}\n"""`
+          : 'Classify this question image only. Transcribe visible question text if possible. Do not solve it.',
+        imageBase64: image?.buffer.toString('base64'),
+        imageMimeType: image?.mimetype,
+        jsonObject: true,
+        maxTokens: 500,
+        temperature: 0,
+      },
+      { userId, allowStale: true },
+    );
+    const parsed = JSON.parse(res.text) as ManualWrongNoteClassification;
+    const validChapter = parsed.chapterCode && NCERT_CHAPTERS.some((chapter) => chapter.chapterCode === parsed.chapterCode)
+      ? parsed.chapterCode
+      : null;
+    return { ...parsed, chapterCode: validChapter };
+  }
+
+  private normalizeDifficultyLevel(value: number | null | undefined) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 3;
+    return Math.min(5, Math.max(1, Math.round(n)));
+  }
+
+  private classNumberFromGrade(gradeLevel: string | null) {
+    const match = gradeLevel?.match(/CLASS_(\d+)/);
+    return match ? Number(match[1]) : null;
   }
 
   /**

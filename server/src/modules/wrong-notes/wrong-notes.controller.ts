@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Query, Param, UploadedFiles, UseInterceptors, UseGuards } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { WrongNotesService } from './wrong-notes.service';
-import { CreateWrongNoteDto } from './dto/create-wrong-note.dto';
+import { CreateManualWrongNoteDto, CreateWrongNoteDto } from './dto/create-wrong-note.dto';
 import { QueryWrongNotesDto } from './dto/query-wrong-notes.dto';
 import { ReviewWrongNoteDto } from './dto/review-wrong-note.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -53,6 +53,16 @@ export class WrongNotesController {
   @Post()
   create(@CurrentUser('id') userId: string, @Body() dto: CreateWrongNoteDto) {
     return this.service.create(userId, dto);
+  }
+
+  @Post('manual')
+  @UseInterceptors(FilesInterceptor('image', 1, { limits: { fileSize: 12 * 1024 * 1024 } }))
+  createManual(
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateManualWrongNoteDto,
+    @UploadedFiles() files?: Express.Multer.File[],
+  ) {
+    return this.service.createManual(userId, dto, files ?? []);
   }
 
   @Post('upload-photo')

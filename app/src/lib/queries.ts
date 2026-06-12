@@ -19,6 +19,7 @@ export type WrongNoteCard = {
   problem: string;
   /** 실제 문제 본문 — 어떤 문제였는지 카드/모달에서 즉시 확인 */
   problemBody?: string;
+  problemImageUrl?: string | null;
   /** 정답 — 상세 모달에서 노출 */
   problemAnswer?: string;
   /** 핵심 개념 — 상세 모달의 정답 ↔ AI 분석 사이에 표시 */
