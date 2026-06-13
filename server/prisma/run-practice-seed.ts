@@ -17,7 +17,7 @@ async function main() {
   try {
     await backfillProblemLessons(prisma);
     const result = await seedNcertPracticeFromMmd(prisma);
-    console.log(`✅ PRACTICE_SEED_COMPLETE created=${result.created}`);
+    console.log(`✅ PRACTICE_SEED_COMPLETE created=${result.created} updated=${result.updated}`);
   } finally {
     clearInterval(heartbeat);
   }

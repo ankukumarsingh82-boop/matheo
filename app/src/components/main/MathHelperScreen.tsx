@@ -6,6 +6,7 @@ import {
   ChevronDown,
   FileUp,
   Lightbulb,
+  PenSquare,
   X,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -369,10 +370,34 @@ export function MathHelperScreen() {
               {error ? <div className="stitch-inline-error">{error}</div> : null}
             </section>
 
-            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} pointers={solvePointers} /> : null}
+            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} /> : null}
           </div>
 
           <div className="stitch-solver-grid__side">
+            {solveResult && solvePointers.length > 0 ? (
+              <Card className="stitch-surface-card stitch-card-shell stitch-solver-path">
+                <CardContent className="stitch-card-shell__content">
+                  <div className="stitch-card-title">
+                    <PenSquare size={18} />
+                    <h2>Path</h2>
+                  </div>
+                  <div className="stitch-step-list">
+                    {solvePointers.map((pointer, index) => (
+                      <div key={`${pointer.title}-${index}`} className="stitch-step-card">
+                        <div className="stitch-step-card__index">{index + 1}</div>
+                        <div className="stitch-step-card__body">
+                          <h3>{pointer.title}</h3>
+                          <p>
+                            <MathText mode="llm-math" text={pointer.body} />
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : null}
+
             {solveResult ? (
               <Card className="stitch-surface-card stitch-card-shell">
                 <CardContent className="stitch-card-shell__content">
@@ -402,11 +427,9 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
 function SolveResultPanel({
   data,
   panelRef,
-  pointers,
 }: {
   data: MathHelperSolveResponse;
   panelRef: RefObject<HTMLElement>;
-  pointers: Array<{ title: string; body: string }>;
 }) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
   const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
@@ -431,26 +454,6 @@ function SolveResultPanel({
       </div>
 
       <MarkingFeedback marking={data.stepwiseMarking} />
-
-      {pointers.length > 0 ? (
-        <div style={{ display: 'grid', gap: 12 }}>
-          <span className="stitch-inline-note">Key pointers</span>
-          <div style={{ display: 'grid', gap: 12 }}>
-            {pointers.map((pointer) => (
-              <div key={pointer.title} className="stitch-cue-item">
-                <Lightbulb className="stitch-cue-item__icon" size={16} />
-                <div style={{ display: 'grid', gap: 4 }}>
-                  <span>{pointer.title}</span>
-                  <p style={{ margin: 0 }}>
-                    <MathText mode="llm-math" text={pointer.body} />
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
       {!allStudentStepsPresent ? <StepList items={data.steps} /> : null}
 
       {!data.steps.length && data.explanation ? (

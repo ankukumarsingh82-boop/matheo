@@ -47,3 +47,4 @@ ui-handoff/
 tmp-qa
 .mcp-repo-agent/
 artifacts/
+*.pdf

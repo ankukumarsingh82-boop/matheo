@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { ConceptStepKind, NcertClass } from '@prisma/client';
+import { ConceptStepKind, Difficulty, NcertClass } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { Lang } from '../../common/i18n/current-lang.decorator';
 import { UNIT_NAME_EN } from '../../common/i18n/content-en';
@@ -63,6 +63,7 @@ function answersMatch(accept: string, given: string): boolean {
 const CURRENT_CHAPTER_CODE_BY_SLOT = new Map<string, string>(
   NCERT_CHAPTERS.map((chapter) => [`${chapter.ncertClass}::${chapter.chapterNumber}`, chapter.chapterCode] as const),
 );
+const NCERT_MMD_SOURCE_PREFIX = 'NCERT MMD';
 
 /**
  * 개념학습 (ConceptLesson) 서비스.
@@ -328,52 +329,110 @@ export class ConceptLessonsService {
       id: true, source: true, unitId: true, subUnitId: true,
       difficulty: true, difficultyLevel: true, body: true,
     } as const;
-    const TARGET = 5; // 최소 노출 문제 수 — 직접 매핑 + same-class 누적.
+    const MIN_FALLBACK = 5; // 직접 매핑이 거의 없을 때만 same-class / global fallback 을 채운다.
+    type PracticeProblemRow = {
+      id: string;
+      source: string;
+      unitId: string;
+      subUnitId: string | null;
+      difficulty: Difficulty;
+      difficultyLevel: number | null;
+      body: string;
+    };
+    const out: PracticeProblemRow[] = [];
+    const seenIds = new Set<string>();
+    const seenBodies = new Set<string>();
+    const normalizeBody = (value: string) => value.replace(/\s+/g, ' ').trim();
+    const appendUnique = (items: PracticeProblemRow[], max = Number.MAX_SAFE_INTEGER) => {
+      for (const p of items) {
+        if (out.length >= max) break;
+        const bodyKey = normalizeBody(p.body || p.source);
+        if (!seenIds.has(p.id) && !seenBodies.has(bodyKey)) {
+          out.push(p);
+          seenIds.add(p.id);
+          seenBodies.add(bodyKey);
+        }
+      }
+    };
 
-    // 1) 직접 매핑된 problem 모두 (Problem.conceptLessonId = lesson.id)
-    const direct = await this.prisma.problem.findMany({
-      where: { conceptLessonId: lesson.id, steps: { some: { stepIndex: 1 } } },
+    // 1) Prefer directly mapped NCERT chapter problems from the extracted PDFs.
+    const directNcert = await this.prisma.problem.findMany({
+      where: {
+        conceptLessonId: lesson.id,
+        source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
+        steps: { some: { stepIndex: 1 } },
+      },
       orderBy: { source: 'asc' },
       select,
     });
-    const out: typeof direct = [...direct];
-    const seen = new Set(out.map((p) => p.id));
+    appendUnique(directNcert);
 
-    // 2) 부족하면 같은 NCERT class 내 다른 chapter 문제로 채움.
-    if (out.length < TARGET) {
-      const sameClassLessonIds = (await this.prisma.conceptLesson.findMany({
-        where: { ncertClass: lesson.ncertClass, id: { not: lesson.id } },
-        select: { id: true },
-      })).map((l) => l.id);
-      if (sameClassLessonIds.length > 0) {
-        const sameClass = await this.prisma.problem.findMany({
-          where: {
-            conceptLessonId: { in: sameClassLessonIds },
-            steps: { some: { stepIndex: 1 } },
-          },
-          orderBy: { source: 'asc' },
-          select,
-          take: TARGET * 2,
-        });
-        for (const p of sameClass) {
-          if (out.length >= TARGET) break;
-          if (!seen.has(p.id)) { out.push(p); seen.add(p.id); }
-        }
-      }
+    // 2) If there are no NCERT chapter problems yet, fall back to any directly mapped rows.
+    if (directNcert.length === 0) {
+      const directAny = await this.prisma.problem.findMany({
+        where: { conceptLessonId: lesson.id, steps: { some: { stepIndex: 1 } } },
+        orderBy: { source: 'asc' },
+        select,
+      });
+      appendUnique(directAny);
     }
 
-    // 3) 그래도 부족하면 영문 매핑된 모든 problem 에서 채움 (마지막 폴백).
-    if (out.length < TARGET) {
+    const sameClassLessonIds = (await this.prisma.conceptLesson.findMany({
+      where: { ncertClass: lesson.ncertClass, id: { not: lesson.id } },
+      select: { id: true },
+    })).map((l) => l.id);
+
+    // 3) Then prefer same-class NCERT chapter problems before any older/generic content.
+    if (out.length < MIN_FALLBACK && sameClassLessonIds.length > 0) {
+      const sameClassNcert = await this.prisma.problem.findMany({
+        where: {
+          conceptLessonId: { in: sameClassLessonIds },
+          source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
+          steps: { some: { stepIndex: 1 } },
+        },
+        orderBy: { source: 'asc' },
+        select,
+        take: MIN_FALLBACK * 4,
+      });
+      appendUnique(sameClassNcert, MIN_FALLBACK);
+    }
+
+    if (out.length < MIN_FALLBACK && sameClassLessonIds.length > 0) {
+      const sameClassAny = await this.prisma.problem.findMany({
+        where: {
+          conceptLessonId: { in: sameClassLessonIds },
+          steps: { some: { stepIndex: 1 } },
+        },
+        orderBy: { source: 'asc' },
+        select,
+        take: MIN_FALLBACK * 4,
+      });
+      appendUnique(sameClassAny, MIN_FALLBACK);
+    }
+
+    // 4) Last resort: any mapped NCERT problem, then any mapped problem.
+    if (out.length < MIN_FALLBACK) {
+      const anyMappedNcert = await this.prisma.problem.findMany({
+        where: {
+          conceptLessonId: { not: null },
+          source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
+          steps: { some: { stepIndex: 1 } },
+        },
+        orderBy: { source: 'asc' },
+        select,
+        take: MIN_FALLBACK * 4,
+      });
+      appendUnique(anyMappedNcert, MIN_FALLBACK);
+    }
+
+    if (out.length < MIN_FALLBACK) {
       const anyMapped = await this.prisma.problem.findMany({
         where: { conceptLessonId: { not: null }, steps: { some: { stepIndex: 1 } } },
         orderBy: { source: 'asc' },
         select,
-        take: TARGET * 2,
+        take: MIN_FALLBACK * 4,
       });
-      for (const p of anyMapped) {
-        if (out.length >= TARGET) break;
-        if (!seen.has(p.id)) { out.push(p); seen.add(p.id); }
-      }
+      appendUnique(anyMapped, MIN_FALLBACK);
     }
 
     return out;

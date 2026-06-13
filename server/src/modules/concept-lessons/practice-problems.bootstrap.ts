@@ -1,15 +1,20 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { backfillProblemLessons } from '../../../prisma/lib/backfill-problem-lessons';
-import { seedNcertPracticeFromMmd, NCERT_MMD_SOURCE_PREFIX } from '../../../prisma/seed-ncert-practice';
+import {
+  countNcertPracticeSeedTargets,
+  seedNcertPracticeFromMmd,
+  NCERT_MMD_SOURCE_PREFIX,
+} from '../../../prisma/seed-ncert-practice';
 
 /**
  * Background seed for chapter practice problems when the DB has few/no linked problems.
  *
  * Runs inside the backend Container App (same network as Postgres — no GitHub job wait).
- * Set AUTO_SEED_PRACTICE=1 to always re-run; otherwise seeds when < MIN_LINKED NCERT MMD rows exist.
+ * Set AUTO_SEED_PRACTICE=1 to always re-run; otherwise compares current linked rows
+ * against the real extracted-problem target count for the chapter map.
  */
-const MIN_LINKED = Number(process.env.PRACTICE_SEED_MIN_COUNT ?? 100);
+const MIN_LINKED_OVERRIDE = Number(process.env.PRACTICE_SEED_MIN_COUNT ?? 0);
 
 @Injectable()
 export class PracticeProblemsBootstrap implements OnModuleInit {
@@ -30,22 +35,36 @@ export class PracticeProblemsBootstrap implements OnModuleInit {
     if (this.running) return;
 
     const force = process.env.AUTO_SEED_PRACTICE === '1';
-    const linked = await this.prisma.problem.count({
-      where: {
-        source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
-        conceptLessonId: { not: null },
-        steps: { some: { stepIndex: 1 } },
-      },
-    });
+    const [linked, targets] = await Promise.all([
+      this.prisma.problem.count({
+        where: {
+          source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
+          conceptLessonId: { not: null },
+          steps: { some: { stepIndex: 1 } },
+        },
+      }),
+      countNcertPracticeSeedTargets(this.prisma),
+    ]);
+    const targetLinkedCount = MIN_LINKED_OVERRIDE > 0 ? MIN_LINKED_OVERRIDE : targets.expected;
+    const perChapterLabel = targets.perChapter === Number.MAX_SAFE_INTEGER ? 'all' : String(targets.perChapter);
 
-    if (!force && linked >= MIN_LINKED) {
-      this.logger.log(`Practice problems OK (${linked} linked) — skip auto-seed`);
+    if (!force && targetLinkedCount <= 0) {
+      this.logger.log(
+        `Practice seed skipped: expected target count is 0 (raw=${targets.totalRaw}, lessons=${targets.lessonCount}, perChapter=${perChapterLabel})`,
+      );
+      return;
+    }
+
+    if (!force && linked >= targetLinkedCount) {
+      this.logger.log(
+        `Practice problems OK (${linked}/${targetLinkedCount} linked, perChapter=${perChapterLabel}) — skip auto-seed`,
+      );
       return;
     }
 
     this.running = true;
     this.logger.log(
-      `Starting practice-problems seed (linked=${linked}, force=${force})…`,
+      `Starting practice-problems seed (linked=${linked}, target=${targetLinkedCount}, raw=${targets.totalRaw}, lessons=${targets.lessonCount}, perChapter=${perChapterLabel}, force=${force})…`,
     );
 
     const heartbeat = setInterval(() => {
@@ -56,7 +75,7 @@ export class PracticeProblemsBootstrap implements OnModuleInit {
       await backfillProblemLessons(this.prisma);
       const result = await seedNcertPracticeFromMmd(this.prisma);
       this.logger.log(
-        `✅ PRACTICE_SEED_COMPLETE created=${result.created} skippedNoUnit=${result.skippedNoUnit}`,
+        `✅ PRACTICE_SEED_COMPLETE created=${result.created} updated=${result.updated} skippedNoUnit=${result.skippedNoUnit}`,
       );
     } finally {
       clearInterval(heartbeat);

@@ -70,7 +70,7 @@ jobs:
           echo "acr_login=${ACR_NAME}.azurecr.io" >> "$GITHUB_OUTPUT"
           echo "cae_name=$(az containerapp env list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)" >> "$GITHUB_OUTPUT"
 
-      # ── Recommended: restart API → PracticeProblemsBootstrap seeds when linked count < 100 ──
+      # ── Recommended: restart API → PracticeProblemsBootstrap compares linked rows against extracted target count ──
       - name: Restart backend (trigger in-app practice seed)
         if: inputs.method == 'backend-restart'
         run: |
@@ -79,7 +79,7 @@ jobs:
             --query properties.latestRevisionName -o tsv)
           az containerapp revision restart -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --revision "$REV"
           echo ""
-          echo "✅ Backend restarted. Seed runs in background (5–20 min)."
+          echo "✅ Backend restarted. Seed runs in background (5–30 min)."
           echo "   Azure Portal → Container Apps → $BACKEND_APP → Log stream"
           echo "   Search for: PRACTICE_SEED_COMPLETE"
           echo "   Then test a chapter in the app."
@@ -135,7 +135,7 @@ jobs:
               "ALLOW_PROD_SEED=1" \
               "SEED_MODE=${{ inputs.seed_mode }}" \
               "NCERT_SEED_CONCURRENCY=3" \
-              "NCERT_PER_CHAPTER=5"
+              "NCERT_PER_CHAPTER=0"
 
       - name: Run seed job
         if: inputs.method == 'aca-job'

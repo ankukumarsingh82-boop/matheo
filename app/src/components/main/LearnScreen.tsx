@@ -54,6 +54,44 @@ const filters: Array<{ value: LessonFilter; label: string }> = [
   { value: 'needs-review', label: 'Review' },
 ];
 
+function lessonSlotKey(lesson: ConceptLessonSummary) {
+  return `${lesson.ncertClass}::${lesson.chapterNumber}`;
+}
+
+function pickPreferredLesson(a: ConceptLessonSummary, b: ConceptLessonSummary) {
+  const progressDelta = lessonProgress(b) - lessonProgress(a);
+  if (progressDelta !== 0) return progressDelta;
+
+  const masteredDelta = Number(b.mastered) - Number(a.mastered);
+  if (masteredDelta !== 0) return masteredDelta;
+
+  const scoreDelta = (b.retrievalScore ?? -1) - (a.retrievalScore ?? -1);
+  if (scoreDelta !== 0) return scoreDelta;
+
+  const stepDelta = (b.currentStep ?? 0) - (a.currentStep ?? 0);
+  if (stepDelta !== 0) return stepDelta;
+
+  const loadDelta = b.cognitiveLoad - a.cognitiveLoad;
+  if (loadDelta !== 0) return loadDelta;
+
+  const timeDelta = b.estimatedMin - a.estimatedMin;
+  if (timeDelta !== 0) return timeDelta;
+
+  return a.chapterCode.localeCompare(b.chapterCode);
+}
+
+function dedupeLessons(lessons: ConceptLessonSummary[]) {
+  const bySlot = new Map<string, ConceptLessonSummary>();
+  for (const lesson of lessons) {
+    const key = lessonSlotKey(lesson);
+    const existing = bySlot.get(key);
+    if (!existing || pickPreferredLesson(existing, lesson) > 0) {
+      bySlot.set(key, lesson);
+    }
+  }
+  return Array.from(bySlot.values()).sort((a, b) => a.chapterNumber - b.chapterNumber);
+}
+
 export function LearnScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -71,13 +109,15 @@ export function LearnScreen() {
     queryFn: () => fetchConceptLessons(ncertClass),
   });
 
+  const dedupedLessons = useMemo(() => dedupeLessons(lessons.data ?? []), [lessons.data]);
+
   const filteredLessons = useMemo(
-    () => (lessons.data ?? []).filter((lesson) => (filter === 'all' ? true : lessonState(lesson) === filter)),
-    [filter, lessons.data],
+    () => dedupedLessons.filter((lesson) => (filter === 'all' ? true : lessonState(lesson) === filter)),
+    [dedupedLessons, filter],
   );
 
   const stats = useMemo(() => {
-    const allLessons = lessons.data ?? [];
+    const allLessons = dedupedLessons;
     const completed = allLessons.filter((lesson) => lesson.mastered).length;
     const review = allLessons.filter((lesson) => lessonState(lesson) === 'needs-review').length;
     const totalMinutes = allLessons.reduce((sum, lesson) => sum + lesson.estimatedMin, 0);
@@ -89,19 +129,19 @@ export function LearnScreen() {
       review,
       totalHours: Math.max(0, Math.round(totalMinutes / 60)),
     };
-  }, [lessons.data]);
+  }, [dedupedLessons]);
 
   const rescueQueue = useMemo(
-    () => (lessons.data ?? []).filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 2),
-    [lessons.data],
+    () => dedupedLessons.filter((lesson) => lessonState(lesson) === 'needs-review').slice(0, 2),
+    [dedupedLessons],
   );
 
   const momentumLessons = useMemo(
     () =>
-      [...(lessons.data ?? [])]
+      [...dedupedLessons]
         .sort((a, b) => lessonProgress(b) - lessonProgress(a))
         .slice(0, 2),
-    [lessons.data],
+    [dedupedLessons],
   );
 
   return (

@@ -1,6 +1,7 @@
 import type { Difficulty, PrismaClient } from '@prisma/client';
 
 export const NCERT_MMD_SOURCE_PREFIX = 'NCERT MMD';
+export type NcertMmdUpsertResult = 'created' | 'updated' | 'skipped';
 
 type Category =
   | 'arithmetic'
@@ -172,12 +173,30 @@ const ANSWER_SPEC = {
   ],
 };
 
-function difficultyFor(exerciseId: string): { diff: Difficulty; level: number } {
+function difficultyFor(item: MmdProblem): { diff: Difficulty; level: number } {
+  if (typeof item.difficultyLevel === 'number' && Number.isFinite(item.difficultyLevel)) {
+    const level = Math.max(1, Math.min(5, Math.round(item.difficultyLevel)));
+    if (level >= 5) return { diff: 'KILLER', level };
+    if (level === 4) return { diff: 'SEMI_KILLER', level };
+    if (level === 3) return { diff: 'UPPER_MIDDLE', level };
+    return { diff: 'MIDDLE', level };
+  }
+
+  const exerciseId = item.exerciseId ?? '';
   const minor = parseInt(exerciseId.split('.')[1] || '1', 10);
   if (minor >= 4) return { diff: 'KILLER', level: 5 };
   if (minor === 3) return { diff: 'SEMI_KILLER', level: 4 };
   if (minor === 2) return { diff: 'UPPER_MIDDLE', level: 3 };
   return { diff: 'MIDDLE', level: 2 };
+}
+
+function sourceKeyFor(item: MmdProblem) {
+  if (item.problemKey?.trim()) return item.problemKey.trim();
+  if (item.exerciseId?.trim()) {
+    return `Ex${item.exerciseId.trim()} · Q${item.qIndex ?? '?'}`;
+  }
+  if (typeof item.qIndex === 'number') return `Q${item.qIndex}`;
+  return 'Q?';
 }
 
 function pickConceptDistractors(myTitle: string, sameClassTitles: string[]): string[] {
@@ -206,8 +225,10 @@ function seededShuffle<T>(arr: T[], seedKey: string): T[] {
 export type MmdProblem = {
   ncertClass: string;
   chapterNumber: number;
-  exerciseId: string;
-  qIndex: number;
+  exerciseId?: string;
+  qIndex?: number;
+  problemKey?: string;
+  difficultyLevel?: number;
   text: string;
 };
 
@@ -216,13 +237,13 @@ export async function createNcertMmdProblem(
   lesson: LessonRef,
   item: MmdProblem,
   sameClassTitles: string[],
-): Promise<boolean> {
-  if (!lesson.unitId) return false;
+): Promise<NcertMmdUpsertResult> {
+  if (!lesson.unitId) return 'skipped';
 
   const category = categoryFor(lesson.titleEn);
   const procSpec = PROCESS_BY_CAT[category];
-  const { diff, level } = difficultyFor(item.exerciseId);
-  const source = `${NCERT_MMD_SOURCE_PREFIX} · ${lesson.ncertClass} · Ch${lesson.chapterNumber} ${lesson.titleEn} · Ex${item.exerciseId} · Q${item.qIndex}`;
+  const { diff, level } = difficultyFor(item);
+  const source = `${NCERT_MMD_SOURCE_PREFIX} · ${lesson.ncertClass} · Ch${lesson.chapterNumber} ${lesson.titleEn} · ${sourceKeyFor(item)}`;
 
   const conceptDistractors = pickConceptDistractors(lesson.titleEn, sameClassTitles);
   const conceptChoices = [
@@ -247,6 +268,91 @@ export async function createNcertMmdProblem(
     ...ANSWER_SPEC.distractors.map((d) => ({ text: d.text, isCorrect: false, distractorType: d.type, rationale: d.rationale })),
   ];
 
+  const stepData = [
+    {
+      stepIndex: 1,
+      stepType: 'CONCEPT' as const,
+      prompt: 'Which concept area does this problem belong to?',
+      choices: {
+        create: shuffleConcept.map((c, i) => ({
+          choiceIndex: i + 1,
+          text: c.text,
+          isCorrect: c.isCorrect,
+          distractorType: c.distractorType,
+          rationale: c.rationale,
+        })),
+      },
+    },
+    {
+      stepIndex: 2,
+      stepType: 'PROCESS' as const,
+      prompt: procSpec.prompt,
+      choices: {
+        create: shuffleProcess.map((c, i) => ({
+          choiceIndex: i + 1,
+          text: c.text,
+          isCorrect: c.isCorrect,
+          distractorType: c.distractorType,
+          rationale: c.rationale,
+        })),
+      },
+    },
+    {
+      stepIndex: 3,
+      stepType: 'ANSWER' as const,
+      prompt: ANSWER_SPEC.prompt,
+      choices: {
+        create: answerChoices.map((c, i) => ({
+          choiceIndex: i + 1,
+          text: c.text,
+          isCorrect: c.isCorrect,
+          distractorType: c.distractorType,
+          rationale: c.rationale,
+        })),
+      },
+    },
+  ];
+
+  const existing = await prisma.problem.findFirst({
+    where: { source },
+    select: {
+      id: true,
+      _count: {
+        select: { attempts: true },
+      },
+    },
+  });
+
+  if (existing) {
+    const updateData = {
+      source,
+      unitId: lesson.unitId,
+      subUnitId: lesson.subUnitId,
+      conceptLessonId: lesson.id,
+      difficulty: diff,
+      difficultyLevel: level,
+      body: item.text,
+      answer: 'See NCERT solution',
+      concept: `Concept area: ${lesson.titleEn}`,
+      hint: `Read the problem carefully, identify what's given, decide which definition / theorem / formula from "${lesson.titleEn}" applies, then work step by step.`,
+      expectedTimeSec: 90 + level * 60,
+    } as const;
+
+    await prisma.problem.update({
+      where: { id: existing.id },
+      data: existing._count.attempts === 0
+        ? {
+            ...updateData,
+            steps: {
+              deleteMany: {},
+              create: stepData,
+            },
+          }
+        : updateData,
+    });
+    return 'updated';
+  }
+
   await prisma.problem.create({
     data: {
       source,
@@ -261,52 +367,9 @@ export async function createNcertMmdProblem(
       hint: `Read the problem carefully, identify what's given, decide which definition / theorem / formula from "${lesson.titleEn}" applies, then work step by step.`,
       expectedTimeSec: 90 + level * 60,
       steps: {
-        create: [
-          {
-            stepIndex: 1,
-            stepType: 'CONCEPT',
-            prompt: 'Which concept area does this problem belong to?',
-            choices: {
-              create: shuffleConcept.map((c, i) => ({
-                choiceIndex: i + 1,
-                text: c.text,
-                isCorrect: c.isCorrect,
-                distractorType: c.distractorType,
-                rationale: c.rationale,
-              })),
-            },
-          },
-          {
-            stepIndex: 2,
-            stepType: 'PROCESS',
-            prompt: procSpec.prompt,
-            choices: {
-              create: shuffleProcess.map((c, i) => ({
-                choiceIndex: i + 1,
-                text: c.text,
-                isCorrect: c.isCorrect,
-                distractorType: c.distractorType,
-                rationale: c.rationale,
-              })),
-            },
-          },
-          {
-            stepIndex: 3,
-            stepType: 'ANSWER',
-            prompt: ANSWER_SPEC.prompt,
-            choices: {
-              create: answerChoices.map((c, i) => ({
-                choiceIndex: i + 1,
-                text: c.text,
-                isCorrect: c.isCorrect,
-                distractorType: c.distractorType,
-                rationale: c.rationale,
-              })),
-            },
-          },
-        ],
+        create: stepData,
       },
     },
   });
-  return true;
+  return 'created';
 }

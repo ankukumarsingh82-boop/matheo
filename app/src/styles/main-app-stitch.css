@@ -1548,9 +1548,9 @@
 }
 
 .edvera-main-app .stitch-solver-grid__side {
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-  padding-right: 4px;
+  display: grid;
+  gap: 16px;
+  padding-right: 0;
 }
 
 .edvera-main-app .stitch-solver-composer {
