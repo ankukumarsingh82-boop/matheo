@@ -21,6 +21,14 @@ function gradeBand(n: number | null) {
   return band[Math.max(1, Math.min(8, n))] ?? '—';
 }
 
+function backendMessage(error: any) {
+  const message = error?.response?.data?.error?.message
+    ?? error?.response?.data?.message
+    ?? error?.message
+    ?? 'backend error';
+  return typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : message;
+}
+
 export function MocksScreen() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
@@ -37,7 +45,7 @@ export function MocksScreen() {
       navigate('/app/mocks/generated', { state: { assessment, source: 'weekly' } });
     },
     onError: (error: any) => {
-      setMessage(`Could not generate weekly test: ${error?.response?.data?.message ?? 'backend error'}`);
+      setMessage(`Could not generate weekly test: ${backendMessage(error)}`);
     },
   });
 
@@ -49,7 +57,7 @@ export function MocksScreen() {
       navigate('/app/mocks/generated', { state: { assessment, source: 'chapter' } });
     },
     onError: (error: any) => {
-      setMessage(`Could not generate chapter test: ${error?.response?.data?.message ?? 'backend error'}`);
+      setMessage(`Could not generate chapter test: ${backendMessage(error)}`);
     },
   });
 
@@ -73,7 +81,7 @@ export function MocksScreen() {
       }
       navigate(`/app/mocks/play/${result.resultId}`, { state: result });
     } catch (error: any) {
-      setMessage(`Could not start: ${error?.response?.data?.message ?? 'backend error'}`);
+      setMessage(`Could not start: ${backendMessage(error)}`);
     } finally {
       setBusy(null);
     }

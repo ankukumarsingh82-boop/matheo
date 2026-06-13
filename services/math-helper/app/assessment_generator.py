@@ -338,6 +338,97 @@ Generation rules:
     return questions
 
 
+async def _generate_complete_weak_concept_questions(
+    class_level: int,
+    concept_codes: list[str],
+    ncert_references: list[dict[str, Any]],
+    exam_references: list[dict[str, Any]],
+    profile: dict[str, Any],
+    requested_count: Optional[int] = None,
+) -> list[dict[str, Any]]:
+    concept_names = [f"{code}: {_concept_name(code)}" for code in concept_codes]
+    target_instruction = (
+        f"Generate about {requested_count} questions only if that is enough to test the weak-concept syllabus well. "
+        "If coverage needs more questions, generate more."
+        if requested_count
+        else "Generate as many questions as needed to test the weak-concept syllabus well. Do not use a fixed category quota."
+    )
+    prompt = f"""
+Create a weekly adaptive NCERT/CBSE maths test for a Class {class_level} student.
+
+{LATEX_OUTPUT_RULES}
+
+Return JSON only:
+{{
+  "questions": [
+    {{
+      "body": "question text",
+      "answer": "final answer or correct option",
+      "difficultyLevel": 3,
+      "difficultyTag": "easy | medium | difficult",
+      "estimatedTimeSec": 120,
+      "questionType": "MCQ | FREE_RESPONSE",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "conceptCodes": ["concept code"],
+      "hints": ["specific hint"],
+      "solution": {{"finalAnswer": "answer", "steps": ["Step 1: ..."], "explanation": "short explanation"}}
+    }}
+  ]
+}}
+
+Weak-concept syllabus. These are the only concepts this weekly test should assess:
+{concept_names}
+
+NCERT/book problem references. Use these to understand textbook style and concept coverage; do not copy exact questions:
+{ncert_references}
+
+CBSE marking-scheme / actual-exam style references retrieved for these concepts. Use these to understand question patterns, step requirements, marks, and common mistakes; do not copy exact questions:
+{exam_references}
+
+Student profile for adaptive emphasis:
+{profile}
+
+Generation rules:
+- {target_instruction}
+- Cover every weak concept code at least once when possible.
+- The syllabus is only the weak concepts above; do not add unrelated chapter coverage.
+- Include both MCQ and FREE_RESPONSE questions.
+- MCQ questions must include exactly four options and the answer must identify the correct option and value.
+- FREE_RESPONSE questions must require steps and include a stepwise solution aligned with CBSE marking-scheme style.
+- Label each question with difficultyTag: easy, medium, or difficult. Do not force a fixed number in each category.
+- difficultyLevel must match the tag: easy 1-2, medium 3, difficult 4-5.
+- Prefer exam-like phrasing, theorem/application/proof/calculation patterns, and common traps from the references.
+- Use only provided concept codes. If a question is integrative, include all relevant provided codes.
+- Hints must be question-specific and must not reveal the final answer.
+- Avoid duplicate templates, numeric-only clones, and generic questions like "solve using formula" without context.
+"""
+    generated = await structured(prompt, GeneratedQuestions)
+    questions = []
+    for index, question in enumerate(generated.questions, start=1):
+        data = question.model_dump()
+        tag = _normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3))
+        question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
+        questions.append({
+            "questionId": f"AI-WEEKLY_ADAPTIVE-{index}",
+            "source": "AI_GENERATED_WEAK_CONCEPT_EXAM",
+            "classLevel": class_level,
+            "chapterCode": None,
+            "topicCode": None,
+            "conceptCodes": _allowed_codes(data.get("conceptCodes", []), concept_codes),
+            "difficultyLevel": _difficulty_level_for_tag(tag, data.get("difficultyLevel", 3)),
+            "difficultyTag": tag,
+            "estimatedTimeSec": data.get("estimatedTimeSec", 90),
+            "questionType": question_type,
+            "options": _clean_options(data.get("options")) if question_type == "MCQ" else None,
+            "body": data.get("body"),
+            "answer": data.get("answer"),
+            "hints": data.get("hints", []),
+            "solution": data.get("solution"),
+            "adaptiveReason": "generated from weak concepts, NCERT references, and CBSE marking-scheme patterns",
+        })
+    return questions
+
+
 async def _chapter_exam_references(chapter: dict[str, Any], concept_codes: list[str], profile: dict[str, Any]) -> dict[str, Any]:
     concept_names = [_concept_name(code) for code in concept_codes]
     weak, _, recent_wrong = _student_sets(profile)
@@ -356,6 +447,26 @@ async def _chapter_exam_references(chapter: dict[str, Any], concept_codes: list[
             "chapter": chapter.get("titleEn"),
             "topic": ", ".join(topic.get("titleEn", "") for topic in chapter.get("topics", [])),
             "concepts": concept_names,
+        },
+        limit=12,
+    )
+
+
+async def _weak_concept_exam_references(class_level: int, concept_codes: list[str], profile: dict[str, Any]) -> dict[str, Any]:
+    concept_names = [_concept_name(code) for code in concept_codes]
+    query = "\n".join([
+        f"Class {class_level} Mathematics weekly weak-concept test",
+        f"Weak concepts: {', '.join(concept_names)}",
+        f"Weak concept codes: {', '.join(concept_codes)}",
+        "Retrieve actual exam-style marking schemes and question patterns for these concepts.",
+    ])
+    return await retrieve_marking_scheme_context(
+        query,
+        {
+            "chapter": "Weekly weak-concept assessment",
+            "topic": ", ".join(concept_names),
+            "concepts": concept_names,
+            "studentProfile": profile,
         },
         limit=12,
     )
@@ -552,53 +663,87 @@ async def generate_weekly_assessment(req: WeeklyAssessmentRequest) -> dict[str, 
     blueprint = _blueprint("WEEKLY_ADAPTIVE_DEFAULT")
     profile = req.studentProfile or get_student_profile(req.userId)
     question_count = req.questionCount or blueprint.get("questionCount", 15)
-    weak, frequent_units, recent_wrong = _student_sets(profile)
+    weak, _, _ = _student_sets(profile)
+
+    if not weak:
+        raise ValueError("No weak concepts available yet. Solve and submit a few practice answers first so the weekly test can target your weak areas.")
+
+    weak_concept_codes = list(dict.fromkeys(
+        [
+            item.get("conceptCode")
+            for item in profile.get("weakConcepts", [])
+            if item.get("conceptCode") in weak
+        ]
+        or [code for code in weak if code]
+    ))
 
     candidates = []
     for problem in data["problems"].get("problems", []):
         if req.classLevel and problem.get("classLevel") != req.classLevel:
             continue
-        if weak or frequent_units or recent_wrong:
-            concepts = set(problem.get("conceptCodes", []))
-            if not (concepts & weak or concepts & recent_wrong or problem.get("chapterCode") in frequent_units):
-                continue
+        concepts = set(problem.get("conceptCodes", []))
+        if not concepts.intersection(weak):
+            continue
         candidates.append(problem)
 
-    if not candidates:
-        candidates = [
-            problem for problem in data["problems"].get("problems", [])
-            if not req.classLevel or problem.get("classLevel") == req.classLevel
-        ]
+    class_level = req.classLevel or (candidates[0].get("classLevel") if candidates else None)
+    if not class_level:
+        for code in weak_concept_codes:
+            concept = data["conceptByCode"].get(code)
+            if concept and concept.get("classLevel"):
+                class_level = concept.get("classLevel")
+                break
+    class_level = class_level or 7
+    ncert_references = _chapter_ncert_references(candidates, weak_concept_codes)
+    exam_context = await _weak_concept_exam_references(class_level, weak_concept_codes, profile)
 
-    class_level = req.classLevel or (candidates[0].get("classLevel") if candidates else 7)
-    difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), question_count)
-    selected = _select_questions(candidates, question_count, difficulties, profile)
-    concept_codes = list(weak or recent_wrong)
-    if not concept_codes:
-        for problem in candidates:
-            concept_codes.extend(problem.get("conceptCodes", []))
-    selected.extend(await _generate_fill_questions(
-        "WEEKLY_ADAPTIVE",
-        class_level,
-        question_count - len(selected),
-        list(dict.fromkeys(concept_codes))[:10],
-        None,
-        profile,
-    ))
+    try:
+        selected = await _generate_complete_weak_concept_questions(
+            class_level=class_level,
+            concept_codes=weak_concept_codes,
+            ncert_references=ncert_references,
+            exam_references=exam_context.get("matches", []),
+            profile=profile,
+            requested_count=question_count,
+        )
+    except Exception:
+        selected = []
+
+    if not selected:
+        difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), question_count)
+        selected = _select_questions(candidates, question_count, difficulties, profile)
+        selected.extend(await _generate_fill_questions(
+            "WEEKLY_ADAPTIVE",
+            class_level,
+            question_count - len(selected),
+            weak_concept_codes,
+            None,
+            profile,
+        ))
+
+    duration_minutes = max(
+        blueprint.get("durationMinutes", 30),
+        round(sum(q.get("estimatedTimeSec", 60) for q in selected) / 60),
+    )
 
     return {
         "assessmentType": "WEEKLY_ADAPTIVE",
-        "title": "Weekly AI Adaptive Assessment",
+        "title": "Weekly Weak Concepts Test",
         "classLevel": class_level,
         "chapterCode": None,
-        "durationMinutes": blueprint.get("durationMinutes", 30),
+        "durationMinutes": duration_minutes,
         "questionCount": len(selected),
         "adaptiveBasis": {
             "blueprintCode": blueprint.get("blueprintCode"),
             "weakConcepts": profile.get("weakConcepts", []),
-            "frequentUnits": profile.get("frequentUnits", []),
-            "recentWrongNotes": profile.get("recentWrongNotes", []),
-            "selectionPolicy": blueprint.get("selectionPolicy", {}),
+            "selectionPolicy": {
+                "mode": "weak-concept-ai-generation",
+                "coverage": "only current weak concepts with MCQ and descriptive questions",
+                "difficulty": "tagged as easy, medium, or difficult without fixed category quotas",
+            },
+            "markingSchemeSource": exam_context.get("source"),
+            "markingSchemeReferences": len(exam_context.get("matches", [])),
+            "ncertProblemReferences": len(ncert_references),
         },
         "revisionFocus": _revision_focus(selected, profile),
         "questions": selected,

@@ -228,4 +228,7 @@ async def chapter_test(req: ChapterTestRequest):
 
 @app.post("/assessments/weekly", response_model=AssessmentResponse)
 async def weekly_assessment(req: WeeklyAssessmentRequest):
-    return await generate_weekly_assessment(req)
+    try:
+        return await generate_weekly_assessment(req)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
