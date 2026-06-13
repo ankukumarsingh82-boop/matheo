@@ -67,7 +67,7 @@ NODE_STAGE_LABELS = {
     "retrieve_curriculum": "Retrieving NCERT curriculum context",
     "retrieve_marking_scheme": "Retrieving or generating the marking scheme",
     "retrieve_student_profile": "Loading student profile context",
-    "personalize_learning": "Building personalization context",
+    "personalize_learning": "Checking relevant weak-concept context",
     "solve": "Solving with the selected curriculum and rubric",
     "verify": "Verifying the answer",
     "retry_solve": "Retrying the solution after verification issues",

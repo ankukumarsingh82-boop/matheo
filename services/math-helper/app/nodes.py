@@ -126,7 +126,7 @@ async def retrieve_student_profile(state):
 
 def should_personalize(state):
     profile = state.get("studentProfile", {})
-    if profile.get("weakConcepts") or profile.get("frequentUnits") or profile.get("recentWrongNotes"):
+    if profile.get("weakConcepts") or profile.get("recentWrongNotes"):
         return "personalize_learning"
     return "solve"
 
@@ -139,25 +139,25 @@ async def personalize_learning(state):
         c for c in profile.get("weakConcepts", [])
         if c.get("conceptCode") in current_codes
     ]
-    weak_source = weak_matches or profile.get("weakConcepts", [])[:2]
-    frequent_units = profile.get("frequentUnits", [])[:2]
-    recent_wrong = profile.get("recentWrongNotes", [])[-2:]
+    recent_wrong = [
+        note for note in profile.get("recentWrongNotes", [])
+        if current_codes and current_codes.intersection(note.get("conceptCodes", []) or [])
+    ][-2:]
 
     focus_parts = []
-    if weak_source:
-        labels = [_concept_label(c.get("conceptCode")) for c in weak_source if c.get("conceptCode")]
-        focus_parts.append(f"Reinforce weak concepts: {', '.join(labels)}")
-    if frequent_units:
-        labels = [u.get("unit") for u in frequent_units if u.get("unit")]
-        focus_parts.append(f"Connect with frequently studied units: {', '.join(labels)}")
+    if weak_matches:
+        labels = [_concept_label(c.get("conceptCode")) for c in weak_matches if c.get("conceptCode")]
+        focus_parts.append(f"Explain this carefully because it matches weak concepts: {', '.join(labels)}")
     if recent_wrong:
-        focus_parts.append("Use extra care around mistakes similar to the student's recent wrong notes.")
+        focus_parts.append("Use extra care around a recent mistake on the same concept.")
+
+    if not focus_parts:
+        return {"personalizedContext": {"hasProfile": False}}
 
     return {
         "personalizedContext": {
             "hasProfile": True,
-            "weakConcepts": weak_source,
-            "frequentUnits": frequent_units,
+            "weakConcepts": weak_matches,
             "recentWrongNotes": recent_wrong,
             "teachingFocus": " ".join(focus_parts),
         }
@@ -168,7 +168,6 @@ async def solve(state):
     detected = state["detected"]
     context = state.get("curriculumContext", {})
     marking_context = state.get("markingSchemeContext", {})
-    student_profile = state.get("studentProfile", {})
     personalized_context = state.get("personalizedContext", {})
     matched_problem = context.get("matchedProblem")
 
@@ -216,9 +215,6 @@ Curriculum context:
 CBSE marking scheme context:
 {marking_scheme}
 
-Student weak/frequent learning context:
-{student_profile}
-
 Personalized teaching focus:
 {personalized_context}
 
@@ -230,9 +226,9 @@ Rules:
 - Do not put the worked solution only in explanation.
 - explanation must be a brief wrap-up of at most 2 sentences.
 - For theorem/proof questions, steps must follow the proof structure: construction/given, key theorem, contradiction or derivation, conclusion.
-- Adapt the steps to the personalized teaching focus when present, but do not replace solution steps with study advice.
-- If the student has weak concepts, add prerequisite reminders inside the relevant solution step.
-- If the student often studies related units, connect briefly inside a step only when useful.
+- Adapt the steps to the personalized teaching focus only when it directly matches the current question's concept.
+- If a matched weak concept is present, explain that exact step more simply with a prerequisite reminder.
+- Do not relate this problem to unrelated weak concepts, frequent units, or other studied chapters.
 
 Question:
 {state["question"]}
@@ -656,7 +652,6 @@ def _latex_inline_math(value: Any) -> str:
 
 async def _generate_hint_pack(state, answer, draft, marking_evaluation, mistake):
     detected = state.get("detected", {})
-    profile = state.get("studentProfile", {})
     personalized_context = state.get("personalizedContext", {})
     marking_context = state.get("markingSchemeContext", {})
     prompt = f"""
@@ -695,8 +690,7 @@ Marking/evaluation context:
 Mistake diagnosis:
 {mistake}
 
-Student profile and teaching focus:
-{profile}
+Relevant teaching focus:
 {personalized_context}
 """
     try:
@@ -801,12 +795,6 @@ Student answer:
 
 
 def _next_practice(state):
-    profile = state.get("studentProfile", {})
-    weak = [
-        _concept_label(c.get("conceptCode"))
-        for c in profile.get("weakConcepts", [])
-        if c.get("conceptCode")
-    ]
     context = state.get("curriculumContext", {})
     current = [
         c.get("name") or _concept_label(c.get("conceptCode")) for c in context.get("concepts", [])
@@ -815,7 +803,7 @@ def _next_practice(state):
     fallback = detected.get("concepts", [])
 
     result = []
-    for item in [*weak, *current, *fallback]:
+    for item in [*current, *fallback]:
         if item and item not in result:
             result.append(item)
     return result[:5]
@@ -846,12 +834,9 @@ def _personalized_learning_summary(state, generated_focus=None):
         return focus
 
     weak = [_concept_label(c.get("conceptCode")) for c in context.get("weakConcepts", []) if c.get("conceptCode")]
-    frequent = [u.get("unit") for u in context.get("frequentUnits", []) if u.get("unit")]
     parts = []
     if weak:
-        parts.append(f"Practice this with weak concepts: {', '.join(weak)}")
-    if frequent:
-        parts.append(f"Connect it with units you study often: {', '.join(frequent)}")
+        parts.append(f"This matches a weak concept, so review the core idea carefully: {', '.join(weak)}")
     return " ".join(parts) if parts else generated_focus or _fallback_learning_focus(state, None)
 
 
