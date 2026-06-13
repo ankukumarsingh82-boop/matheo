@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">EdVera</string>
-    <string name="title_activity_main">EdVera</string>
+    <string name="app_name">Vedora</string>
+    <string name="title_activity_main">Vedora</string>
     <string name="package_name">ai.edvera.app</string>
     <string name="custom_url_scheme">ai.edvera.app</string>
 </resources>

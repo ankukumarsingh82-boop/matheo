@@ -44,7 +44,7 @@ export type DraftResult = {
   model: string;
 };
 
-const SYSTEM_PROMPT = `You are an expert math educator transforming NCERT (Indian Class 7-12) and similar problems into a strict 3-step multiple-choice format for the EdVera learning app.
+const SYSTEM_PROMPT = `You are an expert math educator transforming NCERT (Indian Class 7-12) and similar problems into a strict 3-step multiple-choice format for the Vedora learning app.
 
 LaTeX formatting rules:
 - Write all mathematical expressions, equations, formulas, answer choices, units attached to quantities, intervals, sets, hints, and solution steps in LaTeX.

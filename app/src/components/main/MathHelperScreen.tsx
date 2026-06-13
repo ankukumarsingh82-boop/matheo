@@ -6,7 +6,6 @@ import {
   ChevronDown,
   FileUp,
   Lightbulb,
-  PenSquare,
   X,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,6 +80,7 @@ export function MathHelperScreen() {
   const [question, setQuestion] = useState('');
   const [studentAnswer, setStudentAnswer] = useState('');
   const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
+  const [solveVersion, setSolveVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [aiStage, setAiStage] = useState<string | null>(null);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
@@ -170,12 +170,21 @@ export function MathHelperScreen() {
     });
   }
 
+  function prepareForNewSolve(options?: { clearQuestion?: boolean }) {
+    setSolveResult(null);
+    setError(null);
+    setAiStage(null);
+    setSolveVersion((current) => current + 1);
+    if (options?.clearQuestion) {
+      setQuestion('');
+    }
+  }
+
   function queueFiles(files: File[]) {
     const accepted = files.filter((file) => file.type.startsWith('image/') || file.type === 'application/pdf');
     if (!accepted.length) return;
 
-    setError(null);
-    setAiStage(null);
+    prepareForNewSolve({ clearQuestion: true });
     releaseQueuedFiles(queuedFilesRef.current);
     const nextFiles = accepted.map((file) => ({
       file,
@@ -200,7 +209,7 @@ export function MathHelperScreen() {
   }
 
   const busy = solve.isPending || ocrSolve.isPending;
-  const solveSteps = solveResult ? buildSolveSteps(solveResult) : [];
+  const solvePointers = solveResult ? buildSolveSteps(solveResult) : [];
 
   return (
     <AppScaffold className="stitch-shell--solver" footer={<TabBar />}>
@@ -285,7 +294,10 @@ export function MathHelperScreen() {
                 <button
                   className="stitch-primary-button"
                   disabled={question.trim().length < 3 || busy}
-                  onClick={() => solve.mutate()}
+                  onClick={() => {
+                    prepareForNewSolve();
+                    solve.mutate();
+                  }}
                   type="button"
                 >
                   {busy ? 'Solving...' : 'Solve'}
@@ -357,57 +369,23 @@ export function MathHelperScreen() {
               {error ? <div className="stitch-inline-error">{error}</div> : null}
             </section>
 
-            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} /> : null}
+            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} pointers={solvePointers} /> : null}
           </div>
 
           <div className="stitch-solver-grid__side">
-            <Card className="stitch-surface-card stitch-card-shell stitch-solver-path">
-              <CardContent className="stitch-card-shell__content">
-                <div className="stitch-card-title">
-                  <PenSquare size={18} />
-                  <h2>Path</h2>
-                </div>
-                <div className="stitch-step-list">
-                  {(solveSteps.length > 0
-                    ? solveSteps
-                    : [
-                        {
-                          title: 'Spot the chapter lens',
-                          body: 'Identify the topic before writing equations.',
-                        },
-                        {
-                          title: 'Use the strongest hint',
-                          body: 'The next move appears once the solver has context.',
-                        },
-                      ]
-                  ).map((step, index) => (
-                      <div key={`${step.title}-${index}`} className="stitch-step-card">
-                      <div className="stitch-step-card__index">{index + 1}</div>
-                      <div className="stitch-step-card__body">
-                        <h3>{step.title}</h3>
-                        <p>
-                          <MathText mode="llm-math" text={step.body} />
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
             {solveResult ? (
               <Card className="stitch-surface-card stitch-card-shell">
                 <CardContent className="stitch-card-shell__content">
                   <div className="stitch-card-title">
                     <Lightbulb size={18} />
-                    <h2>Next Practice</h2>
+                    <h2>Next practice</h2>
                   </div>
                   <MiniList items={solveResult.nextPractice} />
                 </CardContent>
               </Card>
             ) : null}
 
-            <TutorChatPanel question={question} solveResult={solveResult} />
+            <TutorChatPanel question={question} sessionKey={solveVersion} solveResult={solveResult} />
           </div>
         </div>
       </div>
@@ -421,7 +399,15 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ['wn-recent'] });
 }
 
-function SolveResultPanel({ data, panelRef }: { data: MathHelperSolveResponse; panelRef: RefObject<HTMLElement> }) {
+function SolveResultPanel({
+  data,
+  panelRef,
+  pointers,
+}: {
+  data: MathHelperSolveResponse;
+  panelRef: RefObject<HTMLElement>;
+  pointers: Array<{ title: string; body: string }>;
+}) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
   const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
 
@@ -434,7 +420,7 @@ function SolveResultPanel({ data, panelRef }: { data: MathHelperSolveResponse; p
 
       <div style={{ display: 'grid', gap: 10 }}>
         <span className="stitch-inline-note">{`${data.detected.chapter} · ${data.detected.topic}`}</span>
-        <div style={{ fontSize: '1.65rem', lineHeight: 1.2, color: 'var(--stitch-ink, #1a2436)' }}>
+        <div style={{ color: 'var(--stitch-ink, #1a2436)', fontSize: 'clamp(1.35rem, 2vw, 1.8rem)', lineHeight: 1.25 }}>
           <MathText mode="llm-math" text={data.answer} />
         </div>
         {checked ? (
@@ -445,6 +431,25 @@ function SolveResultPanel({ data, panelRef }: { data: MathHelperSolveResponse; p
       </div>
 
       <MarkingFeedback marking={data.stepwiseMarking} />
+
+      {pointers.length > 0 ? (
+        <div style={{ display: 'grid', gap: 12 }}>
+          <span className="stitch-inline-note">Key pointers</span>
+          <div style={{ display: 'grid', gap: 12 }}>
+            {pointers.map((pointer) => (
+              <div key={pointer.title} className="stitch-cue-item">
+                <Lightbulb className="stitch-cue-item__icon" size={16} />
+                <div style={{ display: 'grid', gap: 4 }}>
+                  <span>{pointer.title}</span>
+                  <p style={{ margin: 0 }}>
+                    <MathText mode="llm-math" text={pointer.body} />
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {!allStudentStepsPresent ? <StepList items={data.steps} /> : null}
 
@@ -541,13 +546,14 @@ function StepList({ items }: { items: string[] }) {
 }
 
 function MiniList({ items, title }: { items?: string[]; title?: string }) {
-  if (!items?.length) return null;
+  const visibleItems = items?.map((item) => item.trim()).filter(Boolean) ?? [];
+  if (!visibleItems.length) return null;
 
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       {title ? <span className="stitch-inline-note">{title}</span> : null}
       <div style={{ display: 'grid', gap: 6 }}>
-        {items.slice(0, 4).map((item, index) => (
+        {visibleItems.slice(0, 4).map((item, index) => (
           <div
             key={`${item}-${index}`}
             style={{

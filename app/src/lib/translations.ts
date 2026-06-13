@@ -5,7 +5,7 @@
 
 const en = {
   // Brand
-  'app.brand': 'EdVera',
+  'app.brand': 'Vedora',
   'app.tagline': '· NCERT Maths',
 
   // Common
@@ -67,7 +67,7 @@ const en = {
   'auth.gradeLevel.placeholder': 'Select grade',
   // ── Sage onboarding (3 steps: role → profile → consent) ──
   'reg.step1.eyebrow': 'Step 01 · You',
-  'reg.step1.title': 'Who\'s using EdVera?',
+  'reg.step1.title': 'Who\'s using Vedora?',
   'reg.step1.sub': 'We tailor the home screen and reports to your role.',
   'reg.role.student': 'Student',
   'reg.role.student.sub': 'I\'m here to learn and practice math.',
@@ -473,7 +473,7 @@ const en = {
 
 const hi: Partial<Record<keyof typeof en, string>> = {
   // Brand
-  'app.brand': 'EdVera',
+  'app.brand': 'Vedora',
   'app.tagline': '· NCERT गणित',
 
   // Common
@@ -535,7 +535,7 @@ const hi: Partial<Record<keyof typeof en, string>> = {
   'auth.gradeLevel.placeholder': 'श्रेणी चुनें',
   // ── Sage onboarding (3 steps: role → profile → consent) ──
   'reg.step1.eyebrow': 'चरण 01 · आप',
-  'reg.step1.title': 'EdVera का उपयोग कौन कर रहा है?',
+  'reg.step1.title': 'Vedora का उपयोग कौन कर रहा है?',
   'reg.step1.sub': 'हम आपकी भूमिका के अनुसार होम स्क्रीन और रिपोर्ट तैयार करते हैं।',
   'reg.role.student': 'विद्यार्थी',
   'reg.role.student.sub': 'मैं गणित सीखने और अभ्यास करने यहाँ हूँ।',

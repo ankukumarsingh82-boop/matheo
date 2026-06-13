@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * Capacitor 설정 — EdVera Android 앱 래퍼.
+ * Capacitor 설정 — Vedora Android 앱 래퍼.
  *
  * 빌드:
  *   npm run build                # Vite production build → dist/
@@ -20,7 +20,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'ai.edvera.app',
-  appName: 'EdVera',
+  appName: 'Vedora',
   webDir: 'dist',
   server: {
     // 운영: WebView 가 dist/ 정적 자산을 로드.

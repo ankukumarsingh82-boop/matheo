@@ -103,7 +103,7 @@ export default function LoginPage() {
     <AuthShell
       description="Sign in to continue."
       eyebrow="Welcome Back"
-      title="Sign in to EdVera"
+      title="Sign in to Vedora"
       footer={
         <>
           <Link className="edvera-auth__link-button" to="/onboarding">

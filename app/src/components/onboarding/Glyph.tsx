@@ -1,4 +1,4 @@
-/* EdVera glyphs — ported from prototype `App onboarding/glyphs.jsx` */
+/* Vedora glyphs — ported from prototype `App onboarding/glyphs.jsx` */
 import { CSSProperties } from 'react';
 
 type AccentProps = { accent?: string };
@@ -102,9 +102,9 @@ export const Glyph = {
       <div style={style}>
         <svg viewBox="0 0 28 28" width="22" height="22">
           <circle cx="14" cy="14" r="12" fill="none" stroke={accent} strokeWidth="2" />
-          <text x="14" y="20" textAnchor="middle" fontFamily="Lora, serif" fontSize="15" fill={accent}>E</text>
+          <text x="14" y="20" textAnchor="middle" fontFamily="Lora, serif" fontSize="15" fill={accent}>V</text>
         </svg>
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 18, color: accent, letterSpacing: '-0.01em' }}>EdVera</span>
+        <span style={{ fontFamily: 'Lora, serif', fontSize: 18, color: accent, letterSpacing: '-0.01em' }}>Vedora</span>
       </div>
     );
   },

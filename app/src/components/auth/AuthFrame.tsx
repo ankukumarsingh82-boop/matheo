@@ -84,7 +84,7 @@ function DefaultHero() {
 
       <div className="edvera-auth__headline">
         <span className="edvera-auth__eyebrow">Account</span>
-        <h2>Continue to EdVera</h2>
+        <h2>Continue to Vedora</h2>
       </div>
 
       <div className="edvera-auth__visual">

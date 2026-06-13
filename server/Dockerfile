@@ -1,5 +1,5 @@
 # =============================================================
-#  EdVera backend — production Dockerfile (monorepo-aware)
+#  Vedora backend — production Dockerfile (monorepo-aware)
 #  Build context = repo root. We use npm workspaces so dependencies
 #  live in the root package-lock.json; this Dockerfile copies that
 #  lock + the server workspace manifest, then `npm ci --workspace=...`

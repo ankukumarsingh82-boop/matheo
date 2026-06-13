@@ -21,9 +21,9 @@
   --stitch-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.08);
   --stitch-rail-width: 256px;
   --stitch-content-max: 1068px;
-  --stitch-content-max-wide: 1168px;
+  --stitch-content-max-wide: 1320px;
   --stitch-content-max-solver: 1104px;
-  --font-display: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
   --font-mono: 'Source Serif 4', Georgia, serif;
   color: var(--stitch-text);
   font-family: 'Source Serif 4', Georgia, serif;
@@ -103,7 +103,7 @@
   margin: 0 auto;
   max-width: var(--stitch-content-max-current);
   min-width: 0;
-  padding: 20px 20px 104px;
+  padding: 8px 20px 104px;
   width: 100%;
 }
 
@@ -144,14 +144,14 @@
 }
 
 .edvera-main-app .stitch-page-header h1 {
-  font-size: clamp(2.75rem, 4vw, 4.2rem);
-  line-height: 0.94;
+  font-size: clamp(2.25rem, 3vw, 3.1rem);
+  line-height: 1.02;
 }
 
 .edvera-main-app .stitch-page-header p {
   color: var(--stitch-text-soft);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.55;
   margin: 0;
   max-width: 40rem;
 }
@@ -438,8 +438,9 @@
 }
 
 .edvera-main-app .stitch-classic-rail__item--active {
-  background: rgba(248, 250, 252, 0.94);
-  color: var(--stitch-accent);
+  background: linear-gradient(180deg, rgba(243, 235, 228, 0.96), rgba(255, 255, 255, 0.92));
+  box-shadow: inset 0 0 0 1px rgba(125, 91, 69, 0.18);
+  color: var(--stitch-accent-strong);
 }
 
 .edvera-main-app .stitch-classic-rail__item--active::after {
@@ -578,8 +579,9 @@
 
 .edvera-main-app .stitch-rail__item--active,
 .edvera-main-app .stitch-rail__utility--active {
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--stitch-accent);
+  background: linear-gradient(180deg, rgba(243, 235, 228, 0.96), rgba(255, 255, 255, 0.92));
+  box-shadow: inset 0 0 0 1px rgba(125, 91, 69, 0.18);
+  color: var(--stitch-accent-strong);
 }
 
 .edvera-main-app .stitch-rail__item--active::after {
@@ -634,17 +636,40 @@
   align-items: center;
   background: transparent;
   border: 0;
+  border-radius: 16px;
   color: var(--stitch-text-soft);
   cursor: pointer;
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 8px 10px;
+  margin: 6px 4px;
+  padding: 10px 8px 8px;
 }
 
 .edvera-main-app .stitch-mobile-nav__item--active {
-  color: var(--stitch-accent);
+  background: rgba(243, 235, 228, 0.88);
+  color: var(--stitch-accent-strong);
+}
+
+.edvera-main-app .stitch-mobile-nav__icon {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  height: 34px;
+  justify-content: center;
+  transition: background 180ms ease, box-shadow 180ms ease;
+  width: 34px;
+}
+
+.edvera-main-app .stitch-mobile-nav__item--active .stitch-mobile-nav__icon {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 0 0 1px rgba(125, 91, 69, 0.18);
+}
+
+.edvera-main-app .stitch-mobile-nav__copy {
+  align-items: center;
+  display: flex;
 }
 
 .edvera-main-app .stitch-mobile-nav__label {
@@ -776,11 +801,11 @@
 }
 
 .edvera-main-app .stitch-stat-card__icon--ring .app-progress-ring__center strong {
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .edvera-main-app .stitch-stat-card__icon--ring .app-progress-ring__center small {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.06em;
 }
 
@@ -820,10 +845,10 @@
 .edvera-main-app .stitch-stat-block__value {
   color: var(--stitch-text);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 2.2vw, 2.55rem);
+  font-size: clamp(1.55rem, 1.8vw, 2.15rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 0.9;
+  line-height: 1;
 }
 
 .edvera-main-app .stitch-dashboard-grid,
@@ -869,8 +894,8 @@
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
-  font-size: clamp(2.8rem, 3.6vw, 4.05rem);
-  line-height: 0.96;
+  font-size: clamp(2.35rem, 3.2vw, 3.3rem);
+  line-height: 1;
 }
 
 .edvera-main-app .stitch-dashboard-header__quote {
@@ -887,7 +912,7 @@
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-stat-card__value {
-  font-size: clamp(2rem, 2.15vw, 2.55rem);
+  font-size: clamp(1.7rem, 1.95vw, 2.25rem);
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
@@ -895,9 +920,10 @@
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card h3 {
-  font-size: clamp(1.95rem, 2.45vw, 2.85rem);
-  margin-top: 12px;
-  max-width: 10ch;
+  font-size: clamp(1.55rem, 1.95vw, 2rem);
+  line-height: 1.08;
+  margin-top: 10px;
+  max-width: 18ch;
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card p {
@@ -938,8 +964,8 @@
 
 .edvera-main-app .stitch-section-head h2,
 .edvera-main-app .stitch-card-title h2 {
-  font-size: clamp(1.5rem, 1.8vw, 2.15rem);
-  line-height: 0.98;
+  font-size: clamp(1.3rem, 1.45vw, 1.7rem);
+  line-height: 1.06;
 }
 
 .edvera-main-app .stitch-section-head button {
@@ -997,18 +1023,18 @@
 }
 
 .edvera-main-app .stitch-feature-card h3 {
-  font-size: clamp(1.8rem, 2.2vw, 2.65rem);
-  line-height: 0.94;
-  margin-top: 12px;
-  max-width: 11ch;
+  font-size: clamp(1.45rem, 1.8vw, 1.9rem);
+  line-height: 1.08;
+  margin-top: 10px;
+  max-width: 18ch;
 }
 
 .edvera-main-app .stitch-feature-card p {
   color: var(--stitch-text-soft);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.55;
   margin: 10px 0 14px;
-  max-width: 28rem;
+  max-width: 34rem;
 }
 
 .edvera-main-app .stitch-primary-button,
@@ -1418,7 +1444,7 @@
 .edvera-main-app .stitch-curriculum-layout__modules {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
 .edvera-main-app .stitch-module-card {
@@ -1436,19 +1462,19 @@
 .edvera-main-app .stitch-module-card__top {
   align-items: start;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px 14px;
 }
 
 .edvera-main-app .stitch-module-card__top h3 {
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  display: -webkit-box;
+  display: block;
   flex: 1;
-  font-size: clamp(1.55rem, 1.7vw, 2.05rem);
-  line-height: 1.02;
+  font-size: clamp(1.2rem, 1.25vw, 1.55rem);
+  line-height: 1.12;
   min-width: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .edvera-main-app .stitch-module-card__badge {
@@ -1463,9 +1489,10 @@
 }
 
 .edvera-main-app .stitch-module-card__body {
-  align-items: center;
-  display: flex;
+  align-items: start;
+  display: grid;
   gap: 16px;
+  grid-template-columns: 72px minmax(0, 1fr);
 }
 
 .edvera-main-app .stitch-module-card__ring {
@@ -1494,7 +1521,7 @@
 .edvera-main-app .stitch-module-card__stats strong {
   color: var(--stitch-text);
   display: block;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   margin-top: 2px;
 }
@@ -1517,7 +1544,13 @@
 
 .edvera-main-app .stitch-solver-grid {
   align-items: start;
-  grid-template-columns: minmax(0, 1.55fr) minmax(246px, 308px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.96fr);
+}
+
+.edvera-main-app .stitch-solver-grid__side {
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .edvera-main-app .stitch-solver-composer {
@@ -2045,9 +2078,154 @@
 }
 
 .edvera-main-app .stitch-note-card__title {
-  font-size: clamp(1.45rem, 1.55vw, 1.95rem);
-  line-height: 0.96;
-  margin: 12px 0 10px;
+  font-size: clamp(1.1rem, 1.22vw, 1.35rem);
+  line-height: 1.2;
+  margin: 10px 0 8px;
+}
+
+.edvera-main-app .stitch-primary-button:focus-visible,
+.edvera-main-app .stitch-link-button:focus-visible,
+.edvera-main-app .stitch-filter-chip:focus-visible,
+.edvera-main-app .stitch-rail__item:focus-visible,
+.edvera-main-app .stitch-rail__utility:focus-visible,
+.edvera-main-app .stitch-classic-rail__item:focus-visible,
+.edvera-main-app .stitch-classic-rail__utility:focus-visible,
+.edvera-main-app .stitch-mobile-nav__item:focus-visible {
+  box-shadow: 0 0 0 3px rgba(125, 91, 69, 0.18);
+  outline: none;
+}
+
+.edvera-main-app .app-tutor-panel__content {
+  min-height: 0;
+}
+
+.edvera-main-app .app-tutor-context {
+  background: rgba(248, 250, 252, 0.88);
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  color: var(--stitch-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px 16px;
+}
+
+.edvera-main-app .app-tutor-thread {
+  background: rgba(248, 250, 252, 0.72);
+  border: 1px solid var(--stitch-border);
+  border-radius: 14px;
+  max-height: 420px;
+  min-height: 240px;
+  overflow: hidden;
+}
+
+.edvera-main-app .app-tutor-thread .ui-scroll-area__viewport > div {
+  min-height: 100%;
+}
+
+.edvera-main-app .app-tutor-thread__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.edvera-main-app .app-tutor-message {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.edvera-main-app .app-tutor-message--student {
+  background: rgba(243, 235, 228, 0.82);
+  border-color: rgba(125, 91, 69, 0.16);
+}
+
+.edvera-main-app .app-tutor-message__role {
+  color: var(--stitch-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .app-tutor-message--student .app-tutor-message__role {
+  color: var(--stitch-accent);
+}
+
+.edvera-main-app .app-tutor-message__body {
+  color: var(--stitch-text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.edvera-main-app .app-tutor-empty {
+  color: var(--stitch-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 4px 2px;
+}
+
+.edvera-main-app .app-tutor-composer__textarea {
+  min-height: 88px;
+}
+
+.edvera-main-app .app-tutor-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.edvera-main-app .app-tutor-preview__item {
+  background: rgba(248, 250, 252, 0.88);
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.edvera-main-app .app-tutor-preview__item strong {
+  color: var(--stitch-text);
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.edvera-main-app .app-tutor-preview__item span {
+  color: var(--stitch-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.edvera-main-app .app-tutor-markdown {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .app-tutor-markdown__heading,
+.edvera-main-app .app-tutor-markdown__paragraph {
+  margin: 0;
+}
+
+.edvera-main-app .app-tutor-markdown__heading {
+  color: var(--stitch-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.edvera-main-app .app-tutor-markdown__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.edvera-main-app .app-tutor-markdown__list li {
+  line-height: 1.65;
+}
+
+.edvera-main-app .app-tutor-markdown strong {
+  color: var(--stitch-text);
+  font-weight: 700;
 }
 
 .edvera-main-app .stitch-note-card__solution {
@@ -2177,7 +2355,7 @@
   align-items: start;
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(260px, 308px) minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
 }
 
 .edvera-main-app .stitch-generated-rail {
@@ -2270,6 +2448,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-generated-summary__chips .ui-badge {
+  justify-content: flex-start;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
 }
 
 .edvera-main-app .stitch-generated-paper {
@@ -2322,6 +2510,7 @@
   color: var(--stitch-text);
   font-size: 16px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .edvera-main-app .stitch-generated-question__options {
@@ -2409,7 +2598,7 @@
   }
 
   .edvera-main-app .stitch-curriculum-layout__modules {
-    grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
 
   .edvera-main-app .stitch-rail {
@@ -2424,7 +2613,7 @@
     margin-left: calc(var(--stitch-rail-width) + 24px);
     margin-right: auto;
     max-width: none;
-    padding: 24px 20px 44px 0;
+    padding: 8px 20px 44px 0;
     width: min(var(--stitch-content-max-current), calc(100% - var(--stitch-rail-width) - 56px));
   }
 
@@ -2443,15 +2632,9 @@
   }
 }
 
-@media (min-width: 1440px) {
-  .edvera-main-app .stitch-curriculum-layout__modules {
-    grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
-  }
-}
-
 @media (max-width: 1023px) {
   .edvera-main-app .app-screen__content {
-    padding: 16px 14px 96px;
+    padding: 8px 14px 96px;
   }
 
   .edvera-main-app .stitch-dashboard-toolbar {
@@ -2518,8 +2701,8 @@
   }
 
   .edvera-main-app .stitch-dashboard-page .stitch-stat-card {
-    flex: 0 0 194px;
-    min-width: 194px;
+    flex: 0 0 226px;
+    min-width: 226px;
     scroll-snap-align: start;
   }
 }
@@ -2530,11 +2713,11 @@
   }
 
   .edvera-main-app .stitch-page-header h1 {
-    font-size: 3rem;
+    font-size: 2.45rem;
   }
 
   .edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
-    font-size: 3.1rem;
+    font-size: 2.55rem;
   }
 
   .edvera-main-app .stitch-page-header p,
@@ -2563,7 +2746,7 @@
   .edvera-main-app .stitch-feature-card h3,
   .edvera-main-app .stitch-note-card__title,
   .edvera-main-app .stitch-module-card__top h3 {
-    font-size: 2rem;
+    font-size: 1.45rem;
   }
 
   .edvera-main-app .stitch-stat-card__content {
@@ -2589,7 +2772,7 @@
 
   .edvera-main-app .stitch-section-head h2,
   .edvera-main-app .stitch-card-title h2 {
-    font-size: 2.2rem;
+    font-size: 1.4rem;
   }
 
   .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
@@ -2597,7 +2780,7 @@
   }
 
   .edvera-main-app .stitch-dashboard-page .stitch-feature-card h3 {
-    font-size: 2.2rem;
+    font-size: 1.55rem;
   }
 
   .edvera-main-app .stitch-module-card__content {
@@ -2607,6 +2790,7 @@
 
   .edvera-main-app .stitch-module-card__body {
     gap: 12px;
+    grid-template-columns: 1fr;
   }
 
   .edvera-main-app .stitch-module-card__ring {

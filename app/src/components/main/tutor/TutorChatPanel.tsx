@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { askTutorAboutSolution, type MathHelperSolveResponse } from '../../../lib/mathHelper';
-import MathText from '../../MathText';
+import TutorMarkdown from '../../TutorMarkdown';
 
 type TutorChatPanelProps = {
   question: string;
+  sessionKey: number;
   solveResult: MathHelperSolveResponse | null;
 };
 
@@ -14,20 +16,28 @@ type ChatMessage = {
   text: string;
 };
 
-export function TutorChatPanel({ question, solveResult }: TutorChatPanelProps) {
+export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatPanelProps) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const nextPractice = solveResult?.nextPractice?.slice(0, 3) ?? [];
-  const supportCues = solveResult
-    ? [
-        solveResult.personalizedLearning,
-        solveResult.mistakeDiagnosis,
-        solveResult.hints[0],
-      ].filter((item): item is string => Boolean(item))
-    : [];
+  const threadEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMessage('');
+    setMessages([]);
+    setSessionId(null);
+    setBusy(false);
+    setError(null);
+  }, [sessionKey]);
+
+  useEffect(() => {
+    if (!messages.length) return;
+    window.requestAnimationFrame(() => {
+      threadEndRef.current?.scrollIntoView({ block: 'end' });
+    });
+  }, [busy, messages]);
 
   async function askTutor() {
     const trimmed = message.trim();
@@ -55,14 +65,14 @@ export function TutorChatPanel({ question, solveResult }: TutorChatPanelProps) {
   }
 
   return (
-    <Card className="app-solve-assist-card">
+    <Card className="app-solve-assist-card app-tutor-panel">
       <CardHeader>
         <CardTitle>{solveResult ? 'Ask TutorBot' : 'What you get'}</CardTitle>
         <CardDescription>
           {solveResult ? 'Ask follow-up doubts using the verified solution as context.' : 'Paste a question or upload a file to get a chapter lens, checks, and recovery hints.'}
         </CardDescription>
       </CardHeader>
-      <CardContent className="app-panel-stack">
+      <CardContent className="app-panel-stack app-tutor-panel__content">
         {solveResult ? (
           <>
             <div className="app-inline-meta">
@@ -77,51 +87,34 @@ export function TutorChatPanel({ question, solveResult }: TutorChatPanelProps) {
               </Badge>
             </div>
 
-            <div className="app-solve-result">
-              <div className="app-solve-result__label">Final answer</div>
-              <div className="app-solve-result__value">{solveResult.answer}</div>
+            <div className="app-tutor-context">
+              Ask about any step, request a simpler explanation, or ask TutorBot to turn the verified solution into a hint.
             </div>
 
-            {supportCues.length > 0 ? (
-              <div className="app-support-list">
-                {supportCues.map((item, index) => (
-                  <div key={`${item}-${index}`} className="app-support-item">
-                    <strong>{index === 0 ? 'Main cue' : index === 1 ? 'Watch-out' : 'Hint'}</strong>
-                    <span>{item}</span>
+            <ScrollArea className="app-tutor-thread" scrollbars="vertical">
+              <div className="app-tutor-thread__list">
+                {messages.length > 0 ? messages.map((item, index) => (
+                  <div
+                    key={`${item.role}-${index}-${item.text}`}
+                    className={item.role === 'student' ? 'app-tutor-message app-tutor-message--student' : 'app-tutor-message'}
+                  >
+                    <div className="app-tutor-message__role">{item.role === 'student' ? 'You' : 'TutorBot'}</div>
+                    <div className="app-tutor-message__body">
+                      <TutorMarkdown text={item.text} />
+                    </div>
                   </div>
-                ))}
-              </div>
-            ) : null}
-
-            {nextPractice.length > 0 ? (
-              <div className="app-panel-stack">
-                <div className="app-section-heading">
-                  <h3 className="app-section-heading__title">Next practice</h3>
-                </div>
-                <div className="app-inline-meta">
-                  {nextPractice.map((item) => (
-                    <Badge key={item} variant="chip">
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {messages.length > 0 ? (
-              <div className="app-support-list">
-                {messages.map((item, index) => (
-                  <div key={`${item.role}-${index}-${item.text}`} className="app-support-item">
-                    <strong>{item.role === 'student' ? 'You' : 'TutorBot'}</strong>
-                    <span><MathText mode="llm-math" text={item.text} /></span>
+                )) : (
+                  <div className="app-tutor-empty">
+                    Try asking “Why does that step work?”, “Give me a simpler hint”, or “Show me where my answer went wrong.”
                   </div>
-                ))}
+                )}
+                <div ref={threadEndRef} />
               </div>
-            ) : null}
+            </ScrollArea>
 
             <div className="app-panel-stack">
               <textarea
-                className="stitch-solver-composer__textarea"
+                className="stitch-solver-composer__textarea app-tutor-composer__textarea"
                 disabled={busy}
                 onChange={(event) => setMessage(event.target.value)}
                 onKeyDown={(event) => {
@@ -131,7 +124,7 @@ export function TutorChatPanel({ question, solveResult }: TutorChatPanelProps) {
                   }
                 }}
                 placeholder="Ask why a step works, request a hint, or ask for a simpler explanation..."
-                rows={4}
+                rows={3}
                 value={message}
               />
               <button
@@ -146,16 +139,16 @@ export function TutorChatPanel({ question, solveResult }: TutorChatPanelProps) {
             </div>
           </>
         ) : (
-          <div className="app-support-list">
-            <div className="app-support-item">
+          <div className="app-tutor-preview">
+            <div className="app-tutor-preview__item">
               <strong>Chapter lens</strong>
               <span>See the chapter, topic, and concepts behind the question before you move on.</span>
             </div>
-            <div className="app-support-item">
+            <div className="app-tutor-preview__item">
               <strong>Mistake diagnosis</strong>
               <span>Get a clean explanation of where the method or assumption broke down.</span>
             </div>
-            <div className="app-support-item">
+            <div className="app-tutor-preview__item">
               <strong>Verified answer</strong>
               <span>Use the answer check and caution notes to confirm the final result before practice.</span>
             </div>

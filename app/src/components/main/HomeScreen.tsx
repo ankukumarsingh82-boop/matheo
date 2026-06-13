@@ -45,6 +45,15 @@ function compactText(text: string | null | undefined, max = 96) {
   return `${clean.slice(0, max).replace(/[^\s]+$/, '').trim()}…`;
 }
 
+function formatPlanTitle(title: string | null | undefined, fallback: string | null | undefined) {
+  const source = (title || fallback || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!source) return 'Continue learning';
+
+  const withoutClass = source.replace(/^class\s+\d+\s*[·.-]\s*/i, '');
+  const cleaned = withoutClass.replace(/\s+weakness reinforcement$/i, '').trim();
+  return cleaned || source;
+}
+
 function planSymbol(type: string) {
   if (type === 'review') return '↺';
   if (type === 'mock') return '∑';
@@ -155,7 +164,7 @@ export function HomeScreen() {
           <Card className="stitch-stat-card stitch-stat-card--goal">
             <CardContent className="stitch-stat-card__content">
               <div className="stitch-stat-card__icon stitch-stat-card__icon--ring">
-                <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={62} value={goalPct} />
+                <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={96} value={goalPct} />
               </div>
               <div className="stitch-stat-card__copy">
                 <div className="stitch-stat-card__eyebrow">
@@ -212,7 +221,7 @@ export function HomeScreen() {
               <article className="stitch-feature-card">
                 <div className="stitch-feature-card__glow" />
                 <span className="stitch-chip">{featuredPlan.tag}</span>
-                <h3>{featuredPlan.title}</h3>
+                <h3>{formatPlanTitle(featuredPlan.title, featuredPlan.unit)}</h3>
                 <p>{compactText(featuredPlan.reason || `${featuredPlan.unit} · continue from your last session`)}</p>
                 <button className="stitch-primary-button" onClick={() => openPlan(featuredPlan)} type="button">
                   Open
@@ -236,7 +245,7 @@ export function HomeScreen() {
                 <button key={`${card.title}-${index}`} className="stitch-queue-item" onClick={() => openPlan(card)} type="button">
                   <div className="stitch-queue-item__symbol">{planSymbol(card.type)}</div>
                   <div className="stitch-queue-item__body">
-                    <div className="stitch-queue-item__title">{card.title}</div>
+                    <div className="stitch-queue-item__title">{formatPlanTitle(card.title, card.unit)}</div>
                     <div className="stitch-queue-item__meta">
                       {compactText(card.reason || card.unit, 52)}
                     </div>

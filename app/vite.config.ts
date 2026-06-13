@@ -11,8 +11,8 @@ export default defineConfig({
       injectRegister: 'auto',
       manifest: {
         id: '/app',
-        name: 'EdVera',
-        short_name: 'EdVera',
+        name: 'Vedora',
+        short_name: 'Vedora',
         description: 'Adaptive NCERT math practice, notes, mocks, and solver workflows.',
         theme_color: '#0f6353',
         background_color: '#faf7f0',

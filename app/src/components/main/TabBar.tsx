@@ -54,13 +54,13 @@ export function TabBar({
               <span>{profileInitials}</span>
             </button>
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              EdVera
+              Vedora
             </button>
           </div>
 
           <div className="stitch-classic-topbar__left">
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              EdVera
+              Vedora
             </button>
             <label className="stitch-classic-topbar__search" htmlFor="dashboard-search">
               <Search size={16} />
@@ -185,8 +185,7 @@ export function TabBar({
       <aside className="stitch-rail" aria-label="Primary">
         <div className="stitch-rail__brand">
           <button className="stitch-rail__brand-lockup" onClick={() => navigate('/app')} type="button">
-            <div className="stitch-rail__wordmark">EdVera</div>
-            <div className="stitch-rail__tag">Socratic Learning</div>
+            <div className="stitch-rail__wordmark">Vedora</div>
           </button>
         </div>
 

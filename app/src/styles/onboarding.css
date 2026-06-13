@@ -1,34 +1,34 @@
-/* EdVera — Onboarding + Main app design tokens & base
+/* Vedora — Onboarding + Main app design tokens & base
  * Source: prototype `App onboarding/styles.css`.
- * Sage palette is the default (was indigo in prototype).
+ * Default palette is aligned with the main app shell.
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Palette — Sage (default) */
-  --p-bg: oklch(0.985 0.005 90);
+  /* Palette — aligned with main app shell */
+  --p-bg: #fbf9f6;
   --p-surface: #ffffff;
-  --p-surface-2: oklch(0.97 0.007 90);
-  --p-ink: oklch(0.18 0.015 175);
-  --p-ink-2: oklch(0.38 0.012 175);
-  --p-muted: oklch(0.58 0.01 175);
-  --p-border: oklch(0.92 0.006 90);
-  --p-border-strong: oklch(0.86 0.008 90);
-  --p-primary: oklch(0.45 0.08 175);
+  --p-surface-2: #f8fafc;
+  --p-ink: #0f172a;
+  --p-ink-2: #334155;
+  --p-muted: #64748b;
+  --p-border: #dbe4f0;
+  --p-border-strong: #cbd5e1;
+  --p-primary: #7d5b45;
   --p-primary-fg: #ffffff;
-  --p-primary-tint: oklch(0.95 0.022 175);
-  --p-accent: oklch(0.62 0.05 55);
-  --p-accent-tint: oklch(0.95 0.012 55);
-  --p-success: oklch(0.62 0.13 155);
-  --p-danger: oklch(0.6 0.18 25);
+  --p-primary-tint: #f3ebe4;
+  --p-accent: #111827;
+  --p-accent-tint: #eef2ff;
+  --p-success: #237a57;
+  --p-danger: #ba1a1a;
 
   --radius-sm: 8px;
   --radius: 14px;
   --radius-lg: 20px;
   --radius-xl: 28px;
 
-  --font-display: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
   --font-ui: 'Source Serif 4', Georgia, serif;
   --font-mono: 'Source Serif 4', Georgia, serif;
 }
@@ -380,8 +380,8 @@
     overflow-y: auto;
   }
   .mathema-phone {
-    max-width: 428px;
-    width: 428px;
+    max-width: min(428px, calc(100vw - 32px));
+    width: min(428px, calc(100vw - 32px));
     height: min(892px, calc(100vh - 48px));
     max-height: 892px;
     border-radius: 36px;

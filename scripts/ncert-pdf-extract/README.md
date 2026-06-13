@@ -41,6 +41,47 @@ The `server/scripts/import-ncert.ts` CLI picks `from_mmd/` for grades 7, 8,
 
 ---
 
+## Local chapter PDFs already in this repo
+
+The repository root currently contains split chapter PDFs such as:
+
+- `Matrices.pdf`
+- `Determinants.pdf`
+- `ContinuityAndDifferentiability.pdf`
+- `ApplicationOfDerivatives.pdf`
+- `Integral.pdf`
+- `ApplicationOfIntegral.pdf`
+- `DifferentialEquation.pdf`
+- `Vectors.pdf`
+- `Probability.pdf`
+
+These are **not** the source of truth for ingestion right now. The existing
+mastery/practice pipeline already has:
+
+- Grade 11/12 problem extraction under `output/from_mmd/grade-{11,12}.problems.json`
+- textbook excerpts in `server/src/common/curriculum/concept-content/ncert-excerpts.json`
+- stable `ConceptLesson.chapterCode` mappings in `server/src/common/curriculum/ncert-chapters.ts`
+
+To audit those local PDFs against the current pipeline, run:
+
+```bash
+node scripts/ncert-pdf-extract/audit_local_chapter_pdfs.cjs
+```
+
+If the audit reports a chapter as `covered`, do **not** re-OCR it by default.
+That is the safer path for speed, cost, and consistency. Re-OCR only when:
+
+- a chapter PDF is missing from the manifest
+- the chapter has no stored NCERT excerpt
+- the chapter has no extracted problems
+- the existing extracted text is visibly corrupted and needs replacement
+
+The hardcoded mapping for those local PDFs lives in:
+
+- `scripts/ncert-pdf-extract/chapter-pdf-manifest.json`
+
+---
+
 ## Step 1 — PDF to Mathpix Markdown (.mmd)
 
 ```bash

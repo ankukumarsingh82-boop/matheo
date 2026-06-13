@@ -214,9 +214,9 @@ export default function OnboardingPage() {
           ? 'जारी रखने के लिए ईमेल या Google चुनें।'
           : 'Choose email or Google to continue.',
       languageCaption: `Interface language: ${languageName}`,
-      roleTitle: flowLang === 'hi' ? 'आप EdVera का उपयोग किस तरह करेंगे?' : 'How will you use EdVera?',
+      roleTitle: flowLang === 'hi' ? 'आप Vedora का उपयोग किस तरह करेंगे?' : 'How will you use Vedora?',
       profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
-      finish: flowLang === 'hi' ? 'EdVera खोलें' : 'Open EdVera',
+      finish: flowLang === 'hi' ? 'Vedora खोलें' : 'Open Vedora',
     };
   }, [flowLang]);
 

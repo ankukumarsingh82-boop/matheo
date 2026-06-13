@@ -54,6 +54,17 @@ function formatSourceLabel(source: GeneratedAssessmentState['source']) {
   return source === 'chapter' ? 'Chapter test' : 'Weekly test';
 }
 
+function formatFocusLabel(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return value;
+
+  return trimmed
+    .replace(/^C(\d+)_/i, 'Class $1 ')
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
 export function GeneratedAssessmentScreen() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -156,7 +167,7 @@ export function GeneratedAssessmentScreen() {
                   {focus.length ? (
                     <div className="stitch-generated-summary__chips">
                       {focus.map((item) => (
-                        <Badge key={item} variant="outline">{item}</Badge>
+                        <Badge key={item} variant="outline">{formatFocusLabel(item)}</Badge>
                       ))}
                     </div>
                   ) : (

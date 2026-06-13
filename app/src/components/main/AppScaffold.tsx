@@ -75,8 +75,7 @@ export function AppTopBar({
       <div className="app-topbar__brand-wrap">
         <div className="app-topbar__brand-copy">
           <button className="app-topbar__brand-link" onClick={() => navigate('/app')} type="button">
-            <div className="app-topbar__brand">EdVera</div>
-            <div className="app-topbar__brand-kicker">Socratic learning</div>
+            <div className="app-topbar__brand">Vedora</div>
           </button>
           {contextLabel ? (
             <Badge className="app-topbar__context" variant="chip">

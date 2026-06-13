@@ -165,7 +165,7 @@ export function NotesListScreen() {
                 </div>
 
                 <div className="stitch-note-card__footer">
-                  <span>{note.diff}</span>
+                  <span>{note.date}</span>
                   <span>Open</span>
                 </div>
               </button>
@@ -177,18 +177,7 @@ export function NotesListScreen() {
       </div>
 
       <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
-      <WrongNoteDetailModal
-        noteId={selectedNoteId}
-        onClose={() => setSelectedNoteId(null)}
-        onPracticeSimilar={(problemId) => {
-          const note = notes.data?.find((item) => item.id === selectedNoteId);
-          if (note?.chapterCode) {
-            navigate(`/app/learn/${note.chapterCode}?problemId=${problemId}`);
-            return;
-          }
-          navigate('/app/learn');
-        }}
-      />
+      <WrongNoteDetailModal noteId={selectedNoteId} onClose={() => setSelectedNoteId(null)} />
     </AppScaffold>
   );
 }

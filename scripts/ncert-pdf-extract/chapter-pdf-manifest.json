@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "notes": [
+    "These are the local chapter PDFs currently present at the repository root.",
+    "They are mapped to existing NCERT ConceptLesson chapter codes so mastery and practice can reuse the current pipeline.",
+    "This manifest is intentionally static and human-reviewed to avoid accidental chapter mis-mapping."
+  ],
+  "entries": [
+    {
+      "filename": "3D.pdf",
+      "ncertClass": "CLASS_11",
+      "chapterNumber": 11,
+      "chapterCode": "C11-CH11-3D-INTRO",
+      "titleEn": "Introduction to Three Dimensional Geometry"
+    },
+    {
+      "filename": "ApplicationOfDerivatives.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 6,
+      "chapterCode": "C12-CH06-APP-DERIVATIVES",
+      "titleEn": "Application of Derivatives"
+    },
+    {
+      "filename": "ApplicationOfIntegral.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 8,
+      "chapterCode": "C12-CH08-APP-INTEGRALS",
+      "titleEn": "Application of Integrals"
+    },
+    {
+      "filename": "ContinuityAndDifferentiability.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 5,
+      "chapterCode": "C12-CH05-CONTINUITY-DIFF",
+      "titleEn": "Continuity and Differentiability"
+    },
+    {
+      "filename": "Determinants.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 4,
+      "chapterCode": "C12-CH04-DETERMINANTS",
+      "titleEn": "Determinants"
+    },
+    {
+      "filename": "DifferentialEquation.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 9,
+      "chapterCode": "C12-CH09-DIFF-EQ",
+      "titleEn": "Differential Equations"
+    },
+    {
+      "filename": "Integral.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 7,
+      "chapterCode": "C12-CH07-INTEGRALS",
+      "titleEn": "Integrals"
+    },
+    {
+      "filename": "InverseTrignometry.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 2,
+      "chapterCode": "C12-CH02-INV-TRIG",
+      "titleEn": "Inverse Trigonometric Functions"
+    },
+    {
+      "filename": "Matrices.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 3,
+      "chapterCode": "C12-CH03-MATRICES",
+      "titleEn": "Matrices"
+    },
+    {
+      "filename": "Probability.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 13,
+      "chapterCode": "C12-CH13-PROBABILITY-III",
+      "titleEn": "Probability"
+    },
+    {
+      "filename": "Vectors.pdf",
+      "ncertClass": "CLASS_12",
+      "chapterNumber": 10,
+      "chapterCode": "C12-CH10-VECTORS",
+      "titleEn": "Vector Algebra"
+    }
+  ]
+}

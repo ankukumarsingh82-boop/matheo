@@ -202,12 +202,15 @@
 }
 
 .edvera-main-app .ui-avatar {
-  background: linear-gradient(135deg, var(--app-primary), #0f3f97);
-  border-radius: 16px;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+  background: linear-gradient(180deg, rgba(247, 241, 235, 0.98) 0%, rgba(255, 255, 255, 0.94) 100%);
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(43, 24, 16, 0.08);
 }
 
 .edvera-main-app .ui-avatar__fallback {
+  background: transparent;
+  color: var(--app-text);
   font-style: normal;
   font-weight: 700;
 }
