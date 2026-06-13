@@ -71,13 +71,37 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
     // 챕터 수가 일치하면 skip — 매 부팅 1100+ query 회피.
     // 콘텐츠 변경을 즉시 반영하려면 환경 변수 FORCE_CONCEPT_SYNC=1 또는 `npm run db:seed`.
     const contentVersion = `v${NCERT_CHAPTERS.length}.${Object.keys(CHAPTER_CONTENT).length}.${Object.keys(NCERT_EXCERPTS).length}`;
-    const existingCount = await this.prisma.conceptLesson.count();
+    const activeChapterCodes = NCERT_CHAPTERS.map((chapter) => chapter.chapterCode);
+    const currentLessons = await this.prisma.conceptLesson.findMany({
+      where: { chapterCode: { in: activeChapterCodes } },
+      select: { id: true },
+    });
+    const existingCount = currentLessons.length;
+    const stepCount = currentLessons.length
+      ? await this.prisma.conceptStep.count({ where: { lessonId: { in: currentLessons.map((lesson) => lesson.id) } } })
+      : 0;
+    const lessonsWithoutSteps = await this.prisma.conceptLesson.count({
+      where: {
+        chapterCode: { in: activeChapterCodes },
+        steps: { none: {} },
+      },
+    });
+    const minExpectedSteps = NCERT_CHAPTERS.length * 2;
     const force = process.env.FORCE_CONCEPT_SYNC === '1';
-    if (!force && existingCount >= NCERT_CHAPTERS.length) {
-      this.logger.log(`ConceptLessons already in sync (${existingCount}/${NCERT_CHAPTERS.length}, ${contentVersion}) — skipping. Set FORCE_CONCEPT_SYNC=1 to force.`);
+    if (
+      !force &&
+      existingCount >= NCERT_CHAPTERS.length &&
+      lessonsWithoutSteps === 0 &&
+      stepCount >= minExpectedSteps
+    ) {
+      this.logger.log(
+        `ConceptLessons already in sync (${existingCount}/${NCERT_CHAPTERS.length}, steps=${stepCount}, ${contentVersion}) — skipping. Set FORCE_CONCEPT_SYNC=1 to force.`,
+      );
       return;
     }
-    this.logger.log(`Syncing ConceptLessons: ${existingCount} → ${NCERT_CHAPTERS.length} (${contentVersion})`);
+    this.logger.log(
+      `Syncing ConceptLessons: lessons=${existingCount}/${NCERT_CHAPTERS.length}, steps=${stepCount}, emptyLessons=${lessonsWithoutSteps} (${contentVersion})`,
+    );
 
     let lessons = 0;
     let steps = 0;

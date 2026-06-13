@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { NCERT_CHAPTERS } from '../src/common/curriculum/ncert-chapters';
 
 const prisma = new PrismaClient();
 const DATA_DIR = path.resolve(__dirname, '..', '..', 'services', 'data', 'ncert');
@@ -56,6 +57,10 @@ type ProblemsFile = {
   }>;
 };
 
+const CURRENT_CHAPTER_CODE_BY_SLOT = new Map<string, string>(
+  NCERT_CHAPTERS.map((chapter) => [`${chapter.ncertClass}::${chapter.chapterNumber}`, chapter.chapterCode] as const),
+);
+
 function readJson<T>(name: string): T {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf8')) as T;
 }
@@ -77,6 +82,10 @@ function difficulty(level = 2): Difficulty {
   if (level >= 4) return 'SEMI_KILLER';
   if (level >= 3) return 'UPPER_MIDDLE';
   return 'MIDDLE';
+}
+
+function chapterSlotKey(ncertClass: NcertClass, chapterNumber: number): string {
+  return `${ncertClass}::${chapterNumber}`;
 }
 
 async function clearCanonicalProblems() {
@@ -105,12 +114,16 @@ async function main() {
   const chapterToUnit = new Map<string, string>();
   const chapterToLesson = new Map<string, string>();
   const conceptToId = new Map<string, string>();
+  const legacyChapterCodeMap = new Map<string, string>();
 
   let units = 0;
   let lessons = 0;
   for (const cls of curriculum.classes) {
     const grade = gradeLevel(cls.classLevel);
     for (const chapter of cls.chapters) {
+      const resolvedChapterCode =
+        CURRENT_CHAPTER_CODE_BY_SLOT.get(chapterSlotKey(cls.ncertClass, chapter.chapterNumber)) ??
+        chapter.chapterCode;
       const unit = await prisma.unit.upsert({
         where: { name: unitName(cls.ncertClass, chapter.unitName) },
         update: { gradeLevels: [grade], order: chapter.chapterNumber },
@@ -122,10 +135,13 @@ async function main() {
         select: { id: true },
       });
       units++;
+      legacyChapterCodeMap.set(chapter.chapterCode, resolvedChapterCode);
+      legacyChapterCodeMap.set(resolvedChapterCode, resolvedChapterCode);
       chapterToUnit.set(chapter.chapterCode, unit.id);
+      chapterToUnit.set(resolvedChapterCode, unit.id);
 
       const lesson = await prisma.conceptLesson.upsert({
-        where: { chapterCode: chapter.chapterCode },
+        where: { chapterCode: resolvedChapterCode },
         update: {
           ncertClass: cls.ncertClass,
           chapterNumber: chapter.chapterNumber,
@@ -138,7 +154,7 @@ async function main() {
           unitId: unit.id,
         },
         create: {
-          chapterCode: chapter.chapterCode,
+          chapterCode: resolvedChapterCode,
           ncertClass: cls.ncertClass,
           chapterNumber: chapter.chapterNumber,
           titleKo: chapter.titleEn,
@@ -155,26 +171,28 @@ async function main() {
       });
       lessons++;
       chapterToLesson.set(chapter.chapterCode, lesson.id);
+      chapterToLesson.set(resolvedChapterCode, lesson.id);
     }
   }
   console.log(`  · upserted ${units} units and ${lessons} concept lessons`);
 
   let conceptCount = 0;
   for (const item of concepts.concepts) {
+    const resolvedChapterCode = legacyChapterCodeMap.get(item.chapterCode) ?? item.chapterCode;
     const concept = await prisma.concept.upsert({
       where: { code: item.conceptCode },
       update: {
         name: item.name,
         gradeLevel: gradeLevel(item.classLevel),
         prerequisiteConceptIds: item.prerequisiteConceptCodes ?? [],
-        unitId: chapterToUnit.get(item.chapterCode) ?? null,
+        unitId: chapterToUnit.get(resolvedChapterCode) ?? null,
       },
       create: {
         code: item.conceptCode,
         name: item.name,
         gradeLevel: gradeLevel(item.classLevel),
         prerequisiteConceptIds: item.prerequisiteConceptCodes ?? [],
-        unitId: chapterToUnit.get(item.chapterCode) ?? null,
+        unitId: chapterToUnit.get(resolvedChapterCode) ?? null,
       },
       select: { id: true },
     });
@@ -188,7 +206,8 @@ async function main() {
   let problemCount = 0;
   let skipped = 0;
   for (const item of problems.problems) {
-    const unitId = chapterToUnit.get(item.chapterCode);
+    const resolvedChapterCode = legacyChapterCodeMap.get(item.chapterCode) ?? item.chapterCode;
+    const unitId = chapterToUnit.get(resolvedChapterCode);
     if (!unitId) {
       skipped++;
       continue;
@@ -198,7 +217,7 @@ async function main() {
       data: {
         source: `${PROBLEM_SOURCE_PREFIX} · ${item.problemKey}`,
         unitId,
-        conceptLessonId: chapterToLesson.get(item.chapterCode) ?? null,
+        conceptLessonId: chapterToLesson.get(resolvedChapterCode) ?? null,
         difficulty: difficulty(item.difficultyLevel),
         difficultyLevel: item.difficultyLevel ?? 2,
         expectedTimeSec: item.estimatedTimeSec ?? null,

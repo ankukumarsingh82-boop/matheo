@@ -24,6 +24,7 @@
     "prisma:studio": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma studio",
     "db:seed": "ts-node prisma/seed.ts",
     "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
+    "db:seed-concepts": "ts-node prisma/run-concept-seed.ts",
     "db:seed-practice": "ts-node prisma/run-practice-seed.ts",
     "db:seed-canonical-ncert": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 prisma generate && ts-node prisma/seed-canonical-ncert.ts",
     "import:ncert": "ts-node scripts/import-ncert.ts",

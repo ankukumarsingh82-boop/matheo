@@ -4,6 +4,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { Lang } from '../../common/i18n/current-lang.decorator';
 import { UNIT_NAME_EN } from '../../common/i18n/content-en';
 import { UNIT_NAME_HI } from '../../common/i18n/content-hi';
+import { NCERT_CHAPTERS } from '../../common/curriculum/ncert-chapters';
 
 /**
  * 수학식 답안 비교 — 학생 표기 변이를 흡수.
@@ -59,6 +60,10 @@ function answersMatch(accept: string, given: string): boolean {
   return false;
 }
 
+const CURRENT_CHAPTER_CODE_BY_SLOT = new Map<string, string>(
+  NCERT_CHAPTERS.map((chapter) => [`${chapter.ncertClass}::${chapter.chapterNumber}`, chapter.chapterCode] as const),
+);
+
 /**
  * 개념학습 (ConceptLesson) 서비스.
  *
@@ -82,15 +87,17 @@ export class ConceptLessonsService {
       include: {
         unit: { select: { id: true, name: true } },
         progress: { where: { userId } },
+        _count: { select: { steps: true } },
       },
     });
-    return lessons.map((l) => this.shapeSummary(l, lang));
+    return this.dedupeLessons(lessons).map((l) => this.shapeSummary(l, lang));
   }
 
   // ---------- DETAIL ----------
   async detail(userId: string, chapterCode: string, lang: Lang) {
+    const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
-      where: { chapterCode },
+      where: { chapterCode: resolvedCode },
       include: {
         steps: { orderBy: { stepIndex: 'asc' } },
         unit: { select: { id: true, name: true } },
@@ -169,8 +176,9 @@ export class ConceptLessonsService {
 
   // ---------- START ----------
   async start(userId: string, chapterCode: string) {
+    const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
-      where: { chapterCode },
+      where: { chapterCode: resolvedCode },
       select: { id: true, prerequisiteCodes: true },
     });
     if (!lesson) throw new NotFoundException(`ConceptLesson ${chapterCode} not found`);
@@ -213,8 +221,9 @@ export class ConceptLessonsService {
     stepIndex: number,
     durationSec = 0,
   ) {
+    const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
-      where: { chapterCode },
+      where: { chapterCode: resolvedCode },
       include: { steps: { select: { stepIndex: true } } },
     });
     if (!lesson) throw new NotFoundException();
@@ -249,8 +258,9 @@ export class ConceptLessonsService {
     stepIndex: number,
     answer: string,
   ) {
+    const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
-      where: { chapterCode },
+      where: { chapterCode: resolvedCode },
       include: { steps: true },
     });
     if (!lesson) throw new NotFoundException();
@@ -307,8 +317,9 @@ export class ConceptLessonsService {
    * Problem.conceptLessonId = lesson.id 로 시드/마이그레이션에서 채움.
    */
   async practiceProblems(chapterCode: string, _lang: Lang = 'en') {
+    const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
-      where: { chapterCode },
+      where: { chapterCode: resolvedCode },
       select: { id: true, ncertClass: true },
     });
     if (!lesson) throw new NotFoundException();
@@ -377,9 +388,12 @@ export class ConceptLessonsService {
     const lessons = await this.prisma.conceptLesson.findMany({
       where: { unitId },
       orderBy: [{ ncertClass: 'asc' }, { chapterNumber: 'asc' }],
-      include: { progress: { where: { userId } } },
+      include: {
+        progress: { where: { userId } },
+        _count: { select: { steps: true } },
+      },
     });
-    return lessons.map((l) => this.shapeSummary(l, lang));
+    return this.dedupeLessons(lessons).map((l) => this.shapeSummary(l, lang));
   }
 
   // ---------- helpers ----------
@@ -419,6 +433,89 @@ export class ConceptLessonsService {
       currentStep: progress?.currentStep ?? null,
       retrievalScore: progress?.retrievalScore ?? null,
     };
+  }
+
+  private async resolveChapterCode(chapterCode: string): Promise<string> {
+    const lesson = await this.prisma.conceptLesson.findUnique({
+      where: { chapterCode },
+      select: { chapterCode: true, ncertClass: true, chapterNumber: true },
+    });
+    if (!lesson) throw new NotFoundException(`ConceptLesson ${chapterCode} not found`);
+
+    const candidates = await this.prisma.conceptLesson.findMany({
+      where: {
+        ncertClass: lesson.ncertClass,
+        chapterNumber: lesson.chapterNumber,
+      },
+      select: {
+        chapterCode: true,
+        ncertClass: true,
+        chapterNumber: true,
+        updatedAt: true,
+        _count: { select: { steps: true } },
+      },
+    });
+
+    return this.pickPreferredLesson(candidates)?.chapterCode ?? lesson.chapterCode;
+  }
+
+  private dedupeLessons<T extends {
+    chapterCode: string;
+    ncertClass: string;
+    chapterNumber: number;
+    updatedAt?: Date | string | null;
+    _count?: { steps: number };
+  }>(lessons: T[]): T[] {
+    const bySlot = new Map<string, T[]>();
+    for (const lesson of lessons) {
+      const key = this.lessonSlotKey(lesson.ncertClass, lesson.chapterNumber);
+      if (!bySlot.has(key)) bySlot.set(key, []);
+      bySlot.get(key)!.push(lesson);
+    }
+
+    return Array.from(bySlot.values())
+      .map((group) => this.pickPreferredLesson(group))
+      .filter((lesson): lesson is T => !!lesson)
+      .sort((a, b) => {
+        const classA = Number(String(a.ncertClass).replace('CLASS_', ''));
+        const classB = Number(String(b.ncertClass).replace('CLASS_', ''));
+        if (classA !== classB) return classA - classB;
+        return a.chapterNumber - b.chapterNumber;
+      });
+  }
+
+  private pickPreferredLesson<T extends {
+    chapterCode: string;
+    ncertClass: string;
+    chapterNumber: number;
+    updatedAt?: Date | string | null;
+    _count?: { steps: number };
+  }>(lessons: T[]): T | null {
+    if (lessons.length === 0) return null;
+
+    return [...lessons].sort((a, b) => {
+      const preferredA = this.isPreferredChapterCode(a.ncertClass, a.chapterNumber, a.chapterCode) ? 1 : 0;
+      const preferredB = this.isPreferredChapterCode(b.ncertClass, b.chapterNumber, b.chapterCode) ? 1 : 0;
+      if (preferredA !== preferredB) return preferredB - preferredA;
+
+      const stepsA = a._count?.steps ?? 0;
+      const stepsB = b._count?.steps ?? 0;
+      if (stepsA !== stepsB) return stepsB - stepsA;
+
+      const updatedA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const updatedB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      if (updatedA !== updatedB) return updatedB - updatedA;
+
+      return a.chapterCode.localeCompare(b.chapterCode);
+    })[0] ?? null;
+  }
+
+  private lessonSlotKey(ncertClass: string, chapterNumber: number) {
+    return `${ncertClass}::${chapterNumber}`;
+  }
+
+  private isPreferredChapterCode(ncertClass: string, chapterNumber: number, chapterCode: string) {
+    return CURRENT_CHAPTER_CODE_BY_SLOT.get(this.lessonSlotKey(ncertClass, chapterNumber)) === chapterCode;
   }
 
   /** RETRIEVAL 응답에서 정답을 제거한 공개 안전한 페이로드. */

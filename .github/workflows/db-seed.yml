@@ -11,12 +11,13 @@ on:
   workflow_dispatch:
     inputs:
       seed_mode:
-        description: 'practice = NCERT practice only. full = entire seed.ts (fresh DB).'
+        description: 'practice = NCERT practice only. concepts = concept lessons/steps only. full = entire seed.ts (fresh DB).'
         required: true
         default: practice
         type: choice
         options:
           - practice
+          - concepts
           - full
       method:
         description: 'backend-restart = auto-seed on API boot (recommended). aca-job = Container Apps Job.'

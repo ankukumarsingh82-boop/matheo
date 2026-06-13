@@ -20,5 +20,6 @@ ENV NODE_ENV=production \
     ALLOW_PROD_SEED=1
 
 # SEED_MODE=practice → backfill + NCERT MMD practice only (safe on existing prod DB).
+# SEED_MODE=concepts → ConceptLesson + ConceptStep only (safe prod repair for blank chapter pages).
 # Default → full seed.ts (fresh environments).
-CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$SEED_MODE\" = practice ]; then npx ts-node --transpile-only prisma/run-practice-seed.ts; else npx ts-node --transpile-only prisma/seed.ts; fi"]
+CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$SEED_MODE\" = practice ]; then npx ts-node --transpile-only prisma/run-practice-seed.ts; elif [ \"$SEED_MODE\" = concepts ]; then npx ts-node --transpile-only prisma/run-concept-seed.ts; else npx ts-node --transpile-only prisma/seed.ts; fi"]
