@@ -26,6 +26,8 @@ RUN apk add --no-cache openssl libssl3
 COPY --from=deps /repo/node_modules ./node_modules
 COPY package.json package-lock.json ./
 COPY server ./server
+COPY scripts/ncert-pdf-extract/output/from_mmd ./scripts/ncert-pdf-extract/output/from_mmd
+COPY scripts/ncert-pdf-extract/output/from_ocr ./scripts/ncert-pdf-extract/output/from_ocr
 WORKDIR /repo/server
 RUN npx prisma generate && npm run build
 # drop dev deps from the runtime tree
