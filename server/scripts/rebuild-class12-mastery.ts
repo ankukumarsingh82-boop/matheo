@@ -122,77 +122,76 @@ async function main() {
     if (lessonIds.length) {
       await tx.conceptLesson.deleteMany({ where: { id: { in: lessonIds } } });
     }
-
-    const units = await tx.unit.findMany({ select: { id: true, name: true } });
-    const unitByName: Record<string, string> = Object.fromEntries(units.map((unit) => [unit.name, unit.id]));
-
-    for (const chapter of class12Chapters) {
-      const note = getClass12OcrNote(chapter.chapterCode);
-      const bigIdea = class12OcrBigIdea(chapter.chapterCode, chapter.bigIdeaEn);
-      const unitKey = unitByName[chapter.titleKo] ? chapter.titleKo : chapter.koUnit ?? chapter.titleKo;
-      const unitId = unitByName[unitKey] ?? null;
-
-      const lesson = await tx.conceptLesson.upsert({
-        where: { chapterCode: chapter.chapterCode },
-        update: {
-          ncertClass: chapter.ncertClass,
-          chapterNumber: chapter.chapterNumber,
-          titleKo: chapter.titleKo,
-          titleEn: chapter.titleEn,
-          titleHi: chapter.titleHi ?? null,
-          bigIdeaKo: bigIdea,
-          bigIdeaEn: bigIdea,
-          bigIdeaHi: bigIdea,
-          estimatedMin: chapter.estimatedMin,
-          cognitiveLoad: chapter.cognitiveLoad,
-          prerequisiteCodes: chapter.prerequisites,
-          unitId,
-          subUnitId: null,
-        },
-        create: {
-          ncertClass: chapter.ncertClass,
-          chapterNumber: chapter.chapterNumber,
-          chapterCode: chapter.chapterCode,
-          titleKo: chapter.titleKo,
-          titleEn: chapter.titleEn,
-          titleHi: chapter.titleHi ?? null,
-          bigIdeaKo: bigIdea,
-          bigIdeaEn: bigIdea,
-          bigIdeaHi: bigIdea,
-          estimatedMin: chapter.estimatedMin,
-          cognitiveLoad: chapter.cognitiveLoad,
-          prerequisiteCodes: chapter.prerequisites,
-          unitId,
-          subUnitId: null,
-        },
-      });
-
-      const stepRecords = note ? buildClass12OcrSteps(note) : [];
-      for (let i = 0; i < stepRecords.length; i++) {
-        const step = stepRecords[i];
-        await tx.conceptStep.create({
-          data: {
-            lessonId: lesson.id,
-            stepIndex: i + 1,
-            kind: step.kind,
-            titleKo: step.titleKo,
-            titleEn: step.titleEn,
-            titleHi: step.titleHi ?? null,
-            bodyKo: step.bodyKo,
-            bodyEn: step.bodyEn,
-            bodyHi: step.bodyHi ?? null,
-            visualType: step.visualType ?? null,
-            visualUrl: step.visualUrl ?? null,
-            visualData: step.visualData ?? null,
-            misconception: step.misconception ?? null,
-            workedSteps: step.workedSteps ?? null,
-            retrievalCheck: step.retrievalCheck ?? null,
-            reflectPrompts: step.reflectPrompts ?? null,
-          },
-        });
-      }
-    }
   });
+
+  const units = await prisma.unit.findMany({ select: { id: true, name: true } });
+  const unitByName: Record<string, string> = Object.fromEntries(units.map((unit) => [unit.name, unit.id]));
+
+  for (const chapter of class12Chapters) {
+    const note = getClass12OcrNote(chapter.chapterCode);
+    const bigIdea = class12OcrBigIdea(chapter.chapterCode, chapter.bigIdeaEn);
+    const unitKey = unitByName[chapter.titleKo] ? chapter.titleKo : chapter.koUnit ?? chapter.titleKo;
+    const unitId = unitByName[unitKey] ?? null;
+
+    const lesson = await prisma.conceptLesson.upsert({
+      where: { chapterCode: chapter.chapterCode },
+      update: {
+        ncertClass: chapter.ncertClass,
+        chapterNumber: chapter.chapterNumber,
+        titleKo: chapter.titleKo,
+        titleEn: chapter.titleEn,
+        titleHi: chapter.titleHi ?? null,
+        bigIdeaKo: bigIdea,
+        bigIdeaEn: bigIdea,
+        bigIdeaHi: bigIdea,
+        estimatedMin: chapter.estimatedMin,
+        cognitiveLoad: chapter.cognitiveLoad,
+        prerequisiteCodes: chapter.prerequisites,
+        unitId,
+        subUnitId: null,
+      },
+      create: {
+        ncertClass: chapter.ncertClass,
+        chapterNumber: chapter.chapterNumber,
+        chapterCode: chapter.chapterCode,
+        titleKo: chapter.titleKo,
+        titleEn: chapter.titleEn,
+        titleHi: chapter.titleHi ?? null,
+        bigIdeaKo: bigIdea,
+        bigIdeaEn: bigIdea,
+        bigIdeaHi: bigIdea,
+        estimatedMin: chapter.estimatedMin,
+        cognitiveLoad: chapter.cognitiveLoad,
+        prerequisiteCodes: chapter.prerequisites,
+        unitId,
+        subUnitId: null,
+      },
+    });
+
+    const stepRecords = note ? buildClass12OcrSteps(note) : [];
+    if (!stepRecords.length) continue;
+
+    await prisma.conceptStep.createMany({
+      data: stepRecords.map((step, index) => ({
+        lessonId: lesson.id,
+        stepIndex: index + 1,
+        kind: step.kind,
+        titleKo: step.titleKo,
+        titleEn: step.titleEn,
+        titleHi: step.titleHi ?? null,
+        bodyKo: step.bodyKo,
+        bodyEn: step.bodyEn,
+        bodyHi: step.bodyHi ?? null,
+        visualType: step.visualType ?? null,
+        visualUrl: step.visualUrl ?? null,
+        visualData: step.visualData ?? null,
+        misconception: step.misconception ?? null,
+        workedSteps: step.workedSteps ?? null,
+        retrievalCheck: step.retrievalCheck ?? null,
+        reflectPrompts: step.reflectPrompts ?? null,
+      })),
+    });
+  }
 
   const seedResult = await seedNcertPracticeFromMmd(prisma, { grades: [12] });
   console.log(
