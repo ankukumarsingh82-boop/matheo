@@ -378,8 +378,21 @@ export class ConceptLessonsService {
     }
 
     // Class 12 should show only its directly linked chapter problems.
-    // This prevents old same-class/global fallback rows from leaking into mastery.
+    // If the link is stale/missing after a rebuild, fall back to the deterministic
+    // NCERT source label for the same class/chapter slot so the OCR problems still surface.
     if (lesson.ncertClass === 'CLASS_12') {
+      if (out.length === 0) {
+        const chapterSourcePrefix = `${NCERT_MMD_SOURCE_PREFIX} · ${lesson.ncertClass} · Ch${lesson.chapterNumber} `;
+        const sameChapterBySource = await this.prisma.problem.findMany({
+          where: {
+            source: { startsWith: chapterSourcePrefix },
+            steps: { some: { stepIndex: 1 } },
+          },
+          orderBy: { source: 'asc' },
+          select,
+        });
+        appendUnique(sameChapterBySource);
+      }
       return out;
     }
 
