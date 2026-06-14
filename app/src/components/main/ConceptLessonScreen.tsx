@@ -47,6 +47,14 @@ export function ConceptLessonScreen() {
   const [practiceProblemIdx, setPracticeProblemIdx] = useState(0); // index into problemList
   const [practiceStepIdx, setPracticeStepIdx] = useState(1);       // 1..3 within current problem
 
+  // Route param changes do not remount this screen, so local lesson-flow state
+  // must be reset explicitly when the user opens a different chapter.
+  useEffect(() => {
+    setPhase('concept');
+    setPracticeProblemIdx(0);
+    setPracticeStepIdx(1);
+  }, [code]);
+
   const conceptSteps = useMemo(
     () => (lesson.data?.steps ?? []).filter((s) => s.kind !== 'RETRIEVAL'),
     [lesson.data],
