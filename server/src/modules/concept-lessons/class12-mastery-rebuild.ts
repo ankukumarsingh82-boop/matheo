@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { NCERT_CHAPTERS } from '../../common/curriculum/ncert-chapters';
+import { UNIT_NAMES, UNIT_TO_GRADES } from '../../common/enums/unit.enum';
 import {
   buildClass12OcrSteps,
   class12OcrBigIdea,
@@ -151,14 +152,47 @@ export async function rebuildClass12Mastery(
     }
   });
 
-  const units = await prisma.unit.findMany({ select: { id: true, name: true } });
-  const unitByName: Record<string, string> = Object.fromEntries(units.map((unit) => [unit.name, unit.id]));
+  const chapterUnitNames = class12Chapters.map((chapter) => chapter.titleKo);
+  const units = await prisma.unit.findMany({
+    where: { name: { in: chapterUnitNames } },
+    select: { id: true, name: true, gradeLevels: true },
+  });
+  const existingUnitByName = new Map(units.map((unit) => [unit.name, unit]));
+  for (const unitName of chapterUnitNames) {
+    const existing = existingUnitByName.get(unitName);
+    const gradeLevels = UNIT_TO_GRADES[unitName] ?? ['CLASS_12'];
+    if (!existing) {
+      const created = await prisma.unit.create({
+        data: {
+          name: unitName,
+          order: Math.max(0, UNIT_NAMES.indexOf(unitName)),
+          gradeLevels: gradeLevels as any,
+        },
+        select: { id: true, name: true, gradeLevels: true },
+      });
+      existingUnitByName.set(unitName, created);
+      continue;
+    }
+
+    if (!existing.gradeLevels.includes('CLASS_12')) {
+      const mergedGrades = Array.from(new Set([...existing.gradeLevels, 'CLASS_12']));
+      const updated = await prisma.unit.update({
+        where: { id: existing.id },
+        data: { gradeLevels: { set: mergedGrades as any } },
+        select: { id: true, name: true, gradeLevels: true },
+      });
+      existingUnitByName.set(unitName, updated);
+    }
+  }
+
+  const unitByName: Record<string, string> = Object.fromEntries(
+    Array.from(existingUnitByName.values()).map((unit) => [unit.name, unit.id]),
+  );
 
   for (const chapter of class12Chapters) {
     const note = getClass12OcrNote(chapter.chapterCode);
     const bigIdea = class12OcrBigIdea(chapter.chapterCode, chapter.bigIdeaEn);
-    const unitKey = unitByName[chapter.titleKo] ? chapter.titleKo : chapter.koUnit ?? chapter.titleKo;
-    const unitId = unitByName[unitKey] ?? null;
+    const unitId = unitByName[chapter.titleKo] ?? null;
 
     const lesson = await prisma.conceptLesson.upsert({
       where: { chapterCode: chapter.chapterCode },
@@ -220,7 +254,15 @@ export async function rebuildClass12Mastery(
     });
   }
 
-  const seedResult = await seedNcertPracticeFromMmd(prisma, { grades: [12] });
+  const previousSeedConcurrency = process.env.NCERT_SEED_CONCURRENCY;
+  if (!previousSeedConcurrency) process.env.NCERT_SEED_CONCURRENCY = '1';
+  let seedResult: Awaited<ReturnType<typeof seedNcertPracticeFromMmd>>;
+  try {
+    seedResult = await seedNcertPracticeFromMmd(prisma, { grades: [12] });
+  } finally {
+    if (previousSeedConcurrency == null) delete process.env.NCERT_SEED_CONCURRENCY;
+    else process.env.NCERT_SEED_CONCURRENCY = previousSeedConcurrency;
+  }
   return {
     ...report,
     reseeded: true,

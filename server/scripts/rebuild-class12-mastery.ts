@@ -7,11 +7,14 @@
  * - Problem rows linked to those lessons
  *
  * It explicitly does NOT touch:
- * - Unit
  * - SubUnit
  * - Concept
  * - MarkingScheme
  * - generic unlinked problems
+ *
+ * It MAY ensure the chapter-level Unit rows for Class 12 exist so the rebuilt
+ * mastery lessons can bind to the current curriculum structure and link OCR
+ * practice problems correctly.
  *
  * Behavior:
  * - linked problems with no attempts/wrong-notes are hard-deleted

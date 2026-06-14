@@ -206,7 +206,7 @@ export async function seedNcertPracticeFromMmd(
   opts?: { perChapter?: number; grades?: number[] },
 ): Promise<{ created: number; updated: number; skippedNoUnit: number; skippedNoRaw: number }> {
   if (process.env.SKIP_NCERT_PRACTICE === '1') {
-    console.log('⏭️  SKIP_NCERT_PRACTICE=1 — skipping NCERT MMD practice seed');
+    console.log('SKIP_NCERT_PRACTICE=1 - skipping NCERT MMD practice seed');
     return { created: 0, updated: 0, skippedNoUnit: 0, skippedNoRaw: 0 };
   }
 
@@ -215,19 +215,19 @@ export async function seedNcertPracticeFromMmd(
   );
   const selectedGrades = gradesToLoad(opts?.grades);
   console.log(
-    `📐 Seeding NCERT MMD practice (${perChapterLabel(perChapter)}/chapter) from ${problemSourceLabel()} for grades ${selectedGrades.join(', ')}...`,
+    `Seeding NCERT MMD practice (${perChapterLabel(perChapter)}/chapter) from ${problemSourceLabel()} for grades ${selectedGrades.join(', ')}...`,
   );
 
   const allRaw = selectedGrades.flatMap((grade) => loadGradeProblems(grade));
   if (allRaw.length === 0) {
-    console.warn('⏭️  No extracted NCERT MMD problems found — skipping practice seed');
+    console.warn('No extracted NCERT MMD problems found - skipping practice seed');
     return { created: 0, updated: 0, skippedNoUnit: 0, skippedNoRaw: 0 };
   }
-  console.log(`  · loaded ${allRaw.length} extracted problems`);
+  console.log(`  - loaded ${allRaw.length} extracted problems`);
   const existing = await prisma.problem.count({
     where: { source: { startsWith: NCERT_MMD_SOURCE_PREFIX } },
   });
-  console.log(`  · preserving ${existing} existing ${NCERT_MMD_SOURCE_PREFIX} problems and filling gaps`);
+  console.log(`  - preserving ${existing} existing ${NCERT_MMD_SOURCE_PREFIX} problems and filling gaps`);
 
   const byKey = buildProblemPool(allRaw);
   const lessons = (await loadSeedLessons(prisma)).filter((lesson) =>
@@ -266,7 +266,7 @@ export async function seedNcertPracticeFromMmd(
 
   const concurrency = Number(process.env.NCERT_SEED_CONCURRENCY ?? DEFAULT_CONCURRENCY);
   const started = Date.now();
-  console.log(`  · inserting ${tasks.length} problems (concurrency=${concurrency})...`);
+  console.log(`  - inserting ${tasks.length} problems (concurrency=${concurrency})...`);
 
   await runPool(tasks, concurrency, async (task, index) => {
     const result = await createNcertMmdProblem(prisma, task.lesson, task.item, task.sameClassTitles);
@@ -276,13 +276,13 @@ export async function seedNcertPracticeFromMmd(
     const done = index + 1;
     if (done % 50 === 0 || done === tasks.length) {
       const elapsed = Math.round((Date.now() - started) / 1000);
-      console.log(`  · progress ${done}/${tasks.length} (${created} created, ${updated} updated, ${elapsed}s)`);
+      console.log(`  - progress ${done}/${tasks.length} (${created} created, ${updated} updated, ${elapsed}s)`);
     }
   });
 
   const elapsed = Math.round((Date.now() - started) / 1000);
   console.log(
-    `✅ NCERT MMD practice: ${created} created, ${updated} updated in ${elapsed}s · ${skippedNoRaw} chapters without JSON · ${skippedNoUnit} skipped (no unitId)`,
+    `NCERT MMD practice: ${created} created, ${updated} updated in ${elapsed}s, ${skippedNoRaw} chapters without JSON, ${skippedNoUnit} skipped (no unitId)`,
   );
   return { created, updated, skippedNoUnit, skippedNoRaw };
 }
