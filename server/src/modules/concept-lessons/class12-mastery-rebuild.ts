@@ -75,11 +75,15 @@ async function inspectClass12Mastery(prisma: PrismaClient): Promise<InspectionRe
     .filter((problem) => problem._count.attempts > 0 || problem._count.wrongNotes > 0)
     .map((problem) => problem.id);
 
-  const [conceptSteps, conceptProgress, contentDrafts] = await Promise.all([
-    lessonIds.length ? prisma.conceptStep.count({ where: { lessonId: { in: lessonIds } } }) : 0,
-    lessonIds.length ? prisma.conceptProgress.count({ where: { lessonId: { in: lessonIds } } }) : 0,
-    lessonIds.length ? prisma.contentDraft.count({ where: { conceptLessonId: { in: lessonIds } } }) : 0,
-  ]);
+  const conceptSteps = lessonIds.length
+    ? await prisma.conceptStep.count({ where: { lessonId: { in: lessonIds } } })
+    : 0;
+  const conceptProgress = lessonIds.length
+    ? await prisma.conceptProgress.count({ where: { lessonId: { in: lessonIds } } })
+    : 0;
+  const contentDrafts = lessonIds.length
+    ? await prisma.contentDraft.count({ where: { conceptLessonId: { in: lessonIds } } })
+    : 0;
 
   return {
     class12Chapters,
