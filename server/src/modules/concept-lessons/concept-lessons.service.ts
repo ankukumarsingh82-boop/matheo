@@ -377,6 +377,12 @@ export class ConceptLessonsService {
       appendUnique(directAny);
     }
 
+    // Class 12 should show only its directly linked chapter problems.
+    // This prevents old same-class/global fallback rows from leaking into mastery.
+    if (lesson.ncertClass === 'CLASS_12') {
+      return out;
+    }
+
     const sameClassLessonIds = (await this.prisma.conceptLesson.findMany({
       where: { ncertClass: lesson.ncertClass, id: { not: lesson.id } },
       select: { id: true },

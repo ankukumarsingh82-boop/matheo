@@ -2311,11 +2311,12 @@
 }
 
 .edvera-main-app .stitch-results-row {
-  align-items: center;
+  align-items: start;
   background: transparent;
+  column-gap: 16px;
   cursor: pointer;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   padding: 14px 0;
   border: 0;
   border-bottom: 1px solid var(--stitch-border);
@@ -2323,11 +2324,27 @@
   box-shadow: none;
 }
 
+.edvera-main-app .stitch-results-card {
+  align-self: start;
+}
+
 .edvera-main-app .stitch-results-row:last-child {
   border-bottom: 0;
 }
 
+.edvera-main-app .stitch-results-row__meta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-results-row__meta strong {
+  overflow-wrap: anywhere;
+}
+
 .edvera-main-app .stitch-results-row__score {
+  display: grid;
+  gap: 4px;
   text-align: right;
 }
 

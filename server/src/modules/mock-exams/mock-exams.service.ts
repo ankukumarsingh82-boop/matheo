@@ -24,6 +24,15 @@ import {
  */
 function translateExamName(name: string): string {
   if (!name) return name;
+  const exact: Record<string, string> = {
+    'AI-tailored Mock': 'AI Diagnostic',
+    'Unit Mini Test': 'Mini per unit',
+    'Wrong-Redo Exam': 'Wrong-note redo',
+    'Full Mock Exam (Grade-wide)': 'Board Sim',
+    'Practice (grade pool empty)': 'Practice set',
+  };
+  if (exact[name]) return exact[name];
+
   let s = name;
   const monthMap: Record<string, string> = {
     '1월': 'Jan',
@@ -211,12 +220,12 @@ export class MockExamsService {
     // 최근 10개 + 전체 count 동시 조회.
     const [recent, attemptCount] = await Promise.all([
       this.prisma.mockExamResult.findMany({
-        where: { userId },
+        where: { userId, durationMin: { gt: 0 } },
         orderBy: { takenAt: 'desc' },
         take: 10,
         select: { score: true, grade: true, percentile: true },
       }),
-      this.prisma.mockExamResult.count({ where: { userId } }),
+      this.prisma.mockExamResult.count({ where: { userId, durationMin: { gt: 0 } } }),
     ]);
     const last = recent[0];
     const N = recent.length;

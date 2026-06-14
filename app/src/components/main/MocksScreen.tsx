@@ -15,10 +15,26 @@ const examTypes = [
   { kind: 'real', title: 'Board Sim', subtitle: 'Full timed simulation.', cta: 'Begin' },
 ] as const;
 
-function gradeBand(n: number | null) {
-  if (n == null) return '—';
-  const band = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E'];
-  return band[Math.max(1, Math.min(8, n))] ?? '—';
+function formatPercentile(value: number | null | undefined) {
+  if (value == null || value <= 0) return '—';
+  return `${value} percentile`;
+}
+
+function presentMockName(name: string) {
+  return (
+    {
+      'AI-tailored Mock': 'AI Diagnostic',
+      'Unit Mini Test': 'Mini per unit',
+      'Wrong-Redo Exam': 'Wrong-note redo',
+      'Full Mock Exam (Grade-wide)': 'Board Sim',
+      'Practice (grade pool empty)': 'Practice set',
+    }[name] ?? name
+  );
+}
+
+function shortMockLabel(name: string) {
+  const label = presentMockName(name);
+  return label.length > 18 ? `${label.slice(0, 17)}…` : label;
 }
 
 function backendMessage(error: any) {
@@ -109,7 +125,7 @@ export function MocksScreen() {
     const height = 180;
     const paddingX = 26;
     const paddingY = 24;
-    const min = 40;
+    const min = 0;
     const max = 100;
 
     const points = chartRows.map((item, index) => {
@@ -133,8 +149,8 @@ export function MocksScreen() {
 
           <div className="stitch-band-card stitch-mocks-header__stats">
             <div>
-              <span>Latest Band</span>
-              <strong>{gradeBand(summary.data?.expectedGrade ?? null)}</strong>
+              <span>Latest score</span>
+              <strong>{summary.data?.lastScore != null ? `${summary.data.lastScore}%` : '—'}</strong>
             </div>
             <div>
               <span>Attempts</span>
@@ -171,8 +187,8 @@ export function MocksScreen() {
             </div>
             {chartRows.length > 0 ? (
               <svg className="stitch-trajectory-chart" viewBox="0 0 540 180">
-                {[50, 75, 100].map((value) => {
-                  const y = 180 - 24 - ((value - 40) / 60) * (180 - 48);
+                {[0, 25, 50, 75, 100].map((value) => {
+                  const y = 180 - 24 - (value / 100) * (180 - 48);
                   return (
                     <g key={value}>
                       <line x1="26" x2="514" y1={y} y2={y} stroke="rgba(15, 23, 42, 0.12)" strokeDasharray="4 5" />
@@ -184,7 +200,13 @@ export function MocksScreen() {
                 {chartPath.points.map(([x, y, label], index) => (
                   <g key={`${label}-${index}`}>
                     <circle cx={x} cy={y} fill="#fff" r="8" stroke="var(--stitch-accent)" strokeWidth="4" />
-                    <text x={x} y="172">{label}</text>
+                    <text
+                      textAnchor={index === 0 ? 'start' : index === chartPath.points.length - 1 ? 'end' : 'middle'}
+                      x={x}
+                      y="172"
+                    >
+                      {shortMockLabel(label)}
+                    </text>
                   </g>
                 ))}
               </svg>
@@ -206,13 +228,14 @@ export function MocksScreen() {
                   onClick={() => navigate(`/app/mocks/result/${result.id}`)}
                   type="button"
                 >
-                  <div>
-                    <strong>{result.name}</strong>
-                    <span>{`${result.date} · ${result.time}`}</span>
+                  <div className="stitch-results-row__meta">
+                    <strong>{presentMockName(result.name)}</strong>
+                    <span>{result.date}</span>
+                    <span>{result.time}</span>
                   </div>
                   <div className="stitch-results-row__score">
                     <strong>{`${result.score}%`}</strong>
-                    <span>{`${result.percentile}th PR`}</span>
+                    <span>{formatPercentile(result.percentile)}</span>
                   </div>
                 </button>
               )) : <div className="stitch-empty-inline">No mock results yet.</div>}

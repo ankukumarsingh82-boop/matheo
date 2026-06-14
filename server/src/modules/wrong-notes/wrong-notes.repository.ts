@@ -131,6 +131,12 @@ const wrongNoteDetailSelect = {
   },
 } as const;
 
+function noteModeFromSource(source: string): 'manual' | 'ai_solve' | 'practice' {
+  if (source.startsWith('Manual Wrong Note')) return 'manual';
+  if (source.startsWith('AI Solve')) return 'ai_solve';
+  return 'practice';
+}
+
 const toSummaryShape = (n: any, lang: Lang = 'ko') => {
   const unitKo = n.problem.unit.name;
   const subUnitKo = n.problem.subUnit?.name ?? '';
@@ -147,6 +153,7 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
   return {
     id: n.id,
     problemId: n.problemId,
+    noteMode: noteModeFromSource(sourceKo),
     chapterCode:
       (n.problem as { conceptLesson?: { chapterCode?: string | null } | null })?.conceptLesson
         ?.chapterCode ?? null,

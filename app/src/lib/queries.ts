@@ -14,6 +14,7 @@ export type RecommendCard = {
 };
 export type WrongNoteCard = {
   id: string; problemId: string;
+  noteMode: 'manual' | 'ai_solve' | 'practice';
   /** ConceptLesson chapter code — populated for NCERT-derived problems; null for legacy seed. */
   chapterCode?: string | null;
   problem: string;

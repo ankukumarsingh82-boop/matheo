@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-06-14T09:11:00.499165+00:00",
+  "notesPdf": "Class12MathsNotes.pdf",
+  "noteChapters": 13,
+  "problemCount": 152,
+  "problemSourcePdfs": [
+    "InverseTrignometry.pdf",
+    "Matrices.pdf",
+    "Determinants.pdf",
+    "ContinuityAndDifferentiability.pdf",
+    "ApplicationOfDerivatives.pdf",
+    "Integral.pdf",
+    "ApplicationOfIntegral.pdf",
+    "DifferentialEquation.pdf",
+    "Vectors.pdf",
+    "Probability.pdf"
+  ],
+  "notesOnlyProblemChapters": [
+    "C12-CH01-RELATIONS-FUNCTIONS-II",
+    "C12-CH11-3D-GEOM",
+    "C12-CH12-LP"
+  ]
+}

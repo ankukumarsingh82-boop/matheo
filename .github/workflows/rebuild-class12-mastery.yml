@@ -1,0 +1,63 @@
+name: Rebuild Class 12 Mastery (Azure)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'false = dry run only. true = delete/rebuild only the Class 12 mastery lesson/step/progress/problem slice.'
+        required: true
+        default: false
+        type: boolean
+
+env:
+  KEY_VAULT: mathema-kv-gczomg
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Workflow version
+        run: |
+          echo "workflow=rebuild-class12-mastery-v1 commit=${{ github.sha }}"
+          echo "apply=${{ inputs.apply }}"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Login to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Load DATABASE_URL from Key Vault
+        run: |
+          DB_URL=$(az keyvault secret show --vault-name "$KEY_VAULT" -n database-url --query value -o tsv)
+          echo "::add-mask::$DB_URL"
+          echo "DATABASE_URL=$DB_URL" >> "$GITHUB_ENV"
+
+      - name: Generate Prisma client
+        run: npm -w server run prisma:generate
+
+      - name: Dry run / apply Class 12 mastery rebuild
+        run: |
+          ARGS=""
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            ARGS="--apply"
+          fi
+
+          cd server
+          ALLOW_PROD_SEED=1 DATABASE_URL="$DATABASE_URL" npx ts-node scripts/rebuild-class12-mastery.ts $ARGS

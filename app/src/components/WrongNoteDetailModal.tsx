@@ -24,16 +24,18 @@ export default function WrongNoteDetailModal({ noteId, onClose }: Props) {
     enabled: open,
   });
 
+  const isManualNote = detail.data?.noteMode === 'manual';
+
   const hint = useQuery({
     queryKey: ['hint', detail.data?.problemId],
     queryFn: () => fetchProblemHint(detail.data!.problemId),
-    enabled: !!detail.data?.problemId,
+    enabled: !!detail.data?.problemId && !isManualNote,
   });
 
   const solution = useQuery({
     queryKey: ['problem-solution', detail.data?.problemId],
     queryFn: () => fetchProblemSolution(detail.data!.problemId),
-    enabled: !!detail.data?.problemId,
+    enabled: !!detail.data?.problemId && !isManualNote,
   });
 
   const invalidate = () => {
@@ -115,9 +117,9 @@ export default function WrongNoteDetailModal({ noteId, onClose }: Props) {
             </SectionLabel>
           ) : null}
 
-          {detail.data.markingAnalysis ? <MarkingAnalysisPanel marking={detail.data.markingAnalysis} /> : null}
+          {!isManualNote && detail.data.markingAnalysis ? <MarkingAnalysisPanel marking={detail.data.markingAnalysis} /> : null}
 
-          {solution.data && solution.data.steps.length > 0 ? (
+          {!isManualNote && solution.data && solution.data.steps.length > 0 ? (
             <SectionLabel label={t('wn.detail.solution')}>
               <ol style={{ display: 'flex', flexDirection: 'column', gap: 8, listStyle: 'none', margin: 0, padding: 0 }}>
                 {solution.data.steps.map((step) => {
@@ -280,16 +282,18 @@ export default function WrongNoteDetailModal({ noteId, onClose }: Props) {
             </div>
           ) : null}
 
-          <div style={{ backgroundColor: '#14285008', borderLeft: '2px solid #C25E2E', borderRadius: '0 4px 4px 0', padding: 16 }}>
-            <div style={{ alignItems: 'flex-start', display: 'flex', gap: 8 }}>
-              <Sparkles size={14} color="#C25E2E" style={{ flexShrink: 0, marginTop: 3 }} />
-              <div style={{ fontSize: 13, lineHeight: 1.65 }}>
-                <MathText text={detail.data.insight} />
+          {detail.data.insight.trim() ? (
+            <div style={{ backgroundColor: '#14285008', borderLeft: '2px solid #C25E2E', borderRadius: '0 4px 4px 0', padding: 16 }}>
+              <div style={{ alignItems: 'flex-start', display: 'flex', gap: 8 }}>
+                <Sparkles size={14} color="#C25E2E" style={{ flexShrink: 0, marginTop: 3 }} />
+                <div style={{ fontSize: 13, lineHeight: 1.65 }}>
+                  <MathText text={detail.data.insight} />
+                </div>
               </div>
             </div>
-          </div>
+          ) : null}
 
-          {hint.data?.hint ? (
+          {!isManualNote && hint.data?.hint ? (
             <SectionLabel label={t('wn.detail.hint')}>
               <div
                 style={{

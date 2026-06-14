@@ -53,6 +53,9 @@ COPY --from=build --chown=app:app /repo/server/dist          ./dist
 COPY --from=build --chown=app:app /repo/node_modules         ./node_modules
 COPY --from=build --chown=app:app /repo/server/prisma        ./prisma
 COPY --from=build --chown=app:app /repo/server/package.json  ./
+COPY --from=build --chown=app:app /repo/server/src/common/curriculum/concept-content ./src/common/curriculum/concept-content
+COPY --from=build --chown=app:app /repo/scripts/ncert-pdf-extract/output/from_mmd ./scripts/ncert-pdf-extract/output/from_mmd
+COPY --from=build --chown=app:app /repo/scripts/ncert-pdf-extract/output/from_ocr ./scripts/ncert-pdf-extract/output/from_ocr
 
 USER app
 EXPOSE 4000

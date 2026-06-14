@@ -7,7 +7,7 @@ export class MockExamsRepository {
 
   findTrajectory(userId: string, count: number) {
     return this.prisma.mockExamResult.findMany({
-      where: { userId },
+      where: { userId, durationMin: { gt: 0 } },
       orderBy: { takenAt: 'asc' },
       take: count,
       include: { mockExam: true },
@@ -16,7 +16,7 @@ export class MockExamsRepository {
 
   findRecent(userId: string, count: number) {
     return this.prisma.mockExamResult.findMany({
-      where: { userId },
+      where: { userId, durationMin: { gt: 0 } },
       orderBy: { takenAt: 'desc' },
       take: count,
       include: { mockExam: true },

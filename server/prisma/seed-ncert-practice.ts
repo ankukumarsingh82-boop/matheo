@@ -13,6 +13,7 @@ import { createNcertMmdProblem, type MmdProblem } from './lib/ncert-practice-bui
 const GRADES = [7, 8, 9, 10, 11, 12] as const;
 export const NCERT_MMD_SOURCE_PREFIX = 'NCERT MMD';
 const DEFAULT_MMD_DIR = path.resolve(__dirname, '..', '..', 'scripts/ncert-pdf-extract/output/from_mmd');
+const DEFAULT_OCR_DIR = path.resolve(__dirname, '..', '..', 'scripts/ncert-pdf-extract/output/from_ocr');
 const DEFAULT_GRADE9_MMD_DIR = path.resolve(
   __dirname,
   '..',
@@ -68,6 +69,12 @@ function problemFileCandidates(grade: number): string[] {
   if (process.env.NCERT_MMD_DIR) {
     return [path.join(process.env.NCERT_MMD_DIR, fileName)];
   }
+  if (grade === 12) {
+    return [
+      path.join(DEFAULT_OCR_DIR, fileName),
+      path.join(DEFAULT_MMD_DIR, fileName),
+    ];
+  }
   if (grade === 9) {
     return [
       path.join(DEFAULT_GRADE9_MMD_DIR, fileName),
@@ -107,6 +114,11 @@ function loadAllExtractedProblems(): MmdProblem[] {
   const allRaw: MmdProblem[] = [];
   for (const g of GRADES) allRaw.push(...loadGradeProblems(g));
   return allRaw;
+}
+
+function gradesToLoad(grades?: number[]): number[] {
+  if (!grades || grades.length === 0) return [...GRADES];
+  return [...new Set(grades.filter((grade) => GRADES.includes(grade as (typeof GRADES)[number])))];
 }
 
 function buildProblemPool(allRaw: MmdProblem[]) {
@@ -162,14 +174,17 @@ async function loadSeedLessons(prisma: PrismaClient): Promise<LessonRow[]> {
 
 export async function countNcertPracticeSeedTargets(
   prisma: PrismaClient,
-  opts?: { perChapter?: number },
+  opts?: { perChapter?: number; grades?: number[] },
 ): Promise<{ expected: number; perChapter: number; totalRaw: number; lessonCount: number }> {
   const perChapter = normalizePerChapter(
     opts?.perChapter ?? Number(process.env.NCERT_PER_CHAPTER ?? DEFAULT_PER_CHAPTER),
   );
-  const allRaw = loadAllExtractedProblems();
+  const selectedGrades = gradesToLoad(opts?.grades);
+  const allRaw = selectedGrades.flatMap((grade) => loadGradeProblems(grade));
   const byKey = buildProblemPool(allRaw);
-  const lessons = await loadSeedLessons(prisma);
+  const lessons = (await loadSeedLessons(prisma)).filter((lesson) =>
+    selectedGrades.includes(Number(String(lesson.ncertClass).replace('CLASS_', ''))),
+  );
 
   let expected = 0;
   for (const lesson of lessons) {
@@ -188,7 +203,7 @@ export async function countNcertPracticeSeedTargets(
 
 export async function seedNcertPracticeFromMmd(
   prisma: PrismaClient,
-  opts?: { perChapter?: number },
+  opts?: { perChapter?: number; grades?: number[] },
 ): Promise<{ created: number; updated: number; skippedNoUnit: number; skippedNoRaw: number }> {
   if (process.env.SKIP_NCERT_PRACTICE === '1') {
     console.log('⏭️  SKIP_NCERT_PRACTICE=1 — skipping NCERT MMD practice seed');
@@ -198,11 +213,12 @@ export async function seedNcertPracticeFromMmd(
   const perChapter = normalizePerChapter(
     opts?.perChapter ?? Number(process.env.NCERT_PER_CHAPTER ?? DEFAULT_PER_CHAPTER),
   );
+  const selectedGrades = gradesToLoad(opts?.grades);
   console.log(
-    `📐 Seeding NCERT MMD practice (${perChapterLabel(perChapter)}/chapter) from ${problemSourceLabel()}...`,
+    `📐 Seeding NCERT MMD practice (${perChapterLabel(perChapter)}/chapter) from ${problemSourceLabel()} for grades ${selectedGrades.join(', ')}...`,
   );
 
-  const allRaw = loadAllExtractedProblems();
+  const allRaw = selectedGrades.flatMap((grade) => loadGradeProblems(grade));
   if (allRaw.length === 0) {
     console.warn('⏭️  No extracted NCERT MMD problems found — skipping practice seed');
     return { created: 0, updated: 0, skippedNoUnit: 0, skippedNoRaw: 0 };
@@ -214,7 +230,9 @@ export async function seedNcertPracticeFromMmd(
   console.log(`  · preserving ${existing} existing ${NCERT_MMD_SOURCE_PREFIX} problems and filling gaps`);
 
   const byKey = buildProblemPool(allRaw);
-  const lessons = await loadSeedLessons(prisma);
+  const lessons = (await loadSeedLessons(prisma)).filter((lesson) =>
+    selectedGrades.includes(Number(String(lesson.ncertClass).replace('CLASS_', ''))),
+  );
 
   const titlesByClass = new Map<string, string[]>();
   for (const l of lessons) {

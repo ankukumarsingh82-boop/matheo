@@ -3,6 +3,11 @@ import { ConceptStepKind } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { NCERT_CHAPTERS } from '../../common/curriculum/ncert-chapters';
 import { CHAPTER_CONTENT, ConceptChapterContent } from '../../common/curriculum/concept-content';
+import {
+  buildClass12OcrSteps,
+  class12OcrBigIdea,
+  getClass12OcrNote,
+} from '../../common/curriculum/concept-content/class12-ocr';
 import { pickSequence } from '../../common/learning/concept-framework';
 
 /**
@@ -107,8 +112,10 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
     let steps = 0;
     for (const ch of NCERT_CHAPTERS) {
       const content = CHAPTER_CONTENT[ch.chapterCode];
+      const ocrNote = getClass12OcrNote(ch.chapterCode);
       const unitKey = unitByName[ch.titleKo] ? ch.titleKo : ch.koUnit ?? ch.titleKo;
       const unitId = unitByName[unitKey] ?? null;
+      const bigIdea = class12OcrBigIdea(ch.chapterCode, ch.bigIdeaEn);
 
       const lessonData = {
         ncertClass: ch.ncertClass,
@@ -116,9 +123,9 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
         titleKo: ch.titleKo,
         titleEn: ch.titleEn,
         titleHi: ch.titleHi ?? null,
-        bigIdeaKo: ch.bigIdeaKo,
-        bigIdeaEn: ch.bigIdeaEn,
-        bigIdeaHi: ch.bigIdeaHi ?? null,
+        bigIdeaKo: bigIdea,
+        bigIdeaEn: bigIdea,
+        bigIdeaHi: bigIdea,
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
@@ -132,7 +139,9 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
       lessons++;
 
       await this.prisma.conceptStep.deleteMany({ where: { lessonId: lesson.id } });
-      const records = buildSteps(content, ch.cognitiveLoad, ch.chapterCode);
+      const records = ocrNote
+        ? buildClass12OcrSteps(ocrNote)
+        : buildSteps(content, ch.cognitiveLoad, ch.chapterCode);
       for (let i = 0; i < records.length; i++) {
         const s = records[i];
         await this.prisma.conceptStep.create({

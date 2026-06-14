@@ -16,6 +16,11 @@
 import { PrismaClient, ConceptStepKind } from '@prisma/client';
 import { NCERT_CHAPTERS } from '../src/common/curriculum/ncert-chapters';
 import { CHAPTER_CONTENT, ConceptChapterContent } from '../src/common/curriculum/concept-content';
+import {
+  buildClass12OcrSteps,
+  class12OcrBigIdea,
+  getClass12OcrNote,
+} from '../src/common/curriculum/concept-content/class12-ocr';
 import { pickSequence } from '../src/common/learning/concept-framework';
 
 // NCERT textbook excerpts — auto-extracted from the PDFs by scripts/extract-ncert-excerpts.py.
@@ -38,11 +43,13 @@ export async function seedConceptLessons(
 
   for (const ch of NCERT_CHAPTERS) {
     const content = CHAPTER_CONTENT[ch.chapterCode];
+    const ocrNote = getClass12OcrNote(ch.chapterCode);
     // Unit = NCERT chapter, 1:1. unitByName is seeded from GRADE_TO_UNITS (Korean NCERT chapter names).
     // ch.koUnit is deprecated — prefer ch.titleKo if it exists in unitByName, else fall back to ch.koUnit.
     const unitKey = unitByName[ch.titleKo] ? ch.titleKo : (ch.koUnit ?? ch.titleKo);
     const unitId = unitByName[unitKey]?.id ?? null;
     const subUnitId = null; // Phase 1: sub-units disabled (unit = chapter)
+    const bigIdea = class12OcrBigIdea(ch.chapterCode, ch.bigIdeaEn);
 
     const lesson = await prisma.conceptLesson.upsert({
       where: { chapterCode: ch.chapterCode },
@@ -50,7 +57,7 @@ export async function seedConceptLessons(
         ncertClass: ch.ncertClass,
         chapterNumber: ch.chapterNumber,
         titleKo: ch.titleKo, titleEn: ch.titleEn,
-        bigIdeaKo: ch.bigIdeaKo, bigIdeaEn: ch.bigIdeaEn,
+        bigIdeaKo: bigIdea, bigIdeaEn: bigIdea,
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
@@ -61,7 +68,7 @@ export async function seedConceptLessons(
         chapterNumber: ch.chapterNumber,
         chapterCode: ch.chapterCode,
         titleKo: ch.titleKo, titleEn: ch.titleEn,
-        bigIdeaKo: ch.bigIdeaKo, bigIdeaEn: ch.bigIdeaEn,
+        bigIdeaKo: bigIdea, bigIdeaEn: bigIdea,
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
@@ -72,7 +79,9 @@ export async function seedConceptLessons(
 
     await prisma.conceptStep.deleteMany({ where: { lessonId: lesson.id } });
 
-    const stepRecords = buildSteps(content, ch.cognitiveLoad, ch.chapterCode);
+    const stepRecords = ocrNote
+      ? buildClass12OcrSteps(ocrNote)
+      : buildSteps(content, ch.cognitiveLoad, ch.chapterCode);
     for (let i = 0; i < stepRecords.length; i++) {
       const s = stepRecords[i];
       await prisma.conceptStep.create({

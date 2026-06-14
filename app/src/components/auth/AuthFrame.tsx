@@ -4,7 +4,16 @@ import { Glyph } from '../onboarding/Glyph';
 export function AuthHeroArtwork({ alt = 'Study desk with mathematics notes' }: { alt?: string }) {
   return (
     <div className="edvera-auth__visual-art">
-      <img alt={alt} className="edvera-auth__visual-image" src="/auth/auth-study-photo.png" />
+      <img
+        alt={alt}
+        className="edvera-auth__visual-image"
+        decoding="async"
+        fetchPriority="high"
+        height={1024}
+        loading="eager"
+        src="/auth/auth-study-photo.webp"
+        width={1536}
+      />
     </div>
   );
 }

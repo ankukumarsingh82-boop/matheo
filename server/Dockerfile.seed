@@ -9,6 +9,7 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY scripts/sync-env.cjs ./scripts/sync-env.cjs
 COPY scripts/ncert-pdf-extract/output/from_mmd ./scripts/ncert-pdf-extract/output/from_mmd
+COPY scripts/ncert-pdf-extract/output/from_ocr ./scripts/ncert-pdf-extract/output/from_ocr
 COPY server ./server
 
 RUN npm ci --workspace=mathema-backend --include-workspace-root=false --include=dev

@@ -10,6 +10,7 @@ import WrongNoteDetailModal from '../WrongNoteDetailModal';
 import { UploadProblemModal } from './UploadProblemModal';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
+import type { WrongNoteCard } from '../../lib/queries';
 
 function formatStatusLabel(status: string) {
   return status
@@ -17,6 +18,10 @@ function formatStatusLabel(status: string) {
     .split('_')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
+}
+
+function shouldShowInsightPreview(note: WrongNoteCard) {
+  return note.noteMode !== 'manual' && note.insight.trim().length > 0;
 }
 
 export function NotesListScreen() {
@@ -160,9 +165,11 @@ export function NotesListScreen() {
                   <MathText text={note.problemBody || note.insight} />
                 </div>
 
-                <div className="stitch-note-card__solution">
-                  <span>{note.insight}</span>
-                </div>
+                {shouldShowInsightPreview(note) ? (
+                  <div className="stitch-note-card__solution">
+                    <span>{note.insight}</span>
+                  </div>
+                ) : null}
 
                 <div className="stitch-note-card__footer">
                   <span>{note.date}</span>
