@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { Difficulty, ErrorType, NoteStatus, Prisma } from "@prisma/client";
 import { EventEmitter2 } from "@nestjs/event-emitter";
@@ -260,7 +261,18 @@ export class WrongNotesService {
       userId,
       question,
       image,
-    ).catch(() => null);
+    ).catch((error) => {
+      throw new ServiceUnavailableException(
+        `AI classification failed. Please try again. ${
+          error instanceof Error ? error.message : ""
+        }`.trim(),
+      );
+    });
+    if (!classification) {
+      throw new ServiceUnavailableException(
+        "AI classification failed. Please try again.",
+      );
+    }
     const lesson = classification?.chapterCode
       ? await this.prisma.conceptLesson.findUnique({
           where: { chapterCode: classification.chapterCode },
@@ -318,9 +330,9 @@ export class WrongNotesService {
     return {
       ...note,
       savedWrongNote: true,
-      message: classification
+      message: classification.chapterCode
         ? "Self-added question saved. AI classified the unit only; no solving or marking was run."
-        : "Self-added question saved. No solving or marking was run.",
+        : "Self-added question saved. AI checked it, but could not confidently match a chapter.",
     };
   }
   async uploadPhoto(
@@ -422,39 +434,6 @@ export class WrongNotesService {
       where: { id: userId },
       select: { gradeLevel: true },
     });
-    const fallbackUnit =
-      (await this.prisma.unit.findFirst({
-        where: user?.gradeLevel
-          ? { gradeLevels: { has: user.gradeLevel } }
-          : {},
-        orderBy: { order: "asc" },
-        select: {
-          id: true,
-          subUnits: {
-            orderBy: { order: "asc" },
-            take: 1,
-            select: { id: true },
-          },
-        },
-      })) ??
-      (await this.prisma.unit.findFirst({
-        orderBy: { order: "asc" },
-        select: {
-          id: true,
-          subUnits: {
-            orderBy: { order: "asc" },
-            take: 1,
-            select: { id: true },
-          },
-        },
-      }));
-
-    if (fallbackUnit)
-      return {
-        unitId: fallbackUnit.id,
-        subUnitId: fallbackUnit.subUnits[0]?.id ?? null,
-      };
-
     const unit = await this.prisma.unit.upsert({
       where: { name: "Self-added Questions" },
       update: {},
@@ -499,8 +478,10 @@ export class WrongNotesService {
       { userId, allowStale: true },
     );
     const parsed = JSON.parse(res.text) as ManualWrongNoteClassification;
+    const confidence = Number(parsed.confidence);
     const validChapter =
       parsed.chapterCode &&
+      (!Number.isFinite(confidence) || confidence >= 0.55) &&
       NCERT_CHAPTERS.some(
         (chapter) => chapter.chapterCode === parsed.chapterCode,
       )
