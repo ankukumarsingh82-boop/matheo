@@ -21,6 +21,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const [phase, setPhase] = useState<Phase>('pick');
   const [uploads, setUploads] = useState<QueuedUpload[]>([]);
   const [manualUpload, setManualUpload] = useState<QueuedUpload | null>(null);
+  const [manualQuestion, setManualQuestion] = useState('');
   const [manualBusy, setManualBusy] = useState(false);
   const [manualError, setManualError] = useState<string | null>(null);
   const [result, setResult] = useState<UploadAnalysisResult | null>(null);
@@ -83,6 +84,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
       setError(null);
       setManualError(null);
       setManualBusy(false);
+      setManualQuestion('');
       setStudentAnswer('');
       clearFiles();
       clearManualFile();
@@ -138,12 +140,23 @@ export function UploadProblemModal({ open, onClose }: Props) {
     setError(null);
   };
 
+  const selectTab = (nextTab: Tab) => {
+    setTab(nextTab);
+    setPhase('pick');
+    setResult(null);
+    setError(null);
+    setManualError(null);
+  };
+
   const addManual = async () => {
-    if (!manualUpload || manualBusy) return;
+    const question = manualQuestion.trim();
+    if ((!manualUpload && !question) || manualBusy) return;
     setManualBusy(true);
     setManualError(null);
+    setResult(null);
+    setPhase('pick');
     try {
-      await createManualWrongNote({ errorType: 'OTHER', image: manualUpload.file });
+      await createManualWrongNote({ errorType: 'OTHER', question, image: manualUpload?.file ?? null });
       qc.invalidateQueries({ queryKey: ['wn-list'] });
       qc.invalidateQueries({ queryKey: ['wn-stats'] });
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
@@ -194,7 +207,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
             <button
               type="button"
-              onClick={() => setTab('ai')}
+              onClick={() => selectTab('ai')}
               style={tabButtonStyle(tab === 'ai')}
             >
               AI solve
@@ -202,7 +215,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setTab('manual')}
+              onClick={() => selectTab('manual')}
               style={tabButtonStyle(tab === 'manual')}
             >
               Question review
@@ -227,8 +240,10 @@ export function UploadProblemModal({ open, onClose }: Props) {
         {phase === 'pick' && tab === 'manual' && (
           <ManualPhase
             upload={manualUpload}
+            question={manualQuestion}
             busy={manualBusy}
             error={manualError}
+            onQuestionChange={setManualQuestion}
             onAddFiles={addManualFile}
             onClearFile={clearManualFile}
             onAdd={addManual}
@@ -416,20 +431,33 @@ function PickPhase({
 }
 
 function ManualPhase({
-  upload, busy, error, onAddFiles, onClearFile, onAdd,
+  upload, question, busy, error, onQuestionChange, onAddFiles, onClearFile, onAdd,
 }: {
   upload: QueuedUpload | null;
+  question: string;
   busy: boolean;
   error: string | null;
+  onQuestionChange: (value: string) => void;
   onAddFiles: (files: File[]) => void;
   onClearFile: () => void;
   onAdd: () => void;
 }) {
+  const canAdd = !!upload || !!question.trim();
   return (
     <div>
       <p style={{ fontSize: 13, color: 'var(--p-ink-2)', margin: '0 0 14px', lineHeight: 1.5 }}>
-        Add a question for review. Drop, paste, take, or upload a question photo. AI will classify the unit/chapter only; it will not solve or mark the answer.
+        Add a question for review. Type it, or drop, paste, take, or upload a question photo. AI will classify the unit/chapter only; it will not solve or mark the answer.
       </p>
+
+      <label style={{ ...fieldLabel, marginBottom: 12 }}>Question text optional
+        <textarea
+          value={question}
+          onChange={(e) => onQuestionChange(e.target.value)}
+          rows={4}
+          style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
+          placeholder="Type or paste the question here. You can also attach a photo below."
+        />
+      </label>
 
       <div
         onDragOver={(e) => e.preventDefault()}
@@ -458,7 +486,7 @@ function ManualPhase({
           </div>
         ) : (
           <div style={{ color: 'var(--p-muted)', fontSize: 13, lineHeight: 1.5 }}>
-            Drop a screenshot here, paste from clipboard, take a photo, or choose an image.
+            Drop a screenshot here, paste from clipboard, take a photo, or choose an image. Text-only is also fine.
           </div>
         )}
       </div>
@@ -526,12 +554,12 @@ function ManualPhase({
         )}
         <button
           onClick={onAdd}
-          disabled={!upload || busy}
+          disabled={!canAdd || busy}
           style={{
-            background: upload && !busy ? 'var(--p-primary)' : 'var(--p-border)',
-            color: upload && !busy ? 'var(--p-primary-fg)' : 'var(--p-muted)',
+            background: canAdd && !busy ? 'var(--p-primary)' : 'var(--p-border)',
+            color: canAdd && !busy ? 'var(--p-primary-fg)' : 'var(--p-muted)',
             border: 'none', padding: '10px 18px', borderRadius: 10,
-            cursor: upload && !busy ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
+            cursor: canAdd && !busy ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
           }}
         >
           {busy ? 'Adding…' : 'Add'}
