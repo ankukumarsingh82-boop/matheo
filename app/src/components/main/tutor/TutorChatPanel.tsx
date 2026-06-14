@@ -16,6 +16,12 @@ type ChatMessage = {
   text: string;
 };
 
+const starterPrompts = [
+  'Why does that step work?',
+  'Give me a simpler hint.',
+  'Show me where my answer went wrong.',
+];
+
 export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatPanelProps) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -88,7 +94,21 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
             </div>
 
             <div className="app-tutor-context">
-              Ask about any step, request a simpler explanation, or ask TutorBot to turn the verified solution into a hint.
+              Ask about any step, request a simpler explanation, or turn the verified solution into a hint.
+            </div>
+
+            <div className="app-tutor-starters">
+              {starterPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  className="app-tutor-starter"
+                  disabled={busy}
+                  onClick={() => setMessage(prompt)}
+                  type="button"
+                >
+                  {prompt}
+                </button>
+              ))}
             </div>
 
             <ScrollArea className="app-tutor-thread" scrollbars="vertical">
@@ -105,7 +125,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
                   </div>
                 )) : (
                   <div className="app-tutor-empty">
-                    Try asking “Why does that step work?”, “Give me a simpler hint”, or “Show me where my answer went wrong.”
+                    Start with one of the quick prompts above, or type your own follow-up below.
                   </div>
                 )}
                 <div ref={threadEndRef} />

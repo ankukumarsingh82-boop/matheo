@@ -398,6 +398,8 @@ export function MathHelperScreen() {
               </Card>
             ) : null}
 
+            <TutorChatPanel question={question} sessionKey={solveVersion} solveResult={solveResult} />
+
             {solveResult ? (
               <Card className="stitch-surface-card stitch-card-shell">
                 <CardContent className="stitch-card-shell__content">
@@ -409,8 +411,6 @@ export function MathHelperScreen() {
                 </CardContent>
               </Card>
             ) : null}
-
-            <TutorChatPanel question={question} sessionKey={solveVersion} solveResult={solveResult} />
           </div>
         </div>
       </div>
