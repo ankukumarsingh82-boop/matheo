@@ -40,6 +40,10 @@ export function formatMathText(text: string, mode: MathTextMode = 'default') {
 
   return text
     .replace(/\r\n?/g, '\n')
+    .replace(/\u0008/g, '\\b')
+    .replace(/\u000c/g, '\\f')
+    .replace(/\u000b/g, '\\v')
+    .replace(/\t/g, '\\t')
     .replace(FENCED_MATH_BLOCK_RE, (_match, block: string) => {
       const body = block.trim();
       return body ? `\n\\[\n${body}\n\\]\n` : '';
@@ -75,7 +79,7 @@ function formatMathSegment(segment: string) {
     return `\\[${trimmed}\\]`;
   }
 
-  return segment;
+  return wrapInlineMathTokens(segment);
 }
 
 function isLikelyMathExpression(value: string) {
@@ -94,4 +98,34 @@ function isLikelyMathExpression(value: string) {
   const mathishChars = (visible.match(/[0-9A-Za-z=+\-*/^_<>()[\]{}\\.,:%|×÷√∑∫≈≤≥]/g) ?? []).length;
 
   return visible.length > 0 && mathishChars / visible.length >= 0.72;
+}
+
+function wrapInlineMathTokens(segment: string) {
+  return segment
+    .split(/(\s+)/)
+    .map((part) => {
+      if (!part || /^\s+$/.test(part)) return part;
+      if (HAS_MATH_DELIMITER_RE.test(part)) return part;
+
+      const match = part.match(/^([^A-Za-z0-9\\{[(<|]*)(.*?)([.,;:!?)\]}<>|]*)$/);
+      if (!match) return part;
+
+      const [, lead, core, trail] = match;
+      if (!isInlineMathToken(core)) return part;
+      return `${lead}\\(${core}\\)${trail}`;
+    })
+    .join('');
+}
+
+function isInlineMathToken(token: string) {
+  if (!token) return false;
+  if (token.length > 120) return false;
+  if (/^[\d.,+-]+$/.test(token)) return false;
+  if (/^[A-Za-z]{3,}$/.test(token)) return false;
+
+  return (
+    token.includes('\\') ||
+    (/[{}_^]/.test(token) && /[A-Za-z0-9]/.test(token)) ||
+    (/[=<>|]/.test(token) && /[A-Za-z0-9]/.test(token))
+  );
 }
