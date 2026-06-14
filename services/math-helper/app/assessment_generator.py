@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, Optional
 
 from curriculum_data import load_ncert_data, _score
@@ -18,7 +18,17 @@ LaTeX formatting rules for all generated math content:
 """.strip()
 
 
+class GeneratedSolution(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    finalAnswer: str
+    steps: list[str] = []
+    explanation: str
+
+
 class GeneratedQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     body: str
     answer: str
     difficultyLevel: int = Field(ge=1, le=5)
@@ -28,10 +38,12 @@ class GeneratedQuestion(BaseModel):
     options: Optional[list[str]] = None
     conceptCodes: list[str] = []
     hints: list[str] = []
-    solution: dict[str, Any]
+    solution: GeneratedSolution
 
 
 class GeneratedQuestions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     questions: list[GeneratedQuestion]
 
 
