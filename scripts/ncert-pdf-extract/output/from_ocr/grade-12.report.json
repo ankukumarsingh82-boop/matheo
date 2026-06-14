@@ -1,23 +1,35 @@
 {
-  "generatedAt": "2026-06-14T09:11:00.499165+00:00",
+  "generatedAt": "2026-06-14T20:58:55.020Z",
   "notesPdf": "Class12MathsNotes.pdf",
   "noteChapters": 13,
-  "problemCount": 152,
+  "problemCount": 146,
   "problemSourcePdfs": [
+    "3D.pdf",
+    "ApplicationOfDerivatives.pdf",
+    "ApplicationOfIntegral.pdf",
+    "ContinuityAndDifferentiability.pdf",
+    "Determinants.pdf",
+    "DifferentialEquation.pdf",
     "InverseTrignometry.pdf",
     "Matrices.pdf",
-    "Determinants.pdf",
-    "ContinuityAndDifferentiability.pdf",
-    "ApplicationOfDerivatives.pdf",
-    "Integral.pdf",
-    "ApplicationOfIntegral.pdf",
-    "DifferentialEquation.pdf",
-    "Vectors.pdf",
-    "Probability.pdf"
+    "Probability.pdf",
+    "Vectors.pdf"
   ],
-  "notesOnlyProblemChapters": [
-    "C12-CH01-RELATIONS-FUNCTIONS-II",
-    "C12-CH11-3D-GEOM",
-    "C12-CH12-LP"
+  "problemChapters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    13
+  ],
+  "missingProblemChapters": [
+    7,
+    12
   ]
 }
