@@ -17,13 +17,15 @@ docs
 
 # Exclude the scripts dir but keep sync-env.cjs (root postinstall needs it
 # during `npm ci` — otherwise install fails on the npm-run-postinstall step).
-# Also keep NCERT MMD JSON for server/Dockerfile.seed (chapter practice problems).
+# Also keep NCERT extracted JSON for Dockerfiles that bundle curriculum data.
 scripts/*
 !scripts/sync-env.cjs
 !scripts/ncert-pdf-extract/
 !scripts/ncert-pdf-extract/output/
 !scripts/ncert-pdf-extract/output/from_mmd/
 !scripts/ncert-pdf-extract/output/from_mmd/**
+!scripts/ncert-pdf-extract/output/from_ocr/
+!scripts/ncert-pdf-extract/output/from_ocr/**
 
 # Local artifacts
 node_modules
