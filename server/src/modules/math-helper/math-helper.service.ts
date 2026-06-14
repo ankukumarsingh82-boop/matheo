@@ -932,8 +932,14 @@ export class MathHelperService {
               select: {
                 body: true,
                 answer: true,
+                unit: {
+                  select: {
+                    name: true,
+                    concepts: { select: { code: true, name: true } },
+                  },
+                },
                 conceptLesson: { select: { chapterCode: true } },
-                concepts: { include: { concept: { select: { code: true } } } },
+                concepts: { include: { concept: { select: { code: true, name: true } } } },
               },
             },
           },
@@ -981,6 +987,25 @@ export class MathHelperService {
         ),
         source: "concept-mastery",
       });
+    }
+
+    for (const note of recentWrongNotes) {
+      const directConcepts = note.problem.concepts.map((pc) => pc.concept);
+      const fallbackConcepts = note.problem.unit.concepts;
+      const concepts = directConcepts.length ? directConcepts : fallbackConcepts;
+      for (const concept of concepts) {
+        if (weakConcepts.has(concept.code)) continue;
+        weakConcepts.set(concept.code, {
+          conceptCode: concept.code,
+          conceptName: concept.name,
+          masteryScore: 0,
+          attempts: note.occurrences,
+          recentAccuracy: 0,
+          wrong: note.occurrences,
+          source: "wrong-note-library",
+          unit: note.problem.unit.name,
+        });
+      }
     }
 
     for (const snapshot of weakUnitSnapshots) {
