@@ -888,13 +888,26 @@ export class MathHelperService {
   }
 
   private async buildStudentProfile(userId: string): Promise<DbStudentProfile> {
-    const [weakTrajectories, recentAttempts, recentWrongNotes] =
+    const [weakTrajectories, weakUnitSnapshots, recentAttempts, recentWrongNotes] =
       await Promise.all([
         this.prisma.masteryTrajectory.findMany({
           where: { userId, masteryScore: { lt: 70 } },
           orderBy: [{ masteryScore: "asc" }, { evidenceCount: "desc" }],
           take: 5,
           include: { concept: { select: { code: true, name: true } } },
+        }),
+        this.prisma.masterySnapshot.findMany({
+          where: { userId, samples: { gte: 3 } },
+          orderBy: { score: "asc" },
+          take: 3,
+          include: {
+            unit: {
+              select: {
+                name: true,
+                concepts: { select: { code: true, name: true } },
+              },
+            },
+          },
         }),
         this.prisma.attempt.findMany({
           where: { userId },
@@ -954,19 +967,41 @@ export class MathHelperService {
       frequent.set(key, cur);
     }
 
-    return {
-      source: "database",
-      weakConcepts: weakTrajectories.map((t) => ({
-        conceptCode: t.concept.code,
-        conceptName: t.concept.name,
-        masteryScore: t.masteryScore,
-        attempts: t.evidenceCount,
-        recentAccuracy: t.recentAccuracy,
+    const weakConcepts = new Map<string, Record<string, unknown>>();
+    for (const trajectory of weakTrajectories) {
+      weakConcepts.set(trajectory.concept.code, {
+        conceptCode: trajectory.concept.code,
+        conceptName: trajectory.concept.name,
+        masteryScore: trajectory.masteryScore,
+        attempts: trajectory.evidenceCount,
+        recentAccuracy: trajectory.recentAccuracy,
         wrong: Math.max(
           0,
-          Math.round(t.evidenceCount * (1 - t.recentAccuracy)),
+          Math.round(trajectory.evidenceCount * (1 - trajectory.recentAccuracy)),
         ),
-      })),
+        source: "concept-mastery",
+      });
+    }
+
+    for (const snapshot of weakUnitSnapshots) {
+      for (const concept of snapshot.unit.concepts) {
+        if (weakConcepts.has(concept.code)) continue;
+        weakConcepts.set(concept.code, {
+          conceptCode: concept.code,
+          conceptName: concept.name,
+          masteryScore: snapshot.score,
+          attempts: snapshot.samples,
+          recentAccuracy: snapshot.score / 100,
+          wrong: Math.max(0, Math.round(snapshot.samples * (1 - snapshot.score / 100))),
+          source: "unit-mastery",
+          unit: snapshot.unit.name,
+        });
+      }
+    }
+
+    return {
+      source: "database",
+      weakConcepts: Array.from(weakConcepts.values()).slice(0, 12),
       frequentUnits: Array.from(frequent.values())
         .sort((a, b) => b.attempts - a.attempts)
         .slice(0, 5),
