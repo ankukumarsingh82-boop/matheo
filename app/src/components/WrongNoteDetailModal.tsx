@@ -104,7 +104,7 @@ export default function WrongNoteDetailModal({ noteId, onClose }: Props) {
             <SectionLabel label="Attached image">
               <img
                 src={detail.data.problemImageUrl}
-                alt="Manual wrong note question"
+                alt="Self-added question"
                 style={{
                   backgroundColor: '#F8F4E9',
                   border: '1px solid #14285018',

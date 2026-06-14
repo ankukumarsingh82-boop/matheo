@@ -29,7 +29,7 @@ const wrongNoteTextStages = [
 ];
 
 const wrongNoteManualStages = [
-  'Backend: reading the manual wrong-note details',
+  'Backend: reading the self-added question details',
   'AI classifier: identifying NCERT chapter and topic only',
   'Backend: creating the wrong-note record',
 ];
@@ -195,7 +195,7 @@ export default function RegisterWrongNoteModal({ open, initialMode = 'text', onC
   });
 
   const MODES: Array<{ key: Mode; label: string; sub: string; Icon: any; color: string }> = [
-    { key: 'manual', label: 'Manual', sub: 'AI classifies unit only', Icon: FilePenLine, color: '#5A8A45' },
+    { key: 'manual', label: 'Question review', sub: 'AI classifies unit only', Icon: FilePenLine, color: '#5A8A45' },
     { key: 'photo', label: t('wn.register.photo'), sub: t('wn.register.photoSub'), Icon: Camera, color: '#C25E2E' },
     { key: 'text',  label: t('wn.register.text'),  sub: t('wn.register.textSub'),  Icon: FileText, color: '#C7791F' },
     { key: 'pdf',   label: t('wn.register.pdf'),   sub: t('wn.register.pdfSub'),   Icon: ImageIcon, color: '#5A8A45' },

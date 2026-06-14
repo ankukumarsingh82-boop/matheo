@@ -149,7 +149,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
       qc.invalidateQueries({ queryKey: ['wn-recent'] });
       onClose();
     } catch (e) {
-      setManualError(extractErrorMessage(e) ?? 'Could not add manual note');
+      setManualError(extractErrorMessage(e) ?? 'Could not add question');
     } finally {
       setManualBusy(false);
     }
@@ -198,15 +198,15 @@ export function UploadProblemModal({ open, onClose }: Props) {
               style={tabButtonStyle(tab === 'ai')}
             >
               AI solve
-              <span style={tabSubStyle(tab === 'ai')}>Current step-check flow</span>
+              <span style={tabSubStyle(tab === 'ai')}>Step-check flow</span>
             </button>
             <button
               type="button"
               onClick={() => setTab('manual')}
               style={tabButtonStyle(tab === 'manual')}
             >
-              Manual
-              <span style={tabSubStyle(tab === 'manual')}>Add note, classify only</span>
+              Question review
+              <span style={tabSubStyle(tab === 'manual')}>Add a question for review</span>
             </button>
           </div>
         )}
@@ -428,7 +428,7 @@ function ManualPhase({
   return (
     <div>
       <p style={{ fontSize: 13, color: 'var(--p-ink-2)', margin: '0 0 14px', lineHeight: 1.5 }}>
-        Add a wrong note by hand. Drop, paste, take, or upload a question photo. AI will classify the unit/chapter only; it will not solve or mark the answer.
+        Add a question for review. Drop, paste, take, or upload a question photo. AI will classify the unit/chapter only; it will not solve or mark the answer.
       </p>
 
       <div
@@ -607,7 +607,7 @@ function ResultPhase({
 
       <MarkingFeedback marking={solve.stepwiseMarking} />
 
-      {!hasStudentWork && (
+      {!hasStudentWork && (solve.steps?.length || solve.explanation) && (
         <Section label="Reference solution">
           {solve.steps?.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -617,15 +617,7 @@ function ResultPhase({
                 </div>
               ))}
             </div>
-          ) : (
-            <MathText mode="llm-math" text={solve.explanation || '—'} />
-          )}
-        </Section>
-      )}
-
-      {!hasStudentWork && !solve.steps?.length && solve.explanation && (
-        <Section label="Summary">
-          <MathText mode="llm-math" text={solve.explanation} />
+          ) : <MathText mode="llm-math" text={solve.explanation} />}
         </Section>
       )}
 

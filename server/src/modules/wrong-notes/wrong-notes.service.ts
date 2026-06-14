@@ -279,8 +279,8 @@ export class WrongNotesService {
     const problem = await this.prisma.problem.create({
       data: {
         source: lesson?.titleEn
-          ? `Manual Wrong Note · ${lesson.titleEn}`
-          : "Manual Wrong Note",
+          ? `Self-added question · ${lesson.titleEn}`
+          : "Self-added question",
         unitId,
         subUnitId,
         difficulty: Difficulty.MIDDLE,
@@ -319,8 +319,8 @@ export class WrongNotesService {
       ...note,
       savedWrongNote: true,
       message: classification
-        ? "Wrong note added manually. AI classified the unit only; no solving or marking was run."
-        : "Wrong note added manually. No solving or marking was run.",
+        ? "Self-added question saved. AI classified the unit only; no solving or marking was run."
+        : "Self-added question saved. No solving or marking was run.",
     };
   }
   async uploadPhoto(
@@ -456,10 +456,10 @@ export class WrongNotesService {
       };
 
     const unit = await this.prisma.unit.upsert({
-      where: { name: "Manual Wrong Notes" },
+      where: { name: "Self-added Questions" },
       update: {},
       create: {
-        name: "Manual Wrong Notes",
+        name: "Self-added Questions",
         order: 999,
         gradeLevels: user?.gradeLevel ? [user.gradeLevel] : [],
       },
