@@ -93,16 +93,30 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
     });
     const minExpectedSteps = NCERT_CHAPTERS.length * 2;
     const force = process.env.FORCE_CONCEPT_SYNC === '1';
+    const staleClass12OcrLessons = await this.findStaleClass12OcrLessons();
     if (
       !force &&
       existingCount >= NCERT_CHAPTERS.length &&
       lessonsWithoutSteps === 0 &&
-      stepCount >= minExpectedSteps
+      stepCount >= minExpectedSteps &&
+      staleClass12OcrLessons.length === 0
     ) {
       this.logger.log(
         `ConceptLessons already in sync (${existingCount}/${NCERT_CHAPTERS.length}, steps=${stepCount}, ${contentVersion}) — skipping. Set FORCE_CONCEPT_SYNC=1 to force.`,
       );
       return;
+    }
+    if (staleClass12OcrLessons.length > 0) {
+      const staleCodes = staleClass12OcrLessons.map((lesson) => lesson.chapterCode).join(', ');
+      this.logger.warn(`Detected stale Class 12 OCR lessons: ${staleCodes}`);
+      const staleLessonIds = staleClass12OcrLessons
+        .map((lesson) => lesson.lessonId)
+        .filter((lessonId): lessonId is string => !!lessonId);
+      if (staleLessonIds.length) {
+        await this.prisma.conceptProgress.deleteMany({
+          where: { lessonId: { in: staleLessonIds } },
+        });
+      }
     }
     this.logger.log(
       `Syncing ConceptLessons: lessons=${existingCount}/${NCERT_CHAPTERS.length}, steps=${stepCount}, emptyLessons=${lessonsWithoutSteps} (${contentVersion})`,
@@ -169,6 +183,68 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
     }
 
     this.logger.log(`ConceptLesson bootstrap complete: ${lessons} lessons, ${steps} steps.`);
+  }
+
+  private async findStaleClass12OcrLessons(): Promise<Array<{ chapterCode: string; lessonId: string | null }>> {
+    const ocrChapters = NCERT_CHAPTERS.filter(
+      (chapter) => chapter.ncertClass === 'CLASS_12' && !!getClass12OcrNote(chapter.chapterCode),
+    );
+    if (ocrChapters.length === 0) return [];
+
+    const currentLessons = await this.prisma.conceptLesson.findMany({
+      where: { chapterCode: { in: ocrChapters.map((chapter) => chapter.chapterCode) } },
+      select: {
+        id: true,
+        chapterCode: true,
+        bigIdeaEn: true,
+        steps: {
+          orderBy: { stepIndex: 'asc' },
+          select: {
+            kind: true,
+            titleEn: true,
+            titleHi: true,
+            bodyEn: true,
+            bodyHi: true,
+            visualType: true,
+            visualUrl: true,
+            visualData: true,
+            misconception: true,
+            workedSteps: true,
+            retrievalCheck: true,
+            reflectPrompts: true,
+          },
+        },
+      },
+    });
+
+    const byCode = new Map(currentLessons.map((lesson) => [lesson.chapterCode, lesson] as const));
+    const stale: Array<{ chapterCode: string; lessonId: string | null }> = [];
+
+    for (const chapter of ocrChapters) {
+      const note = getClass12OcrNote(chapter.chapterCode);
+      if (!note) continue;
+
+      const expectedBigIdea = class12OcrBigIdea(chapter.chapterCode, chapter.bigIdeaEn);
+      const expectedSteps = buildClass12OcrSteps(note);
+      const current = byCode.get(chapter.chapterCode);
+
+      if (!current) {
+        stale.push({ chapterCode: chapter.chapterCode, lessonId: null });
+        continue;
+      }
+
+      if (current.bigIdeaEn !== expectedBigIdea || current.steps.length !== expectedSteps.length) {
+        stale.push({ chapterCode: chapter.chapterCode, lessonId: current.id });
+        continue;
+      }
+
+      const mismatch = current.steps.some((step, index) => !stepMatchesExpected(step, expectedSteps[index]));
+      if (mismatch) {
+        stale.push({ chapterCode: chapter.chapterCode, lessonId: current.id });
+      }
+    }
+
+    return stale;
   }
 }
 
@@ -528,4 +604,43 @@ function stepText(
     visualUrl: visualData ? undefined : visual,
     visualData: visualData ?? undefined,
   };
+}
+
+function stableValue(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value === 'string') return value.replace(/\r\n/g, '\n').trim();
+  return JSON.stringify(value);
+}
+
+function stepMatchesExpected(
+  current: {
+    kind: ConceptStepKind;
+    titleEn: string;
+    titleHi: string | null;
+    bodyEn: string;
+    bodyHi: string | null;
+    visualType: string | null;
+    visualUrl: string | null;
+    visualData: unknown;
+    misconception: unknown;
+    workedSteps: unknown;
+    retrievalCheck: unknown;
+    reflectPrompts: unknown;
+  },
+  expected: StepRecord,
+): boolean {
+  return (
+    current.kind === expected.kind &&
+    current.titleEn === expected.titleEn &&
+    (current.titleHi ?? '') === (expected.titleHi ?? '') &&
+    stableValue(current.bodyEn) === stableValue(expected.bodyEn) &&
+    stableValue(current.bodyHi) === stableValue(expected.bodyHi) &&
+    (current.visualType ?? '') === (expected.visualType ?? '') &&
+    (current.visualUrl ?? '') === (expected.visualUrl ?? '') &&
+    stableValue(current.visualData) === stableValue(expected.visualData) &&
+    stableValue(current.misconception) === stableValue(expected.misconception) &&
+    stableValue(current.workedSteps) === stableValue(expected.workedSteps) &&
+    stableValue(current.retrievalCheck) === stableValue(expected.retrievalCheck) &&
+    stableValue(current.reflectPrompts) === stableValue(expected.reflectPrompts)
+  );
 }

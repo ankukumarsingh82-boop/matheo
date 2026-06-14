@@ -2096,6 +2096,9 @@
 }
 
 .edvera-main-app .app-tutor-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-height: 0;
 }
 
@@ -2146,8 +2149,9 @@
   background: rgba(248, 250, 252, 0.72);
   border: 1px solid var(--stitch-border);
   border-radius: 14px;
-  max-height: min(320px, 42vh);
-  min-height: 136px;
+  flex: 1 1 0;
+  height: min(360px, 42vh);
+  min-height: 220px;
   overflow: hidden;
 }
 
@@ -2202,6 +2206,10 @@
 
 .edvera-main-app .app-tutor-composer__textarea {
   min-height: 74px;
+}
+
+.edvera-main-app .app-tutor-composer {
+  margin-top: auto;
 }
 
 .edvera-main-app .app-tutor-preview {

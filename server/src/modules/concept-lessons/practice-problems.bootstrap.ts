@@ -35,7 +35,7 @@ export class PracticeProblemsBootstrap implements OnModuleInit {
     if (this.running) return;
 
     const force = process.env.AUTO_SEED_PRACTICE === '1';
-    const [linked, targets] = await Promise.all([
+    const [linked, targets, class12Linked, class12Targets] = await Promise.all([
       this.prisma.problem.count({
         where: {
           source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
@@ -44,27 +44,43 @@ export class PracticeProblemsBootstrap implements OnModuleInit {
         },
       }),
       countNcertPracticeSeedTargets(this.prisma),
+      this.prisma.problem.count({
+        where: {
+          source: { startsWith: NCERT_MMD_SOURCE_PREFIX },
+          conceptLesson: { ncertClass: 'CLASS_12' },
+          steps: { some: { stepIndex: 1 } },
+        },
+      }),
+      countNcertPracticeSeedTargets(this.prisma, { grades: [12] }),
     ]);
     const targetLinkedCount = MIN_LINKED_OVERRIDE > 0 ? MIN_LINKED_OVERRIDE : targets.expected;
+    const targetClass12LinkedCount =
+      MIN_LINKED_OVERRIDE > 0 ? Math.min(MIN_LINKED_OVERRIDE, class12Targets.expected || MIN_LINKED_OVERRIDE) : class12Targets.expected;
     const perChapterLabel = targets.perChapter === Number.MAX_SAFE_INTEGER ? 'all' : String(targets.perChapter);
+    const class12PerChapterLabel =
+      class12Targets.perChapter === Number.MAX_SAFE_INTEGER ? 'all' : String(class12Targets.perChapter);
+    const needsGlobalSeed = targetLinkedCount > 0 && linked < targetLinkedCount;
+    const needsClass12Seed = targetClass12LinkedCount > 0 && class12Linked < targetClass12LinkedCount;
 
-    if (!force && targetLinkedCount <= 0) {
+    if (!force && targetLinkedCount <= 0 && targetClass12LinkedCount <= 0) {
       this.logger.log(
         `Practice seed skipped: expected target count is 0 (raw=${targets.totalRaw}, lessons=${targets.lessonCount}, perChapter=${perChapterLabel})`,
       );
       return;
     }
 
-    if (!force && linked >= targetLinkedCount) {
+    if (!force && !needsGlobalSeed && !needsClass12Seed) {
       this.logger.log(
-        `Practice problems OK (${linked}/${targetLinkedCount} linked, perChapter=${perChapterLabel}) — skip auto-seed`,
+        `Practice problems OK (${linked}/${targetLinkedCount} linked overall, class12=${class12Linked}/${targetClass12LinkedCount}, perChapter=${perChapterLabel}) — skip auto-seed`,
       );
       return;
     }
 
     this.running = true;
+    const seedGrades = !needsGlobalSeed && needsClass12Seed ? [12] : undefined;
+    const seedScopeLabel = seedGrades ? `grades=${seedGrades.join(',')}` : 'grades=all';
     this.logger.log(
-      `Starting practice-problems seed (linked=${linked}, target=${targetLinkedCount}, raw=${targets.totalRaw}, lessons=${targets.lessonCount}, perChapter=${perChapterLabel}, force=${force})…`,
+      `Starting practice-problems seed (linked=${linked}, target=${targetLinkedCount}, class12=${class12Linked}/${targetClass12LinkedCount}, raw=${targets.totalRaw}, lessons=${targets.lessonCount}, perChapter=${perChapterLabel}, class12PerChapter=${class12PerChapterLabel}, ${seedScopeLabel}, force=${force})…`,
     );
 
     const heartbeat = setInterval(() => {
@@ -73,7 +89,10 @@ export class PracticeProblemsBootstrap implements OnModuleInit {
 
     try {
       await backfillProblemLessons(this.prisma);
-      const result = await seedNcertPracticeFromMmd(this.prisma);
+      const result = await seedNcertPracticeFromMmd(
+        this.prisma,
+        seedGrades ? { grades: seedGrades } : undefined,
+      );
       this.logger.log(
         `✅ PRACTICE_SEED_COMPLETE created=${result.created} updated=${result.updated} skippedNoUnit=${result.skippedNoUnit}`,
       );

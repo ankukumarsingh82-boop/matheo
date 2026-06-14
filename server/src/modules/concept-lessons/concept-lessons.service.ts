@@ -321,7 +321,7 @@ export class ConceptLessonsService {
     const resolvedCode = await this.resolveChapterCode(chapterCode);
     const lesson = await this.prisma.conceptLesson.findUnique({
       where: { chapterCode: resolvedCode },
-      select: { id: true, ncertClass: true },
+      select: { id: true, ncertClass: true, chapterNumber: true },
     });
     if (!lesson) throw new NotFoundException();
 
@@ -367,19 +367,8 @@ export class ConceptLessonsService {
     });
     appendUnique(directNcert);
 
-    // 2) If there are no NCERT chapter problems yet, fall back to any directly mapped rows.
-    if (directNcert.length === 0) {
-      const directAny = await this.prisma.problem.findMany({
-        where: { conceptLessonId: lesson.id, steps: { some: { stepIndex: 1 } } },
-        orderBy: { source: 'asc' },
-        select,
-      });
-      appendUnique(directAny);
-    }
-
-    // Class 12 should show only its directly linked chapter problems.
-    // If the link is stale/missing after a rebuild, fall back to the deterministic
-    // NCERT source label for the same class/chapter slot so the OCR problems still surface.
+    // Class 12 should show only its own NCERT/OCR chapter problems.
+    // Do not leak older generic directly-mapped rows into mastery.
     if (lesson.ncertClass === 'CLASS_12') {
       if (out.length === 0) {
         const chapterSourcePrefix = `${NCERT_MMD_SOURCE_PREFIX} · ${lesson.ncertClass} · Ch${lesson.chapterNumber} `;
@@ -394,6 +383,17 @@ export class ConceptLessonsService {
         appendUnique(sameChapterBySource);
       }
       return out;
+    }
+
+    // 2) Non-Class-12 fallback: if there are no NCERT chapter problems yet,
+    // fall back to any directly mapped rows.
+    if (directNcert.length === 0) {
+      const directAny = await this.prisma.problem.findMany({
+        where: { conceptLessonId: lesson.id, steps: { some: { stepIndex: 1 } } },
+        orderBy: { source: 'asc' },
+        select,
+      });
+      appendUnique(directAny);
     }
 
     const sameClassLessonIds = (await this.prisma.conceptLesson.findMany({

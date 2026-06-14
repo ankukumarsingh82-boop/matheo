@@ -132,7 +132,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
               </div>
             </ScrollArea>
 
-            <div className="app-panel-stack">
+            <div className="app-panel-stack app-tutor-composer">
               <textarea
                 className="stitch-solver-composer__textarea app-tutor-composer__textarea"
                 disabled={busy}
