@@ -32,7 +32,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "What are the coordinates of \\mathrm{D}_{1}?",
+      "text": "What are the coordinates of \\(\\mathrm{D}_{1}\\)?",
       "conceptCodes": [
         "coordinate_geometry",
         "point_coordinates"
@@ -46,7 +46,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "If \\mathrm{R}_{1} is the point \\((11.5,0)\\), how wide is the door? Do you think this is a comfortable width for the room door? If a person in a wheelchair wants to enter the room, will he/she be able to do so easily?",
+      "text": "If \\(\\mathrm{R}_{1}\\) is the point \\((11.5,0)\\), how wide is the door? Do you think this is a comfortable width for the room door? If a person in a wheelchair wants to enter the room, will he/she be able to do so easily?",
       "conceptCodes": [
         "coordinate_geometry",
         "door_width"
@@ -60,7 +60,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "If \\mathrm{B}_{1}(0,1.5) and \\mathrm{B}_{2}(0,4) represent the ends of the bathroom door, is the bathroom door narrower or wider than the room door?",
+      "text": "If \\(\\mathrm{B}_{1}\\)(0,1.5) and \\(\\mathrm{B}_{2}\\)(0,4) represent the ends of the bathroom door, is the bathroom door narrower or wider than the room door?",
       "conceptCodes": [
         "coordinate_geometry",
         "door_width_comparison"
@@ -116,7 +116,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "If the bathroom door has a hinge at \\mathrm{B}_{1} and opens into the bedroom, will it hit the wardrobe? Are there any changes you would suggest if the door is made wider?",
+      "text": "If the bathroom door has a hinge at \\(\\mathrm{B}_{1}\\) and opens into the bedroom, will it hit the wardrobe? Are there any changes you would suggest if the door is made wider?",
       "conceptCodes": [
         "coordinate_geometry",
         "bathroom_door"
@@ -130,7 +130,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "What are the coordinates of the four corners \\mathrm{O}, \\mathrm{F}, \\mathrm{R}, and P of the bathroom?",
+      "text": "What are the coordinates of the four corners \\(\\mathrm{O}\\), \\(\\mathrm{F}\\), \\(\\mathrm{R}\\), and P of the bathroom?",
       "conceptCodes": [
         "coordinate_geometry",
         "bathroom_coordinates"
@@ -158,7 +158,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "How do we find the lengths of its sides \\mathrm{AD}, \\mathrm{DM} and MA?",
+      "text": "How do we find the lengths of its sides \\(\\mathrm{AD}\\), \\(\\mathrm{DM}\\) and MA?",
       "conceptCodes": [
         "coordinate_geometry",
         "lengths_of_sides"
@@ -172,7 +172,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "In moving from \\mathrm{A}(3,4) to \\mathrm{D}(7,1), what distance has been covered along the x -axis? What about the distance along the y -axis?",
+      "text": "In moving from \\(\\mathrm{A}\\)(3,4) to \\(\\mathrm{D}\\)(7,1), what distance has been covered along the x -axis? What about the distance along the y -axis?",
       "conceptCodes": [
         "coordinate_geometry",
         "distance_calculation"
@@ -200,7 +200,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "What are the coordinates of the images of points \\mathrm{A}, \\mathrm{M}, and D?",
+      "text": "What are the coordinates of the images of points \\(\\mathrm{A}\\), \\(\\mathrm{M}\\), and D?",
       "conceptCodes": [
         "coordinate_geometry",
         "reflections"
@@ -228,7 +228,7 @@
       "sourceRef": "mmd-llm"
     },
     {
-      "text": "Would these observations be the same if \\triangle \\mathrm{ADM} is reflected in the \\(x\\)-axis (instead of the \\(y\\)-axis)?",
+      "text": "Would these observations be the same if \\(\\triangle \\mathrm{ADM}\\) is reflected in the \\(x\\)-axis (instead of the \\(y\\)-axis)?",
       "conceptCodes": [
         "coordinate_geometry",
         "reflection_axis"

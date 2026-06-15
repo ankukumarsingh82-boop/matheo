@@ -453,7 +453,7 @@ export function MathHelperScreen() {
                     <div className="stitch-step-card__index">{index + 1}</div>
                     <div className="stitch-step-card__body">
                       <h3>{step.title}</h3>
-                      <p>{step.body}</p>
+                      <p><MathText text={step.body} /></p>
                     </div>
                   </div>
                 ))}
@@ -493,7 +493,7 @@ export function MathHelperScreen() {
                     <div className="stitch-cue-item__icon">{cue.icon}</div>
                     <div className="stitch-cue-item__body">
                       <span>{cue.title}</span>
-                      <p>{cue.body}</p>
+                      <p><MathText text={cue.body} /></p>
                     </div>
                   </div>
                 ))}
@@ -659,7 +659,7 @@ function MiniList({ items, title }: { items?: string[]; title?: string }) {
             }}
           >
             <span style={{ color: 'var(--stitch-accent, #8a4b2a)' }}>•</span>
-            <span>{item}</span>
+            <MathText text={item} />
           </div>
         ))}
       </div>

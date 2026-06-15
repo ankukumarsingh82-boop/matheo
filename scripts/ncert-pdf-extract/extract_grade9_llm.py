@@ -77,6 +77,8 @@ EXTRACT EVERY such question. Do NOT extract:
 
 Preserve LaTeX math expressions exactly as encountered: \\(...\\) for inline, \\[...\\] for display.
 
+CRITICAL — every LaTeX command MUST be wrapped in delimiters. If you encounter a bare command like \\mathrm{D}_{1} or \\triangle ABC in the source, emit it wrapped as \\(\\mathrm{D}_{1}\\) or \\(\\triangle ABC\\). NEVER emit a backslash-command outside of \\(...\\) or \\[...\\] — KaTeX rendering will fail and the question will display raw backslashes to students.
+
 Return STRICT JSON only. No markdown code fence, no surrounding commentary:
 
 {
@@ -114,6 +116,41 @@ def _parse_json_response(raw: str) -> list[dict]:
             raise RuntimeError(f"LLM returned non-JSON: {raw[:300]}")
         parsed = json.loads(m2.group())
     return parsed.get("problems", []) if isinstance(parsed, dict) else []
+
+
+# Matches a single naked LaTeX token: \command, optionally followed by
+# brace groups, subscripts, and superscripts. Used to wrap bare LaTeX that
+# the LLM emitted without surrounding \(...\) delimiters.
+_NAKED_LATEX_RE = re.compile(
+    r"\\[A-Za-z]+"               # \command
+    r"(?:\{[^{}]*\})*"           # zero or more {...} arguments (non-nested — sufficient for NCERT cases)
+    r"(?:_(?:\{[^{}]*\}|\w))?"   # optional _{...} or _x subscript
+    r"(?:\^(?:\{[^{}]*\}|\w))?"  # optional ^{...} or ^x superscript
+)
+
+# Splits a string into alternating segments: existing math regions and
+# everything else. Captures so split() keeps the delimiters.
+_MATH_REGION_RE = re.compile(r"(\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\])")
+
+
+def wrap_naked_latex(text: str) -> str:
+    """Wrap bare LaTeX tokens (e.g. \\mathrm{D}_{1}) in \\(...\\) delimiters.
+
+    Applies only outside existing \\(...\\) and \\[...\\] regions. Adjacent
+    wrapped tokens separated only by whitespace are merged into a single math
+    region for cleaner rendering (e.g. ``\\triangle \\mathrm{ADM}``).
+    """
+    parts = _MATH_REGION_RE.split(text)
+    out: list[str] = []
+    for part in parts:
+        if part.startswith("\\(") or part.startswith("\\["):
+            out.append(part)
+        else:
+            wrapped = _NAKED_LATEX_RE.sub(lambda m: f"\\({m.group(0)}\\)", part)
+            # Merge adjacent math regions: \\)<sp>\\( -> <sp>
+            wrapped = re.sub(r"\\\)(\s+)\\\(", r"\1", wrapped)
+            out.append(wrapped)
+    return "".join(out)
 
 
 def call_anthropic(client, chapter_text: str, chapter_n: int, model: str) -> tuple[list[dict], int, int]:
@@ -221,6 +258,7 @@ def main() -> int:
             # Validate required fields, set defaults
             if "text" not in p or not isinstance(p["text"], str) or len(p["text"]) < 5:
                 continue
+            p["text"] = wrap_naked_latex(p["text"])
             p.setdefault("difficultyLevel", 2)
             p.setdefault("questionType", "FREE_RESPONSE")
             p.setdefault("conceptCodes", [])

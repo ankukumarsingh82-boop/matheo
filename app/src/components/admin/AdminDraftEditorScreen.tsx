@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { get, patch, post } from '../../lib/api';
 import { TabBar } from '../main/TabBar';
 import { Glyph } from '../onboarding/Glyph';
+import MathText from '../MathText';
 
 type DraftChoice = {
   text: string;
@@ -128,7 +129,7 @@ export function AdminDraftEditorScreen() {
         {/* original text */}
         <div className="card" style={{ padding: 12, marginTop: 10 }}>
           <div style={{ fontSize: 11, color: 'var(--p-muted)', fontFamily: 'var(--font-mono)', marginBottom: 4 }}>ORIGINAL (NCERT / source)</div>
-          <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--p-ink-2)' }}>{d.originalText}</div>
+          <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--p-ink-2)' }}><MathText text={d.originalText} /></div>
         </div>
 
         {payload ? (
