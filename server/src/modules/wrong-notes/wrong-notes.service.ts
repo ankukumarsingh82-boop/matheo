@@ -270,12 +270,10 @@ export class WrongNotesService {
         "AI classification failed. Please try again.",
       );
     }
-    const lesson = classification?.chapterCode
-      ? await this.prisma.conceptLesson.findUnique({
-          where: { chapterCode: classification.chapterCode },
-          select: { id: true, unitId: true, subUnitId: true, titleEn: true },
-        })
-      : null;
+    const lesson = await this.resolveManualClassificationLesson(
+      userId,
+      classification,
+    );
     const fallback = lesson?.unitId
       ? null
       : await this.resolveManualProblemUnit(userId);
@@ -442,6 +440,91 @@ export class WrongNotesService {
       select: { id: true },
     });
     return { unitId: unit.id, subUnitId: null };
+  }
+
+  private async resolveManualClassificationLesson(
+    userId: string,
+    classification: ManualWrongNoteClassification,
+  ) {
+    if (classification.chapterCode) {
+      const lesson = await this.prisma.conceptLesson.findUnique({
+        where: { chapterCode: classification.chapterCode },
+        select: { id: true, unitId: true, subUnitId: true, titleEn: true },
+      });
+      if (lesson) return lesson;
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { gradeLevel: true },
+    });
+    const topicText = classification.topic?.trim() ?? "";
+    const queryText = topicText || classification.questionText?.trim() || "";
+    const queryTokens = this.classificationTokens(queryText);
+    if (queryTokens.length === 0) return null;
+
+    const lessons = await this.prisma.conceptLesson.findMany({
+      where: user?.gradeLevel ? { ncertClass: user.gradeLevel as any } : {},
+      select: {
+        id: true,
+        unitId: true,
+        subUnitId: true,
+        titleEn: true,
+        titleKo: true,
+        bigIdeaEn: true,
+      },
+    });
+
+    let best:
+      | { lesson: (typeof lessons)[number]; score: number }
+      | null = null;
+    for (const lesson of lessons) {
+      const normalizedTopic = this.normalizeClassificationText(topicText);
+      const normalizedTitle = this.normalizeClassificationText(lesson.titleEn);
+      const haystackTokens = this.classificationTokens(
+        [lesson.titleEn, lesson.titleKo, lesson.bigIdeaEn].join(" "),
+      );
+      const exactTitleScore =
+        normalizedTopic &&
+        (normalizedTopic.includes(normalizedTitle) ||
+          normalizedTitle.includes(normalizedTopic))
+          ? 10
+          : 0;
+      const score =
+        exactTitleScore +
+        queryTokens.filter((token) => haystackTokens.includes(token)).length;
+      if (score > (best?.score ?? 0)) best = { lesson, score };
+    }
+
+    return best && best.score >= (topicText ? 1 : 2) ? best.lesson : null;
+  }
+
+  private classificationTokens(text: string) {
+    const stopWords = new Set([
+      "find",
+      "given",
+      "question",
+      "solve",
+      "value",
+      "show",
+      "prove",
+      "example",
+      "using",
+      "which",
+      "what",
+      "where",
+    ]);
+    return Array.from(
+      new Set(
+        this.normalizeClassificationText(text)
+          .split(/\s+/)
+          .filter((token) => token.length >= 4 && !stopWords.has(token)),
+      ),
+    );
+  }
+
+  private normalizeClassificationText(text: string) {
+    return text.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
   }
 
   private async classifyManualWrongNote(
