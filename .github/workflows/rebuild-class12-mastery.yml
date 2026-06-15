@@ -10,7 +10,7 @@ on:
         type: boolean
 
 env:
-  KEY_VAULT: mathema-kv-gczomg
+  KEY_VAULT: mathema-kv-3vccoi
 
 jobs:
   rebuild:

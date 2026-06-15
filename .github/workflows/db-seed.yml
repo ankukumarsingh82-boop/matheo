@@ -38,7 +38,7 @@ env:
   BACKEND_APP: mathema-backend
   SEED_JOB: mathema-db-seed
   SEED_IMAGE: mathema-db-seed
-  KEY_VAULT: mathema-kv-gczomg
+  KEY_VAULT: mathema-kv-3vccoi
 
 jobs:
   seed:
