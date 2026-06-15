@@ -3540,7 +3540,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.1",
       "qIndex": 9,
-      "text": "\\begin{tabular}{|c|c|c|c|c|c|c|c|c|} \\hline \\begin{tabular}{c} Income per \\\\ day in ₹ \\end{tabular} & \\(0-100\\) & \\(100-200\\) & \\(200-300\\) & \\(300-400\\) & \\(400-500\\) & \\(500-600\\) & \\(600-700\\) & \\(700-800\\) \\\\ \\hline \\begin{tabular}{c} Number \\\\ of persons \\end{tabular} & 4 & 8 & 9 & 10 & 7 & 5 & 4 & 3 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|c|c|c|c|c|c|c|c|c|} \\hline \\begin{tabular}{c} Income per \\\\ day in ₹ \\end{tabular} & \\(0-100\\) & \\(100-200\\) & \\(200-300\\) & \\(300-400\\) & \\(400-500\\) & \\(500-600\\) & \\(600-700\\) & \\(700-800\\) \\\\ \\hline \\begin{tabular}{c} Number \\\\ of persons \\end{tabular} & 4 & 8 & 9 & 10 & 7 & 5 & 4 & 3 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },
@@ -3551,7 +3551,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.1",
       "qIndex": 10,
-      "text": "\\begin{tabular}{|c|c|c|c|c|c|c|} \\hline \\begin{tabular}{c} Height \\\\ in cms \\end{tabular} & \\(95-105\\) & \\(105-115\\) & \\(115-125\\) & \\(125-135\\) & \\(135-145\\) & \\(145-155\\) \\\\ \\hline \\begin{tabular}{c} Number of \\\\ boys \\end{tabular} & 9 & 13 & 26 & 30 & 12 & 10 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|c|c|c|c|c|c|c|} \\hline \\begin{tabular}{c} Height \\\\ in cms \\end{tabular} & \\(95-105\\) & \\(105-115\\) & \\(115-125\\) & \\(125-135\\) & \\(135-145\\) & \\(145-155\\) \\\\ \\hline \\begin{tabular}{c} Number of \\\\ boys \\end{tabular} & 9 & 13 & 26 & 30 & 12 & 10 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },
@@ -3595,7 +3595,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.2",
       "qIndex": 4,
-      "text": "\\begin{tabular}{|c|r|r|r|r|r|r|r|} \\hline\\(x_{i}\\) & 6 & 10 & 14 & 18 & 24 & 28 & 30 \\\\ \\hline\\(f_{i}\\) & 2 & 4 & 7 & 12 & 8 & 4 & 3 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|c|r|r|r|r|r|r|r|} \\hline\\(x_{i}\\) & 6 & 10 & 14 & 18 & 24 & 28 & 30 \\\\ \\hline\\(f_{i}\\) & 2 & 4 & 7 & 12 & 8 & 4 & 3 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },
@@ -3606,7 +3606,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.2",
       "qIndex": 5,
-      "text": "\\begin{tabular}{|r|r|r|r|r|r|r|r|} \\hline\\(x_{i}\\) & 92 & 93 & 97 & 98 & 102 & 104 & 109 \\\\ \\hline\\(f_{i}\\) & 3 & 2 & 3 & 2 & 6 & 3 & 3 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|r|r|r|r|r|r|r|r|} \\hline\\(x_{i}\\) & 92 & 93 & 97 & 98 & 102 & 104 & 109 \\\\ \\hline\\(f_{i}\\) & 3 & 2 & 3 & 2 & 6 & 3 & 3 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },
@@ -3628,7 +3628,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.2",
       "qIndex": 7,
-      "text": "\\begin{tabular}{|l|c|c|c|c|c|c|c|} \\hline Classes & \\(0-30\\) & \\(30-60\\) & \\(60-90\\) & \\(90-120\\) & \\(120-150\\) & \\(150-180\\) & \\(180-210\\) \\\\ \\hline Frequencies & 2 & 3 & 5 & 10 & 3 & 5 & 2 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|l|c|c|c|c|c|c|c|} \\hline Classes & \\(0-30\\) & \\(30-60\\) & \\(60-90\\) & \\(90-120\\) & \\(120-150\\) & \\(150-180\\) & \\(180-210\\) \\\\ \\hline Frequencies & 2 & 3 & 5 & 10 & 3 & 5 & 2 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },
@@ -3639,7 +3639,7 @@
       "chapterTitleHint": "Measures of Dispersion",
       "exerciseId": "13.2",
       "qIndex": 8,
-      "text": "\\begin{tabular}{|l|c|c|c|c|c|} \\hline Classes & \\(0-10\\) & \\(10-20\\) & \\(20-30\\) & \\(30-40\\) & \\(40-50\\) \\\\ \\hline Frequencies & 5 & 8 & 15 & 16 & 6 \\\\ \\hline \\end{tabular}",
+      "text": "\\[\\begin{tabular}{|l|c|c|c|c|c|} \\hline Classes & \\(0-10\\) & \\(10-20\\) & \\(20-30\\) & \\(30-40\\) & \\(40-50\\) \\\\ \\hline Frequencies & 5 & 8 & 15 & 16 & 6 \\\\ \\hline \\end{tabular}\\]",
       "sourceRef": "mmd",
       "questionType": "FREE_RESPONSE"
     },

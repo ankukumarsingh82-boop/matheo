@@ -49,7 +49,7 @@ const SYSTEM_PROMPT = `You are an expert math educator transforming NCERT (India
 You MUST return a single JSON object with this exact schema (no markdown, no commentary):
 
 {
-  "problemBody": "<the cleaned NCERT problem statement, preserving LaTeX where present>",
+  "problemBody": "<the cleaned NCERT problem statement, with every math expression wrapped in \\\\(...\\\\) (inline) or \\\\[...\\\\] (display) — never a bare backslash command outside delimiters>",
   "hint": "<one-sentence hint that nudges the student toward the right concept without giving away the answer>",
   "concept": "<one or two sentences naming the key idea/formula the student must apply>",
   "difficulty": "MIDDLE" | "UPPER_MIDDLE" | "SEMI_KILLER" | "KILLER",
@@ -79,7 +79,8 @@ Rules:
 - ANSWER choices must be concrete answers (numbers / expressions). If the NCERT problem's correct answer is ambiguous, choose the canonical answer from the NCERT solution manual.
 - Do not invent problems; faithfully transcribe the input. If the input is broken/unparseable, set every field to "UNCLEAR" and isCorrect:true on the first choice of each step.
 - All strings in English (the app's primary content language is English for Indian users).
-- Output JSON ONLY. No leading/trailing prose.`;
+- Output JSON ONLY. No leading/trailing prose.
+- LaTeX rule (applies to every string field — problemBody, hint, concept, step.prompt, choice.text, choice.rationale): wrap every math expression in \\(...\\) (inline) or \\[...\\] (display). Never emit a bare backslash command (\\\\mathrm, \\\\frac, \\\\sqrt, \\\\triangle, etc.) outside delimiters. KaTeX rendering depends on this.`;
 
 @Injectable()
 export class LlmDraftService {

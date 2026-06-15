@@ -48,7 +48,7 @@ Rules:
 - If the upload is only a student's worked answer sheet and the original question is not separately visible, infer the most likely question from the work when possible, keep the full worked answer in studentWork, and set hasStudentWork to true.
 - If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
 - If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
-- Preserve mathematical notation as much as possible.
+- Preserve mathematical notation by wrapping every expression in LaTeX delimiters: \\(...\\) for inline math, \\[...\\] for display math. Never emit a bare backslash command (e.g. \\mathrm, \\frac, \\sqrt) outside of these delimiters — downstream rendering relies on the wrapping.
 
 Supplied question:
 {supplied_question or ''}

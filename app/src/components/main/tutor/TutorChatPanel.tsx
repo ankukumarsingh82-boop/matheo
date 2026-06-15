@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { MathHelperSolveResponse } from '../../../lib/mathHelper';
+import MathText from '../../MathText';
 
 type TutorChatPanelProps = {
   solveResult: MathHelperSolveResponse | null;
@@ -41,7 +42,7 @@ export function TutorChatPanel({ solveResult }: TutorChatPanelProps) {
 
             <div className="app-solve-result">
               <div className="app-solve-result__label">Final answer</div>
-              <div className="app-solve-result__value">{solveResult.answer}</div>
+              <div className="app-solve-result__value"><MathText text={solveResult.answer} /></div>
             </div>
 
             {supportCues.length > 0 ? (
@@ -49,7 +50,7 @@ export function TutorChatPanel({ solveResult }: TutorChatPanelProps) {
                 {supportCues.map((item, index) => (
                   <div key={`${item}-${index}`} className="app-support-item">
                     <strong>{index === 0 ? 'Main cue' : index === 1 ? 'Watch-out' : 'Hint'}</strong>
-                    <span>{item}</span>
+                    <span><MathText text={item} /></span>
                   </div>
                 ))}
               </div>

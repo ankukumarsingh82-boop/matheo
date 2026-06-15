@@ -148,7 +148,7 @@ export function NotesListScreen() {
                 </div>
 
                 <div className="stitch-note-card__solution">
-                  <span>{note.insight}</span>
+                  <span><MathText text={note.insight} /></span>
                 </div>
 
                 <div className="stitch-note-card__footer">

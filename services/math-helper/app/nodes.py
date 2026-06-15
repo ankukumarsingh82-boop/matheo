@@ -69,6 +69,8 @@ Example format:
 
 If you are not confident about a code, return null for that code instead of inventing it.
 
+If you quote any part of the question text in the response, preserve LaTeX delimiters (\\(...\\) inline, \\[...\\] display) exactly as written.
+
 Given classLevel: {state.get("classLevel")}
 Question: {state["question"]}
 """
@@ -216,6 +218,7 @@ Rules:
 - Adapt the steps to the personalized teaching focus when present, but do not replace solution steps with study advice.
 - If the student has weak concepts, add prerequisite reminders inside the relevant solution step.
 - If the student often studies related units, connect briefly inside a step only when useful.
+- Wrap EVERY math expression in LaTeX delimiters: \\(...\\) for inline math, \\[...\\] for display math. Never emit a bare backslash command (e.g. \\mathrm, \\frac, \\sqrt, \\triangle) outside of these delimiters — KaTeX will fail to render and students will see raw backslashes.
 
 Question:
 {state["question"]}
@@ -248,6 +251,8 @@ Example format:
 }}
 
 Do not copy the previous answer unless it is actually correct. Recompute from the original question. Keep the step order aligned to the CBSE marking scheme when one is present. Each step must start with "Step N". Include marks only when the supplied CBSE marking scheme step has marks; never invent marks. Use the marking scheme as a scaffold, but each returned step must do the actual mathematics/proof for this specific question. Do not return generic rubric descriptions as the solution. Keep explanation to at most 2 summary sentences.
+
+Wrap EVERY math expression in LaTeX delimiters: \\(...\\) for inline, \\[...\\] for display. Never emit a bare backslash command outside delimiters — KaTeX needs the wrapping to render.
 
 Chapter: {detected["chapter"]}
 Topic: {detected["topic"]}
@@ -334,6 +339,8 @@ Example format:
   "confidence": 0.9,
   "correctedAnswer": null
 }}
+
+If you return a correctedAnswer that contains math, wrap every expression in \\(...\\) (inline) or \\[...\\] (display). Never emit a bare backslash command outside delimiters.
 
 Question:
 {state["question"]}

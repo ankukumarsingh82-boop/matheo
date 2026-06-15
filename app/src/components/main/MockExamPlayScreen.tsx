@@ -266,7 +266,7 @@ export function MockExamPlayScreen() {
                     <strong style={{ color: 'var(--p-ink)' }}>
                       {feedback.isCorrect ? 'Why this works: ' : 'Why your pick missed: '}
                     </strong>
-                    {feedback.choice.rationale}
+                    <MathText text={feedback.choice.rationale} />
                   </div>
                 )}
                 {!feedback.isCorrect && feedback.choice?.distractorType && (
