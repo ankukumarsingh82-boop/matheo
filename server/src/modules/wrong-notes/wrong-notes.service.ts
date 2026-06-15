@@ -22,8 +22,6 @@ import {
   errorTypeFromErrorCodes,
   normalizeErrorCodes,
 } from "../../common/utils/error-classification.util";
-import { AiService } from "../../infrastructure/ai/ai.service";
-import { NCERT_CHAPTERS } from "../../common/curriculum/ncert-chapters";
 
 type ManualWrongNoteClassification = {
   questionText?: string;
@@ -42,7 +40,6 @@ export class WrongNotesService {
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
     private readonly mathHelper: MathHelperService,
-    private readonly ai: AiService,
   ) {}
 
   getStats(userId: string) {
@@ -452,53 +449,16 @@ export class WrongNotesService {
     question: string,
     image?: Express.Multer.File,
   ): Promise<ManualWrongNoteClassification | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { gradeLevel: true },
+    return this.mathHelper.classifyQuestion(userId, {
+      question,
+      files: image ? [image] : [],
     });
-    const classNumber = this.classNumberFromGrade(user?.gradeLevel ?? null);
-    const chapters = NCERT_CHAPTERS.filter(
-      (chapter) =>
-        !classNumber || chapter.ncertClass === `CLASS_${classNumber}`,
-    )
-      .map((chapter) => `${chapter.chapterCode}: ${chapter.titleEn}`)
-      .join("\n");
-    const res = await this.ai.generateText(
-      {
-        system: `You classify NCERT/CBSE math questions for a wrong-note library. Do not solve the question. Do not compute an answer. Do not grade the student's work. Return JSON only with this schema: {"questionText":"transcription if visible, else empty string","chapterCode":"one chapterCode from the list or null","topic":"short topic name","difficultyLevel":1-5,"confidence":0-1}. Available chapters:\n${chapters}`,
-        prompt: question
-          ? `Classify this question only. Do not solve it.\n\nQuestion:\n"""\n${question}\n"""`
-          : "Classify this question image only. Transcribe visible question text if possible. Do not solve it.",
-        imageBase64: image?.buffer.toString("base64"),
-        imageMimeType: image?.mimetype,
-        jsonObject: true,
-        maxTokens: 500,
-        temperature: 0,
-      },
-      { userId, allowStale: true },
-    );
-    const parsed = JSON.parse(res.text) as ManualWrongNoteClassification;
-    const confidence = Number(parsed.confidence);
-    const validChapter =
-      parsed.chapterCode &&
-      (!Number.isFinite(confidence) || confidence >= 0.55) &&
-      NCERT_CHAPTERS.some(
-        (chapter) => chapter.chapterCode === parsed.chapterCode,
-      )
-        ? parsed.chapterCode
-        : null;
-    return { ...parsed, chapterCode: validChapter };
   }
 
   private normalizeDifficultyLevel(value: number | null | undefined) {
     const n = Number(value);
     if (!Number.isFinite(n)) return 3;
     return Math.min(5, Math.max(1, Math.round(n)));
-  }
-
-  private classNumberFromGrade(gradeLevel: string | null) {
-    const match = gradeLevel?.match(/CLASS_(\d+)/);
-    return match ? Number(match[1]) : null;
   }
 
   async review(userId: string, id: string, dto: ReviewWrongNoteDto) {

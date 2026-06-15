@@ -64,6 +64,12 @@ type WrongNoteOcrMarkResponse = {
 };
 
 const GRADE_TO_CLASS: Record<string, number> = {
+  CLASS_7: 7,
+  CLASS_8: 8,
+  CLASS_9: 9,
+  CLASS_10: 10,
+  CLASS_11: 11,
+  CLASS_12: 12,
   G_MIDDLE_1: 7,
   G_MIDDLE_2: 8,
   G_MIDDLE_3: 9,
@@ -123,6 +129,53 @@ export class MathHelperService {
     });
 
     return { ...response, savedWrongNote };
+  }
+
+  async classifyQuestion(
+    userId: string,
+    dto: { question?: string; files?: Express.Multer.File[] } = {},
+  ) {
+    if (dto.files?.length) {
+      const [profile, classLevel] = await Promise.all([
+        this.buildStudentProfile(userId),
+        this.defaultClassLevel(userId),
+      ]);
+      const response = await this.requestOcrMark(dto.files, classLevel, profile, {
+        question: dto.question,
+      });
+      const question =
+        response.extracted?.question?.trim() ||
+        response.ocr?.text?.trim() ||
+        dto.question?.trim() ||
+        "";
+      return {
+        questionText: question,
+        chapterCode: response.result?.detected?.chapterCode ?? null,
+        topic:
+          response.result?.detected?.topic ??
+          response.result?.detected?.chapter ??
+          null,
+        difficultyLevel: 3,
+        confidence: response.result?.detected?.chapterCode ? 0.8 : 0,
+      };
+    }
+
+    const question = dto.question?.trim() ?? "";
+    if (!question) {
+      throw new HttpException(
+        { message: "Question text or a readable image is required." },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const response = await this.solve(userId, { question });
+    return {
+      questionText: question,
+      chapterCode: response.detected?.chapterCode ?? null,
+      topic: response.detected?.topic ?? response.detected?.chapter ?? null,
+      difficultyLevel: 3,
+      confidence: response.detected?.chapterCode ? 0.8 : 0,
+    };
   }
 
   async tutorChat(userId: string, dto: TutorChatDto): Promise<TutorChatResponse> {
