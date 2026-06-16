@@ -101,20 +101,63 @@ function isLikelyMathExpression(value: string) {
 }
 
 function wrapInlineMathTokens(segment: string) {
-  return segment
-    .split(/(\s+)/)
-    .map((part) => {
-      if (!part || /^\s+$/.test(part)) return part;
-      if (HAS_MATH_DELIMITER_RE.test(part)) return part;
+  const parts = segment.split(/(\s+)/);
+  const out: string[] = [];
+  let mathRun: { lead: string; body: string; trail: string } | null = null;
+  let pendingWs = '';
 
-      const match = part.match(/^([^A-Za-z0-9\\{[(<|]*)(.*?)([.,;:!?)\]}<>|]*)$/);
-      if (!match) return part;
+  const flush = () => {
+    if (mathRun) {
+      out.push(`${mathRun.lead}\\(${mathRun.body}\\)${mathRun.trail}`);
+      mathRun = null;
+    }
+    if (pendingWs) {
+      out.push(pendingWs);
+      pendingWs = '';
+    }
+  };
 
-      const [, lead, core, trail] = match;
-      if (!isInlineMathToken(core)) return part;
-      return `${lead}\\(${core}\\)${trail}`;
-    })
-    .join('');
+  for (const part of parts) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) {
+      if (mathRun) pendingWs += part;
+      else out.push(part);
+      continue;
+    }
+    if (HAS_MATH_DELIMITER_RE.test(part)) {
+      flush();
+      out.push(part);
+      continue;
+    }
+    const m = part.match(/^([^A-Za-z0-9\\{[(<|]*)(.*?)([.,;:!?]*)$/);
+    if (!m) {
+      flush();
+      out.push(part);
+      continue;
+    }
+    const [, lead, core, trail] = m;
+    const isMath = isInlineMathToken(core);
+    const isOperand = isMathOperandToken(core);
+
+    if (mathRun) {
+      if (isMath || isOperand) {
+        mathRun.body += pendingWs + lead + core;
+        mathRun.trail = trail;
+        pendingWs = '';
+        if (trail) flush();
+      } else {
+        flush();
+        out.push(part);
+      }
+    } else if (isMath) {
+      mathRun = { lead, body: core, trail };
+      if (trail) flush();
+    } else {
+      out.push(part);
+    }
+  }
+  flush();
+  return out.join('');
 }
 
 function isInlineMathToken(token: string) {
@@ -128,4 +171,13 @@ function isInlineMathToken(token: string) {
     (/[{}_^]/.test(token) && /[A-Za-z0-9]/.test(token)) ||
     (/[=<>|]/.test(token) && /[A-Za-z0-9]/.test(token))
   );
+}
+
+// Looser predicate used only to extend an already-open math run across
+// short operand-like tokens (single letters, digits, brackets, short
+// expressions with math characters). Multi-letter words (prose) close the run.
+function isMathOperandToken(token: string): boolean {
+  if (!token) return false;
+  if (/^[A-Za-z]{2,}$/.test(token)) return false;
+  return token.length === 1 || /[\d{}_^=<>|+\-*/.]/.test(token);
 }
