@@ -107,7 +107,7 @@ function wrapInlineMathTokens(segment: string) {
       if (!part || /^\s+$/.test(part)) return part;
       if (HAS_MATH_DELIMITER_RE.test(part)) return part;
 
-      const match = part.match(/^([^A-Za-z0-9\\{[(<|]*)(.*?)([.,;:!?)\]}<>|]*)$/);
+      const match = part.match(/^([^A-Za-z0-9\\{[(<|]*)(.*?)([.,;:!?]*)$/);
       if (!match) return part;
 
       const [, lead, core, trail] = match;

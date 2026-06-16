@@ -29,6 +29,16 @@ export type OcrConceptStepRecord = {
   reflectPrompts?: any;
 };
 
+// Normalize known OCR artifacts from the generated notes JSON. The upstream
+// extractor (scripts/class12-mastery/extract_class12_ocr.py) sometimes emits
+// `*{` instead of `_{` for subscripts and `]*1`-style closing-bracket-star-digit
+// for subscripted vectors. Until the extractor is fixed, repair at load time.
+export function normalizeOcrLatex(raw: string): string {
+  return raw
+    .replace(/([A-Za-z0-9\])}])\*\{/g, '$1_{')
+    .replace(/([\])}])\*(\d)/g, '$1_$2');
+}
+
 function loadClass12OcrNotes(): Record<string, Class12OcrNoteEntry> {
   const candidates = [
     path.resolve(__dirname, 'class12-ocr-notes.generated.json'),
@@ -80,23 +90,25 @@ function splitIntoChunks(text: string, maxLen = 1400): string[] {
 
 export function class12OcrBigIdea(chapterCode: string, fallback: string): string {
   const note = getClass12OcrNote(chapterCode);
-  return note?.syllabus?.trim() || fallback;
+  const trimmed = note?.syllabus?.trim();
+  return trimmed ? normalizeOcrLatex(trimmed) : fallback;
 }
 
 export function buildClass12OcrSteps(note: Class12OcrNoteEntry): OcrConceptStepRecord[] {
+  const syllabus = normalizeOcrLatex(note.syllabus);
   const steps: OcrConceptStepRecord[] = [
     {
       kind: 'HOOK',
       titleKo: 'Overview',
       titleEn: 'Overview',
       titleHi: 'Overview',
-      bodyKo: `${note.syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
-      bodyEn: `${note.syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
-      bodyHi: `${note.syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
+      bodyKo: `${syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
+      bodyEn: `${syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
+      bodyHi: `${syllabus}\n\nSource: ${note.sourcePdf} · pages ${note.sourcePages.join(', ')}`,
     },
   ];
 
-  const chunks = splitIntoChunks(note.notes);
+  const chunks = splitIntoChunks(normalizeOcrLatex(note.notes));
   if (chunks.length === 0) {
     return steps;
   }
