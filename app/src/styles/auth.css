@@ -383,6 +383,7 @@
   .edvera-auth__shell,
   .edvera-auth__shell--entry {
     grid-template-columns: 1fr;
+    gap: 18px;
     min-height: auto;
   }
 
@@ -404,5 +405,75 @@
 
   .edvera-auth__visual-art {
     min-height: 240px;
+  }
+}
+
+@media (max-width: 640px) {
+  .edvera-auth {
+    padding: 12px;
+  }
+
+  .edvera-auth__shell,
+  .edvera-auth__shell--entry {
+    gap: 14px;
+  }
+
+  .edvera-auth__hero,
+  .edvera-auth__panel {
+    border-radius: 24px;
+  }
+
+  .edvera-auth__hero {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .edvera-auth__brand {
+    gap: 12px;
+  }
+
+  .edvera-auth__badge {
+    padding: 7px 11px;
+  }
+
+  .edvera-auth__headline {
+    gap: 6px;
+    max-width: none;
+  }
+
+  .edvera-auth__headline h1,
+  .edvera-auth__headline h2 {
+    font-size: clamp(1.95rem, 9vw, 2.5rem);
+    line-height: 0.94;
+  }
+
+  .edvera-auth__visual-art {
+    border-radius: 22px;
+    min-height: clamp(156px, 28vh, 192px);
+  }
+
+  .edvera-auth__panel {
+    gap: 20px;
+    padding: 24px 18px;
+  }
+
+  .edvera-auth__panel-intro h1,
+  .edvera-auth__panel-intro h2 {
+    font-size: clamp(2.2rem, 11vw, 3.1rem);
+  }
+
+  .edvera-auth__button,
+  .edvera-auth__field input,
+  .edvera-auth__field select {
+    min-height: 52px;
+  }
+
+  .edvera-auth__google {
+    width: 100%;
+  }
+
+  .edvera-auth__footer {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

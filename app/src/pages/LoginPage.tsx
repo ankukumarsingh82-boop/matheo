@@ -3,11 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Glyph } from '../components/onboarding/Glyph';
 import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
 import { useAuth } from '../context/AuthContext';
+import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/auth.css';
 import '../styles/onboarding.css';
-
-const GOOGLE_BUTTON_WIDTH = 360;
 
 export default function LoginPage() {
   const { user, ready, login, loginWithGoogle } = useAuth();
@@ -52,6 +51,19 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!googleClientId || !gsiRef.current) return;
+    let stopObserving = () => {};
+    const renderGoogleButton = () => {
+      const google = (window as any).google;
+      if (!google?.accounts?.id || !gsiRef.current) return;
+      gsiRef.current.replaceChildren();
+      google.accounts.id.renderButton(gsiRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: getGoogleButtonWidth(gsiRef.current, GOOGLE_BUTTON_MAX_WIDTH),
+        text: 'continue_with',
+      });
+    };
+
     const init = () => {
       const google = (window as any).google;
       if (!google?.accounts?.id) return;
@@ -70,17 +82,15 @@ export default function LoginPage() {
           }
         },
       });
-      google.accounts.id.renderButton(gsiRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: GOOGLE_BUTTON_WIDTH,
-        text: 'continue_with',
-      });
+      renderGoogleButton();
+      if (gsiRef.current) {
+        stopObserving = observeGoogleButtonResize(gsiRef.current, renderGoogleButton);
+      }
     };
 
     if ((window as any).google?.accounts?.id) {
       init();
-      return;
+      return () => stopObserving();
     }
 
     const script = document.createElement('script');
@@ -89,6 +99,9 @@ export default function LoginPage() {
     script.defer = true;
     script.onload = init;
     document.body.appendChild(script);
+    return () => {
+      stopObserving();
+    };
   }, [googleClientId, loginWithGoogle, navigate]);
 
   if (!ready) {

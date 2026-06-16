@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
+import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import { useT, Lang } from '../lib/i18n';
 import type { GradeLevel } from '../lib/queries';
@@ -548,6 +549,19 @@ function AccountScreen({
 
   useEffect(() => {
     if (!googleClientId || !gsiRef.current) return;
+    let stopObserving = () => {};
+    const renderGoogleButton = () => {
+      const google = (window as any).google;
+      if (!google?.accounts?.id || !gsiRef.current) return;
+      gsiRef.current.replaceChildren();
+      google.accounts.id.renderButton(gsiRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: getGoogleButtonWidth(gsiRef.current, GOOGLE_BUTTON_MAX_WIDTH),
+        text: 'signup_with',
+      });
+    };
+
     const init = () => {
       const google = (window as any).google;
       if (!google?.accounts?.id) return;
@@ -565,17 +579,15 @@ function AccountScreen({
           }
         },
       });
-      google.accounts.id.renderButton(gsiRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 360,
-        text: 'signup_with',
-      });
+      renderGoogleButton();
+      if (gsiRef.current) {
+        stopObserving = observeGoogleButtonResize(gsiRef.current, renderGoogleButton);
+      }
     };
 
     if ((window as any).google?.accounts?.id) {
       init();
-      return;
+      return () => stopObserving();
     }
 
     const script = document.createElement('script');
@@ -584,6 +596,9 @@ function AccountScreen({
     script.defer = true;
     script.onload = init;
     document.body.appendChild(script);
+    return () => {
+      stopObserving();
+    };
   }, [googleClientId, onGoogleSignIn]);
 
   const strengthLabel = password.length >= 12 ? 'Strong' : password.length >= 8 ? 'Fair' : 'Weak';
