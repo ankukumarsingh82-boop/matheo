@@ -150,6 +150,7 @@ export class MathHelperService {
         "";
       return {
         questionText: question,
+        classLevel: response.result?.detected?.classLevel ?? classLevel ?? null,
         chapterCode: response.result?.detected?.chapterCode ?? null,
         topic:
           response.result?.detected?.topic ??
@@ -171,6 +172,7 @@ export class MathHelperService {
     const response = await this.solve(userId, { question });
     return {
       questionText: question,
+      classLevel: response.detected?.classLevel ?? null,
       chapterCode: response.detected?.chapterCode ?? null,
       topic: response.detected?.topic ?? response.detected?.chapter ?? null,
       difficultyLevel: 3,

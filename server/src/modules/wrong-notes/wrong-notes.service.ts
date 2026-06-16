@@ -26,6 +26,7 @@ import {
 type ManualWrongNoteClassification = {
   questionText?: string;
   chapterCode?: string | null;
+  classLevel?: number | null;
   topic?: string | null;
   difficultyLevel?: number | null;
   confidence?: number | null;
@@ -280,19 +281,23 @@ export class WrongNotesService {
     const unitId = lesson?.unitId ?? fallback!.unitId;
     const subUnitId = lesson?.subUnitId ?? fallback!.subUnitId;
     const classifiedQuestion = classification?.questionText?.trim();
+    const classifiedTopic = classification.topic?.trim() || null;
+    const sourceTitle = classifiedTopic
+      ? `Self-added question · ${classifiedTopic}`
+      : lesson?.titleEn
+        ? `Self-added question · ${lesson.titleEn}`
+        : "Self-added question";
     const imageUrl = image
       ? `data:${image.mimetype};base64,${image.buffer.toString("base64")}`
       : null;
     const problem = await this.prisma.problem.create({
       data: {
-        source: lesson?.titleEn
-          ? `Self-added question · ${lesson.titleEn}`
-          : "Self-added question",
+        source: sourceTitle,
         unitId,
         subUnitId,
         difficulty: Difficulty.MIDDLE,
         body: question || classifiedQuestion || "Question image attached.",
-        concept: classification?.topic ?? null,
+        concept: classifiedTopic,
         answer: answer || studentAnswer || "",
         imageUrl,
         difficultyLevel: this.normalizeDifficultyLevel(
@@ -463,12 +468,15 @@ export class WrongNotesService {
     const queryTokens = this.classificationTokens(queryText);
     if (queryTokens.length === 0) return null;
 
+    const preferredClass = classification.classLevel
+      ? `CLASS_${classification.classLevel}`
+      : user?.gradeLevel ?? null;
     const lessons = await this.prisma.conceptLesson.findMany({
-      where: user?.gradeLevel ? { ncertClass: user.gradeLevel as any } : {},
       select: {
         id: true,
         unitId: true,
         subUnitId: true,
+        ncertClass: true,
         titleEn: true,
         titleKo: true,
         bigIdeaEn: true,
@@ -490,9 +498,13 @@ export class WrongNotesService {
           normalizedTitle.includes(normalizedTopic))
           ? 10
           : 0;
-      const score =
+      const baseScore =
         exactTitleScore +
         queryTokens.filter((token) => haystackTokens.includes(token)).length;
+      const score =
+        baseScore > 0 && preferredClass === lesson.ncertClass
+          ? baseScore + 2
+          : baseScore;
       if (score > (best?.score ?? 0)) best = { lesson, score };
     }
 
@@ -517,10 +529,35 @@ export class WrongNotesService {
     return Array.from(
       new Set(
         this.normalizeClassificationText(text)
+          .concat(" ", this.classificationAliases(text))
           .split(/\s+/)
           .filter((token) => token.length >= 4 && !stopWords.has(token)),
       ),
     );
+  }
+
+  private classificationAliases(text: string) {
+    const normalized = this.normalizeClassificationText(text);
+    const aliases: string[] = [];
+    if (
+      normalized.includes("elevation") ||
+      normalized.includes("depression") ||
+      normalized.includes("height") ||
+      normalized.includes("distance") ||
+      normalized.includes("tangent")
+    ) {
+      aliases.push("some applications trigonometry height distance right triangle");
+    }
+    if (normalized.includes("inverse") && normalized.includes("trig")) {
+      aliases.push("inverse trigonometric functions");
+    }
+    if (normalized.includes("matrix") || normalized.includes("matrices")) {
+      aliases.push("matrices");
+    }
+    if (normalized.includes("determinant")) {
+      aliases.push("determinants");
+    }
+    return aliases.join(" ");
   }
 
   private normalizeClassificationText(text: string) {
