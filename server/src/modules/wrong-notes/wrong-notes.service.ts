@@ -275,18 +275,17 @@ export class WrongNotesService {
       userId,
       classification,
     );
-    const fallback = lesson?.unitId
-      ? null
-      : await this.resolveManualProblemUnit(userId);
-    const unitId = lesson?.unitId ?? fallback!.unitId;
-    const subUnitId = lesson?.unitId
-      ? lesson.subUnitId ?? null
-      : fallback!.subUnitId;
     const classifiedQuestion = classification?.questionText?.trim();
     const classifiedConcept = await this.resolveManualClassificationConcept(
-      unitId,
       classification,
     );
+    const fallback = lesson?.unitId || classifiedConcept?.unitId
+      ? null
+      : await this.resolveManualProblemUnit(userId);
+    const unitId = classifiedConcept?.unitId ?? lesson?.unitId ?? fallback!.unitId;
+    const subUnitId = lesson?.unitId && lesson.unitId === unitId
+      ? lesson.subUnitId ?? null
+      : fallback?.subUnitId ?? null;
     const classifiedTopic =
       classifiedConcept?.name ?? classification.topic?.trim() ?? null;
     const sourceTitle = classifiedTopic
@@ -522,7 +521,6 @@ export class WrongNotesService {
   }
 
   private async resolveManualClassificationConcept(
-    unitId: string,
     classification: ManualWrongNoteClassification,
   ) {
     const queryText = [classification.topic, classification.questionText]
@@ -532,8 +530,7 @@ export class WrongNotesService {
     if (queryTokens.length === 0) return null;
 
     const concepts = await this.prisma.concept.findMany({
-      where: { unitId },
-      select: { id: true, name: true, code: true },
+      select: { id: true, name: true, code: true, unitId: true },
     });
 
     let best: { concept: (typeof concepts)[number]; score: number } | null =
@@ -558,7 +555,7 @@ export class WrongNotesService {
       if (score > (best?.score ?? 0)) best = { concept, score };
     }
 
-    return best && best.score >= 2 ? best.concept : null;
+    return best && best.score >= 2 && best.concept.unitId ? best.concept : null;
   }
 
   private classificationTokens(text: string) {
@@ -596,7 +593,7 @@ export class WrongNotesService {
       normalized.includes("distance") ||
       normalized.includes("tangent")
     ) {
-      aliases.push("some applications trigonometry height distance right triangle");
+      aliases.push("angles elevation depression heights distances applications trigonometry height distance right triangle");
     }
     if (normalized.includes("inverse") && normalized.includes("trig")) {
       aliases.push("inverse trigonometric functions");
