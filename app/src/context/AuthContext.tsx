@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { post, tokens, get } from '../lib/api';
 import { setSessionExpiredHandler } from '../lib/auth-session';
@@ -59,19 +60,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const establishSession = useCallback(async (accessToken: string, refreshToken: string) => {
+    queryClient.clear();
     tokens.set(accessToken, refreshToken);
     const me = await get<Me>('/users/me');
     setUser(me);
     return me;
-  }, []);
+  }, [queryClient]);
 
   const clearSession = useCallback(() => {
+    queryClient.clear();
     tokens.clear();
     sessionStorage.clear();
     setUser(null);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     setSessionExpiredHandler(() => {

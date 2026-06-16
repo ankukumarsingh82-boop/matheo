@@ -268,7 +268,7 @@ export class WrongNotesRepository {
     },
   ) {
     return this.prisma.wrongNote.update({
-      where: { id },
+      where: { id, userId },
       data: {
         easinessFactor: sm2.easinessFactor,
         repetitionCount: sm2.repetitionCount,
@@ -334,7 +334,7 @@ export class WrongNotesRepository {
 
   updateStatus(userId: string, id: string, status: NoteStatus) {
     return this.prisma.wrongNote.update({
-      where: { id },
+      where: { id, userId },
       data: { status, masteredAt: status === NoteStatus.MASTERED ? new Date() : null },
     });
   }
