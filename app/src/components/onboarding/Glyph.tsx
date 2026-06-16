@@ -100,10 +100,7 @@ export const Glyph = {
     const style: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8 };
     return (
       <div style={style}>
-        <svg viewBox="0 0 28 28" width="22" height="22">
-          <circle cx="14" cy="14" r="12" fill="none" stroke={accent} strokeWidth="2" />
-          <text x="14" y="20" textAnchor="middle" fontFamily="Lora, serif" fontSize="15" fill={accent}>V</text>
-        </svg>
+        <img alt="" aria-hidden="true" src="/vedora-logo.svg" style={{ borderRadius: 6, height: 28, objectFit: 'cover', width: 34 }} />
         <span style={{ fontFamily: 'Lora, serif', fontSize: 18, color: accent, letterSpacing: '-0.01em' }}>Vedora</span>
       </div>
     );

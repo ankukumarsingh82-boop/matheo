@@ -495,6 +495,12 @@
   text-align: left;
 }
 
+.edvera-main-app .app-topbar__brand-lockup {
+  align-items: center;
+  display: inline-flex;
+  gap: 10px;
+}
+
 .edvera-main-app .app-topbar__brand,
 .edvera-main-app .app-bottom-nav__brand-wordmark {
   color: var(--app-ink);

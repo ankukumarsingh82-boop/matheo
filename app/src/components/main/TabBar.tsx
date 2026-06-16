@@ -54,13 +54,15 @@ export function TabBar({
               <span>{profileInitials}</span>
             </button>
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              Vedora
+              <img alt="" aria-hidden="true" className="app-brand-logo" src="/vedora-logo.svg" />
+              <span>Vedora</span>
             </button>
           </div>
 
           <div className="stitch-classic-topbar__left">
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              Vedora
+              <img alt="" aria-hidden="true" className="app-brand-logo" src="/vedora-logo.svg" />
+              <span>Vedora</span>
             </button>
             <label className="stitch-classic-topbar__search" htmlFor="dashboard-search">
               <Search size={16} />
@@ -185,6 +187,7 @@ export function TabBar({
       <aside className="stitch-rail" aria-label="Primary">
         <div className="stitch-rail__brand">
           <button className="stitch-rail__brand-lockup" onClick={() => navigate('/app')} type="button">
+            <img alt="" aria-hidden="true" className="app-brand-logo app-brand-logo--rail" src="/vedora-logo.svg" />
             <div className="stitch-rail__wordmark">Vedora</div>
           </button>
         </div>

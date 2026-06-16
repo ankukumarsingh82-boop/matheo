@@ -322,13 +322,25 @@
 }
 
 .edvera-main-app .stitch-classic-topbar__brand {
+  align-items: center;
   background: transparent;
   border: 0;
   color: var(--stitch-text);
   cursor: pointer;
+  display: inline-flex;
   font-family: var(--font-display);
   font-size: 24px;
+  gap: 10px;
   padding: 0;
+}
+
+.edvera-main-app .app-brand-logo {
+  border-radius: 7px;
+  display: block;
+  flex: 0 0 auto;
+  height: 30px;
+  object-fit: cover;
+  width: 36px;
 }
 
 .edvera-main-app .stitch-classic-topbar__search {
@@ -503,6 +515,7 @@
 }
 
 .edvera-main-app .stitch-rail__brand-lockup {
+  align-items: flex-start;
   background: transparent;
   border: 0;
   color: inherit;
@@ -512,6 +525,11 @@
   gap: 6px;
   padding: 0;
   text-align: left;
+}
+
+.edvera-main-app .app-brand-logo--rail {
+  height: 38px;
+  width: 46px;
 }
 
 .edvera-main-app .stitch-rail__wordmark {
