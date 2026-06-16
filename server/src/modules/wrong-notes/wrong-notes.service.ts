@@ -279,9 +279,16 @@ export class WrongNotesService {
       ? null
       : await this.resolveManualProblemUnit(userId);
     const unitId = lesson?.unitId ?? fallback!.unitId;
-    const subUnitId = lesson?.subUnitId ?? fallback!.subUnitId;
+    const subUnitId = lesson?.unitId
+      ? lesson.subUnitId ?? null
+      : fallback!.subUnitId;
     const classifiedQuestion = classification?.questionText?.trim();
-    const classifiedTopic = classification.topic?.trim() || null;
+    const classifiedConcept = await this.resolveManualClassificationConcept(
+      unitId,
+      classification,
+    );
+    const classifiedTopic =
+      classifiedConcept?.name ?? classification.topic?.trim() ?? null;
     const sourceTitle = classifiedTopic
       ? `Self-added question · ${classifiedTopic}`
       : lesson?.titleEn
@@ -304,6 +311,9 @@ export class WrongNotesService {
           classification?.difficultyLevel,
         ),
         conceptLessonId: lesson?.id ?? null,
+        concepts: classifiedConcept
+          ? { create: [{ conceptId: classifiedConcept.id, weight: 1 }] }
+          : undefined,
       },
       select: { id: true },
     });
@@ -509,6 +519,46 @@ export class WrongNotesService {
     }
 
     return best && best.score >= (topicText ? 1 : 2) ? best.lesson : null;
+  }
+
+  private async resolveManualClassificationConcept(
+    unitId: string,
+    classification: ManualWrongNoteClassification,
+  ) {
+    const queryText = [classification.topic, classification.questionText]
+      .filter((value): value is string => !!value?.trim())
+      .join(" ");
+    const queryTokens = this.classificationTokens(queryText);
+    if (queryTokens.length === 0) return null;
+
+    const concepts = await this.prisma.concept.findMany({
+      where: { unitId },
+      select: { id: true, name: true, code: true },
+    });
+
+    let best: { concept: (typeof concepts)[number]; score: number } | null =
+      null;
+    const normalizedQuery = this.normalizeClassificationText(
+      classification.topic ?? "",
+    );
+    for (const concept of concepts) {
+      const normalizedName = this.normalizeClassificationText(concept.name);
+      const exactScore =
+        normalizedQuery &&
+        (normalizedQuery.includes(normalizedName) ||
+          normalizedName.includes(normalizedQuery))
+          ? 20
+          : 0;
+      const conceptTokens = this.classificationTokens(
+        [concept.name, concept.code].join(" "),
+      );
+      const score =
+        exactScore +
+        queryTokens.filter((token) => conceptTokens.includes(token)).length;
+      if (score > (best?.score ?? 0)) best = { concept, score };
+    }
+
+    return best && best.score >= 2 ? best.concept : null;
   }
 
   private classificationTokens(text: string) {
