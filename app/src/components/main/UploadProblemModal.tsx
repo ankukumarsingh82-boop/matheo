@@ -3,10 +3,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { uploadProblemImage, UploadAnalysisResult } from '../../lib/queries';
+import type { UploadAnalysisResult } from '../../lib/queries';
 import { createManualWrongNote } from '../../lib/mutations';
+import { ocrSolveMathHelperStream } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
+import { AiStageNotice } from '../AiStageNotice';
 
 type Props = { open: boolean; onClose: () => void };
 
@@ -15,6 +17,25 @@ type Phase = 'pick' | 'analyzing' | 'result' | 'error';
 type QueuedUpload = { file: File; previewUrl: string | null };
 
 const MAX_UPLOAD_FILES = 10;
+
+const uploadSolveStages = [
+  'OCR workflow: reading uploaded image/PDF content',
+  'OCR workflow: separating question, student work, and final answer',
+  'LangGraph: classifying class, chapter, topic, and concepts',
+  'LangGraph: retrieving NCERT curriculum context',
+  'LangGraph: retrieving or generating the marking scheme',
+  'LangGraph: loading student profile and personalization context',
+  'LangGraph: solving with the selected curriculum and rubric',
+  'LangGraph: verifying the answer and retrying if needed',
+  'LangGraph: checking descriptive-answer marks and formatting feedback',
+  'LangGraph: recording the learning signal',
+];
+
+const manualAddStages = [
+  'Backend: reading the self-added question details',
+  'AI classifier: identifying NCERT chapter and topic only',
+  'Backend: creating the wrong-note record',
+];
 
 export function UploadProblemModal({ open, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('ai');
@@ -27,6 +48,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const [result, setResult] = useState<UploadAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
+  const [aiStage, setAiStage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
 
@@ -35,6 +57,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
     if (!accepted.length) return;
     setError(null);
     setResult(null);
+    setAiStage(null);
     setUploads((current) => {
       const seen = new Set(current.map((item) => fileKey(item.file)));
       const next = [...current];
@@ -54,11 +77,13 @@ export function UploadProblemModal({ open, onClose }: Props) {
     if (!file) return;
     if (manualUpload?.previewUrl) URL.revokeObjectURL(manualUpload.previewUrl);
     setManualError(null);
+    setAiStage(null);
     setManualUpload({ file, previewUrl: URL.createObjectURL(file) });
   };
 
   const removeFile = (index: number) => {
     setResult(null);
+    setAiStage(null);
     setUploads((current) => {
       current[index]?.previewUrl && URL.revokeObjectURL(current[index].previewUrl!);
       return current.filter((_, i) => i !== index);
@@ -69,6 +94,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
     uploads.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
     setUploads([]);
     setResult(null);
+    setAiStage(null);
   };
 
   const clearManualFile = () => {
@@ -86,6 +112,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
       setManualBusy(false);
       setManualQuestion('');
       setStudentAnswer('');
+      setAiStage(null);
       clearFiles();
       clearManualFile();
     }
@@ -119,18 +146,24 @@ export function UploadProblemModal({ open, onClose }: Props) {
     if (!uploads.length) return;
     setPhase('analyzing');
     setError(null);
+    setAiStage(null);
     try {
-      const r = await uploadProblemImage(uploads.map((item) => item.file), studentAnswer);
+      const r = await ocrSolveMathHelperStream({
+        files: uploads.map((item) => item.file),
+        studentAnswer: studentAnswer.trim() || undefined,
+      }, setAiStage);
       setResult(r);
       if (r.savedWrongNote) {
         qc.invalidateQueries({ queryKey: ['wn-list'] });
         qc.invalidateQueries({ queryKey: ['wn-stats'] });
         qc.invalidateQueries({ queryKey: ['wn-recent'] });
       }
+      setAiStage(null);
       setPhase('result');
     } catch (e) {
       const msg = extractErrorMessage(e) ?? 'Upload failed';
       setError(msg);
+      setAiStage(null);
       setPhase('error');
     }
   };
@@ -146,6 +179,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
     setResult(null);
     setError(null);
     setManualError(null);
+    setAiStage(null);
   };
 
   const addManual = async () => {
@@ -155,6 +189,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
     setManualError(null);
     setResult(null);
     setPhase('pick');
+    setAiStage('AI classifier: identifying NCERT chapter and topic only');
     try {
       await createManualWrongNote({ errorType: 'OTHER', question, image: manualUpload?.file ?? null });
       qc.invalidateQueries({ queryKey: ['wn-list'] });
@@ -164,6 +199,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
     } catch (e) {
       setManualError(extractErrorMessage(e) ?? 'Could not add question');
     } finally {
+      setAiStage(null);
       setManualBusy(false);
     }
   };
@@ -243,6 +279,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
             question={manualQuestion}
             busy={manualBusy}
             error={manualError}
+            aiStage={aiStage}
             onQuestionChange={setManualQuestion}
             onAddFiles={addManualFile}
             onClearFile={clearManualFile}
@@ -250,7 +287,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
           />
         )}
 
-        {phase === 'analyzing' && <AnalyzingPhase fileName={uploadSummary(uploads)} />}
+        {phase === 'analyzing' && <AnalyzingPhase aiStage={aiStage} fileName={uploadSummary(uploads)} />}
 
         {phase === 'result' && result && (
           <ResultPhase
@@ -431,12 +468,13 @@ function PickPhase({
 }
 
 function ManualPhase({
-  upload, question, busy, error, onQuestionChange, onAddFiles, onClearFile, onAdd,
+  upload, question, busy, error, aiStage, onQuestionChange, onAddFiles, onClearFile, onAdd,
 }: {
   upload: QueuedUpload | null;
   question: string;
   busy: boolean;
   error: string | null;
+  aiStage: string | null;
   onQuestionChange: (value: string) => void;
   onAddFiles: (files: File[]) => void;
   onClearFile: () => void;
@@ -542,6 +580,15 @@ function ManualPhase({
         </div>
       )}
 
+      <AiStageNotice
+        active={busy}
+        stage={aiStage}
+        stages={manualAddStages}
+        title="Adding wrong note"
+        compact
+        style={{ marginTop: 12 }}
+      />
+
       <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
         {upload && (
           <button
@@ -586,22 +633,21 @@ function uploadSummary(uploads: QueuedUpload[]) {
   return `${uploads.length} files: ${uploads.slice(0, 2).map((item) => item.file.name).join(', ')}${uploads.length > 2 ? '…' : ''}`;
 }
 
-function AnalyzingPhase({ fileName }: { fileName: string }) {
+function AnalyzingPhase({ aiStage, fileName }: { aiStage: string | null; fileName: string }) {
   return (
     <div style={{ padding: '34px 8px', textAlign: 'center' }}>
-      <div style={{
-        width: 38, height: 38, borderRadius: '50%',
-        border: '3px solid var(--p-border)', borderTopColor: 'var(--p-primary)',
-        margin: '0 auto 14px', animation: 'mathema-spin 0.9s linear infinite',
-      }} />
-      <style>{`@keyframes mathema-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}`}</style>
       <div style={{ fontSize: 14, fontWeight: 600 }}>Analyzing the problem</div>
       <div style={{ fontSize: 12, color: 'var(--p-muted)', marginTop: 4 }}>
         {fileName}
       </div>
-      <div style={{ fontSize: 12, color: 'var(--p-muted)', marginTop: 10 }}>
-        Reading text, identifying concept, solving step-by-step. PDFs may take a little longer.
-      </div>
+      <AiStageNotice
+        active
+        stage={aiStage}
+        stages={uploadSolveStages}
+        title="AI is reading your upload"
+        compact
+        style={{ marginTop: 14, textAlign: 'left' }}
+      />
     </div>
   );
 }
