@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { askTutorAboutSolution, type MathHelperSolveResponse } from '../../../lib/mathHelper';
@@ -74,29 +73,24 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
     <Card className="app-solve-assist-card app-tutor-panel">
       <CardHeader>
         <CardTitle>{solveResult ? 'Ask TutorBot' : 'What you get'}</CardTitle>
-        <CardDescription>
-          {solveResult ? 'Ask follow-up doubts using the verified solution as context.' : 'Paste a question or upload a file to get a chapter lens, checks, and recovery hints.'}
-        </CardDescription>
+        {solveResult ? (
+          <div className="app-tutor-summary" role="status">
+            <span>{`Class ${solveResult.detected.classLevel}`}</span>
+            <span>{solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}</span>
+            <span>
+              {solveResult.verification.isVerified
+                ? `${Math.round(solveResult.verification.confidence * 100)}% verified`
+                : 'Manual check advised'}
+            </span>
+            <span>Ask about any step, request a simpler hint, or check where the answer went wrong.</span>
+          </div>
+        ) : (
+          <CardDescription>Paste a question or upload a file to get a chapter lens, checks, and recovery hints.</CardDescription>
+        )}
       </CardHeader>
       <CardContent className="app-panel-stack app-tutor-panel__content">
         {solveResult ? (
           <>
-            <div className="app-inline-meta">
-              <Badge variant="secondary">{`Class ${solveResult.detected.classLevel}`}</Badge>
-              <Badge variant={solveResult.isStudentCorrect === false ? 'warning' : 'success'}>
-                {solveResult.isStudentCorrect == null ? 'Answer ready' : solveResult.isStudentCorrect ? 'Correct' : 'Needs review'}
-              </Badge>
-              <Badge variant={solveResult.verification.isVerified ? 'success' : 'warning'}>
-                {solveResult.verification.isVerified
-                  ? `${Math.round(solveResult.verification.confidence * 100)}% verified`
-                  : 'Manual check advised'}
-              </Badge>
-            </div>
-
-            <div className="app-tutor-context">
-              Ask about any step, request a simpler explanation, or turn the verified solution into a hint.
-            </div>
-
             <div className="app-tutor-starters">
               {starterPrompts.map((prompt) => (
                 <button
@@ -111,7 +105,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
               ))}
             </div>
 
-            <ScrollArea className="app-tutor-thread" scrollbars="vertical">
+            <ScrollArea className="app-tutor-thread" scrollbars="both">
               <div className="app-tutor-thread__list">
                 {messages.length > 0 ? messages.map((item, index) => (
                   <div

@@ -1550,6 +1550,7 @@
 .edvera-main-app .stitch-solver-grid__side {
   display: grid;
   gap: 16px;
+  grid-auto-flow: row;
   padding-right: 0;
 }
 
@@ -2102,14 +2103,19 @@
   min-height: 0;
 }
 
-.edvera-main-app .app-tutor-context {
-  background: rgba(248, 250, 252, 0.66);
-  border: 1px solid rgba(125, 91, 69, 0.1);
-  border-radius: 12px;
+.edvera-main-app .app-tutor-summary {
   color: var(--stitch-text-soft);
+  display: flex;
   font-size: 13px;
-  line-height: 1.55;
-  padding: 10px 12px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  line-height: 1.45;
+}
+
+.edvera-main-app .app-tutor-summary span:not(:last-child)::after {
+  color: rgba(125, 91, 69, 0.48);
+  content: '•';
+  margin-left: 10px;
 }
 
 .edvera-main-app .app-tutor-starters {
@@ -2150,8 +2156,8 @@
   border: 1px solid var(--stitch-border);
   border-radius: 14px;
   flex: 1 1 0;
-  height: min(360px, 42vh);
-  min-height: 220px;
+  height: min(340px, 40vh);
+  min-height: 200px;
   overflow: hidden;
 }
 
@@ -2163,14 +2169,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 100%;
   padding: 14px;
+  width: max-content;
 }
 
 .edvera-main-app .app-tutor-message {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(125, 91, 69, 0.12);
   border-radius: 14px;
+  max-width: min(100%, 1000px);
   padding: 12px 14px;
+  width: 100%;
 }
 
 .edvera-main-app .app-tutor-message--student {
@@ -2195,6 +2205,18 @@
   color: var(--stitch-text);
   font-size: 14px;
   line-height: 1.65;
+  min-width: 0;
+}
+
+.edvera-main-app .app-tutor-message__body .katex-display {
+  margin: 0.65em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+
+.edvera-main-app .app-tutor-message__body .katex {
+  text-rendering: auto;
 }
 
 .edvera-main-app .app-tutor-empty {
@@ -2205,7 +2227,7 @@
 }
 
 .edvera-main-app .app-tutor-composer__textarea {
-  min-height: 74px;
+  min-height: 64px;
 }
 
 .edvera-main-app .app-tutor-composer {
