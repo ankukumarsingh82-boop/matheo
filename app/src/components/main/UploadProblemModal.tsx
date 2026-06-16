@@ -19,16 +19,16 @@ type QueuedUpload = { file: File; previewUrl: string | null };
 const MAX_UPLOAD_FILES = 10;
 
 const uploadSolveStages = [
-  'OCR workflow: reading uploaded image/PDF content',
-  'OCR workflow: separating question, student work, and final answer',
-  'LangGraph: classifying class, chapter, topic, and concepts',
-  'LangGraph: retrieving NCERT curriculum context',
-  'LangGraph: retrieving or generating the marking scheme',
-  'LangGraph: loading student profile and personalization context',
-  'LangGraph: solving with the selected curriculum and rubric',
-  'LangGraph: verifying the answer and retrying if needed',
-  'LangGraph: checking descriptive-answer marks and formatting feedback',
-  'LangGraph: recording the learning signal',
+  'Reading uploaded image/PDF content',
+  'Separating question, student work, and final answer',
+  'Classifying class, chapter, topic, and concepts',
+  'Retrieving NCERT curriculum context',
+  'Retrieving or generating the marking scheme',
+  'Loading student profile and personalization context',
+  'Solving with the selected curriculum and rubric',
+  'Verifying the answer and retrying if needed',
+  'Checking descriptive-answer marks and formatting feedback',
+  'Recording the learning signal',
 ];
 
 const manualAddStages = [
