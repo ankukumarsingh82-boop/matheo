@@ -1,5 +1,6 @@
 /* Vedora glyphs — ported from prototype `App onboarding/glyphs.jsx` */
 import { CSSProperties } from 'react';
+import { vedoraLogoUrl } from '../../lib/brandAssets';
 
 type AccentProps = { accent?: string };
 type SizedProps = AccentProps & { size?: number };
@@ -100,7 +101,7 @@ export const Glyph = {
     const style: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8 };
     return (
       <div style={style}>
-        <img alt="" aria-hidden="true" src="/vedora-logo.svg" style={{ borderRadius: 6, height: 28, objectFit: 'cover', width: 34 }} />
+        <img alt="" aria-hidden="true" src={vedoraLogoUrl} style={{ borderRadius: 6, height: 28, objectFit: 'cover', width: 34 }} />
         <span style={{ fontFamily: 'Lora, serif', fontSize: 18, color: accent, letterSpacing: '-0.01em' }}>Vedora</span>
       </div>
     );

@@ -1,6 +1,7 @@
 import { BarChart3, BookOpen, Calculator, CircleHelp, Home, Library, Plus, Search, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { cn } from '@/lib/utils';
 
 type TabId = 'home' | 'learn' | 'solve' | 'notes' | 'mocks';
@@ -54,14 +55,14 @@ export function TabBar({
               <span>{profileInitials}</span>
             </button>
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              <img alt="" aria-hidden="true" className="app-brand-logo" src="/vedora-logo.svg" />
+              <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
               <span>Vedora</span>
             </button>
           </div>
 
           <div className="stitch-classic-topbar__left">
             <button className="stitch-classic-topbar__brand" onClick={() => navigate('/app')} type="button">
-              <img alt="" aria-hidden="true" className="app-brand-logo" src="/vedora-logo.svg" />
+              <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
               <span>Vedora</span>
             </button>
             <label className="stitch-classic-topbar__search" htmlFor="dashboard-search">

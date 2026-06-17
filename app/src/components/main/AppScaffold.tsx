@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { getInitials } from '@/lib/user-name';
 import { cn } from '@/lib/utils';
 
@@ -76,7 +77,7 @@ export function AppTopBar({
         <div className="app-topbar__brand-copy">
           <button className="app-topbar__brand-link" onClick={() => navigate('/app')} type="button">
             <div className="app-topbar__brand-lockup">
-              <img alt="" aria-hidden="true" className="app-brand-logo" src="/vedora-logo.svg" />
+              <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
               <span className="app-topbar__brand">Vedora</span>
             </div>
           </button>
