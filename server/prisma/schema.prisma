@@ -167,6 +167,59 @@ enum ErrorCode {
   LOGIC // logical flow / case separation
   TIME // time shortage / time-pressure collapse
   OTHER // known mistake, but not specific enough yet
+  QUESTION_COPY
+  MISINTERPRETATION
+  MISSING_THEOREM
+  NOTATION
+  INCOMPLETE_REASONING
+  DIAGRAM_READ
+}
+
+enum ClassEnrollmentStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum KnowledgeSourceKind {
+  GLOBAL_CURRICULUM
+  NCERT
+  NCERT_EXEMPLAR
+  TEACHER_NOTE
+  TEACHER_PDF
+  TEACHER_LINK
+}
+
+enum KnowledgeSourceScope {
+  GLOBAL
+  TENANT
+  CLASS
+  TEACHER_PRIVATE
+}
+
+enum AssignmentKind {
+  TEXT
+  PDF
+  MIXED
+}
+
+enum AssignmentStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum AssignmentSubmissionStatus {
+  NOT_STARTED
+  SUBMITTED
+  GRADED
+  RETURNED
+}
+
+enum AnswerCopyKind {
+  PDF
+  IMAGE
+  TEXT
+  OCR_TEXT
 }
 
 /// Status of a recurring-mistake pattern — expressed to the student as an "improvable state", not a fixed ability.
@@ -266,32 +319,32 @@ enum CountryCode {
 // ---------- USER ----------
 
 model User {
-  id            String       @id @default(uuid())
-  email         String       @unique
-  passwordHash  String
-  name          String // e.g., Arjun
-  examDate      DateTime // exam date → D-day calculation
-  targetGrade   Int // target grade (1~9)
+  id              String       @id @default(uuid())
+  email           String       @unique
+  passwordHash    String
+  name            String // e.g., Arjun
+  examDate        DateTime // exam date → D-day calculation
+  targetGrade     Int // target grade (1~9)
   /// Grade selected at signup — used to recommend / filter units. Nullable for backward compatibility with existing users.
-  gradeLevel    GradeLevel?  @default(CLASS_12)
+  gradeLevel      GradeLevel?  @default(CLASS_12)
   /// User country — determines curriculum / currency / date format. Defaults to GLOBAL when unspecified.
-  country       CountryCode  @default(IN)
+  country         CountryCode  @default(IN)
   /// School level — corresponds to the spec's Student.schoolLevel. Derivable from gradeLevel, but storing it explicitly simplifies analytics.
-  schoolLevel   SchoolLevel?
+  schoolLevel     SchoolLevel?
   /// Study goal — onboarding screen 05. NULL = unspecified (legacy users).
-  studyGoal     StudyGoal?
+  studyGoal       StudyGoal?
   /// Role — basis for the spec §1 split UI of student / parent / teacher / admin. Defaults to STUDENT.
-  role          UserRole     @default(STUDENT)
+  role            UserRole     @default(STUDENT)
   /// Parent-child mapping (Parent → Student.id). Used only when role is PARENT.
   /// (Future phase: when a parent manages multiple children, split into a dedicated ParentChildLink model)
-  childOfUserId String?
+  childOfUserId   String?
   /// Academy / institution (multi-tenant). null = solo student.
-  tenantId      String?
+  tenantId        String?
   /// Soft delete — null means active user. If set, authentication is blocked but analytics assets are preserved.
-  deletedAt     DateTime?
+  deletedAt       DateTime?
   emailVerifiedAt DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   tenant Tenant? @relation(fields: [tenantId], references: [id])
 
@@ -314,10 +367,17 @@ model User {
   llmAnalysisLogs         LLMAnalysisLog[]
   recommendationLogs      RecommendationLog[]
   feedbacks               Feedback[]
-  teacherOverridesGiven   TeacherOverride[]     @relation("TeacherOverrider")
-  teacherOverridesApplied TeacherOverride[]     @relation("StudentTarget")
-  uploadedIngestJobs      ContentIngestJob[]    @relation("UploadedIngestJobs")
-  reviewedDrafts          ContentDraft[]        @relation("ReviewedDrafts")
+  teacherOverridesGiven   TeacherOverride[]      @relation("TeacherOverrider")
+  teacherOverridesApplied TeacherOverride[]      @relation("StudentTarget")
+  uploadedIngestJobs      ContentIngestJob[]     @relation("UploadedIngestJobs")
+  reviewedDrafts          ContentDraft[]         @relation("ReviewedDrafts")
+  teachingClasses         TeacherClass[]         @relation("ClassTeacher")
+  classEnrollments        ClassEnrollment[]      @relation("StudentEnrollments")
+  createdAssignments      ClassAssignment[]      @relation("AssignmentCreator")
+  assignmentSubmissions   AssignmentSubmission[]
+  teacherKnowledgeItems   ClassKnowledgeItem[]   @relation("KnowledgeCreator")
+  uploadedAnswerCopies    StudentAnswerCopy[]    @relation("AnswerCopyUploader")
+  classAnnouncements      ClassAnnouncement[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -515,12 +575,13 @@ model Attempt {
   mockExamResultId    String?
   createdAt           DateTime       @default(now())
 
-  user            User             @relation(fields: [userId], references: [id])
-  problem         Problem          @relation(fields: [problemId], references: [id])
-  choice          ProblemChoice?   @relation(fields: [choiceId], references: [id])
-  studySession    StudySession?    @relation(fields: [studySessionId], references: [id])
-  mockExamResult  MockExamResult?  @relation(fields: [mockExamResultId], references: [id])
+  user            User                @relation(fields: [userId], references: [id])
+  problem         Problem             @relation(fields: [problemId], references: [id])
+  choice          ProblemChoice?      @relation(fields: [choiceId], references: [id])
+  studySession    StudySession?       @relation(fields: [studySessionId], references: [id])
+  mockExamResult  MockExamResult?     @relation(fields: [mockExamResultId], references: [id])
   llmAnalysisLogs LLMAnalysisLog[]
+  answerCopies    StudentAnswerCopy[]
 
   @@index([userId, createdAt])
   @@index([userId, problemId])
@@ -767,15 +828,15 @@ model AuthAuditLog {
 }
 
 model OnboardingSession {
-  id            String   @id @default(uuid())
-  userId        String   @unique
-  entryPoint    String   @default("email")
-  currentStep   String   @default("verify")
-  screensViewed String[] @default([])
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  entryPoint    String    @default("email")
+  currentStep   String    @default("verify")
+  screensViewed String[]  @default([])
   draft         Json?
   completedAt   DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -970,7 +1031,188 @@ model Tenant {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  users User[]
+  users          User[]
+  classes        TeacherClass[]
+  knowledgeItems ClassKnowledgeItem[]
+  assignments    ClassAssignment[]
+}
+
+model TeacherClass {
+  id                String      @id @default(uuid())
+  tenantId          String?
+  teacherId         String
+  name              String
+  subject           String      @default("math")
+  gradeLevel        GradeLevel?
+  section           String?
+  description       String?     @db.Text
+  joinCode          String?     @unique
+  joinCodeEnabled   Boolean     @default(true)
+  joinCodeExpiresAt DateTime?
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  archivedAt DateTime?
+
+  tenant  Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  teacher User    @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  enrollments    ClassEnrollment[]
+  knowledgeItems ClassKnowledgeItem[]
+  assignments    ClassAssignment[]
+  announcements  ClassAnnouncement[]
+
+  @@index([tenantId, gradeLevel])
+  @@index([teacherId, archivedAt])
+}
+
+model ClassEnrollment {
+  id        String                @id @default(uuid())
+  classId   String
+  studentId String
+  status    ClassEnrollmentStatus @default(ACTIVE)
+
+  joinedAt   DateTime  @default(now())
+  archivedAt DateTime?
+
+  classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student   User         @relation("StudentEnrollments", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+  @@index([studentId, status])
+  @@index([classId, status])
+}
+
+model ClassKnowledgeItem {
+  id          String               @id @default(uuid())
+  tenantId    String?
+  classId     String?
+  createdById String?
+  kind        KnowledgeSourceKind
+  scope       KnowledgeSourceScope
+  title       String
+  description String?              @db.Text
+  subject     String               @default("math")
+  gradeLevel  GradeLevel?
+  chapter     String?
+  topic       String?
+  sourceLabel String?
+  fileUrl     String?
+  fileName    String?
+  mimeType    String?
+  textContent String?              @db.Text
+  metadata    Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant?       @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  classRoom TeacherClass? @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdBy User?         @relation("KnowledgeCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([scope, kind])
+  @@index([tenantId, gradeLevel])
+  @@index([classId, createdAt])
+  @@index([createdById, createdAt])
+}
+
+model ClassAssignment {
+  id           String           @id @default(uuid())
+  tenantId     String?
+  classId      String
+  createdById  String
+  title        String
+  instructions String           @db.Text
+  kind         AssignmentKind   @default(TEXT)
+  status       AssignmentStatus @default(DRAFT)
+  fileUrl      String?
+  fileName     String?
+  mimeType     String?
+  totalMarks   Float?
+  dueAt        DateTime?
+  publishedAt  DateTime?
+  closedAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdBy User         @relation("AssignmentCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  submissions AssignmentSubmission[]
+
+  @@index([tenantId, status, dueAt])
+  @@index([classId, status, dueAt])
+  @@index([createdById, createdAt])
+}
+
+model AssignmentSubmission {
+  id           String                     @id @default(uuid())
+  assignmentId String
+  studentId    String
+  status       AssignmentSubmissionStatus @default(NOT_STARTED)
+  answerText   String?                    @db.Text
+  marksScored  Float?
+  maxMarks     Float?
+  gradedById   String?
+  teacherNote  String?                    @db.Text
+  submittedAt  DateTime?
+  gradedAt     DateTime?
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  assignment ClassAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  answerCopies StudentAnswerCopy[]
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId, submittedAt])
+  @@index([assignmentId, status])
+}
+
+model StudentAnswerCopy {
+  id           String         @id @default(uuid())
+  submissionId String?
+  attemptId    String?
+  uploadedById String?
+  kind         AnswerCopyKind
+  fileUrl      String?
+  fileName     String?
+  mimeType     String?
+  textContent  String?        @db.Text
+  ocrText      String?        @db.Text
+  pageCount    Int?
+  metadata     Json?
+  createdAt    DateTime       @default(now())
+
+  submission AssignmentSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  attempt    Attempt?              @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  uploadedBy User?                 @relation("AnswerCopyUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([submissionId])
+  @@index([attemptId])
+  @@index([uploadedById, createdAt])
+}
+
+model ClassAnnouncement {
+  id          String    @id @default(uuid())
+  classId     String
+  teacherId   String
+  title       String
+  body        String    @db.Text
+  pinned      Boolean   @default(false)
+  publishedAt DateTime  @default(now())
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher   User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([classId, pinned, publishedAt])
+  @@index([teacherId, createdAt])
 }
 
 /// Concept — the heart of the recommendation engine.
