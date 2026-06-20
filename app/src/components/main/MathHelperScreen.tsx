@@ -399,7 +399,7 @@ export function MathHelperScreen() {
               {error ? <div className="stitch-inline-error">{error}</div> : null}
             </section>
 
-            {solveResults.length ? (
+            {solveResults.length || (ocrSolve.isPending && uploadExpectedCount) ? (
               <div style={{ display: 'grid', gap: 16 }}>
                 {solveResults.map((item, index) => (
                   <SolveResultPanel
@@ -411,7 +411,7 @@ export function MathHelperScreen() {
                     title={expectedResultCount > 1 ? `Solved upload ${index + 1}` : undefined}
                   />
                 ))}
-                {ocrSolve.isPending && pendingUploadResults > 0 ? (
+                {ocrSolve.isPending && (pendingUploadResults > 0 || !solveResults.length) ? (
                   <PendingSolvePanel count={pendingUploadResults} solved={solveResults.length} />
                 ) : null}
               </div>

@@ -521,9 +521,13 @@ export class MathHelperService {
       node: "record_wrong_note",
       stage: "Backend: saving wrong-note feedback when needed",
     };
-    const finalItems = streamedItems.length
-      ? streamedItems.sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
-      : response.items;
+    const finalItems = await this.mergeOcrMarkedItems(
+      userId,
+      response.items,
+      streamedItems,
+      classLevel,
+      dto,
+    );
     const savedWrongNote = finalItems?.length
       ? finalItems.some((item) => item.savedWrongNote)
       : await this.recordOcrMarkedAttempt(
@@ -568,6 +572,41 @@ export class MathHelperService {
       savedWrongNote,
       message: this.ocrMarkMessage(item.result, item.extracted, savedWrongNote),
     };
+  }
+
+  private async mergeOcrMarkedItems(
+    userId: string,
+    finalItems: WrongNoteOcrMarkItem[] | undefined,
+    streamedItems: WrongNoteOcrMarkItem[],
+    classLevel?: number,
+    fallback: { question?: string; studentAnswer?: string } = {},
+  ): Promise<WrongNoteOcrMarkItem[] | undefined> {
+    const merged = new Map<string, WrongNoteOcrMarkItem>();
+    for (const item of streamedItems) {
+      merged.set(this.ocrMarkedItemKey(item), item);
+    }
+
+    for (const item of finalItems ?? []) {
+      const key = this.ocrMarkedItemKey(item);
+      if (!merged.has(key)) {
+        merged.set(
+          key,
+          item.savedWrongNote === undefined
+            ? await this.decorateOcrMarkedItem(userId, item, classLevel, fallback)
+            : item,
+        );
+      }
+    }
+
+    const items = [...merged.values()].sort(
+      (a, b) => (a.index ?? 0) - (b.index ?? 0),
+    );
+    return items.length ? items : undefined;
+  }
+
+  private ocrMarkedItemKey(item: WrongNoteOcrMarkItem): string {
+    if (item.index !== undefined) return `index:${item.index}`;
+    return `question:${item.extracted?.question ?? ""}`;
   }
 
   private async requestOcrMark(

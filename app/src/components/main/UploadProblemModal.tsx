@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { UploadAnalysisResult } from '../../lib/queries';
 import { createManualWrongNote } from '../../lib/mutations';
-import { ocrSolveMathHelperStream } from '../../lib/mathHelper';
+import { ocrSolveMathHelperStream, type MathHelperOcrSolveItem } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
 import { AiStageNotice } from '../AiStageNotice';
@@ -20,7 +20,7 @@ const MAX_UPLOAD_FILES = 10;
 
 const uploadSolveStages = [
   'Reading uploaded image/PDF content',
-  'Separating question, student work, and final answer',
+  'Separating question-answer pairs',
   'Classifying class, chapter, topic, and concepts',
   'Retrieving NCERT curriculum context',
   'Retrieving or generating the marking scheme',
@@ -46,6 +46,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const [manualBusy, setManualBusy] = useState(false);
   const [manualError, setManualError] = useState<string | null>(null);
   const [result, setResult] = useState<UploadAnalysisResult | null>(null);
+  const [streamedResults, setStreamedResults] = useState<MathHelperOcrSolveItem[]>([]);
+  const [uploadExpectedCount, setUploadExpectedCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
   const [aiStage, setAiStage] = useState<string | null>(null);
@@ -57,6 +59,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
     if (!accepted.length) return;
     setError(null);
     setResult(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
     setAiStage(null);
     setUploads((current) => {
       const seen = new Set(current.map((item) => fileKey(item.file)));
@@ -83,6 +87,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
 
   const removeFile = (index: number) => {
     setResult(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
     setAiStage(null);
     setUploads((current) => {
       current[index]?.previewUrl && URL.revokeObjectURL(current[index].previewUrl!);
@@ -94,6 +100,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
     uploads.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
     setUploads([]);
     setResult(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
     setAiStage(null);
   };
 
@@ -107,6 +115,8 @@ export function UploadProblemModal({ open, onClose }: Props) {
       setPhase('pick');
       setTab('ai');
       setResult(null);
+      setStreamedResults([]);
+      setUploadExpectedCount(null);
       setError(null);
       setManualError(null);
       setManualBusy(false);
@@ -142,28 +152,46 @@ export function UploadProblemModal({ open, onClose }: Props) {
 
   if (!open) return null;
 
+  function handleUploadStage(stage: string) {
+    setAiStage(stage);
+    const match = stage.match(/Solving\s+(\d+)\s+extracted question-answer pair/i);
+    if (match) setUploadExpectedCount(Number(match[1]));
+  }
+
+  function invalidateWrongNotes() {
+    qc.invalidateQueries({ queryKey: ['wn-list'] });
+    qc.invalidateQueries({ queryKey: ['wn-stats'] });
+    qc.invalidateQueries({ queryKey: ['wn-recent'] });
+  }
+
   const analyze = async () => {
     if (!uploads.length) return;
     setPhase('analyzing');
     setError(null);
     setAiStage(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
     try {
       const r = await ocrSolveMathHelperStream({
         files: uploads.map((item) => item.file),
         studentAnswer: studentAnswer.trim() || undefined,
-      }, setAiStage);
+      }, handleUploadStage, (item) => {
+        setStreamedResults((current) => appendUniqueUploadItem(current, item));
+        if (item.savedWrongNote) invalidateWrongNotes();
+      });
       setResult(r);
+      setStreamedResults((current) => getUploadResultItems(r).reduce((items, item) => appendUniqueUploadItem(items, item), current));
       if (r.savedWrongNote) {
-        qc.invalidateQueries({ queryKey: ['wn-list'] });
-        qc.invalidateQueries({ queryKey: ['wn-stats'] });
-        qc.invalidateQueries({ queryKey: ['wn-recent'] });
+        invalidateWrongNotes();
       }
       setAiStage(null);
+      setUploadExpectedCount(null);
       setPhase('result');
     } catch (e) {
       const msg = extractErrorMessage(e) ?? 'Upload failed';
       setError(msg);
       setAiStage(null);
+      setUploadExpectedCount(null);
       setPhase('error');
     }
   };
@@ -171,12 +199,17 @@ export function UploadProblemModal({ open, onClose }: Props) {
   const retry = () => {
     setPhase('pick');
     setError(null);
+    setResult(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
   };
 
   const selectTab = (nextTab: Tab) => {
     setTab(nextTab);
     setPhase('pick');
     setResult(null);
+    setStreamedResults([]);
+    setUploadExpectedCount(null);
     setError(null);
     setManualError(null);
     setAiStage(null);
@@ -287,7 +320,14 @@ export function UploadProblemModal({ open, onClose }: Props) {
           />
         )}
 
-        {phase === 'analyzing' && <AnalyzingPhase aiStage={aiStage} fileName={uploadSummary(uploads)} />}
+        {phase === 'analyzing' && (
+          <AnalyzingPhase
+            aiStage={aiStage}
+            expectedCount={uploadExpectedCount}
+            fileName={uploadSummary(uploads)}
+            results={streamedResults}
+          />
+        )}
 
         {phase === 'result' && result && (
           <ResultPhase
@@ -633,10 +673,21 @@ function uploadSummary(uploads: QueuedUpload[]) {
   return `${uploads.length} files: ${uploads.slice(0, 2).map((item) => item.file.name).join(', ')}${uploads.length > 2 ? '…' : ''}`;
 }
 
-function AnalyzingPhase({ aiStage, fileName }: { aiStage: string | null; fileName: string }) {
+function AnalyzingPhase({
+  aiStage,
+  expectedCount,
+  fileName,
+  results,
+}: {
+  aiStage: string | null;
+  expectedCount: number | null;
+  fileName: string;
+  results: MathHelperOcrSolveItem[];
+}) {
+  const pendingCount = Math.max((expectedCount ?? 0) - results.length, 0);
   return (
     <div style={{ padding: '34px 8px', textAlign: 'center' }}>
-      <div style={{ fontSize: 14, fontWeight: 600 }}>Analyzing the problem</div>
+      <div style={{ fontSize: 14, fontWeight: 600 }}>{expectedCount && expectedCount > 1 ? `Analyzing ${expectedCount} problems` : 'Analyzing the problem'}</div>
       <div style={{ fontSize: 12, color: 'var(--p-muted)', marginTop: 4 }}>
         {fileName}
       </div>
@@ -648,6 +699,14 @@ function AnalyzingPhase({ aiStage, fileName }: { aiStage: string | null; fileNam
         compact
         style={{ marginTop: 14, textAlign: 'left' }}
       />
+      {(results.length > 0 || pendingCount > 0) && (
+        <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left' }}>
+          {results.map((item, index) => (
+            <ResultCard key={`${item.index ?? index}-${item.extracted?.question ?? item.result.answer}`} item={item} title={`Solved ${index + 1}`} />
+          ))}
+          {pendingCount > 0 && <PendingResultCard count={pendingCount} solved={results.length} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -659,55 +718,19 @@ function ResultPhase({
   onRetry: () => void;
   onClose: () => void;
 }) {
-  const solve = result.result;
-  const checked = solve.isStudentCorrect !== undefined && solve.isStudentCorrect !== null;
-  const hasStudentWork = result.extracted?.hasStudentWork === true;
-  const problemText = result.extracted?.question || result.extractedText;
+  const items = getUploadResultItems(result);
   return (
     <div>
-      <Section label="Problem">
-        <MathText text={problemText} />
-      </Section>
-
-      {hasStudentWork && result.extracted?.studentWork && (
-        <Section label="Student work">
-          <MathText text={result.extracted.studentWork} />
-        </Section>
-      )}
-
-      <Section label="Concept">
-        <MathText text={[solve.detected.chapter, solve.detected.topic].filter(Boolean).join(' · ') || '—'} />
-      </Section>
-
-      <MarkingFeedback marking={solve.stepwiseMarking} />
-
-      {!hasStudentWork && (solve.steps?.length || solve.explanation) && (
-        <Section label="Reference solution">
-          {solve.steps?.length ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {solve.steps.map((step, i) => (
-                <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
-                  <MathText mode="llm-math" text={step} />
-                </div>
-              ))}
-            </div>
-          ) : <MathText mode="llm-math" text={solve.explanation} />}
-        </Section>
-      )}
-
-      <div style={{
-        background: 'var(--p-primary-tint)', border: '1px solid var(--p-primary)',
-        borderRadius: 10, padding: '10px 14px', marginTop: 12,
-      }}>
-        <div style={{ fontSize: 10.5, letterSpacing: '0.18em', color: 'var(--p-primary)', textTransform: 'uppercase' }}>
-          Answer
-        </div>
-        <div style={{ marginTop: 4, fontSize: 15 }}>
-          <MathText mode="llm-math" text={solve.answer || '—'} />
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {items.map((item, index) => (
+          <ResultCard
+            key={`${item.index ?? index}-${item.extracted?.question ?? item.result.answer}`}
+            item={item}
+            result={result}
+            title={items.length > 1 ? `Solution ${index + 1}` : undefined}
+          />
+        ))}
       </div>
-
-      {(checked || result.message) && <AnalysisBanner result={result} />}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'flex-end' }}>
         <button
@@ -729,6 +752,99 @@ function ResultPhase({
   );
 }
 
+function ResultCard({
+  item,
+  result,
+  title,
+}: {
+  item: MathHelperOcrSolveItem;
+  result?: UploadAnalysisResult;
+  title?: string;
+}) {
+  const solve = item.result;
+  const checked = solve.isStudentCorrect !== undefined && solve.isStudentCorrect !== null;
+  const hasStudentWork = item.extracted?.hasStudentWork === true;
+  const problemText = item.extracted?.question || result?.extractedText || '';
+  return (
+    <div style={{ border: '1px solid var(--p-border)', borderRadius: 12, padding: 12, background: 'var(--p-surface)' }}>
+      {title && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--p-primary)', marginBottom: 8 }}>{title}</div>}
+
+      {problemText && (
+        <Section label="Problem">
+          <MathText mode="llm-math" text={cleanMathText(problemText)} />
+        </Section>
+      )}
+
+      {hasStudentWork && item.extracted?.studentWork && (
+        <Section label="Student work">
+          <MathText mode="llm-math" text={cleanMathText(item.extracted.studentWork)} />
+        </Section>
+      )}
+
+      <Section label="Concept">
+        <MathText text={[solve.detected.chapter, solve.detected.topic].filter(Boolean).join(' · ') || '—'} />
+      </Section>
+
+      <MarkingFeedback marking={solve.stepwiseMarking} />
+
+      {!hasStudentWork && (solve.steps?.length || solve.explanation) && (
+        <Section label="Reference solution">
+          {solve.steps?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {solve.steps.map((step, i) => (
+                <div key={i} style={{ padding: 10, borderRadius: 10, background: 'var(--p-surface-2)', lineHeight: 1.55 }}>
+                  <MathText mode="llm-math" text={cleanMathText(step)} />
+                </div>
+              ))}
+            </div>
+          ) : <MathText mode="llm-math" text={cleanMathText(solve.explanation)} />}
+        </Section>
+      )}
+
+      <div style={{
+        background: 'var(--p-primary-tint)', border: '1px solid var(--p-primary)',
+        borderRadius: 10, padding: '10px 14px', marginTop: 12,
+      }}>
+        <div style={{ fontSize: 10.5, letterSpacing: '0.18em', color: 'var(--p-primary)', textTransform: 'uppercase' }}>
+          Answer
+        </div>
+        <div style={{ marginTop: 4, fontSize: 15 }}>
+          <MathText mode="llm-math" text={cleanMathText(solve.answer || '—')} />
+        </div>
+      </div>
+
+      {(checked || item.message || result?.message) && <AnalysisBanner item={item} result={result} />}
+    </div>
+  );
+}
+
+function PendingResultCard({ count, solved }: { count: number; solved: number }) {
+  return (
+    <div style={{ border: '1px dashed var(--p-border)', borderRadius: 12, padding: 12, background: 'var(--p-bg)', color: 'var(--p-ink-2)' }}>
+      <div style={{ fontSize: 13, fontWeight: 700 }}>{count === 1 ? 'Another solution is coming' : `${count} more solutions are coming`}</div>
+      <div style={{ fontSize: 12, marginTop: 4 }}>{`Solved ${solved} so far.`}</div>
+    </div>
+  );
+}
+
+function getUploadResultItems(result: UploadAnalysisResult): MathHelperOcrSolveItem[] {
+  return result.items?.length
+    ? result.items
+    : [{ index: 0, extracted: result.extracted, result: result.result, savedWrongNote: result.savedWrongNote, message: result.message }];
+}
+
+function appendUniqueUploadItem(items: MathHelperOcrSolveItem[], item: MathHelperOcrSolveItem) {
+  const hasSameItem = items.some((existing) => {
+    if (existing.index !== undefined && item.index !== undefined) return existing.index === item.index;
+    return existing.extracted?.question === item.extracted?.question && existing.result.answer === item.result.answer;
+  });
+  return hasSameItem ? items : [...items, item];
+}
+
+function cleanMathText(text: string) {
+  return text.replace(/\\\\([()[\]])/g, '\\$1');
+}
+
 function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result']['stepwiseMarking'] }) {
   if (!marking) return null;
   const missing = marking.missingSteps ?? [];
@@ -739,22 +855,22 @@ function MarkingFeedback({ marking }: { marking: UploadAnalysisResult['result'][
       <div style={{ padding: 12, borderRadius: 10, background: allPresent ? '#E8F5E9' : '#FFF8E1', border: '1px solid #EAD8A4', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ fontSize: 13, lineHeight: 1.55 }}>
           <strong>{marking.awardedMarks ?? 0}/{marking.totalMarks ?? 0} marks</strong>{' '}
-          <MathText mode="llm-math" text={allPresent ? 'All required steps are present for full marks.' : (marking.overallFeedback ?? '')} />
+          <MathText mode="llm-math" text={cleanMathText(allPresent ? 'All required steps are present for full marks.' : (marking.overallFeedback ?? ''))} />
         </div>
         {missing.length > 0 && <FeedbackList title="Steps to add" items={missing} />}
         {!allPresent && satisfied.length > 0 && <FeedbackList title="Steps present" items={satisfied} />}
-        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText mode="llm-math" text={marking.improvementFocus} /></div>}
+        {marking.improvementFocus && <div style={{ fontSize: 12.5, color: '#9A6A00' }}><MathText mode="llm-math" text={cleanMathText(marking.improvementFocus)} /></div>}
       </div>
     </Section>
   );
 }
 
-function AnalysisBanner({ result }: { result: UploadAnalysisResult }) {
-  const solve = result.result;
+function AnalysisBanner({ item, result }: { item: MathHelperOcrSolveItem; result?: UploadAnalysisResult }) {
+  const solve = item.result;
   const marking = solve.stepwiseMarking;
   const allPresent = isAllPresent(marking);
-  const needsReview = result.savedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
-  const text = result.message
+  const needsReview = item.savedWrongNote || result?.savedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
+  const text = item.message || result?.message
     || (allPresent ? 'Well done. All required steps are present.' : solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer needs review.');
   return (
     <div style={{ marginTop: 12, padding: 10, background: allPresent ? '#E8F5E9' : needsReview ? '#FFF8E1' : '#E8F5E9', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -787,7 +903,7 @@ function FeedbackList({ title, items }: { title: string; items: string[] }) {
     <div>
       <div style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5C6B85', marginBottom: 5 }}>{title}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText mode="llm-math" text={item} /></div>)}
+        {items.map((item, i) => <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }}><MathText mode="llm-math" text={cleanMathText(item)} /></div>)}
       </div>
     </div>
   );

@@ -466,6 +466,7 @@ export type UploadAnalysisResult = {
     confidence?: number;
   };
   result: import('./mathHelper').MathHelperSolveResponse;
+  items?: import('./mathHelper').MathHelperOcrSolveItem[];
   savedWrongNote?: boolean;
   message?: string;
 };
