@@ -11,6 +11,7 @@ import { errorTypeFromErrorCodes } from "../../common/utils/error-classification
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
 import { AttemptsService } from "../attempts/attempts.service";
+import { ConceptResolverService } from "../../common/curriculum/concept-resolver.service";
 import { ChapterTestDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
 import { SolveMathHelperDto } from "./dto/solve-math-helper.dto";
 import { TutorChatDto } from "./dto/tutor-chat.dto";
@@ -28,6 +29,8 @@ type SolveHelperResponse = {
     chapter?: string;
     topic?: string;
     chapterCode?: string | null;
+    topicCode?: string | null;
+    concepts?: string[];
     conceptCodes?: string[];
   };
   answer?: string;
@@ -96,6 +99,7 @@ export class MathHelperService {
     private readonly prisma: PrismaService,
     private readonly attempts: AttemptsService,
     private readonly mathOcr: MathOcrService,
+    private readonly conceptResolver: ConceptResolverService,
   ) {}
 
   async health() {
@@ -161,10 +165,13 @@ export class MathHelperService {
         questionText: question,
         classLevel: response.result?.detected?.classLevel ?? classLevel ?? null,
         chapterCode: response.result?.detected?.chapterCode ?? null,
+        chapter: response.result?.detected?.chapter ?? null,
         topic:
           response.result?.detected?.topic ??
           response.result?.detected?.chapter ??
           null,
+        conceptCodes: response.result?.detected?.conceptCodes ?? [],
+        concepts: response.result?.detected?.concepts ?? [],
         difficultyLevel: 3,
         confidence: response.result?.detected?.chapterCode ? 0.8 : 0,
       };
@@ -183,7 +190,10 @@ export class MathHelperService {
       questionText: question,
       classLevel: response.detected?.classLevel ?? null,
       chapterCode: response.detected?.chapterCode ?? null,
+      chapter: response.detected?.chapter ?? null,
       topic: response.detected?.topic ?? response.detected?.chapter ?? null,
+      conceptCodes: response.detected?.conceptCodes ?? [],
+      concepts: response.detected?.concepts ?? [],
       difficultyLevel: 3,
       confidence: response.detected?.chapterCode ? 0.8 : 0,
     };
@@ -1306,31 +1316,30 @@ export class MathHelperService {
     if (!answer) return null;
 
     const detected = response.detected ?? {};
-    const chapterCode = detected.chapterCode ?? null;
-    const conceptCodes = detected.conceptCodes ?? [];
-
-    const [user, lesson, concepts] = await Promise.all([
+    const [user, resolution] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: userId },
         select: { gradeLevel: true },
       }),
-      chapterCode
-        ? this.prisma.conceptLesson.findUnique({
-            where: { chapterCode },
-            select: { id: true, unitId: true, subUnitId: true },
-          })
-        : Promise.resolve(null),
-      conceptCodes.length > 0
-        ? this.prisma.concept.findMany({
-            where: { code: { in: conceptCodes } },
-            select: { id: true, unitId: true },
-          })
-        : Promise.resolve([]),
+      this.conceptResolver.resolve({
+        userId,
+        classLevel: classLevel ?? detected.classLevel ?? null,
+        chapterCode: detected.chapterCode ?? null,
+        chapter: detected.chapter ?? null,
+        topic: detected.topic ?? null,
+        concepts: detected.concepts ?? [],
+        conceptCodes: detected.conceptCodes ?? [],
+        question,
+        answer: response.answer,
+        explanation: response.explanation,
+        steps: response.steps,
+        markingScheme: response.markingScheme,
+        stepwiseMarking: response.stepwiseMarking,
+      }),
     ]);
 
-    let unitId =
-      lesson?.unitId ?? concepts.find((c) => c.unitId)?.unitId ?? null;
-    let subUnitId = lesson?.subUnitId ?? null;
+    let unitId = resolution.unitId;
+    let subUnitId = resolution.subUnitId;
 
     if (!unitId) {
       const fallbackUnit =
@@ -1382,8 +1391,10 @@ export class MathHelperService {
       return null;
     }
 
-    const conceptText =
+    const detectedConceptText =
       [detected.chapter, detected.topic].filter(Boolean).join(" · ") || null;
+    const conceptText = resolution.conceptText ?? detectedConceptText;
+    const linkedConcepts = resolution.concepts;
     const problem = await this.prisma.problem.create({
       data: {
         source: `AI Solve · Class ${classLevel ?? detected.classLevel ?? "?"}`,
@@ -1406,10 +1417,15 @@ export class MathHelperService {
                 stepwiseMarking: response.stepwiseMarking,
               }
             : undefined,
-        conceptLessonId: lesson?.id ?? null,
+        conceptLessonId: resolution.lesson?.id ?? null,
         concepts:
-          concepts.length > 0
-            ? { create: concepts.map((c) => ({ conceptId: c.id, weight: 1 })) }
+          linkedConcepts.length > 0
+            ? {
+                create: linkedConcepts.map((concept) => ({
+                  conceptId: concept.id,
+                  weight: 1,
+                })),
+              }
             : undefined,
       },
       select: { id: true },

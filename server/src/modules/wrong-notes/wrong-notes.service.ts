@@ -22,12 +22,16 @@ import {
   errorTypeFromErrorCodes,
   normalizeErrorCodes,
 } from "../../common/utils/error-classification.util";
+import { ConceptResolverService } from "../../common/curriculum/concept-resolver.service";
 
 type ManualWrongNoteClassification = {
   questionText?: string;
   chapterCode?: string | null;
+  chapter?: string | null;
   classLevel?: number | null;
   topic?: string | null;
+  conceptCodes?: string[];
+  concepts?: string[];
   difficultyLevel?: number | null;
   confidence?: number | null;
 };
@@ -41,6 +45,7 @@ export class WrongNotesService {
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
     private readonly mathHelper: MathHelperService,
+    private readonly conceptResolver: ConceptResolverService,
   ) {}
 
   getStats(userId: string) {
@@ -271,27 +276,28 @@ export class WrongNotesService {
         "AI classification failed. Please try again.",
       );
     }
-    const lesson = await this.resolveManualClassificationLesson(
-      userId,
-      classification,
-    );
     const classifiedQuestion = classification?.questionText?.trim();
-    const classifiedConcept = await this.resolveManualClassificationConcept(
-      classification,
-    );
-    const fallback = lesson?.unitId || classifiedConcept?.unitId
+    const resolution = await this.conceptResolver.resolve({
+      userId,
+      classLevel: classification.classLevel ?? null,
+      chapterCode: classification.chapterCode ?? null,
+      chapter: classification.chapter ?? null,
+      topic: classification.topic ?? null,
+      conceptCodes: classification.conceptCodes ?? [],
+      concepts: classification.concepts ?? [],
+      question: [question, classifiedQuestion].filter(Boolean).join(" "),
+    });
+    const fallback = resolution.unitId
       ? null
       : await this.resolveManualProblemUnit(userId);
-    const unitId = classifiedConcept?.unitId ?? lesson?.unitId ?? fallback!.unitId;
-    const subUnitId = lesson?.unitId && lesson.unitId === unitId
-      ? lesson.subUnitId ?? null
-      : fallback?.subUnitId ?? null;
+    const unitId = resolution.unitId ?? fallback!.unitId;
+    const subUnitId = resolution.subUnitId ?? fallback?.subUnitId ?? null;
     const classifiedTopic =
-      classifiedConcept?.name ?? classification.topic?.trim() ?? null;
+      resolution.conceptText ?? classification.topic?.trim() ?? null;
     const sourceTitle = classifiedTopic
       ? `Self-added question · ${classifiedTopic}`
-      : lesson?.titleEn
-        ? `Self-added question · ${lesson.titleEn}`
+      : resolution.lesson?.titleEn
+        ? `Self-added question · ${resolution.lesson.titleEn}`
         : "Self-added question";
     const imageUrl = image
       ? `data:${image.mimetype};base64,${image.buffer.toString("base64")}`
@@ -309,9 +315,14 @@ export class WrongNotesService {
         difficultyLevel: this.normalizeDifficultyLevel(
           classification?.difficultyLevel,
         ),
-        conceptLessonId: lesson?.id ?? null,
-        concepts: classifiedConcept
-          ? { create: [{ conceptId: classifiedConcept.id, weight: 1 }] }
+        conceptLessonId: resolution.lesson?.id ?? null,
+        concepts: resolution.concepts.length
+          ? {
+              create: resolution.concepts.map((concept) => ({
+                conceptId: concept.id,
+                weight: 1,
+              })),
+            }
           : undefined,
       },
       select: { id: true },
@@ -339,7 +350,7 @@ export class WrongNotesService {
     return {
       ...note,
       savedWrongNote: true,
-      message: classification.chapterCode
+      message: resolution.matched
         ? "Self-added question saved. AI classified the unit only; no solving or marking was run."
         : "Self-added question saved. AI checked it, but could not confidently match a chapter.",
     };
@@ -454,161 +465,6 @@ export class WrongNotesService {
       select: { id: true },
     });
     return { unitId: unit.id, subUnitId: null };
-  }
-
-  private async resolveManualClassificationLesson(
-    userId: string,
-    classification: ManualWrongNoteClassification,
-  ) {
-    if (classification.chapterCode) {
-      const lesson = await this.prisma.conceptLesson.findUnique({
-        where: { chapterCode: classification.chapterCode },
-        select: { id: true, unitId: true, subUnitId: true, titleEn: true },
-      });
-      if (lesson) return lesson;
-    }
-
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { gradeLevel: true },
-    });
-    const topicText = classification.topic?.trim() ?? "";
-    const queryText = topicText || classification.questionText?.trim() || "";
-    const queryTokens = this.classificationTokens(queryText);
-    if (queryTokens.length === 0) return null;
-
-    const preferredClass = classification.classLevel
-      ? `CLASS_${classification.classLevel}`
-      : user?.gradeLevel ?? null;
-    const lessons = await this.prisma.conceptLesson.findMany({
-      select: {
-        id: true,
-        unitId: true,
-        subUnitId: true,
-        ncertClass: true,
-        titleEn: true,
-        titleKo: true,
-        bigIdeaEn: true,
-      },
-    });
-
-    let best:
-      | { lesson: (typeof lessons)[number]; score: number }
-      | null = null;
-    for (const lesson of lessons) {
-      const normalizedTopic = this.normalizeClassificationText(topicText);
-      const normalizedTitle = this.normalizeClassificationText(lesson.titleEn);
-      const haystackTokens = this.classificationTokens(
-        [lesson.titleEn, lesson.titleKo, lesson.bigIdeaEn].join(" "),
-      );
-      const exactTitleScore =
-        normalizedTopic &&
-        (normalizedTopic.includes(normalizedTitle) ||
-          normalizedTitle.includes(normalizedTopic))
-          ? 10
-          : 0;
-      const baseScore =
-        exactTitleScore +
-        queryTokens.filter((token) => haystackTokens.includes(token)).length;
-      const score =
-        baseScore > 0 && preferredClass === lesson.ncertClass
-          ? baseScore + 2
-          : baseScore;
-      if (score > (best?.score ?? 0)) best = { lesson, score };
-    }
-
-    return best && best.score >= (topicText ? 1 : 2) ? best.lesson : null;
-  }
-
-  private async resolveManualClassificationConcept(
-    classification: ManualWrongNoteClassification,
-  ) {
-    const queryText = [classification.topic, classification.questionText]
-      .filter((value): value is string => !!value?.trim())
-      .join(" ");
-    const queryTokens = this.classificationTokens(queryText);
-    if (queryTokens.length === 0) return null;
-
-    const concepts = await this.prisma.concept.findMany({
-      select: { id: true, name: true, code: true, unitId: true },
-    });
-
-    let best: { concept: (typeof concepts)[number]; score: number } | null =
-      null;
-    const normalizedQuery = this.normalizeClassificationText(
-      classification.topic ?? "",
-    );
-    for (const concept of concepts) {
-      const normalizedName = this.normalizeClassificationText(concept.name);
-      const exactScore =
-        normalizedQuery &&
-        (normalizedQuery.includes(normalizedName) ||
-          normalizedName.includes(normalizedQuery))
-          ? 20
-          : 0;
-      const conceptTokens = this.classificationTokens(
-        [concept.name, concept.code].join(" "),
-      );
-      const score =
-        exactScore +
-        queryTokens.filter((token) => conceptTokens.includes(token)).length;
-      if (score > (best?.score ?? 0)) best = { concept, score };
-    }
-
-    return best && best.score >= 2 && best.concept.unitId ? best.concept : null;
-  }
-
-  private classificationTokens(text: string) {
-    const stopWords = new Set([
-      "find",
-      "given",
-      "question",
-      "solve",
-      "value",
-      "show",
-      "prove",
-      "example",
-      "using",
-      "which",
-      "what",
-      "where",
-    ]);
-    return Array.from(
-      new Set(
-        this.normalizeClassificationText(text)
-          .concat(" ", this.classificationAliases(text))
-          .split(/\s+/)
-          .filter((token) => token.length >= 4 && !stopWords.has(token)),
-      ),
-    );
-  }
-
-  private classificationAliases(text: string) {
-    const normalized = this.normalizeClassificationText(text);
-    const aliases: string[] = [];
-    if (
-      normalized.includes("elevation") ||
-      normalized.includes("depression") ||
-      normalized.includes("height") ||
-      normalized.includes("distance") ||
-      normalized.includes("tangent")
-    ) {
-      aliases.push("angles elevation depression heights distances applications trigonometry height distance right triangle");
-    }
-    if (normalized.includes("inverse") && normalized.includes("trig")) {
-      aliases.push("inverse trigonometric functions");
-    }
-    if (normalized.includes("matrix") || normalized.includes("matrices")) {
-      aliases.push("matrices");
-    }
-    if (normalized.includes("determinant")) {
-      aliases.push("determinants");
-    }
-    return aliases.join(" ");
-  }
-
-  private normalizeClassificationText(text: string) {
-    return text.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
   }
 
   private async classifyManualWrongNote(
