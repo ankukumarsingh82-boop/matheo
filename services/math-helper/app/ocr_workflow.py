@@ -36,6 +36,11 @@ LaTeX formatting rules:
 - Preserve and normalize mathematical notation using LaTeX where possible.
 - Use \\( ... \\) for inline math and \\[ ... \\] for display math in question, studentWork, and studentAnswer.
 - Do not use raw $...$ or $$...$$ delimiters.
+- Every expression containing fractions, powers, roots, matrices, cases, inequalities, equations, vectors, functions, limits, summations, or integrals must be inside valid LaTeX delimiters.
+- Use valid KaTeX-compatible syntax only: powers as x^{{2}} or x^{{n}}, roots as \\sqrt{{x}}, fractions as \\frac{{a}}{{b}}, multiplication as \\times or \\cdot, and matrices as \\begin{{bmatrix}} ... \\end{{bmatrix}}.
+- In matrix/cases/aligned environments, every row separator must be \\\\ and every alignment separator must be &. Do not leave bare table rows outside an environment.
+- If the OCR contains both plain text math and LaTeX for the same expression, keep the valid LaTeX version and drop the plain duplicate.
+- Before returning JSON, audit question, studentWork, and studentAnswer: no malformed LaTeX, no unmatched \\(, \\), \\[, \\], \\begin{{...}}, or \\end{{...}}, and no raw matrix/table rows such as "a & b \\\\ c & d" outside an environment.
 - Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
 
 Return JSON only:
@@ -114,6 +119,11 @@ LaTeX formatting rules:
 - Preserve and normalize mathematical notation using LaTeX where possible.
 - Use \\( ... \\) for inline math and \\[ ... \\] for display math in question, studentWork, and studentAnswer.
 - Do not use raw $...$ or $$...$$ delimiters.
+- Every expression containing fractions, powers, roots, matrices, cases, inequalities, equations, vectors, functions, limits, summations, or integrals must be inside valid LaTeX delimiters.
+- Use valid KaTeX-compatible syntax only: powers as x^{{2}} or x^{{n}}, roots as \\sqrt{{x}}, fractions as \\frac{{a}}{{b}}, multiplication as \\times or \\cdot, and matrices as \\begin{{bmatrix}} ... \\end{{bmatrix}}.
+- In matrix/cases/aligned environments, every row separator must be \\\\ and every alignment separator must be &. Do not leave bare table rows outside an environment.
+- If the OCR contains both plain text math and LaTeX for the same expression, keep the valid LaTeX version and drop the plain duplicate.
+- Before returning JSON, audit question, studentWork, and studentAnswer: no malformed LaTeX, no unmatched \\(, \\), \\[, \\], \\begin{{...}}, or \\end{{...}}, and no raw matrix/table rows such as "a & b \\\\ c & d" outside an environment.
 - Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
 
 Return JSON only:

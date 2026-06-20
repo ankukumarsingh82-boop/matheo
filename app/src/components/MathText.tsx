@@ -61,22 +61,38 @@ function renderInline(src: string): string {
     if (!tk) continue;
     const cls = classify(tk);
     if (cls) {
-      try {
-        parts.push(
-          katex.renderToString(cls.tex, {
-            displayMode: cls.display,
-            throwOnError: false,
-            strict: 'ignore',
-          }),
-        );
-      } catch {
-        parts.push(escapeHtml(tk));
-      }
+      parts.push(renderMathToken(cls.tex, cls.display, tk));
     } else {
       parts.push(escapeHtml(tk).replace(/\n/g, '<br/>'));
     }
   }
   return parts.join('');
+}
+
+function renderMathToken(tex: string, display: boolean, rawToken: string): string {
+  try {
+    return katex.renderToString(tex, {
+      displayMode: display,
+      throwOnError: true,
+      strict: 'ignore',
+    });
+  } catch {
+    if (display) return renderBrokenDisplayMath(tex, rawToken);
+    return escapeHtml(stripMathDelimiters(rawToken));
+  }
+}
+
+function renderBrokenDisplayMath(tex: string, rawToken: string): string {
+  const readable = stripMathDelimiters(rawToken).trim() || tex.trim();
+  return `<span class="math-text__fallback">${escapeHtml(readable).replace(/\n/g, '<br/>')}</span>`;
+}
+
+function stripMathDelimiters(value: string): string {
+  if (value.startsWith('$$') && value.endsWith('$$')) return value.slice(2, -2);
+  if (value.startsWith('$') && value.endsWith('$') && !value.startsWith('$$')) return value.slice(1, -1);
+  if (value.startsWith('\\[') && value.endsWith('\\]')) return value.slice(2, -2);
+  if (value.startsWith('\\(') && value.endsWith('\\)')) return value.slice(2, -2);
+  return value;
 }
 
 function escapeHtml(s: string): string {
