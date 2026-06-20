@@ -11,6 +11,86 @@ class WrongNoteExtraction(BaseModel):
     confidence: float = 0.5
 
 
+class WrongNoteExtractionList(BaseModel):
+    items: list[WrongNoteExtraction] = Field(default_factory=list)
+
+
+async def extract_wrong_note_pairs(
+    ocr_text: str,
+    supplied_question: str | None = None,
+    supplied_student_answer: str | None = None,
+) -> list[dict]:
+    if supplied_question or supplied_student_answer:
+        return [
+            await extract_wrong_note_parts(
+                ocr_text=ocr_text,
+                supplied_question=supplied_question,
+                supplied_student_answer=supplied_student_answer,
+            )
+        ]
+
+    prompt = f"""
+Split this OCR text from a CBSE maths upload into every distinct question and its matching student's working/answer.
+
+LaTeX formatting rules:
+- Preserve and normalize mathematical notation using LaTeX where possible.
+- Use \\( ... \\) for inline math and \\[ ... \\] for display math in question, studentWork, and studentAnswer.
+- Do not use raw $...$ or $$...$$ delimiters.
+- Keep JSON valid: LaTeX must stay inside normal JSON string values, with no markdown code fences.
+
+Return JSON only:
+{{
+  "items": [
+    {{
+      "question": "one original problem statement",
+      "studentWork": "the visible work for this problem, or null",
+      "studentAnswer": "the final answer for this problem, or null",
+      "hasStudentWork": true,
+      "confidence": 0.8
+    }}
+  ]
+}}
+
+Rules:
+- Return one item per distinct question/problem in the upload, preserving the visual/reading order from the OCR.
+- Pair each answer/work block with the question it belongs to. Do not merge unrelated questions into one item.
+- A page or PDF may contain multiple numbered questions, subquestions, and multiple answer blocks.
+- Do not copy the question into studentWork. studentWork is only the student's attempted solution, rough work, final answer, teacher-marked solution, or answer lines for that same question.
+- When a question has no visible student attempt, set studentWork and studentAnswer to null and hasStudentWork to false.
+- If only worked answer sheets are visible, infer the most likely question for each worked answer where possible.
+- Do not include artificial labels such as "File 1" or filenames in question, studentWork, or studentAnswer.
+- Preserve mathematical notation as much as possible, using the LaTeX rules above.
+- If there is only one problem, return exactly one item.
+
+OCR text:
+{ocr_text}
+"""
+
+    try:
+        result = await structured(prompt, WrongNoteExtractionList)
+        items = result.model_dump().get("items") or []
+    except Exception:
+        items = [
+            await extract_wrong_note_parts(
+                ocr_text=ocr_text,
+                supplied_question=supplied_question,
+                supplied_student_answer=supplied_student_answer,
+            )
+        ]
+
+    normalized = [_normalize_extraction_item(item, ocr_text) for item in items]
+    normalized = [item for item in normalized if item.get("question")]
+    if not normalized:
+        normalized = [
+            await extract_wrong_note_parts(
+                ocr_text=ocr_text,
+                supplied_question=supplied_question,
+                supplied_student_answer=supplied_student_answer,
+            )
+        ]
+    return normalized
+
+
 async def extract_wrong_note_parts(
     ocr_text: str,
     supplied_question: str | None = None,
@@ -84,18 +164,22 @@ OCR text:
         data["studentWork"] = supplied_student_answer
         data["studentAnswer"] = supplied_student_answer
         data["hasStudentWork"] = True
+        return data
+    return _normalize_extraction_item(data, ocr_text)
+
+
+def _normalize_extraction_item(data: dict, ocr_text: str) -> dict:
+    student_work = data.get("studentWork")
+    is_answer_sheet = _looks_like_student_work(student_work)
+    if not student_work or (
+        not is_answer_sheet
+        and (_same_text(student_work, data.get("question")) or _same_text(student_work, ocr_text))
+    ):
+        data["studentWork"] = None
+        data["studentAnswer"] = None
+        data["hasStudentWork"] = False
     else:
-        student_work = data.get("studentWork")
-        is_answer_sheet = _looks_like_student_work(student_work)
-        if not student_work or (
-            not is_answer_sheet
-            and (_same_text(student_work, data.get("question")) or _same_text(student_work, ocr_text))
-        ):
-            data["studentWork"] = None
-            data["studentAnswer"] = None
-            data["hasStudentWork"] = False
-        else:
-            data["hasStudentWork"] = True
+        data["hasStudentWork"] = True
     return data
 
 

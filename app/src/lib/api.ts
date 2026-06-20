@@ -176,13 +176,14 @@ export async function post<T>(url: string, body?: any, opts?: { isMultipart?: bo
 
 export type StreamEvent<T> =
   | { type: 'stage'; stage: string; node?: string }
+  | { type: 'item_result'; data: unknown }
   | { type: 'result'; data: T }
   | { type: 'error'; message: string };
 
 export async function postStream<T>(
   url: string,
   body?: BodyInit | Record<string, unknown>,
-  opts: { isMultipart?: boolean; onStage?: (stage: string, node?: string) => void } = {},
+  opts: { isMultipart?: boolean; onStage?: (stage: string, node?: string) => void; onEvent?: (event: StreamEvent<T>) => void } = {},
 ): Promise<T> {
   const headers = new Headers();
   const token = tokens.get();
@@ -214,6 +215,7 @@ export async function postStream<T>(
 
   const readLine = (line: string) => {
     const event = JSON.parse(line) as StreamEvent<T>;
+    opts.onEvent?.(event);
     if (event.type === 'stage') opts.onStage?.(event.stage, event.node);
     if (event.type === 'error') throw new Error(event.message);
     if (event.type === 'result') result = event.data;

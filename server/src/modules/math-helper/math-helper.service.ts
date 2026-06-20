@@ -59,6 +59,15 @@ type WrongNoteOcrMarkResponse = {
     confidence?: number;
   };
   result?: SolveHelperResponse;
+  items?: WrongNoteOcrMarkItem[];
+  savedWrongNote?: boolean;
+  message?: string;
+};
+
+type WrongNoteOcrMarkItem = {
+  index?: number;
+  extracted?: WrongNoteOcrMarkResponse["extracted"];
+  result?: SolveHelperResponse;
   savedWrongNote?: boolean;
   message?: string;
 };
@@ -339,14 +348,25 @@ export class MathHelperService {
     const response = await this.requestOcrMark(files, classLevel, profile, {
       studentAnswer: dto.studentAnswer,
     });
-    const savedWrongNote = await this.recordOcrMarkedAttempt(
-      userId,
-      response,
-      classLevel,
-      {
-        studentAnswer: dto.studentAnswer,
-      },
-    );
+    const decoratedItems = response.items?.length
+      ? await Promise.all(
+          response.items.map((item) =>
+            this.decorateOcrMarkedItem(userId, item, classLevel, {
+              studentAnswer: dto.studentAnswer,
+            }),
+          ),
+        )
+      : undefined;
+    const savedWrongNote = decoratedItems?.length
+      ? decoratedItems.some((item) => item.savedWrongNote)
+      : await this.recordOcrMarkedAttempt(
+          userId,
+          response,
+          classLevel,
+          {
+            studentAnswer: dto.studentAnswer,
+          },
+        );
     const ocr = response.ocr ?? {};
 
     return {
@@ -356,6 +376,7 @@ export class MathHelperService {
       source: ocr.source ?? "azure-openai",
       extracted: response.extracted,
       result: response.result,
+      items: decoratedItems,
       savedWrongNote,
       message: this.ocrMarkMessage(
         response.result,
@@ -394,6 +415,7 @@ export class MathHelperService {
         source: ocr.source ?? "azure-openai",
         extracted: response.extracted,
         result: response.result,
+        items: response.items,
         savedWrongNote: response.savedWrongNote,
         message: response.message,
       },
@@ -417,14 +439,24 @@ export class MathHelperService {
     ]);
 
     const response = await this.requestOcrMark(files, classLevel, profile, dto);
-    const savedWrongNote = await this.recordOcrMarkedAttempt(
-      userId,
-      response,
-      classLevel,
-      dto,
-    );
+    const decoratedItems = response.items?.length
+      ? await Promise.all(
+          response.items.map((item) =>
+            this.decorateOcrMarkedItem(userId, item, classLevel, dto),
+          ),
+        )
+      : undefined;
+    const savedWrongNote = decoratedItems?.length
+      ? decoratedItems.some((item) => item.savedWrongNote)
+      : await this.recordOcrMarkedAttempt(
+          userId,
+          response,
+          classLevel,
+          dto,
+        );
     return {
       ...response,
+      items: decoratedItems,
       savedWrongNote,
       message: this.ocrMarkMessage(
         response.result,
@@ -457,12 +489,22 @@ export class MathHelperService {
 
     const form = this.buildOcrMarkForm(files, classLevel, profile, dto);
     let response: WrongNoteOcrMarkResponse | null = null;
+    const streamedItems: WrongNoteOcrMarkItem[] = [];
     for await (const event of this.requestFormStream(
       "/wrong-notes/ocr-mark/stream",
       form,
     )) {
       if (event?.type === "result") {
         response = event.data as WrongNoteOcrMarkResponse;
+      } else if (event?.type === "item_result") {
+        const item = await this.decorateOcrMarkedItem(
+          userId,
+          event.data as WrongNoteOcrMarkItem,
+          classLevel,
+          dto,
+        );
+        streamedItems.push(item);
+        yield { type: "item_result", data: item };
       } else {
         yield event;
       }
@@ -479,16 +521,22 @@ export class MathHelperService {
       node: "record_wrong_note",
       stage: "Backend: saving wrong-note feedback when needed",
     };
-    const savedWrongNote = await this.recordOcrMarkedAttempt(
-      userId,
-      response,
-      classLevel,
-      dto,
-    );
+    const finalItems = streamedItems.length
+      ? streamedItems.sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+      : response.items;
+    const savedWrongNote = finalItems?.length
+      ? finalItems.some((item) => item.savedWrongNote)
+      : await this.recordOcrMarkedAttempt(
+          userId,
+          response,
+          classLevel,
+          dto,
+        );
     yield {
       type: "result",
       data: {
         ...response,
+        items: finalItems,
         savedWrongNote,
         message: this.ocrMarkMessage(
           response.result,
@@ -496,6 +544,29 @@ export class MathHelperService {
           savedWrongNote,
         ),
       },
+    };
+  }
+
+  private async decorateOcrMarkedItem(
+    userId: string,
+    item: WrongNoteOcrMarkItem,
+    classLevel?: number,
+    fallback: { question?: string; studentAnswer?: string } = {},
+  ): Promise<WrongNoteOcrMarkItem> {
+    const response: WrongNoteOcrMarkResponse = {
+      extracted: item.extracted,
+      result: item.result,
+    };
+    const savedWrongNote = await this.recordOcrMarkedAttempt(
+      userId,
+      response,
+      classLevel,
+      fallback,
+    );
+    return {
+      ...item,
+      savedWrongNote,
+      message: this.ocrMarkMessage(item.result, item.extracted, savedWrongNote),
     };
   }
 

@@ -16,7 +16,7 @@ from graph import solve_math_problem, stream_solve_math_problem
 from assessment_generator import generate_chapter_test, generate_weekly_assessment
 from marking_scheme import seed_pgvector_index
 from math_ocr import extract_math_ocr
-from ocr_workflow import extract_wrong_note_parts
+from ocr_workflow import extract_wrong_note_pairs
 
 load_dotenv()
 
@@ -91,26 +91,25 @@ async def wrong_note_ocr_mark(
         "source": "azure-openai",
         "pages": ocr_parts,
     }
-    extracted = await extract_wrong_note_parts(
+    extracted_items = await extract_wrong_note_pairs(
         ocr_text=ocr["text"],
         supplied_question=question,
         supplied_student_answer=studentAnswer,
     )
     profile = json.loads(studentProfileJson) if studentProfileJson else None
-    result = await solve_math_problem(
-        SolveRequest(
-            classLevel=classLevel,
-            question=extracted["question"],
-            studentAnswer=(
-                extracted.get("studentWork")
-                if extracted.get("hasStudentWork")
-                else None
-            ),
-            studentFinalAnswer=extracted.get("studentAnswer"),
-            studentProfile=profile,
-        )
+    items = await asyncio.gather(
+        *[
+            _solve_extracted_item(item, index, classLevel, profile)
+            for index, item in enumerate(extracted_items)
+        ]
     )
-    return {"ocr": ocr, "extracted": extracted, "result": result}
+    first = items[0]
+    return {
+        "ocr": ocr,
+        "extracted": first["extracted"],
+        "result": first["result"],
+        "items": items,
+    }
 
 
 @app.post("/wrong-notes/ocr-mark/stream")
@@ -156,38 +155,61 @@ async def wrong_note_ocr_mark_stream(
         yield {
             "type": "stage",
             "node": "extract_wrong_note_parts",
-            "stage": "Separating question, student work, and final answer",
+            "stage": "Separating question-answer pairs",
         }
-        extracted = await extract_wrong_note_parts(
+        extracted_items = await extract_wrong_note_pairs(
             ocr_text=ocr["text"],
             supplied_question=question,
             supplied_student_answer=studentAnswer,
         )
         profile = json.loads(studentProfileJson) if studentProfileJson else None
-        result = None
-        async for event in stream_solve_math_problem(
-            SolveRequest(
-                classLevel=classLevel,
-                question=extracted["question"],
-                studentAnswer=(
-                    extracted.get("studentWork")
-                    if extracted.get("hasStudentWork")
-                    else None
-                ),
-                studentFinalAnswer=extracted.get("studentAnswer"),
-                studentProfile=profile,
-            )
-        ):
-            if event.get("type") == "result":
-                result = event.get("data")
-            else:
-                yield event
+        yield {
+            "type": "stage",
+            "node": "solve_extracted_items",
+            "stage": f"Solving {len(extracted_items)} extracted question-answer pair(s)",
+        }
+        tasks = [
+            asyncio.create_task(_solve_extracted_item(item, index, classLevel, profile))
+            for index, item in enumerate(extracted_items)
+        ]
+        items = []
+        for task in asyncio.as_completed(tasks):
+            item_result = await task
+            items.append(item_result)
+            yield {"type": "item_result", "data": item_result}
+        items.sort(key=lambda item: item["index"])
+        first = items[0]
         yield {
             "type": "result",
-            "data": {"ocr": ocr, "extracted": extracted, "result": result},
+            "data": {
+                "ocr": ocr,
+                "extracted": first["extracted"],
+                "result": first["result"],
+                "items": items,
+            },
         }
 
     return StreamingResponse(_ndjson(events()), media_type="application/x-ndjson")
+
+
+async def _solve_extracted_item(
+    extracted: dict,
+    index: int,
+    class_level: int | None,
+    profile: dict | None,
+) -> dict:
+    result = await solve_math_problem(
+        SolveRequest(
+            classLevel=class_level,
+            question=extracted["question"],
+            studentAnswer=(
+                extracted.get("studentWork") if extracted.get("hasStudentWork") else None
+            ),
+            studentFinalAnswer=extracted.get("studentAnswer"),
+            studentProfile=profile,
+        )
+    )
+    return {"index": index, "extracted": extracted, "result": result}
 
 
 async def _ndjson(events):

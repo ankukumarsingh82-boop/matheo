@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AiStageNotice } from '../AiStageNotice';
-import { ocrSolveMathHelperStream, solveMathHelperStream, type MathHelperSolveResponse } from '../../lib/mathHelper';
+import {
+  ocrSolveMathHelperStream,
+  solveMathHelperStream,
+  type MathHelperOcrSolveItem,
+  type MathHelperSolveResponse,
+} from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold } from './AppScaffold';
 import { ConsentPromptCard } from './ConsentPromptCard';
@@ -33,7 +38,7 @@ const typedSolveStages = [
 
 const uploadSolveStages = [
   'OCR workflow: reading uploaded image/PDF content',
-  'OCR workflow: separating question, student work, and final answer',
+  'OCR workflow: separating question-answer pairs',
   ...typedSolveStages,
 ];
 
@@ -80,7 +85,7 @@ export function MathHelperScreen() {
   const [classLevel, setClassLevel] = useState(12);
   const [question, setQuestion] = useState('');
   const [studentAnswer, setStudentAnswer] = useState('');
-  const [solveResult, setSolveResult] = useState<MathHelperSolveResponse | null>(null);
+  const [solveResults, setSolveResults] = useState<MathHelperOcrSolveItem[]>([]);
   const [solveVersion, setSolveVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [aiStage, setAiStage] = useState<string | null>(null);
@@ -98,7 +103,7 @@ export function MathHelperScreen() {
         studentAnswer: studentAnswer.trim() || undefined,
       }, setAiStage),
     onSuccess: (data) => {
-      setSolveResult(data);
+      setSolveResults([{ index: 0, result: data }]);
       if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
       setAiStage(null);
@@ -115,7 +120,13 @@ export function MathHelperScreen() {
         files,
         classLevel,
         studentAnswer: studentAnswer.trim() || undefined,
-      }, setAiStage),
+      }, setAiStage, (item) => {
+        setSolveResults((current) => {
+          if (current.some((existing) => existing.index === item.index)) return current;
+          return [...current, item];
+        });
+        if (item.savedWrongNote) invalidateWrongNotes(queryClient);
+      }),
     onSuccess: (data) => {
       const extractedQuestion = data.extracted?.question?.trim();
       const extractedAnswer = data.extracted?.studentAnswer?.trim();
@@ -123,7 +134,7 @@ export function MathHelperScreen() {
       if (!studentAnswer.trim() && extractedAnswer) {
         setStudentAnswer(extractedAnswer);
       }
-      setSolveResult(data.result);
+      setSolveResults((current) => (current.length ? current : data.items ?? [{ index: 0, extracted: data.extracted, result: data.result }]));
       if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
       setAiStage(null);
@@ -159,11 +170,11 @@ export function MathHelperScreen() {
   );
 
   useEffect(() => {
-    if (!solveResult || !resultPanelRef.current) return;
+    if (!solveResults.length || !resultPanelRef.current) return;
     window.requestAnimationFrame(() => {
       resultPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  }, [solveResult]);
+  }, [solveResults.length]);
 
   function releaseQueuedFiles(items: QueuedFile[]) {
     items.forEach((item) => {
@@ -172,7 +183,7 @@ export function MathHelperScreen() {
   }
 
   function prepareForNewSolve(options?: { clearQuestion?: boolean }) {
-    setSolveResult(null);
+    setSolveResults([]);
     setError(null);
     setAiStage(null);
     setSolveVersion((current) => current + 1);
@@ -210,6 +221,7 @@ export function MathHelperScreen() {
   }
 
   const busy = solve.isPending || ocrSolve.isPending;
+  const solveResult = solveResults[0]?.result ?? null;
   const solvePointers = solveResult ? buildSolveSteps(solveResult) : [];
 
   return (
@@ -370,7 +382,19 @@ export function MathHelperScreen() {
               {error ? <div className="stitch-inline-error">{error}</div> : null}
             </section>
 
-            {solveResult ? <SolveResultPanel data={solveResult} panelRef={resultPanelRef} /> : null}
+            {solveResults.length ? (
+              <div style={{ display: 'grid', gap: 16 }}>
+                {solveResults.map((item, index) => (
+                  <SolveResultPanel
+                    key={`${item.index ?? index}-${item.extracted?.question ?? item.result.answer}`}
+                    data={item.result}
+                    extracted={item.extracted}
+                    panelRef={index === 0 ? resultPanelRef : undefined}
+                    title={solveResults.length > 1 ? `Solved upload ${index + 1}` : undefined}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="stitch-solver-grid__side">
@@ -426,10 +450,14 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
 
 function SolveResultPanel({
   data,
+  extracted,
   panelRef,
+  title,
 }: {
   data: MathHelperSolveResponse;
-  panelRef: RefObject<HTMLElement>;
+  extracted?: MathHelperOcrSolveItem['extracted'];
+  panelRef?: RefObject<HTMLElement>;
+  title?: string;
 }) {
   const checked = data.isStudentCorrect !== undefined && data.isStudentCorrect !== null;
   const allStudentStepsPresent = isCompleteStepwiseMarking(data.stepwiseMarking);
@@ -438,11 +466,16 @@ function SolveResultPanel({
     <section ref={panelRef} className="stitch-surface-card stitch-solver-result" style={{ display: 'grid', gap: 16 }}>
       <div className="stitch-card-title">
         <Lightbulb size={18} />
-        <h2>Verified Answer</h2>
+        <h2>{title ?? 'Verified Answer'}</h2>
       </div>
 
       <div style={{ display: 'grid', gap: 10 }}>
         <span className="stitch-inline-note">{`${data.detected.chapter} · ${data.detected.topic}`}</span>
+        {extracted?.question ? (
+          <div style={{ color: 'rgba(73, 88, 112, 0.94)', lineHeight: 1.6 }}>
+            <MathText mode="llm-math" text={extracted.question} />
+          </div>
+        ) : null}
         <div style={{ color: 'var(--stitch-ink, #1a2436)', fontSize: 'clamp(1.35rem, 2vw, 1.8rem)', lineHeight: 1.25 }}>
           <MathText mode="llm-math" text={data.answer} />
         </div>
