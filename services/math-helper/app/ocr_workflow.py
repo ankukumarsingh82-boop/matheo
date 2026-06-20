@@ -53,8 +53,10 @@ Return JSON only:
 
 Rules:
 - Return one item per distinct question/problem in the upload, preserving the visual/reading order from the OCR.
+- Treat separately numbered/lettered prompts such as 1), 2), Q1, Q2, a), b), c) as separate items when each contains its own problem statement.
 - Pair each answer/work block with the question it belongs to. Do not merge unrelated questions into one item.
 - A page or PDF may contain multiple numbered questions, subquestions, and multiple answer blocks.
+- OCR may contain the same math twice, once as plain text and once as LaTeX. Keep only the clearest version; do not duplicate equivalent equations in question, studentWork, or studentAnswer.
 - Do not copy the question into studentWork. studentWork is only the student's attempted solution, rough work, final answer, teacher-marked solution, or answer lines for that same question.
 - When a question has no visible student attempt, set studentWork and studentAnswer to null and hasStudentWork to false.
 - If only worked answer sheets are visible, infer the most likely question for each worked answer where possible.
@@ -131,6 +133,7 @@ Rules:
 - Separate question text from student working by content, not by upload order. For example, accept solution-question-solution, half-question-with-answer plus continuation, or question appearing after the solution.
 - Combine all visible student working from all files into studentWork in the most logical mathematical order. Do not drop continuation work just because it appears before/after question text.
 - Do not include artificial labels such as "File 1" or filenames in question, studentWork, or studentAnswer.
+- OCR may contain the same math twice, once as plain text and once as LaTeX. Keep only the clearest version; do not duplicate equivalent equations in question, studentWork, or studentAnswer.
 - If the upload is only a student's worked answer sheet and the original question is not separately visible, infer the most likely question from the work when possible, keep the full worked answer in studentWork, and set hasStudentWork to true.
 - If the original question is not clearly separated and no attempted work is visible, use the full OCR text as question and set studentWork to null.
 - If a worked solution or final answer is visible after the question, keep the question separate and put all solution/answer lines in studentWork.
@@ -169,6 +172,10 @@ OCR text:
 
 
 def _normalize_extraction_item(data: dict, ocr_text: str) -> dict:
+    for key in ("question", "studentWork", "studentAnswer"):
+        if isinstance(data.get(key), str):
+            data[key] = _dedupe_repeated_text(data[key])
+
     student_work = data.get("studentWork")
     is_answer_sheet = _looks_like_student_work(student_work)
     if not student_work or (
@@ -181,6 +188,42 @@ def _normalize_extraction_item(data: dict, ocr_text: str) -> dict:
     else:
         data["hasStudentWork"] = True
     return data
+
+
+def _dedupe_repeated_text(value: str) -> str:
+    lines = []
+    seen = set()
+    for raw_line in value.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        line = _collapse_exact_repeated_halves(raw_line.strip())
+        if not line:
+            if lines and lines[-1]:
+                lines.append("")
+            continue
+        compact = _compact(line)
+        if compact and compact in seen:
+            continue
+        seen.add(compact)
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+def _collapse_exact_repeated_halves(value: str) -> str:
+    compact = _compact(value)
+    if len(compact) < 8 or len(compact) % 2:
+        return value
+
+    half = len(compact) // 2
+    if compact[:half] != compact[half:]:
+        return value
+
+    for split_at in range(len(value) // 2 - 3, len(value) // 2 + 4):
+        if split_at <= 0 or split_at >= len(value):
+            continue
+        left = value[:split_at].strip()
+        right = value[split_at:].strip()
+        if _compact(left) == _compact(right):
+            return left
+    return value
 
 
 def _same_text(left: str | None, right: str | None) -> bool:

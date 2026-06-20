@@ -869,8 +869,10 @@ function AnalysisBanner({ item, result }: { item: MathHelperOcrSolveItem; result
   const solve = item.result;
   const marking = solve.stepwiseMarking;
   const allPresent = isAllPresent(marking);
-  const needsReview = item.savedWrongNote || result?.savedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
-  const text = item.message || result?.message
+  const batchMessage = result?.items?.length ? undefined : result?.message;
+  const batchSavedWrongNote = result?.items?.length ? false : result?.savedWrongNote;
+  const needsReview = item.savedWrongNote || batchSavedWrongNote || solve.isStudentCorrect === false || hasLostMarks(marking);
+  const text = item.message || batchMessage
     || (allPresent ? 'Well done. All required steps are present.' : solve.isStudentCorrect ? 'Your answer looks correct.' : 'Your answer needs review.');
   return (
     <div style={{ marginTop: 12, padding: 10, background: allPresent ? '#E8F5E9' : needsReview ? '#FFF8E1' : '#E8F5E9', border: '1px solid #EAD8A4', borderRadius: 8, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 8 }}>

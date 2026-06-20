@@ -1439,6 +1439,7 @@ export class MathHelperService {
   }
 
   private shouldSaveWrongNote(response: SolveHelperResponse): boolean {
+    if (this.isCompleteStepwiseAnswer(response)) return false;
     return (
       response.isStudentCorrect === false ||
       this.hasLostStepMarks(response) ||
