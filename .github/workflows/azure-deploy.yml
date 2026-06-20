@@ -207,19 +207,20 @@ jobs:
             --name "$MATH_HELPER_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
-
+  
   deploy-frontend:
     needs:
       - changes
       - deploy-backend
     if: |
+      always() &&
       (
         (github.event_name == 'workflow_dispatch' && inputs.deploy_frontend) ||
         (github.event_name == 'push' && needs.changes.outputs.frontend == 'true')
       ) &&
       (
-        needs.changes.outputs.backend != 'true' ||
-        needs.deploy-backend.result == 'success'
+        needs.deploy-backend.result == 'success' ||
+        needs.deploy-backend.result == 'skipped'
       )
     runs-on: ubuntu-latest
     permissions:
