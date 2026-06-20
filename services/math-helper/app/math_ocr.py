@@ -29,11 +29,18 @@ async def extract_math_ocr(file: UploadFile) -> dict[str, Any]:
 
     encoded = base64.b64encode(content).decode("ascii")
     input_file = (
-        {"type": "input_file", "filename": filename, "file_data": f"data:application/pdf;base64,{encoded}"}
+        {
+            "type": "input_file",
+            "filename": filename,
+            "file_data": f"data:application/pdf;base64,{encoded}",
+        }
         if is_pdf
-        else {"type": "input_image", "image_url": f"data:{content_type};base64,{encoded}"}
+        else {
+            "type": "input_image",
+            "image_url": f"data:{content_type};base64,{encoded}",
+        }
     )
-    timeout = float(os.getenv("MATH_OCR_TIMEOUT_MS", "180000")) / 1000
+    timeout = float(os.getenv("MATH_OCR_TIMEOUT_MS", "600000")) / 1000
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
             f"{endpoint}/openai/v1/responses?api-version={os.getenv('MATH_OCR_AZURE_API_VERSION', 'preview')}",

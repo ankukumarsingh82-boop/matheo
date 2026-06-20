@@ -89,6 +89,7 @@ export function MathHelperScreen() {
   const [solveVersion, setSolveVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [aiStage, setAiStage] = useState<string | null>(null);
+  const [uploadExpectedCount, setUploadExpectedCount] = useState<number | null>(null);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
@@ -120,11 +121,8 @@ export function MathHelperScreen() {
         files,
         classLevel,
         studentAnswer: studentAnswer.trim() || undefined,
-      }, setAiStage, (item) => {
-        setSolveResults((current) => {
-          if (current.some((existing) => existing.index === item.index)) return current;
-          return [...current, item];
-        });
+      }, handleUploadStage, (item) => {
+        setSolveResults((current) => appendUniqueSolveItem(current, item));
         if (item.savedWrongNote) invalidateWrongNotes(queryClient);
       }),
     onSuccess: (data) => {
@@ -134,15 +132,20 @@ export function MathHelperScreen() {
       if (!studentAnswer.trim() && extractedAnswer) {
         setStudentAnswer(extractedAnswer);
       }
-      setSolveResults((current) => (current.length ? current : data.items ?? [{ index: 0, extracted: data.extracted, result: data.result }]));
+      setSolveResults((current) => {
+        const finalItems = data.items ?? [{ index: 0, extracted: data.extracted, result: data.result, savedWrongNote: data.savedWrongNote, message: data.message }];
+        return finalItems.reduce((items, item) => appendUniqueSolveItem(items, item), current);
+      });
       if (data.savedWrongNote) invalidateWrongNotes(queryClient);
       setError(null);
       setAiStage(null);
+      setUploadExpectedCount(null);
       clearQueuedFiles();
     },
     onError: (mutationError: unknown) => {
       setError(extractErrorMessage(mutationError) ?? 'OCR solve is unavailable right now. Please try again in a moment.');
       setAiStage(null);
+      setUploadExpectedCount(null);
     },
   });
 
@@ -186,6 +189,7 @@ export function MathHelperScreen() {
     setSolveResults([]);
     setError(null);
     setAiStage(null);
+    setUploadExpectedCount(null);
     setSolveVersion((current) => current + 1);
     if (options?.clearQuestion) {
       setQuestion('');
@@ -220,9 +224,22 @@ export function MathHelperScreen() {
     });
   }
 
+  function handleUploadStage(stage: string, node?: string) {
+    setAiStage(stage);
+    const match = stage.match(/Solving\s+(\d+)\s+extracted question-answer pair/i);
+    if (match) {
+      setUploadExpectedCount(Number(match[1]));
+    }
+    if (node === 'extract_wrong_note_parts') {
+      setUploadExpectedCount(null);
+    }
+  }
+
   const busy = solve.isPending || ocrSolve.isPending;
   const solveResult = solveResults[0]?.result ?? null;
   const solvePointers = solveResult ? buildSolveSteps(solveResult) : [];
+  const pendingUploadResults = Math.max((uploadExpectedCount ?? 0) - solveResults.length, 0);
+  const expectedResultCount = uploadExpectedCount ?? solveResults.length;
 
   return (
     <AppScaffold className="stitch-shell--solver" footer={<TabBar />}>
@@ -389,10 +406,14 @@ export function MathHelperScreen() {
                     key={`${item.index ?? index}-${item.extracted?.question ?? item.result.answer}`}
                     data={item.result}
                     extracted={item.extracted}
+                    message={item.message}
                     panelRef={index === 0 ? resultPanelRef : undefined}
-                    title={solveResults.length > 1 ? `Solved upload ${index + 1}` : undefined}
+                    title={expectedResultCount > 1 ? `Solved upload ${index + 1}` : undefined}
                   />
                 ))}
+                {ocrSolve.isPending && pendingUploadResults > 0 ? (
+                  <PendingSolvePanel count={pendingUploadResults} solved={solveResults.length} />
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -412,7 +433,7 @@ export function MathHelperScreen() {
                         <div className="stitch-step-card__body">
                           <h3>{pointer.title}</h3>
                           <p>
-                            <MathText mode="llm-math" text={pointer.body} />
+                            <MathText mode="llm-math" text={cleanMathText(pointer.body)} />
                           </p>
                         </div>
                       </div>
@@ -448,14 +469,42 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ['wn-recent'] });
 }
 
+function appendUniqueSolveItem(items: MathHelperOcrSolveItem[], item: MathHelperOcrSolveItem) {
+  const hasSameItem = items.some((existing) => {
+    if (existing.index !== undefined && item.index !== undefined) return existing.index === item.index;
+    return existing.extracted?.question === item.extracted?.question && existing.result.answer === item.result.answer;
+  });
+  return hasSameItem ? items : [...items, item];
+}
+
+function cleanMathText(text: string) {
+  return text.replace(/\\\\([()[\]])/g, '\\$1');
+}
+
+function PendingSolvePanel({ count, solved }: { count: number; solved: number }) {
+  return (
+    <section className="stitch-surface-card stitch-solver-result" style={{ display: 'grid', gap: 10, opacity: 0.82 }}>
+      <div className="stitch-card-title">
+        <Lightbulb size={18} />
+        <h2>{count === 1 ? 'Another answer is coming' : `${count} more answers are coming`}</h2>
+      </div>
+      <div className="stitch-inline-note">
+        {`Solved ${solved} so far. Remaining question-answer pair${count > 1 ? 's are' : ' is'} still running.`}
+      </div>
+    </section>
+  );
+}
+
 function SolveResultPanel({
   data,
   extracted,
+  message,
   panelRef,
   title,
 }: {
   data: MathHelperSolveResponse;
   extracted?: MathHelperOcrSolveItem['extracted'];
+  message?: string;
   panelRef?: RefObject<HTMLElement>;
   title?: string;
 }) {
@@ -473,17 +522,18 @@ function SolveResultPanel({
         <span className="stitch-inline-note">{`${data.detected.chapter} · ${data.detected.topic}`}</span>
         {extracted?.question ? (
           <div style={{ color: 'rgba(73, 88, 112, 0.94)', lineHeight: 1.6 }}>
-            <MathText mode="llm-math" text={extracted.question} />
+            <MathText mode="llm-math" text={cleanMathText(extracted.question)} />
           </div>
         ) : null}
         <div style={{ color: 'var(--stitch-ink, #1a2436)', fontSize: 'clamp(1.35rem, 2vw, 1.8rem)', lineHeight: 1.25 }}>
-          <MathText mode="llm-math" text={data.answer} />
+          <MathText mode="llm-math" text={cleanMathText(data.answer)} />
         </div>
         {checked ? (
           <div className="stitch-inline-note">
             {data.isStudentCorrect ? 'Your answer matches the verified result.' : 'Your answer needs another pass.'}
           </div>
         ) : null}
+        {message ? <Pill text={message} tone={message.toLowerCase().includes('saved') ? 'warn' : undefined} /> : null}
       </div>
 
       <MarkingFeedback marking={data.stepwiseMarking} />
@@ -491,7 +541,7 @@ function SolveResultPanel({
 
       {!data.steps.length && data.explanation ? (
         <div style={{ color: 'rgba(73, 88, 112, 0.94)', lineHeight: 1.7 }}>
-          <MathText mode="llm-math" text={data.explanation} />
+          <MathText mode="llm-math" text={cleanMathText(data.explanation)} />
         </div>
       ) : null}
 
@@ -530,7 +580,7 @@ function MarkingFeedback({ marking }: { marking: MathHelperSolveResponse['stepwi
         <strong>{`${marking.awardedMarks ?? 0}/${marking.totalMarks ?? 0} marks`}</strong>{' '}
         <MathText
           mode="llm-math"
-          text={allPresent ? 'All required steps are present for full descriptive-answer marks.' : (marking.overallFeedback ?? '')}
+          text={cleanMathText(allPresent ? 'All required steps are present for full descriptive-answer marks.' : (marking.overallFeedback ?? ''))}
         />
       </div>
       {missing.length > 0 ? <MiniList items={missing} title="Steps to add" /> : null}
@@ -574,7 +624,7 @@ function StepList({ items }: { items: string[] }) {
             lineHeight: 1.65,
           }}
         >
-          <MathText mode="llm-math" text={item} />
+          <MathText mode="llm-math" text={cleanMathText(item)} />
         </div>
       ))}
     </div>
@@ -601,7 +651,7 @@ function MiniList({ items, title }: { items?: string[]; title?: string }) {
             }}
           >
             <span style={{ color: 'var(--stitch-accent, #8a4b2a)' }}>•</span>
-            <MathText mode="llm-math" text={item} />
+            <MathText mode="llm-math" text={cleanMathText(item)} />
           </div>
         ))}
       </div>
@@ -622,7 +672,7 @@ function Pill({ text, tone }: { text: string; tone?: 'warn' }) {
         border: `1px solid ${tone === 'warn' ? 'rgba(183, 109, 52, 0.22)' : 'rgba(26, 36, 54, 0.08)'}`,
       }}
     >
-      <MathText mode="llm-math" text={text} />
+      <MathText mode="llm-math" text={cleanMathText(text)} />
     </div>
   );
 }
