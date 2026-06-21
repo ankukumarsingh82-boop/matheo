@@ -1,4 +1,4 @@
-import { get, post } from './api';
+import { del, get, patch, post } from './api';
 
 export type DashboardSummary = {
   todayMinutes: number; todayGoalMinutes: number;
@@ -308,6 +308,149 @@ export const fetchTeacherStudents = () => get<StudentRow[]>('/students/teacher/l
 export const fetchStudentMastery  = (studentId: string) => get<ConceptMastery[]>(`/students/${studentId}/mastery`);
 export const fetchStudentPatterns = (studentId: string) => get<ErrorPatternRow[]>(`/students/${studentId}/error-patterns/active`);
 export const fetchStudentWeekly   = (studentId: string) => get<WeeklyReportListItem[]>(`/students/${studentId}/weekly-reports`);
+
+export type TeacherClassRow = {
+  id: string;
+  name: string;
+  subject: string;
+  gradeLevel: string | null;
+  section: string | null;
+  studentCount: number;
+  assignmentCount: number;
+  pendingSubmissionsCount?: number;
+  joinCode?: string | null;
+  joinCodeEnabled?: boolean;
+  updatedAt: string;
+};
+
+export type ClassKnowledgeItem = {
+  id: string;
+  kind: string;
+  scope: string;
+  title: string;
+  description: string | null;
+  chapter: string | null;
+  topic: string | null;
+  fileUrl: string | null;
+  textContent: string | null;
+  createdAt: string;
+};
+
+export type ClassAssignment = {
+  id: string;
+  title: string;
+  instructions: string;
+  kind: string;
+  status: string;
+  fileUrl: string | null;
+  fileName: string | null;
+  totalMarks: number | null;
+  dueAt: string | null;
+  publishedAt: string | null;
+};
+
+export type ClassAnnouncement = {
+  id: string;
+  classId: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  publishedAt: string;
+  expiresAt: string | null;
+};
+
+export type TeacherStudentAnalytics = {
+  student: { id: string; name: string; email: string; gradeLevel: string | null };
+  assignments: Array<{
+    assignmentId: string;
+    title: string;
+    dueAt: string | null;
+    status: string;
+    submittedAt: string | null;
+    marksScored: number | null;
+    maxMarks: number | null;
+    answerCopies: Array<{
+      id: string;
+      kind: string;
+      fileUrl: string | null;
+      fileName: string | null;
+      textContent: string | null;
+      ocrText: string | null;
+    }>;
+  }>;
+  masteryAttempts: Array<{
+    attemptId: string;
+    problemId: string;
+    source: string;
+    isCorrect: boolean;
+    durationSec: number;
+    errorCodes: string[];
+    stepByStepInput: unknown;
+    createdAt: string;
+  }>;
+  weakConcepts: Array<{ conceptId: string; code: string; name: string; masteryScore: number; trend: string; evidenceCount: number }>;
+  veryWeakConcepts: Array<{ conceptId: string; code: string; name: string; masteryScore: number; trend: string; evidenceCount: number }>;
+  errorPatternProfile: Array<{
+    errorCode: string;
+    frequency: number;
+    recentFrequency: number;
+    severity: string;
+    llmSummary: string | null;
+    concept: { id: string; code: string; name: string };
+  }>;
+};
+
+export type JoinCodePreview = {
+  id: string;
+  name: string;
+  subject: string;
+  gradeLevel: string | null;
+  section: string | null;
+  teacher: { id: string; name: string };
+};
+
+export const fetchTeacherClasses = () => get<TeacherClassRow[]>('/teacher/classes');
+export const createTeacherClass = (body: { name: string; subject?: string; gradeLevel?: string; section?: string; description?: string }) =>
+  post<TeacherClassRow>('/teacher/classes', body);
+export const fetchTeacherClass = (classId: string) => get<TeacherClassRow>(`/teacher/classes/${classId}`);
+export const fetchClassStudents = (classId: string) => get<StudentRow[]>(`/teacher/classes/${classId}/students`);
+export const addStudentToClass = (classId: string, studentId: string) =>
+  post<StudentRow>(`/teacher/classes/${classId}/students`, studentId.includes('@') ? { email: studentId } : { studentId });
+export const removeStudentFromClass = (classId: string, studentId: string) =>
+  del<{ ok: boolean }>(`/teacher/classes/${classId}/students/${studentId}`);
+export const archiveStudentInClass = (classId: string, studentId: string) =>
+  patch(`/teacher/classes/${classId}/students/${studentId}/archive`);
+export const fetchClassKnowledge = (classId: string) => get<ClassKnowledgeItem[]>(`/teacher/classes/${classId}/knowledge`);
+export const fetchGlobalClassKnowledge = (classId: string) => get<ClassKnowledgeItem[]>(`/teacher/classes/${classId}/knowledge/global`);
+export const createClassTextKnowledge = (classId: string, body: { title: string; textContent: string; description?: string; chapter?: string; topic?: string }) =>
+  post<ClassKnowledgeItem>(`/teacher/classes/${classId}/knowledge/text`, body);
+export const fetchClassAssignments = (classId: string) => get<ClassAssignment[]>(`/teacher/classes/${classId}/assignments`);
+export const createClassAssignment = (classId: string, body: { title: string; instructions: string; totalMarks?: number; dueAt?: string | null }) =>
+  post<ClassAssignment>(`/teacher/classes/${classId}/assignments`, body);
+export const publishClassAssignment = (classId: string, assignmentId: string) =>
+  post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/publish`, {});
+export const closeClassAssignment = (classId: string, assignmentId: string) =>
+  post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/close`, {});
+export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
+  get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
+export const fetchClassAnnouncements = (classId: string) =>
+  get<ClassAnnouncement[]>(`/teacher/classes/${classId}/announcements`);
+export const createClassAnnouncement = (classId: string, body: {
+  title: string;
+  body: string;
+  pinned?: boolean;
+  expiresAt?: string | null;
+}) => post<ClassAnnouncement>(`/teacher/classes/${classId}/announcements`, body);
+export const updateClassAnnouncement = (classId: string, announcementId: string, body: Partial<ClassAnnouncement>) =>
+  patch<ClassAnnouncement>(`/teacher/classes/${classId}/announcements/${announcementId}`, body);
+export const deleteClassAnnouncement = (classId: string, announcementId: string) =>
+  del<{ ok: boolean }>(`/teacher/classes/${classId}/announcements/${announcementId}`);
+export const regenerateClassJoinCode = (classId: string) =>
+  post<{ joinCode: string }>(`/teacher/classes/${classId}/join-code/regenerate`, {});
+export const updateClassJoinCode = (classId: string, body: { enabled: boolean; expiresAt?: string | null }) =>
+  patch<{ joinCode: string; joinCodeEnabled: boolean; joinCodeExpiresAt: string | null }>(`/teacher/classes/${classId}/join-code`, body);
+export const previewClassJoinCode = (joinCode: string) => get<JoinCodePreview>(`/classes/join-code/${joinCode}`);
+export const joinClassByCode = (joinCode: string) => post(`/classes/join-code/${joinCode}/join`, {});
 
 // ===== 단건 조회 =====
 export type WrongNoteDetail = WrongNoteCard & { similar: Array<{ id: string; source: string; difficulty: string }> };
