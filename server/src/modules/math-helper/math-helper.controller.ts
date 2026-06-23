@@ -18,6 +18,11 @@ export class MathHelperController {
     return this.service.health();
   }
 
+  @Get('curriculum/chapters')
+  chapters() {
+    return this.service.chapters();
+  }
+
   @Post('solve')
   solve(@CurrentUser('id') userId: string, @Body() dto: SolveMathHelperDto) {
     return this.service.solve(userId, dto);

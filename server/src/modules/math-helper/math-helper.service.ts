@@ -106,6 +106,27 @@ export class MathHelperService {
     return this.request("GET", "/health");
   }
 
+  async chapters() {
+    const lessons = await this.prisma.conceptLesson.findMany({
+      select: {
+        ncertClass: true,
+        chapterNumber: true,
+        chapterCode: true,
+        titleEn: true,
+        titleHi: true,
+      },
+      orderBy: [{ ncertClass: "asc" }, { chapterNumber: "asc" }],
+    });
+
+    return lessons.map((lesson) => ({
+      classLevel: GRADE_TO_CLASS[lesson.ncertClass] ?? null,
+      chapterNumber: lesson.chapterNumber,
+      chapterCode: lesson.chapterCode,
+      titleEn: lesson.titleEn,
+      titleHi: lesson.titleHi,
+    })).filter((lesson) => lesson.classLevel != null);
+  }
+
   async solve(userId: string, dto: SolveMathHelperDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
@@ -720,6 +741,8 @@ export class MathHelperService {
         chapterCode: dto.chapterCode,
         chapter: dto.chapter,
         questionCount: dto.questionCount,
+        difficulty: dto.difficulty,
+        questionType: dto.questionType,
         studentProfile: profile,
       }),
     );
@@ -739,6 +762,8 @@ export class MathHelperService {
       this.withoutUndefined({
         classLevel,
         questionCount: dto.questionCount,
+        difficulty: dto.difficulty,
+        questionType: dto.questionType,
         studentProfile: profile,
       }),
     );

@@ -137,6 +137,41 @@ def _target_difficulties(distribution: dict[str, int], count: int) -> list[int]:
     return targets[:count]
 
 
+def _requested_difficulty_levels(difficulty: Optional[str], count: int, distribution: dict[str, int]) -> list[int]:
+    if difficulty == "easy":
+        return [2] * count
+    if difficulty == "medium":
+        return [3] * count
+    if difficulty == "difficult":
+        return [4] * count
+    return _target_difficulties(distribution, count)
+
+
+def _difficulty_generation_rule(difficulty: Optional[str]) -> str:
+    if difficulty:
+        return f"Every question must be {difficulty}; set difficultyTag to {difficulty} and difficultyLevel accordingly."
+    return "Label each question with difficultyTag: easy, medium, or difficult. Do not force a fixed number in each category."
+
+
+def _question_type_generation_rule(question_type: Optional[str]) -> str:
+    if question_type == "MCQ":
+        return "Every question must be MCQ with exactly four options; the answer must identify the correct option and value."
+    if question_type == "FREE_RESPONSE":
+        return "Every question must be FREE_RESPONSE/descriptive, require steps, and include a stepwise CBSE-style solution. Do not include options."
+    return "Include both MCQ and FREE_RESPONSE questions. MCQs need exactly four options; FREE_RESPONSE questions need stepwise CBSE-style solutions."
+
+
+def _apply_requested_specs(question: dict[str, Any], difficulty: Optional[str], question_type: Optional[str]) -> dict[str, Any]:
+    if difficulty:
+        question["difficultyTag"] = difficulty
+        question["difficultyLevel"] = _difficulty_level_for_tag(difficulty, question.get("difficultyLevel", 3))
+    if question_type:
+        question["questionType"] = question_type
+        if question_type == "FREE_RESPONSE":
+            question["options"] = None
+    return question
+
+
 def _student_sets(profile: dict[str, Any]) -> tuple[set[str], set[str], set[str]]:
     weak = {c.get("conceptCode") for c in profile.get("weakConcepts", []) if c.get("conceptCode")}
     frequent_units = {u.get("unit") for u in profile.get("frequentUnits", []) if u.get("unit")}
@@ -199,6 +234,8 @@ async def _generate_fill_questions(
     concept_codes: list[str],
     chapter: Optional[dict[str, Any]],
     profile: dict[str, Any],
+    difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     if count <= 0:
         return []
@@ -216,7 +253,10 @@ Return JSON only:
       "body": "question text",
       "answer": "final answer",
       "difficultyLevel": 2,
+      "difficultyTag": "easy | medium | difficult",
       "estimatedTimeSec": 90,
+      "questionType": "MCQ | FREE_RESPONSE",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
       "conceptCodes": ["concept code"],
       "hints": ["hint 1"],
       "solution": {{"finalAnswer": "answer", "steps": ["step 1"], "explanation": "short explanation"}}
@@ -229,28 +269,34 @@ Chapter: {chapter}
 Allowed concept codes and names: {concept_names}
 Student profile for adaptation: {profile}
 
+Question specifications:
+- {_difficulty_generation_rule(difficulty)}
+- {_question_type_generation_rule(question_type)}
+
 Use only the provided concept codes. If none are provided, use an empty conceptCodes array. Keep answers concise and include a clear solution object.
 """
     generated = await structured(prompt, GeneratedQuestions)
     questions = []
     for index, question in enumerate(generated.questions[:count], start=1):
         data = question.model_dump()
-        questions.append({
+        questions.append(_apply_requested_specs({
             "questionId": f"AI-{assessment_type}-{index}",
             "source": "AI_GENERATED",
             "classLevel": class_level,
             "chapterCode": chapter.get("chapterCode") if chapter else None,
             "topicCode": None,
             "conceptCodes": data.get("conceptCodes", []),
-            "difficultyLevel": data.get("difficultyLevel", 3),
+            "difficultyLevel": _difficulty_level_for_tag(_normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3)), data.get("difficultyLevel", 3)),
+            "difficultyTag": _normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3)),
             "estimatedTimeSec": data.get("estimatedTimeSec", 60),
-            "questionType": "FREE_RESPONSE",
+            "questionType": _normalize_question_type(data.get("questionType"), data.get("options")),
+            "options": _clean_options(data.get("options")) if _normalize_question_type(data.get("questionType"), data.get("options")) == "MCQ" else None,
             "body": data.get("body"),
             "answer": data.get("answer"),
             "hints": data.get("hints", []),
             "solution": data.get("solution"),
             "adaptiveReason": "generated to complete the adaptive blueprint",
-        })
+        }, difficulty, question_type))
     return questions
 
 
@@ -262,6 +308,8 @@ async def _generate_complete_chapter_questions(
     exam_references: list[dict[str, Any]],
     profile: dict[str, Any],
     requested_count: Optional[int] = None,
+    difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     concept_names = [f"{code}: {_concept_name(code)}" for code in concept_codes]
     target_instruction = (
@@ -312,10 +360,8 @@ Generation rules:
 - {target_instruction}
 - Cover every allowed concept code at least once when concept codes are provided.
 - Include mixed concept questions where the chapter naturally requires them.
-- Include both MCQ and FREE_RESPONSE questions.
-- MCQ questions must include exactly four options and the answer must identify the correct option and value.
-- FREE_RESPONSE questions must require steps and include a stepwise solution aligned with CBSE marking-scheme style.
-- Label each question with difficultyTag: easy, medium, or difficult. Do not force a fixed number in each category.
+- {_question_type_generation_rule(question_type)}
+- {_difficulty_generation_rule(difficulty)}
 - difficultyLevel must match the tag: easy 1-2, medium 3, difficult 4-5.
 - Prefer exam-like phrasing, theorem/application/proof/calculation patterns, and common traps from the references.
 - Adapt extra coverage toward weak concepts and recent wrong-note concepts, but still cover the whole chapter.
@@ -328,8 +374,8 @@ Generation rules:
     for index, question in enumerate(generated.questions, start=1):
         data = question.model_dump()
         tag = _normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3))
-        question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
-        questions.append({
+        generated_question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
+        questions.append(_apply_requested_specs({
             "questionId": f"AI-CHAPTER_TEST-{index}",
             "source": "AI_GENERATED_CHAPTER_EXAM",
             "classLevel": class_level,
@@ -339,14 +385,14 @@ Generation rules:
             "difficultyLevel": _difficulty_level_for_tag(tag, data.get("difficultyLevel", 3)),
             "difficultyTag": tag,
             "estimatedTimeSec": data.get("estimatedTimeSec", 90),
-            "questionType": question_type,
-            "options": _clean_options(data.get("options")) if question_type == "MCQ" else None,
+            "questionType": generated_question_type,
+            "options": _clean_options(data.get("options")) if generated_question_type == "MCQ" else None,
             "body": data.get("body"),
             "answer": data.get("answer"),
             "hints": data.get("hints", []),
             "solution": data.get("solution"),
             "adaptiveReason": "generated from chapter concepts, NCERT references, and CBSE marking-scheme patterns",
-        })
+        }, difficulty, question_type))
     return questions
 
 
@@ -357,6 +403,8 @@ async def _generate_complete_weak_concept_questions(
     exam_references: list[dict[str, Any]],
     profile: dict[str, Any],
     requested_count: Optional[int] = None,
+    difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     concept_names = [f"{code}: {_concept_name(code)}" for code in concept_codes]
     target_instruction = (
@@ -404,10 +452,8 @@ Generation rules:
 - {target_instruction}
 - Cover every weak concept code at least once when possible.
 - The syllabus is only the weak concepts above; do not add unrelated chapter coverage.
-- Include both MCQ and FREE_RESPONSE questions.
-- MCQ questions must include exactly four options and the answer must identify the correct option and value.
-- FREE_RESPONSE questions must require steps and include a stepwise solution aligned with CBSE marking-scheme style.
-- Label each question with difficultyTag: easy, medium, or difficult. Do not force a fixed number in each category.
+- {_question_type_generation_rule(question_type)}
+- {_difficulty_generation_rule(difficulty)}
 - difficultyLevel must match the tag: easy 1-2, medium 3, difficult 4-5.
 - Prefer exam-like phrasing, theorem/application/proof/calculation patterns, and common traps from the references.
 - Use only provided concept codes. If a question is integrative, include all relevant provided codes.
@@ -419,8 +465,8 @@ Generation rules:
     for index, question in enumerate(generated.questions, start=1):
         data = question.model_dump()
         tag = _normalize_difficulty_tag(data.get("difficultyTag"), data.get("difficultyLevel", 3))
-        question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
-        questions.append({
+        generated_question_type = _normalize_question_type(data.get("questionType"), data.get("options"))
+        questions.append(_apply_requested_specs({
             "questionId": f"AI-WEEKLY_ADAPTIVE-{index}",
             "source": "AI_GENERATED_WEAK_CONCEPT_EXAM",
             "classLevel": class_level,
@@ -430,14 +476,14 @@ Generation rules:
             "difficultyLevel": _difficulty_level_for_tag(tag, data.get("difficultyLevel", 3)),
             "difficultyTag": tag,
             "estimatedTimeSec": data.get("estimatedTimeSec", 90),
-            "questionType": question_type,
-            "options": _clean_options(data.get("options")) if question_type == "MCQ" else None,
+            "questionType": generated_question_type,
+            "options": _clean_options(data.get("options")) if generated_question_type == "MCQ" else None,
             "body": data.get("body"),
             "answer": data.get("answer"),
             "hints": data.get("hints", []),
             "solution": data.get("solution"),
             "adaptiveReason": "generated from weak concepts, NCERT references, and CBSE marking-scheme patterns",
-        })
+        }, difficulty, question_type))
     return questions
 
 
@@ -607,6 +653,16 @@ async def generate_chapter_test(req: ChapterTestRequest) -> dict[str, Any]:
         problem for problem in data["problems"].get("problems", [])
         if problem.get("classLevel") == class_level and problem.get("chapterCode") == chapter_code
     ]
+    if req.questionType:
+        candidates = [
+            problem for problem in candidates
+            if _normalize_question_type(problem.get("questionType"), problem.get("options")) == req.questionType
+        ]
+    if req.difficulty:
+        candidates = [
+            problem for problem in candidates
+            if _difficulty_tag(problem.get("difficultyLevel", 3)) == req.difficulty
+        ]
     concept_codes = []
     for topic in chapter.get("topics", []):
         concept_codes.extend(topic.get("conceptCodes", []))
@@ -623,13 +679,15 @@ async def generate_chapter_test(req: ChapterTestRequest) -> dict[str, Any]:
             exam_references=exam_context.get("matches", []),
             profile=profile,
             requested_count=req.questionCount,
+            difficulty=req.difficulty,
+            question_type=req.questionType,
         )
     except Exception:
         selected = []
 
     if not selected:
         fallback_count = req.questionCount or max(12, min(40, len(concept_codes) * 2 or blueprint.get("questionCount", 10)))
-        difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), fallback_count)
+        difficulties = _requested_difficulty_levels(req.difficulty, fallback_count, blueprint.get("difficultyDistribution", {}))
         selected = _select_questions(candidates, fallback_count, difficulties, profile, chapter_code)
         selected.extend(await _generate_fill_questions(
             "CHAPTER_TEST",
@@ -638,7 +696,11 @@ async def generate_chapter_test(req: ChapterTestRequest) -> dict[str, Any]:
             concept_codes,
             chapter,
             profile,
+            req.difficulty,
+            req.questionType,
         ))
+    if req.questionCount:
+        selected = selected[:req.questionCount]
 
     duration_minutes = max(
         blueprint.get("durationMinutes", 20),
@@ -658,8 +720,9 @@ async def generate_chapter_test(req: ChapterTestRequest) -> dict[str, Any]:
             "frequentUnits": profile.get("frequentUnits", []),
             "selectionPolicy": {
                 "mode": "chapter-wide-ai-generation",
-                "coverage": "all chapter concepts with MCQ and descriptive questions",
-                "difficulty": "tagged as easy, medium, or difficult without fixed category quotas",
+                "coverage": "selected chapter concepts",
+                "difficulty": req.difficulty or "tagged as easy, medium, or difficult without fixed category quotas",
+                "questionType": req.questionType or "mixed MCQ and descriptive",
             },
             "markingSchemeSource": exam_context.get("source"),
             "markingSchemeReferences": len(exam_context.get("matches", [])),
@@ -693,6 +756,10 @@ async def generate_weekly_assessment(req: WeeklyAssessmentRequest) -> dict[str, 
     for problem in data["problems"].get("problems", []):
         if req.classLevel and problem.get("classLevel") != req.classLevel:
             continue
+        if req.questionType and _normalize_question_type(problem.get("questionType"), problem.get("options")) != req.questionType:
+            continue
+        if req.difficulty and _difficulty_tag(problem.get("difficultyLevel", 3)) != req.difficulty:
+            continue
         concepts = set(problem.get("conceptCodes", []))
         if not concepts.intersection(weak):
             continue
@@ -717,12 +784,14 @@ async def generate_weekly_assessment(req: WeeklyAssessmentRequest) -> dict[str, 
             exam_references=exam_context.get("matches", []),
             profile=profile,
             requested_count=question_count,
+            difficulty=req.difficulty,
+            question_type=req.questionType,
         )
     except Exception:
         selected = []
 
     if not selected:
-        difficulties = _target_difficulties(blueprint.get("difficultyDistribution", {}), question_count)
+        difficulties = _requested_difficulty_levels(req.difficulty, question_count, blueprint.get("difficultyDistribution", {}))
         selected = _select_questions(candidates, question_count, difficulties, profile)
         selected.extend(await _generate_fill_questions(
             "WEEKLY_ADAPTIVE",
@@ -731,7 +800,10 @@ async def generate_weekly_assessment(req: WeeklyAssessmentRequest) -> dict[str, 
             weak_concept_codes,
             None,
             profile,
+            req.difficulty,
+            req.questionType,
         ))
+    selected = selected[:question_count]
 
     duration_minutes = max(
         blueprint.get("durationMinutes", 30),
@@ -750,8 +822,9 @@ async def generate_weekly_assessment(req: WeeklyAssessmentRequest) -> dict[str, 
             "weakConcepts": profile.get("weakConcepts", []),
             "selectionPolicy": {
                 "mode": "weak-concept-ai-generation",
-                "coverage": "only current weak concepts with MCQ and descriptive questions",
-                "difficulty": "tagged as easy, medium, or difficult without fixed category quotas",
+                "coverage": "only current weak concepts",
+                "difficulty": req.difficulty or "tagged as easy, medium, or difficult without fixed category quotas",
+                "questionType": req.questionType or "mixed MCQ and descriptive",
             },
             "markingSchemeSource": exam_context.get("source"),
             "markingSchemeReferences": len(exam_context.get("matches", [])),

@@ -1,4 +1,7 @@
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
+const difficultyTags = ['easy', 'medium', 'difficult'] as const;
+const questionTypes = ['MCQ', 'FREE_RESPONSE'] as const;
 
 export class ChapterTestDto {
   @IsOptional()
@@ -20,7 +23,16 @@ export class ChapterTestDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(40)
   questionCount?: number;
+
+  @IsOptional()
+  @IsIn(difficultyTags)
+  difficulty?: 'easy' | 'medium' | 'difficult';
+
+  @IsOptional()
+  @IsIn(questionTypes)
+  questionType?: 'MCQ' | 'FREE_RESPONSE';
 }
 
 export class WeeklyAssessmentDto {
@@ -35,4 +47,12 @@ export class WeeklyAssessmentDto {
   @Min(1)
   @Max(40)
   questionCount?: number;
+
+  @IsOptional()
+  @IsIn(difficultyTags)
+  difficulty?: 'easy' | 'medium' | 'difficult';
+
+  @IsOptional()
+  @IsIn(questionTypes)
+  questionType?: 'MCQ' | 'FREE_RESPONSE';
 }

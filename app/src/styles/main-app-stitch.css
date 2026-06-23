@@ -2442,6 +2442,53 @@
   text-transform: uppercase;
 }
 
+.edvera-main-app .stitch-test-config-card {
+  cursor: default;
+}
+
+.edvera-main-app .stitch-test-config-card__grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.edvera-main-app .stitch-test-config-card__grid--chapter {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.edvera-main-app .stitch-test-config-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-test-config-card__field--wide {
+  grid-column: span 2;
+}
+
+.edvera-main-app .stitch-test-config-card__field span {
+  color: var(--stitch-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-test-config-card__button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.edvera-main-app .stitch-test-config-card__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .edvera-main-app .stitch-generated-page__back {
   align-items: center;
   display: flex;
@@ -2749,8 +2796,14 @@
   .edvera-main-app .stitch-mocks-grid,
   .edvera-main-app .stitch-curriculum-layout__modules,
   .edvera-main-app .stitch-launchpad__grid,
+  .edvera-main-app .stitch-test-config-card__grid,
+  .edvera-main-app .stitch-test-config-card__grid--chapter,
   .edvera-main-app .stitch-stats-grid--4 {
     grid-template-columns: 1fr;
+  }
+
+  .edvera-main-app .stitch-test-config-card__field--wide {
+    grid-column: auto;
   }
 
   .edvera-main-app .stitch-curriculum-header,

@@ -1,4 +1,4 @@
-import { post, postStream } from './api';
+import { get, post, postStream } from './api';
 
 export type MathHelperSolveRequest = {
   classLevel?: number;
@@ -121,6 +121,17 @@ export type MathHelperAssessmentResponse = {
   questions: MathHelperAssessmentQuestion[];
 };
 
+export type MathHelperChapter = {
+  classLevel: number;
+  chapterNumber: number;
+  chapterCode: string;
+  titleEn: string;
+  titleHi?: string | null;
+};
+
+export type AssessmentDifficulty = 'easy' | 'medium' | 'difficult';
+export type AssessmentQuestionType = 'MCQ' | 'FREE_RESPONSE';
+
 export const solveMathHelper = (body: MathHelperSolveRequest) =>
   post<MathHelperSolveResponse>('/math-helper/solve', body);
 
@@ -165,7 +176,17 @@ export const generateChapterTest = (body: {
   chapterCode?: string;
   chapter?: string;
   questionCount?: number;
+  difficulty?: AssessmentDifficulty;
+  questionType?: AssessmentQuestionType;
 }) => post<MathHelperAssessmentResponse>('/math-helper/assessments/chapter-test', body);
 
-export const generateWeeklyAssessment = (body: { classLevel?: number; questionCount?: number }) =>
+export const generateWeeklyAssessment = (body: {
+  classLevel?: number;
+  questionCount?: number;
+  difficulty?: AssessmentDifficulty;
+  questionType?: AssessmentQuestionType;
+}) =>
   post<MathHelperAssessmentResponse>('/math-helper/assessments/weekly', body);
+
+export const fetchMathHelperChapters = () =>
+  get<MathHelperChapter[]>('/math-helper/curriculum/chapters');

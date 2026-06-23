@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { BookOpenCheck, CalendarDays, ClipboardList, TrendingUp } from 'lucide-react';
+import { BookOpenCheck, CalendarDays, ChevronDown, ClipboardList, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { generateChapterTest, generateWeeklyAssessment } from '../../lib/mathHelper';
+import type { AssessmentDifficulty, AssessmentQuestionType } from '../../lib/mathHelper';
+import {
+  fetchMathHelperChapters,
+  generateChapterTest,
+  generateWeeklyAssessment,
+} from '../../lib/mathHelper';
 import { fetchExamResults, fetchMockSummary, fetchTrajectory } from '../../lib/queries';
 import { post } from '../../lib/api';
 import { AppScaffold } from './AppScaffold';
@@ -14,6 +20,9 @@ const examTypes = [
   { kind: 'wrong-redo', title: 'Wrong-note redo', subtitle: 'Rework past misses only.', cta: 'Review' },
   { kind: 'real', title: 'Board Sim', subtitle: 'Full timed simulation.', cta: 'Begin' },
 ] as const;
+
+const classLevels = [7, 8, 9, 10, 11, 12] as const;
+const countOptions = [5, 10, 15, 20, 25, 30, 40] as const;
 
 function formatPercentile(value: number | null | undefined) {
   if (value == null || value <= 0) return '—';
@@ -37,6 +46,32 @@ function shortMockLabel(name: string) {
   return label.length > 18 ? `${label.slice(0, 17)}…` : label;
 }
 
+function ConfigSelect({
+  children,
+  label,
+  onChange,
+  value,
+  wide,
+}: {
+  children: ReactNode;
+  label: string;
+  onChange: (value: string) => void;
+  value: number | string;
+  wide?: boolean;
+}) {
+  return (
+    <label className={wide ? 'stitch-test-config-card__field stitch-test-config-card__field--wide' : 'stitch-test-config-card__field'}>
+      <span>{label}</span>
+      <div className="stitch-select-wrap">
+        <select className="stitch-select" onChange={(event) => onChange(event.target.value)} value={value}>
+          {children}
+        </select>
+        <ChevronDown className="stitch-select__icon" size={16} />
+      </div>
+    </label>
+  );
+}
+
 function backendMessage(error: any) {
   const message = error?.response?.data?.error?.message
     ?? error?.response?.data?.message
@@ -49,13 +84,28 @@ export function MocksScreen() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [weeklyClassLevel, setWeeklyClassLevel] = useState(10);
+  const [weeklyDifficulty, setWeeklyDifficulty] = useState<AssessmentDifficulty>('medium');
+  const [weeklyQuestionType, setWeeklyQuestionType] = useState<AssessmentQuestionType>('MCQ');
+  const [weeklyQuestionCount, setWeeklyQuestionCount] = useState(10);
+  const [chapterClassLevel, setChapterClassLevel] = useState(10);
+  const [chapterCode, setChapterCode] = useState('');
+  const [chapterDifficulty, setChapterDifficulty] = useState<AssessmentDifficulty>('medium');
+  const [chapterQuestionType, setChapterQuestionType] = useState<AssessmentQuestionType>('MCQ');
+  const [chapterQuestionCount, setChapterQuestionCount] = useState(10);
 
   const summary = useQuery({ queryKey: ['mock-summary'], queryFn: fetchMockSummary });
   const trajectory = useQuery({ queryKey: ['traj'], queryFn: fetchTrajectory });
   const results = useQuery({ queryKey: ['exam-results'], queryFn: fetchExamResults });
+  const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
 
   const weeklyTest = useMutation({
-    mutationFn: () => generateWeeklyAssessment({}),
+    mutationFn: () => generateWeeklyAssessment({
+      classLevel: weeklyClassLevel,
+      difficulty: weeklyDifficulty,
+      questionType: weeklyQuestionType,
+      questionCount: weeklyQuestionCount,
+    }),
     onSuccess: (assessment) => {
       setMessage(null);
       navigate('/app/mocks/generated', { state: { assessment, source: 'weekly' } });
@@ -66,8 +116,13 @@ export function MocksScreen() {
   });
 
   const chapterTest = useMutation({
-    mutationFn: ({ classLevel, chapter }: { classLevel: number; chapter: string }) =>
-      generateChapterTest({ classLevel, chapter }),
+    mutationFn: () => generateChapterTest({
+      classLevel: chapterClassLevel,
+      chapterCode,
+      difficulty: chapterDifficulty,
+      questionType: chapterQuestionType,
+      questionCount: chapterQuestionCount,
+    }),
     onSuccess: (assessment) => {
       setMessage(null);
       navigate('/app/mocks/generated', { state: { assessment, source: 'chapter' } });
@@ -82,6 +137,11 @@ export function MocksScreen() {
     if (rows.length < 2) return null;
     return rows[rows.length - 1].score - rows[0].score;
   }, [trajectory.data]);
+
+  const chapterOptions = useMemo(
+    () => (chapters.data ?? []).filter((chapter) => chapter.classLevel === chapterClassLevel),
+    [chapters.data, chapterClassLevel],
+  );
 
   async function startExam(kind: string) {
     if (busy) return;
@@ -104,17 +164,11 @@ export function MocksScreen() {
   }
 
   function startChapterTest() {
-    const classInput = window.prompt('Class level for the chapter test', '10');
-    if (!classInput) return;
-    const classLevel = Number(classInput);
-    if (!Number.isInteger(classLevel) || classLevel < 7 || classLevel > 12) {
-      setMessage('Enter a class level from 7 to 12.');
+    if (!chapterCode) {
+      setMessage('Choose a chapter before generating the chapter-wise test.');
       return;
     }
-
-    const chapter = window.prompt('Chapter name or chapter code');
-    if (!chapter?.trim()) return;
-    chapterTest.mutate({ classLevel, chapter: chapter.trim() });
+    chapterTest.mutate();
   }
 
   const chartRows = trajectory.data ?? [];
@@ -245,33 +299,79 @@ export function MocksScreen() {
           <section className="stitch-launchpad">
             <div className="stitch-launchpad__label">Launchpad</div>
             <div className="stitch-launchpad__grid">
-              <button
-                className="stitch-launch-card"
-                disabled={weeklyTest.isPending || chapterTest.isPending}
-                onClick={() => weeklyTest.mutate()}
-                type="button"
-              >
+              <div className="stitch-launch-card stitch-test-config-card">
                 <div className="stitch-launch-card__title">
                   <CalendarDays size={18} />
                   {weeklyTest.isPending ? 'Preparing...' : 'Weekly Test'}
                 </div>
                 <div className="stitch-launch-card__copy">Adaptive mixed practice from recent weak areas.</div>
-                <div className="stitch-launch-card__cta">Generate →</div>
-              </button>
+                <div className="stitch-test-config-card__grid">
+                  <ConfigSelect label="Class" value={weeklyClassLevel} onChange={(value) => setWeeklyClassLevel(Number(value))}>
+                    {classLevels.map((value) => <option key={value} value={value}>{`Class ${value}`}</option>)}
+                  </ConfigSelect>
+                  <ConfigSelect label="Difficulty" value={weeklyDifficulty} onChange={(value) => setWeeklyDifficulty(value as AssessmentDifficulty)}>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="difficult">Hard</option>
+                  </ConfigSelect>
+                  <ConfigSelect label="Type" value={weeklyQuestionType} onChange={(value) => setWeeklyQuestionType(value as AssessmentQuestionType)}>
+                    <option value="MCQ">MCQ</option>
+                    <option value="FREE_RESPONSE">Descriptive</option>
+                  </ConfigSelect>
+                  <ConfigSelect label="Questions" value={weeklyQuestionCount} onChange={(value) => setWeeklyQuestionCount(Number(value))}>
+                    {countOptions.map((value) => <option key={value} value={value}>{value}</option>)}
+                  </ConfigSelect>
+                </div>
+                <button
+                  className="stitch-launch-card__cta stitch-test-config-card__button"
+                  disabled={weeklyTest.isPending || chapterTest.isPending}
+                  onClick={() => weeklyTest.mutate()}
+                  type="button"
+                >
+                  Generate →
+                </button>
+              </div>
 
-              <button
-                className="stitch-launch-card"
-                disabled={weeklyTest.isPending || chapterTest.isPending}
-                onClick={startChapterTest}
-                type="button"
-              >
+              <div className="stitch-launch-card stitch-test-config-card">
                 <div className="stitch-launch-card__title">
                   <BookOpenCheck size={18} />
                   {chapterTest.isPending ? 'Preparing...' : 'Chapter-wise Test'}
                 </div>
-                <div className="stitch-launch-card__copy">Full chapter paper with MCQ and descriptive questions.</div>
-                <div className="stitch-launch-card__cta">Generate →</div>
-              </button>
+                <div className="stitch-launch-card__copy">Choose a DB chapter aligned to the selected class.</div>
+                <div className="stitch-test-config-card__grid stitch-test-config-card__grid--chapter">
+                  <ConfigSelect label="Class" value={chapterClassLevel} onChange={(value) => { setChapterClassLevel(Number(value)); setChapterCode(''); }}>
+                    {classLevels.map((value) => <option key={value} value={value}>{`Class ${value}`}</option>)}
+                  </ConfigSelect>
+                  <ConfigSelect label="Chapter" value={chapterCode} onChange={setChapterCode} wide>
+                    <option value="">{chapters.isLoading ? 'Loading chapters...' : 'Select chapter'}</option>
+                    {chapterOptions.map((chapter) => (
+                      <option key={chapter.chapterCode} value={chapter.chapterCode}>
+                        {`${chapter.chapterNumber}. ${chapter.titleEn}`}
+                      </option>
+                    ))}
+                  </ConfigSelect>
+                  <ConfigSelect label="Difficulty" value={chapterDifficulty} onChange={(value) => setChapterDifficulty(value as AssessmentDifficulty)}>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="difficult">Hard</option>
+                  </ConfigSelect>
+                  <ConfigSelect label="Type" value={chapterQuestionType} onChange={(value) => setChapterQuestionType(value as AssessmentQuestionType)}>
+                    <option value="MCQ">MCQ</option>
+                    <option value="FREE_RESPONSE">Descriptive</option>
+                  </ConfigSelect>
+                  <ConfigSelect label="Questions" value={chapterQuestionCount} onChange={(value) => setChapterQuestionCount(Number(value))}>
+                    {countOptions.map((value) => <option key={value} value={value}>{value}</option>)}
+                  </ConfigSelect>
+                </div>
+                <button
+                  className="stitch-launch-card__cta stitch-test-config-card__button"
+                  disabled={weeklyTest.isPending || chapterTest.isPending || !chapterCode}
+                  onClick={startChapterTest}
+                  type="button"
+                >
+                  Generate →
+                </button>
+              </div>
 
               {examTypes.map((type) => (
                 <button

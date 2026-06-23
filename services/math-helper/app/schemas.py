@@ -63,6 +63,8 @@ class ChapterTestRequest(BaseModel):
     chapterCode: Optional[str] = None
     chapter: Optional[str] = None
     questionCount: Optional[int] = Field(default=None, ge=1)
+    difficulty: Optional[str] = Field(default=None, pattern="^(easy|medium|difficult)$")
+    questionType: Optional[str] = Field(default=None, pattern="^(MCQ|FREE_RESPONSE)$")
     studentProfile: Optional[dict[str, Any]] = None
 
 
@@ -70,6 +72,8 @@ class WeeklyAssessmentRequest(BaseModel):
     userId: Optional[str] = None
     classLevel: Optional[int] = Field(default=None, ge=7, le=12)
     questionCount: Optional[int] = Field(default=None, ge=1, le=40)
+    difficulty: Optional[str] = Field(default=None, pattern="^(easy|medium|difficult)$")
+    questionType: Optional[str] = Field(default=None, pattern="^(MCQ|FREE_RESPONSE)$")
     studentProfile: Optional[dict[str, Any]] = None
 
 
