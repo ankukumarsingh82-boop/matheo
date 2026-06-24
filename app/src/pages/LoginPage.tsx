@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Glyph } from '../components/onboarding/Glyph';
 import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
-import { useAuth } from '../context/AuthContext';
+import { getHomePathForRole, useAuth } from '../context/AuthContext';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/auth.css';
@@ -19,7 +19,7 @@ export default function LoginPage() {
   const gsiRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (ready && user) navigate('/app', { replace: true });
+    if (ready && user) navigate(getHomePathForRole(user.role), { replace: true });
   }, [ready, user, navigate]);
 
   const onSubmit = async (event: FormEvent) => {
@@ -28,7 +28,6 @@ export default function LoginPage() {
     setBusy(true);
     try {
       await login(email, password);
-      navigate('/app', { replace: true });
     } catch (error: any) {
       setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Login failed');
     } finally {
@@ -74,7 +73,7 @@ export default function LoginPage() {
           setBusy(true);
           try {
             const result = await loginWithGoogle(resp.credential);
-            navigate(result.onboardingRequired ? '/onboarding?resume=1&from=google' : '/app', { replace: true });
+            navigate(result.onboardingRequired ? '/onboarding?resume=1&from=google' : result.homePath, { replace: true });
           } catch (error: any) {
             setErr(error?.response?.data?.error?.message ?? 'Google sign-in failed');
           } finally {
