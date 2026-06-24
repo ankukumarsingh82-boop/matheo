@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
+import { getHomePathForRole, useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
@@ -160,7 +160,7 @@ export default function OnboardingPage() {
       if (!active) return;
 
       if (session?.completedAt) {
-        navigate('/app', { replace: true });
+        navigate(getHomePathForRole(user.role), { replace: true });
         return;
       }
 
@@ -317,7 +317,7 @@ export default function OnboardingPage() {
       return;
     }
     clearPendingDraft();
-    navigate('/app', { replace: true });
+    navigate(result.homePath, { replace: true });
   }
 
   function goBackFromOnboardingStart() {
@@ -429,7 +429,7 @@ export default function OnboardingPage() {
                 if (access && refresh) {
                   await establishSession(access, refresh);
                 }
-                navigate('/app', { replace: true });
+                navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
               }}
               onGradeChange={setGrade}
               onLangChange={setFlowLang}
