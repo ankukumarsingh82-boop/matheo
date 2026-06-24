@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScreen';
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
 import { AdminIngestScreen } from '../components/admin/AdminIngestScreen';
+import TeacherRoute from '../components/TeacherRoute';
 import { ConceptLessonScreen } from '../components/main/ConceptLessonScreen';
 import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
@@ -16,6 +17,10 @@ import { NotesListScreen } from '../components/main/NotesListScreen';
 import { ReportScreen } from '../components/main/ReportScreen';
 import { SettingsScreen } from '../components/main/SettingsScreen';
 import { UploadProblemScreen } from '../components/main/UploadProblemModal';
+import JoinClassPage from './JoinClassPage';
+import TeacherClassPage from './TeacherClassPage';
+import TeacherDashboardPage from './TeacherDashboardPage';
+import TeacherStudentAnalyticsPage from './TeacherStudentAnalyticsPage';
 import '../styles/onboarding.css';
 import '../styles/main-app.css';
 import '../styles/main-app-polish.css';
@@ -47,6 +52,31 @@ export default function MainAppPage() {
               <Route path="admin/ingest" element={<AdminIngestScreen />} />
               <Route path="admin/drafts" element={<AdminDraftListScreen />} />
               <Route path="admin/drafts/:id" element={<AdminDraftEditorScreen />} />
+              <Route
+                path="teacher"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/classes/:classId"
+                element={(
+                  <TeacherRoute>
+                    <TeacherClassPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/classes/:classId/students/:studentId"
+                element={(
+                  <TeacherRoute>
+                    <TeacherStudentAnalyticsPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route path="join-class/:joinCode" element={<JoinClassPage />} />
               <Route path="*" element={<Navigate to="." replace />} />
             </Routes>
           </div>
