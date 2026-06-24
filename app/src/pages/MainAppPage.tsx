@@ -3,6 +3,7 @@ import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScre
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
 import { AdminIngestScreen } from '../components/admin/AdminIngestScreen';
 import { ConceptLessonScreen } from '../components/main/ConceptLessonScreen';
+import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
 import { HomeScreen } from '../components/main/HomeScreen';
 import { LearnScreen } from '../components/main/LearnScreen';
@@ -33,6 +34,7 @@ export default function MainAppPage() {
               <Route path="notes" element={<NotesListScreen />} />
               <Route path="mocks" element={<MocksScreen />} />
               <Route path="mocks/generated" element={<GeneratedAssessmentScreen />} />
+              <Route path="mocks/custom-paper" element={<CustomQuestionPaperScreen />} />
               <Route path="solve" element={<MathHelperScreen />} />
               <Route path="helper" element={<MathHelperScreen />} />
               <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { BookOpenCheck, CalendarDays, ChevronDown, ClipboardList, TrendingUp } from 'lucide-react';
+import { BookOpenCheck, CalendarDays, ChevronDown, ClipboardList, LibraryBig, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { AssessmentDifficulty, AssessmentQuestionType } from '../../lib/mathHelper';
 import {
   fetchMathHelperChapters,
+  fetchCustomQuestionPaper,
   generateChapterTest,
   generateWeeklyAssessment,
 } from '../../lib/mathHelper';
@@ -98,6 +99,7 @@ export function MocksScreen() {
   const trajectory = useQuery({ queryKey: ['traj'], queryFn: fetchTrajectory });
   const results = useQuery({ queryKey: ['exam-results'], queryFn: fetchExamResults });
   const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
+  const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
 
   const weeklyTest = useMutation({
     mutationFn: () => generateWeeklyAssessment({
@@ -385,6 +387,21 @@ export function MocksScreen() {
                   <div className="stitch-launch-card__cta">{`${type.cta} →`}</div>
                 </button>
               ))}
+
+              <button
+                className="stitch-launch-card"
+                onClick={() => navigate('/app/mocks/custom-paper')}
+                type="button"
+              >
+                <div className="stitch-launch-card__title">
+                  <LibraryBig size={18} />
+                  Custom Question Paper
+                </div>
+                <div className="stitch-launch-card__copy">
+                  {`${customPaper.data?.questionCount ?? 0} saved questions from generated tests.`}
+                </div>
+                <div className="stitch-launch-card__cta">Open →</div>
+              </button>
             </div>
 
             {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}

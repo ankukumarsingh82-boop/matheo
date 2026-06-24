@@ -121,6 +121,22 @@ export type MathHelperAssessmentResponse = {
   questions: MathHelperAssessmentQuestion[];
 };
 
+export type CustomQuestionPaper = {
+  id: string;
+  title: string;
+  questionCount: number;
+  durationMinutes: number;
+  createdAt: string;
+  updatedAt: string;
+  questions: Array<{
+    id: string;
+    addedAt: string;
+    sourceAssessment?: string | null;
+    sourceType?: string | null;
+    question: MathHelperAssessmentQuestion;
+  }>;
+};
+
 export type MathHelperChapter = {
   classLevel: number;
   chapterNumber: number;
@@ -190,3 +206,12 @@ export const generateWeeklyAssessment = (body: {
 
 export const fetchMathHelperChapters = () =>
   get<MathHelperChapter[]>('/math-helper/curriculum/chapters');
+
+export const fetchCustomQuestionPaper = () =>
+  get<CustomQuestionPaper>('/math-helper/custom-paper');
+
+export const addQuestionToCustomPaper = (body: {
+  question: MathHelperAssessmentQuestion;
+  assessmentTitle?: string;
+  sourceType?: string;
+}) => post<{ added: boolean; reason?: string; paperId: string; itemId: string }>('/math-helper/custom-paper/questions', body);

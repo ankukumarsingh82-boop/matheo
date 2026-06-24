@@ -12,7 +12,7 @@ import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
 import { AttemptsService } from "../attempts/attempts.service";
 import { ConceptResolverService } from "../../common/curriculum/concept-resolver.service";
-import { ChapterTestDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
+import { AddCustomQuestionDto, ChapterTestDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
 import { SolveMathHelperDto } from "./dto/solve-math-helper.dto";
 import { TutorChatDto } from "./dto/tutor-chat.dto";
 
@@ -767,6 +767,94 @@ export class MathHelperService {
         studentProfile: profile,
       }),
     );
+  }
+
+  async customPaper(userId: string) {
+    const paper = await this.defaultCustomPaper(userId);
+    const items = await this.prisma.customQuestionPaperItem.findMany({
+      where: { paperId: paper.id },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const durationMinutes = items.reduce(
+      (total, item) => total + Math.max(1, Math.ceil(item.estimatedTimeSec / 60)),
+      0,
+    );
+
+    return {
+      id: paper.id,
+      title: paper.title,
+      questionCount: items.length,
+      durationMinutes,
+      createdAt: paper.createdAt,
+      updatedAt: paper.updatedAt,
+      questions: items.map((item) => ({
+        id: item.id,
+        addedAt: item.createdAt,
+        sourceAssessment: item.sourceAssessment,
+        sourceType: item.sourceType,
+        question: item.questionJson,
+      })),
+    };
+  }
+
+  async addCustomQuestion(userId: string, dto: AddCustomQuestionDto) {
+    const paper = await this.defaultCustomPaper(userId);
+    const question = dto.question;
+    const body = typeof question.body === "string" ? question.body.trim() : "";
+    if (!body) {
+      throw new HttpException({ message: "question.body is required" }, HttpStatus.BAD_REQUEST);
+    }
+
+    const sourceQuestionId = typeof question.questionId === "string" && question.questionId.trim()
+      ? question.questionId.trim()
+      : null;
+    if (sourceQuestionId) {
+      const existing = await this.prisma.customQuestionPaperItem.findFirst({
+        where: { paperId: paper.id, sourceQuestionId },
+        select: { id: true },
+      });
+      if (existing) return { added: false, reason: "already_added", paperId: paper.id, itemId: existing.id };
+    }
+
+    const item = await this.prisma.customQuestionPaperItem.create({
+      data: {
+        paperId: paper.id,
+        sourceQuestionId,
+        source: typeof question.source === "string" ? question.source : null,
+        sourceAssessment: dto.assessmentTitle ?? null,
+        sourceType: dto.sourceType ?? null,
+        classLevel: typeof question.classLevel === "number" ? question.classLevel : null,
+        chapterCode: typeof question.chapterCode === "string" ? question.chapterCode : null,
+        topicCode: typeof question.topicCode === "string" ? question.topicCode : null,
+        questionType: typeof question.questionType === "string" ? question.questionType : null,
+        difficultyTag: typeof question.difficultyTag === "string" ? question.difficultyTag : null,
+        difficultyLevel: typeof question.difficultyLevel === "number" ? question.difficultyLevel : null,
+        estimatedTimeSec: typeof question.estimatedTimeSec === "number" ? Math.max(30, Math.round(question.estimatedTimeSec)) : 120,
+        body,
+        answer: typeof question.answer === "string" ? question.answer : null,
+        options: Array.isArray(question.options) ? this.jsonValue(question.options) : Prisma.JsonNull,
+        hints: Array.isArray(question.hints) ? this.jsonValue(question.hints) : Prisma.JsonNull,
+        conceptCodes: Array.isArray(question.conceptCodes) ? question.conceptCodes.filter((value): value is string => typeof value === "string") : [],
+        solution: question.solution && typeof question.solution === "object" ? this.jsonValue(question.solution) : Prisma.JsonNull,
+        questionJson: this.jsonValue(question),
+      },
+    });
+    await this.prisma.customQuestionPaper.update({ where: { id: paper.id }, data: { updatedAt: new Date() } });
+
+    return { added: true, paperId: paper.id, itemId: item.id };
+  }
+
+  private defaultCustomPaper(userId: string) {
+    return this.prisma.customQuestionPaper.upsert({
+      where: { userId_title: { userId, title: "Custom Question Paper" } },
+      update: {},
+      create: { userId, title: "Custom Question Paper" },
+    });
+  }
+
+  private jsonValue(value: unknown): Prisma.InputJsonValue {
+    return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
   }
 
   private async request(method: "GET" | "POST", path: string, body?: unknown) {

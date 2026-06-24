@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from 'react';
-import { ArrowLeft, BookCheck, Clock3, ListChecks, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, BookCheck, Check, Clock3, ListChecks, Plus, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import type { MathHelperAssessmentQuestion, MathHelperAssessmentResponse } from '../../lib/mathHelper';
+import { addQuestionToCustomPaper } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold, EmptyState } from './AppScaffold';
 import { TabBar } from './TabBar';
@@ -68,6 +70,9 @@ function formatFocusLabel(value: string) {
 export function GeneratedAssessmentScreen() {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const [addedQuestionIds, setAddedQuestionIds] = useState<Set<string>>(() => new Set());
+  const [addMessage, setAddMessage] = useState<string | null>(null);
   const state = useMemo<GeneratedAssessmentState | null>(() => {
     if (isGeneratedAssessmentState(location.state)) return location.state;
     return loadStoredAssessment();
@@ -77,6 +82,23 @@ export function GeneratedAssessmentScreen() {
     if (!state) return;
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  const addQuestion = useMutation({
+    mutationFn: (question: MathHelperAssessmentQuestion) => addQuestionToCustomPaper({
+      question,
+      assessmentTitle: state?.assessment.title,
+      sourceType: state?.source,
+    }),
+    onSuccess: (result, question) => {
+      setAddedQuestionIds((current) => new Set(current).add(question.questionId));
+      setAddMessage(result.added ? 'Added to your custom question paper.' : 'That question is already in your custom paper.');
+      queryClient.invalidateQueries({ queryKey: ['custom-question-paper'] });
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.error?.message ?? error?.response?.data?.message ?? error?.message ?? 'Could not add question.';
+      setAddMessage(typeof message === 'string' ? message : 'Could not add question.');
+    },
+  });
 
   if (!state) {
     return (
@@ -181,10 +203,14 @@ export function GeneratedAssessmentScreen() {
                   <Button onClick={() => navigate('/app/mocks')} type="button">
                     Generate another
                   </Button>
+                  <Button onClick={() => navigate('/app/mocks/custom-paper')} type="button" variant="outline">
+                    Open custom paper
+                  </Button>
                   <Button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} type="button" variant="outline">
                     Back to top
                   </Button>
                 </div>
+                {addMessage ? <div className="stitch-empty-inline">{addMessage}</div> : null}
               </CardContent>
             </Card>
           </div>
@@ -209,6 +235,16 @@ export function GeneratedAssessmentScreen() {
                         <Badge variant="outline">{formatQuestionType(question.questionType)}</Badge>
                         <Badge variant="outline">{formatDifficulty(question)}</Badge>
                         <span>{`~${Math.max(1, Math.ceil(question.estimatedTimeSec / 60))} min`}</span>
+                        <Button
+                          disabled={addQuestion.isPending || addedQuestionIds.has(question.questionId)}
+                          onClick={() => addQuestion.mutate(question)}
+                          size="sm"
+                          type="button"
+                          variant={addedQuestionIds.has(question.questionId) ? 'secondary' : 'outline'}
+                        >
+                          {addedQuestionIds.has(question.questionId) ? <Check size={14} /> : <Plus size={14} />}
+                          {addedQuestionIds.has(question.questionId) ? 'Added' : 'Add'}
+                        </Button>
                       </div>
 
                       <div className="stitch-generated-question__body">

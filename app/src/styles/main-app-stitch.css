@@ -2616,13 +2616,14 @@
 }
 
 .edvera-main-app .stitch-generated-paper__scroll {
-  height: min(72vh, 980px);
+  height: min(64vh, calc(100dvh - 280px), 980px);
+  min-height: 360px;
 }
 
 .edvera-main-app .stitch-generated-paper__list {
   display: grid;
   gap: 14px;
-  padding: 18px;
+  padding: 18px 18px calc(48px + env(safe-area-inset-bottom));
 }
 
 .edvera-main-app .stitch-generated-question {
@@ -2649,6 +2650,10 @@
   letter-spacing: 0.08em;
   margin-left: auto;
   text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-generated-question__meta > button:last-child {
+  margin-left: auto;
 }
 
 .edvera-main-app .stitch-generated-question__body {

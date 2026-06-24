@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 const difficultyTags = ['easy', 'medium', 'difficult'] as const;
 const questionTypes = ['MCQ', 'FREE_RESPONSE'] as const;
@@ -55,4 +55,19 @@ export class WeeklyAssessmentDto {
   @IsOptional()
   @IsIn(questionTypes)
   questionType?: 'MCQ' | 'FREE_RESPONSE';
+}
+
+export class AddCustomQuestionDto {
+  @IsObject()
+  question!: Record<string, unknown>;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  assessmentTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  sourceType?: string;
 }
