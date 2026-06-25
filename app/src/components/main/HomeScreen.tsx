@@ -8,6 +8,7 @@ import {
   Clock3,
   Flame,
   Goal,
+  LibraryBig,
   PenSquare,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -135,10 +136,17 @@ export function HomeScreen() {
     },
     {
       key: 'mocks',
-      title: 'Run Mock',
+      title: 'Tests',
       body: 'Timed exam run.',
       icon: ClipboardList,
       action: () => navigate('/app/mocks'),
+    },
+    {
+      key: 'custom-paper',
+      title: 'Custom Paper',
+      body: 'Saved questions.',
+      icon: LibraryBig,
+      action: () => navigate('/app/mocks/custom-paper'),
     },
     {
       key: 'report',

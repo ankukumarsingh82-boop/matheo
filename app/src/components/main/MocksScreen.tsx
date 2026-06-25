@@ -199,8 +199,8 @@ export function MocksScreen() {
       <div className="stitch-page stitch-mocks-page">
         <header className="stitch-page-header stitch-mocks-header">
           <div>
-            <h1>Mocks</h1>
-            <p>Diagnose, then simulate.</p>
+            <h1>Tests</h1>
+            <p>Generate chapter tests, collect questions, then simulate.</p>
           </div>
 
           <div className="stitch-band-card stitch-mocks-header__stats">
@@ -301,6 +301,21 @@ export function MocksScreen() {
           <section className="stitch-launchpad">
             <div className="stitch-launchpad__label">Launchpad</div>
             <div className="stitch-launchpad__grid">
+              <button
+                className="stitch-launch-card"
+                onClick={() => navigate('/app/mocks/custom-paper')}
+                type="button"
+              >
+                <div className="stitch-launch-card__title">
+                  <LibraryBig size={18} />
+                  Custom Question Paper
+                </div>
+                <div className="stitch-launch-card__copy">
+                  {`${customPaper.data?.questionCount ?? 0} saved questions from generated tests.`}
+                </div>
+                <div className="stitch-launch-card__cta">Open →</div>
+              </button>
+
               <div className="stitch-launch-card stitch-test-config-card">
                 <div className="stitch-launch-card__title">
                   <CalendarDays size={18} />
@@ -388,20 +403,6 @@ export function MocksScreen() {
                 </button>
               ))}
 
-              <button
-                className="stitch-launch-card"
-                onClick={() => navigate('/app/mocks/custom-paper')}
-                type="button"
-              >
-                <div className="stitch-launch-card__title">
-                  <LibraryBig size={18} />
-                  Custom Question Paper
-                </div>
-                <div className="stitch-launch-card__copy">
-                  {`${customPaper.data?.questionCount ?? 0} saved questions from generated tests.`}
-                </div>
-                <div className="stitch-launch-card__cta">Open →</div>
-              </button>
             </div>
 
             {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}

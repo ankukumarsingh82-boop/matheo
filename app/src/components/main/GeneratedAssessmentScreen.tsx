@@ -243,7 +243,7 @@ export function GeneratedAssessmentScreen() {
                           variant={addedQuestionIds.has(question.questionId) ? 'secondary' : 'outline'}
                         >
                           {addedQuestionIds.has(question.questionId) ? <Check size={14} /> : <Plus size={14} />}
-                          {addedQuestionIds.has(question.questionId) ? 'Added' : 'Add'}
+                          {addedQuestionIds.has(question.questionId) ? 'Added' : 'Add to custom paper'}
                         </Button>
                       </div>
 
