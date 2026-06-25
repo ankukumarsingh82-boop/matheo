@@ -2114,11 +2114,18 @@
   outline: none;
 }
 
+.edvera-main-app .app-tutor-panel {
+  max-height: min(820px, calc(100vh - 48px));
+  overflow: hidden;
+}
+
 .edvera-main-app .app-tutor-panel__content {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: min(700px, calc(100vh - 188px));
   min-height: 0;
+  overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-summary {
@@ -2141,14 +2148,15 @@
   border: 1px solid var(--stitch-border);
   border-radius: 14px;
   flex: 1 1 0;
-  height: min(720px, 70vh);
-  min-height: 420px;
+  height: auto;
+  min-height: min(420px, 52vh);
   overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-thread .ui-scroll-area__viewport {
   height: 100%;
   overflow-x: hidden !important;
+  overflow-y: auto !important;
 }
 
 .edvera-main-app .app-tutor-thread .ui-scroll-area__viewport > div {
@@ -2162,6 +2170,7 @@
   max-width: 100%;
   min-height: 100%;
   min-width: 0;
+  overflow-x: hidden;
   padding: 14px;
   width: 100%;
 }

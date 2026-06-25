@@ -11,16 +11,8 @@ import {
   generateWeeklyAssessment,
 } from '../../lib/mathHelper';
 import { fetchExamResults, fetchMockSummary, fetchTrajectory } from '../../lib/queries';
-import { post } from '../../lib/api';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
-
-const examTypes = [
-  { kind: 'recommended', title: 'AI Diagnostic', subtitle: '30-minute baseline reset.', cta: 'Start' },
-  { kind: 'mini', title: 'Mini per unit', subtitle: 'One unit, one focus.', cta: 'Open' },
-  { kind: 'wrong-redo', title: 'Wrong-note redo', subtitle: 'Rework past misses only.', cta: 'Review' },
-  { kind: 'real', title: 'Board Sim', subtitle: 'Full timed simulation.', cta: 'Begin' },
-] as const;
 
 const classLevels = [7, 8, 9, 10, 11, 12] as const;
 const countOptions = [5, 10, 15, 20, 25, 30, 40] as const;
@@ -83,7 +75,6 @@ function backendMessage(error: any) {
 
 export function MocksScreen() {
   const navigate = useNavigate();
-  const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [weeklyClassLevel, setWeeklyClassLevel] = useState(10);
   const [weeklyDifficulty, setWeeklyDifficulty] = useState<AssessmentDifficulty>('medium');
@@ -144,26 +135,6 @@ export function MocksScreen() {
     () => (chapters.data ?? []).filter((chapter) => chapter.classLevel === chapterClassLevel),
     [chapters.data, chapterClassLevel],
   );
-
-  async function startExam(kind: string) {
-    if (busy) return;
-    setBusy(kind);
-    setMessage(null);
-
-    try {
-      const path = kind === 'recommended' ? '/mock-exams/recommended/start' : `/mock-exams/types/${kind}/start`;
-      const result = await post<{ resultId: string | null; name: string; totalMinutes: number; problems: any[] }>(path, {});
-      if (!result.resultId || result.problems.length === 0) {
-        setMessage('No questions are available for this exam yet. Try another mode.');
-        return;
-      }
-      navigate(`/app/mocks/play/${result.resultId}`, { state: result });
-    } catch (error: any) {
-      setMessage(`Could not start: ${backendMessage(error)}`);
-    } finally {
-      setBusy(null);
-    }
-  }
 
   function startChapterTest() {
     if (!chapterCode) {
@@ -389,19 +360,6 @@ export function MocksScreen() {
                   Generate →
                 </button>
               </div>
-
-              {examTypes.map((type) => (
-                <button
-                  key={type.kind}
-                  className="stitch-launch-card"
-                  onClick={() => startExam(type.kind)}
-                  type="button"
-                >
-                  <div className="stitch-launch-card__title">{busy === type.kind ? 'Preparing...' : type.title}</div>
-                  <div className="stitch-launch-card__copy">{type.subtitle}</div>
-                  <div className="stitch-launch-card__cta">{`${type.cta} →`}</div>
-                </button>
-              ))}
 
             </div>
 
