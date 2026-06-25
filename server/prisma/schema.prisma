@@ -419,7 +419,8 @@ model User {
   teacherKnowledgeItems   ClassKnowledgeItem[]   @relation("KnowledgeCreator")
   uploadedAnswerCopies    StudentAnswerCopy[]    @relation("AnswerCopyUploader")
   classAnnouncements      ClassAnnouncement[]
-  customQuestionPapers     CustomQuestionPaper[]
+  worksheetDrafts         WorksheetDraft[]      @relation("WorksheetCreator")
+  customQuestionPapers    CustomQuestionPaper[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -1120,6 +1121,7 @@ model Tenant {
   classes        TeacherClass[]
   knowledgeItems ClassKnowledgeItem[]
   assignments    ClassAssignment[]
+  worksheetDrafts WorksheetDraft[]
 }
 
 model TeacherClass {
@@ -1146,6 +1148,7 @@ model TeacherClass {
   knowledgeItems ClassKnowledgeItem[]
   assignments    ClassAssignment[]
   announcements  ClassAnnouncement[]
+  worksheetDrafts WorksheetDraft[]
 
   @@index([tenantId, gradeLevel])
   @@index([teacherId, archivedAt])
@@ -1206,6 +1209,7 @@ model ClassAssignment {
   tenantId     String?
   classId      String
   createdById  String
+  worksheetDraftId String?
   title        String
   instructions String           @db.Text
   kind         AssignmentKind   @default(TEXT)
@@ -1224,6 +1228,7 @@ model ClassAssignment {
   tenant    Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
   createdBy User         @relation("AssignmentCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  worksheetDraft WorksheetDraft? @relation(fields: [worksheetDraftId], references: [id], onDelete: SetNull)
 
   submissions AssignmentSubmission[]
 
@@ -1298,6 +1303,61 @@ model ClassAnnouncement {
 
   @@index([classId, pinned, publishedAt])
   @@index([teacherId, createdAt])
+}
+
+model WorksheetDraft {
+  id               String               @id @default(uuid())
+  tenantId         String?
+  classId          String
+  teacherId        String
+  title            String
+  sourceKind       WorksheetSourceKind
+  subject          String               @default("math")
+  gradeLevel       GradeLevel?
+  bookLabel        String?
+  chapterLabel     String?
+  exerciseLabel    String?
+  instructions     String?              @db.Text
+  uploadedFileUrl  String?
+  uploadedFileName String?
+  status           WorksheetDraftStatus @default(DRAFT)
+  publishedAt      DateTime?
+  metadata         Json?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  tenant    Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher   User         @relation("WorksheetCreator", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  questions            WorksheetQuestion[]
+  publishedAssignments ClassAssignment[]
+
+  @@index([classId, status, updatedAt])
+  @@index([teacherId, updatedAt])
+  @@index([tenantId, gradeLevel])
+}
+
+model WorksheetQuestion {
+  id              String                @id @default(uuid())
+  worksheetDraftId String
+  position        Int
+  kind            WorksheetQuestionKind @default(FREE_RESPONSE)
+  questionRef     String?
+  prompt          String                @db.Text
+  answer          String?               @db.Text
+  marks           Float?
+  options         Json?
+  solution        Json?
+  sourceLabel     String?
+  metadata        Json?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  worksheetDraft WorksheetDraft @relation(fields: [worksheetDraftId], references: [id], onDelete: Cascade)
+
+  @@unique([worksheetDraftId, position])
+  @@index([worksheetDraftId, position])
 }
 
 /// Concept — the heart of the recommendation engine.
