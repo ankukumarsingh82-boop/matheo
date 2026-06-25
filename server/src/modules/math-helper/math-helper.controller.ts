@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -105,6 +105,11 @@ export class MathHelperController {
   @Post('custom-paper/questions')
   addCustomQuestion(@CurrentUser('id') userId: string, @Body() dto: AddCustomQuestionDto) {
     return this.service.addCustomQuestion(userId, dto);
+  }
+
+  @Delete('custom-paper')
+  clearCustomPaper(@CurrentUser('id') userId: string) {
+    return this.service.clearCustomPaper(userId);
   }
 }
 

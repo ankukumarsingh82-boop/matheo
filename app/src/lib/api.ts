@@ -174,6 +174,10 @@ export async function post<T>(url: string, body?: any, opts?: { isMultipart?: bo
   const r = await api.post(url, body, cfg);
   return r.data.data as T;
 }
+export async function del<T>(url: string): Promise<T> {
+  const r = await api.delete(url);
+  return r.data.data as T;
+}
 
 export type StreamEvent<T> =
   | { type: 'stage'; stage: string; node?: string }

@@ -1,12 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, BookCheck, Clock3, ListChecks } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, BookCheck, Clock3, ListChecks, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { fetchCustomQuestionPaper } from '../../lib/mathHelper';
+import { clearCustomQuestionPaper, fetchCustomQuestionPaper } from '../../lib/mathHelper';
 import type { MathHelperAssessmentQuestion } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold, EmptyState } from './AppScaffold';
@@ -31,8 +30,21 @@ function formatDifficulty(question: MathHelperAssessmentQuestion) {
 
 export function CustomQuestionPaperScreen() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const paper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
+  const clearPaper = useMutation({
+    mutationFn: clearCustomQuestionPaper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['custom-question-paper'] });
+    },
+  });
   const questions = paper.data?.questions ?? [];
+
+  function deletePaper() {
+    if (!questions.length || clearPaper.isPending) return;
+    const confirmed = window.confirm('Delete this custom question paper and start fresh? This removes all saved questions from it.');
+    if (confirmed) clearPaper.mutate();
+  }
 
   return (
     <AppScaffold footer={<TabBar />}>
@@ -95,7 +107,12 @@ export function CustomQuestionPaperScreen() {
                     <Button onClick={() => navigate('/app/mocks')} type="button">
                       Add more questions
                     </Button>
+                    <Button disabled={clearPaper.isPending} onClick={deletePaper} type="button" variant="destructive">
+                      <Trash2 size={16} />
+                      {clearPaper.isPending ? 'Deleting...' : 'Delete paper'}
+                    </Button>
                   </div>
+                  {clearPaper.isError ? <div className="stitch-inline-note stitch-inline-note--warning">Could not delete the paper. Try again.</div> : null}
                 </CardContent>
               </Card>
             </div>
@@ -110,7 +127,7 @@ export function CustomQuestionPaperScreen() {
                 <Badge variant="secondary">Custom</Badge>
               </CardHeader>
               <Separator />
-              <ScrollArea className="stitch-generated-paper__scroll" scrollbars="vertical">
+              <div className="stitch-generated-paper__scroll">
                 <div className="stitch-generated-paper__list">
                   {questions.map((item, index) => {
                     const question = item.question;
@@ -146,7 +163,7 @@ export function CustomQuestionPaperScreen() {
                     );
                   })}
                 </div>
-              </ScrollArea>
+              </div>
             </Card>
           </div>
         )}

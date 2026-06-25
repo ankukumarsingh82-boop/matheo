@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import type { MathHelperAssessmentQuestion, MathHelperAssessmentResponse } from '../../lib/mathHelper';
 import { addQuestionToCustomPaper } from '../../lib/mathHelper';
@@ -225,7 +224,7 @@ export function GeneratedAssessmentScreen() {
               <Badge variant="secondary">{`${assessment.durationMinutes} min`}</Badge>
             </CardHeader>
             <Separator />
-            <ScrollArea className="stitch-generated-paper__scroll" scrollbars="vertical">
+            <div className="stitch-generated-paper__scroll">
               <div className="stitch-generated-paper__list">
                 {assessment.questions.map((question, index) => (
                   <Card className="stitch-generated-question" key={question.questionId || `${question.body}-${index}`}>
@@ -267,7 +266,7 @@ export function GeneratedAssessmentScreen() {
                   </Card>
                 ))}
               </div>
-            </ScrollArea>
+            </div>
           </Card>
         </div>
       </div>

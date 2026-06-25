@@ -845,6 +845,19 @@ export class MathHelperService {
     return { added: true, paperId: paper.id, itemId: item.id };
   }
 
+  async clearCustomPaper(userId: string) {
+    const paper = await this.defaultCustomPaper(userId);
+    const result = await this.prisma.customQuestionPaperItem.deleteMany({
+      where: { paperId: paper.id },
+    });
+    await this.prisma.customQuestionPaper.update({
+      where: { id: paper.id },
+      data: { updatedAt: new Date() },
+    });
+
+    return { cleared: true, paperId: paper.id, deletedCount: result.count };
+  }
+
   private defaultCustomPaper(userId: string) {
     return this.prisma.customQuestionPaper.upsert({
       where: { userId_title: { userId, title: "Custom Question Paper" } },

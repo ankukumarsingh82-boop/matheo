@@ -1,4 +1,4 @@
-import { get, post, postStream } from './api';
+import { del, get, post, postStream } from './api';
 
 export type MathHelperSolveRequest = {
   classLevel?: number;
@@ -215,3 +215,6 @@ export const addQuestionToCustomPaper = (body: {
   assessmentTitle?: string;
   sourceType?: string;
 }) => post<{ added: boolean; reason?: string; paperId: string; itemId: string }>('/math-helper/custom-paper/questions', body);
+
+export const clearCustomQuestionPaper = () =>
+  del<{ cleared: boolean; paperId: string; deletedCount: number }>('/math-helper/custom-paper');
