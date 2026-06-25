@@ -421,6 +421,7 @@ model User {
   classAnnouncements      ClassAnnouncement[]
   worksheetDrafts         WorksheetDraft[]      @relation("WorksheetCreator")
   customQuestionPapers    CustomQuestionPaper[]
+  lessonPlanDrafts        LessonPlanDraft[]     @relation("LessonPlanCreator")
 
   @@index([examDate])
   @@index([deletedAt])
@@ -1122,6 +1123,7 @@ model Tenant {
   knowledgeItems ClassKnowledgeItem[]
   assignments    ClassAssignment[]
   worksheetDrafts WorksheetDraft[]
+  lessonPlanDrafts LessonPlanDraft[]
 }
 
 model TeacherClass {
@@ -1149,6 +1151,7 @@ model TeacherClass {
   assignments    ClassAssignment[]
   announcements  ClassAnnouncement[]
   worksheetDrafts WorksheetDraft[]
+  lessonPlanDrafts LessonPlanDraft[]
 
   @@index([tenantId, gradeLevel])
   @@index([teacherId, archivedAt])
@@ -1358,6 +1361,50 @@ model WorksheetQuestion {
 
   @@unique([worksheetDraftId, position])
   @@index([worksheetDraftId, position])
+}
+
+model LessonPlanDraft {
+  id           String           @id @default(uuid())
+  tenantId     String?
+  classId      String
+  teacherId    String
+  title        String
+  topic        String
+  gradeLevel   GradeLevel?
+  durationMin  Int              @default(45)
+  status       LessonPlanStatus @default(DRAFT)
+  teachingGoal String?          @db.Text
+  homeworkNote String?          @db.Text
+  metadata     Json?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  tenant    Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  classRoom TeacherClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher   User         @relation("LessonPlanCreator", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  blocks LessonPlanBlock[]
+
+  @@index([classId, status, updatedAt])
+  @@index([teacherId, updatedAt])
+}
+
+model LessonPlanBlock {
+  id               String              @id @default(uuid())
+  lessonPlanDraftId String
+  position         Int
+  kind             LessonPlanBlockKind
+  title            String
+  body             String              @db.Text
+  durationMin      Int?
+  metadata         Json?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  lessonPlanDraft LessonPlanDraft @relation(fields: [lessonPlanDraftId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonPlanDraftId, position])
+  @@index([lessonPlanDraftId, position])
 }
 
 /// Concept — the heart of the recommendation engine.
