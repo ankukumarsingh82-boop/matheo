@@ -16,6 +16,7 @@ export const api = axios.create({
 const TOKEN_KEY = 'mathema.access';
 const REFRESH_KEY = 'mathema.refresh';
 const DEVICE_ID_KEY = 'mathema.device';
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again to continue.';
 let memoryDeviceId: string | null = null;
 
 function createDeviceId(): string {
@@ -180,32 +181,77 @@ export type StreamEvent<T> =
   | { type: 'result'; data: T }
   | { type: 'error'; message: string };
 
+async function readResponseError(res: Response): Promise<string> {
+  const text = await res.text();
+  if (!text) return res.statusText;
+  try {
+    const data = JSON.parse(text);
+    const message = data?.error?.message ?? data?.message;
+    if (Array.isArray(message)) return message.join('; ');
+    if (typeof message === 'string') return message;
+  } catch {
+    // Fall through to raw response text.
+  }
+  return text;
+}
+
 export async function postStream<T>(
   url: string,
   body?: BodyInit | Record<string, unknown>,
   opts: { isMultipart?: boolean; onStage?: (stage: string, node?: string) => void; onEvent?: (event: StreamEvent<T>) => void } = {},
 ): Promise<T> {
-  const headers = new Headers();
-  const token = tokens.get();
-  if (token) headers.set('Authorization', `Bearer ${token}`);
-  headers.set('X-Device-Id', getDeviceId());
-  try {
-    const lang = localStorage.getItem('mathema.lang');
-    if (lang === 'en' || lang === 'hi') headers.set('Accept-Language', lang);
-  } catch { /* ignore */ }
-
   let payload: BodyInit | undefined;
   if (opts.isMultipart) {
     payload = body as BodyInit;
   } else {
-    headers.set('Content-Type', 'application/json');
     payload = body ? JSON.stringify(body) : undefined;
   }
 
-  const res = await fetch(`${API_BASE}${url}`, { method: 'POST', headers, body: payload });
+  const buildHeaders = () => {
+    const headers = new Headers();
+    const token = tokens.get();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    headers.set('X-Device-Id', getDeviceId());
+    if (!opts.isMultipart) headers.set('Content-Type', 'application/json');
+    try {
+      const lang = localStorage.getItem('mathema.lang');
+      if (lang === 'en' || lang === 'hi') headers.set('Accept-Language', lang);
+    } catch { /* ignore */ }
+    return headers;
+  };
+
+  const send = () => fetch(`${API_BASE}${url}`, { method: 'POST', headers: buildHeaders(), body: payload });
+
+  let res = await send();
+  if (res.status === 401 && !isAuthEndpoint(url)) {
+    const refreshToken = tokens.getRefresh();
+    if (refreshToken) {
+      try {
+        const { data } = await axios.post(`${API_BASE}/auth/refresh`, { refreshToken }, {
+          headers: {
+            'X-Device-Id': getDeviceId(),
+          },
+        });
+        tokens.set(data.data.accessToken, data.data.refreshToken);
+        res = await send();
+      } catch {
+        tokens.clear();
+        notifySessionExpired();
+        throw new Error(SESSION_EXPIRED_MESSAGE);
+      }
+    } else {
+      tokens.clear();
+      notifySessionExpired();
+      throw new Error(SESSION_EXPIRED_MESSAGE);
+    }
+  }
   if (!res.ok || !res.body) {
-    const text = await res.text();
-    throw new Error(text || res.statusText);
+    if (res.status === 401) {
+      tokens.clear();
+      notifySessionExpired();
+      throw new Error(SESSION_EXPIRED_MESSAGE);
+    }
+    throw new Error(await readResponseError(res));
   }
 
   const reader = res.body.getReader();

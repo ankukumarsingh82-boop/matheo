@@ -15,12 +15,6 @@ type ChatMessage = {
   text: string;
 };
 
-const starterPrompts = [
-  'Why does that step work?',
-  'Give me a simpler hint.',
-  'Show me where my answer went wrong.',
-];
-
 export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatPanelProps) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -91,21 +85,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
       <CardContent className="app-panel-stack app-tutor-panel__content">
         {solveResult ? (
           <>
-            <div className="app-tutor-starters">
-              {starterPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  className="app-tutor-starter"
-                  disabled={busy}
-                  onClick={() => setMessage(prompt)}
-                  type="button"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            <ScrollArea className="app-tutor-thread" scrollbars="both">
+            <ScrollArea className="app-tutor-thread" scrollbars="vertical">
               <div className="app-tutor-thread__list">
                 {messages.length > 0 ? messages.map((item, index) => (
                   <div
@@ -119,7 +99,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
                   </div>
                 )) : (
                   <div className="app-tutor-empty">
-                    Start with one of the quick prompts above, or type your own follow-up below.
+                    Type a follow-up below to ask TutorBot about the solution.
                   </div>
                 )}
                 <div ref={threadEndRef} />

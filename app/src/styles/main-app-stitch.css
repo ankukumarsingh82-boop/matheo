@@ -2136,47 +2136,18 @@
   margin-left: 10px;
 }
 
-.edvera-main-app .app-tutor-starters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.edvera-main-app .app-tutor-starter {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(125, 91, 69, 0.14);
-  border-radius: 999px;
-  color: var(--stitch-text-soft);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.35;
-  padding: 8px 12px;
-  text-align: left;
-  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
-}
-
-.edvera-main-app .app-tutor-starter:hover:not(:disabled),
-.edvera-main-app .app-tutor-starter:focus-visible {
-  background: rgba(243, 235, 228, 0.72);
-  border-color: rgba(125, 91, 69, 0.3);
-  color: var(--stitch-text);
-  outline: none;
-}
-
-.edvera-main-app .app-tutor-starter:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 .edvera-main-app .app-tutor-thread {
   background: rgba(248, 250, 252, 0.72);
   border: 1px solid var(--stitch-border);
   border-radius: 14px;
   flex: 1 1 0;
-  height: min(340px, 40vh);
-  min-height: 200px;
+  height: min(520px, 56vh);
+  min-height: 300px;
   overflow: hidden;
+}
+
+.edvera-main-app .app-tutor-thread .ui-scroll-area__viewport {
+  overflow-x: hidden !important;
 }
 
 .edvera-main-app .app-tutor-thread .ui-scroll-area__viewport > div {
@@ -2187,9 +2158,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 14px;
-  width: max-content;
+  width: 100%;
 }
 
 .edvera-main-app .app-tutor-message {
@@ -2197,8 +2169,11 @@
   border: 1px solid rgba(125, 91, 69, 0.12);
   border-radius: 14px;
   max-width: min(100%, 1000px);
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 12px 14px;
   width: 100%;
+  word-break: normal;
 }
 
 .edvera-main-app .app-tutor-message--student {
@@ -2224,13 +2199,17 @@
   font-size: 14px;
   line-height: 1.65;
   min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: normal;
 }
 
 .edvera-main-app .app-tutor-message__body .katex-display {
   margin: 0.65em 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-width: 100%;
+  overflow: hidden;
   padding-bottom: 4px;
+  white-space: normal;
 }
 
 .edvera-main-app .app-tutor-message__body .katex {
@@ -2280,6 +2259,9 @@
 .edvera-main-app .app-tutor-markdown {
   display: grid;
   gap: 10px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .edvera-main-app .app-tutor-markdown__heading,
