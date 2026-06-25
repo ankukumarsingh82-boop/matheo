@@ -1,0 +1,40 @@
+CREATE TYPE "WorksheetSourceKind" AS ENUM (
+  'NCERT',
+  'NCERT_EXEMPLAR',
+  'RD_SHARMA',
+  'RS_AGARWAL',
+  'TEACHER_FREEFORM',
+  'TEACHER_UPLOAD'
+);
+
+CREATE TYPE "WorksheetDraftStatus" AS ENUM (
+  'DRAFT',
+  'READY',
+  'PUBLISHED',
+  'ARCHIVED'
+);
+
+CREATE TYPE "WorksheetQuestionKind" AS ENUM (
+  'FREE_RESPONSE',
+  'MCQ',
+  'SHORT_ANSWER',
+  'LONG_ANSWER'
+);
+
+CREATE TYPE "LessonPlanStatus" AS ENUM (
+  'DRAFT',
+  'READY',
+  'ARCHIVED'
+);
+
+CREATE TYPE "LessonPlanBlockKind" AS ENUM (
+  'OBJECTIVE',
+  'WARMUP',
+  'EXPLAIN',
+  'GUIDED_PRACTICE',
+  'INDEPENDENT_PRACTICE',
+  'ASSESSMENT',
+  'HOMEWORK',
+  'MATERIALS',
+  'NOTE'
+);

@@ -222,6 +222,47 @@ enum AnswerCopyKind {
   OCR_TEXT
 }
 
+enum WorksheetSourceKind {
+  NCERT
+  NCERT_EXEMPLAR
+  RD_SHARMA
+  RS_AGARWAL
+  TEACHER_FREEFORM
+  TEACHER_UPLOAD
+}
+
+enum WorksheetDraftStatus {
+  DRAFT
+  READY
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WorksheetQuestionKind {
+  FREE_RESPONSE
+  MCQ
+  SHORT_ANSWER
+  LONG_ANSWER
+}
+
+enum LessonPlanStatus {
+  DRAFT
+  READY
+  ARCHIVED
+}
+
+enum LessonPlanBlockKind {
+  OBJECTIVE
+  WARMUP
+  EXPLAIN
+  GUIDED_PRACTICE
+  INDEPENDENT_PRACTICE
+  ASSESSMENT
+  HOMEWORK
+  MATERIALS
+  NOTE
+}
+
 /// Status of a recurring-mistake pattern — expressed to the student as an "improvable state", not a fixed ability.
 enum ErrorPatternStatus {
   ACTIVE // recurred 3+ times recently
