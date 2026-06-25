@@ -291,10 +291,6 @@ export async function patch<T>(url: string, body?: any): Promise<T> {
   const r = await api.patch(url, body);
   return r.data.data as T;
 }
-export async function del<T>(url: string): Promise<T> {
-  const r = await api.delete(url);
-  return r.data.data as T;
-}
 
 /**
  * 인증된 사용자의 데이터 export — JSON 파일을 브라우저가 직접 다운받게 한다.
