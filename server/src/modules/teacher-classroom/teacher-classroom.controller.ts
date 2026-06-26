@@ -23,6 +23,8 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
+import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
+import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
 
 const storage = diskStorage({
   destination: async (_req, _file, cb) => {
@@ -137,6 +139,59 @@ export class TeacherClassroomController {
     return this.service.listAssignments(userId, classId);
   }
 
+  @Get(':classId/worksheets')
+  listWorksheets(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
+    return this.service.listWorksheets(userId, classId);
+  }
+
+  @Post(':classId/worksheets')
+  createWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: CreateWorksheetDto,
+  ) {
+    return this.service.createWorksheet(userId, classId, dto);
+  }
+
+  @Patch(':classId/worksheets/:worksheetId')
+  updateWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Body() dto: UpdateWorksheetDto,
+  ) {
+    return this.service.updateWorksheet(userId, classId, worksheetId, dto);
+  }
+
+  @Post(':classId/worksheets/generate')
+  generateWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+  ) {
+    return this.service.generateWorksheet(userId, classId, dto);
+  }
+
+  @Post(':classId/worksheets/upload')
+  @UseInterceptors(FileInterceptor('file', { storage, limits: { fileSize: 24 * 1024 * 1024 } }))
+  uploadWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    const fileDto = file
+      ? {
+          ...dto,
+          title: dto.title ?? file.originalname.replace(/\.[^/.]+$/, ''),
+          sourceKind: dto.sourceKind,
+          uploadedFileUrl: `/uploads/teacher-classroom/${file.filename}`,
+          uploadedFileName: file.originalname,
+        }
+      : dto;
+    return this.service.uploadWorksheet(userId, classId, fileDto, file?.mimetype);
+  }
+
   @Post(':classId/assignments')
   createAssignment(
     @CurrentUser('id') userId: string,
@@ -182,6 +237,48 @@ export class TeacherClassroomController {
     @Body() dto: GradeSubmissionDto,
   ) {
     return this.service.gradeSubmission(userId, classId, assignmentId, submissionId, dto);
+  }
+
+  @Post(':classId/assignments/from-worksheet/:worksheetId')
+  createAssignmentFromWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+  ) {
+    return this.service.createAssignmentFromWorksheet(userId, classId, worksheetId);
+  }
+
+  @Get(':classId/lesson-plans')
+  listLessonPlans(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
+    return this.service.listLessonPlans(userId, classId);
+  }
+
+  @Post(':classId/lesson-plans')
+  createLessonPlan(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: CreateLessonPlanDto,
+  ) {
+    return this.service.createLessonPlan(userId, classId, dto);
+  }
+
+  @Patch(':classId/lesson-plans/:lessonPlanId')
+  updateLessonPlan(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('lessonPlanId') lessonPlanId: string,
+    @Body() dto: UpdateLessonPlanDto,
+  ) {
+    return this.service.updateLessonPlan(userId, classId, lessonPlanId, dto);
+  }
+
+  @Post(':classId/lesson-plans/generate')
+  generateLessonPlan(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateLessonPlanDto,
+  ) {
+    return this.service.generateLessonPlan(userId, classId, dto);
   }
 
   @Get(':classId/announcements')

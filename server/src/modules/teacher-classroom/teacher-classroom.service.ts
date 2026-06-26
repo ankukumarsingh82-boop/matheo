@@ -7,15 +7,28 @@ import {
   GradeLevel,
   KnowledgeSourceKind,
   KnowledgeSourceScope,
+  LessonPlanBlockKind,
+  LessonPlanStatus,
   UserRole,
+  WorksheetDraftStatus,
+  WorksheetQuestionKind,
+  WorksheetSourceKind,
 } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { AiService } from '../../infrastructure/ai/ai.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
+import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto, WorksheetQuestionInputDto } from './dto/create-worksheet.dto';
+import {
+  CreateLessonPlanDto,
+  GenerateLessonPlanDto,
+  LessonPlanBlockInputDto,
+  UpdateLessonPlanDto,
+} from './dto/create-lesson-plan.dto';
 
 type Requester = {
   id: string;
@@ -26,7 +39,7 @@ type Requester = {
 
 @Injectable()
 export class TeacherClassroomService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly ai?: AiService) {}
 
   async listClasses(userId: string) {
     const requester = await this.getRequester(userId);
@@ -237,6 +250,171 @@ export class TeacherClassroomService {
     });
   }
 
+  async listWorksheets(userId: string, classId: string) {
+    await this.getAccessibleClass(userId, classId);
+    const worksheets = await this.prisma.worksheetDraft.findMany({
+      where: { classId },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: {
+          select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+    return worksheets;
+  }
+
+  async createWorksheet(userId: string, classId: string, dto: CreateWorksheetDto) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    return this.prisma.worksheetDraft.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        teacherId: userId,
+        title: dto.title,
+        sourceKind: dto.sourceKind,
+        subject: dto.subject ?? classRoom.subject,
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+        bookLabel: dto.bookLabel,
+        chapterLabel: dto.chapterLabel,
+        exerciseLabel: dto.exerciseLabel,
+        instructions: dto.instructions,
+        status: dto.status ?? WorksheetDraftStatus.DRAFT,
+        publishedAt: dto.status === WorksheetDraftStatus.PUBLISHED ? new Date() : undefined,
+        metadata: dto.metadata,
+        questions: dto.questions?.length
+          ? {
+              create: this.normalizeWorksheetQuestions(dto.questions),
+            }
+          : undefined,
+      },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: {
+          select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+  }
+
+  async updateWorksheet(userId: string, classId: string, worksheetId: string, dto: UpdateWorksheetDto) {
+    await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.questions) {
+        await tx.worksheetQuestion.deleteMany({ where: { worksheetDraftId: worksheetId } });
+      }
+      const worksheet = await tx.worksheetDraft.update({
+        where: { id: worksheetId },
+        data: {
+          title: dto.title,
+          sourceKind: dto.sourceKind,
+          subject: dto.subject,
+          gradeLevel: dto.gradeLevel === undefined ? undefined : dto.gradeLevel,
+          bookLabel: dto.bookLabel === undefined ? undefined : dto.bookLabel,
+          chapterLabel: dto.chapterLabel === undefined ? undefined : dto.chapterLabel,
+          exerciseLabel: dto.exerciseLabel === undefined ? undefined : dto.exerciseLabel,
+          instructions: dto.instructions === undefined ? undefined : dto.instructions,
+          status: dto.status,
+          publishedAt: dto.status === WorksheetDraftStatus.PUBLISHED ? new Date() : dto.status === WorksheetDraftStatus.ARCHIVED ? null : undefined,
+          metadata: dto.metadata ?? undefined,
+          questions: dto.questions?.length
+            ? {
+                create: this.normalizeWorksheetQuestions(dto.questions),
+              }
+            : undefined,
+        },
+        include: {
+          questions: { orderBy: { position: 'asc' } },
+          publishedAssignments: {
+            select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      });
+      return worksheet;
+    });
+  }
+
+  async generateWorksheet(userId: string, classId: string, dto: GenerateWorksheetDto) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const hints = await this.loadWorksheetHints(classRoom, dto);
+    const draft = await this.generateWorksheetDraft(classRoom, userId, dto, hints);
+    return this.prisma.worksheetDraft.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        teacherId: userId,
+        title: draft.title,
+        sourceKind: draft.sourceKind,
+        subject: draft.subject,
+        gradeLevel: draft.gradeLevel,
+        bookLabel: draft.bookLabel,
+        chapterLabel: draft.chapterLabel,
+        exerciseLabel: draft.exerciseLabel,
+        instructions: draft.instructions,
+        status: WorksheetDraftStatus.READY,
+        metadata: draft.metadata,
+        questions: draft.questions.length ? { create: draft.questions } : undefined,
+      },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: {
+          select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+  }
+
+  async uploadWorksheet(
+    userId: string,
+    classId: string,
+    dto: GenerateWorksheetDto & { uploadedFileUrl?: string; uploadedFileName?: string },
+    mimeType?: string,
+  ) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const questions = this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
+      ...question,
+      position: index,
+    }));
+    return this.prisma.worksheetDraft.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        teacherId: userId,
+        title: dto.title ?? dto.uploadedFileName ?? `${classRoom.name} worksheet`,
+        sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_UPLOAD,
+        subject: dto.subject ?? classRoom.subject,
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+        bookLabel: dto.bookLabel,
+        chapterLabel: dto.chapterLabel,
+        exerciseLabel: dto.exerciseLabel,
+        instructions: dto.instructions,
+        status: WorksheetDraftStatus.DRAFT,
+        metadata: {
+          upload: {
+            fileUrl: dto.uploadedFileUrl ?? null,
+            fileName: dto.uploadedFileName ?? null,
+            mimeType: mimeType ?? null,
+          },
+        },
+        uploadedFileUrl: dto.uploadedFileUrl,
+        uploadedFileName: dto.uploadedFileName,
+        questions: questions.length ? { create: questions } : undefined,
+      },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: {
+          select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+  }
+
   async createAssignment(userId: string, classId: string, dto: CreateAssignmentDto) {
     const classRoom = await this.getAccessibleClass(userId, classId);
     return this.prisma.classAssignment.create({
@@ -256,6 +434,39 @@ export class TeacherClassroomService {
         publishedAt: dto.status === AssignmentStatus.PUBLISHED ? new Date() : undefined,
       },
     });
+  }
+
+  async createAssignmentFromWorksheet(userId: string, classId: string, worksheetId: string) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet);
+    const metadata = this.readUploadMetadata(worksheet.metadata);
+    const assignment = await this.prisma.classAssignment.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        createdById: userId,
+        worksheetDraftId: worksheet.id,
+        title: worksheet.title,
+        instructions,
+        kind:
+          metadata.fileUrl && worksheet.questions.length
+            ? AssignmentKind.MIXED
+            : metadata.fileUrl
+              ? AssignmentKind.PDF
+              : AssignmentKind.TEXT,
+        status: AssignmentStatus.DRAFT,
+        fileUrl: metadata.fileUrl,
+        fileName: metadata.fileName,
+        mimeType: metadata.mimeType,
+        totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
+      },
+    });
+    await this.prisma.worksheetDraft.update({
+      where: { id: worksheet.id },
+      data: { status: WorksheetDraftStatus.PUBLISHED, publishedAt: new Date() },
+    });
+    return assignment;
   }
 
   async publishAssignment(userId: string, classId: string, assignmentId: string) {
@@ -320,6 +531,98 @@ export class TeacherClassroomService {
         gradedById: userId,
         status: AssignmentSubmissionStatus.GRADED,
         gradedAt: new Date(),
+      },
+    });
+  }
+
+  async listLessonPlans(userId: string, classId: string) {
+    await this.getAccessibleClass(userId, classId);
+    return this.prisma.lessonPlanDraft.findMany({
+      where: { classId },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        blocks: { orderBy: { position: 'asc' } },
+      },
+    });
+  }
+
+  async createLessonPlan(userId: string, classId: string, dto: CreateLessonPlanDto) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    return this.prisma.lessonPlanDraft.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        teacherId: userId,
+        title: dto.title,
+        topic: dto.topic,
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+        durationMin: dto.durationMin ?? 45,
+        status: dto.status ?? LessonPlanStatus.DRAFT,
+        teachingGoal: dto.teachingGoal,
+        homeworkNote: dto.homeworkNote,
+        metadata: dto.metadata,
+        blocks: dto.blocks?.length
+          ? {
+              create: this.normalizeLessonPlanBlocks(dto.blocks),
+            }
+          : undefined,
+      },
+      include: {
+        blocks: { orderBy: { position: 'asc' } },
+      },
+    });
+  }
+
+  async updateLessonPlan(userId: string, classId: string, lessonPlanId: string, dto: UpdateLessonPlanDto) {
+    await this.getAccessibleLessonPlan(userId, classId, lessonPlanId);
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.blocks) {
+        await tx.lessonPlanBlock.deleteMany({ where: { lessonPlanDraftId: lessonPlanId } });
+      }
+      return tx.lessonPlanDraft.update({
+        where: { id: lessonPlanId },
+        data: {
+          title: dto.title,
+          topic: dto.topic,
+          gradeLevel: dto.gradeLevel === undefined ? undefined : dto.gradeLevel,
+          durationMin: dto.durationMin,
+          status: dto.status,
+          teachingGoal: dto.teachingGoal === undefined ? undefined : dto.teachingGoal,
+          homeworkNote: dto.homeworkNote === undefined ? undefined : dto.homeworkNote,
+          metadata: dto.metadata ?? undefined,
+          blocks: dto.blocks?.length
+            ? {
+                create: this.normalizeLessonPlanBlocks(dto.blocks),
+              }
+            : undefined,
+        },
+        include: {
+          blocks: { orderBy: { position: 'asc' } },
+        },
+      });
+    });
+  }
+
+  async generateLessonPlan(userId: string, classId: string, dto: GenerateLessonPlanDto) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const generated = await this.generateLessonPlanDraft(classRoom, userId, dto);
+    return this.prisma.lessonPlanDraft.create({
+      data: {
+        tenantId: classRoom.tenantId,
+        classId,
+        teacherId: userId,
+        title: generated.title,
+        topic: generated.topic,
+        gradeLevel: generated.gradeLevel,
+        durationMin: generated.durationMin,
+        status: LessonPlanStatus.READY,
+        teachingGoal: generated.teachingGoal,
+        homeworkNote: generated.homeworkNote,
+        metadata: generated.metadata,
+        blocks: generated.blocks.length ? { create: generated.blocks } : undefined,
+      },
+      include: {
+        blocks: { orderBy: { position: 'asc' } },
       },
     });
   }
@@ -502,6 +805,34 @@ export class TeacherClassroomService {
     });
   }
 
+  private async getAccessibleWorksheet(userId: string, classId: string, worksheetId: string) {
+    await this.getAccessibleClass(userId, classId);
+    const worksheet = await this.prisma.worksheetDraft.findFirst({
+      where: { id: worksheetId, classId },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: {
+          select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+    if (!worksheet) throw new NotFoundException('Worksheet not found');
+    return worksheet;
+  }
+
+  private async getAccessibleLessonPlan(userId: string, classId: string, lessonPlanId: string) {
+    await this.getAccessibleClass(userId, classId);
+    const lessonPlan = await this.prisma.lessonPlanDraft.findFirst({
+      where: { id: lessonPlanId, classId },
+      include: {
+        blocks: { orderBy: { position: 'asc' } },
+      },
+    });
+    if (!lessonPlan) throw new NotFoundException('Lesson plan not found');
+    return lessonPlan;
+  }
+
   async getAccessibleClass(userId: string, classId: string) {
     const requester = await this.getRequester(userId);
     this.assertTeacherOrAdmin(requester);
@@ -581,6 +912,436 @@ export class TeacherClassroomService {
       throw new ForbiddenException('Class code has expired');
     }
     return classRoom;
+  }
+
+  private normalizeWorksheetQuestions(questions: WorksheetQuestionInputDto[]) {
+    return [...questions]
+      .sort((a, b) => a.position - b.position)
+      .map((question, index) => ({
+        position: index,
+        kind: question.kind ?? WorksheetQuestionKind.FREE_RESPONSE,
+        questionRef: question.questionRef,
+        prompt: question.prompt.trim(),
+        answer: question.answer,
+        marks: question.marks,
+        options: question.options ?? undefined,
+        solution: question.solution ?? undefined,
+        sourceLabel: question.sourceLabel,
+        metadata: question.metadata ?? undefined,
+      }));
+  }
+
+  private normalizeLessonPlanBlocks(blocks: LessonPlanBlockInputDto[]) {
+    return [...blocks]
+      .sort((a, b) => a.position - b.position)
+      .map((block, index) => ({
+        position: index,
+        kind: block.kind,
+        title: block.title.trim(),
+        body: block.body.trim(),
+        durationMin: block.durationMin,
+        metadata: block.metadata,
+      }));
+  }
+
+  private async loadWorksheetHints(
+    classRoom: { subject: string; gradeLevel: GradeLevel | null },
+    dto: GenerateWorksheetDto,
+  ) {
+    const sourceKind = dto.sourceKind ?? WorksheetSourceKind.TEACHER_FREEFORM;
+    if (sourceKind !== WorksheetSourceKind.NCERT && sourceKind !== WorksheetSourceKind.NCERT_EXEMPLAR) {
+      return [];
+    }
+    return this.prisma.classKnowledgeItem.findMany({
+      where: {
+        scope: KnowledgeSourceScope.GLOBAL,
+        subject: dto.subject ?? classRoom.subject,
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel ?? undefined,
+        kind: sourceKind === WorksheetSourceKind.NCERT ? KnowledgeSourceKind.NCERT : KnowledgeSourceKind.NCERT_EXEMPLAR,
+        ...(dto.chapterLabel ? { chapter: { contains: dto.chapterLabel, mode: 'insensitive' } } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        chapter: true,
+        topic: true,
+        description: true,
+      },
+    });
+  }
+
+  private async generateWorksheetDraft(
+    classRoom: { id: string; name: string; subject: string; gradeLevel: GradeLevel | null },
+    userId: string,
+    dto: GenerateWorksheetDto,
+    hints: Array<{ id: string; title: string; chapter: string | null; topic: string | null; description: string | null }>,
+  ) {
+    const aiDraft = await this.generateWorksheetWithAi(classRoom, userId, dto, hints);
+    if (aiDraft) return aiDraft;
+    const title = dto.title ?? [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || `${classRoom.name} worksheet`;
+    return {
+      title,
+      sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_FREEFORM,
+      subject: dto.subject ?? classRoom.subject,
+      gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+      bookLabel: dto.bookLabel,
+      chapterLabel: dto.chapterLabel,
+      exerciseLabel: dto.exerciseLabel,
+      instructions:
+        dto.instructions ??
+        `Solve the worksheet carefully and show complete working for each question from ${dto.bookLabel ?? 'the selected source'}.`,
+      metadata: {
+        generatedWith: this.ai ? 'fallback-after-ai' : 'fallback',
+        hintTitles: hints.map((hint) => hint.title),
+      },
+      questions: this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
+        position: index,
+        kind: question.kind,
+        questionRef: question.questionRef,
+        prompt: question.prompt,
+        answer: question.answer,
+        marks: question.marks,
+        options: question.options ?? undefined,
+        solution: question.solution ?? undefined,
+        sourceLabel: question.sourceLabel,
+        metadata: question.metadata ?? undefined,
+      })),
+    };
+  }
+
+  private async generateWorksheetWithAi(
+    classRoom: { name: string; subject: string; gradeLevel: GradeLevel | null },
+    userId: string,
+    dto: GenerateWorksheetDto,
+    hints: Array<{ id: string; title: string; chapter: string | null; topic: string | null; description: string | null }>,
+  ) {
+    if (!this.ai) return null;
+    try {
+      const response = await this.ai.generateText(
+        {
+          system:
+            'You create structured worksheet drafts for Indian school teachers. Return only valid JSON with keys title, instructions, metadata, and questions. Each question must include position, kind, questionRef, prompt, answer, marks, sourceLabel, and metadata.',
+          prompt: JSON.stringify({
+            className: classRoom.name,
+            subject: dto.subject ?? classRoom.subject,
+            gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+            title: dto.title,
+            sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_FREEFORM,
+            bookLabel: dto.bookLabel,
+            chapterLabel: dto.chapterLabel,
+            exerciseLabel: dto.exerciseLabel,
+            questionRefs: dto.questionRefs,
+            pastedText: dto.pastedText,
+            instructions: dto.instructions,
+            hints,
+          }),
+          jsonObject: true,
+          maxTokens: 1800,
+        },
+        { userId, allowStale: true },
+      );
+      const parsed = this.parseJsonObject(response.text);
+      if (!parsed) return null;
+      const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
+      return {
+        title: this.stringOrFallback(parsed.title, dto.title ?? `${classRoom.name} worksheet`),
+        sourceKind: this.parseWorksheetSourceKind(parsed.sourceKind) ?? dto.sourceKind ?? WorksheetSourceKind.TEACHER_FREEFORM,
+        subject: dto.subject ?? classRoom.subject,
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+        bookLabel: dto.bookLabel,
+        chapterLabel: dto.chapterLabel,
+        exerciseLabel: dto.exerciseLabel,
+        instructions: this.stringOrFallback(parsed.instructions, dto.instructions ?? 'Complete each question and show your working.'),
+        metadata: {
+          generatedWith: 'ai',
+          usage: {
+            inputTokens: response.inputTokens,
+            outputTokens: response.outputTokens,
+            stale: response.stale ?? false,
+          },
+          ...(this.objectOrEmpty(parsed.metadata)),
+        },
+        questions: questions
+          .map((question, index) => this.normalizeGeneratedWorksheetQuestion(question, index))
+          .filter(
+            (question): question is NonNullable<ReturnType<typeof this.normalizeGeneratedWorksheetQuestion>> =>
+              Boolean(question),
+          ),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private buildWorksheetQuestionsFallback(dto: GenerateWorksheetDto) {
+    const pastedBlocks = dto.pastedText ? this.extractQuestionBlocks(dto.pastedText) : [];
+    if (pastedBlocks.length) {
+      return pastedBlocks.map((prompt, index) => ({
+        position: index,
+        kind: prompt.length > 180 ? WorksheetQuestionKind.LONG_ANSWER : WorksheetQuestionKind.FREE_RESPONSE,
+        questionRef: `${index + 1}`,
+        prompt,
+        answer: null,
+        marks: 2,
+        options: undefined,
+        solution: undefined,
+        sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
+        metadata: { generatedFrom: 'pastedText' },
+      }));
+    }
+    const refs = (dto.questionRefs ?? '')
+      .split(/[\n,]+/)
+      .map((value) => value.trim())
+      .filter(Boolean);
+    if (refs.length) {
+      return refs.map((ref, index) => ({
+        position: index,
+        kind: WorksheetQuestionKind.FREE_RESPONSE,
+        questionRef: ref,
+        prompt: `Solve ${dto.bookLabel ?? 'the selected book'} ${dto.chapterLabel ? `${dto.chapterLabel} ` : ''}${dto.exerciseLabel ? `${dto.exerciseLabel} ` : ''}question ${ref}.`,
+        answer: null,
+        marks: 2,
+        options: undefined,
+        solution: undefined,
+        sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
+        metadata: { generatedFrom: 'questionRefs' },
+      }));
+    }
+    return [
+      {
+        position: 0,
+        kind: WorksheetQuestionKind.FREE_RESPONSE,
+        questionRef: '1',
+        prompt: dto.instructions || dto.pastedText || 'Add your worksheet questions here.',
+        answer: null,
+        marks: 2,
+        options: undefined,
+        solution: undefined,
+        sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
+        metadata: { generatedFrom: 'blank-template' },
+      },
+    ];
+  }
+
+  private async generateLessonPlanDraft(
+    classRoom: { name: string; subject: string; gradeLevel: GradeLevel | null },
+    userId: string,
+    dto: GenerateLessonPlanDto,
+  ) {
+    const aiDraft = await this.generateLessonPlanWithAi(classRoom, userId, dto);
+    if (aiDraft) return aiDraft;
+    const durationMin = dto.durationMin ?? 45;
+    return {
+      title: dto.title ?? `${dto.topic} lesson plan`,
+      topic: dto.topic,
+      gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+      durationMin,
+      teachingGoal: dto.teachingGoal ?? `Build confidence and fluency in ${dto.topic}.`,
+      homeworkNote: dto.homeworkNote ?? `Assign 2-3 follow-up questions on ${dto.topic}.`,
+      metadata: {
+        generatedWith: this.ai ? 'fallback-after-ai' : 'fallback',
+      },
+      blocks: this.buildLessonPlanBlocksFallback(dto.topic, durationMin, dto.teacherNotes),
+    };
+  }
+
+  private async generateLessonPlanWithAi(
+    classRoom: { name: string; subject: string; gradeLevel: GradeLevel | null },
+    userId: string,
+    dto: GenerateLessonPlanDto,
+  ) {
+    if (!this.ai) return null;
+    try {
+      const response = await this.ai.generateText(
+        {
+          system:
+            'You create classroom-ready lesson plans for Indian school teachers. Return only valid JSON with keys title, topic, teachingGoal, homeworkNote, metadata, and blocks. Each block must include position, kind, title, body, durationMin, and metadata.',
+          prompt: JSON.stringify({
+            className: classRoom.name,
+            subject: classRoom.subject,
+            gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+            title: dto.title,
+            topic: dto.topic,
+            durationMin: dto.durationMin ?? 45,
+            teachingGoal: dto.teachingGoal,
+            homeworkNote: dto.homeworkNote,
+            teacherNotes: dto.teacherNotes,
+          }),
+          jsonObject: true,
+          maxTokens: 2200,
+        },
+        { userId, allowStale: true },
+      );
+      const parsed = this.parseJsonObject(response.text);
+      if (!parsed) return null;
+      const blocks = Array.isArray(parsed.blocks) ? parsed.blocks : [];
+      return {
+        title: this.stringOrFallback(parsed.title, dto.title ?? `${dto.topic} lesson plan`),
+        topic: this.stringOrFallback(parsed.topic, dto.topic),
+        gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
+        durationMin: this.numberOrFallback(parsed.durationMin, dto.durationMin ?? 45),
+        teachingGoal: this.stringOrFallback(parsed.teachingGoal, dto.teachingGoal ?? `Develop fluency in ${dto.topic}.`),
+        homeworkNote: this.stringOrFallback(parsed.homeworkNote, dto.homeworkNote ?? `Review today's learning on ${dto.topic}.`),
+        metadata: {
+          generatedWith: 'ai',
+          usage: {
+            inputTokens: response.inputTokens,
+            outputTokens: response.outputTokens,
+            stale: response.stale ?? false,
+          },
+          ...(this.objectOrEmpty(parsed.metadata)),
+        },
+        blocks: blocks
+          .map((block, index) => this.normalizeGeneratedLessonPlanBlock(block, index))
+          .filter(
+            (block): block is NonNullable<ReturnType<typeof this.normalizeGeneratedLessonPlanBlock>> =>
+              Boolean(block),
+          ),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private buildLessonPlanBlocksFallback(topic: string, durationMin: number, teacherNotes?: string) {
+    const segments = [
+      { kind: LessonPlanBlockKind.OBJECTIVE, title: 'Learning objective', share: 0.1, body: `Explain what students should understand about ${topic} by the end of class.` },
+      { kind: LessonPlanBlockKind.WARMUP, title: 'Warm-up', share: 0.15, body: `Use a quick recap or starter question that connects prior knowledge to ${topic}.` },
+      { kind: LessonPlanBlockKind.EXPLAIN, title: 'Direct instruction', share: 0.25, body: `Introduce the main idea, worked examples, and key vocabulary for ${topic}.` },
+      { kind: LessonPlanBlockKind.GUIDED_PRACTICE, title: 'Guided practice', share: 0.2, body: `Solve examples together and ask students to explain each step aloud.` },
+      { kind: LessonPlanBlockKind.INDEPENDENT_PRACTICE, title: 'Independent practice', share: 0.2, body: `Give a short worksheet or notebook practice set focused on ${topic}.` },
+      { kind: LessonPlanBlockKind.ASSESSMENT, title: 'Check for understanding', share: 0.05, body: 'Use one exit-ticket style question to confirm understanding.' },
+      { kind: LessonPlanBlockKind.HOMEWORK, title: 'Homework', share: 0.05, body: `Assign targeted follow-up problems on ${topic}.` },
+    ];
+    return segments.map((segment, index) => ({
+      position: index,
+      kind: segment.kind,
+      title: segment.title,
+      body: index === 2 && teacherNotes ? `${segment.body}\n\nTeacher note: ${teacherNotes}` : segment.body,
+      durationMin: Math.max(2, Math.round(durationMin * segment.share)),
+      metadata: { generatedFrom: 'fallback' },
+    }));
+  }
+
+  private normalizeGeneratedWorksheetQuestion(question: unknown, index: number) {
+    if (!question || typeof question !== 'object') return null;
+    const row = question as Record<string, unknown>;
+    const prompt = typeof row.prompt === 'string' ? row.prompt.trim() : '';
+    if (!prompt) return null;
+    return {
+      position: index,
+      kind: this.parseWorksheetQuestionKind(row.kind) ?? WorksheetQuestionKind.FREE_RESPONSE,
+      questionRef: typeof row.questionRef === 'string' ? row.questionRef : `${index + 1}`,
+      prompt,
+      answer: typeof row.answer === 'string' ? row.answer : null,
+      marks: typeof row.marks === 'number' ? row.marks : 2,
+      options: this.objectOrUndefined(row.options),
+      solution: this.objectOrUndefined(row.solution),
+      sourceLabel: typeof row.sourceLabel === 'string' ? row.sourceLabel : null,
+      metadata: this.objectOrUndefined(row.metadata),
+    };
+  }
+
+  private normalizeGeneratedLessonPlanBlock(block: unknown, index: number) {
+    if (!block || typeof block !== 'object') return null;
+    const row = block as Record<string, unknown>;
+    const body = typeof row.body === 'string' ? row.body.trim() : '';
+    const title = typeof row.title === 'string' ? row.title.trim() : '';
+    if (!body || !title) return null;
+    return {
+      position: index,
+      kind: this.parseLessonPlanBlockKind(row.kind) ?? LessonPlanBlockKind.NOTE,
+      title,
+      body,
+      durationMin: typeof row.durationMin === 'number' ? row.durationMin : null,
+      metadata: this.objectOrUndefined(row.metadata),
+    };
+  }
+
+  private parseJsonObject(text: string) {
+    const trimmed = text.trim();
+    try {
+      return JSON.parse(trimmed) as Record<string, unknown>;
+    } catch {
+      const fenced = trimmed.match(/```json\s*([\s\S]+?)```/i)?.[1] ?? trimmed.match(/```\s*([\s\S]+?)```/i)?.[1];
+      if (!fenced) return null;
+      try {
+        return JSON.parse(fenced) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  private parseWorksheetSourceKind(value: unknown) {
+    if (typeof value !== 'string') return null;
+    return Object.values(WorksheetSourceKind).includes(value as WorksheetSourceKind) ? (value as WorksheetSourceKind) : null;
+  }
+
+  private parseWorksheetQuestionKind(value: unknown) {
+    if (typeof value !== 'string') return null;
+    return Object.values(WorksheetQuestionKind).includes(value as WorksheetQuestionKind)
+      ? (value as WorksheetQuestionKind)
+      : null;
+  }
+
+  private parseLessonPlanBlockKind(value: unknown) {
+    if (typeof value !== 'string') return null;
+    return Object.values(LessonPlanBlockKind).includes(value as LessonPlanBlockKind) ? (value as LessonPlanBlockKind) : null;
+  }
+
+  private extractQuestionBlocks(text: string) {
+    const normalized = text.replace(/\r/g, '').trim();
+    if (!normalized) return [];
+    const parts = normalized
+      .split(/\n\s*\n/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length > 1) return parts;
+    const numbered = normalized.split(/\n(?=\s*(?:\d+[\).]|Q\d+[:.)-]))/).map((part) => part.trim()).filter(Boolean);
+    return numbered.length > 1 ? numbered : [normalized];
+  }
+
+  private buildAssignmentInstructionsFromWorksheet(worksheet: {
+    instructions: string | null;
+    questions: Array<{ position: number; prompt: string; marks: number | null }>;
+  }) {
+    const questionLines = worksheet.questions.map((question, index) => {
+      const marks = question.marks ? ` (${question.marks} marks)` : '';
+      return `${index + 1}. ${question.prompt}${marks}`;
+    });
+    return [worksheet.instructions ?? 'Complete the worksheet and submit your work.', ...questionLines].filter(Boolean).join('\n\n');
+  }
+
+  private readUploadMetadata(metadata: unknown) {
+    const upload =
+      metadata && typeof metadata === 'object' && 'upload' in (metadata as Record<string, unknown>)
+        ? (metadata as Record<string, unknown>).upload
+        : null;
+    const row = upload && typeof upload === 'object' ? (upload as Record<string, unknown>) : {};
+    return {
+      fileUrl: typeof row.fileUrl === 'string' ? row.fileUrl : null,
+      fileName: typeof row.fileName === 'string' ? row.fileName : null,
+      mimeType: typeof row.mimeType === 'string' ? row.mimeType : null,
+    };
+  }
+
+  private objectOrEmpty(value: unknown) {
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  }
+
+  private objectOrUndefined(value: unknown) {
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+  }
+
+  private stringOrFallback(value: unknown, fallback: string) {
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+  }
+
+  private numberOrFallback(value: unknown, fallback: number) {
+    return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
   }
 
   private parseOptionalDate(value?: string | null) {
