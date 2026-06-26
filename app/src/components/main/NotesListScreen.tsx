@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookMarked, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { BookMarked, Search, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { fetchPatterns, fetchWrongNotes, fetchWrongNotesStats } from '../../lib/queries';
 import MathText from '../MathText';
 import WrongNoteDetailModal from '../WrongNoteDetailModal';
-import { UploadProblemModal } from './UploadProblemModal';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 import type { WrongNoteCard } from '../../lib/queries';
@@ -27,7 +26,6 @@ function shouldShowInsightPreview(note: WrongNoteCard) {
 export function NotesListScreen() {
   const navigate = useNavigate();
   const [unitFilter, setUnitFilter] = useState<string | undefined>(undefined);
-  const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
   const stats = useQuery({ queryKey: ['wn-stats'], queryFn: fetchWrongNotesStats });
@@ -116,14 +114,6 @@ export function NotesListScreen() {
               </button>
             </section>
 
-            <button className="stitch-upload-card" onClick={() => setUploadOpen(true)} type="button">
-              <div className="stitch-upload-card__icon">
-                <Plus size={18} />
-              </div>
-              <div className="stitch-upload-card__title">Add Note</div>
-              <div className="stitch-upload-card__copy">Photo or PDF.</div>
-            </button>
-
             <section className="stitch-surface-card stitch-focus-card">
               <div className="stitch-focus-card__title">Focus</div>
               <div className="stitch-focus-list">
@@ -183,7 +173,6 @@ export function NotesListScreen() {
         </div>
       </div>
 
-      <UploadProblemModal onClose={() => setUploadOpen(false)} open={uploadOpen} />
       <WrongNoteDetailModal noteId={selectedNoteId} onClose={() => setSelectedNoteId(null)} />
     </AppScaffold>
   );

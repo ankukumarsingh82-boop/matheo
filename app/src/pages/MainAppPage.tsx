@@ -15,6 +15,7 @@ import { MocksScreen } from '../components/main/MocksScreen';
 import { NotesListScreen } from '../components/main/NotesListScreen';
 import { ReportScreen } from '../components/main/ReportScreen';
 import { SettingsScreen } from '../components/main/SettingsScreen';
+import { UploadProblemScreen } from '../components/main/UploadProblemModal';
 import '../styles/onboarding.css';
 import '../styles/main-app.css';
 import '../styles/main-app-polish.css';
@@ -32,6 +33,7 @@ export default function MainAppPage() {
               <Route path="learn" element={<LearnScreen />} />
               <Route path="learn/:code" element={<ConceptLessonScreen />} />
               <Route path="notes" element={<NotesListScreen />} />
+              <Route path="corrector" element={<UploadProblemScreen />} />
               <Route path="mocks" element={<MocksScreen />} />
               <Route path="mocks/generated" element={<GeneratedAssessmentScreen />} />
               <Route path="mocks/custom-paper" element={<CustomQuestionPaperScreen />} />

@@ -3,18 +3,22 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import type { UploadAnalysisResult } from '../../lib/queries';
 import { createManualWrongNote } from '../../lib/mutations';
 import { ocrSolveMathHelperStream, type MathHelperOcrSolveItem } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { Glyph } from '../onboarding/Glyph';
 import { AiStageNotice } from '../AiStageNotice';
+import { AppScaffold } from './AppScaffold';
+import { TabBar } from './TabBar';
 
 type Props = { open: boolean; onClose: () => void };
 
 type Tab = 'ai' | 'manual';
 type Phase = 'pick' | 'analyzing' | 'result' | 'error';
 type QueuedUpload = { file: File; previewUrl: string | null };
+type CorrectorMode = 'modal' | 'page';
 
 const MAX_UPLOAD_FILES = 10;
 
@@ -38,6 +42,28 @@ const manualAddStages = [
 ];
 
 export function UploadProblemModal({ open, onClose }: Props) {
+  if (!open) return null;
+  return <UploadProblemExperience mode="modal" onClose={onClose} open={open} />;
+}
+
+export function UploadProblemScreen() {
+  const navigate = useNavigate();
+
+  return (
+    <AppScaffold className="app-notes-screen" footer={<TabBar />}>
+      <div className="stitch-page stitch-notes-page">
+        <header className="stitch-page-header">
+          <h1>AI Corrector</h1>
+          <p>Upload a problem or answer sheet and review the AI feedback on the full screen.</p>
+        </header>
+
+        <UploadProblemExperience mode="page" onClose={() => navigate('/app/notes')} open />
+      </div>
+    </AppScaffold>
+  );
+}
+
+function UploadProblemExperience({ mode, open, onClose }: Props & { mode: CorrectorMode }) {
   const [tab, setTab] = useState<Tab>('ai');
   const [phase, setPhase] = useState<Phase>('pick');
   const [uploads, setUploads] = useState<QueuedUpload[]>([]);
@@ -141,14 +167,14 @@ export function UploadProblemModal({ open, onClose }: Props) {
       }
     };
     document.addEventListener('paste', onPaste);
-    document.body.style.overflow = 'hidden';
+    if (mode === 'modal') document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('paste', onPaste);
-      document.body.style.overflow = '';
+      if (mode === 'modal') document.body.style.overflow = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onClose, tab, manualUpload]);
+  }, [open, onClose, tab, manualUpload, mode]);
 
   if (!open) return null;
 
@@ -237,6 +263,114 @@ export function UploadProblemModal({ open, onClose }: Props) {
     }
   };
 
+  const content = (
+    <div
+      style={{
+        width: mode === 'page' ? 'min(100%, 1120px)' : 540,
+        maxWidth: '100%',
+        maxHeight: mode === 'page' ? undefined : '90vh',
+        overflow: mode === 'page' ? undefined : 'auto',
+        background: 'var(--p-surface)',
+        border: '1px solid var(--p-border)',
+        borderRadius: 16,
+        padding: mode === 'page' ? 24 : 22,
+        color: 'var(--p-ink)',
+        boxShadow: mode === 'page' ? 'var(--stitch-shadow)' : '0 20px 60px rgba(31,26,20,0.25)',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+        <div>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', color: 'var(--p-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
+            {mode === 'page' ? 'AI corrector' : 'Wrong notes'}
+          </div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: '-0.01em' }}>
+            Upload a problem
+          </div>
+        </div>
+        {mode === 'modal' && (
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--p-ink-2)', fontSize: 22, lineHeight: 1, padding: 4 }}
+          >×</button>
+        )}
+      </div>
+
+      {phase === 'pick' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+          <button
+            type="button"
+            onClick={() => selectTab('ai')}
+            style={tabButtonStyle(tab === 'ai')}
+          >
+            AI solve
+            <span style={tabSubStyle(tab === 'ai')}>Step-check flow</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => selectTab('manual')}
+            style={tabButtonStyle(tab === 'manual')}
+          >
+            Question review
+            <span style={tabSubStyle(tab === 'manual')}>Add a question for review</span>
+          </button>
+        </div>
+      )}
+
+      {phase === 'pick' && tab === 'ai' && (
+        <PickPhase
+          uploads={uploads}
+          onAddFiles={addFiles}
+          onRemoveFile={removeFile}
+          onClearFiles={clearFiles}
+          onAnalyze={analyze}
+          studentAnswer={studentAnswer}
+          onStudentAnswer={setStudentAnswer}
+          fileInputRef={fileInputRef}
+        />
+      )}
+
+      {phase === 'pick' && tab === 'manual' && (
+        <ManualPhase
+          upload={manualUpload}
+          question={manualQuestion}
+          busy={manualBusy}
+          error={manualError}
+          aiStage={aiStage}
+          onQuestionChange={setManualQuestion}
+          onAddFiles={addManualFile}
+          onClearFile={clearManualFile}
+          onAdd={addManual}
+        />
+      )}
+
+      {phase === 'analyzing' && (
+        <AnalyzingPhase
+          aiStage={aiStage}
+          expectedCount={uploadExpectedCount}
+          fileName={uploadSummary(uploads)}
+          results={streamedResults}
+        />
+      )}
+
+      {phase === 'result' && result && (
+        <ResultPhase
+          result={result}
+          onRetry={retry}
+          onClose={onClose}
+        />
+      )}
+
+      {phase === 'error' && (
+        <ErrorPhase error={error ?? 'Unknown error'} onRetry={retry} onClose={onClose} />
+      )}
+    </div>
+  );
+
+  if (mode === 'page') {
+    return <div style={{ display: 'flex', justifyContent: 'center' }}>{content}</div>;
+  }
+
   return (
     <div
       onClick={onClose}
@@ -247,100 +381,7 @@ export function UploadProblemModal({ open, onClose }: Props) {
         padding: 16,
       }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 540, maxWidth: '100%', maxHeight: '90vh', overflow: 'auto',
-          background: 'var(--p-surface)', border: '1px solid var(--p-border)',
-          borderRadius: 16, padding: 22, color: 'var(--p-ink)',
-          boxShadow: '0 20px 60px rgba(31,26,20,0.25)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
-          <div>
-            <div style={{ fontSize: 11, letterSpacing: '0.18em', color: 'var(--p-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
-              Wrong notes
-            </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: '-0.01em' }}>
-              Upload a problem
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--p-ink-2)', fontSize: 22, lineHeight: 1, padding: 4 }}
-          >×</button>
-        </div>
-
-        {phase === 'pick' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
-            <button
-              type="button"
-              onClick={() => selectTab('ai')}
-              style={tabButtonStyle(tab === 'ai')}
-            >
-              AI solve
-              <span style={tabSubStyle(tab === 'ai')}>Step-check flow</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => selectTab('manual')}
-              style={tabButtonStyle(tab === 'manual')}
-            >
-              Question review
-              <span style={tabSubStyle(tab === 'manual')}>Add a question for review</span>
-            </button>
-          </div>
-        )}
-
-        {phase === 'pick' && tab === 'ai' && (
-          <PickPhase
-            uploads={uploads}
-            onAddFiles={addFiles}
-            onRemoveFile={removeFile}
-            onClearFiles={clearFiles}
-            onAnalyze={analyze}
-            studentAnswer={studentAnswer}
-            onStudentAnswer={setStudentAnswer}
-            fileInputRef={fileInputRef}
-          />
-        )}
-
-        {phase === 'pick' && tab === 'manual' && (
-          <ManualPhase
-            upload={manualUpload}
-            question={manualQuestion}
-            busy={manualBusy}
-            error={manualError}
-            aiStage={aiStage}
-            onQuestionChange={setManualQuestion}
-            onAddFiles={addManualFile}
-            onClearFile={clearManualFile}
-            onAdd={addManual}
-          />
-        )}
-
-        {phase === 'analyzing' && (
-          <AnalyzingPhase
-            aiStage={aiStage}
-            expectedCount={uploadExpectedCount}
-            fileName={uploadSummary(uploads)}
-            results={streamedResults}
-          />
-        )}
-
-        {phase === 'result' && result && (
-          <ResultPhase
-            result={result}
-            onRetry={retry}
-            onClose={onClose}
-          />
-        )}
-
-        {phase === 'error' && (
-          <ErrorPhase error={error ?? 'Unknown error'} onRetry={retry} onClose={onClose} />
-        )}
-      </div>
+      <div onClick={(e) => e.stopPropagation()}>{content}</div>
     </div>
   );
 }
