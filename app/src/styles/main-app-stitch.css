@@ -2302,6 +2302,58 @@
   font-weight: 700;
 }
 
+.edvera-main-app .app-tutor-panel {
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.edvera-main-app .app-tutor-panel__header {
+  flex-shrink: 0;
+}
+
+.edvera-main-app .app-tutor-panel__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.edvera-main-app .app-tutor-thread-wrap {
+  flex: 1;
+  min-height: 0;
+  height: min(52vh, 420px);
+  max-height: 420px;
+  overflow: hidden;
+}
+
+.edvera-main-app .app-tutor-thread {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Important for shadcn/Radix ScrollArea */
+.edvera-main-app .app-tutor-thread [data-radix-scroll-area-viewport] {
+  height: 100%;
+  max-height: 100%;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+.edvera-main-app .app-tutor-thread__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.edvera-main-app .app-tutor-composer {
+  flex-shrink: 0;
+}
+
 .edvera-main-app .stitch-note-card__solution {
   background: var(--stitch-surface-muted);
   border-left: 3px solid var(--stitch-accent);
