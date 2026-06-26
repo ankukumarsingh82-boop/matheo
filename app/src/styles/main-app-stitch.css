@@ -2143,6 +2143,7 @@
   margin-left: 10px;
 }
 
+/*
 .edvera-main-app .app-tutor-thread {
   background: rgba(248, 250, 252, 0.72);
   border: 1px solid var(--stitch-border);
@@ -2174,6 +2175,7 @@
   padding: 14px;
   width: 100%;
 }
+*/
 
 .edvera-main-app .app-tutor-message {
   background: rgba(255, 255, 255, 0.92);
@@ -2314,14 +2316,14 @@
 }
 
 .edvera-main-app .app-tutor-panel__content {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .edvera-main-app .app-tutor-thread-wrap {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   height: min(52vh, 420px);
   max-height: 420px;
@@ -2330,30 +2332,35 @@
 
 .edvera-main-app .app-tutor-thread {
   height: 100%;
+  max-height: 100%;
   min-height: 0;
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Important for shadcn/Radix ScrollArea */
-.edvera-main-app .app-tutor-thread [data-radix-scroll-area-viewport] {
+.edvera-main-app .app-tutor-thread .ui-scroll-area__viewport {
   height: 100%;
   max-height: 100%;
+  overflow-x: hidden !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
+}
+
+.edvera-main-app .app-tutor-thread .ui-scroll-area__viewport > div {
+  min-height: 100%;
 }
 
 .edvera-main-app .app-tutor-thread__list {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-height: 100%;
   padding-right: 0.75rem;
 }
 
 .edvera-main-app .app-tutor-composer {
   flex-shrink: 0;
 }
-
 .edvera-main-app .stitch-note-card__solution {
   background: var(--stitch-surface-muted);
   border-left: 3px solid var(--stitch-accent);
