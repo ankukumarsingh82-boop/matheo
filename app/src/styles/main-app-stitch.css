@@ -2305,10 +2305,10 @@
 }
 
 .edvera-main-app .app-tutor-panel {
-  max-height: 90vh;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-panel__header {
@@ -2317,16 +2317,17 @@
 
 .edvera-main-app .app-tutor-panel__content {
   flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-thread-wrap {
   flex: 1 1 auto;
-  min-height: 0;
   height: min(52vh, 420px);
   max-height: 420px;
+  min-height: 0;
   overflow: hidden;
 }
 

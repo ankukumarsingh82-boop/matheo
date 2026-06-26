@@ -4156,10 +4156,17 @@
   font-size: 11px;
 }
 
-.edvera-main-app .app-tutor-chat-panel__messages {
-  flex: 1;
-  min-height: 260px;
-}
+.edvera-main-app .app-tutor-chat-panel__messages {
+  flex: 1 1 auto;
+  height: min(52vh, 420px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.edvera-main-app .app-tutor-chat-panel__messages .ui-scroll-area__viewport {
+  height: 100%;
+  overflow-y: auto !important;
+}
 
 .edvera-main-app .app-tutor-chat-panel__messages .ui-scroll-area__viewport > div {
   display: flex;
@@ -4176,10 +4183,10 @@
 }
 
 .edvera-main-app .app-tutor-panel {
-  max-height: 90vh;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-panel__header {
@@ -4187,17 +4194,18 @@
 }
 
 .edvera-main-app .app-tutor-panel__content {
-  flex: 1;
-  min-height: 0;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .edvera-main-app .app-tutor-thread-wrap {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 auto;
   height: min(52vh, 420px);
   max-height: 420px;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -4209,7 +4217,8 @@
 }
 
 /* Important for shadcn/Radix ScrollArea */
-.edvera-main-app .app-tutor-thread [data-radix-scroll-area-viewport] {
+.edvera-main-app .app-tutor-thread [data-radix-scroll-area-viewport],
+.edvera-main-app .app-tutor-thread .ui-scroll-area__viewport {
   height: 100%;
   max-height: 100%;
   overflow-y: auto !important;
@@ -4220,6 +4229,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-height: 100%;
   padding-right: 0.75rem;
 }
 
