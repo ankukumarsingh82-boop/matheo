@@ -401,6 +401,7 @@ function PracticePhase({ problem, step, stepIdx, stepTotal, problemIdx, problemT
         qc.invalidateQueries({ queryKey: ['wn-recent'] });
       }
       qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['streak'] });
       qc.invalidateQueries({ queryKey: ['heatmap'] });
     },
     onError: () => setResult({ isCorrect: false, selectedChoice: null, correctChoice: null }),

@@ -7,7 +7,6 @@ import {
   ClipboardList,
   Clock3,
   Flame,
-  Goal,
   LibraryBig,
   PenSquare,
 } from 'lucide-react';
@@ -17,17 +16,16 @@ import { track } from '../../lib/analytics';
 import { ConsentPromptCard } from './ConsentPromptCard';
 import {
   fetchConceptLessonsForUnit,
-  fetchDashboardSummary,
   fetchMastery,
   fetchMe,
   fetchMentorMessage,
+  fetchStreak,
   fetchToday,
   type RecommendCard,
 } from '../../lib/queries';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 import { LearningHeatmap } from './ui/LearningHeatmap';
-import { ProgressRing } from './ui/ProgressRing';
 import { getDisplayName, getFirstName, getInitials } from '../../lib/user-name';
 
 const gradeLabels: Record<string, string> = {
@@ -65,7 +63,7 @@ function planSymbol(type: string) {
 export function HomeScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
-  const summary = useQuery({ queryKey: ['dashboard'], queryFn: fetchDashboardSummary });
+  const streak = useQuery({ queryKey: ['streak'], queryFn: fetchStreak });
   const today = useQuery({ queryKey: ['today'], queryFn: fetchToday });
   const mastery = useQuery({ queryKey: ['mastery'], queryFn: fetchMastery });
   const mentor = useQuery({ queryKey: ['mentor-home'], queryFn: fetchMentorMessage });
@@ -79,11 +77,7 @@ export function HomeScreen() {
   const firstName = getFirstName(me.data?.name, 'friend');
   const initials = getInitials(me.data?.name);
   const classLabel = gradeLabels[me.data?.gradeLevel ?? 'CLASS_11'] ?? 'Class 11';
-  const todayMinutes = summary.data?.todayMinutes ?? 0;
-  const goalMinutes = summary.data?.todayGoalMinutes ?? 180;
-  const goalPct = goalMinutes > 0 ? Math.min(100, Math.round((todayMinutes / goalMinutes) * 100)) : 0;
-  const streakDays = summary.data?.streakDays ?? 0;
-  const weeklyAccuracy = summary.data?.weeklyAccuracy ?? 0;
+  const streakDays = streak.data?.days ?? 0;
   const featuredPlan = today.data?.[0] ?? null;
   const queuePlans = today.data?.slice(1, 3) ?? [];
   const activityCount = mastery.data?.filter((row) => row.value > 0).length ?? 0;
@@ -163,58 +157,19 @@ export function HomeScreen() {
     <AppScaffold footer={<TabBar profileInitials={initials} />}>
       <div className="stitch-page stitch-dashboard-page">
         <header className="stitch-page-header stitch-dashboard-header">
-          <h1>{`Welcome back, ${firstName}.`}</h1>
+          <div className="stitch-dashboard-header__row">
+            <h1>{`Welcome back, ${firstName}.`}</h1>
+            <div className="stitch-dashboard-streak" aria-label={`${streakDays} day streak`}>
+              <span className="stitch-dashboard-streak__label">Streak</span>
+              <span className="stitch-dashboard-streak__icon" aria-hidden="true">
+                <Flame size={18} />
+              </span>
+              <span className="stitch-dashboard-streak__value">{streakDays}</span>
+            </div>
+          </div>
           <p className="stitch-dashboard-header__quote">{quote}</p>
           <p className="stitch-page-header__kicker">{`Socratic session: day ${Math.max(streakDays, 1)}`}</p>
         </header>
-
-        <div className="stitch-metric-row">
-          <Card className="stitch-stat-card stitch-stat-card--goal">
-            <CardContent className="stitch-stat-card__content">
-              <div className="stitch-stat-card__icon stitch-stat-card__icon--ring">
-                <ProgressRing label="" meta={`${todayMinutes}/${goalMinutes}m`} size={96} value={goalPct} />
-              </div>
-              <div className="stitch-stat-card__copy">
-                <div className="stitch-stat-card__eyebrow">
-                  <Goal size={13} />
-                  Daily goal
-                </div>
-                <div className="stitch-stat-card__value">{`${Math.max(0, Math.round(todayMinutes / 60))}/${Math.max(1, Math.round(goalMinutes / 60))}h`}</div>
-                <div className="stitch-stat-card__meta">{goalPct > 0 ? `${goalPct}% completed today` : 'Start a session to log time'}</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="stitch-stat-card">
-            <CardContent className="stitch-stat-card__content stitch-stat-card__content--icon">
-              <div className="stitch-stat-card__icon">
-                <Flame size={20} />
-              </div>
-              <div className="stitch-stat-card__copy">
-                <div className="stitch-stat-card__eyebrow">Streak</div>
-                <div className="stitch-stat-card__value">{`${streakDays}d`}</div>
-                <div className="stitch-stat-card__meta">
-                  {streakDays > 0 ? `${streakDays} day${streakDays === 1 ? '' : 's'} in rhythm` : 'Build momentum with one solved question'}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="stitch-stat-card">
-            <CardContent className="stitch-stat-card__content stitch-stat-card__content--icon">
-              <div className="stitch-stat-card__icon">
-                <Clock3 size={20} />
-              </div>
-              <div className="stitch-stat-card__copy">
-                <div className="stitch-stat-card__eyebrow">Accuracy</div>
-                <div className="stitch-stat-card__value">{`${weeklyAccuracy}%`}</div>
-                <div className="stitch-stat-card__meta">
-                  {weeklyAccuracy > 0 ? 'Checked against this week’s attempts' : 'Accuracy appears after solved work is graded'}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
 
         <div className="stitch-dashboard-grid">
           <div className="stitch-dashboard-grid__main">

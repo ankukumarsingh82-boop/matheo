@@ -252,14 +252,12 @@
 }
 
 .edvera-main-app .ui-tabs__list,
-.edvera-main-app .app-chip-row,
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
+.edvera-main-app .app-chip-row {
   scrollbar-width: thin;
 }
 
 .edvera-main-app .ui-tabs__list::-webkit-scrollbar,
-.edvera-main-app .app-chip-row::-webkit-scrollbar,
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row::-webkit-scrollbar {
+.edvera-main-app .app-chip-row::-webkit-scrollbar {
   display: block;
   height: 10px;
 }
@@ -920,17 +918,50 @@
   display: none;
 }
 
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
-  gap: 14px;
+.edvera-main-app .stitch-dashboard-header__row {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
 }
 
-.edvera-main-app .stitch-dashboard-page .stitch-stat-card__content {
-  min-height: 148px;
-  padding: 18px 18px 20px;
+.edvera-main-app .stitch-dashboard-header__row h1 {
+  flex: 1;
+  min-width: 0;
 }
 
-.edvera-main-app .stitch-dashboard-page .stitch-stat-card__value {
-  font-size: clamp(1.7rem, 1.95vw, 2.25rem);
+.edvera-main-app .stitch-dashboard-streak {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.edvera-main-app .stitch-dashboard-streak__label {
+  color: var(--stitch-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.edvera-main-app .stitch-dashboard-streak__icon {
+  align-items: center;
+  background: #111827;
+  border-radius: 10px;
+  color: #fff;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.edvera-main-app .stitch-dashboard-streak__value {
+  color: var(--stitch-text);
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
@@ -2901,20 +2932,6 @@
     height: auto;
     max-height: none;
   }
-
-  .edvera-main-app .stitch-dashboard-page .stitch-metric-row {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scroll-snap-type: x proximity;
-  }
-
-  .edvera-main-app .stitch-dashboard-page .stitch-stat-card {
-    flex: 0 0 226px;
-    min-width: 226px;
-    scroll-snap-align: start;
-  }
 }
 
 @media (max-width: 720px) {
@@ -2928,6 +2945,19 @@
 
   .edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
     font-size: 2.55rem;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak {
+    gap: 8px;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak__label {
+    font-size: 14px;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak__icon {
+    height: 32px;
+    width: 32px;
   }
 
   .edvera-main-app .stitch-page-header p,
