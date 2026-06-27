@@ -252,14 +252,12 @@
 }
 
 .edvera-main-app .ui-tabs__list,
-.edvera-main-app .app-chip-row,
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
+.edvera-main-app .app-chip-row {
   scrollbar-width: thin;
 }
 
 .edvera-main-app .ui-tabs__list::-webkit-scrollbar,
-.edvera-main-app .app-chip-row::-webkit-scrollbar,
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row::-webkit-scrollbar {
+.edvera-main-app .app-chip-row::-webkit-scrollbar {
   display: block;
   height: 10px;
 }
@@ -920,17 +918,108 @@
   display: none;
 }
 
-.edvera-main-app .stitch-dashboard-page .stitch-metric-row {
+.edvera-main-app .stitch-dashboard-header__row {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.edvera-main-app .stitch-dashboard-header__row h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-dashboard-streak {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.edvera-main-app .stitch-dashboard-streak__label {
+  color: var(--stitch-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.edvera-main-app .stitch-dashboard-streak__icon {
+  align-items: center;
+  background: #111827;
+  border-radius: 10px;
+  color: #fff;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.edvera-main-app .stitch-dashboard-streak__value {
+  color: var(--stitch-text);
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.edvera-main-app .stitch-dashboard-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.edvera-main-app .stitch-dashboard-launch-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.edvera-main-app .stitch-dashboard-launch-card {
+  align-items: center;
+  background: var(--stitch-surface);
+  border: 2px solid rgba(17, 24, 39, 0.88);
+  border-radius: 18px;
+  box-shadow: var(--stitch-shadow);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-}
-
-.edvera-main-app .stitch-dashboard-page .stitch-stat-card__content {
+  justify-content: center;
   min-height: 148px;
-  padding: 18px 18px 20px;
+  padding: 24px 20px;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
-.edvera-main-app .stitch-dashboard-page .stitch-stat-card__value {
-  font-size: clamp(1.7rem, 1.95vw, 2.25rem);
+.edvera-main-app .stitch-dashboard-launch-card:hover {
+  border-color: rgba(17, 24, 39, 0.88);
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+  transform: translateY(-1px);
+}
+
+.edvera-main-app .stitch-dashboard-launch-card:focus,
+.edvera-main-app .stitch-dashboard-launch-card:focus-visible {
+  border-color: rgba(17, 24, 39, 0.88);
+  outline: none;
+}
+
+.edvera-main-app .stitch-dashboard-launch-card__icon {
+  align-items: center;
+  color: var(--stitch-text-soft);
+  display: flex;
+  justify-content: center;
+}
+
+.edvera-main-app .stitch-dashboard-launch-card__title {
+  color: var(--stitch-text);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
@@ -2893,20 +2982,6 @@
     height: auto;
     max-height: none;
   }
-
-  .edvera-main-app .stitch-dashboard-page .stitch-metric-row {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scroll-snap-type: x proximity;
-  }
-
-  .edvera-main-app .stitch-dashboard-page .stitch-stat-card {
-    flex: 0 0 226px;
-    min-width: 226px;
-    scroll-snap-align: start;
-  }
 }
 
 @media (max-width: 720px) {
@@ -2920,6 +2995,19 @@
 
   .edvera-main-app .stitch-dashboard-page .stitch-page-header h1 {
     font-size: 2.55rem;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak {
+    gap: 8px;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak__label {
+    font-size: 14px;
+  }
+
+  .edvera-main-app .stitch-dashboard-streak__icon {
+    height: 32px;
+    width: 32px;
   }
 
   .edvera-main-app .stitch-page-header p,
@@ -3012,5 +3100,17 @@
 
   .edvera-main-app .stitch-upload-card {
     min-height: 128px;
+  }
+}
+
+@media (max-width: 480px) {
+  .edvera-main-app .stitch-dashboard-launch-grid {
+    gap: 14px;
+    grid-template-columns: 1fr;
+  }
+
+  .edvera-main-app .stitch-dashboard-launch-card {
+    min-height: 120px;
+    padding: 20px 16px;
   }
 }
