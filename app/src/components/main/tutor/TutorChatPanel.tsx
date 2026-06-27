@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { askTutorAboutSolution, type MathHelperSolveResponse } from '../../../lib/mathHelper';
 import TutorMarkdown from '../../TutorMarkdown';
 
@@ -21,7 +20,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const threadEndRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMessage('');
@@ -35,8 +34,11 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
     if (!messages.length) return;
 
     window.requestAnimationFrame(() => {
-      threadEndRef.current?.scrollIntoView({
-        block: 'end',
+      const thread = threadRef.current;
+      if (!thread) return;
+
+      thread.scrollTo({
+        top: thread.scrollHeight,
         behavior: 'smooth',
       });
     });
@@ -112,7 +114,7 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
         {solveResult ? (
           <>
             <div className="app-tutor-thread-wrap">
-              <ScrollArea className="app-tutor-thread">
+              <div className="app-tutor-thread" ref={threadRef} role="log" aria-live="polite">
                 <div className="app-tutor-thread__list">
                   {messages.length > 0 ? (
                     messages.map((item, index) => (
@@ -138,10 +140,8 @@ export function TutorChatPanel({ question, sessionKey, solveResult }: TutorChatP
                       Type a follow-up below to ask TutorBot about the solution.
                     </div>
                   )}
-
-                  <div ref={threadEndRef} />
                 </div>
-              </ScrollArea>
+              </div>
             </div>
 
             <div className="app-panel-stack app-tutor-composer">
