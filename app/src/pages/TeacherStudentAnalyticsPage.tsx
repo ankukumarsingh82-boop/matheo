@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
 import StudentAnalyticsDrawer from '../components/teacher/StudentAnalyticsDrawer';
+import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchTeacherStudentAnalytics } from '../lib/queries';
 
@@ -16,9 +17,11 @@ export default function TeacherStudentAnalyticsPage() {
 
   return (
     <TeacherShell>
+      {analytics.isError ? <TeacherErrorState error={analytics.error} title="Student analytics could not load" /> : null}
       <div className="teacher-page-head">
         <div>
-          <h1>{data?.student.name ?? 'Student Analytics'}</h1>
+          <div className="teacher-eyebrow">Student analytics</div>
+          <h1>{data?.student.name ?? 'Student analytics'}</h1>
           <p className="teacher-muted">{data?.student.email ?? 'Loading student profile'}</p>
         </div>
       </div>
@@ -32,16 +35,35 @@ export default function TeacherStudentAnalyticsPage() {
           </div>
           <StudentAnalyticsDrawer analytics={data} />
           <section className="teacher-panel">
-            <h2>Assignment Marks</h2>
+            <div className="teacher-panel-header">
+              <div>
+                <div className="teacher-eyebrow">Assignment history</div>
+                <h2>Marks and answer copies</h2>
+              </div>
+            </div>
             <table className="teacher-table">
-              <thead><tr><th>Assignment</th><th>Status</th><th>Marks</th><th>Copies</th></tr></thead>
+              <thead><tr><th>Assignment</th><th>Status</th><th>Marks</th><th>Answer copies</th></tr></thead>
               <tbody>
                 {data.assignments.map((assignment) => (
                   <tr key={assignment.assignmentId}>
                     <td>{assignment.title}</td>
                     <td>{assignment.status}</td>
                     <td>{assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}</td>
-                    <td>{assignment.answerCopies.length}</td>
+                    <td>
+                      <div className="teacher-inline-actions">
+                        {assignment.answerCopies.length ? assignment.answerCopies.map((copy) => (
+                          <a
+                            className="teacher-link-row"
+                            href={copy.fileUrl ?? '#'}
+                            key={copy.id}
+                            target={copy.fileUrl ? '_blank' : undefined}
+                            rel="noreferrer"
+                          >
+                            {copy.fileName ?? copy.kind}
+                          </a>
+                        )) : <span className="teacher-muted">No copy</span>}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -52,11 +74,21 @@ export default function TeacherStudentAnalyticsPage() {
             <ConceptPanel title="Weak Concepts" rows={data.weakConcepts} />
           </div>
           <section className="teacher-panel">
-            <h2>Error Pattern Profile</h2>
+            <div className="teacher-panel-header">
+              <div>
+                <div className="teacher-eyebrow">Error pattern profile</div>
+                <h2>Recurring mistake signatures</h2>
+              </div>
+            </div>
             <div style={{ marginTop: 14 }}><ErrorPatternProfile patterns={data.errorPatternProfile} /></div>
           </section>
           <section className="teacher-panel">
-            <h2>Recent Attempts</h2>
+            <div className="teacher-panel-header">
+              <div>
+                <div className="teacher-eyebrow">History</div>
+                <h2>Recent mastery attempts</h2>
+              </div>
+            </div>
             <table className="teacher-table">
               <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Errors</th></tr></thead>
               <tbody>

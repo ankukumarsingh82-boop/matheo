@@ -34,7 +34,7 @@ export default function TeacherErrorState({
   const details = getTeacherErrorDetails(error);
 
   return (
-    <section className="teacher-panel teacher-error-state">
+    <section className="teacher-error-state">
       <div className="teacher-eyebrow">{details.status ? `Status ${details.status}` : 'Teacher workspace'}</div>
       <h2>{title ?? details.title}</h2>
       <p className="teacher-muted">{details.message}</p>

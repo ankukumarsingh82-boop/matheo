@@ -338,6 +338,7 @@ export type ClassKnowledgeItem = {
 
 export type ClassAssignment = {
   id: string;
+  worksheetDraftId?: string | null;
   title: string;
   instructions: string;
   kind: string;
@@ -347,6 +348,68 @@ export type ClassAssignment = {
   totalMarks: number | null;
   dueAt: string | null;
   publishedAt: string | null;
+};
+
+export type WorksheetQuestion = {
+  id?: string;
+  position: number;
+  kind: string;
+  questionRef: string | null;
+  prompt: string;
+  answer: string | null;
+  marks: number | null;
+  sourceLabel: string | null;
+  options?: Record<string, unknown> | null;
+  solution?: Record<string, unknown> | null;
+  metadata?: Record<string, unknown> | null;
+};
+
+export type WorksheetDraft = {
+  id: string;
+  title: string;
+  sourceKind: string;
+  subject: string;
+  gradeLevel: string | null;
+  bookLabel: string | null;
+  chapterLabel: string | null;
+  exerciseLabel: string | null;
+  instructions: string | null;
+  uploadedFileUrl: string | null;
+  uploadedFileName: string | null;
+  status: string;
+  publishedAt: string | null;
+  metadata?: Record<string, unknown> | null;
+  questions: WorksheetQuestion[];
+  publishedAssignments: Array<{
+    id: string;
+    title: string;
+    status: string;
+    dueAt: string | null;
+    publishedAt: string | null;
+  }>;
+};
+
+export type LessonPlanBlock = {
+  id?: string;
+  position: number;
+  kind: string;
+  title: string;
+  body: string;
+  durationMin: number | null;
+  metadata?: Record<string, unknown> | null;
+};
+
+export type LessonPlanDraft = {
+  id: string;
+  title: string;
+  topic: string;
+  gradeLevel: string | null;
+  durationMin: number;
+  status: string;
+  teachingGoal: string | null;
+  homeworkNote: string | null;
+  metadata?: Record<string, unknown> | null;
+  blocks: LessonPlanBlock[];
 };
 
 export type ClassAnnouncement = {
@@ -431,6 +494,74 @@ export const publishClassAssignment = (classId: string, assignmentId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/publish`, {});
 export const closeClassAssignment = (classId: string, assignmentId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/close`, {});
+export const fetchClassWorksheets = (classId: string) => get<WorksheetDraft[]>(`/teacher/classes/${classId}/worksheets`);
+export const createClassWorksheet = (classId: string, body: {
+  title: string;
+  sourceKind: string;
+  gradeLevel?: string | null;
+  bookLabel?: string;
+  chapterLabel?: string;
+  exerciseLabel?: string;
+  instructions?: string;
+  questions?: WorksheetQuestion[];
+}) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets`, body);
+export const updateClassWorksheet = (classId: string, worksheetId: string, body: {
+  title?: string;
+  sourceKind?: string;
+  gradeLevel?: string | null;
+  bookLabel?: string | null;
+  chapterLabel?: string | null;
+  exerciseLabel?: string | null;
+  instructions?: string | null;
+  status?: string;
+  questions?: WorksheetQuestion[];
+}) => patch<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/${worksheetId}`, body);
+export const generateClassWorksheet = (classId: string, body: {
+  title?: string;
+  sourceKind?: string;
+  gradeLevel?: string;
+  subject?: string;
+  bookLabel?: string;
+  chapterLabel?: string;
+  exerciseLabel?: string;
+  questionRefs?: string;
+  pastedText?: string;
+  instructions?: string;
+}) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/generate`, body);
+export const uploadClassWorksheet = (classId: string, body: FormData) =>
+  post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/upload`, body, { isMultipart: true });
+export const createAssignmentFromWorksheet = (classId: string, worksheetId: string) =>
+  post<ClassAssignment>(`/teacher/classes/${classId}/assignments/from-worksheet/${worksheetId}`, {});
+export const fetchClassLessonPlans = (classId: string) => get<LessonPlanDraft[]>(`/teacher/classes/${classId}/lesson-plans`);
+export const createClassLessonPlan = (classId: string, body: {
+  title: string;
+  topic: string;
+  gradeLevel?: string | null;
+  durationMin?: number;
+  status?: string;
+  teachingGoal?: string;
+  homeworkNote?: string;
+  blocks?: LessonPlanBlock[];
+}) => post<LessonPlanDraft>(`/teacher/classes/${classId}/lesson-plans`, body);
+export const updateClassLessonPlan = (classId: string, lessonPlanId: string, body: {
+  title?: string;
+  topic?: string;
+  gradeLevel?: string | null;
+  durationMin?: number;
+  status?: string;
+  teachingGoal?: string | null;
+  homeworkNote?: string | null;
+  blocks?: LessonPlanBlock[];
+}) => patch<LessonPlanDraft>(`/teacher/classes/${classId}/lesson-plans/${lessonPlanId}`, body);
+export const generateClassLessonPlan = (classId: string, body: {
+  title?: string;
+  topic: string;
+  gradeLevel?: string | null;
+  durationMin?: number;
+  teachingGoal?: string;
+  homeworkNote?: string;
+  teacherNotes?: string;
+}) => post<LessonPlanDraft>(`/teacher/classes/${classId}/lesson-plans/generate`, body);
 export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
   get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
 export const fetchClassAnnouncements = (classId: string) =>
