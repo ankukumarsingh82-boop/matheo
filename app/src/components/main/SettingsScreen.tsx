@@ -41,6 +41,8 @@ const goalOptions: Array<{ value: StudyGoal; label: string }> = [
   { value: 'CATCHUP', label: 'Catch up foundations' },
 ];
 
+const appVersion = __APP_VERSION__;
+
 function profileDefaults(me: Me | undefined): ProfileForm {
   return {
     name: me?.name ?? '',
@@ -289,6 +291,7 @@ export function SettingsScreen() {
                 </Button>
                 <Button onClick={() => void logout()} variant="secondary">Log out</Button>
               </div>
+              <div className="app-form-note">Version {appVersion}</div>
             </CardContent>
           </Card>
 
