@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { BookOpen, Plus } from 'lucide-react';
+import TeacherErrorState from './TeacherErrorState';
 import {
   createClassTextKnowledge,
   fetchClassKnowledge,
@@ -32,6 +33,7 @@ export default function ClassKnowledgePanel({ classId }: { classId: string }) {
     <div className="teacher-two">
       <section className="teacher-panel teacher-stack">
         <h2>Global NCERT Library</h2>
+        {global.isError ? <TeacherErrorState error={global.error} title="Global knowledge could not load" /> : null}
         {(global.data ?? []).length ? (global.data ?? []).map((item) => (
           <div className="teacher-row" key={item.id}>
             <div><strong>{item.title}</strong><div className="teacher-muted">{item.chapter ?? item.kind}</div></div>
@@ -49,6 +51,8 @@ export default function ClassKnowledgePanel({ classId }: { classId: string }) {
           <textarea value={textContent} onChange={(e) => setTextContent(e.target.value)} placeholder="Paste explanation, worked example, or class note" />
           <button className="teacher-button" type="submit" disabled={create.isPending}><Plus size={16} /> Add note</button>
         </form>
+        {local.isError ? <TeacherErrorState error={local.error} title="Teacher knowledge could not load" /> : null}
+        {create.isError ? <TeacherErrorState error={create.error} title="Teacher note could not be saved" /> : null}
         {(local.data ?? []).map((item) => (
           <div className="teacher-row" key={item.id}>
             <div><strong>{item.title}</strong><div className="teacher-muted">{item.topic ?? item.chapter ?? item.kind}</div></div>

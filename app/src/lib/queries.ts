@@ -317,7 +317,11 @@ export type TeacherClassRow = {
   section: string | null;
   studentCount: number;
   assignmentCount: number;
+  activeHomeworkCount?: number;
   pendingSubmissionsCount?: number;
+  weakConceptCount?: number;
+  veryWeakConceptCount?: number;
+  announcementCount?: number;
   joinCode?: string | null;
   joinCodeEnabled?: boolean;
   updatedAt: string;

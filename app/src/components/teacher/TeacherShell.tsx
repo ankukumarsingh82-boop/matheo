@@ -11,7 +11,6 @@ import {
   Moon,
   NotebookPen,
   Search,
-  Settings,
   SunMedium,
   Users,
   X,
@@ -24,12 +23,12 @@ const TEACHER_THEME_KEY = 'vedora.teacher.theme';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Workspace', icon: Home, to: '/app/teacher' },
-  { id: 'classes', label: 'Classes', icon: Users, to: '/app/teacher?section=classes' },
-  { id: 'worksheets', label: 'Worksheets', icon: NotebookPen, to: '/app/teacher?section=worksheets' },
-  { id: 'homework', label: 'Homework', icon: ClipboardList, to: '/app/teacher?section=homework' },
-  { id: 'students', label: 'Students', icon: GraduationCap, to: '/app/teacher?section=students' },
-  { id: 'announcements', label: 'Announcements', icon: Megaphone, to: '/app/teacher?section=announcements' },
-  { id: 'lesson-plans', label: 'Lesson Plans', icon: BookMarked, to: '/app/teacher?section=lesson-plans' },
+  { id: 'classes', label: 'Classes', icon: Users, to: '/app/teacher/classes' },
+  { id: 'worksheets', label: 'Worksheets', icon: NotebookPen, to: '/app/teacher/worksheets' },
+  { id: 'homework', label: 'Homework', icon: ClipboardList, to: '/app/teacher/homework' },
+  { id: 'students', label: 'Students', icon: GraduationCap, to: '/app/teacher/students' },
+  { id: 'announcements', label: 'Announcements', icon: Megaphone, to: '/app/teacher/announcements' },
+  { id: 'lesson-plans', label: 'Lesson Plans', icon: BookMarked, to: '/app/teacher/lesson-plans' },
 ];
 
 function readTeacherTheme() {
@@ -58,12 +57,17 @@ export default function TeacherShell({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
-  const activeSection = searchParams.get('section') ?? 'dashboard';
   const activeNavId = useMemo(() => {
     if (location.pathname.includes('/classes/')) return 'classes';
     if (location.pathname.includes('/join-class/')) return 'students';
-    return activeSection;
-  }, [activeSection, location.pathname]);
+    if (location.pathname.endsWith('/teacher/classes')) return 'classes';
+    if (location.pathname.endsWith('/teacher/worksheets')) return 'worksheets';
+    if (location.pathname.endsWith('/teacher/homework')) return 'homework';
+    if (location.pathname.endsWith('/teacher/students')) return 'students';
+    if (location.pathname.endsWith('/teacher/announcements')) return 'announcements';
+    if (location.pathname.endsWith('/teacher/lesson-plans')) return 'lesson-plans';
+    return 'dashboard';
+  }, [location.pathname]);
 
   const submitSearch = () => {
     const params = new URLSearchParams(searchParams);
@@ -72,7 +76,7 @@ export default function TeacherShell({ children }: { children: ReactNode }) {
     } else {
       params.delete('q');
     }
-    navigate(`/app/teacher${params.toString() ? `?${params.toString()}` : ''}`);
+    navigate(`${location.pathname}${params.toString() ? `?${params.toString()}` : ''}`);
     setIsMenuOpen(false);
   };
 

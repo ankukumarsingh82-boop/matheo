@@ -61,6 +61,54 @@ export default function MainAppPage() {
                 )}
               />
               <Route
+                path="teacher/classes"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/worksheets"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/homework"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/students"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/announcements"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/lesson-plans"
+                element={(
+                  <TeacherRoute>
+                    <TeacherDashboardPage />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
                 path="teacher/classes/:classId"
                 element={(
                   <TeacherRoute>

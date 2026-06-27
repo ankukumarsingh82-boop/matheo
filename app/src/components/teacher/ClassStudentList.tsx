@@ -108,24 +108,26 @@ export default function ClassStudentList({
       {archive.isError ? <TeacherErrorState error={archive.error} title="Student archive failed" /> : null}
       {remove.isError ? <TeacherErrorState error={remove.error} title="Student removal failed" /> : null}
       {filtered.length ? (
-        <table className="teacher-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Actions</th></tr></thead>
-          <tbody>
-            {filtered.map((student) => (
-              <tr key={student.id}>
-                <td><Link to={`/app/teacher/classes/${classId}/students/${student.id}`}>{student.name}</Link></td>
-                <td>{student.email}</td>
-                <td>{student.gradeLevel?.replace('CLASS_', 'Class ') ?? '—'}</td>
-                <td>
-                  <div className="teacher-inline-actions">
-                    <button className="teacher-button ghost" onClick={() => archive.mutate(student.id)} type="button"><Archive size={16} /> Archive</button>
-                    <button className="teacher-button ghost" onClick={() => remove.mutate(student.id)} type="button"><Trash2 size={16} /> Remove</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="teacher-table-wrap">
+          <table className="teacher-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Actions</th></tr></thead>
+            <tbody>
+              {filtered.map((student) => (
+                <tr key={student.id}>
+                  <td><Link to={`/app/teacher/classes/${classId}/students/${student.id}`}>{student.name}</Link></td>
+                  <td>{student.email}</td>
+                  <td>{student.gradeLevel?.replace('CLASS_', 'Class ') ?? '—'}</td>
+                  <td>
+                    <div className="teacher-inline-actions">
+                      <button className="teacher-button ghost" onClick={() => archive.mutate(student.id)} type="button"><Archive size={16} /> Archive</button>
+                      <button className="teacher-button ghost" onClick={() => remove.mutate(student.id)} type="button"><Trash2 size={16} /> Remove</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : <div className="teacher-empty">No enrolled students found.</div>}
     </section>
   );

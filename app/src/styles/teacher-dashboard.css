@@ -18,6 +18,8 @@
   --teacher-warn: #f8b963;
   --teacher-danger: #ff9aa7;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at top left, rgba(114, 94, 255, 0.18), transparent 24rem),
     radial-gradient(circle at top right, rgba(65, 135, 255, 0.16), transparent 28rem),
@@ -174,6 +176,7 @@
 .teacher-content {
   width: min(1180px, 100%);
   margin: 0 auto;
+  min-width: 0;
 }
 
 .teacher-topbar {
@@ -420,6 +423,10 @@
   gap: 12px;
 }
 
+.teacher-kpi-strip-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .teacher-metric-card {
   padding: 14px;
   border-radius: 18px;
@@ -619,6 +626,11 @@
 
 .teacher-grid {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.teacher-class-selector-grid {
+  display: grid;
+  gap: 12px;
 }
 
 .teacher-action-grid {
@@ -824,6 +836,12 @@
 .teacher-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 640px;
+}
+
+.teacher-table-wrap {
+  overflow-x: auto;
+  width: 100%;
 }
 
 .teacher-table th,
@@ -850,9 +868,13 @@
   .teacher-search {
     min-width: 0;
   }
+
+  .teacher-kpi-strip-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .teacher-shell {
     grid-template-columns: 1fr;
   }
@@ -923,6 +945,10 @@
 
   .teacher-kpi-strip,
   .teacher-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-kpi-strip-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

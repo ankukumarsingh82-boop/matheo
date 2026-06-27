@@ -23,7 +23,9 @@ export default function ClassCard({ classRoom }: { classRoom: TeacherClassRow })
         <div className="teacher-stat"><strong>{classRoom.pendingSubmissionsCount ?? 0}</strong><span><BookOpen size={13} /> Pending</span></div>
       </div>
       <div className="teacher-card-foot">
-        <span className="teacher-muted">Join code {classRoom.joinCode ?? 'not generated'}</span>
+        <span className="teacher-muted">
+          Join code {classRoom.joinCode ?? 'not generated'} · {(classRoom.weakConceptCount ?? 0) + (classRoom.veryWeakConceptCount ?? 0)} weak concepts
+        </span>
         <span className="teacher-chip subtle">{classRoom.joinCodeEnabled ? 'Open' : 'Paused'}</span>
       </div>
     </Link>

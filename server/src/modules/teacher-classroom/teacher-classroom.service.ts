@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   AssignmentKind,
   AssignmentStatus,
@@ -40,6 +40,8 @@ type Requester = {
 
 @Injectable()
 export class TeacherClassroomService {
+  private readonly logger = new Logger(TeacherClassroomService.name);
+
   constructor(private readonly prisma: PrismaService, private readonly ai?: AiService) {}
 
   async listClasses(userId: string) {
@@ -53,59 +55,97 @@ export class TeacherClassroomService {
           select: {
             assignments: true,
             enrollments: { where: { status: ClassEnrollmentStatus.ACTIVE } },
+            announcements: true,
           },
         },
         assignments: {
           select: {
+            status: true,
             submissions: {
               where: { status: AssignmentSubmissionStatus.SUBMITTED },
               select: { id: true },
             },
           },
         },
+        enrollments: {
+          where: { status: ClassEnrollmentStatus.ACTIVE },
+          select: { studentId: true },
+        },
       },
     });
 
-    return classes.map((classRoom) => ({
-      id: classRoom.id,
-      name: classRoom.name,
-      subject: classRoom.subject,
-      gradeLevel: classRoom.gradeLevel,
-      section: classRoom.section,
-      studentCount: classRoom._count.enrollments,
-      assignmentCount: classRoom._count.assignments,
-      pendingSubmissionsCount: classRoom.assignments.reduce((sum, assignment) => sum + assignment.submissions.length, 0),
-      joinCode: classRoom.joinCode,
-      joinCodeEnabled: classRoom.joinCodeEnabled,
-      updatedAt: classRoom.updatedAt,
+    return Promise.all(classes.map(async (classRoom) => {
+      const studentIds = classRoom.enrollments.map((row) => row.studentId);
+      const weakConceptCount = studentIds.length
+        ? await this.prisma.masteryTrajectory.count({
+            where: {
+              userId: { in: studentIds },
+              masteryScore: { lt: 60 },
+            },
+          })
+        : 0;
+      const veryWeakConceptCount = studentIds.length
+        ? await this.prisma.masteryTrajectory.count({
+            where: {
+              userId: { in: studentIds },
+              masteryScore: { lt: 35 },
+            },
+          })
+        : 0;
+
+      return this.toClassRow({
+        ...classRoom,
+        _count: classRoom._count,
+        activeHomeworkCount: classRoom.assignments.filter((assignment) => assignment.status === AssignmentStatus.PUBLISHED).length,
+        pendingSubmissionsCount: classRoom.assignments.reduce((sum, assignment) => sum + assignment.submissions.length, 0),
+        weakConceptCount,
+        veryWeakConceptCount,
+        announcementCount: classRoom._count.announcements,
+      });
     }));
   }
 
   async createClass(userId: string, dto: CreateClassDto) {
     const requester = await this.getRequester(userId);
     this.assertTeacherOrAdmin(requester);
-    const joinCode = await this.generateUniqueJoinCode(dto.subject ?? 'math');
-    const classRoom = await this.prisma.teacherClass.create({
-      data: {
-        teacherId: userId,
-        tenantId: requester.tenantId,
-        name: dto.name,
-        subject: dto.subject ?? 'math',
-        gradeLevel: dto.gradeLevel,
-        section: dto.section,
-        description: dto.description,
-        joinCode,
-      },
-      include: {
-        _count: {
-          select: {
-            assignments: true,
-            enrollments: { where: { status: ClassEnrollmentStatus.ACTIVE } },
+    try {
+      const joinCode = await this.generateUniqueJoinCode(dto.subject ?? 'math');
+      const classRoom = await this.prisma.teacherClass.create({
+        data: {
+          teacherId: userId,
+          tenantId: requester.tenantId,
+          name: dto.name,
+          subject: dto.subject ?? 'math',
+          gradeLevel: dto.gradeLevel,
+          section: dto.section,
+          description: dto.description,
+          joinCode,
+        },
+        include: {
+          _count: {
+            select: {
+              assignments: true,
+              enrollments: { where: { status: ClassEnrollmentStatus.ACTIVE } },
+              announcements: true,
+            },
           },
         },
-      },
-    });
-    return this.toClassRow(classRoom);
+      });
+      return this.toClassRow({
+        ...classRoom,
+        activeHomeworkCount: 0,
+        pendingSubmissionsCount: 0,
+        weakConceptCount: 0,
+        veryWeakConceptCount: 0,
+        announcementCount: classRoom._count.announcements,
+      });
+    } catch (error) {
+      this.logger.error(
+        `createClass failed user=${userId} tenant=${requester.tenantId ?? 'solo'} role=${requester.role} name=${dto.name.slice(0, 80)}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      throw error;
+    }
   }
 
   async getClass(userId: string, classId: string) {
@@ -117,11 +157,50 @@ export class TeacherClassroomService {
           select: {
             assignments: true,
             enrollments: { where: { status: ClassEnrollmentStatus.ACTIVE } },
+            announcements: true,
           },
+        },
+        assignments: {
+          select: {
+            status: true,
+            submissions: {
+              where: { status: AssignmentSubmissionStatus.SUBMITTED },
+              select: { id: true },
+            },
+          },
+        },
+        enrollments: {
+          where: { status: ClassEnrollmentStatus.ACTIVE },
+          select: { studentId: true },
         },
       },
     });
-    return this.toClassRow({ ...classRoom, _count: counts._count });
+    const studentIds = counts.enrollments.map((row) => row.studentId);
+    const weakConceptCount = studentIds.length
+      ? await this.prisma.masteryTrajectory.count({
+          where: {
+            userId: { in: studentIds },
+            masteryScore: { lt: 60 },
+          },
+        })
+      : 0;
+    const veryWeakConceptCount = studentIds.length
+      ? await this.prisma.masteryTrajectory.count({
+          where: {
+            userId: { in: studentIds },
+            masteryScore: { lt: 35 },
+          },
+        })
+      : 0;
+    return this.toClassRow({
+      ...classRoom,
+      _count: counts._count,
+      activeHomeworkCount: counts.assignments.filter((assignment) => assignment.status === AssignmentStatus.PUBLISHED).length,
+      pendingSubmissionsCount: counts.assignments.reduce((sum, assignment) => sum + assignment.submissions.length, 0),
+      weakConceptCount,
+      veryWeakConceptCount,
+      announcementCount: counts._count.announcements,
+    });
   }
 
   async listStudents(userId: string, classId: string) {
@@ -1392,6 +1471,11 @@ export class TeacherClassroomService {
     joinCodeEnabled?: boolean;
     updatedAt: Date;
     _count: { enrollments: number; assignments: number };
+    activeHomeworkCount?: number;
+    pendingSubmissionsCount?: number;
+    weakConceptCount?: number;
+    veryWeakConceptCount?: number;
+    announcementCount?: number;
   }) {
     return {
       id: classRoom.id,
@@ -1401,6 +1485,11 @@ export class TeacherClassroomService {
       section: classRoom.section,
       studentCount: classRoom._count.enrollments,
       assignmentCount: classRoom._count.assignments,
+      activeHomeworkCount: classRoom.activeHomeworkCount ?? 0,
+      pendingSubmissionsCount: classRoom.pendingSubmissionsCount ?? 0,
+      weakConceptCount: classRoom.weakConceptCount ?? 0,
+      veryWeakConceptCount: classRoom.veryWeakConceptCount ?? 0,
+      announcementCount: classRoom.announcementCount ?? 0,
       joinCode: classRoom.joinCode,
       joinCodeEnabled: classRoom.joinCodeEnabled,
       updatedAt: classRoom.updatedAt,
