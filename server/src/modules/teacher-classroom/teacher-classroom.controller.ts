@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Logger,
   Param,
   Patch,
   Post,
@@ -42,6 +43,8 @@ const storage = diskStorage({
 @UseGuards(JwtAuthGuard)
 @Controller('teacher/classes')
 export class TeacherClassroomController {
+  private readonly logger = new Logger(TeacherClassroomController.name);
+
   constructor(private readonly service: TeacherClassroomService) {}
 
   @Get()
@@ -50,8 +53,15 @@ export class TeacherClassroomController {
   }
 
   @Post()
-  createClass(@CurrentUser('id') userId: string, @Body() dto: CreateClassDto) {
-    return this.service.createClass(userId, dto);
+  async createClass(@CurrentUser('id') userId: string, @Body() dto: CreateClassDto) {
+    try {
+      return await this.service.createClass(userId, dto);
+    } catch (error) {
+      this.logger.error(
+        `createClass failed for user=${userId} name=${dto.name?.slice(0, 80) ?? 'unknown'} grade=${dto.gradeLevel ?? 'none'}`,
+      );
+      throw error;
+    }
   }
 
   @Get(':classId')
