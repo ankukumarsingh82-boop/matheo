@@ -24,6 +24,7 @@ import { TabBar } from './TabBar';
 import { TutorChatPanel } from './tutor/TutorChatPanel';
 
 const classLevels = [7, 8, 9, 10, 11, 12];
+const STORAGE_KEY = 'mathema.solve-session';
 
 const typedSolveStages = [
   'LangGraph: classifying class, chapter, topic, and concepts',
@@ -46,6 +47,44 @@ type QueuedFile = {
   file: File;
   previewUrl: string | null;
 };
+
+type SolveSessionState = {
+  classLevel: number;
+  question: string;
+  studentAnswer: string;
+  solveResults: MathHelperOcrSolveItem[];
+  solveVersion: number;
+  error: string | null;
+  uploadExpectedCount: number | null;
+};
+
+function loadStoredSolveSession(): SolveSessionState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SolveSessionState> | null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (typeof parsed.classLevel !== 'number') return null;
+    if (typeof parsed.question !== 'string') return null;
+    if (typeof parsed.studentAnswer !== 'string') return null;
+    if (!Array.isArray(parsed.solveResults)) return null;
+    if (typeof parsed.solveVersion !== 'number') return null;
+    if (parsed.error !== null && typeof parsed.error !== 'string') return null;
+    if (parsed.uploadExpectedCount !== null && typeof parsed.uploadExpectedCount !== 'number') return null;
+    return {
+      classLevel: parsed.classLevel,
+      question: parsed.question,
+      studentAnswer: parsed.studentAnswer,
+      solveResults: parsed.solveResults,
+      solveVersion: parsed.solveVersion,
+      error: parsed.error,
+      uploadExpectedCount: parsed.uploadExpectedCount,
+    };
+  } catch {
+    return null;
+  }
+}
 
 function extractErrorMessage(error: unknown) {
   const data = (error as { response?: { data?: any } })?.response?.data;
@@ -82,14 +121,15 @@ function buildSolveSteps(data: MathHelperSolveResponse) {
 }
 
 export function MathHelperScreen() {
-  const [classLevel, setClassLevel] = useState(12);
-  const [question, setQuestion] = useState('');
-  const [studentAnswer, setStudentAnswer] = useState('');
-  const [solveResults, setSolveResults] = useState<MathHelperOcrSolveItem[]>([]);
-  const [solveVersion, setSolveVersion] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const storedSession = loadStoredSolveSession();
+  const [classLevel, setClassLevel] = useState(storedSession?.classLevel ?? 12);
+  const [question, setQuestion] = useState(storedSession?.question ?? '');
+  const [studentAnswer, setStudentAnswer] = useState(storedSession?.studentAnswer ?? '');
+  const [solveResults, setSolveResults] = useState<MathHelperOcrSolveItem[]>(storedSession?.solveResults ?? []);
+  const [solveVersion, setSolveVersion] = useState(storedSession?.solveVersion ?? 0);
+  const [error, setError] = useState<string | null>(storedSession?.error ?? null);
   const [aiStage, setAiStage] = useState<string | null>(null);
-  const [uploadExpectedCount, setUploadExpectedCount] = useState<number | null>(null);
+  const [uploadExpectedCount, setUploadExpectedCount] = useState<number | null>(storedSession?.uploadExpectedCount ?? null);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
@@ -178,6 +218,19 @@ export function MathHelperScreen() {
       resultPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }, [solveResults.length]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      classLevel,
+      question,
+      studentAnswer,
+      solveResults,
+      solveVersion,
+      error,
+      uploadExpectedCount,
+    } satisfies SolveSessionState));
+  }, [classLevel, error, question, solveResults, solveVersion, studentAnswer, uploadExpectedCount]);
 
   function releaseQueuedFiles(items: QueuedFile[]) {
     items.forEach((item) => {

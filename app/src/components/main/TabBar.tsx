@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 type TabId = 'home' | 'learn' | 'solve' | 'corrector' | 'notes' | 'mocks';
 type TabBarVariant = 'studio' | 'dashboard';
+const GENERATED_ASSESSMENT_STORAGE_KEY = 'mathema.generated-assessment';
 
 const tabs: Array<{
   id: TabId;
@@ -24,6 +25,19 @@ const tabs: Array<{
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 
+function hasStoredGeneratedAssessment() {
+  if (typeof window === 'undefined') return false;
+
+  try {
+    const raw = sessionStorage.getItem(GENERATED_ASSESSMENT_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { assessment?: { questions?: unknown[] }; source?: unknown } | null;
+    return !!parsed?.assessment && Array.isArray(parsed.assessment.questions) && typeof parsed.source === 'string';
+  } catch {
+    return false;
+  }
+}
+
 export function TabBar({
   profileInitials = 'A',
   variant = 'studio',
@@ -33,6 +47,15 @@ export function TabBar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const navigateToTab = (tab: typeof tabs[number]) => {
+    if (tab.id === 'mocks' && hasStoredGeneratedAssessment()) {
+      navigate('/app/mocks/generated');
+      return;
+    }
+
+    navigate(tab.path);
+  };
 
   const active: TabId =
     location.pathname.startsWith('/app/learn') ? 'learn'
@@ -118,7 +141,7 @@ export function TabBar({
                 <button
                   key={tab.id}
                   className={cn('stitch-classic-rail__item', isActive && 'stitch-classic-rail__item--active')}
-                  onClick={() => navigate(tab.path)}
+                  onClick={() => navigateToTab(tab)}
                   type="button"
                 >
                   <span className="stitch-classic-rail__item-icon">
@@ -168,7 +191,7 @@ export function TabBar({
               <button
                 key={tab.id}
                 className={cn('stitch-mobile-nav__item', isActive && 'stitch-mobile-nav__item--active')}
-                onClick={() => navigate(tab.path)}
+                onClick={() => navigateToTab(tab)}
                 type="button"
               >
                 <div className="stitch-mobile-nav__icon">
@@ -209,7 +232,7 @@ export function TabBar({
               <button
                 key={tab.id}
                 className={cn('stitch-rail__item', isActive && 'stitch-rail__item--active')}
-                onClick={() => navigate(tab.path)}
+                onClick={() => navigateToTab(tab)}
                 type="button"
               >
                 <span className="stitch-rail__item-icon">
@@ -255,7 +278,7 @@ export function TabBar({
             <button
               key={tab.id}
               className={cn('stitch-mobile-nav__item', isActive && 'stitch-mobile-nav__item--active')}
-              onClick={() => navigate(tab.path)}
+              onClick={() => navigateToTab(tab)}
               type="button"
             >
               <div className="stitch-mobile-nav__icon">
