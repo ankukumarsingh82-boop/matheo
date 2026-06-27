@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  BarChart3,
   BookOpen,
-  ClipboardList,
+  Bot,
   Clock3,
   Flame,
-  LibraryBig,
+  Library,
   PenSquare,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -24,37 +25,38 @@ export function HomeScreen() {
 
   const launchTiles = [
     {
-      key: 'mastery',
-      title: 'Chapter Map',
-      body: 'Chapters and units.',
+      key: 'curriculum',
+      title: 'Curriculum',
       icon: BookOpen,
       action: () => navigate('/app/learn'),
     },
     {
-      key: 'solve',
-      title: 'Drop Question',
-      body: 'OCR and hints.',
+      key: 'drop-question',
+      title: 'Drop a question',
       icon: PenSquare,
       action: () => navigate('/app/solve'),
     },
     {
-      key: 'mocks',
+      key: 'corrector',
+      title: 'AI Corrector',
+      icon: Bot,
+      action: () => navigate('/app/corrector'),
+    },
+    {
+      key: 'library',
+      title: 'Library',
+      icon: Library,
+      action: () => navigate('/app/notes'),
+    },
+    {
+      key: 'tests',
       title: 'Tests',
-      body: 'Timed exam run.',
-      icon: ClipboardList,
+      icon: BarChart3,
       action: () => navigate('/app/mocks'),
     },
     {
-      key: 'custom-paper',
-      title: 'Custom Paper',
-      body: 'Saved questions.',
-      icon: LibraryBig,
-      action: () => navigate('/app/mocks/custom-paper'),
-    },
-    {
-      key: 'report',
+      key: 'check-week',
       title: 'Check Week',
-      body: 'Weekly signal.',
       icon: Clock3,
       action: () => navigate('/app/report'),
     },
@@ -74,23 +76,27 @@ export function HomeScreen() {
               <span className="stitch-dashboard-streak__value">{streakDays}</span>
             </div>
           </div>
-          <p className="stitch-page-header__kicker">{`Socratic session: day ${Math.max(streakDays, 1)}`}</p>
         </header>
 
         <div className="stitch-dashboard-tools">
           <div className="stitch-section-head stitch-section-head--plain">
             <h2>Quick Tools</h2>
           </div>
-          <div className="stitch-quick-grid">
+          <div className="stitch-dashboard-launch-grid">
             {launchTiles.map((tile) => {
               const Icon = tile.icon;
 
               return (
-                <button key={tile.key} className="stitch-tool-card" onClick={tile.action} type="button">
-                  <div className="stitch-tool-card__icon">
-                    <Icon size={20} />
-                  </div>
-                  <div className="stitch-tool-card__title">{tile.title}</div>
+                <button
+                  key={tile.key}
+                  className="stitch-dashboard-launch-card"
+                  onClick={tile.action}
+                  type="button"
+                >
+                  <span className="stitch-dashboard-launch-card__icon" aria-hidden="true">
+                    <Icon size={30} strokeWidth={1.75} />
+                  </span>
+                  <span className="stitch-dashboard-launch-card__title">{tile.title}</span>
                 </button>
               );
             })}
