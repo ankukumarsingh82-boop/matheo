@@ -9,6 +9,7 @@ import {
   KnowledgeSourceScope,
   LessonPlanBlockKind,
   LessonPlanStatus,
+  Prisma,
   UserRole,
   WorksheetDraftStatus,
   WorksheetQuestionKind,
@@ -283,7 +284,7 @@ export class TeacherClassroomService {
         instructions: dto.instructions,
         status: dto.status ?? WorksheetDraftStatus.DRAFT,
         publishedAt: dto.status === WorksheetDraftStatus.PUBLISHED ? new Date() : undefined,
-        metadata: dto.metadata,
+        metadata: this.jsonValue(dto.metadata),
         questions: dto.questions?.length
           ? {
               create: this.normalizeWorksheetQuestions(dto.questions),
@@ -319,7 +320,7 @@ export class TeacherClassroomService {
           instructions: dto.instructions === undefined ? undefined : dto.instructions,
           status: dto.status,
           publishedAt: dto.status === WorksheetDraftStatus.PUBLISHED ? new Date() : dto.status === WorksheetDraftStatus.ARCHIVED ? null : undefined,
-          metadata: dto.metadata ?? undefined,
+          metadata: this.jsonValue(dto.metadata),
           questions: dto.questions?.length
             ? {
                 create: this.normalizeWorksheetQuestions(dto.questions),
@@ -356,7 +357,7 @@ export class TeacherClassroomService {
         exerciseLabel: draft.exerciseLabel,
         instructions: draft.instructions,
         status: WorksheetDraftStatus.READY,
-        metadata: draft.metadata,
+        metadata: this.jsonValue(draft.metadata),
         questions: draft.questions.length ? { create: draft.questions } : undefined,
       },
       include: {
@@ -379,6 +380,7 @@ export class TeacherClassroomService {
     const questions = this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
       ...question,
       position: index,
+      metadata: this.jsonValue(question.metadata),
     }));
     return this.prisma.worksheetDraft.create({
       data: {
@@ -394,13 +396,13 @@ export class TeacherClassroomService {
         exerciseLabel: dto.exerciseLabel,
         instructions: dto.instructions,
         status: WorksheetDraftStatus.DRAFT,
-        metadata: {
+        metadata: this.jsonValue({
           upload: {
             fileUrl: dto.uploadedFileUrl ?? null,
             fileName: dto.uploadedFileName ?? null,
             mimeType: mimeType ?? null,
           },
-        },
+        }),
         uploadedFileUrl: dto.uploadedFileUrl,
         uploadedFileName: dto.uploadedFileName,
         questions: questions.length ? { create: questions } : undefined,
@@ -560,7 +562,7 @@ export class TeacherClassroomService {
         status: dto.status ?? LessonPlanStatus.DRAFT,
         teachingGoal: dto.teachingGoal,
         homeworkNote: dto.homeworkNote,
-        metadata: dto.metadata,
+        metadata: this.jsonValue(dto.metadata),
         blocks: dto.blocks?.length
           ? {
               create: this.normalizeLessonPlanBlocks(dto.blocks),
@@ -589,7 +591,7 @@ export class TeacherClassroomService {
           status: dto.status,
           teachingGoal: dto.teachingGoal === undefined ? undefined : dto.teachingGoal,
           homeworkNote: dto.homeworkNote === undefined ? undefined : dto.homeworkNote,
-          metadata: dto.metadata ?? undefined,
+          metadata: this.jsonValue(dto.metadata),
           blocks: dto.blocks?.length
             ? {
                 create: this.normalizeLessonPlanBlocks(dto.blocks),
@@ -618,7 +620,7 @@ export class TeacherClassroomService {
         status: LessonPlanStatus.READY,
         teachingGoal: generated.teachingGoal,
         homeworkNote: generated.homeworkNote,
-        metadata: generated.metadata,
+        metadata: this.jsonValue(generated.metadata),
         blocks: generated.blocks.length ? { create: generated.blocks } : undefined,
       },
       include: {
@@ -924,10 +926,10 @@ export class TeacherClassroomService {
         prompt: question.prompt.trim(),
         answer: question.answer,
         marks: question.marks,
-        options: question.options ?? undefined,
-        solution: question.solution ?? undefined,
+        options: this.jsonValue(question.options),
+        solution: this.jsonValue(question.solution),
         sourceLabel: question.sourceLabel,
-        metadata: question.metadata ?? undefined,
+        metadata: this.jsonValue(question.metadata),
       }));
   }
 
@@ -940,7 +942,7 @@ export class TeacherClassroomService {
         title: block.title.trim(),
         body: block.body.trim(),
         durationMin: block.durationMin,
-        metadata: block.metadata,
+        metadata: this.jsonValue(block.metadata),
       }));
   }
 
@@ -980,7 +982,7 @@ export class TeacherClassroomService {
   ) {
     const aiDraft = await this.generateWorksheetWithAi(classRoom, userId, dto, hints);
     if (aiDraft) return aiDraft;
-    const title = dto.title ?? [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || `${classRoom.name} worksheet`;
+    const title = dto.title ?? ([dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || `${classRoom.name} worksheet`);
     return {
       title,
       sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_FREEFORM,
@@ -1003,10 +1005,10 @@ export class TeacherClassroomService {
         prompt: question.prompt,
         answer: question.answer,
         marks: question.marks,
-        options: question.options ?? undefined,
-        solution: question.solution ?? undefined,
+        options: this.jsonValue(question.options),
+        solution: this.jsonValue(question.solution),
         sourceLabel: question.sourceLabel,
-        metadata: question.metadata ?? undefined,
+        metadata: this.jsonValue(question.metadata),
       })),
     };
   }
@@ -1088,7 +1090,7 @@ export class TeacherClassroomService {
         options: undefined,
         solution: undefined,
         sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
-        metadata: { generatedFrom: 'pastedText' },
+        metadata: this.jsonValue({ generatedFrom: 'pastedText' }),
       }));
     }
     const refs = (dto.questionRefs ?? '')
@@ -1106,7 +1108,7 @@ export class TeacherClassroomService {
         options: undefined,
         solution: undefined,
         sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
-        metadata: { generatedFrom: 'questionRefs' },
+        metadata: this.jsonValue({ generatedFrom: 'questionRefs' }),
       }));
     }
     return [
@@ -1120,7 +1122,7 @@ export class TeacherClassroomService {
         options: undefined,
         solution: undefined,
         sourceLabel: [dto.bookLabel, dto.chapterLabel, dto.exerciseLabel].filter(Boolean).join(' - ') || null,
-        metadata: { generatedFrom: 'blank-template' },
+        metadata: this.jsonValue({ generatedFrom: 'blank-template' }),
       },
     ];
   }
@@ -1221,7 +1223,7 @@ export class TeacherClassroomService {
       title: segment.title,
       body: index === 2 && teacherNotes ? `${segment.body}\n\nTeacher note: ${teacherNotes}` : segment.body,
       durationMin: Math.max(2, Math.round(durationMin * segment.share)),
-      metadata: { generatedFrom: 'fallback' },
+      metadata: this.jsonValue({ generatedFrom: 'fallback' }),
     }));
   }
 
@@ -1333,7 +1335,11 @@ export class TeacherClassroomService {
   }
 
   private objectOrUndefined(value: unknown) {
-    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Prisma.InputJsonValue) : undefined;
+  }
+
+  private jsonValue(value: unknown) {
+    return value === undefined ? undefined : (value as Prisma.InputJsonValue);
   }
 
   private stringOrFallback(value: unknown, fallback: string) {

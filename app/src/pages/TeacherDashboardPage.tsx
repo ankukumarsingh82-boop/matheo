@@ -137,7 +137,7 @@ export default function TeacherDashboardPage() {
             <div className="teacher-eyebrow">Workspace connected</div>
             <div className="teacher-page-head">
               <div>
-                <h1>Namaste, Prof. {userNameFallback(user?.name)}</h1>
+                <h1>Namaste, {teacherGreetingName(user?.name)}</h1>
                 <p className="teacher-muted">
                   Track class readiness, draft NCERT-aligned worksheets, and keep every student signal in one Vedora workspace.
                 </p>
@@ -366,6 +366,9 @@ function QuickStepCard({ title, detail, target }: { title: string; detail: strin
   );
 }
 
-function userNameFallback(name?: string | null) {
-  return name ? name.split(' ')[0] : 'Jha';
+function teacherGreetingName(name?: string | null) {
+  const trimmed = name?.trim();
+  if (!trimmed) return 'Prof. Jha';
+  if (/^prof\.?/i.test(trimmed)) return trimmed;
+  return `Prof. ${trimmed.split(' ')[0]}`;
 }
