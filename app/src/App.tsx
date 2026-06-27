@@ -72,6 +72,12 @@ export default function App() {
           <Route path="/student" element={<Navigate to="/app" replace />} />
           <Route path="/parent" element={<Navigate to="/app" replace />} />
           <Route path="/teacher" element={<Navigate to="/app/teacher" replace />} />
+          <Route path="/teacher/classes" element={<Navigate to="/app/teacher/classes" replace />} />
+          <Route path="/teacher/worksheets" element={<Navigate to="/app/teacher/worksheets" replace />} />
+          <Route path="/teacher/homework" element={<Navigate to="/app/teacher/homework" replace />} />
+          <Route path="/teacher/students" element={<Navigate to="/app/teacher/students" replace />} />
+          <Route path="/teacher/announcements" element={<Navigate to="/app/teacher/announcements" replace />} />
+          <Route path="/teacher/lesson-plans" element={<Navigate to="/app/teacher/lesson-plans" replace />} />
           <Route path="/teacher/classes/:classId" element={<TeacherClassRedirect />} />
           <Route path="/teacher/classes/:classId/students/:studentId" element={<TeacherStudentRedirect />} />
           <Route path="/join-class/:joinCode" element={<JoinClassRedirect />} />
