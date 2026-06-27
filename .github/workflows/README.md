@@ -68,3 +68,20 @@ Frontend: `https://victorious-hill-0d0491b00.7.azurestaticapps.net` (or current 
 Runs a one-shot Container Apps Job inside Azure (uses the same DB URL as the backend from Key Vault). Safe to re-run — seed uses upserts.
 
 Do **not** run `npm run db:seed` from your Mac against Azure Postgres unless you add a firewall rule for your IP.
+
+### Seed teacher demo data in GitHub Actions
+
+**Actions → Seed teacher demo database → Run workflow**
+
+This workflow creates an ephemeral PostgreSQL service inside GitHub Actions, runs:
+
+- `npm -w server run prisma:generate`
+- `npx prisma migrate deploy`
+- `npm -w server run db:seed-teacher-demo`
+
+It is meant for validating the Vedora teacher demo seed in CI, not for seeding Azure production.
+
+Demo accounts created by the workflow:
+
+- `kavita.teacher@vedora.demo` / `password1234`
+- `raghav.teacher@vedora.demo` / `password1234`

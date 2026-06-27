@@ -1,0 +1,72 @@
+name: Seed teacher demo database
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_build:
+        description: Run backend build after seeding
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  seed-teacher-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: vedora_demo
+          POSTGRES_USER: vedora
+          POSTGRES_PASSWORD: vedora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U vedora -d vedora_demo"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public
+      DIRECT_URL: postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public
+      JWT_SECRET: vedora-demo-jwt-secret
+      JWT_REFRESH_SECRET: vedora-demo-jwt-refresh-secret
+      REDIS_MOCK: "true"
+      PRISMA_SKIP_ENGINE_CHECK: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: server
+        run: npm run prisma:generate
+
+      - name: Apply migrations
+        working-directory: server
+        run: npx prisma migrate deploy
+
+      - name: Seed teacher demo data
+        working-directory: server
+        run: npm run db:seed-teacher-demo
+
+      - name: Build backend
+        if: ${{ inputs.run_build }}
+        working-directory: server
+        run: npm run build
+
+      - name: Seed summary
+        run: |
+          echo "Teacher demo seed completed."
+          echo "Demo teachers:"
+          echo "  kavita.teacher@vedora.demo / password1234"
+          echo "  raghav.teacher@vedora.demo / password1234"
