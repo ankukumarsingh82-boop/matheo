@@ -41,33 +41,35 @@ export default function TeacherStudentAnalyticsPage() {
                 <h2>Marks and answer copies</h2>
               </div>
             </div>
-            <table className="teacher-table">
-              <thead><tr><th>Assignment</th><th>Status</th><th>Marks</th><th>Answer copies</th></tr></thead>
-              <tbody>
-                {data.assignments.map((assignment) => (
-                  <tr key={assignment.assignmentId}>
-                    <td>{assignment.title}</td>
-                    <td>{assignment.status}</td>
-                    <td>{assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}</td>
-                    <td>
-                      <div className="teacher-inline-actions">
-                        {assignment.answerCopies.length ? assignment.answerCopies.map((copy) => (
-                          <a
-                            className="teacher-link-row"
-                            href={copy.fileUrl ?? '#'}
-                            key={copy.id}
-                            target={copy.fileUrl ? '_blank' : undefined}
-                            rel="noreferrer"
-                          >
-                            {copy.fileName ?? copy.kind}
-                          </a>
-                        )) : <span className="teacher-muted">No copy</span>}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="teacher-table-wrap">
+              <table className="teacher-table">
+                <thead><tr><th>Assignment</th><th>Status</th><th>Marks</th><th>Answer copies</th></tr></thead>
+                <tbody>
+                  {data.assignments.map((assignment) => (
+                    <tr key={assignment.assignmentId}>
+                      <td>{assignment.title}</td>
+                      <td>{assignment.status}</td>
+                      <td>{assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}</td>
+                      <td>
+                        <div className="teacher-inline-actions">
+                          {assignment.answerCopies.length ? assignment.answerCopies.map((copy) => (
+                            <a
+                              className="teacher-link-row"
+                              href={copy.fileUrl ?? '#'}
+                              key={copy.id}
+                              target={copy.fileUrl ? '_blank' : undefined}
+                              rel="noreferrer"
+                            >
+                              {copy.fileName ?? copy.kind}
+                            </a>
+                          )) : <span className="teacher-muted">No copy</span>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
           <div className="teacher-two">
             <ConceptPanel title="Very Weak Concepts" rows={data.veryWeakConcepts} />
@@ -89,19 +91,21 @@ export default function TeacherStudentAnalyticsPage() {
                 <h2>Recent mastery attempts</h2>
               </div>
             </div>
-            <table className="teacher-table">
-              <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Errors</th></tr></thead>
-              <tbody>
-                {data.masteryAttempts.slice(0, 20).map((attempt) => (
-                  <tr key={attempt.attemptId}>
-                    <td>{attempt.source}</td>
-                    <td>{attempt.isCorrect ? 'Correct' : 'Review'}</td>
-                    <td>{attempt.durationSec}s</td>
-                    <td>{attempt.errorCodes.join(', ') || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="teacher-table-wrap">
+              <table className="teacher-table">
+                <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Errors</th></tr></thead>
+                <tbody>
+                  {data.masteryAttempts.slice(0, 20).map((attempt) => (
+                    <tr key={attempt.attemptId}>
+                      <td>{attempt.source}</td>
+                      <td>{attempt.isCorrect ? 'Correct' : 'Review'}</td>
+                      <td>{attempt.durationSec}s</td>
+                      <td>{attempt.errorCodes.join(', ') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
       )}
