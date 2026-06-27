@@ -112,7 +112,7 @@ export function TabBar({
           <div className="stitch-classic-rail__items">
             {tabs.map((tab) => {
               const Icon = tab.icon;
-              const isActive = tab.id === active;
+              const isActive = tab.id === active && !isSettingsRoute;
 
               return (
                 <button
@@ -162,7 +162,7 @@ export function TabBar({
         <nav className="stitch-mobile-nav" aria-label="Primary">
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const isActive = tab.id === active;
+            const isActive = tab.id === active && !isSettingsRoute;
 
             return (
               <button
@@ -203,7 +203,7 @@ export function TabBar({
         <div className="stitch-rail__items">
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const isActive = tab.id === active;
+            const isActive = tab.id === active && !isSettingsRoute;
 
             return (
               <button
@@ -249,7 +249,7 @@ export function TabBar({
       <nav className="stitch-mobile-nav" aria-label="Primary">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          const isActive = tab.id === active;
+          const isActive = tab.id === active && !isSettingsRoute;
 
           return (
             <button
