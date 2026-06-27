@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { post, tokens, get } from '../lib/api';
 import { setSessionExpiredHandler } from '../lib/auth-session';
+import { ensureAnalyticsConsent } from '../lib/consents';
 import type { Me } from '../lib/queries';
 import { track } from '../lib/analytics';
 
@@ -67,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokens.set(accessToken, refreshToken);
     const me = await get<Me>('/users/me');
     setUser(me);
+    void ensureAnalyticsConsent().catch(() => {});
     return me;
   }, [queryClient]);
 

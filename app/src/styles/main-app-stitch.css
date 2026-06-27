@@ -964,6 +964,17 @@
   line-height: 1;
 }
 
+.edvera-main-app .stitch-dashboard-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.edvera-main-app .stitch-dashboard-page .stitch-dashboard-tools .stitch-quick-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
   padding: 22px;
 }
