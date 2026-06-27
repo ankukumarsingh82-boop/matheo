@@ -189,16 +189,16 @@ export function TabBar({
     <>
       <aside className="stitch-rail" aria-label="Primary">
         <div className="stitch-rail__brand">
-          <button className="stitch-rail__brand-lockup" onClick={() => navigate('/app')} type="button">
+          <button
+            aria-label="Vedora home"
+            className="stitch-rail__brand-lockup"
+            onClick={() => navigate('/app')}
+            type="button"
+          >
             <img alt="" aria-hidden="true" className="app-brand-logo app-brand-logo--rail" src="/vedora-logo.svg" />
             <div className="stitch-rail__wordmark">Vedora</div>
           </button>
         </div>
-
-        <Button className="stitch-rail__cta" onClick={() => navigate('/app/solve')} variant="default">
-          <Plus size={16} />
-          New Problem
-        </Button>
 
         <div className="stitch-rail__items">
           {tabs.map((tab) => {
