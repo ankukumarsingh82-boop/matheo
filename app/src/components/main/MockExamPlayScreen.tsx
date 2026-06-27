@@ -149,6 +149,7 @@ export function MockExamPlayScreen() {
         qc.invalidateQueries({ queryKey: ['wn-recent'] });
       }
       qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['streak'] });
       qc.invalidateQueries({ queryKey: ['heatmap'] });
     } catch (e: any) {
       setErr(e?.response?.data?.error?.message ?? 'Could not submit answer.');
@@ -181,6 +182,7 @@ export function MockExamPlayScreen() {
       qc.invalidateQueries({ queryKey: ['traj'] });
       qc.invalidateQueries({ queryKey: ['exam-results'] });
       qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['streak'] });
       qc.invalidateQueries({ queryKey: ['mock-result', resultId] });
       // 시험 끝났으니 localStorage 진행 상태 정리.
       try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
