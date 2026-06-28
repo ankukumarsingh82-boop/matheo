@@ -1,4 +1,4 @@
-CREATE TABLE "WorksheetDraft" (
+CREATE TABLE IF NOT EXISTS "WorksheetDraft" (
     "id" TEXT NOT NULL,
     "tenantId" TEXT,
     "classId" TEXT NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE "WorksheetDraft" (
     CONSTRAINT "WorksheetDraft_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "WorksheetQuestion" (
+CREATE TABLE IF NOT EXISTS "WorksheetQuestion" (
     "id" TEXT NOT NULL,
     "worksheetDraftId" TEXT NOT NULL,
     "position" INTEGER NOT NULL,
@@ -41,16 +41,43 @@ CREATE TABLE "WorksheetQuestion" (
     CONSTRAINT "WorksheetQuestion_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "ClassAssignment" ADD COLUMN "worksheetDraftId" TEXT;
+ALTER TABLE "ClassAssignment" ADD COLUMN IF NOT EXISTS "worksheetDraftId" TEXT;
 
-CREATE INDEX "WorksheetDraft_classId_status_updatedAt_idx" ON "WorksheetDraft"("classId", "status", "updatedAt");
-CREATE INDEX "WorksheetDraft_teacherId_updatedAt_idx" ON "WorksheetDraft"("teacherId", "updatedAt");
-CREATE INDEX "WorksheetDraft_tenantId_gradeLevel_idx" ON "WorksheetDraft"("tenantId", "gradeLevel");
-CREATE UNIQUE INDEX "WorksheetQuestion_worksheetDraftId_position_key" ON "WorksheetQuestion"("worksheetDraftId", "position");
-CREATE INDEX "WorksheetQuestion_worksheetDraftId_position_idx" ON "WorksheetQuestion"("worksheetDraftId", "position");
+CREATE INDEX IF NOT EXISTS "WorksheetDraft_classId_status_updatedAt_idx" ON "WorksheetDraft"("classId", "status", "updatedAt");
+CREATE INDEX IF NOT EXISTS "WorksheetDraft_teacherId_updatedAt_idx" ON "WorksheetDraft"("teacherId", "updatedAt");
+CREATE INDEX IF NOT EXISTS "WorksheetDraft_tenantId_gradeLevel_idx" ON "WorksheetDraft"("tenantId", "gradeLevel");
+CREATE UNIQUE INDEX IF NOT EXISTS "WorksheetQuestion_worksheetDraftId_position_key" ON "WorksheetQuestion"("worksheetDraftId", "position");
+CREATE INDEX IF NOT EXISTS "WorksheetQuestion_worksheetDraftId_position_idx" ON "WorksheetQuestion"("worksheetDraftId", "position");
 
-ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "Tenant"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_classId_fkey" FOREIGN KEY ("classId") REFERENCES "TeacherClass"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_teacherId_fkey" FOREIGN KEY ("teacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "WorksheetQuestion" ADD CONSTRAINT "WorksheetQuestion_worksheetDraftId_fkey" FOREIGN KEY ("worksheetDraftId") REFERENCES "WorksheetDraft"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "ClassAssignment" ADD CONSTRAINT "ClassAssignment_worksheetDraftId_fkey" FOREIGN KEY ("worksheetDraftId") REFERENCES "WorksheetDraft"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'WorksheetDraft_tenantId_fkey'
+  ) THEN
+    ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "Tenant"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'WorksheetDraft_classId_fkey'
+  ) THEN
+    ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_classId_fkey" FOREIGN KEY ("classId") REFERENCES "TeacherClass"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'WorksheetDraft_teacherId_fkey'
+  ) THEN
+    ALTER TABLE "WorksheetDraft" ADD CONSTRAINT "WorksheetDraft_teacherId_fkey" FOREIGN KEY ("teacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'WorksheetQuestion_worksheetDraftId_fkey'
+  ) THEN
+    ALTER TABLE "WorksheetQuestion" ADD CONSTRAINT "WorksheetQuestion_worksheetDraftId_fkey" FOREIGN KEY ("worksheetDraftId") REFERENCES "WorksheetDraft"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ClassAssignment_worksheetDraftId_fkey'
+  ) THEN
+    ALTER TABLE "ClassAssignment" ADD CONSTRAINT "ClassAssignment_worksheetDraftId_fkey" FOREIGN KEY ("worksheetDraftId") REFERENCES "WorksheetDraft"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+  END IF;
+END $$;

@@ -59,6 +59,11 @@ jobs:
         working-directory: server
         run: npm run prisma:generate
 
+      - name: Resolve known failed worksheet migration on persistent database
+        if: ${{ inputs.database_target == 'azure-secret' }}
+        working-directory: server
+        run: npx prisma migrate resolve --rolled-back 20260625123100_add_worksheet_drafts || true
+
       - name: Apply migrations
         working-directory: server
         run: npx prisma migrate deploy
