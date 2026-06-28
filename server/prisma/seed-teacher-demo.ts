@@ -496,6 +496,8 @@ async function seedClassArtifacts(
   const classStudentIds = students.map((student) => student.id);
   const conceptIds = concepts.map((concept) => concept.id);
   const problemIds = [`demo-problem-${classSeed.id}-1`, `demo-problem-${classSeed.id}-2`];
+  const worksheetDraftIds = [worksheetDraftId(classSeed.id, 0), worksheetDraftId(classSeed.id, 1)];
+  const lessonPlanIdValue = lessonPlanDraftId(classSeed.id);
 
   const announcementRows: Prisma.ClassAnnouncementCreateManyInput[] = Array.from({ length: 3 }, (_, announcementIndex) => ({
     id: `demo-announcement-${classSeed.id}-${announcementIndex + 1}`,
@@ -560,7 +562,7 @@ async function seedClassArtifacts(
   ];
 
   const worksheetDraftRows: Prisma.WorksheetDraftCreateManyInput[] = Array.from({ length: 2 }, (_, worksheetIndex) => ({
-    id: worksheetDraftId(classSeed.id, worksheetIndex),
+    id: worksheetDraftIds[worksheetIndex],
     tenantId,
     classId: classRoomId,
     teacherId,
@@ -579,10 +581,10 @@ async function seedClassArtifacts(
     metadata: { seeded: true, source: worksheetIndex === 0 ? 'ncert' : 'upload' },
   }));
 
-  const worksheetQuestionRows: Prisma.WorksheetQuestionCreateManyInput[] = worksheetDraftRows.flatMap((worksheetRow, worksheetIndex) =>
+  const worksheetQuestionRows: Prisma.WorksheetQuestionCreateManyInput[] = worksheetDraftIds.flatMap((currentWorksheetDraftId, worksheetIndex) =>
     Array.from({ length: 3 }, (_, questionIndex) => ({
-      id: `${worksheetRow.id}-question-${questionIndex + 1}`,
-      worksheetDraftId: worksheetRow.id,
+      id: `${currentWorksheetDraftId}-question-${questionIndex + 1}`,
+      worksheetDraftId: currentWorksheetDraftId,
       position: questionIndex,
       kind: questionIndex === 2 ? WorksheetQuestionKind.LONG_ANSWER : WorksheetQuestionKind.SHORT_ANSWER,
       questionRef: `Q${questionIndex + 1}`,
@@ -597,7 +599,7 @@ async function seedClassArtifacts(
   );
 
   const lessonPlanRow: Prisma.LessonPlanDraftCreateManyInput = {
-    id: lessonPlanDraftId(classSeed.id),
+    id: lessonPlanIdValue,
     tenantId,
     classId: classRoomId,
     teacherId,
@@ -618,8 +620,8 @@ async function seedClassArtifacts(
     { kind: LessonPlanBlockKind.GUIDED_PRACTICE, title: 'Guided practice', body: `Work through two graded prompts in pairs.`, durationMin: 12 },
     { kind: LessonPlanBlockKind.HOMEWORK, title: 'Homework', body: `Publish the ready worksheet as homework.`, durationMin: 5 },
   ].map((block, blockIndex) => ({
-    id: `${lessonPlanRow.id}-block-${blockIndex + 1}`,
-    lessonPlanDraftId: lessonPlanRow.id,
+    id: `${lessonPlanIdValue}-block-${blockIndex + 1}`,
+    lessonPlanDraftId: lessonPlanIdValue,
     position: blockIndex,
     kind: block.kind,
     title: block.title,
@@ -636,7 +638,7 @@ async function seedClassArtifacts(
       tenantId,
       classId: classRoomId,
       createdById: teacherId,
-      worksheetDraftId: assignmentIndex === 1 ? worksheetDraftId(classSeed.id, 0) : null,
+      worksheetDraftId: assignmentIndex === 1 ? worksheetDraftIds[0] : null,
       title: assignmentTitle(classSeed.topic, assignmentIndex),
       instructions: `Complete the ${classSeed.topic} set with clear notation and theorem references.`,
       kind: assignmentIndex === 3 ? AssignmentKind.PDF : AssignmentKind.TEXT,
@@ -655,6 +657,8 @@ async function seedClassArtifacts(
     if (assignmentRow.status === AssignmentStatus.DRAFT) {
       return [];
     }
+    const currentAssignmentId = assignmentId(classSeed.id, assignmentIndex);
+    const currentTotalMarks = assignmentIndex === 0 ? 15 : assignmentIndex === 3 ? 20 : 25;
     return students.map((student, studentIndex) => {
       const submissionMode = assignmentIndex === 1
         ? studentIndex < 18 ? AssignmentSubmissionStatus.GRADED : studentIndex < 28 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
@@ -663,15 +667,15 @@ async function seedClassArtifacts(
           : studentIndex < 34 ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED;
       const marksScored = submissionMode === AssignmentSubmissionStatus.NOT_STARTED
         ? null
-        : Math.max(6, (assignmentRow.totalMarks ?? 0) - ((studentIndex + assignmentIndex) % 7) * 2);
+        : Math.max(6, currentTotalMarks - ((studentIndex + assignmentIndex) % 7) * 2);
       return {
-        id: submissionId(assignmentRow.id, student.id),
-        assignmentId: assignmentRow.id,
+        id: submissionId(currentAssignmentId, student.id),
+        assignmentId: currentAssignmentId,
         studentId: student.id,
         status: submissionMode,
         answerText: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `${student.name} submitted ${classSeed.topic} working.`,
         marksScored,
-        maxMarks: assignmentRow.totalMarks,
+        maxMarks: currentTotalMarks,
         gradedById: submissionMode === AssignmentSubmissionStatus.GRADED ? teacherId : null,
         teacherNote: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `Focus on theorem statements in ${classSeed.topic}.`,
         submittedAt: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : recentDate((studentIndex % 5) + assignmentIndex, 15),
@@ -684,6 +688,7 @@ async function seedClassArtifacts(
     if (assignmentRow.status === AssignmentStatus.DRAFT) {
       return [];
     }
+    const currentAssignmentId = assignmentId(classSeed.id, assignmentIndex);
     return students.flatMap((student, studentIndex) => {
       const submissionMode = assignmentIndex === 1
         ? studentIndex < 18 ? AssignmentSubmissionStatus.GRADED : studentIndex < 28 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
@@ -694,12 +699,12 @@ async function seedClassArtifacts(
         return [];
       }
       return [{
-        id: answerCopyId(assignmentRow.id, student.id),
-        submissionId: submissionId(assignmentRow.id, student.id),
+        id: answerCopyId(currentAssignmentId, student.id),
+        submissionId: submissionId(currentAssignmentId, student.id),
         attemptId: null,
         uploadedById: student.id,
         kind: AnswerCopyKind.PDF,
-        fileUrl: `https://vedora.demo/answer-copies/${assignmentRow.id}/${student.id}.pdf`,
+        fileUrl: `https://vedora.demo/answer-copies/${currentAssignmentId}/${student.id}.pdf`,
         fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
         mimeType: 'application/pdf',
         textContent: `${student.name} handwritten copy for ${classSeed.topic}.`,
@@ -757,7 +762,7 @@ async function seedClassArtifacts(
         firstDetectedAt: recentDate(18, 10),
         lastDetectedAt: recentDate(studentIndex % 4, 12),
         llmSummary: `${student.name} needs closer checking on ${concept.name} because ${errorCode.toLowerCase().replace(/_/g, ' ')} keeps resurfacing.`,
-        evidenceAttemptIds: [attemptId(student.id, classSeed.id, 0), attemptId(student.id, classSeed.id, 1)],
+        evidenceAttemptIds: [attemptId(student.id, classSeed.id, 0), attemptId(student.id, classSeed.id, 1)] as string[],
       };
     }),
   );
@@ -798,6 +803,7 @@ async function seedClassArtifacts(
       };
     }),
   );
+  const attemptIds = attemptRows.map((row) => row.id).filter((value): value is string => typeof value === 'string');
 
   const enrollmentRows: Prisma.ClassEnrollmentCreateManyInput[] = students.map((student) => ({
     id: `demo-enrollment-${classRoomId}-${student.id}`,
@@ -846,7 +852,7 @@ async function seedClassArtifacts(
     prisma.classEnrollment.deleteMany({ where: { classId: classRoomId } }),
     prisma.errorPatternProfile.deleteMany({ where: { userId: { in: classStudentIds }, conceptId: { in: conceptIds } } }),
     prisma.masteryTrajectory.deleteMany({ where: { userId: { in: classStudentIds }, conceptId: { in: conceptIds } } }),
-    prisma.attempt.deleteMany({ where: { id: { in: attemptRows.map((row) => row.id) } } }),
+    prisma.attempt.deleteMany({ where: { id: { in: attemptIds } } }),
   ]);
 
   await prisma.classEnrollment.createMany({ data: enrollmentRows, skipDuplicates: true });
