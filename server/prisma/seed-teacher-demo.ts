@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import {
+  AssignmentKind,
   AssignmentStatus,
   AssignmentSubmissionStatus,
   ClassEnrollmentStatus,
@@ -112,16 +113,8 @@ function chapterCodeFromTopic(topic: string) {
 function conceptSeedsForTopic(topic: string) {
   const base = chapterCodeFromTopic(topic);
   return [
-    {
-      id: `demo-concept-${base}-core`,
-      code: `${base}_core`,
-      name: `${topic} Core`,
-    },
-    {
-      id: `demo-concept-${base}-application`,
-      code: `${base}_application`,
-      name: `${topic} Application`,
-    },
+    { id: `demo-concept-${base}-core`, code: `${base}_core`, name: `${topic} Core` },
+    { id: `demo-concept-${base}-application`, code: `${base}_application`, name: `${topic} Application` },
   ];
 }
 
@@ -143,6 +136,30 @@ function recentDate(daysAgo: number, hour = 10) {
   date.setDate(date.getDate() - daysAgo);
   date.setHours(hour, 0, 0, 0);
   return date;
+}
+
+function worksheetDraftId(classId: string, index: number) {
+  return `demo-worksheet-${classId}-${index + 1}`;
+}
+
+function lessonPlanDraftId(classId: string) {
+  return `demo-lesson-plan-${classId}`;
+}
+
+function assignmentId(classId: string, index: number) {
+  return `demo-assignment-${classId}-${index + 1}`;
+}
+
+function submissionId(assignmentIdValue: string, studentIdValue: string) {
+  return `demo-submission-${assignmentIdValue}-${studentIdValue}`;
+}
+
+function answerCopyId(assignmentIdValue: string, studentIdValue: string) {
+  return `demo-copy-${assignmentIdValue}-${studentIdValue}`;
+}
+
+function attemptId(studentIdValue: string, classId: string, index: number) {
+  return `demo-attempt-${studentIdValue}-${classId}-${index + 1}`;
 }
 
 async function ensureTenant() {
@@ -464,103 +481,41 @@ async function ensureGlobalKnowledge(classSeed: DemoClassSeed) {
   });
 }
 
-async function seedClassArtifacts(teacherId: string, classSeed: DemoClassSeed, classRoomId: string, concepts: Array<{ id: string; name: string }>, students: Array<{ id: string; name: string; email: string }>) {
-  await prisma.teacherClass.upsert({
-    where: { id: classRoomId },
-    update: {
-      tenantId,
-      teacherId,
-      name: classSeed.name,
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      section: titleCaseSectionLabel(teacherSeeds.flatMap((teacher) => teacher.classes).findIndex((entry) => entry.id === classSeed.id) % 6),
-      description: `${classSeed.topic} live demo class in Vedora.`,
-      joinCode: classSeed.code,
-      joinCodeEnabled: true,
-      joinCodeExpiresAt: null,
-      archivedAt: null,
-    },
-    create: {
-      id: classRoomId,
-      tenantId,
-      teacherId,
-      name: classSeed.name,
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      section: titleCaseSectionLabel(teacherSeeds.flatMap((teacher) => teacher.classes).findIndex((entry) => entry.id === classSeed.id) % 6),
-      description: `${classSeed.topic} live demo class in Vedora.`,
-      joinCode: classSeed.code,
-      joinCodeEnabled: true,
-    },
-  });
+async function seedClassArtifacts(
+  teacherId: string,
+  classSeed: DemoClassSeed,
+  classRoomId: string,
+  concepts: Array<{ id: string; name: string }>,
+  students: Array<{ id: string; name: string; email: string }>,
+) {
+  const section = titleCaseSectionLabel(
+    teacherSeeds.flatMap((teacher) => teacher.classes).findIndex((entry) => entry.id === classSeed.id) % 6,
+  );
+  const classStudentIds = students.map((student) => student.id);
+  const conceptIds = concepts.map((concept) => concept.id);
+  const problemIds = [`demo-problem-${classSeed.id}-1`, `demo-problem-${classSeed.id}-2`];
 
-  for (const student of students) {
-    await prisma.classEnrollment.upsert({
-      where: { classId_studentId: { classId: classRoomId, studentId: student.id } },
-      update: { status: ClassEnrollmentStatus.ACTIVE, archivedAt: null },
-      create: { classId: classRoomId, studentId: student.id, status: ClassEnrollmentStatus.ACTIVE },
-    });
-  }
+  const announcementRows = Array.from({ length: 3 }, (_, announcementIndex) => ({
+    id: `demo-announcement-${classSeed.id}-${announcementIndex + 1}`,
+    classId: classRoomId,
+    teacherId,
+    title: [
+      `${classSeed.topic} checkpoint coming up`,
+      `Notebook review for ${classSeed.topic}`,
+      `${classSeed.topic} doubt-clearing window`,
+    ][announcementIndex],
+    body: [
+      `We will review common ${classSeed.topic} mistakes in the next class. Bring your worked solutions.`,
+      `Upload or bring the latest homework copy so we can compare notation and theorem statements.`,
+      `Focus on interpretation, notation, and theorem-writing before the next worksheet.`,
+    ][announcementIndex],
+    pinned: announcementIndex === 0,
+    publishedAt: recentDate(announcementIndex + 1, 11 + announcementIndex),
+    expiresAt: null,
+  }));
 
-  for (let announcementIndex = 0; announcementIndex < 3; announcementIndex += 1) {
-    await prisma.classAnnouncement.upsert({
-      where: { id: `demo-announcement-${classSeed.id}-${announcementIndex + 1}` },
-      update: {
-        classId: classRoomId,
-        teacherId,
-        title: [
-          `${classSeed.topic} checkpoint coming up`,
-          `Notebook review for ${classSeed.topic}`,
-          `${classSeed.topic} doubt-clearing window`,
-        ][announcementIndex],
-        body: [
-          `We will review common ${classSeed.topic} mistakes in the next class. Bring your worked solutions.`,
-          `Upload or bring the latest homework copy so we can compare notation and theorem statements.`,
-          `Focus on interpretation, notation, and theorem-writing before the next worksheet.`,
-        ][announcementIndex],
-        pinned: announcementIndex === 0,
-        publishedAt: recentDate(announcementIndex + 1, 11 + announcementIndex),
-        expiresAt: null,
-      },
-      create: {
-        id: `demo-announcement-${classSeed.id}-${announcementIndex + 1}`,
-        classId: classRoomId,
-        teacherId,
-        title: [
-          `${classSeed.topic} checkpoint coming up`,
-          `Notebook review for ${classSeed.topic}`,
-          `${classSeed.topic} doubt-clearing window`,
-        ][announcementIndex],
-        body: [
-          `We will review common ${classSeed.topic} mistakes in the next class. Bring your worked solutions.`,
-          `Upload or bring the latest homework copy so we can compare notation and theorem statements.`,
-          `Focus on interpretation, notation, and theorem-writing before the next worksheet.`,
-        ][announcementIndex],
-        pinned: announcementIndex === 0,
-        publishedAt: recentDate(announcementIndex + 1, 11 + announcementIndex),
-      },
-    });
-  }
-
-  await prisma.classKnowledgeItem.upsert({
-    where: { id: `demo-class-knowledge-${classSeed.id}-note` },
-    update: {
-      tenantId,
-      classId: classRoomId,
-      createdById: teacherId,
-      kind: KnowledgeSourceKind.TEACHER_NOTE,
-      scope: KnowledgeSourceScope.CLASS,
-      title: `${classSeed.topic} teacher note`,
-      description: `Classroom note for ${classSeed.topic}.`,
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      chapter: classSeed.chapter,
-      topic: classSeed.topic,
-      sourceLabel: 'Vedora teacher note',
-      textContent: `Use this note to emphasise theorem statements, notation discipline, and interpretation checks for ${classSeed.topic}.`,
-      metadata: { seeded: true, type: 'teacher-note' },
-    },
-    create: {
+  const classKnowledgeRows = [
+    {
       id: `demo-class-knowledge-${classSeed.id}-note`,
       tenantId,
       classId: classRoomId,
@@ -574,32 +529,13 @@ async function seedClassArtifacts(teacherId: string, classSeed: DemoClassSeed, c
       chapter: classSeed.chapter,
       topic: classSeed.topic,
       sourceLabel: 'Vedora teacher note',
+      fileUrl: null,
+      fileName: null,
+      mimeType: null,
       textContent: `Use this note to emphasise theorem statements, notation discipline, and interpretation checks for ${classSeed.topic}.`,
       metadata: { seeded: true, type: 'teacher-note' },
     },
-  });
-
-  await prisma.classKnowledgeItem.upsert({
-    where: { id: `demo-class-knowledge-${classSeed.id}-pdf` },
-    update: {
-      tenantId,
-      classId: classRoomId,
-      createdById: teacherId,
-      kind: KnowledgeSourceKind.TEACHER_PDF,
-      scope: KnowledgeSourceScope.CLASS,
-      title: `${classSeed.topic} worksheet source`,
-      description: `Uploaded classroom source for ${classSeed.topic}.`,
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      chapter: classSeed.chapter,
-      topic: classSeed.topic,
-      sourceLabel: 'Vedora uploaded worksheet',
-      fileUrl: `https://vedora.demo/assets/${slug(classSeed.id)}.pdf`,
-      fileName: `${slug(classSeed.id)}.pdf`,
-      mimeType: 'application/pdf',
-      metadata: { seeded: true, type: 'teacher-pdf' },
-    },
-    create: {
+    {
       id: `demo-class-knowledge-${classSeed.id}-pdf`,
       tenantId,
       classId: classRoomId,
@@ -616,302 +552,189 @@ async function seedClassArtifacts(teacherId: string, classSeed: DemoClassSeed, c
       fileUrl: `https://vedora.demo/assets/${slug(classSeed.id)}.pdf`,
       fileName: `${slug(classSeed.id)}.pdf`,
       mimeType: 'application/pdf',
+      textContent: null,
       metadata: { seeded: true, type: 'teacher-pdf' },
     },
-  });
+  ];
 
-  for (let worksheetIndex = 0; worksheetIndex < 2; worksheetIndex += 1) {
-    const worksheetId = `demo-worksheet-${classSeed.id}-${worksheetIndex + 1}`;
-    await prisma.worksheetDraft.upsert({
-      where: { id: worksheetId },
-      update: {
-        tenantId,
-        classId: classRoomId,
-        teacherId,
-        title: worksheetIndex === 0 ? `${classSeed.topic} NCERT Editable Draft` : `${classSeed.topic} Practice Upload`,
-        sourceKind: worksheetIndex === 0 ? WorksheetSourceKind.NCERT : WorksheetSourceKind.TEACHER_UPLOAD,
-        subject: 'math',
-        gradeLevel: GradeLevel.CLASS_12,
-        bookLabel: worksheetIndex === 0 ? 'NCERT' : 'Teacher Upload',
-        chapterLabel: classSeed.chapter,
-        exerciseLabel: worksheetIndex === 0 ? 'Exercise 1' : 'Self Worksheet',
-        instructions: `Solve every ${classSeed.topic} question with full working and notation.`,
-        uploadedFileUrl: worksheetIndex === 1 ? `https://vedora.demo/uploads/${slug(classSeed.id)}-worksheet.pdf` : null,
-        uploadedFileName: worksheetIndex === 1 ? `${slug(classSeed.id)}-worksheet.pdf` : null,
-        status: worksheetIndex === 0 ? WorksheetDraftStatus.READY : WorksheetDraftStatus.DRAFT,
-        publishedAt: worksheetIndex === 0 ? recentDate(1, 9) : null,
-        metadata: { seeded: true, source: worksheetIndex === 0 ? 'ncert' : 'upload' },
-      },
-      create: {
-        id: worksheetId,
-        tenantId,
-        classId: classRoomId,
-        teacherId,
-        title: worksheetIndex === 0 ? `${classSeed.topic} NCERT Editable Draft` : `${classSeed.topic} Practice Upload`,
-        sourceKind: worksheetIndex === 0 ? WorksheetSourceKind.NCERT : WorksheetSourceKind.TEACHER_UPLOAD,
-        subject: 'math',
-        gradeLevel: GradeLevel.CLASS_12,
-        bookLabel: worksheetIndex === 0 ? 'NCERT' : 'Teacher Upload',
-        chapterLabel: classSeed.chapter,
-        exerciseLabel: worksheetIndex === 0 ? 'Exercise 1' : 'Self Worksheet',
-        instructions: `Solve every ${classSeed.topic} question with full working and notation.`,
-        uploadedFileUrl: worksheetIndex === 1 ? `https://vedora.demo/uploads/${slug(classSeed.id)}-worksheet.pdf` : null,
-        uploadedFileName: worksheetIndex === 1 ? `${slug(classSeed.id)}-worksheet.pdf` : null,
-        status: worksheetIndex === 0 ? WorksheetDraftStatus.READY : WorksheetDraftStatus.DRAFT,
-        publishedAt: worksheetIndex === 0 ? recentDate(1, 9) : null,
-        metadata: { seeded: true, source: worksheetIndex === 0 ? 'ncert' : 'upload' },
-      },
-    });
+  const worksheetDraftRows = Array.from({ length: 2 }, (_, worksheetIndex) => ({
+    id: worksheetDraftId(classSeed.id, worksheetIndex),
+    tenantId,
+    classId: classRoomId,
+    teacherId,
+    title: worksheetIndex === 0 ? `${classSeed.topic} NCERT Editable Draft` : `${classSeed.topic} Practice Upload`,
+    sourceKind: worksheetIndex === 0 ? WorksheetSourceKind.NCERT : WorksheetSourceKind.TEACHER_UPLOAD,
+    subject: 'math',
+    gradeLevel: GradeLevel.CLASS_12,
+    bookLabel: worksheetIndex === 0 ? 'NCERT' : 'Teacher Upload',
+    chapterLabel: classSeed.chapter,
+    exerciseLabel: worksheetIndex === 0 ? 'Exercise 1' : 'Self Worksheet',
+    instructions: `Solve every ${classSeed.topic} question with full working and notation.`,
+    uploadedFileUrl: worksheetIndex === 1 ? `https://vedora.demo/uploads/${slug(classSeed.id)}-worksheet.pdf` : null,
+    uploadedFileName: worksheetIndex === 1 ? `${slug(classSeed.id)}-worksheet.pdf` : null,
+    status: worksheetIndex === 0 ? WorksheetDraftStatus.READY : WorksheetDraftStatus.DRAFT,
+    publishedAt: worksheetIndex === 0 ? recentDate(1, 9) : null,
+    metadata: { seeded: true, source: worksheetIndex === 0 ? 'ncert' : 'upload' },
+  }));
 
-    for (let questionIndex = 0; questionIndex < 3; questionIndex += 1) {
-      await prisma.worksheetQuestion.upsert({
-        where: { worksheetDraftId_position: { worksheetDraftId: worksheetId, position: questionIndex } },
-        update: {
-          kind: questionIndex === 2 ? WorksheetQuestionKind.LONG_ANSWER : WorksheetQuestionKind.SHORT_ANSWER,
-          questionRef: `Q${questionIndex + 1}`,
-          prompt: `${classSeed.topic}: answer editable prompt ${questionIndex + 1}.`,
-          answer: null,
-          marks: questionIndex === 2 ? 5 : 3,
-          sourceLabel: `${classSeed.chapter} · ${worksheetIndex === 0 ? 'NCERT' : 'Upload'}`,
-          metadata: { seeded: true, worksheetIndex, questionIndex },
-        },
-        create: {
-          id: `${worksheetId}-question-${questionIndex + 1}`,
-          worksheetDraftId: worksheetId,
-          position: questionIndex,
-          kind: questionIndex === 2 ? WorksheetQuestionKind.LONG_ANSWER : WorksheetQuestionKind.SHORT_ANSWER,
-          questionRef: `Q${questionIndex + 1}`,
-          prompt: `${classSeed.topic}: answer editable prompt ${questionIndex + 1}.`,
-          answer: null,
-          marks: questionIndex === 2 ? 5 : 3,
-          sourceLabel: `${classSeed.chapter} · ${worksheetIndex === 0 ? 'NCERT' : 'Upload'}`,
-          metadata: { seeded: true, worksheetIndex, questionIndex },
-        },
-      });
-    }
-  }
+  const worksheetQuestionRows = worksheetDraftRows.flatMap((worksheetRow, worksheetIndex) =>
+    Array.from({ length: 3 }, (_, questionIndex) => ({
+      id: `${worksheetRow.id}-question-${questionIndex + 1}`,
+      worksheetDraftId: worksheetRow.id,
+      position: questionIndex,
+      kind: questionIndex === 2 ? WorksheetQuestionKind.LONG_ANSWER : WorksheetQuestionKind.SHORT_ANSWER,
+      questionRef: `Q${questionIndex + 1}`,
+      prompt: `${classSeed.topic}: answer editable prompt ${questionIndex + 1}.`,
+      answer: null,
+      marks: questionIndex === 2 ? 5 : 3,
+      options: null,
+      solution: null,
+      sourceLabel: `${classSeed.chapter} · ${worksheetIndex === 0 ? 'NCERT' : 'Upload'}`,
+      metadata: { seeded: true, worksheetIndex, questionIndex },
+    })),
+  );
 
-  const lessonPlanId = `demo-lesson-plan-${classSeed.id}`;
-  await prisma.lessonPlanDraft.upsert({
-    where: { id: lessonPlanId },
-    update: {
-      tenantId,
-      classId: classRoomId,
-      teacherId,
-      title: `${classSeed.topic} Command-Center Lesson Plan`,
-      topic: classSeed.topic,
-      gradeLevel: GradeLevel.CLASS_12,
-      durationMin: 50,
-      status: LessonPlanStatus.READY,
-      teachingGoal: `Strengthen theorem use and interpretation in ${classSeed.topic}.`,
-      homeworkNote: `Finish the ${classSeed.topic} worksheet and upload the answer copy.`,
-      metadata: { seeded: true, emphasis: 'notation-and-theorem' },
-    },
-    create: {
-      id: lessonPlanId,
-      tenantId,
-      classId: classRoomId,
-      teacherId,
-      title: `${classSeed.topic} Command-Center Lesson Plan`,
-      topic: classSeed.topic,
-      gradeLevel: GradeLevel.CLASS_12,
-      durationMin: 50,
-      status: LessonPlanStatus.READY,
-      teachingGoal: `Strengthen theorem use and interpretation in ${classSeed.topic}.`,
-      homeworkNote: `Finish the ${classSeed.topic} worksheet and upload the answer copy.`,
-      metadata: { seeded: true, emphasis: 'notation-and-theorem' },
-    },
-  });
+  const lessonPlanRow = {
+    id: lessonPlanDraftId(classSeed.id),
+    tenantId,
+    classId: classRoomId,
+    teacherId,
+    title: `${classSeed.topic} Command-Center Lesson Plan`,
+    topic: classSeed.topic,
+    gradeLevel: GradeLevel.CLASS_12,
+    durationMin: 50,
+    status: LessonPlanStatus.READY,
+    teachingGoal: `Strengthen theorem use and interpretation in ${classSeed.topic}.`,
+    homeworkNote: `Finish the ${classSeed.topic} worksheet and upload the answer copy.`,
+    metadata: { seeded: true, emphasis: 'notation-and-theorem' },
+  };
 
-  const lessonBlocks = [
+  const lessonPlanBlockRows = [
     { kind: LessonPlanBlockKind.OBJECTIVE, title: 'Objective', body: `Students identify the key step in ${classSeed.topic}.`, durationMin: 5 },
     { kind: LessonPlanBlockKind.WARMUP, title: 'Warm-up', body: `Recall the last ${classSeed.topic} pattern and common slips.`, durationMin: 8 },
     { kind: LessonPlanBlockKind.EXPLAIN, title: 'Explain', body: `Model one complete ${classSeed.topic} solution with theorem statement.`, durationMin: 14 },
     { kind: LessonPlanBlockKind.GUIDED_PRACTICE, title: 'Guided practice', body: `Work through two graded prompts in pairs.`, durationMin: 12 },
     { kind: LessonPlanBlockKind.HOMEWORK, title: 'Homework', body: `Publish the ready worksheet as homework.`, durationMin: 5 },
-  ];
-  for (const [blockIndex, block] of lessonBlocks.entries()) {
-    await prisma.lessonPlanBlock.upsert({
-      where: { lessonPlanDraftId_position: { lessonPlanDraftId: lessonPlanId, position: blockIndex } },
-      update: {
-        kind: block.kind,
-        title: block.title,
-        body: block.body,
-        durationMin: block.durationMin,
-        metadata: { seeded: true, blockIndex },
-      },
-      create: {
-        id: `${lessonPlanId}-block-${blockIndex + 1}`,
-        lessonPlanDraftId: lessonPlanId,
-        position: blockIndex,
-        kind: block.kind,
-        title: block.title,
-        body: block.body,
-        durationMin: block.durationMin,
-        metadata: { seeded: true, blockIndex },
-      },
-    });
-  }
+  ].map((block, blockIndex) => ({
+    id: `${lessonPlanRow.id}-block-${blockIndex + 1}`,
+    lessonPlanDraftId: lessonPlanRow.id,
+    position: blockIndex,
+    kind: block.kind,
+    title: block.title,
+    body: block.body,
+    durationMin: block.durationMin,
+    metadata: { seeded: true, blockIndex },
+  }));
 
-  for (let assignmentIndex = 0; assignmentIndex < 4; assignmentIndex += 1) {
-    const assignmentId = `demo-assignment-${classSeed.id}-${assignmentIndex + 1}`;
+  const assignmentRows = Array.from({ length: 4 }, (_, assignmentIndex) => {
     const status = assignmentStatusForIndex(assignmentIndex);
     const totalMarks = assignmentIndex === 0 ? 15 : assignmentIndex === 3 ? 20 : 25;
-    await prisma.classAssignment.upsert({
-      where: { id: assignmentId },
-      update: {
-        tenantId,
-        classId: classRoomId,
-        createdById: teacherId,
-        worksheetDraftId: assignmentIndex === 1 ? `demo-worksheet-${classSeed.id}-1` : null,
-        title: assignmentTitle(classSeed.topic, assignmentIndex),
-        instructions: `Complete the ${classSeed.topic} set with clear notation and theorem references.`,
-        kind: assignmentIndex === 3 ? 'PDF' : 'TEXT',
-        status,
-        fileUrl: assignmentIndex === 3 ? `https://vedora.demo/assets/${slug(classSeed.id)}-review.pdf` : null,
-        fileName: assignmentIndex === 3 ? `${slug(classSeed.id)}-review.pdf` : null,
-        mimeType: assignmentIndex === 3 ? 'application/pdf' : null,
-        totalMarks,
-        dueAt: status === AssignmentStatus.DRAFT ? null : recentDate(-(assignmentIndex + 1), 17),
-        publishedAt: status === AssignmentStatus.PUBLISHED || status === AssignmentStatus.CLOSED ? recentDate(assignmentIndex + 2, 8) : null,
-        closedAt: status === AssignmentStatus.CLOSED ? recentDate(1, 18) : null,
-      },
-      create: {
-        id: assignmentId,
-        tenantId,
-        classId: classRoomId,
-        createdById: teacherId,
-        worksheetDraftId: assignmentIndex === 1 ? `demo-worksheet-${classSeed.id}-1` : null,
-        title: assignmentTitle(classSeed.topic, assignmentIndex),
-        instructions: `Complete the ${classSeed.topic} set with clear notation and theorem references.`,
-        kind: assignmentIndex === 3 ? 'PDF' : 'TEXT',
-        status,
-        fileUrl: assignmentIndex === 3 ? `https://vedora.demo/assets/${slug(classSeed.id)}-review.pdf` : null,
-        fileName: assignmentIndex === 3 ? `${slug(classSeed.id)}-review.pdf` : null,
-        mimeType: assignmentIndex === 3 ? 'application/pdf' : null,
-        totalMarks,
-        dueAt: status === AssignmentStatus.DRAFT ? null : recentDate(-(assignmentIndex + 1), 17),
-        publishedAt: status === AssignmentStatus.PUBLISHED || status === AssignmentStatus.CLOSED ? recentDate(assignmentIndex + 2, 8) : null,
-        closedAt: status === AssignmentStatus.CLOSED ? recentDate(1, 18) : null,
-      },
-    });
+    return {
+      id: assignmentId(classSeed.id, assignmentIndex),
+      tenantId,
+      classId: classRoomId,
+      createdById: teacherId,
+      worksheetDraftId: assignmentIndex === 1 ? worksheetDraftId(classSeed.id, 0) : null,
+      title: assignmentTitle(classSeed.topic, assignmentIndex),
+      instructions: `Complete the ${classSeed.topic} set with clear notation and theorem references.`,
+      kind: assignmentIndex === 3 ? AssignmentKind.PDF : AssignmentKind.TEXT,
+      status,
+      fileUrl: assignmentIndex === 3 ? `https://vedora.demo/assets/${slug(classSeed.id)}-review.pdf` : null,
+      fileName: assignmentIndex === 3 ? `${slug(classSeed.id)}-review.pdf` : null,
+      mimeType: assignmentIndex === 3 ? 'application/pdf' : null,
+      totalMarks,
+      dueAt: status === AssignmentStatus.DRAFT ? null : recentDate(-(assignmentIndex + 1), 17),
+      publishedAt: status === AssignmentStatus.PUBLISHED || status === AssignmentStatus.CLOSED ? recentDate(assignmentIndex + 2, 8) : null,
+      closedAt: status === AssignmentStatus.CLOSED ? recentDate(1, 18) : null,
+    };
+  });
 
-    if (status === AssignmentStatus.DRAFT) {
-      continue;
+  const assignmentSubmissionRows = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
+    if (assignmentRow.status === AssignmentStatus.DRAFT) {
+      return [];
     }
-
-    for (const [studentIndex, student] of students.entries()) {
+    return students.map((student, studentIndex) => {
       const submissionMode = assignmentIndex === 1
         ? studentIndex < 18 ? AssignmentSubmissionStatus.GRADED : studentIndex < 28 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
         : assignmentIndex === 2
           ? studentIndex < 24 ? AssignmentSubmissionStatus.GRADED : studentIndex < 34 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
           : studentIndex < 34 ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED;
-
       const marksScored = submissionMode === AssignmentSubmissionStatus.NOT_STARTED
         ? null
-        : Math.max(6, totalMarks - ((studentIndex + assignmentIndex) % 7) * 2);
+        : Math.max(6, (assignmentRow.totalMarks ?? 0) - ((studentIndex + assignmentIndex) % 7) * 2);
+      return {
+        id: submissionId(assignmentRow.id, student.id),
+        assignmentId: assignmentRow.id,
+        studentId: student.id,
+        status: submissionMode,
+        answerText: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `${student.name} submitted ${classSeed.topic} working.`,
+        marksScored,
+        maxMarks: assignmentRow.totalMarks,
+        gradedById: submissionMode === AssignmentSubmissionStatus.GRADED ? teacherId : null,
+        teacherNote: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `Focus on theorem statements in ${classSeed.topic}.`,
+        submittedAt: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : recentDate((studentIndex % 5) + assignmentIndex, 15),
+        gradedAt: submissionMode === AssignmentSubmissionStatus.GRADED ? recentDate(studentIndex % 3, 19) : null,
+      };
+    });
+  });
 
-      await prisma.assignmentSubmission.upsert({
-        where: { assignmentId_studentId: { assignmentId, studentId: student.id } },
-        update: {
-          status: submissionMode,
-          answerText: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `${student.name} submitted ${classSeed.topic} working.`,
-          marksScored,
-          maxMarks: totalMarks,
-          gradedById: submissionMode === AssignmentSubmissionStatus.GRADED ? teacherId : null,
-          teacherNote: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `Focus on theorem statements in ${classSeed.topic}.`,
-          submittedAt: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : recentDate((studentIndex % 5) + assignmentIndex, 15),
-          gradedAt: submissionMode === AssignmentSubmissionStatus.GRADED ? recentDate(studentIndex % 3, 19) : null,
-        },
-        create: {
-          id: `demo-submission-${assignmentId}-${student.id}`,
-          assignmentId,
-          studentId: student.id,
-          status: submissionMode,
-          answerText: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `${student.name} submitted ${classSeed.topic} working.`,
-          marksScored,
-          maxMarks: totalMarks,
-          gradedById: submissionMode === AssignmentSubmissionStatus.GRADED ? teacherId : null,
-          teacherNote: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : `Focus on theorem statements in ${classSeed.topic}.`,
-          submittedAt: submissionMode === AssignmentSubmissionStatus.NOT_STARTED ? null : recentDate((studentIndex % 5) + assignmentIndex, 15),
-          gradedAt: submissionMode === AssignmentSubmissionStatus.GRADED ? recentDate(studentIndex % 3, 19) : null,
-        },
-      });
-
-      if (submissionMode !== AssignmentSubmissionStatus.NOT_STARTED && studentIndex < 12) {
-        const submissionId = `demo-submission-${assignmentId}-${student.id}`;
-        await prisma.studentAnswerCopy.upsert({
-          where: { id: `demo-copy-${assignmentId}-${student.id}` },
-          update: {
-            submissionId,
-            attemptId: null,
-            uploadedById: student.id,
-            kind: 'PDF',
-            fileUrl: `https://vedora.demo/answer-copies/${assignmentId}/${student.id}.pdf`,
-            fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
-            mimeType: 'application/pdf',
-            textContent: `${student.name} handwritten copy for ${classSeed.topic}.`,
-            ocrText: `OCR summary for ${student.name} on ${classSeed.topic}.`,
-            pageCount: 2,
-            metadata: { seeded: true, source: 'submission' },
-          },
-          create: {
-            id: `demo-copy-${assignmentId}-${student.id}`,
-            submissionId,
-            uploadedById: student.id,
-            kind: 'PDF',
-            fileUrl: `https://vedora.demo/answer-copies/${assignmentId}/${student.id}.pdf`,
-            fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
-            mimeType: 'application/pdf',
-            textContent: `${student.name} handwritten copy for ${classSeed.topic}.`,
-            ocrText: `OCR summary for ${student.name} on ${classSeed.topic}.`,
-            pageCount: 2,
-            metadata: { seeded: true, source: 'submission' },
-          },
-        });
-      }
+  const answerCopyRows = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
+    if (assignmentRow.status === AssignmentStatus.DRAFT) {
+      return [];
     }
-  }
+    return students.flatMap((student, studentIndex) => {
+      const submissionMode = assignmentIndex === 1
+        ? studentIndex < 18 ? AssignmentSubmissionStatus.GRADED : studentIndex < 28 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
+        : assignmentIndex === 2
+          ? studentIndex < 24 ? AssignmentSubmissionStatus.GRADED : studentIndex < 34 ? AssignmentSubmissionStatus.SUBMITTED : AssignmentSubmissionStatus.NOT_STARTED
+          : studentIndex < 34 ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED;
+      if (submissionMode === AssignmentSubmissionStatus.NOT_STARTED || studentIndex >= 12) {
+        return [];
+      }
+      return [{
+        id: answerCopyId(assignmentRow.id, student.id),
+        submissionId: submissionId(assignmentRow.id, student.id),
+        attemptId: null,
+        uploadedById: student.id,
+        kind: 'PDF' as const,
+        fileUrl: `https://vedora.demo/answer-copies/${assignmentRow.id}/${student.id}.pdf`,
+        fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
+        mimeType: 'application/pdf',
+        textContent: `${student.name} handwritten copy for ${classSeed.topic}.`,
+        ocrText: `OCR summary for ${student.name} on ${classSeed.topic}.`,
+        pageCount: 2,
+        metadata: { seeded: true, source: 'submission' },
+      }];
+    });
+  });
 
-  const problemIds = [`demo-problem-${classSeed.id}-1`, `demo-problem-${classSeed.id}-2`];
-  for (const [studentIndex, student] of students.entries()) {
-    for (const [conceptIndex, concept] of concepts.entries()) {
+  const masteryRows = students.flatMap((student, studentIndex) =>
+    concepts.map((concept, conceptIndex) => {
       const masteryScore = 24 + ((studentIndex * 9 + conceptIndex * 7) % 58);
       const isVeryWeak = masteryScore < 35;
       const isWeak = masteryScore < 60;
-      await prisma.masteryTrajectory.upsert({
-        where: { userId_conceptId: { userId: student.id, conceptId: concept.id } },
-        update: {
-          tenantId,
-          masteryScore,
-          confidenceInterval: 4.2,
-          trend: masteryScore < 40 ? MasteryTrend.DOWN : masteryScore < 62 ? MasteryTrend.STABLE : MasteryTrend.UP,
-          evidenceCount: 5 + (studentIndex % 4),
-          recentAccuracy: Number(((masteryScore / 100) * 0.92).toFixed(2)),
-          averageResponseTimeSec: 140 + ((studentIndex + conceptIndex) % 6) * 18,
-          hintUsageRate: Number((0.18 + ((studentIndex + conceptIndex) % 5) * 0.07).toFixed(2)),
-          confidenceGap: isVeryWeak ? -0.22 : isWeak ? -0.08 : 0.05,
-          lastAttemptAt: recentDate(studentIndex % 5, 14),
-          updatedBy: masteryScore < 50 ? MasteryUpdateSource.HYBRID : MasteryUpdateSource.RULE_BASED,
-        },
-        create: {
-          id: `demo-mastery-${student.id}-${concept.id}`,
-          userId: student.id,
-          conceptId: concept.id,
-          tenantId,
-          masteryScore,
-          confidenceInterval: 4.2,
-          trend: masteryScore < 40 ? MasteryTrend.DOWN : masteryScore < 62 ? MasteryTrend.STABLE : MasteryTrend.UP,
-          evidenceCount: 5 + (studentIndex % 4),
-          recentAccuracy: Number(((masteryScore / 100) * 0.92).toFixed(2)),
-          averageResponseTimeSec: 140 + ((studentIndex + conceptIndex) % 6) * 18,
-          hintUsageRate: Number((0.18 + ((studentIndex + conceptIndex) % 5) * 0.07).toFixed(2)),
-          confidenceGap: isVeryWeak ? -0.22 : isWeak ? -0.08 : 0.05,
-          lastAttemptAt: recentDate(studentIndex % 5, 14),
-          updatedBy: masteryScore < 50 ? MasteryUpdateSource.HYBRID : MasteryUpdateSource.RULE_BASED,
-        },
-      });
+      return {
+        id: `demo-mastery-${student.id}-${concept.id}`,
+        userId: student.id,
+        conceptId: concept.id,
+        tenantId,
+        masteryScore,
+        confidenceInterval: 4.2,
+        trend: masteryScore < 40 ? MasteryTrend.DOWN : masteryScore < 62 ? MasteryTrend.STABLE : MasteryTrend.UP,
+        evidenceCount: 5 + (studentIndex % 4),
+        recentAccuracy: Number(((masteryScore / 100) * 0.92).toFixed(2)),
+        averageResponseTimeSec: 140 + ((studentIndex + conceptIndex) % 6) * 18,
+        hintUsageRate: Number((0.18 + ((studentIndex + conceptIndex) % 5) * 0.07).toFixed(2)),
+        confidenceGap: isVeryWeak ? -0.22 : isWeak ? -0.08 : 0.05,
+        lastAttemptAt: recentDate(studentIndex % 5, 14),
+        updatedBy: masteryScore < 50 ? MasteryUpdateSource.HYBRID : MasteryUpdateSource.RULE_BASED,
+      };
+    }),
+  );
 
+  const errorRows = students.flatMap((student, studentIndex) =>
+    concepts.map((concept, conceptIndex) => {
+      const masteryScore = 24 + ((studentIndex * 9 + conceptIndex * 7) % 58);
       const errorCode = [
         ErrorCode.CALC,
         ErrorCode.CON,
@@ -920,48 +743,25 @@ async function seedClassArtifacts(teacherId: string, classSeed: DemoClassSeed, c
         ErrorCode.MISINTERPRETATION,
         ErrorCode.QUESTION_COPY,
       ][(studentIndex + conceptIndex) % 6];
-      await prisma.errorPatternProfile.upsert({
-        where: {
-          userId_conceptId_errorCode: {
-            userId: student.id,
-            conceptId: concept.id,
-            errorCode,
-          },
-        },
-        update: {
-          tenantId,
-          frequency: 2 + ((studentIndex + conceptIndex) % 5),
-          recentFrequency: 1 + ((studentIndex + conceptIndex) % 3),
-          severity: masteryScore < 35 ? 'high' : masteryScore < 55 ? 'medium' : 'low',
-          firstDetectedAt: recentDate(18, 10),
-          lastDetectedAt: recentDate(studentIndex % 4, 12),
-          llmSummary: `${student.name} needs closer checking on ${concept.name} because ${errorCode.toLowerCase().replace(/_/g, ' ')} keeps resurfacing.`,
-          evidenceAttemptIds: [
-            `demo-attempt-${student.id}-${classSeed.id}-1`,
-            `demo-attempt-${student.id}-${classSeed.id}-2`,
-          ],
-        },
-        create: {
-          id: `demo-error-profile-${student.id}-${concept.id}-${errorCode}`,
-          userId: student.id,
-          conceptId: concept.id,
-          tenantId,
-          errorCode,
-          frequency: 2 + ((studentIndex + conceptIndex) % 5),
-          recentFrequency: 1 + ((studentIndex + conceptIndex) % 3),
-          severity: masteryScore < 35 ? 'high' : masteryScore < 55 ? 'medium' : 'low',
-          firstDetectedAt: recentDate(18, 10),
-          lastDetectedAt: recentDate(studentIndex % 4, 12),
-          llmSummary: `${student.name} needs closer checking on ${concept.name} because ${errorCode.toLowerCase().replace(/_/g, ' ')} keeps resurfacing.`,
-          evidenceAttemptIds: [
-            `demo-attempt-${student.id}-${classSeed.id}-1`,
-            `demo-attempt-${student.id}-${classSeed.id}-2`,
-          ],
-        },
-      });
-    }
+      return {
+        id: `demo-error-profile-${student.id}-${concept.id}-${errorCode}`,
+        userId: student.id,
+        conceptId: concept.id,
+        tenantId,
+        errorCode,
+        frequency: 2 + ((studentIndex + conceptIndex) % 5),
+        recentFrequency: 1 + ((studentIndex + conceptIndex) % 3),
+        severity: masteryScore < 35 ? 'high' : masteryScore < 55 ? 'medium' : 'low',
+        firstDetectedAt: recentDate(18, 10),
+        lastDetectedAt: recentDate(studentIndex % 4, 12),
+        llmSummary: `${student.name} needs closer checking on ${concept.name} because ${errorCode.toLowerCase().replace(/_/g, ' ')} keeps resurfacing.`,
+        evidenceAttemptIds: [attemptId(student.id, classSeed.id, 0), attemptId(student.id, classSeed.id, 1)],
+      };
+    }),
+  );
 
-    for (const [attemptIndex, problemId] of problemIds.entries()) {
+  const attemptRows = students.flatMap((student, studentIndex) =>
+    problemIds.map((problemId, attemptIndex) => {
       const concept = concepts[attemptIndex % concepts.length];
       const incorrect = (studentIndex + attemptIndex) % 3 !== 0;
       const errorCodes = incorrect
@@ -971,57 +771,99 @@ async function seedClassArtifacts(teacherId: string, classSeed: DemoClassSeed, c
             [ErrorCode.CON, ErrorCode.QUESTION_COPY],
           ][(studentIndex + attemptIndex) % 3]
         : [ErrorCode.CALC];
+      return {
+        id: attemptId(student.id, classSeed.id, attemptIndex),
+        userId: student.id,
+        problemId,
+        tenantId,
+        context: SessionContext.PRACTICE,
+        answer: incorrect ? 'Needs revision' : 'Correct solution',
+        isCorrect: !incorrect,
+        durationSec: 120 + ((studentIndex + attemptIndex) % 6) * 32,
+        responseTimeMs: 120000 + ((studentIndex + attemptIndex) % 6) * 18000,
+        confidence: 55 + ((studentIndex + attemptIndex) % 4) * 10,
+        selfConfidenceScore: 2 + ((studentIndex + attemptIndex) % 3),
+        hintUsed: incorrect,
+        hintCount: incorrect ? 1 : 0,
+        stepByStepInput: {
+          concept: concept.name,
+          working: `Demo working for ${classSeed.topic} by ${student.name}.`,
+        },
+        errorCodes,
+        deviceType: 'web',
+        timeOfDay: 16,
+        createdAt: recentDate(attemptIndex + 1, 16),
+      };
+    }),
+  );
 
-      await prisma.attempt.upsert({
-        where: { id: `demo-attempt-${student.id}-${classSeed.id}-${attemptIndex + 1}` },
-        update: {
-          userId: student.id,
-          problemId,
-          tenantId,
-          context: SessionContext.PRACTICE,
-          answer: incorrect ? 'Needs revision' : 'Correct solution',
-          isCorrect: !incorrect,
-          durationSec: 120 + ((studentIndex + attemptIndex) % 6) * 32,
-          responseTimeMs: 120000 + ((studentIndex + attemptIndex) % 6) * 18000,
-          confidence: 55 + ((studentIndex + attemptIndex) % 4) * 10,
-          selfConfidenceScore: 2 + ((studentIndex + attemptIndex) % 3),
-          hintUsed: incorrect,
-          hintCount: incorrect ? 1 : 0,
-          stepByStepInput: {
-            concept: concept.name,
-            working: `Demo working for ${classSeed.topic} by ${student.name}.`,
-          },
-          errorCodes,
-          deviceType: 'web',
-          timeOfDay: 16,
-          createdAt: recentDate(attemptIndex + 1, 16),
-        },
-        create: {
-          id: `demo-attempt-${student.id}-${classSeed.id}-${attemptIndex + 1}`,
-          userId: student.id,
-          problemId,
-          tenantId,
-          context: SessionContext.PRACTICE,
-          answer: incorrect ? 'Needs revision' : 'Correct solution',
-          isCorrect: !incorrect,
-          durationSec: 120 + ((studentIndex + attemptIndex) % 6) * 32,
-          responseTimeMs: 120000 + ((studentIndex + attemptIndex) % 6) * 18000,
-          confidence: 55 + ((studentIndex + attemptIndex) % 4) * 10,
-          selfConfidenceScore: 2 + ((studentIndex + attemptIndex) % 3),
-          hintUsed: incorrect,
-          hintCount: incorrect ? 1 : 0,
-          stepByStepInput: {
-            concept: concept.name,
-            working: `Demo working for ${classSeed.topic} by ${student.name}.`,
-          },
-          errorCodes,
-          deviceType: 'web',
-          timeOfDay: 16,
-          createdAt: recentDate(attemptIndex + 1, 16),
-        },
-      });
-    }
+  const enrollmentRows = students.map((student) => ({
+    id: `demo-enrollment-${classRoomId}-${student.id}`,
+    classId: classRoomId,
+    studentId: student.id,
+    status: ClassEnrollmentStatus.ACTIVE,
+    joinedAt: recentDate(21, 10),
+    archivedAt: null,
+  }));
+
+  await prisma.teacherClass.upsert({
+    where: { id: classRoomId },
+    update: {
+      tenantId,
+      teacherId,
+      name: classSeed.name,
+      subject: 'math',
+      gradeLevel: GradeLevel.CLASS_12,
+      section,
+      description: `${classSeed.topic} live demo class in Vedora.`,
+      joinCode: classSeed.code,
+      joinCodeEnabled: true,
+      joinCodeExpiresAt: null,
+      archivedAt: null,
+    },
+    create: {
+      id: classRoomId,
+      tenantId,
+      teacherId,
+      name: classSeed.name,
+      subject: 'math',
+      gradeLevel: GradeLevel.CLASS_12,
+      section,
+      description: `${classSeed.topic} live demo class in Vedora.`,
+      joinCode: classSeed.code,
+      joinCodeEnabled: true,
+    },
+  });
+
+  await prisma.$transaction([
+    prisma.classAssignment.deleteMany({ where: { classId: classRoomId } }),
+    prisma.worksheetDraft.deleteMany({ where: { classId: classRoomId } }),
+    prisma.lessonPlanDraft.deleteMany({ where: { classId: classRoomId } }),
+    prisma.classKnowledgeItem.deleteMany({ where: { classId: classRoomId } }),
+    prisma.classAnnouncement.deleteMany({ where: { classId: classRoomId } }),
+    prisma.classEnrollment.deleteMany({ where: { classId: classRoomId } }),
+    prisma.errorPatternProfile.deleteMany({ where: { userId: { in: classStudentIds }, conceptId: { in: conceptIds } } }),
+    prisma.masteryTrajectory.deleteMany({ where: { userId: { in: classStudentIds }, conceptId: { in: conceptIds } } }),
+    prisma.attempt.deleteMany({ where: { id: { in: attemptRows.map((row) => row.id) } } }),
+  ]);
+
+  await prisma.classEnrollment.createMany({ data: enrollmentRows, skipDuplicates: true });
+  await prisma.classAnnouncement.createMany({ data: announcementRows, skipDuplicates: true });
+  await prisma.classKnowledgeItem.createMany({ data: classKnowledgeRows, skipDuplicates: true });
+  await prisma.worksheetDraft.createMany({ data: worksheetDraftRows, skipDuplicates: true });
+  await prisma.worksheetQuestion.createMany({ data: worksheetQuestionRows, skipDuplicates: true });
+  await prisma.lessonPlanDraft.createMany({ data: [lessonPlanRow], skipDuplicates: true });
+  await prisma.lessonPlanBlock.createMany({ data: lessonPlanBlockRows, skipDuplicates: true });
+  await prisma.classAssignment.createMany({ data: assignmentRows, skipDuplicates: true });
+  if (assignmentSubmissionRows.length > 0) {
+    await prisma.assignmentSubmission.createMany({ data: assignmentSubmissionRows, skipDuplicates: true });
   }
+  if (answerCopyRows.length > 0) {
+    await prisma.studentAnswerCopy.createMany({ data: answerCopyRows, skipDuplicates: true });
+  }
+  await prisma.masteryTrajectory.createMany({ data: masteryRows, skipDuplicates: true });
+  await prisma.errorPatternProfile.createMany({ data: errorRows, skipDuplicates: true });
+  await prisma.attempt.createMany({ data: attemptRows, skipDuplicates: true });
 }
 
 async function main() {
@@ -1032,10 +874,12 @@ async function main() {
   await ensureUnit();
 
   for (const teacherSeed of teacherSeeds) {
+    console.log(`Preparing teacher ${teacherSeed.name}...`);
     const teacher = await ensureTeacher(teacherSeed.id, teacherSeed.name, teacherSeed.email, teacherPasswordHash);
     const classCounts: Array<{ name: string; students: number }> = [];
 
     for (const classSeed of teacherSeed.classes) {
+      console.log(`  Seeding ${classSeed.name}...`);
       await ensureGlobalKnowledge(classSeed);
       const concepts = await ensureConceptsAndProblems(classSeed);
       const students = [];
@@ -1045,6 +889,7 @@ async function main() {
       const classRoomId = teacherClassId(teacherSeed.id, classSeed.id);
       await seedClassArtifacts(teacher.id, classSeed, classRoomId, concepts, students);
       classCounts.push({ name: classSeed.name, students: students.length });
+      console.log(`  Done ${classSeed.name}`);
     }
 
     console.log(`\nTeacher ready: ${teacherSeed.name} <${teacherSeed.email}>`);
