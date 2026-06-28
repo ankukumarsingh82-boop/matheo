@@ -2908,6 +2908,32 @@
     padding: 8px 14px 96px;
   }
 
+  .edvera-main-app .stitch-mobile-nav__item {
+    gap: 4px;
+    margin: 4px 2px;
+    min-width: 0;
+    padding: 8px 4px 6px;
+  }
+
+  .edvera-main-app .stitch-mobile-nav__icon {
+    height: 28px;
+    width: 28px;
+  }
+
+  .edvera-main-app .stitch-mobile-nav__copy {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .edvera-main-app .stitch-mobile-nav__label {
+    font-size: 10px;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .edvera-main-app .stitch-dashboard-toolbar {
     align-items: center;
     flex-direction: row;
