@@ -17,6 +17,10 @@ on:
         default: true
         type: boolean
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   seed-teacher-demo:
     runs-on: ubuntu-latest
