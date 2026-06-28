@@ -36,8 +36,8 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
-      DATABASE_URL: ${{ inputs.database_target == 'azure-secret' && format('{0}&connection_limit=1&pool_timeout=60', secrets.VEDORA_TEACHER_DEMO_DATABASE_URL) || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
-      DIRECT_URL: ${{ inputs.database_target == 'azure-secret' && format('{0}&connection_limit=1&pool_timeout=60', secrets.VEDORA_TEACHER_DEMO_DATABASE_URL) || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
+      DATABASE_URL: ${{ inputs.database_target == 'azure-secret' && secrets.VEDORA_TEACHER_DEMO_DATABASE_URL || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
+      DIRECT_URL: ${{ inputs.database_target == 'azure-secret' && secrets.VEDORA_TEACHER_DEMO_DATABASE_URL || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
       JWT_SECRET: vedora-demo-jwt-secret
       JWT_REFRESH_SECRET: vedora-demo-jwt-refresh-secret
       REDIS_MOCK: "true"
@@ -66,10 +66,23 @@ jobs:
 
       - name: Apply migrations
         working-directory: server
-        run: npx prisma migrate deploy
+        run: |
+          for attempt in 1 2 3; do
+            if npx prisma migrate deploy; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Retrying migrations after short backoff..."
+              sleep 20
+            fi
+          done
+          exit 1
 
       - name: Seed teacher demo data
         working-directory: server
+        env:
+          DATABASE_URL: ${{ inputs.database_target == 'azure-secret' && format('{0}&connection_limit=1&pool_timeout=60', secrets.VEDORA_TEACHER_DEMO_DATABASE_URL) || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
+          DIRECT_URL: ${{ inputs.database_target == 'azure-secret' && format('{0}&connection_limit=1&pool_timeout=60', secrets.VEDORA_TEACHER_DEMO_DATABASE_URL) || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
         run: npm run db:seed-teacher-demo
 
       - name: Print target
