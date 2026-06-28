@@ -195,11 +195,11 @@ export class MathHelperService implements OnModuleInit {
       data: {
         userId,
         requestType: OfflineMathHelperRequestType.SOLVE,
-        requestJson: this.withoutUndefined({
+        requestJson: this.jsonValue(this.withoutUndefined({
           classLevel: dto.classLevel,
           question: dto.question,
           studentAnswer: dto.studentAnswer,
-        }) as Prisma.InputJsonValue,
+        })),
       },
       select: { id: true, status: true },
     });
@@ -220,10 +220,10 @@ export class MathHelperService implements OnModuleInit {
       data: {
         userId,
         requestType: OfflineMathHelperRequestType.OCR_SOLVE,
-        requestJson: this.withoutUndefined({
+        requestJson: this.jsonValue(this.withoutUndefined({
           classLevel: dto.classLevel,
           studentAnswer: dto.studentAnswer,
-        }) as Prisma.InputJsonValue,
+        })),
       },
       select: { id: true, status: true },
     });
@@ -232,7 +232,7 @@ export class MathHelperService implements OnModuleInit {
       const storedFiles = await this.persistOfflineUploads(request.id, files);
       await this.prisma.offlineMathHelperRequest.update({
         where: { id: request.id },
-        data: { uploadFiles: storedFiles as unknown as Prisma.InputJsonValue },
+        data: { uploadFiles: this.jsonValue(storedFiles) },
       });
     } catch (error) {
       await this.prisma.offlineMathHelperRequest.delete({ where: { id: request.id } }).catch(() => undefined);
@@ -422,7 +422,7 @@ export class MathHelperService implements OnModuleInit {
         where: { id: request.id },
         data: {
           status: 'READY',
-          resultJson: result as Prisma.InputJsonValue,
+          resultJson: this.jsonValue(result),
           completedAt: new Date(),
           errorMessage: null,
         },
