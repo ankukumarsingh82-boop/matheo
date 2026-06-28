@@ -3,6 +3,14 @@ name: Seed teacher demo database
 on:
   workflow_dispatch:
     inputs:
+      database_target:
+        description: Which database to seed
+        required: true
+        default: ephemeral
+        type: choice
+        options:
+          - ephemeral
+          - azure-secret
       run_build:
         description: Run backend build after seeding
         required: false
@@ -28,8 +36,8 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
-      DATABASE_URL: postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public
-      DIRECT_URL: postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public
+      DATABASE_URL: ${{ inputs.database_target == 'azure-secret' && secrets.VEDORA_TEACHER_DEMO_DATABASE_URL || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
+      DIRECT_URL: ${{ inputs.database_target == 'azure-secret' && secrets.VEDORA_TEACHER_DEMO_DATABASE_URL || 'postgresql://vedora:vedora@127.0.0.1:5432/vedora_demo?schema=public' }}
       JWT_SECRET: vedora-demo-jwt-secret
       JWT_REFRESH_SECRET: vedora-demo-jwt-refresh-secret
       REDIS_MOCK: "true"
@@ -58,6 +66,9 @@ jobs:
       - name: Seed teacher demo data
         working-directory: server
         run: npm run db:seed-teacher-demo
+
+      - name: Print target
+        run: echo "Seed target=${{ inputs.database_target }}"
 
       - name: Build backend
         if: ${{ inputs.run_build }}
