@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import {
+  AnswerCopyKind,
   AssignmentKind,
   AssignmentStatus,
   AssignmentSubmissionStatus,
@@ -18,6 +19,7 @@ import {
   WorksheetDraftStatus,
   WorksheetQuestionKind,
   WorksheetSourceKind,
+  Prisma,
 } from '@prisma/client';
 import { PrismaClient } from '@prisma/client';
 
@@ -495,7 +497,7 @@ async function seedClassArtifacts(
   const conceptIds = concepts.map((concept) => concept.id);
   const problemIds = [`demo-problem-${classSeed.id}-1`, `demo-problem-${classSeed.id}-2`];
 
-  const announcementRows = Array.from({ length: 3 }, (_, announcementIndex) => ({
+  const announcementRows: Prisma.ClassAnnouncementCreateManyInput[] = Array.from({ length: 3 }, (_, announcementIndex) => ({
     id: `demo-announcement-${classSeed.id}-${announcementIndex + 1}`,
     classId: classRoomId,
     teacherId,
@@ -514,7 +516,7 @@ async function seedClassArtifacts(
     expiresAt: null,
   }));
 
-  const classKnowledgeRows = [
+  const classKnowledgeRows: Prisma.ClassKnowledgeItemCreateManyInput[] = [
     {
       id: `demo-class-knowledge-${classSeed.id}-note`,
       tenantId,
@@ -557,7 +559,7 @@ async function seedClassArtifacts(
     },
   ];
 
-  const worksheetDraftRows = Array.from({ length: 2 }, (_, worksheetIndex) => ({
+  const worksheetDraftRows: Prisma.WorksheetDraftCreateManyInput[] = Array.from({ length: 2 }, (_, worksheetIndex) => ({
     id: worksheetDraftId(classSeed.id, worksheetIndex),
     tenantId,
     classId: classRoomId,
@@ -577,7 +579,7 @@ async function seedClassArtifacts(
     metadata: { seeded: true, source: worksheetIndex === 0 ? 'ncert' : 'upload' },
   }));
 
-  const worksheetQuestionRows = worksheetDraftRows.flatMap((worksheetRow, worksheetIndex) =>
+  const worksheetQuestionRows: Prisma.WorksheetQuestionCreateManyInput[] = worksheetDraftRows.flatMap((worksheetRow, worksheetIndex) =>
     Array.from({ length: 3 }, (_, questionIndex) => ({
       id: `${worksheetRow.id}-question-${questionIndex + 1}`,
       worksheetDraftId: worksheetRow.id,
@@ -587,14 +589,14 @@ async function seedClassArtifacts(
       prompt: `${classSeed.topic}: answer editable prompt ${questionIndex + 1}.`,
       answer: null,
       marks: questionIndex === 2 ? 5 : 3,
-      options: null,
-      solution: null,
+      options: Prisma.JsonNull,
+      solution: Prisma.JsonNull,
       sourceLabel: `${classSeed.chapter} · ${worksheetIndex === 0 ? 'NCERT' : 'Upload'}`,
       metadata: { seeded: true, worksheetIndex, questionIndex },
     })),
   );
 
-  const lessonPlanRow = {
+  const lessonPlanRow: Prisma.LessonPlanDraftCreateManyInput = {
     id: lessonPlanDraftId(classSeed.id),
     tenantId,
     classId: classRoomId,
@@ -609,7 +611,7 @@ async function seedClassArtifacts(
     metadata: { seeded: true, emphasis: 'notation-and-theorem' },
   };
 
-  const lessonPlanBlockRows = [
+  const lessonPlanBlockRows: Prisma.LessonPlanBlockCreateManyInput[] = [
     { kind: LessonPlanBlockKind.OBJECTIVE, title: 'Objective', body: `Students identify the key step in ${classSeed.topic}.`, durationMin: 5 },
     { kind: LessonPlanBlockKind.WARMUP, title: 'Warm-up', body: `Recall the last ${classSeed.topic} pattern and common slips.`, durationMin: 8 },
     { kind: LessonPlanBlockKind.EXPLAIN, title: 'Explain', body: `Model one complete ${classSeed.topic} solution with theorem statement.`, durationMin: 14 },
@@ -626,7 +628,7 @@ async function seedClassArtifacts(
     metadata: { seeded: true, blockIndex },
   }));
 
-  const assignmentRows = Array.from({ length: 4 }, (_, assignmentIndex) => {
+  const assignmentRows: Prisma.ClassAssignmentCreateManyInput[] = Array.from({ length: 4 }, (_, assignmentIndex) => {
     const status = assignmentStatusForIndex(assignmentIndex);
     const totalMarks = assignmentIndex === 0 ? 15 : assignmentIndex === 3 ? 20 : 25;
     return {
@@ -649,7 +651,7 @@ async function seedClassArtifacts(
     };
   });
 
-  const assignmentSubmissionRows = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
+  const assignmentSubmissionRows: Prisma.AssignmentSubmissionCreateManyInput[] = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
     if (assignmentRow.status === AssignmentStatus.DRAFT) {
       return [];
     }
@@ -678,7 +680,7 @@ async function seedClassArtifacts(
     });
   });
 
-  const answerCopyRows = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
+  const answerCopyRows: Prisma.StudentAnswerCopyCreateManyInput[] = assignmentRows.flatMap((assignmentRow, assignmentIndex) => {
     if (assignmentRow.status === AssignmentStatus.DRAFT) {
       return [];
     }
@@ -696,7 +698,7 @@ async function seedClassArtifacts(
         submissionId: submissionId(assignmentRow.id, student.id),
         attemptId: null,
         uploadedById: student.id,
-        kind: 'PDF' as const,
+        kind: AnswerCopyKind.PDF,
         fileUrl: `https://vedora.demo/answer-copies/${assignmentRow.id}/${student.id}.pdf`,
         fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
         mimeType: 'application/pdf',
@@ -708,7 +710,7 @@ async function seedClassArtifacts(
     });
   });
 
-  const masteryRows = students.flatMap((student, studentIndex) =>
+  const masteryRows: Prisma.MasteryTrajectoryCreateManyInput[] = students.flatMap((student, studentIndex) =>
     concepts.map((concept, conceptIndex) => {
       const masteryScore = 24 + ((studentIndex * 9 + conceptIndex * 7) % 58);
       const isVeryWeak = masteryScore < 35;
@@ -732,7 +734,7 @@ async function seedClassArtifacts(
     }),
   );
 
-  const errorRows = students.flatMap((student, studentIndex) =>
+  const errorRows: Prisma.ErrorPatternProfileCreateManyInput[] = students.flatMap((student, studentIndex) =>
     concepts.map((concept, conceptIndex) => {
       const masteryScore = 24 + ((studentIndex * 9 + conceptIndex * 7) % 58);
       const errorCode = [
@@ -760,7 +762,7 @@ async function seedClassArtifacts(
     }),
   );
 
-  const attemptRows = students.flatMap((student, studentIndex) =>
+  const attemptRows: Prisma.AttemptCreateManyInput[] = students.flatMap((student, studentIndex) =>
     problemIds.map((problemId, attemptIndex) => {
       const concept = concepts[attemptIndex % concepts.length];
       const incorrect = (studentIndex + attemptIndex) % 3 !== 0;
@@ -797,7 +799,7 @@ async function seedClassArtifacts(
     }),
   );
 
-  const enrollmentRows = students.map((student) => ({
+  const enrollmentRows: Prisma.ClassEnrollmentCreateManyInput[] = students.map((student) => ({
     id: `demo-enrollment-${classRoomId}-${student.id}`,
     classId: classRoomId,
     studentId: student.id,
