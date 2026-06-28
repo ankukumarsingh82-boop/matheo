@@ -15,13 +15,13 @@ const tabs: Array<{
   path: string;
   icon: typeof Home;
 }> = [
-  { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
-  { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
-  { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
-  { id: 'corrector', label: 'AI Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
-  { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
-  { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
-];
+    { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
+    { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
+    { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
+    { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
+    { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
+    { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
+  ];
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 

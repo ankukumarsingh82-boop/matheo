@@ -53,8 +53,8 @@ export function UploadProblemScreen() {
     <AppScaffold className="app-notes-screen" footer={<TabBar />}>
       <div className="stitch-page stitch-notes-page">
         <header className="stitch-page-header">
-          <h1>AI Corrector</h1>
-          <p>Upload a problem or answer sheet and review the AI feedback on the full screen.</p>
+          <h1>Corrector</h1>
+          <p>Upload a problem or answer sheet for review and get the AI feedback.</p>
         </header>
 
         <UploadProblemExperience mode="page" onClose={() => navigate('/app/notes')} open />
@@ -281,7 +281,7 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
         <div>
           <div style={{ fontSize: 11, letterSpacing: '0.18em', color: 'var(--p-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
-            {mode === 'page' ? 'AI corrector' : 'Wrong notes'}
+            {mode === 'page' ? 'corrector' : 'Wrong notes'}
           </div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: '-0.01em' }}>
             Upload a problem
