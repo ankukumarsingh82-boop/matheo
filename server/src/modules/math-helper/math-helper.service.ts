@@ -226,6 +226,13 @@ export class MathHelperService implements OnModuleInit {
         })),
       },
       select: { id: true, status: true },
+    }).catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Could not create offline OCR request: ${message}`, error instanceof Error ? error.stack : undefined);
+      throw new HttpException(
+        { message: `Could not queue offline corrector request: ${message}` },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
     });
 
     try {
@@ -235,8 +242,14 @@ export class MathHelperService implements OnModuleInit {
         data: { uploadFiles: this.jsonValue(storedFiles) },
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Could not persist offline OCR upload ${request.id}: ${message}`, error instanceof Error ? error.stack : undefined);
       await this.prisma.offlineMathHelperRequest.delete({ where: { id: request.id } }).catch(() => undefined);
-      throw error;
+      if (error instanceof HttpException) throw error;
+      throw new HttpException(
+        { message: `Could not save offline corrector upload: ${message}` },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
     }
 
     this.startOfflineRequest(request.id);
@@ -450,12 +463,16 @@ export class MathHelperService implements OnModuleInit {
     return Promise.all(files.map(async (file, index) => {
       const safeName = `${index + 1}-${this.sanitizeFileName(file.originalname || 'upload.bin')}`;
       const fullPath = path.join(dir, safeName);
-      await fs.writeFile(fullPath, file.buffer);
+      const buffer = file.buffer ?? (file.path ? await fs.readFile(file.path) : null);
+      if (!buffer) {
+        throw new BadRequestException(`Could not read uploaded file ${file.originalname || index + 1}.`);
+      }
+      await fs.writeFile(fullPath, buffer);
       return {
         path: fullPath,
         originalName: file.originalname || safeName,
         mimeType: file.mimetype,
-        size: file.size,
+        size: file.size ?? buffer.length,
       };
     }));
   }
