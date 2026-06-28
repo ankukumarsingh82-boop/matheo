@@ -9,6 +9,7 @@ import {
   Prisma,
 } from "@prisma/client";
 import * as fs from "node:fs/promises";
+import * as os from "node:os";
 import * as path from "node:path";
 import { errorTypeFromErrorCodes } from "../../common/utils/error-classification.util";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
@@ -504,7 +505,8 @@ export class MathHelperService implements OnModuleInit {
   }
 
   private offlineRequestDir(requestId: string) {
-    const baseDir = this.config.get<string>('storage.localDir') ?? './uploads';
+    const baseDir = process.env.STORAGE_LOCAL_DIR
+      ?? path.join(os.tmpdir(), 'mathema-uploads');
     return path.resolve(process.cwd(), baseDir, 'offline-math-helper', requestId);
   }
 
