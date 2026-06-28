@@ -195,7 +195,7 @@ export function TabBar({
                 type="button"
               >
                 <div className="stitch-mobile-nav__icon">
-                  <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
+                  <Icon size={16} strokeWidth={isActive ? 2.3 : 1.9} />
                 </div>
                 <div className="stitch-mobile-nav__copy">
                   <span className="stitch-mobile-nav__label">{tab.label}</span>
@@ -282,7 +282,7 @@ export function TabBar({
               type="button"
             >
               <div className="stitch-mobile-nav__icon">
-                <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
+                <Icon size={16} strokeWidth={isActive ? 2.3 : 1.9} />
               </div>
               <div className="stitch-mobile-nav__copy">
                 <span className="stitch-mobile-nav__label">{tab.label}</span>
