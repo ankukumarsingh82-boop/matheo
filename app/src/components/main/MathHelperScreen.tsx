@@ -12,14 +12,18 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { AiStageNotice } from '../AiStageNotice';
 import {
+  queueOfflineOcrSolveMathHelper,
+  queueOfflineSolveMathHelper,
   ocrSolveMathHelperStream,
   solveMathHelperStream,
   type MathHelperOcrSolveItem,
   type MathHelperSolveResponse,
 } from '../../lib/mathHelper';
 import MathText from '../MathText';
+import { toast } from '../Toast';
 import { AppScaffold } from './AppScaffold';
 import { ConsentPromptCard } from './ConsentPromptCard';
+import { OfflineMathHelperPanel } from './OfflineMathHelperPanel';
 import { TabBar } from './TabBar';
 import { TutorChatPanel } from './tutor/TutorChatPanel';
 
@@ -131,6 +135,7 @@ export function MathHelperScreen() {
   const [aiStage, setAiStage] = useState<string | null>(null);
   const [uploadExpectedCount, setUploadExpectedCount] = useState<number | null>(storedSession?.uploadExpectedCount ?? null);
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
+  const [offlineMode, setOfflineMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queuedFilesRef = useRef<QueuedFile[]>([]);
   const queryClient = useQueryClient();
@@ -186,6 +191,41 @@ export function MathHelperScreen() {
       setError(extractErrorMessage(mutationError) ?? 'OCR solve is unavailable right now. Please try again in a moment.');
       setAiStage(null);
       setUploadExpectedCount(null);
+    },
+  });
+
+  const queueOfflineSolve = useMutation({
+    mutationFn: () =>
+      queueOfflineSolveMathHelper({
+        classLevel,
+        question,
+        studentAnswer: studentAnswer.trim() || undefined,
+      }),
+    onSuccess: () => {
+      prepareForNewSolve();
+      invalidateOfflineRequests(queryClient);
+      toast('Offline solve saved. You can close the app and open the answer later.', 'success');
+    },
+    onError: (mutationError: unknown) => {
+      setError(extractErrorMessage(mutationError) ?? 'Could not save the offline solve request.');
+    },
+  });
+
+  const queueOfflineOcrSolve = useMutation({
+    mutationFn: (files: File[]) =>
+      queueOfflineOcrSolveMathHelper({
+        files,
+        classLevel,
+        studentAnswer: studentAnswer.trim() || undefined,
+      }),
+    onSuccess: () => {
+      prepareForNewSolve({ clearQuestion: true });
+      clearQueuedFiles();
+      invalidateOfflineRequests(queryClient);
+      toast('Offline corrector request saved. You can close the app and open the answer later.', 'success');
+    },
+    onError: (mutationError: unknown) => {
+      setError(extractErrorMessage(mutationError) ?? 'Could not save the offline OCR request.');
     },
   });
 
@@ -260,6 +300,10 @@ export function MathHelperScreen() {
       previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
     }));
     setQueuedFiles(nextFiles);
+    if (offlineMode) {
+      queueOfflineOcrSolve.mutate(accepted);
+      return;
+    }
     ocrSolve.mutate(accepted);
   }
 
@@ -288,7 +332,7 @@ export function MathHelperScreen() {
     }
   }
 
-  const busy = solve.isPending || ocrSolve.isPending;
+  const busy = solve.isPending || ocrSolve.isPending || queueOfflineSolve.isPending || queueOfflineOcrSolve.isPending;
   const solveResult = solveResults[0]?.result ?? null;
   const solvePointers = solveResult ? buildSolveSteps(solveResult) : [];
   const pendingUploadResults = Math.max((uploadExpectedCount ?? 0) - solveResults.length, 0);
@@ -379,17 +423,31 @@ export function MathHelperScreen() {
                   disabled={question.trim().length < 3 || busy}
                   onClick={() => {
                     prepareForNewSolve();
+                    if (offlineMode) {
+                      queueOfflineSolve.mutate();
+                      return;
+                    }
                     solve.mutate();
                   }}
                   type="button"
                 >
-                  {busy ? 'Solving...' : 'Solve'}
+                  {busy ? 'Working...' : offlineMode ? 'Save offline' : 'Solve'}
                   <ArrowRight size={16} />
                 </button>
               </div>
 
+              <label className="stitch-inline-note" style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                <input
+                  checked={offlineMode}
+                  disabled={busy}
+                  onChange={(event) => setOfflineMode(event.target.checked)}
+                  type="checkbox"
+                />
+                <span>Offline mode: keep processing after I close the app</span>
+              </label>
+
               <AiStageNotice
-                active={busy}
+                active={solve.isPending || ocrSolve.isPending}
                 stage={aiStage}
                 stages={ocrSolve.isPending ? uploadSolveStages : typedSolveStages}
                 title={ocrSolve.isPending ? 'AI is reading your upload' : 'AI solver is thinking'}
@@ -473,6 +531,8 @@ export function MathHelperScreen() {
           </div>
 
           <div className="stitch-solver-grid__side">
+            <OfflineMathHelperPanel />
+
             {solveResult && solvePointers.length > 0 ? (
               <Card className="stitch-surface-card stitch-card-shell stitch-solver-path">
                 <CardContent className="stitch-card-shell__content">
@@ -521,6 +581,10 @@ function invalidateWrongNotes(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ['wn-list'] });
   queryClient.invalidateQueries({ queryKey: ['wn-stats'] });
   queryClient.invalidateQueries({ queryKey: ['wn-recent'] });
+}
+
+function invalidateOfflineRequests(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ['math-helper-offline-requests'] });
 }
 
 function appendUniqueSolveItem(items: MathHelperOcrSolveItem[], item: MathHelperOcrSolveItem) {

@@ -357,6 +357,18 @@ enum CountryCode {
   GLOBAL // unspecified / other
 }
 
+enum OfflineMathHelperRequestType {
+  SOLVE
+  OCR_SOLVE
+}
+
+enum OfflineMathHelperRequestStatus {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+}
+
 // ---------- USER ----------
 
 model User {
@@ -422,6 +434,7 @@ model User {
   worksheetDrafts         WorksheetDraft[]      @relation("WorksheetCreator")
   customQuestionPapers    CustomQuestionPaper[]
   lessonPlanDrafts        LessonPlanDraft[]     @relation("LessonPlanCreator")
+  offlineMathHelperRequests OfflineMathHelperRequest[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -1704,6 +1717,27 @@ model Feedback {
 
   @@index([targetType, targetId])
   @@index([raterId, createdAt])
+}
+
+model OfflineMathHelperRequest {
+  id          String                         @id @default(uuid())
+  userId      String
+  requestType OfflineMathHelperRequestType
+  status      OfflineMathHelperRequestStatus @default(QUEUED)
+  requestJson Json
+  uploadFiles Json?
+  resultJson  Json?
+  errorMessage String?                      @db.Text
+  startedAt   DateTime?
+  completedAt DateTime?
+  viewedAt    DateTime?
+  createdAt   DateTime                      @default(now())
+  updatedAt   DateTime                      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, status, createdAt])
 }
 
 // ============================================================

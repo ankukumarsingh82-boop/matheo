@@ -2,15 +2,17 @@
  * backend OCR extracts the math text and sends it through the normal solver.
  */
 import { useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import type { UploadAnalysisResult } from '../../lib/queries';
 import { createManualWrongNote } from '../../lib/mutations';
-import { ocrSolveMathHelperStream, type MathHelperOcrSolveItem } from '../../lib/mathHelper';
+import { ocrSolveMathHelperStream, queueOfflineOcrSolveMathHelper, type MathHelperOcrSolveItem } from '../../lib/mathHelper';
 import MathText from '../MathText';
+import { toast } from '../Toast';
 import { Glyph } from '../onboarding/Glyph';
 import { AiStageNotice } from '../AiStageNotice';
 import { AppScaffold } from './AppScaffold';
+import { OfflineMathHelperPanel } from './OfflineMathHelperPanel';
 import { TabBar } from './TabBar';
 
 type Props = { open: boolean; onClose: () => void };
@@ -77,8 +79,28 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
   const [error, setError] = useState<string | null>(null);
   const [studentAnswer, setStudentAnswer] = useState('');
   const [aiStage, setAiStage] = useState<string | null>(null);
+  const [offlineMode, setOfflineMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
+
+  const queueOffline = useMutation({
+    mutationFn: (files: File[]) =>
+      queueOfflineOcrSolveMathHelper({
+        files,
+        studentAnswer: studentAnswer.trim() || undefined,
+      }),
+    onSuccess: () => {
+      invalidateOfflineRequests();
+      clearFiles();
+      setPhase('pick');
+      toast('Offline corrector request saved. You can close the app and open the answer later.', 'success');
+      if (mode === 'modal') onClose();
+    },
+    onError: (mutationError: unknown) => {
+      setError(extractErrorMessage(mutationError) ?? 'Could not save the offline OCR request.');
+      setPhase('error');
+    },
+  });
 
   const addFiles = (selected: File[]) => {
     const accepted = selected.filter(isAcceptedUpload);
@@ -149,6 +171,7 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
       setManualQuestion('');
       setStudentAnswer('');
       setAiStage(null);
+      setOfflineMode(false);
       clearFiles();
       clearManualFile();
     }
@@ -190,8 +213,18 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
     qc.invalidateQueries({ queryKey: ['wn-recent'] });
   }
 
+  function invalidateOfflineRequests() {
+    qc.invalidateQueries({ queryKey: ['math-helper-offline-requests'] });
+  }
+
   const analyze = async () => {
     if (!uploads.length) return;
+    if (offlineMode) {
+      setError(null);
+      setAiStage(null);
+      await queueOffline.mutateAsync(uploads.map((item) => item.file));
+      return;
+    }
     setPhase('analyzing');
     setError(null);
     setAiStage(null);
@@ -326,6 +359,9 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
           onAnalyze={analyze}
           studentAnswer={studentAnswer}
           onStudentAnswer={setStudentAnswer}
+          offlineMode={offlineMode}
+          onOfflineModeChange={setOfflineMode}
+          busy={queueOffline.isPending}
           fileInputRef={fileInputRef}
         />
       )}
@@ -364,6 +400,10 @@ function UploadProblemExperience({ mode, open, onClose }: Props & { mode: Correc
       {phase === 'error' && (
         <ErrorPhase error={error ?? 'Unknown error'} onRetry={retry} onClose={onClose} />
       )}
+
+      <div style={{ marginTop: 16 }}>
+        <OfflineMathHelperPanel />
+      </div>
     </div>
   );
 
@@ -394,7 +434,7 @@ function extractErrorMessage(e: unknown): string | null {
 }
 
 function PickPhase({
-  uploads, onAddFiles, onRemoveFile, onClearFiles, onAnalyze, studentAnswer, onStudentAnswer, fileInputRef,
+  uploads, onAddFiles, onRemoveFile, onClearFiles, onAnalyze, studentAnswer, onStudentAnswer, offlineMode, onOfflineModeChange, busy, fileInputRef,
 }: {
   uploads: QueuedUpload[];
   onAddFiles: (files: File[]) => void;
@@ -403,6 +443,9 @@ function PickPhase({
   onAnalyze: () => void;
   studentAnswer: string;
   onStudentAnswer: (value: string) => void;
+  offlineMode: boolean;
+  onOfflineModeChange: (value: boolean) => void;
+  busy: boolean;
   fileInputRef: React.RefObject<HTMLInputElement>;
 }) {
   const hasUploads = uploads.length > 0;
@@ -472,6 +515,16 @@ function PickPhase({
         />
       </label>
 
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 12.5, color: 'var(--p-ink-2)', cursor: 'pointer' }}>
+        <input
+          checked={offlineMode}
+          disabled={busy}
+          onChange={(e) => onOfflineModeChange(e.target.checked)}
+          type="checkbox"
+        />
+        <span>Offline mode: keep processing after I close the app</span>
+      </label>
+
       {/* Two-button picker — capture forces the camera on mobile, the other
           opens gallery / Files / Finder. capture is ignored on desktop. */}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
@@ -533,15 +586,15 @@ function PickPhase({
         )}
         <button
           onClick={onAnalyze}
-          disabled={!hasUploads}
+          disabled={!hasUploads || busy}
           style={{
-            background: hasUploads ? 'var(--p-primary)' : 'var(--p-border)',
-            color: hasUploads ? 'var(--p-primary-fg)' : 'var(--p-muted)',
+            background: hasUploads && !busy ? 'var(--p-primary)' : 'var(--p-border)',
+            color: hasUploads && !busy ? 'var(--p-primary-fg)' : 'var(--p-muted)',
             border: 'none', padding: '10px 18px', borderRadius: 10,
-            cursor: hasUploads ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
+            cursor: hasUploads && !busy ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600,
           }}
         >
-          Analyze {hasUploads ? `(${uploads.length})` : ''}
+          {busy ? 'Saving offline...' : offlineMode ? `Save offline${hasUploads ? ` (${uploads.length})` : ''}` : `Analyze${hasUploads ? ` (${uploads.length})` : ''}`}
         </button>
       </div>
     </div>

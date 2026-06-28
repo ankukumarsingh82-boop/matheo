@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Res, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -26,6 +26,26 @@ export class MathHelperController {
   @Post('solve')
   solve(@CurrentUser('id') userId: string, @Body() dto: SolveMathHelperDto) {
     return this.service.solve(userId, dto);
+  }
+
+  @Post('offline/solve')
+  queueOfflineSolve(@CurrentUser('id') userId: string, @Body() dto: SolveMathHelperDto) {
+    return this.service.enqueueOfflineSolve(userId, dto);
+  }
+
+  @Get('offline-requests')
+  listOfflineRequests(@CurrentUser('id') userId: string) {
+    return this.service.listOfflineRequests(userId);
+  }
+
+  @Patch('offline-requests/:id/viewed')
+  markOfflineRequestViewed(@CurrentUser('id') userId: string, @Param('id') requestId: string) {
+    return this.service.markOfflineRequestViewed(userId, requestId);
+  }
+
+  @Delete('offline-requests/:id')
+  removeOfflineRequest(@CurrentUser('id') userId: string, @Param('id') requestId: string) {
+    return this.service.removeOfflineRequest(userId, requestId);
   }
 
   @Post('tutor-chat')
@@ -62,6 +82,28 @@ export class MathHelperController {
       throw new BadRequestException('classLevel must be an integer between 7 and 12');
     }
     return this.service.ocrSolve(userId, files, { classLevel: parsedClassLevel, studentAnswer });
+  }
+
+  @Post('offline/ocr-solve')
+  @UseInterceptors(FilesInterceptor('file', 10, {
+    limits: { fileSize: 12 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const ok = file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf');
+      cb(ok ? null : new BadRequestException('Only image/* or PDF files are supported'), ok);
+    },
+  }))
+  queueOfflineOcrSolve(
+    @CurrentUser('id') userId: string,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+    @Body('classLevel') classLevel?: string,
+    @Body('studentAnswer') studentAnswer?: string,
+  ) {
+    if (!files?.length) throw new BadRequestException('file is required (multipart field "file")');
+    const parsedClassLevel = classLevel ? Number(classLevel) : undefined;
+    if (parsedClassLevel !== undefined && (!Number.isInteger(parsedClassLevel) || parsedClassLevel < 7 || parsedClassLevel > 12)) {
+      throw new BadRequestException('classLevel must be an integer between 7 and 12');
+    }
+    return this.service.enqueueOfflineOcrSolve(userId, files, { classLevel: parsedClassLevel, studentAnswer });
   }
 
   @Post('ocr-solve-stream')

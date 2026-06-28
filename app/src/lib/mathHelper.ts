@@ -1,4 +1,4 @@
-import { del, get, post, postStream } from './api';
+import { del, get, patch, post, postStream } from './api';
 
 export type MathHelperSolveRequest = {
   classLevel?: number;
@@ -109,6 +109,26 @@ export type MathHelperAssessmentQuestion = {
   adaptiveReason?: string | null;
 };
 
+export type OfflineMathHelperRequestType = 'SOLVE' | 'OCR_SOLVE';
+export type OfflineMathHelperRequestStatus = 'QUEUED' | 'PROCESSING' | 'READY' | 'FAILED';
+
+export type OfflineMathHelperRequest = {
+  id: string;
+  requestType: OfflineMathHelperRequestType;
+  status: OfflineMathHelperRequestStatus;
+  classLevel: number | null;
+  question: string | null;
+  studentAnswer: string | null;
+  uploadCount: number;
+  uploadNames: string[];
+  result: MathHelperSolveResponse | MathHelperOcrSolveResponse | null;
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  viewedAt: string | null;
+};
+
 export type MathHelperAssessmentResponse = {
   assessmentType: string;
   title: string;
@@ -154,6 +174,9 @@ export const solveMathHelper = (body: MathHelperSolveRequest) =>
 export const solveMathHelperStream = (body: MathHelperSolveRequest, onStage?: (stage: string, node?: string) => void) =>
   postStream<MathHelperSolveResponse>('/math-helper/solve-stream', body, { onStage });
 
+export const queueOfflineSolveMathHelper = (body: MathHelperSolveRequest) =>
+  post<{ id: string; status: OfflineMathHelperRequestStatus }>('/math-helper/offline/solve', body);
+
 export const askTutorAboutSolution = (body: {
   message: string;
   question: string;
@@ -186,6 +209,23 @@ export const ocrSolveMathHelperStream = (
     },
   });
 };
+
+export const queueOfflineOcrSolveMathHelper = (body: { files: File[]; classLevel?: number; studentAnswer?: string }) => {
+  const fd = new FormData();
+  body.files.forEach((file) => fd.append('file', file));
+  if (body.classLevel) fd.append('classLevel', String(body.classLevel));
+  if (body.studentAnswer?.trim()) fd.append('studentAnswer', body.studentAnswer.trim());
+  return post<{ id: string; status: OfflineMathHelperRequestStatus }>('/math-helper/offline/ocr-solve', fd, { isMultipart: true });
+};
+
+export const fetchOfflineMathHelperRequests = () =>
+  get<OfflineMathHelperRequest[]>('/math-helper/offline-requests');
+
+export const markOfflineMathHelperRequestViewed = (requestId: string) =>
+  patch<{ id: string; viewedAt: string | null }>(`/math-helper/offline-requests/${requestId}/viewed`);
+
+export const removeOfflineMathHelperRequest = (requestId: string) =>
+  del<{ removed: boolean; id: string }>(`/math-helper/offline-requests/${requestId}`);
 
 export const generateChapterTest = (body: {
   classLevel?: number;

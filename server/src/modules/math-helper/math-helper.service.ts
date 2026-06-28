@@ -1,12 +1,15 @@
-import { HttpException, HttpStatus, Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
   Difficulty,
   ErrorCode,
   ErrorType,
   NoteStatus,
+  OfflineMathHelperRequestType,
   Prisma,
 } from "@prisma/client";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
 import { errorTypeFromErrorCodes } from "../../common/utils/error-classification.util";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
@@ -75,6 +78,24 @@ type WrongNoteOcrMarkItem = {
   message?: string;
 };
 
+type OfflineSolveRequestPayload = {
+  classLevel?: number;
+  question: string;
+  studentAnswer?: string;
+};
+
+type OfflineOcrRequestPayload = {
+  classLevel?: number;
+  studentAnswer?: string;
+};
+
+type OfflineStoredUpload = {
+  path: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+};
+
 const GRADE_TO_CLASS: Record<string, number> = {
   CLASS_7: 7,
   CLASS_8: 8,
@@ -91,7 +112,7 @@ const GRADE_TO_CLASS: Record<string, number> = {
 };
 
 @Injectable()
-export class MathHelperService {
+export class MathHelperService implements OnModuleInit {
   private readonly logger = new Logger(MathHelperService.name);
 
   constructor(
@@ -101,6 +122,10 @@ export class MathHelperService {
     private readonly mathOcr: MathOcrService,
     private readonly conceptResolver: ConceptResolverService,
   ) {}
+
+  onModuleInit() {
+    void this.recoverOfflineRequests();
+  }
 
   async health() {
     return this.request("GET", "/health");
@@ -165,6 +190,130 @@ export class MathHelperService {
     return { ...response, savedWrongNote };
   }
 
+  async enqueueOfflineSolve(userId: string, dto: SolveMathHelperDto) {
+    const request = await this.prisma.offlineMathHelperRequest.create({
+      data: {
+        userId,
+        requestType: OfflineMathHelperRequestType.SOLVE,
+        requestJson: this.withoutUndefined({
+          classLevel: dto.classLevel,
+          question: dto.question,
+          studentAnswer: dto.studentAnswer,
+        }) as Prisma.InputJsonValue,
+      },
+      select: { id: true, status: true },
+    });
+    this.startOfflineRequest(request.id);
+    return request;
+  }
+
+  async enqueueOfflineOcrSolve(
+    userId: string,
+    files: Express.Multer.File[],
+    dto: { classLevel?: number; studentAnswer?: string } = {},
+  ) {
+    if (!files.length) {
+      throw new BadRequestException('At least one image or PDF is required for offline mode.');
+    }
+
+    const request = await this.prisma.offlineMathHelperRequest.create({
+      data: {
+        userId,
+        requestType: OfflineMathHelperRequestType.OCR_SOLVE,
+        requestJson: this.withoutUndefined({
+          classLevel: dto.classLevel,
+          studentAnswer: dto.studentAnswer,
+        }) as Prisma.InputJsonValue,
+      },
+      select: { id: true, status: true },
+    });
+
+    try {
+      const storedFiles = await this.persistOfflineUploads(request.id, files);
+      await this.prisma.offlineMathHelperRequest.update({
+        where: { id: request.id },
+        data: { uploadFiles: storedFiles as unknown as Prisma.InputJsonValue },
+      });
+    } catch (error) {
+      await this.prisma.offlineMathHelperRequest.delete({ where: { id: request.id } }).catch(() => undefined);
+      throw error;
+    }
+
+    this.startOfflineRequest(request.id);
+    return request;
+  }
+
+  async listOfflineRequests(userId: string) {
+    const requests = await this.prisma.offlineMathHelperRequest.findMany({
+      where: { userId },
+      orderBy: [{ createdAt: 'desc' }],
+    });
+
+    return requests.map((request) => {
+      const payload = this.readOfflinePayload(request.requestJson);
+      const uploads = this.readOfflineUploads(request.uploadFiles);
+      return {
+        id: request.id,
+        requestType: request.requestType,
+        status: request.status,
+        classLevel: typeof payload.classLevel === 'number' ? payload.classLevel : null,
+        question: typeof payload.question === 'string' ? payload.question : null,
+        studentAnswer: typeof payload.studentAnswer === 'string' ? payload.studentAnswer : null,
+        uploadCount: uploads.length,
+        uploadNames: uploads.map((file) => file.originalName),
+        result: request.resultJson as unknown,
+        errorMessage: request.errorMessage,
+        createdAt: request.createdAt,
+        startedAt: request.startedAt,
+        completedAt: request.completedAt,
+        viewedAt: request.viewedAt,
+      };
+    });
+  }
+
+  async markOfflineRequestViewed(userId: string, requestId: string) {
+    const request = await this.prisma.offlineMathHelperRequest.findFirst({
+      where: { id: requestId, userId },
+      select: { id: true, status: true, viewedAt: true },
+    });
+
+    if (!request) {
+      throw new HttpException({ message: 'Offline request not found.' }, HttpStatus.NOT_FOUND);
+    }
+    if (request.status !== 'READY' && request.status !== 'FAILED') {
+      throw new BadRequestException('Only completed offline requests can be marked as viewed.');
+    }
+    if (request.viewedAt) {
+      return { id: request.id, viewedAt: request.viewedAt };
+    }
+
+    const updated = await this.prisma.offlineMathHelperRequest.update({
+      where: { id: request.id },
+      data: { viewedAt: new Date() },
+      select: { id: true, viewedAt: true },
+    });
+
+    return updated;
+  }
+
+  async removeOfflineRequest(userId: string, requestId: string) {
+    const request = await this.prisma.offlineMathHelperRequest.findFirst({
+      where: { id: requestId, userId },
+      select: { id: true, status: true },
+    });
+
+    if (!request) {
+      throw new HttpException({ message: 'Offline request not found.' }, HttpStatus.NOT_FOUND);
+    }
+    if (request.status === 'QUEUED' || request.status === 'PROCESSING') {
+      throw new BadRequestException('Wait for the offline request to finish before removing it.');
+    }
+
+    await this.prisma.offlineMathHelperRequest.delete({ where: { id: request.id } });
+    await this.cleanupOfflineUploads(request.id);
+    return { removed: true, id: request.id };
+  }
+
   async classifyQuestion(
     userId: string,
     dto: { question?: string; files?: Express.Multer.File[] } = {},
@@ -218,6 +367,175 @@ export class MathHelperService {
       difficultyLevel: 3,
       confidence: response.detected?.chapterCode ? 0.8 : 0,
     };
+  }
+
+  private startOfflineRequest(requestId: string) {
+    setImmediate(() => {
+      this.processOfflineRequest(requestId).catch((error) => {
+        this.logger.error(
+          `Offline math-helper request ${requestId} crashed: ${error instanceof Error ? error.message : String(error)}`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      });
+    });
+  }
+
+  private async recoverOfflineRequests() {
+    await this.prisma.offlineMathHelperRequest.updateMany({
+      where: { status: 'PROCESSING' },
+      data: { status: 'QUEUED' },
+    });
+
+    const queued = await this.prisma.offlineMathHelperRequest.findMany({
+      where: { status: 'QUEUED' },
+      select: { id: true },
+    });
+
+    queued.forEach((request) => this.startOfflineRequest(request.id));
+  }
+
+  private async processOfflineRequest(requestId: string) {
+    const claim = await this.prisma.offlineMathHelperRequest.updateMany({
+      where: { id: requestId, status: 'QUEUED' },
+      data: {
+        status: 'PROCESSING',
+        startedAt: new Date(),
+        completedAt: null,
+        errorMessage: null,
+      },
+    });
+    if (!claim.count) return;
+
+    const request = await this.prisma.offlineMathHelperRequest.findUnique({ where: { id: requestId } });
+    if (!request) return;
+
+    try {
+      let result: unknown;
+      if (request.requestType === OfflineMathHelperRequestType.SOLVE) {
+        result = await this.solve(request.userId, this.readOfflineSolvePayload(request.requestJson));
+      } else {
+        const files = await this.loadOfflineUploads(this.readOfflineUploads(request.uploadFiles));
+        result = await this.ocrSolve(request.userId, files, this.readOfflineOcrPayload(request.requestJson));
+      }
+
+      await this.prisma.offlineMathHelperRequest.update({
+        where: { id: request.id },
+        data: {
+          status: 'READY',
+          resultJson: result as Prisma.InputJsonValue,
+          completedAt: new Date(),
+          errorMessage: null,
+        },
+      });
+      await this.cleanupOfflineUploads(request.id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await this.prisma.offlineMathHelperRequest.update({
+        where: { id: request.id },
+        data: {
+          status: 'FAILED',
+          completedAt: new Date(),
+          errorMessage: message.slice(0, 4000),
+        },
+      });
+      await this.cleanupOfflineUploads(request.id);
+      throw error;
+    }
+  }
+
+  private async persistOfflineUploads(requestId: string, files: Express.Multer.File[]): Promise<OfflineStoredUpload[]> {
+    const dir = this.offlineRequestDir(requestId);
+    await fs.mkdir(dir, { recursive: true });
+
+    return Promise.all(files.map(async (file, index) => {
+      const safeName = `${index + 1}-${this.sanitizeFileName(file.originalname || 'upload.bin')}`;
+      const fullPath = path.join(dir, safeName);
+      await fs.writeFile(fullPath, file.buffer);
+      return {
+        path: fullPath,
+        originalName: file.originalname || safeName,
+        mimeType: file.mimetype,
+        size: file.size,
+      };
+    }));
+  }
+
+  private async loadOfflineUploads(files: OfflineStoredUpload[]): Promise<Express.Multer.File[]> {
+    if (!files.length) {
+      throw new BadRequestException('Offline OCR request has no uploaded files to process.');
+    }
+
+    return Promise.all(files.map(async (file) => {
+      const buffer = await fs.readFile(file.path);
+      return {
+        fieldname: 'file',
+        originalname: file.originalName,
+        encoding: '7bit',
+        mimetype: file.mimeType,
+        size: file.size,
+        buffer,
+        destination: '',
+        filename: path.basename(file.path),
+        path: file.path,
+        stream: undefined as never,
+      } as Express.Multer.File;
+    }));
+  }
+
+  private async cleanupOfflineUploads(requestId: string) {
+    await fs.rm(this.offlineRequestDir(requestId), { recursive: true, force: true }).catch(() => undefined);
+  }
+
+  private offlineRequestDir(requestId: string) {
+    const baseDir = this.config.get<string>('storage.localDir') ?? './uploads';
+    return path.resolve(process.cwd(), baseDir, 'offline-math-helper', requestId);
+  }
+
+  private sanitizeFileName(name: string) {
+    return name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  }
+
+  private readOfflinePayload(value: Prisma.JsonValue | null | undefined) {
+    return (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  }
+
+  private readOfflineSolvePayload(value: Prisma.JsonValue | null | undefined): SolveMathHelperDto {
+    const payload = this.readOfflinePayload(value) as OfflineSolveRequestPayload;
+    return {
+      classLevel: typeof payload.classLevel === 'number' ? payload.classLevel : undefined,
+      question: typeof payload.question === 'string' ? payload.question : '',
+      studentAnswer: typeof payload.studentAnswer === 'string' ? payload.studentAnswer : undefined,
+    };
+  }
+
+  private readOfflineOcrPayload(value: Prisma.JsonValue | null | undefined) {
+    const payload = this.readOfflinePayload(value) as OfflineOcrRequestPayload;
+    return {
+      classLevel: typeof payload.classLevel === 'number' ? payload.classLevel : undefined,
+      studentAnswer: typeof payload.studentAnswer === 'string' ? payload.studentAnswer : undefined,
+    };
+  }
+
+  private readOfflineUploads(value: Prisma.JsonValue | null | undefined): OfflineStoredUpload[] {
+    if (!Array.isArray(value)) return [];
+    return value.flatMap((item) => {
+      if (!item || typeof item !== 'object') return [];
+      const candidate = item as Record<string, unknown>;
+      if (
+        typeof candidate.path !== 'string'
+        || typeof candidate.originalName !== 'string'
+        || typeof candidate.mimeType !== 'string'
+        || typeof candidate.size !== 'number'
+      ) {
+        return [];
+      }
+      return [{
+        path: candidate.path,
+        originalName: candidate.originalName,
+        mimeType: candidate.mimeType,
+        size: candidate.size,
+      } satisfies OfflineStoredUpload];
+    });
   }
 
   async tutorChat(userId: string, dto: TutorChatDto): Promise<TutorChatResponse> {
