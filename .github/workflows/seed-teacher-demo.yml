@@ -46,6 +46,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Login to Azure
+        if: ${{ inputs.database_target == 'azure-secret' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Restart Azure PostgreSQL server
+        if: ${{ inputs.database_target == 'azure-secret' }}
+        run: |
+          az postgres flexible-server restart \
+            --resource-group mathema-prod-cin \
+            --name mathema-pg-3vccoip3n56ba
+          sleep 60
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
