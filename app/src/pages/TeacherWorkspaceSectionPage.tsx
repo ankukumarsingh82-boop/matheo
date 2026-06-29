@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, GraduationCap, Megaphone, Search, Send, Sparkles, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, GraduationCap, Megaphone, Search, Send, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell, { type TeacherSectionKey } from '../components/teacher/TeacherShell';
+import ClassWorksheetPanel from '../components/teacher/ClassWorksheetPanel';
 import {
   createClassAnnouncement,
   fetchClassAnnouncements,
   fetchClassAssignments,
-  fetchClassKnowledge,
   fetchClassStudents,
   fetchTeacherClasses,
   type ClassAssignment,
@@ -474,89 +474,29 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 }
 
 function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
-  const knowledgeQueries = useQueries({
-    queries: classes.map((classRoom) => ({
-      queryKey: ['class-knowledge', classRoom.id],
-      queryFn: () => fetchClassKnowledge(classRoom.id),
-    })),
-  });
-
-  const error = knowledgeQueries.find((item) => item.error)?.error;
-  if (error) {
-    return <TeacherErrorState error={error} title="Worksheet workspace could not load" />;
-  }
-
-  const groups = classes.map((classRoom, index) => ({
-    classRoom,
-    notes: knowledgeQueries[index]?.data ?? [],
-  }));
-  const allNotes = groups.flatMap((item) => item.notes);
+  const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id ?? '');
+  const selectedClass = classes.find((classRoom) => classRoom.id === selectedClassId) ?? classes[0];
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Worksheets"
-        body="This release uses class knowledge and homework drafting as the worksheet workflow. Start from source notes, then publish into homework."
-      />
-      <MetricStrip
-        items={[
-          { label: 'Classes Ready', value: classes.length, tone: 'primary' },
-          { label: 'Teacher Notes', value: allNotes.length, tone: 'neutral' },
-          { label: 'NCERT-linked Classes', value: groups.filter((item) => item.notes.some((note) => note.kind !== 'TEACHER_NOTE')).length, tone: 'success' },
-          { label: 'Homework Targets', value: classes.reduce((sum, item) => sum + item.assignmentCount, 0), tone: 'neutral' },
-        ]}
-      />
-      <div className="teacher-command-grid">
-        <section className="teacher-panel teacher-stack">
-          <div className="teacher-section-head">
-            <div>
-              <h2>Worksheet launchpad</h2>
-              <p className="teacher-muted">Open a class, add source notes, then move into homework to publish the actual worksheet set.</p>
-            </div>
+      <section className="teacher-panel teacher-worksheet-classbar">
+        <div className="teacher-worksheet-classbar__copy">
+          <div>
+            <div className="teacher-eyebrow">Worksheets</div>
+            <h2>{selectedClass?.name ?? 'Choose a class'}</h2>
+            <p className="teacher-muted">Build, upload, generate, save, and publish worksheet drafts from one compact workspace.</p>
           </div>
-          <div className="teacher-class-grid">
-            {groups.map(({ classRoom, notes }) => (
-              <article className="teacher-class-card" key={classRoom.id}>
-                <div className="teacher-class-card__head">
-                  <div className="teacher-stack" style={{ gap: 8 }}>
-                    <h3>{classRoom.name}</h3>
-                    <div className="teacher-muted">{notes.length} reference items saved</div>
-                  </div>
-                  <Sparkles size={18} color="var(--teacher-primary)" />
-                </div>
-                <div className="teacher-inline-stats">
-                  <CompactStat label="Students" value={classRoom.studentCount} />
-                  <CompactStat label="Homework" value={classRoom.assignmentCount} />
-                  <CompactStat label="Sources" value={notes.length} accent={notes.length ? 'success' : 'neutral'} />
-                </div>
-                <div className="teacher-card-actions">
-                  <Link className="teacher-button" to={`/app/teacher/classes/${classRoom.id}?tab=knowledge`}>
-                    Knowledge
-                  </Link>
-                  <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>
-                    Draft homework
-                  </Link>
-                </div>
-              </article>
+        </div>
+        <div className="teacher-worksheet-classbar__actions">
+          <select className="teacher-compact-select" onChange={(event) => setSelectedClassId(event.target.value)} value={selectedClass?.id ?? ''}>
+            {classes.map((classRoom) => (
+              <option key={classRoom.id} value={classRoom.id}>{`${classRoom.name} · ${formatGradeLabel(classRoom.gradeLevel)}`}</option>
             ))}
-          </div>
-        </section>
-        <aside className="teacher-stack">
-          <section className="teacher-panel teacher-stack">
-            <h2>Recent source notes</h2>
-            {allNotes.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 8).map((item) => (
-              <div className="teacher-feed-item" key={item.id}>
-                <div className="teacher-feed-item__icon neutral"><BookOpen size={16} /></div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <strong>{item.title}</strong>
-                  <div className="teacher-muted">{item.topic ?? item.chapter ?? item.kind}</div>
-                </div>
-              </div>
-            ))}
-            {!allNotes.length ? <div className="teacher-empty">No class notes saved yet.</div> : null}
-          </section>
-        </aside>
-      </div>
+          </select>
+          {selectedClass ? <Link className="teacher-link-inline" to={`/app/teacher/classes/${selectedClass.id}`}>Open full class</Link> : null}
+        </div>
+      </section>
+      {selectedClass ? <ClassWorksheetPanel classId={selectedClass.id} gradeLevel={selectedClass.gradeLevel} /> : null}
     </div>
   );
 }

@@ -21,6 +21,14 @@
   --teacher-warning: #ffb95f;
   --teacher-danger: #ff8d84;
   --teacher-shadow: 0 18px 40px rgba(4, 8, 18, 0.34);
+  --teacher-text-soft: var(--teacher-muted);
+  --teacher-text-strong: var(--teacher-text);
+  --teacher-accent: var(--teacher-primary);
+  --teacher-accent-strong: var(--teacher-primary-strong);
+  --teacher-accent-soft: rgba(208, 188, 255, 0.12);
+  --teacher-border-strong: var(--teacher-border-soft);
+  --teacher-surface-soft: var(--teacher-surface-2);
+  --teacher-warn: var(--teacher-warning);
 }
 
 .teacher-app {
@@ -834,6 +842,517 @@
   background: #10182b;
 }
 
+.teacher-worksheet-studio {
+  width: 100%;
+  gap: 12px;
+}
+
+.teacher-worksheet-classbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.teacher-worksheet-classbar h2,
+.teacher-worksheet-launch h2,
+.teacher-worksheet-empty-state h2 {
+  margin: 0;
+}
+
+.teacher-worksheet-classbar p,
+.teacher-worksheet-launch p,
+.teacher-worksheet-empty-state p {
+  margin: 5px 0 0;
+}
+
+.teacher-worksheet-classbar__copy {
+  min-width: 0;
+}
+
+.teacher-worksheet-classbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.teacher-compact-select {
+  width: min(340px, 58vw);
+  min-height: 42px;
+  border: 1px solid var(--teacher-border);
+  border-radius: 14px;
+  background: var(--teacher-surface-soft);
+  color: var(--teacher-text);
+  font: inherit;
+  font-weight: 700;
+  outline: 0;
+  padding: 9px 12px;
+}
+
+.teacher-worksheet-runtime {
+  gap: 12px;
+}
+
+.teacher-worksheet-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.75fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.teacher-worksheet-launch {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(67, 215, 172, 0.14), transparent 24rem),
+    var(--teacher-surface);
+}
+
+.teacher-worksheet-launch__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.teacher-worksheet-tool-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.teacher-worksheet-tool-grid h3 {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+
+.teacher-worksheet-config-grid.stitch-test-config-card__grid--chapter {
+  grid-template-columns: minmax(90px, 0.55fr) minmax(220px, 1.45fr) repeat(3, minmax(96px, 0.65fr));
+}
+
+.teacher-worksheet-form textarea {
+  min-height: 78px;
+}
+
+.teacher-worksheet-form-row.teacher-two {
+  gap: 10px;
+}
+
+.teacher-worksheet-drafts-panel {
+  position: sticky;
+  top: 98px;
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+}
+
+.teacher-worksheet-draft-list {
+  display: grid;
+  gap: 10px;
+}
+
+.teacher-worksheet-draft-card {
+  gap: 12px;
+}
+
+.teacher-worksheet-draft-card .teacher-row {
+  padding: 0;
+  background: transparent;
+}
+
+.teacher-worksheet-draft-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.teacher-worksheet-empty-state {
+  min-height: 240px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.teacher-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.teacher-worksheet-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 18px;
+  align-items: stretch;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(circle at top left, rgba(140, 119, 255, 0.28), transparent 22rem),
+    linear-gradient(135deg, rgba(67, 215, 172, 0.1), transparent 38%),
+    var(--teacher-surface);
+}
+
+.teacher-worksheet-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto -40px -70px auto;
+  width: 260px;
+  height: 260px;
+  border-radius: 999px;
+  background: rgba(106, 140, 255, 0.18);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.teacher-worksheet-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.teacher-worksheet-hero h2 {
+  max-width: 760px;
+  margin-top: 6px;
+  font-size: clamp(1.45rem, 3vw, 2.4rem);
+  line-height: 1.08;
+}
+
+.teacher-worksheet-hero p {
+  max-width: 680px;
+  margin: 12px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.teacher-worksheet-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-self: end;
+}
+
+.teacher-class-selector-grid--compact {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.teacher-app .stitch-launchpad__grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+
+.teacher-app .stitch-launch-card {
+  min-height: 100%;
+  border: 1px solid var(--teacher-border);
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent),
+    var(--teacher-surface-soft);
+  color: var(--teacher-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 18px;
+  text-align: left;
+  display: grid;
+  gap: 14px;
+}
+
+.teacher-app button.stitch-launch-card {
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.teacher-app button.stitch-launch-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teacher-border-strong);
+  background:
+    radial-gradient(circle at top left, rgba(140, 119, 255, 0.18), transparent 18rem),
+    var(--teacher-surface-soft);
+}
+
+.teacher-app .stitch-launch-card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--teacher-text-strong);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.teacher-app .stitch-launch-card__copy {
+  color: var(--teacher-text-soft);
+  line-height: 1.55;
+}
+
+.teacher-app .stitch-launch-card__cta {
+  width: fit-content;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--teacher-accent), var(--teacher-accent-strong));
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  padding: 10px 15px;
+}
+
+.teacher-app .stitch-test-config-card {
+  background:
+    radial-gradient(circle at top right, rgba(67, 215, 172, 0.16), transparent 18rem),
+    var(--teacher-surface-soft);
+}
+
+.teacher-app .stitch-test-config-card__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.teacher-app .stitch-test-config-card__grid--chapter {
+  grid-template-columns: minmax(110px, 0.7fr) minmax(240px, 1.6fr) repeat(3, minmax(110px, 0.75fr));
+}
+
+.teacher-app .stitch-test-config-card__field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--teacher-text-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.teacher-app .stitch-test-config-card__field--wide {
+  min-width: 0;
+}
+
+.teacher-app .stitch-select-wrap {
+  position: relative;
+}
+
+.teacher-app .stitch-select {
+  width: 100%;
+  min-height: 44px;
+  appearance: none;
+  border: 1px solid var(--teacher-border);
+  border-radius: 15px;
+  background: rgba(4, 10, 24, 0.22);
+  color: var(--teacher-text);
+  font: inherit;
+  font-weight: 600;
+  outline: 0;
+  padding: 10px 34px 10px 12px;
+}
+
+.teacher-app[data-theme='light'] .stitch-select {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.teacher-app .stitch-select__icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--teacher-text-soft);
+  pointer-events: none;
+}
+
+.teacher-app .stitch-test-config-card__button {
+  justify-self: start;
+}
+
+.teacher-app .stitch-inline-note,
+.teacher-app .stitch-empty-inline {
+  color: var(--teacher-text-soft);
+}
+
+.teacher-app .stitch-inline-note--warning {
+  border-radius: 16px;
+  border: 1px solid rgba(248, 185, 99, 0.3);
+  background: rgba(248, 185, 99, 0.1);
+  color: var(--teacher-warn);
+  padding: 12px 14px;
+}
+
+.teacher-app .stitch-generated-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.teacher-app .stitch-generated-summary,
+.teacher-app .stitch-generated-paper,
+.teacher-app .stitch-generated-question {
+  border: 1px solid var(--teacher-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent),
+    var(--teacher-surface);
+  color: var(--teacher-text);
+  border-radius: 24px;
+  box-shadow: var(--teacher-shadow);
+}
+
+.teacher-app .stitch-generated-summary__header,
+.teacher-app .stitch-generated-paper__header {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+}
+
+.teacher-app .stitch-generated-paper__header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.teacher-app .stitch-generated-summary__eyebrow,
+.teacher-app .stitch-generated-paper__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c7b7ff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.teacher-app .stitch-generated-summary__content {
+  display: grid;
+  gap: 16px;
+  padding: 0 18px 18px;
+}
+
+.teacher-app .stitch-generated-summary__stats {
+  display: grid;
+  gap: 10px;
+}
+
+.teacher-app .stitch-generated-summary__stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--teacher-border);
+  border-radius: 18px;
+  background: var(--teacher-surface-soft);
+  padding: 12px;
+}
+
+.teacher-app .stitch-generated-summary__stat span,
+.teacher-app .ui-card__description {
+  color: var(--teacher-text-soft);
+}
+
+.teacher-app .stitch-generated-summary__stat strong,
+.teacher-app .ui-card__title {
+  color: var(--teacher-text-strong);
+}
+
+.teacher-app .stitch-generated-summary__focus,
+.teacher-app .stitch-generated-summary__actions,
+.teacher-app .stitch-generated-summary__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-app .stitch-generated-summary__focus {
+  display: grid;
+}
+
+.teacher-app .stitch-generated-summary__label {
+  color: var(--teacher-text-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.teacher-app .stitch-generated-paper__scroll {
+  max-height: min(820px, 72vh);
+  overflow: auto;
+  padding: 18px;
+}
+
+.teacher-app .stitch-generated-paper__list {
+  display: grid;
+  gap: 14px;
+}
+
+.teacher-app .stitch-generated-question__content {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.teacher-app .stitch-generated-question__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher-app .stitch-generated-question__body {
+  color: var(--teacher-text-strong);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.teacher-app .stitch-generated-question__options {
+  display: grid;
+  gap: 8px;
+}
+
+.teacher-app .stitch-generated-question__option {
+  display: flex;
+  gap: 10px;
+  border: 1px solid var(--teacher-border);
+  border-radius: 16px;
+  background: var(--teacher-surface-soft);
+  padding: 10px 12px;
+}
+
+.teacher-app .stitch-generated-question__option-label {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--teacher-accent-soft);
+  color: var(--teacher-text-strong);
+  font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+  .teacher-hero-grid,
+  .teacher-two,
+  .teacher-two-balanced,
+  .teacher-three,
+  .teacher-worksheet-main-grid,
+  .teacher-worksheet-hero,
+  .teacher-app .stitch-launchpad__grid,
+  .teacher-app .stitch-generated-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-app .stitch-test-config-card__grid,
+  .teacher-worksheet-config-grid.stitch-test-config-card__grid--chapter,
+  .teacher-app .stitch-test-config-card__grid--chapter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-worksheet-drafts-panel {
+    position: static;
+    max-height: none;
+  }
+
+  .teacher-search {
+    min-width: 0;
+  }
+}
+
 .teacher-join-card {
   border: 1px solid rgba(208, 188, 255, 0.18);
   border-radius: 16px;
@@ -971,6 +1490,44 @@
   .teacher-content {
     padding: 20px 18px 32px;
   }
+
+  .teacher-topbar,
+  .teacher-topbar-right,
+  .teacher-page-head,
+  .teacher-card-foot,
+  .teacher-row,
+  .teacher-worksheet-classbar,
+  .teacher-worksheet-launch__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teacher-compact-select {
+    width: 100%;
+  }
+
+  .teacher-user {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .teacher-user > div {
+    text-align: left;
+  }
+
+  .teacher-search {
+    width: 100%;
+  }
+
+  .teacher-kpi-strip,
+  .teacher-stats,
+  .teacher-worksheet-hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-kpi-strip-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -1043,6 +1600,15 @@
 
   .teacher-card-actions {
     display: grid;
+  }
+
+  .teacher-kpi-strip,
+  .teacher-stats,
+  .teacher-action-grid,
+  .teacher-worksheet-hero__stats,
+  .teacher-worksheet-config-grid.stitch-test-config-card__grid--chapter,
+  .teacher-app .stitch-test-config-card__grid,
+  .teacher-app .stitch-test-config-card__grid--chapter {
     grid-template-columns: 1fr;
   }
 }
