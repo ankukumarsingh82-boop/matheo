@@ -56,9 +56,7 @@ export default function TeacherClassPage() {
         <div className="teacher-page-head">
           <div>
             <h1>{classRoom.data?.name ?? 'Class Workspace'}</h1>
-            <p className="teacher-muted teacher-text-break">
-              {gradeLabel} · {classRoom.data?.subject ?? 'math'} · join code {classRoom.data?.joinCode ?? 'pending'}
-            </p>
+            <p className="teacher-muted teacher-text-break">{gradeLabel} • {classRoom.data?.subject ?? 'math'}</p>
           </div>
           <div className="teacher-header-actions">
             <span className={`teacher-status-pill ${classRoom.data?.joinCodeEnabled ? 'success' : 'muted'}`}>
@@ -118,7 +116,6 @@ function AnnouncementsTab({ classId }: { classId: string }) {
         <div className="teacher-section-head">
           <div>
             <h2>Announcement stream</h2>
-            <p className="teacher-muted">Recent updates for this class, with the newest notices first.</p>
           </div>
           <Link className="teacher-button ghost" to="/app/teacher/announcements">All announcements</Link>
         </div>
@@ -141,7 +138,6 @@ function AnnouncementsTab({ classId }: { classId: string }) {
         <div className="teacher-section-head">
           <div>
             <h2>Post update</h2>
-            <p className="teacher-muted">Send a concise class update without leaving the workspace.</p>
           </div>
         </div>
         <form className="teacher-form" onSubmit={submit}>

@@ -28,14 +28,14 @@ const navItems: Array<{
   { id: 'lesson-plans', label: 'Lesson Plans', icon: FileText, to: '/app/teacher/lesson-plans' },
 ];
 
-const sectionMeta: Record<TeacherSectionKey, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Teacher Command Center', subtitle: 'Class metrics, review queues, and next actions.' },
-  classes: { title: 'Classes', subtitle: 'Manage classrooms, join codes, and class-by-class workload.' },
-  worksheets: { title: 'Worksheets', subtitle: 'Organize source material and prepare the next homework set.' },
-  homework: { title: 'Homework Tracker', subtitle: 'Track drafts, published work, and review queues.' },
-  students: { title: 'Students', subtitle: 'Search rosters and jump into class-specific analytics.' },
-  announcements: { title: 'Announcements', subtitle: 'Keep classroom communication visible and current.' },
-  'lesson-plans': { title: 'Lesson Plans', subtitle: 'Use class signals to steer the next teaching block.' },
+const sectionMeta: Record<TeacherSectionKey, { title: string; navLabel: string }> = {
+  dashboard: { title: 'Dashboard', navLabel: 'Overview' },
+  classes: { title: 'Classes', navLabel: 'Class management' },
+  worksheets: { title: 'Worksheets', navLabel: 'Worksheet drafting' },
+  homework: { title: 'Homework', navLabel: 'Homework tracker' },
+  students: { title: 'Students', navLabel: 'Student roster' },
+  announcements: { title: 'Announcements', navLabel: 'Class updates' },
+  'lesson-plans': { title: 'Lesson Plans', navLabel: 'Planning queue' },
 };
 
 export default function TeacherShell({
@@ -108,8 +108,8 @@ export default function TeacherShell({
                 {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
               <div className="teacher-topbar__copy">
-                <div className="teacher-topbar__eyebrow">{activeMeta.title}</div>
-                <div className="teacher-muted">{activeMeta.subtitle}</div>
+                <div className="teacher-topbar__label">Vedora</div>
+                <div className="teacher-topbar__title">{activeMeta.navLabel}</div>
               </div>
             </div>
             <div className="teacher-user">

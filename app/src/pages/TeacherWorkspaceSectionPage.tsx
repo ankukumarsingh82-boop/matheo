@@ -1,10 +1,25 @@
-import { useState } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, GraduationCap, Megaphone, Search, Send, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import TeacherErrorState from '../components/teacher/TeacherErrorState';
-import TeacherShell, { type TeacherSectionKey } from '../components/teacher/TeacherShell';
-import ClassWorksheetPanel from '../components/teacher/ClassWorksheetPanel';
+import { useState } from "react";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  ClipboardList,
+  GraduationCap,
+  Megaphone,
+  Search,
+  Send,
+  Users,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import TeacherErrorState from "../components/teacher/TeacherErrorState";
+import TeacherShell, {
+  type TeacherSectionKey,
+} from "../components/teacher/TeacherShell";
+import ClassWorksheetPanel from "../components/teacher/ClassWorksheetPanel";
 import {
   createClassAnnouncement,
   fetchClassAnnouncements,
@@ -13,19 +28,28 @@ import {
   fetchTeacherClasses,
   type ClassAssignment,
   type TeacherClassRow,
-} from '../lib/queries';
+} from "../lib/queries";
 
 type SectionProps = {
-  section: Exclude<TeacherSectionKey, 'dashboard'>;
+  section: Exclude<TeacherSectionKey, "dashboard">;
 };
 
+type HomeworkFilter = "ALL" | "DRAFT" | "PUBLISHED" | "CLOSED" | "REVIEW";
+
 export default function TeacherWorkspaceSectionPage({ section }: SectionProps) {
-  const classes = useQuery({ queryKey: ['teacher-classes'], queryFn: fetchTeacherClasses });
+  const classes = useQuery({
+    queryKey: ["teacher-classes"],
+    queryFn: fetchTeacherClasses,
+  });
 
   if (classes.error) {
     return (
       <TeacherShell section={section}>
-        <TeacherErrorState error={classes.error} title="Teacher workspace could not load" action={{ label: 'Try again', onClick: () => void classes.refetch() }} />
+        <TeacherErrorState
+          error={classes.error}
+          title="Teacher workspace could not load"
+          action={{ label: "Try again", onClick: () => void classes.refetch() }}
+        />
       </TeacherShell>
     );
   }
@@ -34,12 +58,17 @@ export default function TeacherWorkspaceSectionPage({ section }: SectionProps) {
     return (
       <TeacherShell section={section}>
         <div className="teacher-stack teacher-page-stack">
-          <PageHeader title={sectionLabel(section)} body="Create your first class from the dashboard to unlock the rest of the teacher workspace." />
+          <PageHeader
+            title={sectionLabel(section)}
+            caption="Create a class first."
+          />
           <section className="teacher-panel teacher-stack">
-            <div className="teacher-empty">
-              This section becomes useful as soon as your first class is live.
+            <div className="teacher-empty teacher-empty--left">
+              This section unlocks after the first class is live.
             </div>
-            <Link className="teacher-button" to="/app/teacher">Go to dashboard</Link>
+            <Link className="teacher-button" to="/app/teacher">
+              Go to dashboard
+            </Link>
           </section>
         </div>
       </TeacherShell>
@@ -48,15 +77,29 @@ export default function TeacherWorkspaceSectionPage({ section }: SectionProps) {
 
   return (
     <TeacherShell section={section}>
-      {!classes.data ? <div className="teacher-empty teacher-panel">Loading workspace...</div> : null}
+      {!classes.data ? (
+        <div className="teacher-empty teacher-panel">Loading workspace...</div>
+      ) : null}
       {classes.data ? (
         <>
-          {section === 'classes' ? <ClassesWorkspace classes={classes.data} /> : null}
-          {section === 'worksheets' ? <WorksheetsWorkspace classes={classes.data} /> : null}
-          {section === 'homework' ? <HomeworkWorkspace classes={classes.data} /> : null}
-          {section === 'students' ? <StudentsWorkspace classes={classes.data} /> : null}
-          {section === 'announcements' ? <AnnouncementsWorkspace classes={classes.data} /> : null}
-          {section === 'lesson-plans' ? <LessonPlansWorkspace classes={classes.data} /> : null}
+          {section === "classes" ? (
+            <ClassesWorkspace classes={classes.data} />
+          ) : null}
+          {section === "worksheets" ? (
+            <WorksheetsWorkspace classes={classes.data} />
+          ) : null}
+          {section === "homework" ? (
+            <HomeworkWorkspace classes={classes.data} />
+          ) : null}
+          {section === "students" ? (
+            <StudentsWorkspace classes={classes.data} />
+          ) : null}
+          {section === "announcements" ? (
+            <AnnouncementsWorkspace classes={classes.data} />
+          ) : null}
+          {section === "lesson-plans" ? (
+            <LessonPlansWorkspace classes={classes.data} />
+          ) : null}
         </>
       ) : null}
     </TeacherShell>
@@ -64,24 +107,48 @@ export default function TeacherWorkspaceSectionPage({ section }: SectionProps) {
 }
 
 function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
-  const totalStudents = classes.reduce((sum, item) => sum + item.studentCount, 0);
-  const totalAssignments = classes.reduce((sum, item) => sum + item.assignmentCount, 0);
-  const pending = classes.reduce((sum, item) => sum + (item.pendingSubmissionsCount ?? 0), 0);
-  const liveCodes = classes.filter((item) => item.joinCodeEnabled && item.joinCode).length;
+  const totalStudents = classes.reduce(
+    (sum, item) => sum + item.studentCount,
+    0,
+  );
+  const totalAssignments = classes.reduce(
+    (sum, item) => sum + item.assignmentCount,
+    0,
+  );
+  const pending = classes.reduce(
+    (sum, item) => sum + (item.pendingSubmissionsCount ?? 0),
+    0,
+  );
+  const liveCodes = classes.filter(
+    (item) => item.joinCodeEnabled && item.joinCode,
+  ).length;
+  const attentionRows = classes
+    .filter((item) => (item.pendingSubmissionsCount ?? 0) > 0)
+    .sort(
+      (left, right) =>
+        (right.pendingSubmissionsCount ?? 0) -
+        (left.pendingSubmissionsCount ?? 0),
+    )
+    .slice(0, 6);
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Classes"
-        body="Your active classrooms, join codes, and workload at a glance."
-      />
+      <PageHeader title="Classes" caption="Roster, join codes, and workload." />
       <MetricStrip
         items={[
-          { label: 'Active Classes', value: classes.length, tone: 'primary' },
-          { label: 'Students', value: totalStudents, tone: 'neutral' },
-          { label: 'Homework Items', value: totalAssignments, tone: 'neutral' },
-          { label: 'Live Join Codes', value: liveCodes, tone: 'success' },
-          { label: 'Pending Review', value: pending, tone: pending ? 'warning' : 'neutral' },
+          { label: "Classes", value: classes.length, tone: "primary" },
+          { label: "Students", value: totalStudents, tone: "neutral" },
+          { label: "Homework", value: totalAssignments, tone: "neutral" },
+          {
+            label: "Live codes",
+            value: liveCodes,
+            tone: liveCodes ? "success" : "neutral",
+          },
+          {
+            label: "Pending",
+            value: pending,
+            tone: pending ? "warning" : "neutral",
+          },
         ]}
       />
       <div className="teacher-command-grid">
@@ -89,67 +156,119 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
           <div className="teacher-section-head">
             <div>
               <h2>Class roster</h2>
-              <p className="teacher-muted">Open a class to manage homework, students, and announcements.</p>
             </div>
           </div>
-          <div className="teacher-class-grid">
-            {classes.map((classRoom) => (
-              <article className="teacher-class-card" key={classRoom.id}>
-                <div className="teacher-class-card__head">
-                  <div className="teacher-stack" style={{ gap: 8 }}>
-                    <h3>{classRoom.name}</h3>
-                    <div className="teacher-meta">
-                      <span className="teacher-chip">{formatGradeLabel(classRoom.gradeLevel)}</span>
-                      <span className="teacher-chip">{classRoom.subject}</span>
-                      {classRoom.section ? <span className="teacher-chip">Section {classRoom.section}</span> : null}
-                    </div>
-                  </div>
-                  <span className={`teacher-status-pill ${classRoom.joinCodeEnabled ? 'success' : 'muted'}`}>
-                    {classRoom.joinCodeEnabled ? 'Join code live' : 'Join code paused'}
-                  </span>
-                </div>
-                <div className="teacher-inline-stats">
-                  <CompactStat label="Students" value={classRoom.studentCount} />
-                  <CompactStat label="Homework" value={classRoom.assignmentCount} />
-                  <CompactStat label="Pending" value={classRoom.pendingSubmissionsCount ?? 0} accent={classRoom.pendingSubmissionsCount ? 'warning' : 'success'} />
-                </div>
-                <div className="teacher-inline-summary">
-                  <span>{classRoom.joinCode ?? 'Code pending'}</span>
-                  <span>Updated {formatShortDate(classRoom.updatedAt)}</span>
-                </div>
-                <div className="teacher-card-actions">
-                  <Link className="teacher-button" to={`/app/teacher/classes/${classRoom.id}`}>
-                    Open class <ArrowRight size={16} />
-                  </Link>
-                  <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>
-                    Students
-                  </Link>
-                </div>
-              </article>
-            ))}
+          <div className="teacher-table-wrap">
+            <table className="teacher-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Section</th>
+                  <th>Students</th>
+                  <th>Homework</th>
+                  <th>Pending</th>
+                  <th>Join code</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {classes.map((classRoom) => (
+                  <tr key={classRoom.id}>
+                    <td>
+                      <div className="teacher-table__title">
+                        {classRoom.name}
+                      </div>
+                      <div className="teacher-table__meta">
+                        {formatGradeLabel(classRoom.gradeLevel)} •{" "}
+                        {classRoom.subject}
+                      </div>
+                    </td>
+                    <td>{classRoom.section ?? "—"}</td>
+                    <td>{classRoom.studentCount}</td>
+                    <td>{classRoom.assignmentCount}</td>
+                    <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
+                    <td>
+                      <div className="teacher-table__badge-wrap">
+                        <span
+                          className={`teacher-status-pill ${classRoom.joinCodeEnabled ? "success" : "muted"}`}
+                        >
+                          {classRoom.joinCodeEnabled ? "Live" : "Paused"}
+                        </span>
+                        <span className="teacher-table__meta teacher-no-wrap">
+                          {classRoom.joinCode ?? "—"}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="teacher-table__actions">
+                        <Link
+                          className="teacher-link-inline"
+                          to={`/app/teacher/classes/${classRoom.id}`}
+                        >
+                          Open
+                        </Link>
+                        <Link
+                          className="teacher-link-inline"
+                          to={`/app/teacher/classes/${classRoom.id}?tab=students`}
+                        >
+                          Students
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
+
         <aside className="teacher-stack">
           <section className="teacher-panel teacher-stack">
-            <h2>Attention queue</h2>
-            {classes.filter((item) => (item.pendingSubmissionsCount ?? 0) > 0).slice(0, 6).map((classRoom) => (
-              <div className="teacher-feed-item" key={classRoom.id}>
-                <div className="teacher-feed-item__icon warning"><AlertTriangle size={16} /></div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <strong>{classRoom.name}</strong>
-                  <div className="teacher-muted">{classRoom.pendingSubmissionsCount} submissions waiting for review.</div>
-                </div>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Attention queue</h2>
               </div>
-            ))}
-            {!classes.some((item) => (item.pendingSubmissionsCount ?? 0) > 0) ? (
-              <div className="teacher-empty">No class is waiting for review right now.</div>
-            ) : null}
+            </div>
+            {attentionRows.length ? (
+              attentionRows.map((classRoom) => (
+                <div className="teacher-feed-item" key={classRoom.id}>
+                  <div className="teacher-feed-item__icon warning">
+                    <AlertTriangle size={16} />
+                  </div>
+                  <div className="teacher-stack" style={{ gap: 2 }}>
+                    <strong className="teacher-truncate">
+                      {classRoom.name}
+                    </strong>
+                    <div className="teacher-muted">
+                      {classRoom.pendingSubmissionsCount} waiting
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="teacher-empty">
+                No classes are waiting for review.
+              </div>
+            )}
           </section>
           <section className="teacher-panel teacher-stack">
-            <h2>Quick routes</h2>
-            <Link className="teacher-plain-link" to="/app/teacher/homework">Open Homework Tracker</Link>
-            <Link className="teacher-plain-link" to="/app/teacher/students">Open Student Roster</Link>
-            <Link className="teacher-plain-link" to="/app/teacher/announcements">Open Announcements</Link>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Quick routes</h2>
+              </div>
+            </div>
+            <Link className="teacher-plain-link" to="/app/teacher/homework">
+              Homework tracker
+            </Link>
+            <Link className="teacher-plain-link" to="/app/teacher/students">
+              Student roster
+            </Link>
+            <Link
+              className="teacher-plain-link"
+              to="/app/teacher/announcements"
+            >
+              Announcements
+            </Link>
           </section>
         </aside>
       </div>
@@ -158,95 +277,250 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 }
 
 function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
+  const [filter, setFilter] = useState<HomeworkFilter>("ALL");
   const assignmentQueries = useQueries({
     queries: classes.map((classRoom) => ({
-      queryKey: ['class-assignments', classRoom.id],
+      queryKey: ["class-assignments", classRoom.id],
       queryFn: () => fetchClassAssignments(classRoom.id),
     })),
   });
 
   const error = assignmentQueries.find((query) => query.error)?.error;
   if (error) {
-    return <TeacherErrorState error={error} title="Homework tracker could not load" />;
+    return (
+      <TeacherErrorState
+        error={error}
+        title="Homework tracker could not load"
+      />
+    );
   }
 
-  const groups = classes.map((classRoom, index) => ({
+  const grouped = classes.map((classRoom, index) => ({
     classRoom,
     assignments: assignmentQueries[index]?.data ?? [],
   }));
+  const rows = grouped.flatMap(({ classRoom, assignments }) =>
+    assignments.map((assignment) => ({
+      classRoom,
+      assignment,
+      pending:
+        assignment.status === "PUBLISHED"
+          ? (classRoom.pendingSubmissionsCount ?? 0)
+          : 0,
+    })),
+  );
 
-  const totalAssignments = groups.reduce((sum, group) => sum + group.assignments.length, 0);
-  const draftCount = groups.reduce((sum, group) => sum + group.assignments.filter((item) => item.status === 'DRAFT').length, 0);
-  const publishedCount = groups.reduce((sum, group) => sum + group.assignments.filter((item) => item.status === 'PUBLISHED').length, 0);
-  const closedCount = groups.reduce((sum, group) => sum + group.assignments.filter((item) => item.status === 'CLOSED').length, 0);
-  const pending = classes.reduce((sum, item) => sum + (item.pendingSubmissionsCount ?? 0), 0);
-  const requiresAction = draftCount + classes.filter((item) => (item.pendingSubmissionsCount ?? 0) > 0).length;
-  const liveRate = totalAssignments ? Math.round((publishedCount / totalAssignments) * 100) : 0;
-  const feed = buildHomeworkFeed(groups);
+  const visibleRows = rows.filter((row) => {
+    if (filter === "ALL") return true;
+    if (filter === "REVIEW") return row.pending > 0;
+    return row.assignment.status === filter;
+  });
+
+  const totalAssignments = rows.length;
+  const draftCount = rows.filter(
+    (item) => item.assignment.status === "DRAFT",
+  ).length;
+  const publishedCount = rows.filter(
+    (item) => item.assignment.status === "PUBLISHED",
+  ).length;
+  const closedCount = rows.filter(
+    (item) => item.assignment.status === "CLOSED",
+  ).length;
+  const pending = classes.reduce(
+    (sum, item) => sum + (item.pendingSubmissionsCount ?? 0),
+    0,
+  );
+  const liveRate = totalAssignments
+    ? Math.round((publishedCount / totalAssignments) * 100)
+    : 0;
+  const feed = buildHomeworkFeed(grouped);
 
   return (
     <div className="teacher-stack teacher-page-stack">
       <PageHeader
         title="Homework Tracker"
-        body="Review class-by-class assignments, draft backlog, and the next submission queues."
+        caption="Drafts, live work, and review load."
       />
       <MetricStrip
         items={[
-          { label: 'Pending Submissions', value: pending, tone: pending ? 'warning' : 'neutral' },
-          { label: 'Requires Action', value: requiresAction, tone: requiresAction ? 'warning' : 'neutral' },
-          { label: 'Live Homework', value: publishedCount, tone: 'primary' },
-          { label: 'Submission Readiness', value: `${liveRate}%`, tone: liveRate >= 60 ? 'success' : 'neutral' },
-          { label: 'Drafts', value: draftCount, tone: draftCount ? 'warning' : 'neutral' },
+          {
+            label: "Pending",
+            value: pending,
+            tone: pending ? "warning" : "neutral",
+          },
+          {
+            label: "Needs action",
+            value:
+              draftCount +
+              classes.filter((item) => (item.pendingSubmissionsCount ?? 0) > 0)
+                .length,
+            tone: "warning",
+          },
+          { label: "Live", value: publishedCount, tone: "primary" },
+          {
+            label: "Readiness",
+            value: `${liveRate}%`,
+            tone: liveRate >= 60 ? "success" : "neutral",
+          },
+          {
+            label: "Drafts",
+            value: draftCount,
+            tone: draftCount ? "warning" : "neutral",
+          },
         ]}
       />
       <div className="teacher-command-grid">
-        <section className="teacher-stack">
-          {groups.map(({ classRoom, assignments }) => (
-            <section className="teacher-panel teacher-stack" key={classRoom.id}>
-              <div className="teacher-section-head">
-                <div>
-                  <h2>{classRoom.name}</h2>
-                  <p className="teacher-muted">
-                    {classRoom.studentCount} students · {classRoom.pendingSubmissionsCount ?? 0} pending review · {assignments.length} homework items
-                  </p>
-                </div>
-                <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>
-                  Open class
-                </Link>
-              </div>
-              {assignments.length ? (
-                <div className="teacher-assignment-grid">
-                  {assignments.map((assignment) => (
-                    <AssignmentSummaryCard key={assignment.id} assignment={assignment} classRoom={classRoom} />
-                  ))}
-                </div>
-              ) : (
-                <div className="teacher-empty">No homework has been drafted for this class yet.</div>
-              )}
-            </section>
-          ))}
+        <section className="teacher-panel teacher-stack">
+          <div className="teacher-section-head">
+            <div>
+              <h2>Assignments</h2>
+            </div>
+            <div className="teacher-segmented">
+              {(
+                [
+                  ["ALL", "All"],
+                  ["DRAFT", "Draft"],
+                  ["PUBLISHED", "Live"],
+                  ["CLOSED", "Closed"],
+                  ["REVIEW", "Needs review"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  className={filter === value ? "active" : ""}
+                  onClick={() => setFilter(value)}
+                  type="button"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="teacher-table-wrap">
+            <table className="teacher-table">
+              <thead>
+                <tr>
+                  <th>Assignment</th>
+                  <th>Class</th>
+                  <th>Status</th>
+                  <th>Due</th>
+                  <th>Students</th>
+                  <th>Pending</th>
+                  <th>Published</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleRows.map(
+                  ({ classRoom, assignment, pending: queue }) => (
+                    <tr key={assignment.id}>
+                      <td>
+                        <div className="teacher-table__title">
+                          {assignment.title}
+                        </div>
+                        <div className="teacher-table__meta">
+                          {assignment.totalMarks ?? 0} marks
+                        </div>
+                      </td>
+                      <td>
+                        <div className="teacher-truncate">{classRoom.name}</div>
+                      </td>
+                      <td>
+                        <span
+                          className={`teacher-status-pill ${statusTone(assignment.status)}`}
+                        >
+                          {shortAssignmentStatus(assignment.status)}
+                        </span>
+                      </td>
+                      <td>
+                        {assignment.dueAt
+                          ? formatShortDate(assignment.dueAt)
+                          : "—"}
+                      </td>
+                      <td>{classRoom.studentCount}</td>
+                      <td>{queue}</td>
+                      <td>
+                        {assignment.publishedAt
+                          ? formatShortDate(assignment.publishedAt)
+                          : "—"}
+                      </td>
+                      <td>
+                        <div className="teacher-table__actions">
+                          <Link
+                            className="teacher-link-inline"
+                            to={`/app/teacher/classes/${classRoom.id}?tab=homework`}
+                          >
+                            Manage
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+          {!visibleRows.length ? (
+            <div className="teacher-empty">
+              No assignments match this filter.
+            </div>
+          ) : null}
         </section>
+
         <aside className="teacher-stack">
           <section className="teacher-panel teacher-stack">
-            <h2>Recent activity</h2>
-            {feed.length ? feed.map((item) => (
-              <div className="teacher-feed-item" key={`${item.classId}-${item.title}-${item.body}`}>
-                <div className={`teacher-feed-item__icon ${item.tone}`}>
-                  {item.tone === 'warning' ? <AlertTriangle size={16} /> : item.tone === 'success' ? <Send size={16} /> : <ClipboardList size={16} />}
-                </div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <strong>{item.title}</strong>
-                  <div className="teacher-muted">{item.body}</div>
-                </div>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Recent activity</h2>
               </div>
-            )) : <div className="teacher-empty">Homework activity will appear once classes start publishing work.</div>}
+            </div>
+            {feed.length ? (
+              feed.map((item) => (
+                <div
+                  className="teacher-feed-item"
+                  key={`${item.classId}-${item.title}-${item.body}`}
+                >
+                  <div className={`teacher-feed-item__icon ${item.tone}`}>
+                    {item.tone === "warning" ? (
+                      <AlertTriangle size={16} />
+                    ) : item.tone === "success" ? (
+                      <Send size={16} />
+                    ) : (
+                      <ClipboardList size={16} />
+                    )}
+                  </div>
+                  <div className="teacher-stack" style={{ gap: 2 }}>
+                    <strong className="teacher-truncate">{item.title}</strong>
+                    <div className="teacher-muted teacher-wrap">
+                      {item.body}
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="teacher-empty">
+                Homework activity will appear here.
+              </div>
+            )}
           </section>
           <section className="teacher-panel teacher-stack">
-            <h2>Status mix</h2>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Status mix</h2>
+              </div>
+            </div>
             <div className="teacher-inline-stats">
               <CompactStat label="Draft" value={draftCount} accent="warning" />
-              <CompactStat label="Published" value={publishedCount} accent="success" />
-              <CompactStat label="Closed" value={closedCount} accent="neutral" />
+              <CompactStat
+                label="Live"
+                value={publishedCount}
+                accent="success"
+              />
+              <CompactStat
+                label="Closed"
+                value={closedCount}
+                accent="neutral"
+              />
             </div>
           </section>
         </aside>
@@ -256,17 +530,19 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 }
 
 function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const studentQueries = useQueries({
     queries: classes.map((classRoom) => ({
-      queryKey: ['class-students', classRoom.id],
+      queryKey: ["class-students", classRoom.id],
       queryFn: () => fetchClassStudents(classRoom.id),
     })),
   });
 
   const error = studentQueries.find((item) => item.error)?.error;
   if (error) {
-    return <TeacherErrorState error={error} title="Student roster could not load" />;
+    return (
+      <TeacherErrorState error={error} title="Student roster could not load" />
+    );
   }
 
   const rows = classes.flatMap((classRoom, index) =>
@@ -277,7 +553,9 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
   );
 
   const filtered = rows.filter(({ classRoom, student }) =>
-    `${student.name} ${student.email} ${classRoom.name}`.toLowerCase().includes(query.toLowerCase()),
+    `${student.name} ${student.email} ${classRoom.name}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
   );
   const uniqueStudentCount = new Set(rows.map((item) => item.student.id)).size;
 
@@ -285,14 +563,25 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
     <div className="teacher-stack teacher-page-stack">
       <PageHeader
         title="Students"
-        body="Search by student, open analytics from the right class, and keep track of who belongs where."
+        caption="Roster and analytics entry points."
       />
       <MetricStrip
         items={[
-          { label: 'Unique Students', value: uniqueStudentCount, tone: 'primary' },
-          { label: 'Enrollments', value: rows.length, tone: 'neutral' },
-          { label: 'Classes', value: classes.length, tone: 'neutral' },
-          { label: 'Review Queue', value: classes.reduce((sum, item) => sum + (item.pendingSubmissionsCount ?? 0), 0), tone: 'warning' },
+          {
+            label: "Unique students",
+            value: uniqueStudentCount,
+            tone: "primary",
+          },
+          { label: "Enrollments", value: rows.length, tone: "neutral" },
+          { label: "Classes", value: classes.length, tone: "neutral" },
+          {
+            label: "Review queue",
+            value: classes.reduce(
+              (sum, item) => sum + (item.pendingSubmissionsCount ?? 0),
+              0,
+            ),
+            tone: "warning",
+          },
         ]}
       />
       <div className="teacher-command-grid">
@@ -300,58 +589,79 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
           <div className="teacher-section-head">
             <div>
               <h2>Student roster</h2>
-              <p className="teacher-muted">One row per class enrollment so you can jump straight into the right analytics view.</p>
             </div>
             <label className="teacher-toolbar-search">
               <Search size={16} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter by student or class" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search student or class"
+              />
             </label>
           </div>
-          {filtered.length ? (
-            <div className="teacher-roster-grid">
-              {filtered.map(({ classRoom, student }) => (
-                <Link className="teacher-student-card" key={`${classRoom.id}-${student.id}`} to={`/app/teacher/classes/${classRoom.id}/students/${student.id}`}>
-                  <div className="teacher-student-card__head">
-                    <div className="teacher-avatar teacher-avatar--large">{student.name.slice(0, 1).toUpperCase()}</div>
-                    <div className="teacher-stack" style={{ gap: 4 }}>
-                      <strong>{student.name}</strong>
-                      <div className="teacher-muted teacher-text-break">{student.email}</div>
-                    </div>
-                  </div>
-                  <div className="teacher-meta">
-                    <span className="teacher-chip">{classRoom.name}</span>
-                    <span className="teacher-chip">{formatGradeLabel(student.gradeLevel)}</span>
-                  </div>
-                  <div className="teacher-inline-summary">
-                    <span>{classRoom.subject}</span>
-                    <span>Open analytics</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="teacher-empty">No students match this search yet.</div>
-          )}
+          <div className="teacher-table-wrap">
+            <table className="teacher-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Class</th>
+                  <th>Grade</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(({ classRoom, student }) => (
+                  <tr key={`${classRoom.id}-${student.id}`}>
+                    <td>
+                      <div className="teacher-table__title">{student.name}</div>
+                    </td>
+                    <td>
+                      <div className="teacher-truncate">{student.email}</div>
+                    </td>
+                    <td>
+                      <div className="teacher-truncate">{classRoom.name}</div>
+                    </td>
+                    <td>{formatGradeLabel(student.gradeLevel)}</td>
+                    <td>
+                      <div className="teacher-table__actions">
+                        <Link
+                          className="teacher-link-inline"
+                          to={`/app/teacher/classes/${classRoom.id}/students/${student.id}`}
+                        >
+                          Open analytics
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!filtered.length ? (
+            <div className="teacher-empty">No students match this search.</div>
+          ) : null}
         </section>
+
         <aside className="teacher-stack">
           <section className="teacher-panel teacher-stack">
-            <h2>Classes by size</h2>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Classes by size</h2>
+              </div>
+            </div>
             {classes.map((classRoom) => (
               <div className="teacher-feed-item" key={classRoom.id}>
-                <div className="teacher-feed-item__icon neutral"><Users size={16} /></div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <strong>{classRoom.name}</strong>
-                  <div className="teacher-muted">{classRoom.studentCount} students enrolled</div>
+                <div className="teacher-feed-item__icon neutral">
+                  <Users size={16} />
+                </div>
+                <div className="teacher-stack" style={{ gap: 2 }}>
+                  <strong className="teacher-truncate">{classRoom.name}</strong>
+                  <div className="teacher-muted">
+                    {classRoom.studentCount} students
+                  </div>
                 </div>
               </div>
-            ))}
-          </section>
-          <section className="teacher-panel teacher-stack">
-            <h2>Quick routes</h2>
-            {classes.slice(0, 6).map((classRoom) => (
-              <Link className="teacher-plain-link" key={classRoom.id} to={`/app/teacher/classes/${classRoom.id}?tab=students`}>
-                {classRoom.name}
-              </Link>
             ))}
           </section>
         </aside>
@@ -362,58 +672,78 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
 function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
   const qc = useQueryClient();
-  const [classId, setClassId] = useState(classes[0]?.id ?? '');
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
   const announcementQueries = useQueries({
     queries: classes.map((classRoom) => ({
-      queryKey: ['class-announcements', classRoom.id],
+      queryKey: ["class-announcements", classRoom.id],
       queryFn: () => fetchClassAnnouncements(classRoom.id),
     })),
   });
   const create = useMutation({
     mutationFn: () => createClassAnnouncement(classId, { title, body }),
     onSuccess: async () => {
-      setTitle('');
-      setBody('');
-      await qc.invalidateQueries({ queryKey: ['class-announcements', classId] });
+      setTitle("");
+      setBody("");
+      await qc.invalidateQueries({
+        queryKey: ["class-announcements", classId],
+      });
     },
   });
 
   const error = announcementQueries.find((item) => item.error)?.error;
   if (error) {
-    return <TeacherErrorState error={error} title="Announcements could not load" />;
+    return (
+      <TeacherErrorState error={error} title="Announcements could not load" />
+    );
   }
 
   const groups = classes.map((classRoom, index) => ({
     classRoom,
     announcements: announcementQueries[index]?.data ?? [],
   }));
-  const flattened = groups.flatMap(({ classRoom, announcements }) =>
-    announcements.map((item) => ({ ...item, classRoom })),
-  ).sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-  const pinnedCount = flattened.filter((item) => item.pinned).length;
+  const flattened = groups
+    .flatMap(({ classRoom, announcements }) =>
+      announcements.map((item) => ({ ...item, classRoom })),
+    )
+    .sort(
+      (left, right) =>
+        new Date(right.publishedAt).getTime() -
+        new Date(left.publishedAt).getTime(),
+    );
 
   return (
     <div className="teacher-stack teacher-page-stack">
       <PageHeader
         title="Announcements"
-        body="Keep class communication tight and visible. Publish from here or jump into a class thread."
+        caption="Class updates and reminders."
       />
       <MetricStrip
         items={[
-          { label: 'Updates Sent', value: flattened.length, tone: 'primary' },
-          { label: 'Pinned', value: pinnedCount, tone: 'success' },
-          { label: 'Classes Posting', value: groups.filter((item) => item.announcements.length).length, tone: 'neutral' },
-          { label: 'Classes Silent', value: groups.filter((item) => !item.announcements.length).length, tone: 'warning' },
+          { label: "Updates", value: flattened.length, tone: "primary" },
+          {
+            label: "Pinned",
+            value: flattened.filter((item) => item.pinned).length,
+            tone: "success",
+          },
+          {
+            label: "Classes posting",
+            value: groups.filter((item) => item.announcements.length).length,
+            tone: "neutral",
+          },
+          {
+            label: "Silent classes",
+            value: groups.filter((item) => !item.announcements.length).length,
+            tone: "warning",
+          },
         ]}
       />
       <div className="teacher-command-grid">
         <section className="teacher-panel teacher-stack">
           <div className="teacher-section-head">
             <div>
-              <h2>Recent announcements</h2>
-              <p className="teacher-muted">Pinned updates stay visible first. Use class pages when you want the full thread.</p>
+              <h2>Recent updates</h2>
             </div>
           </div>
           {flattened.length ? (
@@ -421,51 +751,79 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               {flattened.map((item) => (
                 <article className="teacher-feed-card" key={item.id}>
                   <div className="teacher-feed-card__head">
-                    <div className="teacher-stack" style={{ gap: 4 }}>
-                      <strong>{item.title}</strong>
-                      <div className="teacher-muted">{item.classRoom.name}</div>
+                    <div className="teacher-stack" style={{ gap: 2 }}>
+                      <strong className="teacher-wrap">{item.title}</strong>
+                      <div className="teacher-table__meta">
+                        {item.classRoom.name} •{" "}
+                        {formatShortDate(item.publishedAt)}
+                      </div>
                     </div>
-                    {item.pinned ? <span className="teacher-status-pill success">Pinned</span> : null}
+                    {item.pinned ? (
+                      <span className="teacher-status-pill success">
+                        Pinned
+                      </span>
+                    ) : null}
                   </div>
                   <p className="teacher-feed-card__body">{item.body}</p>
-                  <div className="teacher-inline-summary">
-                    <span>{formatShortDate(item.publishedAt)}</span>
-                    <Link className="teacher-plain-link" to={`/app/teacher/classes/${item.classId}?tab=announcements`}>Open class</Link>
-                  </div>
                 </article>
               ))}
             </div>
           ) : (
-            <div className="teacher-empty">No announcements have been posted yet.</div>
+            <div className="teacher-empty">
+              No announcements have been posted yet.
+            </div>
           )}
         </section>
         <aside className="teacher-stack">
           <section className="teacher-panel teacher-stack">
-            <h2>Post update</h2>
-            <form className="teacher-form" onSubmit={(event) => {
-              event.preventDefault();
-              if (classId && title.trim() && body.trim()) create.mutate();
-            }}>
-              <select value={classId} onChange={(event) => setClassId(event.target.value)}>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Post update</h2>
+              </div>
+            </div>
+            <form
+              className="teacher-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (classId && title.trim() && body.trim()) {
+                  create.mutate();
+                }
+              }}
+            >
+              <select
+                value={classId}
+                onChange={(event) => setClassId(event.target.value)}
+              >
                 {classes.map((classRoom) => (
-                  <option key={classRoom.id} value={classRoom.id}>{classRoom.name}</option>
+                  <option key={classRoom.id} value={classRoom.id}>
+                    {classRoom.name}
+                  </option>
                 ))}
               </select>
-              <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Announcement title" />
-              <textarea value={body} onChange={(event) => setBody(event.target.value)} placeholder="Message for the class" />
-              <button className="teacher-button" type="submit" disabled={create.isPending}>
+              <input
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Title"
+              />
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                placeholder="Message"
+              />
+              <button
+                className="teacher-button"
+                type="submit"
+                disabled={create.isPending}
+              >
                 <Megaphone size={16} /> Publish
               </button>
             </form>
-            {create.error ? <TeacherErrorState error={create.error} title="Could not publish announcement" /> : null}
-          </section>
-          <section className="teacher-panel teacher-stack">
-            <h2>Class threads</h2>
-            {groups.map(({ classRoom, announcements }) => (
-              <Link className="teacher-plain-link" key={classRoom.id} to={`/app/teacher/classes/${classRoom.id}?tab=announcements`}>
-                {classRoom.name} <span>{announcements.length}</span>
-              </Link>
-            ))}
+            {create.error ? (
+              <TeacherErrorState
+                error={create.error}
+                title="Could not publish announcement"
+              />
+            ) : null}
           </section>
         </aside>
       </div>
@@ -474,8 +832,9 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 }
 
 function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
-  const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id ?? '');
-  const selectedClass = classes.find((classRoom) => classRoom.id === selectedClassId) ?? classes[0];
+  const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id ?? "");
+  const selectedClass =
+    classes.find((classRoom) => classRoom.id === selectedClassId) ?? classes[0];
 
   return (
     <div className="teacher-stack teacher-page-stack">
@@ -483,20 +842,42 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
         <div className="teacher-worksheet-classbar__copy">
           <div>
             <div className="teacher-eyebrow">Worksheets</div>
-            <h2>{selectedClass?.name ?? 'Choose a class'}</h2>
-            <p className="teacher-muted">Build, upload, generate, save, and publish worksheet drafts from one compact workspace.</p>
+            <h2>{selectedClass?.name ?? "Choose a class"}</h2>
+            <p className="teacher-muted">
+              Build, upload, generate, save, and publish worksheet drafts from
+              one compact workspace.
+            </p>
           </div>
         </div>
         <div className="teacher-worksheet-classbar__actions">
-          <select className="teacher-compact-select" onChange={(event) => setSelectedClassId(event.target.value)} value={selectedClass?.id ?? ''}>
+          <select
+            className="teacher-compact-select"
+            onChange={(event) => setSelectedClassId(event.target.value)}
+            value={selectedClass?.id ?? ""}
+          >
             {classes.map((classRoom) => (
-              <option key={classRoom.id} value={classRoom.id}>{`${classRoom.name} · ${formatGradeLabel(classRoom.gradeLevel)}`}</option>
+              <option
+                key={classRoom.id}
+                value={classRoom.id}
+              >{`${classRoom.name} · ${formatGradeLabel(classRoom.gradeLevel)}`}</option>
             ))}
           </select>
-          {selectedClass ? <Link className="teacher-link-inline" to={`/app/teacher/classes/${selectedClass.id}`}>Open full class</Link> : null}
+          {selectedClass ? (
+            <Link
+              className="teacher-link-inline"
+              to={`/app/teacher/classes/${selectedClass.id}`}
+            >
+              Open full class
+            </Link>
+          ) : null}
         </div>
       </section>
-      {selectedClass ? <ClassWorksheetPanel classId={selectedClass.id} gradeLevel={selectedClass.gradeLevel} /> : null}
+      {selectedClass ? (
+        <ClassWorksheetPanel
+          classId={selectedClass.id}
+          gradeLevel={selectedClass.gradeLevel}
+        />
+      ) : null}
     </div>
   );
 }
@@ -504,83 +885,164 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
   const assignmentQueries = useQueries({
     queries: classes.map((classRoom) => ({
-      queryKey: ['class-assignments', classRoom.id],
+      queryKey: ["class-assignments", classRoom.id],
       queryFn: () => fetchClassAssignments(classRoom.id),
     })),
   });
 
   const error = assignmentQueries.find((item) => item.error)?.error;
   if (error) {
-    return <TeacherErrorState error={error} title="Lesson planning view could not load" />;
+    return (
+      <TeacherErrorState
+        error={error}
+        title="Lesson planning view could not load"
+      />
+    );
   }
 
-  const groups = classes.map((classRoom, index) => ({
-    classRoom,
-    assignments: assignmentQueries[index]?.data ?? [],
-  }));
+  const rows = classes.map((classRoom, index) => {
+    const assignments = assignmentQueries[index]?.data ?? [];
+    const draftCount = assignments.filter(
+      (item) => item.status === "DRAFT",
+    ).length;
+    const liveCount = assignments.filter(
+      (item) => item.status === "PUBLISHED",
+    ).length;
+    const focus =
+      (classRoom.pendingSubmissionsCount ?? 0) > 0
+        ? `${classRoom.pendingSubmissionsCount} pending review`
+        : liveCount > 0
+          ? `${liveCount} live homework`
+          : "No live work yet";
+    return { classRoom, draftCount, liveCount, focus };
+  });
 
   return (
     <div className="teacher-stack teacher-page-stack">
       <PageHeader
         title="Lesson Plans"
-        body="Use class signals to decide what needs reteaching next. This release keeps planning tightly connected to homework, announcements, and student signals."
+        caption="Planning cues from homework and student load."
       />
       <MetricStrip
         items={[
-          { label: 'Classes To Plan', value: classes.length, tone: 'primary' },
-          { label: 'Review Queues', value: classes.filter((item) => (item.pendingSubmissionsCount ?? 0) > 0).length, tone: 'warning' },
-          { label: 'Published Homework', value: groups.reduce((sum, group) => sum + group.assignments.filter((item) => item.status === 'PUBLISHED').length, 0), tone: 'success' },
-          { label: 'Students Impacted', value: classes.reduce((sum, item) => sum + item.studentCount, 0), tone: 'neutral' },
+          { label: "Classes", value: classes.length, tone: "primary" },
+          {
+            label: "Review queues",
+            value: classes.filter(
+              (item) => (item.pendingSubmissionsCount ?? 0) > 0,
+            ).length,
+            tone: "warning",
+          },
+          {
+            label: "Live homework",
+            value: rows.reduce((sum, row) => sum + row.liveCount, 0),
+            tone: "success",
+          },
+          {
+            label: "Students",
+            value: classes.reduce((sum, item) => sum + item.studentCount, 0),
+            tone: "neutral",
+          },
         ]}
       />
-      <section className="teacher-panel teacher-stack">
-        <h2>Planning cues by class</h2>
-        <div className="teacher-class-grid">
-          {groups.map(({ classRoom, assignments }) => {
-            const draftCount = assignments.filter((item) => item.status === 'DRAFT').length;
-            const publishedCount = assignments.filter((item) => item.status === 'PUBLISHED').length;
-            const focus = classRoom.pendingSubmissionsCount
-              ? `${classRoom.pendingSubmissionsCount} submissions are waiting for review.`
-              : publishedCount
-                ? `${publishedCount} live homework items can feed tomorrow's recap.`
-                : 'Start with a knowledge note or a fresh homework draft.';
-            return (
-              <article className="teacher-class-card" key={classRoom.id}>
-                <div className="teacher-class-card__head">
-                  <div className="teacher-stack" style={{ gap: 8 }}>
-                    <h3>{classRoom.name}</h3>
-                    <p className="teacher-muted">{focus}</p>
+      <div className="teacher-command-grid">
+        <section className="teacher-panel teacher-stack">
+          <div className="teacher-section-head">
+            <div>
+              <h2>Planning queue</h2>
+            </div>
+          </div>
+          <div className="teacher-table-wrap">
+            <table className="teacher-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Drafts</th>
+                  <th>Live</th>
+                  <th>Pending</th>
+                  <th>Focus</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ classRoom, draftCount, liveCount, focus }) => (
+                  <tr key={classRoom.id}>
+                    <td>
+                      <div className="teacher-table__title">
+                        {classRoom.name}
+                      </div>
+                      <div className="teacher-table__meta">
+                        {formatGradeLabel(classRoom.gradeLevel)}
+                      </div>
+                    </td>
+                    <td>{draftCount}</td>
+                    <td>{liveCount}</td>
+                    <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
+                    <td>{focus}</td>
+                    <td>
+                      <div className="teacher-table__actions">
+                        <Link
+                          className="teacher-link-inline"
+                          to={`/app/teacher/classes/${classRoom.id}?tab=students`}
+                        >
+                          Signals
+                        </Link>
+                        <Link
+                          className="teacher-link-inline"
+                          to={`/app/teacher/classes/${classRoom.id}?tab=homework`}
+                        >
+                          Homework
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside className="teacher-stack">
+          <section className="teacher-panel teacher-stack">
+            <div className="teacher-section-head">
+              <div>
+                <h2>Focus classes</h2>
+              </div>
+            </div>
+            {rows
+              .slice()
+              .sort(
+                (left, right) =>
+                  (right.classRoom.pendingSubmissionsCount ?? 0) -
+                  (left.classRoom.pendingSubmissionsCount ?? 0),
+              )
+              .slice(0, 6)
+              .map(({ classRoom, focus }) => (
+                <div className="teacher-feed-item" key={classRoom.id}>
+                  <div className="teacher-feed-item__icon neutral">
+                    <GraduationCap size={16} />
                   </div>
-                  <GraduationCap size={18} color="var(--teacher-primary)" />
+                  <div className="teacher-stack" style={{ gap: 2 }}>
+                    <strong className="teacher-truncate">
+                      {classRoom.name}
+                    </strong>
+                    <div className="teacher-muted">{focus}</div>
+                  </div>
                 </div>
-                <div className="teacher-inline-stats">
-                  <CompactStat label="Students" value={classRoom.studentCount} />
-                  <CompactStat label="Drafts" value={draftCount} accent={draftCount ? 'warning' : 'neutral'} />
-                  <CompactStat label="Live" value={publishedCount} accent={publishedCount ? 'success' : 'neutral'} />
-                </div>
-                <div className="teacher-card-actions">
-                  <Link className="teacher-button" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>
-                    Student signals
-                  </Link>
-                  <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=announcements`}>
-                    Announcements
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+              ))}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
 
-function PageHeader({ title, body }: { title: string; body: string }) {
+function PageHeader({ title, caption }: { title: string; caption?: string }) {
   return (
     <div className="teacher-page-head">
       <div>
         <h1>{title}</h1>
-        <p className="teacher-muted">{body}</p>
+        {caption ? <p className="teacher-muted">{caption}</p> : null}
       </div>
     </div>
   );
@@ -589,12 +1051,19 @@ function PageHeader({ title, body }: { title: string; body: string }) {
 function MetricStrip({
   items,
 }: {
-  items: Array<{ label: string; value: string | number; tone: 'primary' | 'success' | 'warning' | 'neutral' }>;
+  items: Array<{
+    label: string;
+    value: string | number;
+    tone: "primary" | "success" | "warning" | "neutral";
+  }>;
 }) {
   return (
     <div className="teacher-metric-grid">
       {items.map((item) => (
-        <div className={`teacher-metric-card tone-${item.tone}`} key={item.label}>
+        <div
+          className={`teacher-metric-card tone-${item.tone}`}
+          key={item.label}
+        >
           <div className="teacher-metric-card__label">{item.label}</div>
           <div className="teacher-metric-card__value">{item.value}</div>
         </div>
@@ -606,11 +1075,11 @@ function MetricStrip({
 function CompactStat({
   label,
   value,
-  accent = 'neutral',
+  accent = "neutral",
 }: {
   label: string;
   value: string | number;
-  accent?: 'neutral' | 'warning' | 'success';
+  accent?: "neutral" | "warning" | "success";
 }) {
   return (
     <div className={`teacher-inline-stat accent-${accent}`}>
@@ -620,98 +1089,82 @@ function CompactStat({
   );
 }
 
-function AssignmentSummaryCard({
-  assignment,
-  classRoom,
-}: {
-  assignment: ClassAssignment;
-  classRoom: TeacherClassRow;
-}) {
-  const summary = assignment.status === 'DRAFT'
-    ? 'Draft is ready for final edits and publish.'
-    : assignment.status === 'PUBLISHED'
-      ? `${classRoom.pendingSubmissionsCount ?? 0} submissions currently waiting in the class queue.`
-      : 'Closed assignment kept for history and follow-up.';
-
-  return (
-    <article className="teacher-assignment-card">
-      <div className="teacher-assignment-card__head">
-        <div className="teacher-stack" style={{ gap: 6 }}>
-          <strong>{assignment.title}</strong>
-          <div className="teacher-inline-summary">
-            <span>{assignment.totalMarks ?? 0} marks</span>
-            <span>{assignment.dueAt ? `Due ${formatShortDate(assignment.dueAt)}` : 'No due date'}</span>
-          </div>
-        </div>
-        <span className={`teacher-status-pill ${statusTone(assignment.status)}`}>{assignment.status}</span>
-      </div>
-      <p className="teacher-card-copy">{summary}</p>
-      <div className="teacher-inline-stats">
-        <CompactStat label="Class queue" value={classRoom.pendingSubmissionsCount ?? 0} accent={classRoom.pendingSubmissionsCount ? 'warning' : 'success'} />
-        <CompactStat label="Students" value={classRoom.studentCount} />
-        <CompactStat label="Homework" value={classRoom.assignmentCount} />
-      </div>
-      <div className="teacher-card-actions">
-        <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>
-          Manage
-        </Link>
-        <Link className="teacher-button ghost" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>
-          Students
-        </Link>
-      </div>
-    </article>
-  );
-}
-
-function buildHomeworkFeed(groups: Array<{ classRoom: TeacherClassRow; assignments: ClassAssignment[] }>) {
-  return groups.flatMap(({ classRoom, assignments }) => {
-    const items = [];
-    if (classRoom.pendingSubmissionsCount) {
-      items.push({
-        classId: classRoom.id,
-        tone: 'warning' as const,
-        title: `${classRoom.name} review queue`,
-        body: `${classRoom.pendingSubmissionsCount} submission${classRoom.pendingSubmissionsCount === 1 ? '' : 's'} need attention.`,
-        sortValue: classRoom.pendingSubmissionsCount,
-      });
-    }
-    assignments.filter((assignment) => assignment.status === 'DRAFT').slice(0, 2).forEach((assignment) => {
-      items.push({
-        classId: classRoom.id,
-        tone: 'neutral' as const,
-        title: `${assignment.title}`,
-        body: `Draft saved for ${classRoom.name}.`,
-        sortValue: assignment.publishedAt ? new Date(assignment.publishedAt).getTime() : Date.now() - 1,
-      });
-    });
-    assignments.filter((assignment) => assignment.status === 'PUBLISHED').slice(0, 2).forEach((assignment) => {
-      items.push({
-        classId: classRoom.id,
-        tone: 'success' as const,
-        title: `${assignment.title}`,
-        body: assignment.dueAt ? `Live in ${classRoom.name} until ${formatShortDate(assignment.dueAt)}.` : `Live in ${classRoom.name}.`,
-        sortValue: assignment.dueAt ? new Date(assignment.dueAt).getTime() : Date.now(),
-      });
-    });
-    return items;
-  }).sort((a, b) => b.sortValue - a.sortValue).slice(0, 10);
+function buildHomeworkFeed(
+  groups: Array<{ classRoom: TeacherClassRow; assignments: ClassAssignment[] }>,
+) {
+  return groups
+    .flatMap(({ classRoom, assignments }) => {
+      const items = [];
+      if (classRoom.pendingSubmissionsCount) {
+        items.push({
+          classId: classRoom.id,
+          tone: "warning" as const,
+          title: classRoom.name,
+          body: `${classRoom.pendingSubmissionsCount} submissions need review.`,
+          sortValue: classRoom.pendingSubmissionsCount,
+        });
+      }
+      assignments
+        .filter((assignment) => assignment.status === "DRAFT")
+        .slice(0, 2)
+        .forEach((assignment) => {
+          items.push({
+            classId: classRoom.id,
+            tone: "neutral" as const,
+            title: assignment.title,
+            body: `Draft in ${classRoom.name}.`,
+            sortValue: assignment.publishedAt
+              ? new Date(assignment.publishedAt).getTime()
+              : Date.now() - 1,
+          });
+        });
+      assignments
+        .filter((assignment) => assignment.status === "PUBLISHED")
+        .slice(0, 2)
+        .forEach((assignment) => {
+          items.push({
+            classId: classRoom.id,
+            tone: "success" as const,
+            title: assignment.title,
+            body: assignment.dueAt
+              ? `${classRoom.name} until ${formatShortDate(assignment.dueAt)}.`
+              : `Live in ${classRoom.name}.`,
+            sortValue: assignment.dueAt
+              ? new Date(assignment.dueAt).getTime()
+              : Date.now(),
+          });
+        });
+      return items;
+    })
+    .sort((left, right) => right.sortValue - left.sortValue)
+    .slice(0, 10);
 }
 
 function statusTone(status: string) {
-  if (status === 'PUBLISHED') return 'success';
-  if (status === 'DRAFT') return 'warning';
-  return 'muted';
+  if (status === "PUBLISHED") return "success";
+  if (status === "DRAFT") return "warning";
+  return "muted";
+}
+
+function shortAssignmentStatus(status: string) {
+  if (status === "PUBLISHED") return "Live";
+  if (status === "DRAFT") return "Draft";
+  if (status === "CLOSED") return "Closed";
+  return status;
 }
 
 function formatGradeLabel(value: string | null | undefined) {
-  return value ? value.replace('CLASS_', 'Class ') : 'Mixed grade';
+  return value ? value.replace("CLASS_", "Class ") : "Mixed grade";
 }
 
 function formatShortDate(value: string) {
-  return new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
 }
 
-function sectionLabel(section: SectionProps['section']) {
-  if (section === 'lesson-plans') return 'Lesson Plans';
+function sectionLabel(section: SectionProps["section"]) {
+  if (section === "lesson-plans") return "Lesson Plans";
   return section[0].toUpperCase() + section.slice(1);
 }
