@@ -11,14 +11,13 @@ export default function StudentAnalyticsDrawer({ analytics }: { analytics: Teach
       <div className="teacher-section-head">
         <div>
           <h2>Performance trend</h2>
-          <p className="teacher-muted">Marks converted to percentages across available assignment history.</p>
         </div>
       </div>
       <div style={{ height: 240 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData}>
-            <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#96a0bf' }} axisLine={false} tickLine={false} />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#96a0bf' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--teacher-muted)' }} axisLine={false} tickLine={false} />
+            <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--teacher-muted)' }} axisLine={false} tickLine={false} />
             <Bar dataKey="score" fill="var(--teacher-primary)" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

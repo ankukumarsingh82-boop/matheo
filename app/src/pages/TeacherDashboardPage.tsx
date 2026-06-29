@@ -2,20 +2,34 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, Megaphone, Plus, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { createTeacherClass, fetchTeacherClasses, type TeacherClassRow } from '../lib/queries';
+import { buildTeacherClassName, deriveClassIdentity, formatGradeLabel } from '../lib/teacherClassroom';
 
 export default function TeacherDashboardPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [name, setName] = useState('');
   const [gradeLevel, setGradeLevel] = useState('CLASS_12');
+  const [section, setSection] = useState('A');
+  const [currentChapter, setCurrentChapter] = useState('');
+  const [currentTopic, setCurrentTopic] = useState('');
   const classes = useQuery({ queryKey: ['teacher-classes'], queryFn: fetchTeacherClasses });
   const create = useMutation({
-    mutationFn: () => createTeacherClass({ name, gradeLevel, subject: 'math' }),
+    mutationFn: () => createTeacherClass({
+      name: buildTeacherClassName({ gradeLevel, section, name: '' }),
+      gradeLevel,
+      section,
+      subject: 'math',
+      currentChapter: currentChapter || undefined,
+      currentTopic: currentTopic || currentChapter || undefined,
+    }),
     onSuccess: async (created) => {
-      setName('');
+      setSection('A');
+      setCurrentChapter('');
+      setCurrentTopic('');
       await qc.invalidateQueries({ queryKey: ['teacher-classes'] });
       navigate(`/app/teacher/classes/${created.id}`);
     },
@@ -23,7 +37,7 @@ export default function TeacherDashboardPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim()) {
+    if (gradeLevel.trim() && section.trim()) {
       create.mutate();
     }
   };
@@ -50,7 +64,7 @@ export default function TeacherDashboardPage() {
   return (
     <TeacherShell section="dashboard">
       <div className="teacher-stack teacher-page-stack">
-        <PageHeader title="Dashboard" caption="Classes, review queues, and join flow." />
+        <PageHeader title="Dashboard" />
         <MetricStrip
           items={[
             { label: 'Classes', value: rows.length, tone: 'primary' },
@@ -66,26 +80,27 @@ export default function TeacherDashboardPage() {
             <section className="teacher-panel teacher-stack">
               <div className="teacher-section-head">
                 <div>
-                  <h2>Get started</h2>
+                  <h2>Create your first class</h2>
                 </div>
               </div>
-              <div className="teacher-empty teacher-empty--left">
-                Create a class, share its join code, then start posting homework and announcements.
-              </div>
               <div className="teacher-next-grid">
-                <ActionLink icon={<Users size={16} />} title="Students" body="Join code or direct add" to="/app/teacher/classes" />
-                <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Notes and source material" to="/app/teacher/worksheets" />
-                <ActionLink icon={<ClipboardList size={16} />} title="Homework" body="Draft, publish, review" to="/app/teacher/homework" />
-                <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post class updates" to="/app/teacher/announcements" />
+                <ActionLink icon={<Users size={16} />} title="Students" body="Roster" to="/app/teacher/classes" />
+                <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Drafts" to="/app/teacher/worksheets" />
+                <ActionLink icon={<ClipboardList size={16} />} title="Homework" body="Review" to="/app/teacher/homework" />
+                <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Updates" to="/app/teacher/announcements" />
               </div>
             </section>
             <CreateClassCard
               createError={create.error}
               createPending={create.isPending}
               gradeLevel={gradeLevel}
-              name={name}
+              section={section}
+              currentChapter={currentChapter}
+              currentTopic={currentTopic}
               onGradeLevelChange={setGradeLevel}
-              onNameChange={setName}
+              onSectionChange={setSection}
+              onCurrentChapterChange={setCurrentChapter}
+              onCurrentTopicChange={setCurrentTopic}
               onSubmit={submit}
             />
           </div>
@@ -97,15 +112,15 @@ export default function TeacherDashboardPage() {
                   <div>
                     <h2>Your classes</h2>
                   </div>
-                  <Link className="teacher-button ghost" to="/app/teacher/classes">
-                    All classes
-                  </Link>
+                  <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
                 </div>
-                <div className="teacher-table-wrap">
+                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
                         <th>Class</th>
+                        <th>Subject</th>
+                        <th>Current chapter</th>
                         <th>Students</th>
                         <th>Homework</th>
                         <th>Pending</th>
@@ -116,11 +131,18 @@ export default function TeacherDashboardPage() {
                     <tbody>
                       {rows.slice(0, 8).map((classRoom) => (
                         <tr key={classRoom.id}>
-                          <td>
-                            <div className="teacher-table__title">{classRoom.name}</div>
-                            <div className="teacher-table__meta">
-                              {formatGradeLabel(classRoom.gradeLevel)}
-                              {classRoom.section ? ` • Section ${classRoom.section}` : ''}
+                          <td className="teacher-table__cell">
+                            <div className="teacher-table__title">{deriveClassIdentity(classRoom).className}</div>
+                            <div className="teacher-table__meta teacher-truncate">{deriveClassIdentity(classRoom).currentTopic}</div>
+                          </td>
+                          <td className="teacher-table__cell">{deriveClassIdentity(classRoom).subjectLabel}</td>
+                          <td className="teacher-table__cell">
+                            <div className="teacher-progress-stack">
+                              <div className="teacher-progress-row">
+                                <span className="teacher-progress-label teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</span>
+                                <span className="teacher-progress-value">{deriveClassIdentity(classRoom).chapterProgress ?? 0}%</span>
+                              </div>
+                              <Progress value={deriveClassIdentity(classRoom).chapterProgress ?? 0} />
                             </div>
                           </td>
                           <td>{classRoom.studentCount}</td>
@@ -135,17 +157,16 @@ export default function TeacherDashboardPage() {
                             </div>
                           </td>
                           <td>
-                            <div className="teacher-table__actions">
-                              <Link className="teacher-link-inline" to={`/app/teacher/classes/${classRoom.id}`}>
-                                Open
-                              </Link>
+                            <div className="teacher-action-group">
+                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open</Link>
+                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>Roster</Link>
                             </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollArea>
               </section>
 
               <aside className="teacher-stack">
@@ -153,9 +174,13 @@ export default function TeacherDashboardPage() {
                   createError={create.error}
                   createPending={create.isPending}
                   gradeLevel={gradeLevel}
-                  name={name}
+                  section={section}
+                  currentChapter={currentChapter}
+                  currentTopic={currentTopic}
                   onGradeLevelChange={setGradeLevel}
-                  onNameChange={setName}
+                  onSectionChange={setSection}
+                  onCurrentChapterChange={setCurrentChapter}
+                  onCurrentTopicChange={setCurrentTopic}
                   onSubmit={submit}
                 />
                 <section className="teacher-panel teacher-stack">
@@ -164,17 +189,23 @@ export default function TeacherDashboardPage() {
                       <h2>Review queue</h2>
                     </div>
                   </div>
-                  {attentionFeed.length ? attentionFeed.map((item) => (
-                    <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
-                      <div className={`teacher-feed-item__icon ${item.tone}`}>
-                        {item.tone === 'warning' ? <AlertTriangle size={16} /> : item.tone === 'success' ? <BookOpen size={16} /> : <Megaphone size={16} />}
+                  {attentionFeed.length ? (
+                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+                      <div className="teacher-stack">
+                        {attentionFeed.map((item) => (
+                          <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
+                            <div className={`teacher-feed-item__icon ${item.tone}`}>
+                              {item.tone === 'warning' ? <AlertTriangle size={16} /> : item.tone === 'success' ? <BookOpen size={16} /> : <Megaphone size={16} />}
+                            </div>
+                            <div className="teacher-stack" style={{ gap: 2 }}>
+                              <strong className="teacher-truncate">{item.title}</strong>
+                              <div className="teacher-muted teacher-truncate">{item.body}</div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <div className="teacher-stack" style={{ gap: 2 }}>
-                        <strong className="teacher-truncate">{item.title}</strong>
-                        <div className="teacher-muted teacher-wrap">{item.body}</div>
-                      </div>
-                    </div>
-                  )) : <div className="teacher-empty">No classes need attention.</div>}
+                    </ScrollArea>
+                  ) : <div className="teacher-empty">No classes need attention.</div>}
                 </section>
               </aside>
             </div>
@@ -185,11 +216,9 @@ export default function TeacherDashboardPage() {
                   <div>
                     <h2>Homework queue</h2>
                   </div>
-                  <Link className="teacher-button ghost" to="/app/teacher/homework">
-                    Homework tracker
-                  </Link>
+                  <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
                 </div>
-                <div className="teacher-table-wrap">
+                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
@@ -203,38 +232,34 @@ export default function TeacherDashboardPage() {
                     <tbody>
                       {busiestClasses.map((classRoom) => (
                         <tr key={classRoom.id}>
-                          <td>
-                            <div className="teacher-table__title">{classRoom.name}</div>
-                            <div className="teacher-table__meta">{classRoom.subject}</div>
+                          <td className="teacher-table__cell">
+                            <div className="teacher-table__title">{deriveClassIdentity(classRoom).className}</div>
+                            <div className="teacher-table__meta teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</div>
                           </td>
                           <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
                           <td>{classRoom.assignmentCount}</td>
                           <td>{classRoom.studentCount}</td>
                           <td>
-                            <div className="teacher-table__actions">
-                              <Link className="teacher-link-inline" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>
-                                Manage
-                              </Link>
-                            </div>
+                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Manage</Link>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollArea>
               </section>
 
               <section className="teacher-panel teacher-stack">
                 <div className="teacher-section-head">
                   <div>
-                    <h2>Next steps</h2>
+                    <h2>Shortcuts</h2>
                   </div>
                 </div>
                 <div className="teacher-next-grid">
-                  <ActionLink icon={<Users size={16} />} title="Students" body="Roster and analytics" to="/app/teacher/students" />
-                  <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Prepare source material" to="/app/teacher/worksheets" />
-                  <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post an update" to="/app/teacher/announcements" />
-                  <ActionLink icon={<ClipboardList size={16} />} title="Lesson plans" body="Plan reteach blocks" to="/app/teacher/lesson-plans" />
+                  <ActionLink icon={<Users size={16} />} title="Students" body="Roster" to="/app/teacher/students" />
+                  <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Build" to="/app/teacher/worksheets" />
+                  <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post" to="/app/teacher/announcements" />
+                  <ActionLink icon={<ClipboardList size={16} />} title="Lesson plans" body="Plan" to="/app/teacher/lesson-plans" />
                 </div>
               </section>
             </div>
@@ -246,22 +271,32 @@ export default function TeacherDashboardPage() {
 }
 
 function CreateClassCard({
-  name,
   gradeLevel,
+  section,
+  currentChapter,
+  currentTopic,
   createPending,
   createError,
-  onNameChange,
   onGradeLevelChange,
+  onSectionChange,
+  onCurrentChapterChange,
+  onCurrentTopicChange,
   onSubmit,
 }: {
-  name: string;
   gradeLevel: string;
+  section: string;
+  currentChapter: string;
+  currentTopic: string;
   createPending: boolean;
   createError: unknown;
-  onNameChange: (value: string) => void;
   onGradeLevelChange: (value: string) => void;
+  onSectionChange: (value: string) => void;
+  onCurrentChapterChange: (value: string) => void;
+  onCurrentTopicChange: (value: string) => void;
   onSubmit: (event: FormEvent) => void;
 }) {
+  const className = buildTeacherClassName({ gradeLevel, section, name: '' });
+
   return (
     <section className="teacher-panel teacher-create-card teacher-stack">
       <div className="teacher-section-head">
@@ -270,12 +305,26 @@ function CreateClassCard({
         </div>
       </div>
       <form className="teacher-form" onSubmit={onSubmit}>
-        <input value={name} onChange={(event) => onNameChange(event.target.value)} placeholder="Class name" />
-        <select value={gradeLevel} onChange={(event) => onGradeLevelChange(event.target.value)}>
-          {['CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12'].map((grade) => (
-            <option key={grade} value={grade}>{grade.replace('CLASS_', 'Class ')}</option>
-          ))}
-        </select>
+        <div className="teacher-summary-grid">
+          <div className="teacher-summary-card">
+            <div className="teacher-summary-card__label">Class name</div>
+            <div className="teacher-summary-card__value">{className}</div>
+          </div>
+          <div className="teacher-summary-card">
+            <div className="teacher-summary-card__label">Subject</div>
+            <div className="teacher-summary-card__value">Mathematics</div>
+          </div>
+        </div>
+        <div className="teacher-two teacher-worksheet-form-row">
+          <select value={gradeLevel} onChange={(event) => onGradeLevelChange(event.target.value)}>
+            {['CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12'].map((grade) => (
+              <option key={grade} value={grade}>{formatGradeLabel(grade)}</option>
+            ))}
+          </select>
+          <input value={section} onChange={(event) => onSectionChange(event.target.value.toUpperCase().slice(0, 3))} placeholder="Section" />
+        </div>
+        <input value={currentChapter} onChange={(event) => onCurrentChapterChange(event.target.value)} placeholder="Current chapter" />
+        <input value={currentTopic} onChange={(event) => onCurrentTopicChange(event.target.value)} placeholder="Current topic" />
         <button className="teacher-button" type="submit" disabled={createPending}>
           <Plus size={16} /> Create class
         </button>
@@ -343,24 +392,24 @@ function buildDashboardFeed(rows: TeacherClassRow[]) {
       if ((classRoom.pendingSubmissionsCount ?? 0) > 0) {
         items.push({
           tone: 'warning' as const,
-          title: classRoom.name,
-          body: `${classRoom.pendingSubmissionsCount} submissions waiting for review.`,
+          title: deriveClassIdentity(classRoom).className,
+          body: `${classRoom.pendingSubmissionsCount} waiting`,
           score: (classRoom.pendingSubmissionsCount ?? 0) + 10,
         });
       }
       if (classRoom.joinCodeEnabled && classRoom.joinCode) {
         items.push({
           tone: 'neutral' as const,
-          title: `${classRoom.name} join code`,
-          body: `${classRoom.joinCode} is ready to share.`,
+          title: `${deriveClassIdentity(classRoom).className} join code`,
+          body: classRoom.joinCode,
           score: 2,
         });
       }
       if (classRoom.assignmentCount > 0) {
         items.push({
           tone: 'success' as const,
-          title: `${classRoom.name} live work`,
-          body: `${classRoom.assignmentCount} homework item${classRoom.assignmentCount === 1 ? '' : 's'} already posted.`,
+          title: `${deriveClassIdentity(classRoom).className} live work`,
+          body: `${classRoom.assignmentCount} homework`,
           score: classRoom.assignmentCount,
         });
       }
@@ -368,8 +417,4 @@ function buildDashboardFeed(rows: TeacherClassRow[]) {
     })
     .sort((left, right) => right.score - left.score)
     .slice(0, 6);
-}
-
-function formatGradeLabel(value: string | null | undefined) {
-  return value ? value.replace('CLASS_', 'Class ') : 'Mixed grade';
 }

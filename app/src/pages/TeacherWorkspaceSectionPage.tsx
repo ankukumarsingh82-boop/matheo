@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import TeacherErrorState from "../components/teacher/TeacherErrorState";
 import TeacherShell, {
   type TeacherSectionKey,
@@ -29,6 +30,7 @@ import {
   type ClassAssignment,
   type TeacherClassRow,
 } from "../lib/queries";
+import { deriveClassIdentity, formatGradeLabel } from "../lib/teacherClassroom";
 
 type SectionProps = {
   section: Exclude<TeacherSectionKey, "dashboard">;
@@ -133,7 +135,7 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader title="Classes" caption="Roster, join codes, and workload." />
+      <PageHeader title="Classes" />
       <MetricStrip
         items={[
           { label: "Classes", value: classes.length, tone: "primary" },
@@ -158,12 +160,13 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <h2>Class roster</h2>
             </div>
           </div>
-          <div className="teacher-table-wrap">
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
             <table className="teacher-table">
               <thead>
                 <tr>
                   <th>Class</th>
-                  <th>Section</th>
+                  <th>Subject</th>
+                  <th>Current chapter</th>
                   <th>Students</th>
                   <th>Homework</th>
                   <th>Pending</th>
@@ -174,16 +177,23 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <tbody>
                 {classes.map((classRoom) => (
                   <tr key={classRoom.id}>
-                    <td>
+                    <td className="teacher-table__cell">
                       <div className="teacher-table__title">
-                        {classRoom.name}
+                        {deriveClassIdentity(classRoom).className}
                       </div>
-                      <div className="teacher-table__meta">
-                        {formatGradeLabel(classRoom.gradeLevel)} •{" "}
-                        {classRoom.subject}
+                      <div className="teacher-table__meta teacher-truncate">
+                        {deriveClassIdentity(classRoom).currentTopic}
                       </div>
                     </td>
-                    <td>{classRoom.section ?? "—"}</td>
+                    <td>{deriveClassIdentity(classRoom).subjectLabel}</td>
+                    <td className="teacher-table__cell">
+                      <div className="teacher-progress-stack">
+                        <div className="teacher-progress-row">
+                          <span className="teacher-progress-label teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</span>
+                          <span className="teacher-progress-value">{deriveClassIdentity(classRoom).chapterProgress ?? 0}%</span>
+                        </div>
+                      </div>
+                    </td>
                     <td>{classRoom.studentCount}</td>
                     <td>{classRoom.assignmentCount}</td>
                     <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
@@ -200,18 +210,18 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                       </div>
                     </td>
                     <td>
-                      <div className="teacher-table__actions">
+                      <div className="teacher-action-group">
                         <Link
-                          className="teacher-link-inline"
+                          className="teacher-action-chip"
                           to={`/app/teacher/classes/${classRoom.id}`}
                         >
                           Open
                         </Link>
                         <Link
-                          className="teacher-link-inline"
+                          className="teacher-action-chip"
                           to={`/app/teacher/classes/${classRoom.id}?tab=students`}
                         >
-                          Students
+                          Roster
                         </Link>
                       </div>
                     </td>
@@ -219,7 +229,7 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </section>
 
         <aside className="teacher-stack">
@@ -237,7 +247,7 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                   </div>
                   <div className="teacher-stack" style={{ gap: 2 }}>
                     <strong className="teacher-truncate">
-                      {classRoom.name}
+                      {deriveClassIdentity(classRoom).className}
                     </strong>
                     <div className="teacher-muted">
                       {classRoom.pendingSubmissionsCount} waiting
@@ -337,10 +347,7 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Homework Tracker"
-        caption="Drafts, live work, and review load."
-      />
+      <PageHeader title="Homework Tracker" />
       <MetricStrip
         items={[
           {
@@ -396,7 +403,7 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               ))}
             </div>
           </div>
-          <div className="teacher-table-wrap">
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -422,8 +429,8 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                           {assignment.totalMarks ?? 0} marks
                         </div>
                       </td>
-                      <td>
-                        <div className="teacher-truncate">{classRoom.name}</div>
+                      <td className="teacher-table__cell">
+                        <div className="teacher-truncate">{deriveClassIdentity(classRoom).className}</div>
                       </td>
                       <td>
                         <span
@@ -445,9 +452,9 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                           : "—"}
                       </td>
                       <td>
-                        <div className="teacher-table__actions">
+                        <div className="teacher-action-group">
                           <Link
-                            className="teacher-link-inline"
+                            className="teacher-action-chip"
                             to={`/app/teacher/classes/${classRoom.id}?tab=homework`}
                           >
                             Manage
@@ -459,7 +466,7 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 )}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
           {!visibleRows.length ? (
             <div className="teacher-empty">
               No assignments match this filter.
@@ -561,10 +568,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Students"
-        caption="Roster and analytics entry points."
-      />
+      <PageHeader title="Students" />
       <MetricStrip
         items={[
           {
@@ -599,7 +603,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               />
             </label>
           </div>
-          <div className="teacher-table-wrap">
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -620,16 +624,16 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                       <div className="teacher-truncate">{student.email}</div>
                     </td>
                     <td>
-                      <div className="teacher-truncate">{classRoom.name}</div>
+                      <div className="teacher-truncate">{deriveClassIdentity(classRoom).className}</div>
                     </td>
                     <td>{formatGradeLabel(student.gradeLevel)}</td>
                     <td>
-                      <div className="teacher-table__actions">
+                      <div className="teacher-action-group">
                         <Link
-                          className="teacher-link-inline"
+                          className="teacher-action-chip"
                           to={`/app/teacher/classes/${classRoom.id}/students/${student.id}`}
                         >
-                          Open analytics
+                          Analytics
                         </Link>
                       </div>
                     </td>
@@ -637,7 +641,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
           {!filtered.length ? (
             <div className="teacher-empty">No students match this search.</div>
           ) : null}
@@ -656,7 +660,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                   <Users size={16} />
                 </div>
                 <div className="teacher-stack" style={{ gap: 2 }}>
-                  <strong className="teacher-truncate">{classRoom.name}</strong>
+                  <strong className="teacher-truncate">{deriveClassIdentity(classRoom).className}</strong>
                   <div className="teacher-muted">
                     {classRoom.studentCount} students
                   </div>
@@ -715,10 +719,7 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Announcements"
-        caption="Class updates and reminders."
-      />
+      <PageHeader title="Announcements" />
       <MetricStrip
         items={[
           { label: "Updates", value: flattened.length, tone: "primary" },
@@ -747,14 +748,15 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
             </div>
           </div>
           {flattened.length ? (
-            <div className="teacher-stack">
+            <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+              <div className="teacher-stack">
               {flattened.map((item) => (
                 <article className="teacher-feed-card" key={item.id}>
                   <div className="teacher-feed-card__head">
                     <div className="teacher-stack" style={{ gap: 2 }}>
                       <strong className="teacher-wrap">{item.title}</strong>
                       <div className="teacher-table__meta">
-                        {item.classRoom.name} •{" "}
+                        {deriveClassIdentity(item.classRoom).className} •{" "}
                         {formatShortDate(item.publishedAt)}
                       </div>
                     </div>
@@ -767,7 +769,8 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                   <p className="teacher-feed-card__body">{item.body}</p>
                 </article>
               ))}
-            </div>
+              </div>
+            </ScrollArea>
           ) : (
             <div className="teacher-empty">
               No announcements have been posted yet.
@@ -842,11 +845,7 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
         <div className="teacher-worksheet-classbar__copy">
           <div>
             <div className="teacher-eyebrow">Worksheets</div>
-            <h2>{selectedClass?.name ?? "Choose a class"}</h2>
-            <p className="teacher-muted">
-              Build, upload, generate, save, and publish worksheet drafts from
-              one compact workspace.
-            </p>
+            <h2>{selectedClass ? deriveClassIdentity(selectedClass).className : "Choose a class"}</h2>
           </div>
         </div>
         <div className="teacher-worksheet-classbar__actions">
@@ -859,7 +858,7 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <option
                 key={classRoom.id}
                 value={classRoom.id}
-              >{`${classRoom.name} · ${formatGradeLabel(classRoom.gradeLevel)}`}</option>
+              >{`${deriveClassIdentity(classRoom).className} · ${deriveClassIdentity(classRoom).currentChapter}`}</option>
             ))}
           </select>
           {selectedClass ? (
@@ -874,6 +873,7 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
       </section>
       {selectedClass ? (
         <ClassWorksheetPanel
+          key={selectedClass.id}
           classId={selectedClass.id}
           gradeLevel={selectedClass.gradeLevel}
         />
@@ -919,10 +919,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      <PageHeader
-        title="Lesson Plans"
-        caption="Planning cues from homework and student load."
-      />
+      <PageHeader title="Lesson Plans" />
       <MetricStrip
         items={[
           { label: "Classes", value: classes.length, tone: "primary" },
@@ -952,7 +949,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <h2>Planning queue</h2>
             </div>
           </div>
-          <div className="teacher-table-wrap">
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -969,10 +966,10 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                   <tr key={classRoom.id}>
                     <td>
                       <div className="teacher-table__title">
-                        {classRoom.name}
+                        {deriveClassIdentity(classRoom).className}
                       </div>
                       <div className="teacher-table__meta">
-                        {formatGradeLabel(classRoom.gradeLevel)}
+                        {deriveClassIdentity(classRoom).currentChapter}
                       </div>
                     </td>
                     <td>{draftCount}</td>
@@ -980,15 +977,15 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                     <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
                     <td>{focus}</td>
                     <td>
-                      <div className="teacher-table__actions">
+                      <div className="teacher-action-group">
                         <Link
-                          className="teacher-link-inline"
+                          className="teacher-action-chip"
                           to={`/app/teacher/classes/${classRoom.id}?tab=students`}
                         >
                           Signals
                         </Link>
                         <Link
-                          className="teacher-link-inline"
+                          className="teacher-action-chip"
                           to={`/app/teacher/classes/${classRoom.id}?tab=homework`}
                         >
                           Homework
@@ -999,7 +996,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </section>
 
         <aside className="teacher-stack">
@@ -1024,7 +1021,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                   </div>
                   <div className="teacher-stack" style={{ gap: 2 }}>
                     <strong className="teacher-truncate">
-                      {classRoom.name}
+                      {deriveClassIdentity(classRoom).className}
                     </strong>
                     <div className="teacher-muted">{focus}</div>
                   </div>
@@ -1151,10 +1148,6 @@ function shortAssignmentStatus(status: string) {
   if (status === "DRAFT") return "Draft";
   if (status === "CLOSED") return "Closed";
   return status;
-}
-
-function formatGradeLabel(value: string | null | undefined) {
-  return value ? value.replace("CLASS_", "Class ") : "Mixed grade";
 }
 
 function formatShortDate(value: string) {

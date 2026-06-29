@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { Copy, Megaphone } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import ClassAssignmentPanel from '../components/teacher/ClassAssignmentPanel';
 import ClassKnowledgePanel from '../components/teacher/ClassKnowledgePanel';
 import ClassStudentList from '../components/teacher/ClassStudentList';
@@ -12,6 +14,7 @@ import {
   fetchClassAnnouncements,
   fetchTeacherClass,
 } from '../lib/queries';
+import { deriveClassIdentity } from '../lib/teacherClassroom';
 
 type Tab = 'homework' | 'students' | 'announcements' | 'knowledge';
 
@@ -43,7 +46,7 @@ export default function TeacherClassPage() {
     setSearchParams({ tab: nextTab });
   };
   const joinUrl = `${window.location.origin}/app/join-class/${classRoom.data?.joinCode ?? ''}`;
-  const gradeLabel = classRoom.data?.gradeLevel?.replace('CLASS_', 'Class ') ?? 'Mixed grade';
+  const identity = classRoom.data ? deriveClassIdentity(classRoom.data) : null;
   const summaryStats = [
     { label: 'Students', value: classRoom.data?.studentCount ?? 0 },
     { label: 'Homework', value: classRoom.data?.assignmentCount ?? 0 },
@@ -53,28 +56,62 @@ export default function TeacherClassPage() {
   return (
     <TeacherShell classId={classId} section={tabSection[tab]}>
       <div className="teacher-stack teacher-page-stack">
-        <div className="teacher-page-head">
-          <div>
-            <h1>{classRoom.data?.name ?? 'Class Workspace'}</h1>
-            <p className="teacher-muted teacher-text-break">{gradeLabel} • {classRoom.data?.subject ?? 'math'}</p>
-          </div>
-          <div className="teacher-header-actions">
-            <span className={`teacher-status-pill ${classRoom.data?.joinCodeEnabled ? 'success' : 'muted'}`}>
-              {classRoom.data?.joinCodeEnabled ? classRoom.data?.joinCode ?? 'Live' : 'Join disabled'}
-            </span>
-            <button className="teacher-button secondary" disabled={!classRoom.data?.joinCode} onClick={() => navigator.clipboard?.writeText(joinUrl)} type="button">
-              <Copy size={16} /> Copy join link
-            </button>
-          </div>
-        </div>
-        <div className="teacher-inline-stats teacher-inline-stats--wide">
-          {summaryStats.map((item) => (
-            <div className="teacher-inline-stat" key={item.label}>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
+        <section className="teacher-class-hero">
+          <div className="teacher-class-hero__grid">
+            <div className="teacher-class-hero__surface teacher-stack">
+              <div className="teacher-page-head">
+                <div>
+                  <h1>{identity?.className ?? 'Class Workspace'}</h1>
+                  <div className="teacher-page-head__meta">
+                    <span className="teacher-chip">{identity?.subjectLabel ?? 'Mathematics'}</span>
+                    <span className={`teacher-status-pill ${classRoom.data?.joinCodeEnabled ? 'success' : 'muted'}`}>
+                      {classRoom.data?.joinCodeEnabled ? classRoom.data?.joinCode ?? 'Live' : 'Join paused'}
+                    </span>
+                  </div>
+                </div>
+                <div className="teacher-action-group">
+                  <button className="teacher-button secondary" disabled={!classRoom.data?.joinCode} onClick={() => navigator.clipboard?.writeText(joinUrl)} type="button">
+                    <Copy size={16} /> Copy join link
+                  </button>
+                </div>
+              </div>
+
+              <div className="teacher-summary-grid">
+                <div className="teacher-summary-card">
+                  <div className="teacher-summary-card__label">Current chapter</div>
+                  <div className="teacher-summary-card__value teacher-wrap">{identity?.currentChapter ?? 'No chapter set'}</div>
+                </div>
+                <div className="teacher-summary-card">
+                  <div className="teacher-summary-card__label">Current topic</div>
+                  <div className="teacher-summary-card__value teacher-wrap">{identity?.currentTopic ?? 'No topic set'}</div>
+                </div>
+                <div className="teacher-summary-card">
+                  <div className="teacher-summary-card__label">Progress</div>
+                  <div className="teacher-summary-card__value">{identity?.chapterProgress ?? 0}%</div>
+                </div>
+              </div>
+
+              <div className="teacher-progress-stack">
+                <div className="teacher-progress-row">
+                  <span className="teacher-progress-label teacher-truncate">Chapter progress</span>
+                  <span className="teacher-progress-value">{identity?.chapterProgress ?? 0}%</span>
+                </div>
+                <Progress value={identity?.chapterProgress ?? 0} />
+              </div>
             </div>
-          ))}
-        </div>
+
+            <div className="teacher-class-hero__surface">
+              <div className="teacher-class-hero__stats">
+                {summaryStats.map((item) => (
+                  <div className="teacher-summary-card" key={item.label}>
+                    <div className="teacher-summary-card__label">{item.label}</div>
+                    <div className="teacher-summary-card__value">{item.value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
         <div className="teacher-tabs">
           {(['homework', 'students', 'announcements', 'knowledge'] as Tab[]).map((item) => (
             <button key={item} className={`teacher-tab ${tab === item ? 'active' : ''}`} onClick={() => changeTab(item)} type="button">
@@ -115,23 +152,29 @@ function AnnouncementsTab({ classId }: { classId: string }) {
       <section className="teacher-panel teacher-stack">
         <div className="teacher-section-head">
           <div>
-            <h2>Announcement stream</h2>
+            <h2>Updates</h2>
           </div>
           <Link className="teacher-button ghost" to="/app/teacher/announcements">All announcements</Link>
         </div>
         {announcements.error ? <TeacherErrorState error={announcements.error} title="Announcements could not load" action={{ label: 'Retry', onClick: () => void announcements.refetch() }} /> : null}
-        {(announcements.data ?? []).map((item) => (
-          <article className="teacher-feed-card" key={item.id}>
-            <div className="teacher-feed-card__head">
-              <div className="teacher-stack" style={{ gap: 4 }}>
-                <strong>{item.title}</strong>
-                <div className="teacher-muted">{new Date(item.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-              </div>
-              {item.pinned ? <span className="teacher-status-pill success">Pinned</span> : null}
+        {(announcements.data ?? []).length ? (
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+            <div className="teacher-stack">
+              {(announcements.data ?? []).map((item) => (
+                <article className="teacher-feed-card" key={item.id}>
+                  <div className="teacher-feed-card__head">
+                    <div className="teacher-stack" style={{ gap: 4 }}>
+                      <strong className="teacher-truncate">{item.title}</strong>
+                      <div className="teacher-muted">{new Date(item.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                    </div>
+                    {item.pinned ? <span className="teacher-status-pill success">Pinned</span> : null}
+                  </div>
+                  <p className="teacher-feed-card__body teacher-wrap">{item.body}</p>
+                </article>
+              ))}
             </div>
-            <p className="teacher-feed-card__body">{item.body}</p>
-          </article>
-        ))}
+          </ScrollArea>
+        ) : null}
         {!announcements.isLoading && !(announcements.data ?? []).length ? <div className="teacher-empty">No announcements have been posted for this class yet.</div> : null}
       </section>
       <section className="teacher-panel teacher-stack">

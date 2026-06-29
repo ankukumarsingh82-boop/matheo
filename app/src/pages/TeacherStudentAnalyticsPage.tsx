@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
+import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import StudentAnalyticsDrawer from '../components/teacher/StudentAnalyticsDrawer';
@@ -29,18 +31,17 @@ export default function TeacherStudentAnalyticsPage() {
         <div className="teacher-page-head">
           <div>
             <h1>{data?.student.name ?? 'Student Analytics'}</h1>
-            <p className="teacher-muted teacher-text-break">{data?.student.email ?? 'Loading student profile'}</p>
+            <p className="teacher-muted teacher-truncate">{data?.student.email ?? 'Loading student profile'}</p>
           </div>
           {classId ? <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}?tab=students`}>Back to class</Link> : null}
         </div>
         {!data ? <div className="teacher-empty teacher-panel">Loading analytics...</div> : (
           <div className="teacher-stack">
-            <div className="teacher-metric-grid">
-              <div className="teacher-metric-card tone-warning"><div className="teacher-metric-card__label">Very weak concepts</div><div className="teacher-metric-card__value">{data.veryWeakConcepts.length}</div></div>
-              <div className="teacher-metric-card tone-neutral"><div className="teacher-metric-card__label">Weak concepts</div><div className="teacher-metric-card__value">{data.weakConcepts.length}</div></div>
-              <div className="teacher-metric-card tone-primary"><div className="teacher-metric-card__label">Assignment history</div><div className="teacher-metric-card__value">{data.assignments.length}</div></div>
-              <div className="teacher-metric-card tone-success"><div className="teacher-metric-card__label">Attempts logged</div><div className="teacher-metric-card__value">{data.masteryAttempts.length}</div></div>
-              <div className="teacher-metric-card tone-warning"><div className="teacher-metric-card__label">Error patterns</div><div className="teacher-metric-card__value">{data.errorPatternProfile.length}</div></div>
+            <div className="teacher-ring-grid">
+              <RingMetric label="Very weak" tone="warning" value={data.veryWeakConcepts.length} max={Math.max(data.veryWeakConcepts.length + data.weakConcepts.length, 1)} />
+              <RingMetric label="Weak" tone="neutral" value={data.weakConcepts.length} max={Math.max(data.veryWeakConcepts.length + data.weakConcepts.length, 1)} />
+              <RingMetric label="Assignments" tone="primary" value={data.assignments.length} max={Math.max(data.assignments.length, 1)} />
+              <RingMetric label="Attempts" tone="success" value={data.masteryAttempts.length} max={Math.max(data.masteryAttempts.length, 1)} />
             </div>
 
             <div className="teacher-command-grid">
@@ -54,37 +55,37 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.assignments.length ? (
-                    <div className="teacher-stack">
-                      {data.assignments.map((assignment) => (
-                        <article className="teacher-feed-card" key={assignment.assignmentId}>
-                          <div className="teacher-feed-card__head">
-                            <div className="teacher-stack" style={{ gap: 4 }}>
-                              <strong>{assignment.title}</strong>
-                              <div className="teacher-inline-summary">
-                                <span>{assignment.status}</span>
-                                <span>{assignment.submittedAt ? `Submitted ${new Date(assignment.submittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Not submitted'}</span>
-                              </div>
-                            </div>
-                            <span className={`teacher-status-pill ${assignment.status === 'SUBMITTED' || assignment.status === 'GRADED' ? 'success' : 'muted'}`}>
-                              {assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}
-                            </span>
-                          </div>
-                          {assignment.answerCopies.length ? (
-                            <div className="teacher-attachment-list">
-                              {assignment.answerCopies.map((copy) => (
-                                <div className="teacher-attachment" key={copy.id}>
-                                  <div className="teacher-stack" style={{ gap: 2 }}>
-                                    <strong>{copy.fileName ?? copy.kind}</strong>
-                                    <div className="teacher-muted teacher-text-break">{copy.ocrText ?? copy.textContent ?? 'Answer copy attached'}</div>
-                                  </div>
-                                  {copy.fileUrl ? <a className="teacher-link-inline" href={copy.fileUrl} target="_blank" rel="noreferrer">Open</a> : null}
+                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+                      <div className="teacher-analytics-list">
+                        {data.assignments.map((assignment) => (
+                          <article className="teacher-analytics-row" key={assignment.assignmentId}>
+                            <div className="teacher-analytics-row__top">
+                              <div className="teacher-stack" style={{ gap: 4 }}>
+                                <strong className="teacher-truncate">{assignment.title}</strong>
+                                <div className="teacher-inline-summary">
+                                  <span className={`teacher-status-pill ${assignment.status === 'SUBMITTED' || assignment.status === 'GRADED' ? 'success' : 'muted'}`}>{assignment.status}</span>
+                                  <span>{assignment.submittedAt ? `Submitted ${new Date(assignment.submittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Not submitted'}</span>
                                 </div>
-                              ))}
+                              </div>
+                              <span className="teacher-status-pill muted">{assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}</span>
                             </div>
-                          ) : <div className="teacher-muted">No answer copy attached.</div>}
-                        </article>
-                      ))}
-                    </div>
+                            {assignment.answerCopies.length ? (
+                              <div className="teacher-attachment-list">
+                                {assignment.answerCopies.map((copy) => (
+                                  <div className="teacher-attachment" key={copy.id}>
+                                    <div className="teacher-stack" style={{ gap: 2 }}>
+                                      <strong className="teacher-truncate">{copy.fileName ?? copy.kind}</strong>
+                                      <div className="teacher-muted teacher-wrap">{copy.ocrText ?? copy.textContent ?? 'Answer copy attached'}</div>
+                                    </div>
+                                    {copy.fileUrl ? <a className="teacher-action-chip" href={copy.fileUrl} target="_blank" rel="noreferrer">Open</a> : null}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : <div className="teacher-muted">No answer copy attached.</div>}
+                          </article>
+                        ))}
+                      </div>
+                    </ScrollArea>
                   ) : <div className="teacher-empty">No assignment history is available for this student yet.</div>}
                 </section>
 
@@ -95,21 +96,21 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.masteryAttempts.length ? (
-                    <div className="teacher-table-wrap">
-                      <table className="teacher-table">
+                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+                      <table className="teacher-table teacher-submission-table">
                         <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Error pattern</th></tr></thead>
                         <tbody>
                           {data.masteryAttempts.slice(0, 20).map((attempt) => (
                             <tr key={attempt.attemptId}>
-                              <td className="teacher-text-break">{attempt.source}</td>
-                              <td>{attempt.isCorrect ? 'Correct' : 'Needs review'}</td>
+                              <td className="teacher-table__cell"><div className="teacher-table__title teacher-wrap">{attempt.source}</div></td>
+                              <td><span className={`teacher-status-pill ${attempt.isCorrect ? 'success' : 'warning'}`}>{attempt.isCorrect ? 'Correct' : 'Review'}</span></td>
                               <td>{attempt.durationSec}s</td>
-                              <td className="teacher-text-break">{attempt.errorCodes.join(', ') || '—'}</td>
+                              <td className="teacher-table__cell"><div className="teacher-table__meta teacher-wrap">{attempt.errorCodes.join(', ') || '—'}</div></td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </ScrollArea>
                   ) : <div className="teacher-empty">No attempt history is available yet.</div>}
                 </section>
               </section>
@@ -134,15 +135,43 @@ function ConceptPanel({ title, rows }: { title: string; rows: Array<{ conceptId:
   return (
     <section className="teacher-panel teacher-stack">
       <h2>{title}</h2>
-      {rows.length ? rows.map((row) => (
-        <div className="teacher-feed-item" key={row.conceptId}>
-          <div className="teacher-feed-item__icon warning">{Math.round(row.masteryScore)}%</div>
-          <div className="teacher-stack" style={{ gap: 4 }}>
-            <strong>{row.name}</strong>
-            <div className="teacher-muted">{row.trend} · {row.evidenceCount} evidence points</div>
-          </div>
+      {rows.length ? (
+        <div className="teacher-mini-bars">
+          {rows.map((row) => (
+            <div className="teacher-mini-bar" key={row.conceptId}>
+              <div className="teacher-mini-bar__head">
+                <span className="teacher-mini-bar__label teacher-truncate">{row.name}</span>
+                <span className="teacher-mini-bar__value">{Math.round(row.masteryScore)}%</span>
+              </div>
+              <Progress value={Math.round(row.masteryScore)} />
+              <div className="teacher-muted">{row.trend} · {row.evidenceCount} evidence</div>
+            </div>
+          ))}
         </div>
-      )) : <div className="teacher-empty">No concepts are in this band right now.</div>}
+      ) : <div className="teacher-empty">No concepts are in this band right now.</div>}
     </section>
+  );
+}
+
+function RingMetric({
+  label,
+  value,
+  max,
+}: {
+  label: string;
+  tone: 'primary' | 'success' | 'warning' | 'neutral';
+  value: number;
+  max: number;
+}) {
+  const percent = Math.max(0, Math.min(100, Math.round((value / Math.max(max, 1)) * 100)));
+
+  return (
+    <div className="teacher-ring-card">
+      <div className="teacher-ring" style={{ ['--teacher-ring-value' as string]: percent }}>
+        <span>{value}</span>
+      </div>
+      <strong>{label}</strong>
+      <div className="teacher-muted">{percent}% share</div>
+    </div>
   );
 }

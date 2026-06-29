@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import { joinClassByCode, previewClassJoinCode } from '../lib/queries';
+import { buildTeacherClassName, formatSubjectLabel } from '../lib/teacherClassroom';
 import '../styles/teacher-dashboard.css';
 
 export default function JoinClassPage() {
@@ -21,18 +22,16 @@ export default function JoinClassPage() {
           <div className="teacher-page-head">
             <div>
               <h1>Join class</h1>
-              <p className="teacher-muted">Confirm the class details before joining from your Vedora account.</p>
             </div>
           </div>
           {preview.error ? <TeacherErrorState error={preview.error} title="Class preview could not load" action={{ label: 'Try again', onClick: () => void preview.refetch() }} /> : null}
           {preview.data ? (
             <>
               <div className="teacher-stack" style={{ gap: 10 }}>
-                <h2>{preview.data.name}</h2>
+                <h2>{buildTeacherClassName({ gradeLevel: preview.data.gradeLevel, section: preview.data.section, name: preview.data.name })}</h2>
                 <div className="teacher-meta">
-                  <span className="teacher-chip">{preview.data.gradeLevel?.replace('CLASS_', 'Class ') ?? 'Mixed grade'}</span>
-                  <span className="teacher-chip">{preview.data.subject}</span>
-                  {preview.data.section ? <span className="teacher-chip">Section {preview.data.section}</span> : null}
+                  <span className="teacher-chip">{formatSubjectLabel(preview.data.subject)}</span>
+                  {preview.data.currentChapter ? <span className="teacher-chip">{preview.data.currentChapter}</span> : null}
                 </div>
                 <div className="teacher-muted">Teacher: {preview.data.teacher.name}</div>
               </div>
