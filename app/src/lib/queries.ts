@@ -349,6 +349,32 @@ export type ClassAssignment = {
   publishedAt: string | null;
 };
 
+export type AssignmentSubmissionRow = {
+  id: string;
+  status: string;
+  answerText: string | null;
+  marksScored: number | null;
+  maxMarks: number | null;
+  teacherNote: string | null;
+  submittedAt: string | null;
+  gradedAt: string | null;
+  updatedAt?: string;
+  student: {
+    id: string;
+    name: string;
+    email: string;
+    gradeLevel: string | null;
+  };
+  answerCopies: Array<{
+    id: string;
+    kind: string;
+    fileUrl: string | null;
+    fileName: string | null;
+    textContent: string | null;
+    ocrText: string | null;
+  }>;
+};
+
 export type ClassAnnouncement = {
   id: string;
   classId: string;
@@ -431,6 +457,8 @@ export const publishClassAssignment = (classId: string, assignmentId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/publish`, {});
 export const closeClassAssignment = (classId: string, assignmentId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/${assignmentId}/close`, {});
+export const fetchAssignmentSubmissions = (classId: string, assignmentId: string) =>
+  get<AssignmentSubmissionRow[]>(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions`);
 export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
   get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
 export const fetchClassAnnouncements = (classId: string) =>

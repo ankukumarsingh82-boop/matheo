@@ -19,6 +19,7 @@ type AuthState = {
 export type GoogleLoginResult = {
   onboardingRequired: boolean;
   isNewUser: boolean;
+  homePath: string;
 };
 
 type GoogleAuthResponse = GoogleLoginResult & {
@@ -36,6 +37,11 @@ const DEMO_EMAIL = (import.meta as any).env?.VITE_DEMO_EMAIL ?? 'ankukumarsingh8
 const DEMO_PASSWORD = (import.meta as any).env?.VITE_DEMO_PASSWORD ?? 'password1234';
 
 const APP_HOME = '/app';
+const TEACHER_HOME = '/app/teacher';
+
+export function getHomePathForRole(role?: Me['role']) {
+  return role === 'TEACHER' || role === 'ADMIN' ? TEACHER_HOME : APP_HOME;
+}
 
 function getJwtExpiryMs(token: string): number | null {
   try {
@@ -132,14 +138,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const t = await post<{ accessToken: string; refreshToken: string }>('/auth/login', { email, password });
-    await establishSession(t.accessToken, t.refreshToken);
+    const me = await establishSession(t.accessToken, t.refreshToken);
     track('auth.login', { method: 'password' });
-    navigate(APP_HOME, { replace: true });
+    navigate(getHomePathForRole(me.role), { replace: true });
   };
 
   const loginWithGoogle = async (idToken: string): Promise<GoogleLoginResult> => {
     const t = await post<GoogleAuthResponse>('/auth/google/id-token', { idToken });
-    await establishSession(t.accessToken, t.refreshToken);
+    const me = await establishSession(t.accessToken, t.refreshToken);
     track('auth.login', {
       method: 'google',
       onboardingRequired: t.onboardingRequired,
@@ -148,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       onboardingRequired: t.onboardingRequired,
       isNewUser: t.isNewUser,
+      homePath: getHomePathForRole(me.role),
     };
   };
 
@@ -166,8 +173,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: DEMO_EMAIL,
           password: DEMO_PASSWORD,
         });
-        await establishSession(t.accessToken, t.refreshToken);
-        navigate(APP_HOME, { replace: true });
+        const me = await establishSession(t.accessToken, t.refreshToken);
+        navigate(getHomePathForRole(me.role), { replace: true });
         return;
       } catch { /* fall through */ }
     }

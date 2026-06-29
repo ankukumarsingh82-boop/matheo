@@ -160,7 +160,7 @@ export default function OnboardingPage() {
       if (!active) return;
 
       if (session?.completedAt) {
-        navigate('/app', { replace: true });
+        navigate(user.role === 'TEACHER' || user.role === 'ADMIN' ? '/app/teacher' : '/app', { replace: true });
         return;
       }
 
@@ -317,7 +317,7 @@ export default function OnboardingPage() {
       return;
     }
     clearPendingDraft();
-    navigate('/app', { replace: true });
+    navigate(result.homePath, { replace: true });
   }
 
   function goBackFromOnboardingStart() {
@@ -429,7 +429,7 @@ export default function OnboardingPage() {
                 if (access && refresh) {
                   await establishSession(access, refresh);
                 }
-                navigate('/app', { replace: true });
+                navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
               }}
               onGradeChange={setGrade}
               onLangChange={setFlowLang}

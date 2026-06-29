@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
+import TeacherRoute from './components/TeacherRoute';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 
@@ -27,6 +28,7 @@ const MainAppPage = lazy(() => import('./pages/MainAppPage'));
 const TeacherDashboardPage = lazy(() => import('./pages/TeacherDashboardPage'));
 const TeacherClassPage = lazy(() => import('./pages/TeacherClassPage'));
 const TeacherStudentAnalyticsPage = lazy(() => import('./pages/TeacherStudentAnalyticsPage'));
+const TeacherWorkspaceSectionPage = lazy(() => import('./pages/TeacherWorkspaceSectionPage'));
 const JoinClassPage = lazy(() => import('./pages/JoinClassPage'));
 
 function PageViewTracker() {
@@ -63,6 +65,104 @@ export default function App() {
 
           {/* Main sage app — all post-auth UX */}
           <Route
+            path="/app/teacher"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherDashboardPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="classes" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/worksheets"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="worksheets" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/homework"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="homework" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/students"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="students" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/announcements"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="announcements" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/lesson-plans"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="lesson-plans" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherClassPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId/students/:studentId"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherStudentAnalyticsPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/join-class/:joinCode"
+            element={
+              <ProtectedRoute>
+                <JoinClassPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/app/*"
             element={
               <ProtectedRoute>
@@ -72,35 +172,43 @@ export default function App() {
           />
           <Route
             path="/teacher"
-            element={
-              <ProtectedRoute>
-                <TeacherDashboardPage />
-              </ProtectedRoute>
-            }
+            element={<Navigate to="/app/teacher" replace />}
+          />
+          <Route
+            path="/teacher/classes"
+            element={<Navigate to="/app/teacher/classes" replace />}
+          />
+          <Route
+            path="/teacher/worksheets"
+            element={<Navigate to="/app/teacher/worksheets" replace />}
+          />
+          <Route
+            path="/teacher/homework"
+            element={<Navigate to="/app/teacher/homework" replace />}
+          />
+          <Route
+            path="/teacher/students"
+            element={<Navigate to="/app/teacher/students" replace />}
+          />
+          <Route
+            path="/teacher/announcements"
+            element={<Navigate to="/app/teacher/announcements" replace />}
+          />
+          <Route
+            path="/teacher/lesson-plans"
+            element={<Navigate to="/app/teacher/lesson-plans" replace />}
           />
           <Route
             path="/teacher/classes/:classId"
-            element={
-              <ProtectedRoute>
-                <TeacherClassPage />
-              </ProtectedRoute>
-            }
+            element={<LegacyTeacherClassRedirect />}
           />
           <Route
             path="/teacher/classes/:classId/students/:studentId"
-            element={
-              <ProtectedRoute>
-                <TeacherStudentAnalyticsPage />
-              </ProtectedRoute>
-            }
+            element={<LegacyTeacherStudentRedirect />}
           />
           <Route
             path="/join-class/:joinCode"
-            element={
-              <ProtectedRoute>
-                <JoinClassPage />
-              </ProtectedRoute>
-            }
+            element={<LegacyJoinClassRedirect />}
           />
 
           {/* Root + legacy paths → consolidate to /app */}
@@ -125,4 +233,21 @@ export default function App() {
 function LegacyLessonRedirect() {
   const code = useLocation().pathname.split('/').pop() || '';
   return <Navigate to={`/app/learn/${code}`} replace />;
+}
+
+function LegacyTeacherClassRedirect() {
+  const { classId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get('tab');
+  return <Navigate to={`/app/teacher/classes/${classId}${tab ? `?tab=${tab}` : ''}`} replace />;
+}
+
+function LegacyTeacherStudentRedirect() {
+  const { classId = '', studentId = '' } = useParams();
+  return <Navigate to={`/app/teacher/classes/${classId}/students/${studentId}`} replace />;
+}
+
+function LegacyJoinClassRedirect() {
+  const { joinCode = '' } = useParams();
+  return <Navigate to={`/app/join-class/${joinCode}`} replace />;
 }

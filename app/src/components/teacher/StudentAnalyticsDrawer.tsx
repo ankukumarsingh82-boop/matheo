@@ -7,17 +7,22 @@ export default function StudentAnalyticsDrawer({ analytics }: { analytics: Teach
     score: assignment.maxMarks ? Math.round(((assignment.marksScored ?? 0) / assignment.maxMarks) * 100) : 0,
   }));
   return (
-    <div className="teacher-panel">
-      <h2>Growth Analytics</h2>
-      <div style={{ height: 220, marginTop: 12 }}>
+    <section className="teacher-panel teacher-stack">
+      <div className="teacher-section-head">
+        <div>
+          <h2>Performance trend</h2>
+          <p className="teacher-muted">Marks converted to percentages across available assignment history.</p>
+        </div>
+      </div>
+      <div style={{ height: 240 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData}>
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-            <Bar dataKey="score" fill="#1d74ff" radius={[8, 8, 0, 0]} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#96a0bf' }} axisLine={false} tickLine={false} />
+            <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#96a0bf' }} axisLine={false} tickLine={false} />
+            <Bar dataKey="score" fill="var(--teacher-primary)" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </section>
   );
 }
