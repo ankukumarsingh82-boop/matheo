@@ -51,7 +51,6 @@ export default function TeacherStudentAnalyticsPage() {
                   <div className="teacher-section-head">
                     <div>
                       <h2>Assignment history</h2>
-                      <p className="teacher-muted">Marks, submission status, and any answer copies attached to the work.</p>
                     </div>
                   </div>
                   {data.assignments.length ? (
@@ -93,7 +92,6 @@ export default function TeacherStudentAnalyticsPage() {
                   <div className="teacher-section-head">
                     <div>
                       <h2>Recent attempts</h2>
-                      <p className="teacher-muted">The most recent mastery or practice attempts tied to this student.</p>
                     </div>
                   </div>
                   {data.masteryAttempts.length ? (

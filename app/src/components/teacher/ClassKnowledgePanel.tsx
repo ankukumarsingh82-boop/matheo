@@ -38,66 +38,73 @@ export default function ClassKnowledgePanel({ classId }: { classId: string }) {
       <section className="teacher-panel teacher-stack">
         <div className="teacher-section-head">
           <div>
-            <h2>NCERT and exemplar references</h2>
-            <p className="teacher-muted">Use the global source list for classroom references and question drafting.</p>
+            <h2>Saved notes</h2>
           </div>
         </div>
-        {global.error ? <TeacherErrorState error={global.error} title="Global curriculum references could not load" action={{ label: 'Retry', onClick: () => void global.refetch() }} /> : null}
-        {(global.data ?? []).length ? (
-          <div className="teacher-stack">
-            {(global.data ?? []).map((item) => (
-              <article className="teacher-feed-card" key={item.id}>
-                <div className="teacher-feed-card__head">
-                  <div className="teacher-stack" style={{ gap: 4 }}>
-                    <strong>{item.title}</strong>
-                    <div className="teacher-muted">{item.chapter ?? item.topic ?? item.kind}</div>
-                  </div>
-                  <span className="teacher-status-pill muted">{item.scope}</span>
-                </div>
-                {item.description ? <p className="teacher-feed-card__body">{item.description}</p> : null}
-              </article>
-            ))}
+        <form className="teacher-form" onSubmit={submit}>
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Note title" />
+          <textarea value={textContent} onChange={(event) => setTextContent(event.target.value)} placeholder="Paste explanation, worked example, or source text" />
+          <button className="teacher-button" type="submit" disabled={create.isPending}>
+            <Plus size={16} /> Save note
+          </button>
+        </form>
+        {create.error ? <TeacherErrorState error={create.error} title="Could not save teacher note" /> : null}
+        {(local.data ?? []).length ? (
+          <div className="teacher-table-wrap">
+            <table className="teacher-table">
+              <thead>
+                <tr>
+                  <th>Note</th>
+                  <th>Type</th>
+                  <th>Topic</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(local.data ?? []).map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="teacher-table__title">{item.title}</div>
+                      {item.textContent ? <div className="teacher-table__meta teacher-wrap">{item.textContent.slice(0, 120)}{item.textContent.length > 120 ? '…' : ''}</div> : null}
+                    </td>
+                    <td>
+                      <span className="teacher-status-pill success">Note</span>
+                    </td>
+                    <td>{item.topic ?? item.chapter ?? item.kind}</td>
+                    <td>{new Date(item.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ) : <div className="teacher-empty">NCERT and exemplar references will appear here when the global library is seeded.</div>}
+        ) : <div className="teacher-empty">No class notes saved yet.</div>}
       </section>
 
       <aside className="teacher-stack">
         <section className="teacher-panel teacher-stack">
           <div className="teacher-section-head">
             <div>
-              <h2>Teacher notes</h2>
-              <p className="teacher-muted">Paste explanations, worked solutions, or worksheet source notes for this class.</p>
+              <h2>Global references</h2>
             </div>
             <BookOpen size={18} color="var(--teacher-primary)" />
           </div>
-          <form className="teacher-form" onSubmit={submit}>
-            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Note title" />
-            <textarea value={textContent} onChange={(event) => setTextContent(event.target.value)} placeholder="Paste explanation, worked example, or source text" />
-            <button className="teacher-button" type="submit" disabled={create.isPending}>
-              <Plus size={16} /> Save note
-            </button>
-          </form>
-          {create.error ? <TeacherErrorState error={create.error} title="Could not save teacher note" /> : null}
-        </section>
-
-        <section className="teacher-panel teacher-stack">
-          <h2>Saved notes</h2>
-          {(local.data ?? []).length ? (
+          {global.error ? <TeacherErrorState error={global.error} title="Global curriculum references could not load" action={{ label: 'Retry', onClick: () => void global.refetch() }} /> : null}
+          {(global.data ?? []).length ? (
             <div className="teacher-stack">
-              {(local.data ?? []).map((item) => (
+              {(global.data ?? []).map((item) => (
                 <article className="teacher-feed-card" key={item.id}>
                   <div className="teacher-feed-card__head">
-                    <div className="teacher-stack" style={{ gap: 4 }}>
-                      <strong>{item.title}</strong>
-                      <div className="teacher-muted">{item.topic ?? item.chapter ?? item.kind}</div>
+                    <div className="teacher-stack" style={{ gap: 2 }}>
+                      <strong className="teacher-wrap">{item.title}</strong>
+                      <div className="teacher-table__meta">{item.chapter ?? item.topic ?? item.kind}</div>
                     </div>
-                    <span className="teacher-status-pill success">{item.kind}</span>
+                    <span className="teacher-status-pill muted">Global</span>
                   </div>
-                  {item.textContent ? <p className="teacher-feed-card__body teacher-text-break">{item.textContent.slice(0, 220)}{item.textContent.length > 220 ? '…' : ''}</p> : null}
+                  {item.description ? <p className="teacher-feed-card__body">{item.description}</p> : null}
                 </article>
               ))}
             </div>
-          ) : <div className="teacher-empty">No class notes saved yet.</div>}
+          ) : <div className="teacher-empty">NCERT and exemplar references will appear here when the library is seeded.</div>}
         </section>
       </aside>
     </div>

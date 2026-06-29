@@ -82,9 +82,9 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
   return (
     <div className="teacher-stack">
       <div className="teacher-metric-grid">
-        <div className="teacher-metric-card tone-warning"><div className="teacher-metric-card__label">Pending submissions</div><div className="teacher-metric-card__value">{totalPending}</div></div>
+        <div className="teacher-metric-card tone-warning"><div className="teacher-metric-card__label">Pending</div><div className="teacher-metric-card__value">{totalPending}</div></div>
         <div className="teacher-metric-card tone-primary"><div className="teacher-metric-card__label">Drafts</div><div className="teacher-metric-card__value">{draftCount}</div></div>
-        <div className="teacher-metric-card tone-success"><div className="teacher-metric-card__label">Published</div><div className="teacher-metric-card__value">{publishedCount}</div></div>
+        <div className="teacher-metric-card tone-success"><div className="teacher-metric-card__label">Live</div><div className="teacher-metric-card__value">{publishedCount}</div></div>
         <div className="teacher-metric-card tone-neutral"><div className="teacher-metric-card__label">Closed</div><div className="teacher-metric-card__value">{closedCount}</div></div>
       </div>
 
@@ -93,57 +93,73 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
           <div className="teacher-section-head">
             <div>
               <h2>Assignment tracker</h2>
-              <p className="teacher-muted">Review status, submission counts, and grading coverage for each homework item.</p>
             </div>
             <Link className="teacher-button ghost" to="/app/teacher/homework">All homework</Link>
           </div>
           {publish.error ? <TeacherErrorState error={publish.error} title="Could not publish assignment" /> : null}
           {close.error ? <TeacherErrorState error={close.error} title="Could not close assignment" /> : null}
           {rows.length ? (
-            <div className="teacher-assignment-grid teacher-assignment-grid--wide">
-              {rows.map((row) => (
-                <article className="teacher-assignment-card" key={row.assignment.id}>
-                  <div className="teacher-assignment-card__head">
-                    <div className="teacher-stack" style={{ gap: 6 }}>
-                      <strong>{row.assignment.title}</strong>
-                      <div className="teacher-inline-summary">
-                        <span>{row.assignment.totalMarks ?? 0} marks</span>
-                        <span>{row.assignment.dueAt ? `Due ${new Date(row.assignment.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'No due date'}</span>
-                      </div>
-                    </div>
-                    <span className={`teacher-status-pill ${statusTone(row.assignment.status)}`}>{row.assignment.status}</span>
-                  </div>
-                  <p className="teacher-card-copy teacher-text-break">{row.assignment.instructions}</p>
-                  <div className="teacher-inline-stats">
-                    <InlineStat label="Submitted" value={row.submitted} accent={row.submitted ? 'success' : 'neutral'} />
-                    <InlineStat label="Pending" value={row.pending} accent={row.pending ? 'warning' : 'neutral'} />
-                    <InlineStat label="Graded" value={row.graded} />
-                    <InlineStat label="Avg" value={row.average !== null ? `${row.average}%` : '—'} accent={row.average !== null && row.average >= 70 ? 'success' : 'neutral'} />
-                  </div>
-                  <div className="teacher-card-actions">
-                    {row.assignment.status === 'DRAFT' ? (
-                      <button className="teacher-button secondary" onClick={() => publish.mutate(row.assignment.id)} type="button">
-                        <CheckCircle2 size={16} /> Publish
-                      </button>
-                    ) : null}
-                    {row.assignment.status !== 'CLOSED' ? (
-                      <button className="teacher-button ghost" onClick={() => close.mutate(row.assignment.id)} type="button">
-                        <Lock size={16} /> Close
-                      </button>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
+            <div className="teacher-table-wrap">
+              <table className="teacher-table">
+                <thead>
+                  <tr>
+                    <th>Assignment</th>
+                    <th>Status</th>
+                    <th>Due</th>
+                    <th>Submitted</th>
+                    <th>Pending</th>
+                    <th>Graded</th>
+                    <th>Avg</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.assignment.id}>
+                      <td>
+                        <div className="teacher-table__title">{row.assignment.title}</div>
+                        <div className="teacher-table__meta">{row.assignment.totalMarks ?? 0} marks</div>
+                      </td>
+                      <td>
+                        <span className={`teacher-status-pill ${statusTone(row.assignment.status)}`}>{shortAssignmentStatus(row.assignment.status)}</span>
+                      </td>
+                      <td>{row.assignment.dueAt ? new Date(row.assignment.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}</td>
+                      <td>{row.submitted}</td>
+                      <td>{row.pending}</td>
+                      <td>{row.graded}</td>
+                      <td>{row.average !== null ? `${row.average}%` : '—'}</td>
+                      <td>
+                        <div className="teacher-table__actions">
+                          {row.assignment.status === 'DRAFT' ? (
+                            <button className="teacher-button secondary" onClick={() => publish.mutate(row.assignment.id)} type="button">
+                              <CheckCircle2 size={15} /> Publish
+                            </button>
+                          ) : null}
+                          {row.assignment.status !== 'CLOSED' ? (
+                            <button className="teacher-button ghost" onClick={() => close.mutate(row.assignment.id)} type="button">
+                              <Lock size={15} /> Close
+                            </button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : <div className="teacher-empty">No homework has been created for this class yet.</div>}
         </section>
 
         <aside className="teacher-stack">
           <section className="teacher-panel teacher-stack">
-            <h2>New homework</h2>
+            <div className="teacher-section-head">
+              <div>
+                <h2>New homework</h2>
+              </div>
+            </div>
             <form className="teacher-form" onSubmit={submit}>
               <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Assignment title" />
-              <textarea value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder="Instructions or pasted worksheet text" />
+              <textarea value={instructions} onChange={(event) => setInstructions(event.target.value)} placeholder="Instructions or worksheet text" />
               <input value={totalMarks} onChange={(event) => setTotalMarks(event.target.value)} placeholder="Total marks" type="number" min="0" />
               <button className="teacher-button" type="submit" disabled={create.isPending}>
                 <Send size={16} /> Save draft
@@ -151,8 +167,13 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
             </form>
             {create.error ? <TeacherErrorState error={create.error} title="Could not create assignment" /> : null}
           </section>
+
           <section className="teacher-panel teacher-stack">
-            <h2>Recent submission activity</h2>
+            <div className="teacher-section-head">
+              <div>
+                <h2>Submission activity</h2>
+              </div>
+            </div>
             {rows.flatMap((item) =>
               item.submissions
                 .filter((submission) => submission.status !== 'NOT_STARTED')
@@ -165,9 +186,9 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
             ).slice(0, 8).map((item) => (
               <div className="teacher-feed-item" key={`${item.assignmentTitle}-${item.studentName}-${item.status}`}>
                 <div className="teacher-feed-item__icon success"><Send size={16} /></div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <strong>{item.studentName}</strong>
-                  <div className="teacher-muted">{item.status} · {item.assignmentTitle}</div>
+                <div className="teacher-stack" style={{ gap: 2 }}>
+                  <strong className="teacher-truncate">{item.studentName}</strong>
+                  <div className="teacher-muted teacher-wrap">{item.status} • {item.assignmentTitle}</div>
                 </div>
               </div>
             ))}
@@ -181,25 +202,15 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
   );
 }
 
-function InlineStat({
-  label,
-  value,
-  accent = 'neutral',
-}: {
-  label: string;
-  value: string | number;
-  accent?: 'neutral' | 'warning' | 'success';
-}) {
-  return (
-    <div className={`teacher-inline-stat accent-${accent}`}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
 function statusTone(status: string) {
   if (status === 'PUBLISHED') return 'success';
   if (status === 'DRAFT') return 'warning';
   return 'muted';
+}
+
+function shortAssignmentStatus(status: string) {
+  if (status === 'PUBLISHED') return 'Live';
+  if (status === 'DRAFT') return 'Draft';
+  if (status === 'CLOSED') return 'Closed';
+  return status;
 }

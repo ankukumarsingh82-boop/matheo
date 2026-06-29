@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, Megaphone, Plus, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import ClassCard from '../components/teacher/ClassCard';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { createTeacherClass, fetchTeacherClasses, type TeacherClassRow } from '../lib/queries';
@@ -24,7 +23,9 @@ export default function TeacherDashboardPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim()) create.mutate();
+    if (name.trim()) {
+      create.mutate();
+    }
   };
 
   if (classes.error) {
@@ -39,36 +40,43 @@ export default function TeacherDashboardPage() {
   const totalStudents = rows.reduce((sum, item) => sum + item.studentCount, 0);
   const totalAssignments = rows.reduce((sum, item) => sum + item.assignmentCount, 0);
   const totalPending = rows.reduce((sum, item) => sum + (item.pendingSubmissionsCount ?? 0), 0);
-  const classesNeedingAttention = rows.filter((item) => (item.pendingSubmissionsCount ?? 0) > 0);
-  const insights = buildDashboardFeed(rows);
-  const firstClassId = rows[0]?.id;
+  const liveCodes = rows.filter((item) => item.joinCodeEnabled && item.joinCode).length;
+  const attentionFeed = buildDashboardFeed(rows);
+  const busiestClasses = rows
+    .slice()
+    .sort((left, right) => (right.pendingSubmissionsCount ?? 0) - (left.pendingSubmissionsCount ?? 0))
+    .slice(0, 5);
 
   return (
     <TeacherShell section="dashboard">
       <div className="teacher-stack teacher-page-stack">
-        <div className="teacher-page-head">
-          <div>
-            <h1>Teacher Command Center</h1>
-            <p className="teacher-muted">Track class readiness, review queues, and the next teaching moves without leaving the workspace.</p>
-          </div>
-        </div>
-        <div className="teacher-metric-grid">
-          <MetricCard label="Classes" value={rows.length} tone="primary" />
-          <MetricCard label="Students" value={totalStudents} tone="neutral" />
-          <MetricCard label="Active Homework" value={totalAssignments} tone="neutral" />
-          <MetricCard label="Pending Review" value={totalPending} tone={totalPending ? 'warning' : 'success'} />
-          <MetricCard label="Classes Needing Attention" value={classesNeedingAttention.length} tone={classesNeedingAttention.length ? 'warning' : 'success'} />
-        </div>
+        <PageHeader title="Dashboard" caption="Classes, review queues, and join flow." />
+        <MetricStrip
+          items={[
+            { label: 'Classes', value: rows.length, tone: 'primary' },
+            { label: 'Students', value: totalStudents, tone: 'neutral' },
+            { label: 'Homework', value: totalAssignments, tone: 'neutral' },
+            { label: 'Pending', value: totalPending, tone: totalPending ? 'warning' : 'success' },
+            { label: 'Live codes', value: liveCodes, tone: liveCodes ? 'success' : 'neutral' },
+          ]}
+        />
 
         {!rows.length ? (
           <div className="teacher-dashboard-grid">
             <section className="teacher-panel teacher-stack">
-              <h2>Get your first class live</h2>
-              <p className="teacher-muted">Create a class, copy the join code, and begin posting homework or announcements from the class workspace.</p>
+              <div className="teacher-section-head">
+                <div>
+                  <h2>Get started</h2>
+                </div>
+              </div>
+              <div className="teacher-empty teacher-empty--left">
+                Create a class, share its join code, then start posting homework and announcements.
+              </div>
               <div className="teacher-next-grid">
-                <ActionCard icon={<Users size={18} />} title="Add students" body="Once the class exists, you can share the join code or enroll by email." />
-                <ActionCard icon={<BookOpen size={18} />} title="Prepare worksheet notes" body="Store NCERT-aligned notes before turning them into homework." />
-                <ActionCard icon={<Megaphone size={18} />} title="Post an announcement" body="Use classroom updates for schedule changes, materials, or reminders." />
+                <ActionLink icon={<Users size={16} />} title="Students" body="Join code or direct add" to="/app/teacher/classes" />
+                <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Notes and source material" to="/app/teacher/worksheets" />
+                <ActionLink icon={<ClipboardList size={16} />} title="Homework" body="Draft, publish, review" to="/app/teacher/homework" />
+                <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post class updates" to="/app/teacher/announcements" />
               </div>
             </section>
             <CreateClassCard
@@ -83,89 +91,61 @@ export default function TeacherDashboardPage() {
           </div>
         ) : (
           <>
-            <div className="teacher-command-grid">
-              <section className="teacher-stack">
-                <section className="teacher-panel teacher-stack">
-                  <div className="teacher-section-head">
-                    <div>
-                      <h2>Your classes</h2>
-                      <p className="teacher-muted">Open any class to manage homework, students, announcements, and knowledge notes.</p>
-                    </div>
-                    <Link className="teacher-button secondary" to="/app/teacher/classes">
-                      View all
-                    </Link>
+            <div className="teacher-dashboard-grid">
+              <section className="teacher-panel teacher-stack">
+                <div className="teacher-section-head">
+                  <div>
+                    <h2>Your classes</h2>
                   </div>
-                  <div className="teacher-class-grid">
-                    {rows.slice(0, 6).map((classRoom) => <ClassCard key={classRoom.id} classRoom={classRoom} />)}
-                  </div>
-                </section>
-
-                <section className="teacher-panel teacher-stack">
-                  <div className="teacher-section-head">
-                    <div>
-                      <h2>Homework Tracker</h2>
-                      <p className="teacher-muted">See which classes are carrying the heaviest review load right now.</p>
-                    </div>
-                    <Link className="teacher-button ghost" to="/app/teacher/homework">
-                      Open tracker <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                  <div className="teacher-class-grid">
-                    {rows.slice().sort((a, b) => (b.pendingSubmissionsCount ?? 0) - (a.pendingSubmissionsCount ?? 0)).slice(0, 4).map((classRoom) => (
-                      <article className="teacher-class-card" key={classRoom.id}>
-                        <div className="teacher-class-card__head">
-                          <div className="teacher-stack" style={{ gap: 8 }}>
-                            <h3>{classRoom.name}</h3>
-                            <div className="teacher-muted">{classRoom.studentCount} students · {classRoom.assignmentCount} homework items</div>
-                          </div>
-                          <span className={`teacher-status-pill ${(classRoom.pendingSubmissionsCount ?? 0) > 0 ? 'warning' : 'success'}`}>
-                            {(classRoom.pendingSubmissionsCount ?? 0) > 0 ? 'Needs review' : 'On track'}
-                          </span>
-                        </div>
-                        <div className="teacher-inline-stats">
-                          <InlineStat label="Pending" value={classRoom.pendingSubmissionsCount ?? 0} accent={(classRoom.pendingSubmissionsCount ?? 0) > 0 ? 'warning' : 'success'} />
-                          <InlineStat label="Students" value={classRoom.studentCount} />
-                          <InlineStat label="Work" value={classRoom.assignmentCount} />
-                        </div>
-                        <div className="teacher-card-actions">
-                          <Link className="teacher-button secondary" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Open homework</Link>
-                          <Link className="teacher-button ghost" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>Students</Link>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="teacher-panel teacher-stack">
-                  <div className="teacher-section-head">
-                    <div>
-                      <h2>Next actions</h2>
-                      <p className="teacher-muted">Jump straight into the most common teacher flows.</p>
-                    </div>
-                  </div>
-                  <div className="teacher-next-grid">
-                    <Link className="teacher-card teacher-card--action" to={firstClassId ? `/app/teacher/classes/${firstClassId}?tab=students` : '/app/teacher/classes'}>
-                      <Users size={18} />
-                      <h3>Add students</h3>
-                      <p className="teacher-muted">Share the join code or enroll by email from any class roster.</p>
-                    </Link>
-                    <Link className="teacher-card teacher-card--action" to="/app/teacher/worksheets">
-                      <BookOpen size={18} />
-                      <h3>Prepare worksheets</h3>
-                      <p className="teacher-muted">Use class notes and source references before publishing homework.</p>
-                    </Link>
-                    <Link className="teacher-card teacher-card--action" to="/app/teacher/announcements">
-                      <Megaphone size={18} />
-                      <h3>Post updates</h3>
-                      <p className="teacher-muted">Keep reminders and classroom instructions visible across sections.</p>
-                    </Link>
-                    <Link className="teacher-card teacher-card--action" to="/app/teacher/students">
-                      <ClipboardList size={18} />
-                      <h3>Review analytics</h3>
-                      <p className="teacher-muted">Open student history and concept weakness directly from the roster.</p>
-                    </Link>
-                  </div>
-                </section>
+                  <Link className="teacher-button ghost" to="/app/teacher/classes">
+                    All classes
+                  </Link>
+                </div>
+                <div className="teacher-table-wrap">
+                  <table className="teacher-table teacher-table--compact">
+                    <thead>
+                      <tr>
+                        <th>Class</th>
+                        <th>Students</th>
+                        <th>Homework</th>
+                        <th>Pending</th>
+                        <th>Join code</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.slice(0, 8).map((classRoom) => (
+                        <tr key={classRoom.id}>
+                          <td>
+                            <div className="teacher-table__title">{classRoom.name}</div>
+                            <div className="teacher-table__meta">
+                              {formatGradeLabel(classRoom.gradeLevel)}
+                              {classRoom.section ? ` • Section ${classRoom.section}` : ''}
+                            </div>
+                          </td>
+                          <td>{classRoom.studentCount}</td>
+                          <td>{classRoom.assignmentCount}</td>
+                          <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
+                          <td>
+                            <div className="teacher-table__badge-wrap">
+                              <span className={`teacher-status-pill ${classRoom.joinCodeEnabled ? 'success' : 'muted'}`}>
+                                {classRoom.joinCodeEnabled ? 'Live' : 'Paused'}
+                              </span>
+                              <span className="teacher-table__meta teacher-no-wrap">{classRoom.joinCode ?? '—'}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="teacher-table__actions">
+                              <Link className="teacher-link-inline" to={`/app/teacher/classes/${classRoom.id}`}>
+                                Open
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </section>
 
               <aside className="teacher-stack">
@@ -179,20 +159,84 @@ export default function TeacherDashboardPage() {
                   onSubmit={submit}
                 />
                 <section className="teacher-panel teacher-stack">
-                  <h2>Attention feed</h2>
-                  {insights.length ? insights.map((item) => (
+                  <div className="teacher-section-head">
+                    <div>
+                      <h2>Review queue</h2>
+                    </div>
+                  </div>
+                  {attentionFeed.length ? attentionFeed.map((item) => (
                     <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
                       <div className={`teacher-feed-item__icon ${item.tone}`}>
                         {item.tone === 'warning' ? <AlertTriangle size={16} /> : item.tone === 'success' ? <BookOpen size={16} /> : <Megaphone size={16} />}
                       </div>
-                      <div className="teacher-stack" style={{ gap: 4 }}>
-                        <strong>{item.title}</strong>
-                        <div className="teacher-muted">{item.body}</div>
+                      <div className="teacher-stack" style={{ gap: 2 }}>
+                        <strong className="teacher-truncate">{item.title}</strong>
+                        <div className="teacher-muted teacher-wrap">{item.body}</div>
                       </div>
                     </div>
-                  )) : <div className="teacher-empty">Class activity will show here once your first class is active.</div>}
+                  )) : <div className="teacher-empty">No classes need attention.</div>}
                 </section>
               </aside>
+            </div>
+
+            <div className="teacher-command-grid">
+              <section className="teacher-panel teacher-stack">
+                <div className="teacher-section-head">
+                  <div>
+                    <h2>Homework queue</h2>
+                  </div>
+                  <Link className="teacher-button ghost" to="/app/teacher/homework">
+                    Homework tracker
+                  </Link>
+                </div>
+                <div className="teacher-table-wrap">
+                  <table className="teacher-table teacher-table--compact">
+                    <thead>
+                      <tr>
+                        <th>Class</th>
+                        <th>Pending</th>
+                        <th>Homework</th>
+                        <th>Students</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {busiestClasses.map((classRoom) => (
+                        <tr key={classRoom.id}>
+                          <td>
+                            <div className="teacher-table__title">{classRoom.name}</div>
+                            <div className="teacher-table__meta">{classRoom.subject}</div>
+                          </td>
+                          <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
+                          <td>{classRoom.assignmentCount}</td>
+                          <td>{classRoom.studentCount}</td>
+                          <td>
+                            <div className="teacher-table__actions">
+                              <Link className="teacher-link-inline" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>
+                                Manage
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section className="teacher-panel teacher-stack">
+                <div className="teacher-section-head">
+                  <div>
+                    <h2>Next steps</h2>
+                  </div>
+                </div>
+                <div className="teacher-next-grid">
+                  <ActionLink icon={<Users size={16} />} title="Students" body="Roster and analytics" to="/app/teacher/students" />
+                  <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Prepare source material" to="/app/teacher/worksheets" />
+                  <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post an update" to="/app/teacher/announcements" />
+                  <ActionLink icon={<ClipboardList size={16} />} title="Lesson plans" body="Plan reteach blocks" to="/app/teacher/lesson-plans" />
+                </div>
+              </section>
             </div>
           </>
         )}
@@ -223,7 +267,6 @@ function CreateClassCard({
       <div className="teacher-section-head">
         <div>
           <h2>Create class</h2>
-          <p className="teacher-muted">New classes open with a live join code and ready homework tabs.</p>
         </div>
       </div>
       <form className="teacher-form" onSubmit={onSubmit}>
@@ -242,87 +285,91 @@ function CreateClassCard({
   );
 }
 
-function MetricCard({
-  label,
-  value,
-  tone,
+function MetricStrip({
+  items,
 }: {
-  label: string;
-  value: string | number;
-  tone: 'primary' | 'neutral' | 'warning' | 'success';
+  items: Array<{ label: string; value: string | number; tone: 'primary' | 'success' | 'warning' | 'neutral' }>;
 }) {
   return (
-    <div className={`teacher-metric-card tone-${tone}`}>
-      <div className="teacher-metric-card__label">{label}</div>
-      <div className="teacher-metric-card__value">{value}</div>
+    <div className="teacher-metric-grid">
+      {items.map((item) => (
+        <div className={`teacher-metric-card tone-${item.tone}`} key={item.label}>
+          <div className="teacher-metric-card__label">{item.label}</div>
+          <div className="teacher-metric-card__value">{item.value}</div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function InlineStat({
-  label,
-  value,
-  accent = 'neutral',
-}: {
-  label: string;
-  value: string | number;
-  accent?: 'neutral' | 'warning' | 'success';
-}) {
+function PageHeader({ title, caption }: { title: string; caption?: string }) {
   return (
-    <div className={`teacher-inline-stat accent-${accent}`}>
-      <strong>{value}</strong>
-      <span>{label}</span>
+    <div className="teacher-page-head">
+      <div>
+        <h1>{title}</h1>
+        {caption ? <p className="teacher-muted">{caption}</p> : null}
+      </div>
     </div>
   );
 }
 
-function ActionCard({
+function ActionLink({
   icon,
   title,
   body,
+  to,
 }: {
   icon: JSX.Element;
   title: string;
   body: string;
+  to: string;
 }) {
   return (
-    <div className="teacher-card teacher-card--action">
-      {icon}
-      <h3>{title}</h3>
-      <p className="teacher-muted">{body}</p>
-    </div>
+    <Link className="teacher-card teacher-card--action" to={to}>
+      <div className="teacher-card__icon">{icon}</div>
+      <div className="teacher-stack" style={{ gap: 2 }}>
+        <strong>{title}</strong>
+        <span className="teacher-muted">{body}</span>
+      </div>
+      <ArrowRight size={16} />
+    </Link>
   );
 }
 
 function buildDashboardFeed(rows: TeacherClassRow[]) {
-  const items = rows.flatMap((classRoom) => {
-    const feed = [];
-    if ((classRoom.pendingSubmissionsCount ?? 0) > 0) {
-      feed.push({
-        tone: 'warning' as const,
-        title: `${classRoom.name} needs review`,
-        body: `${classRoom.pendingSubmissionsCount} submissions are still waiting in the queue.`,
-        rank: (classRoom.pendingSubmissionsCount ?? 0) + 10,
-      });
-    }
-    if ((classRoom.assignmentCount ?? 0) > 0) {
-      feed.push({
-        tone: 'success' as const,
-        title: `${classRoom.name} has live work`,
-        body: `${classRoom.assignmentCount} homework item${classRoom.assignmentCount === 1 ? '' : 's'} are already in circulation.`,
-        rank: classRoom.assignmentCount,
-      });
-    }
-    if (classRoom.joinCodeEnabled && classRoom.joinCode) {
-      feed.push({
-        tone: 'neutral' as const,
-        title: `${classRoom.name} join code is ready`,
-        body: `Share ${classRoom.joinCode} with students when you are ready to enroll them.`,
-        rank: 1,
-      });
-    }
-    return feed;
-  });
+  return rows
+    .flatMap((classRoom) => {
+      const items = [];
+      if ((classRoom.pendingSubmissionsCount ?? 0) > 0) {
+        items.push({
+          tone: 'warning' as const,
+          title: classRoom.name,
+          body: `${classRoom.pendingSubmissionsCount} submissions waiting for review.`,
+          score: (classRoom.pendingSubmissionsCount ?? 0) + 10,
+        });
+      }
+      if (classRoom.joinCodeEnabled && classRoom.joinCode) {
+        items.push({
+          tone: 'neutral' as const,
+          title: `${classRoom.name} join code`,
+          body: `${classRoom.joinCode} is ready to share.`,
+          score: 2,
+        });
+      }
+      if (classRoom.assignmentCount > 0) {
+        items.push({
+          tone: 'success' as const,
+          title: `${classRoom.name} live work`,
+          body: `${classRoom.assignmentCount} homework item${classRoom.assignmentCount === 1 ? '' : 's'} already posted.`,
+          score: classRoom.assignmentCount,
+        });
+      }
+      return items;
+    })
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 6);
+}
 
-  return items.sort((a, b) => b.rank - a.rank).slice(0, 7);
+function formatGradeLabel(value: string | null | undefined) {
+  return value ? value.replace('CLASS_', 'Class ') : 'Mixed grade';
 }

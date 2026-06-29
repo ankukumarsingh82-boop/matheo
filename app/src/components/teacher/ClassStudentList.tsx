@@ -53,11 +53,10 @@ export default function ClassStudentList({
         <div className="teacher-section-head">
           <div>
             <h2>Roster</h2>
-            <p className="teacher-muted">Search, add, and open student analytics without leaving the class workspace.</p>
           </div>
           <label className="teacher-toolbar-search">
             <Search size={16} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search enrolled students" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search students" />
           </label>
         </div>
 
@@ -73,7 +72,7 @@ export default function ClassStudentList({
                     <td>{student.gradeLevel?.replace('CLASS_', 'Class ') ?? '—'}</td>
                     <td>
                       <Link className="teacher-link-inline" to={`/app/teacher/classes/${classId}/students/${student.id}`}>
-                        Open
+                        Open analytics
                       </Link>
                     </td>
                     <td>
@@ -94,7 +93,6 @@ export default function ClassStudentList({
           <div className="teacher-section-head">
             <div>
               <h2>Join code</h2>
-              <p className="teacher-muted">Share this code or link so students can join the class.</p>
             </div>
           </div>
           <div className="teacher-join-card">
@@ -117,7 +115,7 @@ export default function ClassStudentList({
         <section className="teacher-panel teacher-stack">
           <h2>Add student</h2>
           <form className="teacher-form" onSubmit={submit}>
-            <input value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="Student email or id" />
+            <input value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="Email or student id" />
             <button className="teacher-button" type="submit" disabled={add.isPending}>
               <UserPlus size={16} /> Add student
             </button>
