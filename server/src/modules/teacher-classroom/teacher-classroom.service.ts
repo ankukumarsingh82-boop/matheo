@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
+  AnswerCopyKind,
   AssignmentKind,
   AssignmentStatus,
   AssignmentSubmissionStatus,
@@ -17,6 +18,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AiService } from '../../infrastructure/ai/ai.service';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
@@ -42,7 +44,11 @@ type Requester = {
 export class TeacherClassroomService {
   private readonly logger = new Logger(TeacherClassroomService.name);
 
-  constructor(private readonly prisma: PrismaService, private readonly ai?: AiService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ai?: AiService,
+    private readonly storage?: StorageService,
+  ) {}
 
   async listClasses(userId: string) {
     const requester = await this.getRequester(userId);
@@ -118,6 +124,9 @@ export class TeacherClassroomService {
           subject: dto.subject ?? 'math',
           gradeLevel: dto.gradeLevel,
           section: dto.section,
+          currentChapter: dto.currentChapter,
+          currentTopic: dto.currentTopic ?? dto.currentChapter,
+          syllabusProgress: dto.syllabusProgress,
           description: dto.description,
           joinCode,
         },
@@ -771,6 +780,8 @@ export class TeacherClassroomService {
           kind: copy.kind,
           fileUrl: copy.fileUrl,
           fileName: copy.fileName,
+          mimeType: copy.mimeType,
+          sizeBytes: copy.sizeBytes,
           textContent: copy.textContent,
           ocrText: copy.ocrText,
         })),
@@ -871,6 +882,9 @@ export class TeacherClassroomService {
       subject: classRoom.subject,
       gradeLevel: classRoom.gradeLevel,
       section: classRoom.section,
+      currentChapter: classRoom.currentChapter,
+      currentTopic: classRoom.currentTopic,
+      syllabusProgress: classRoom.syllabusProgress,
       teacher: classRoom.teacher,
     };
   }
@@ -883,6 +897,210 @@ export class TeacherClassroomService {
       where: { classId_studentId: { classId: classRoom.id, studentId: userId } },
       create: { classId: classRoom.id, studentId: userId, status: ClassEnrollmentStatus.ACTIVE },
       update: { status: ClassEnrollmentStatus.ACTIVE, archivedAt: null },
+    });
+  }
+
+  async listStudentClasses(userId: string) {
+    const requester = await this.getRequester(userId);
+    if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
+
+    const enrollments = await this.prisma.classEnrollment.findMany({
+      where: { studentId: userId, status: ClassEnrollmentStatus.ACTIVE },
+      orderBy: { joinedAt: 'desc' },
+      include: {
+        classRoom: {
+          include: {
+            teacher: { select: { id: true, name: true } },
+            _count: { select: { announcements: true } },
+            assignments: {
+              where: { status: { in: [AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED] } },
+              select: {
+                id: true,
+                submissions: {
+                  where: { studentId: userId },
+                  select: { status: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return enrollments.map(({ classRoom }) => ({
+      id: classRoom.id,
+      name: classRoom.name,
+      subject: classRoom.subject,
+      gradeLevel: classRoom.gradeLevel,
+      section: classRoom.section,
+      currentChapter: classRoom.currentChapter,
+      currentTopic: classRoom.currentTopic,
+      syllabusProgress: classRoom.syllabusProgress,
+      teacher: classRoom.teacher,
+      announcementCount: classRoom._count.announcements,
+      assignmentCount: classRoom.assignments.length,
+      pendingAssignmentCount: classRoom.assignments.filter((assignment) => {
+        const status = assignment.submissions[0]?.status;
+        return status !== AssignmentSubmissionStatus.SUBMITTED && status !== AssignmentSubmissionStatus.GRADED && status !== AssignmentSubmissionStatus.RETURNED;
+      }).length,
+    }));
+  }
+
+  async getStudentClass(userId: string, classId: string) {
+    const requester = await this.getRequester(userId);
+    if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
+    await this.assertStudentInClass(classId, userId);
+
+    const classRoom = await this.prisma.teacherClass.findUniqueOrThrow({
+      where: { id: classId },
+      include: {
+        teacher: { select: { id: true, name: true } },
+        announcements: {
+          where: {
+            OR: [
+              { expiresAt: null },
+              { expiresAt: { gt: new Date() } },
+            ],
+          },
+          orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
+        },
+        assignments: {
+          where: { status: { in: [AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED] } },
+          orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+          include: {
+            submissions: {
+              where: { studentId: userId },
+              include: { answerCopies: true },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      classRoom: {
+        id: classRoom.id,
+        name: classRoom.name,
+        subject: classRoom.subject,
+        gradeLevel: classRoom.gradeLevel,
+        section: classRoom.section,
+        currentChapter: classRoom.currentChapter,
+        currentTopic: classRoom.currentTopic,
+        syllabusProgress: classRoom.syllabusProgress,
+        teacher: classRoom.teacher,
+      },
+      announcements: classRoom.announcements,
+      assignments: classRoom.assignments.map((assignment) => {
+        const submission = assignment.submissions[0] ?? null;
+        return {
+          id: assignment.id,
+          title: assignment.title,
+          instructions: assignment.instructions,
+          kind: assignment.kind,
+          status: assignment.status,
+          totalMarks: assignment.totalMarks,
+          dueAt: assignment.dueAt,
+          publishedAt: assignment.publishedAt,
+          fileUrl: assignment.fileUrl,
+          fileName: assignment.fileName,
+          submission: submission ? {
+            id: submission.id,
+            status: submission.status,
+            answerText: submission.answerText,
+            submittedAt: submission.submittedAt,
+            marksScored: submission.marksScored,
+            maxMarks: submission.maxMarks,
+            teacherNote: submission.teacherNote,
+            answerCopies: submission.answerCopies.map((copy) => ({
+              id: copy.id,
+              kind: copy.kind,
+              fileUrl: copy.fileUrl,
+              fileName: copy.fileName,
+              mimeType: copy.mimeType,
+              sizeBytes: copy.sizeBytes,
+              ocrText: copy.ocrText,
+              textContent: copy.textContent,
+            })),
+          } : null,
+        };
+      }),
+    };
+  }
+
+  async submitStudentAssignment(
+    userId: string,
+    classId: string,
+    assignmentId: string,
+    payload: { answerText?: string; file?: Express.Multer.File },
+  ) {
+    const requester = await this.getRequester(userId);
+    if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
+    await this.assertStudentInClass(classId, userId);
+
+    const assignment = await this.prisma.classAssignment.findFirst({
+      where: { id: assignmentId, classId, status: { in: [AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED] } },
+      select: { id: true, totalMarks: true },
+    });
+    if (!assignment) throw new NotFoundException('Assignment not found');
+
+    const answerText = payload.answerText?.trim() ?? '';
+    const file = payload.file;
+    if (!answerText && !file) throw new BadRequestException('Answer text or file is required');
+
+    let savedFile: { key: string; url: string; sizeBytes: number } | null = null;
+    if (file) {
+      const isPdf = file.mimetype === 'application/pdf';
+      const isImage = /^image\/(png|jpeg|jpg|webp)$/i.test(file.mimetype);
+      if (!isPdf && !isImage) throw new BadRequestException('Only PDF or image submissions are allowed');
+      const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const blobKey = `student-submissions/${classId}/${assignmentId}/${userId}/${Date.now()}-${safeName}`;
+      savedFile = await this.storage?.save(file.buffer, blobKey, { contentType: file.mimetype }) ?? null;
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const submission = await tx.assignmentSubmission.upsert({
+        where: { assignmentId_studentId: { assignmentId, studentId: userId } },
+        create: {
+          assignmentId,
+          studentId: userId,
+          status: AssignmentSubmissionStatus.SUBMITTED,
+          answerText: answerText || null,
+          maxMarks: assignment.totalMarks,
+          submittedAt: new Date(),
+        },
+        update: {
+          status: AssignmentSubmissionStatus.SUBMITTED,
+          answerText: answerText || undefined,
+          maxMarks: assignment.totalMarks,
+          submittedAt: new Date(),
+        },
+      });
+
+      if (savedFile && file) {
+        await tx.studentAnswerCopy.create({
+          data: {
+            submissionId: submission.id,
+            uploadedById: userId,
+            kind: file.mimetype === 'application/pdf' ? AnswerCopyKind.PDF : AnswerCopyKind.IMAGE,
+            blobKey: savedFile.key,
+            fileUrl: savedFile.url,
+            fileName: file.originalname,
+            mimeType: file.mimetype,
+            sizeBytes: savedFile.sizeBytes,
+            ocrText: null,
+            textContent: answerText || null,
+            metadata: this.jsonValue({ uploadedFrom: 'student-classroom' }),
+          },
+        });
+      }
+
+      return tx.assignmentSubmission.findUniqueOrThrow({
+        where: { id: submission.id },
+        include: {
+          answerCopies: true,
+          student: { select: { id: true, name: true, email: true, gradeLevel: true } },
+        },
+      });
     });
   }
 
@@ -1467,6 +1685,9 @@ export class TeacherClassroomService {
     subject: string;
     gradeLevel: GradeLevel | null;
     section: string | null;
+    currentChapter?: string | null;
+    currentTopic?: string | null;
+    syllabusProgress?: number | null;
     joinCode?: string | null;
     joinCodeEnabled?: boolean;
     updatedAt: Date;
@@ -1483,6 +1704,9 @@ export class TeacherClassroomService {
       subject: classRoom.subject,
       gradeLevel: classRoom.gradeLevel,
       section: classRoom.section,
+      currentChapter: classRoom.currentChapter ?? null,
+      currentTopic: classRoom.currentTopic ?? null,
+      syllabusProgress: classRoom.syllabusProgress ?? null,
       studentCount: classRoom._count.enrollments,
       assignmentCount: classRoom._count.assignments,
       activeHomeworkCount: classRoom.activeHomeworkCount ?? 0,

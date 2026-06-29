@@ -34,6 +34,7 @@ type DemoClassSeed = {
   code: string;
   topic: string;
   chapter: string;
+  progress: number;
 };
 
 type DemoTeacherSeed = {
@@ -49,12 +50,12 @@ const teacherSeeds: DemoTeacherSeed[] = [
     name: 'Kavita Sharma',
     email: 'kavita.teacher@vedora.demo',
     classes: [
-      { id: 'relations-functions', name: 'Class 12A Relations and Functions', code: 'VED-12RF', topic: 'Relations and Functions', chapter: 'Relations and Functions' },
-      { id: 'inverse-trigonometry', name: 'Class 12B Inverse Trigonometry', code: 'VED-12IT', topic: 'Inverse Trigonometric Functions', chapter: 'Inverse Trigonometric Functions' },
-      { id: 'matrices', name: 'Class 12C Matrices', code: 'VED-12MT', topic: 'Matrices', chapter: 'Matrices' },
-      { id: 'determinants', name: 'Class 12D Determinants', code: 'VED-12DT', topic: 'Determinants', chapter: 'Determinants' },
-      { id: 'continuity-differentiability', name: 'Class 12E Continuity and Differentiability', code: 'VED-12CD', topic: 'Continuity and Differentiability', chapter: 'Continuity and Differentiability' },
-      { id: 'applications-derivatives', name: 'Class 12F Applications of Derivatives', code: 'VED-12AD', topic: 'Applications of Derivatives', chapter: 'Applications of Derivatives' },
+      { id: 'relations-functions', name: 'Class 12A', code: 'VED-12RF', topic: 'Relations and Functions', chapter: 'Relations and Functions', progress: 26 },
+      { id: 'inverse-trigonometry', name: 'Class 12B', code: 'VED-12IT', topic: 'Inverse Trigonometric Functions', chapter: 'Inverse Trigonometric Functions', progress: 34 },
+      { id: 'matrices', name: 'Class 12C', code: 'VED-12MT', topic: 'Matrices', chapter: 'Matrices', progress: 41 },
+      { id: 'determinants', name: 'Class 12D', code: 'VED-12DT', topic: 'Determinants', chapter: 'Determinants', progress: 49 },
+      { id: 'continuity-differentiability', name: 'Class 12E', code: 'VED-12CD', topic: 'Continuity and Differentiability', chapter: 'Continuity and Differentiability', progress: 58 },
+      { id: 'applications-derivatives', name: 'Class 12F', code: 'VED-12AD', topic: 'Applications of Derivatives', chapter: 'Applications of Derivatives', progress: 66 },
     ],
   },
   {
@@ -62,12 +63,12 @@ const teacherSeeds: DemoTeacherSeed[] = [
     name: 'Raghav Menon',
     email: 'raghav.teacher@vedora.demo',
     classes: [
-      { id: 'integrals', name: 'Class 12A Integrals', code: 'VED-12IG', topic: 'Integrals', chapter: 'Integrals' },
-      { id: 'applications-integrals', name: 'Class 12B Applications of Integrals', code: 'VED-12AI', topic: 'Applications of Integrals', chapter: 'Applications of Integrals' },
-      { id: 'differential-equations', name: 'Class 12C Differential Equations', code: 'VED-12DE', topic: 'Differential Equations', chapter: 'Differential Equations' },
-      { id: 'vector-algebra', name: 'Class 12D Vector Algebra', code: 'VED-12VA', topic: 'Vector Algebra', chapter: 'Vector Algebra' },
-      { id: 'three-dimensional-geometry', name: 'Class 12E Three Dimensional Geometry', code: 'VED-123D', topic: 'Three Dimensional Geometry', chapter: 'Three Dimensional Geometry' },
-      { id: 'probability', name: 'Class 12F Probability', code: 'VED-12PB', topic: 'Probability', chapter: 'Probability' },
+      { id: 'integrals', name: 'Class 12A', code: 'VED-12IG', topic: 'Integrals', chapter: 'Integrals', progress: 63 },
+      { id: 'applications-integrals', name: 'Class 12B', code: 'VED-12AI', topic: 'Applications of Integrals', chapter: 'Applications of Integrals', progress: 68 },
+      { id: 'differential-equations', name: 'Class 12C', code: 'VED-12DE', topic: 'Differential Equations', chapter: 'Differential Equations', progress: 72 },
+      { id: 'vector-algebra', name: 'Class 12D', code: 'VED-12VA', topic: 'Vector Algebra', chapter: 'Vector Algebra', progress: 77 },
+      { id: 'three-dimensional-geometry', name: 'Class 12E', code: 'VED-123D', topic: 'Three Dimensional Geometry', chapter: 'Three Dimensional Geometry', progress: 81 },
+      { id: 'probability', name: 'Class 12F', code: 'VED-12PB', topic: 'Probability', chapter: 'Probability', progress: 86 },
     ],
   },
 ];
@@ -704,9 +705,11 @@ async function seedClassArtifacts(
         attemptId: null,
         uploadedById: student.id,
         kind: AnswerCopyKind.PDF,
+        blobKey: `answer-copies/${currentAssignmentId}/${student.id}.pdf`,
         fileUrl: `https://vedora.demo/answer-copies/${currentAssignmentId}/${student.id}.pdf`,
         fileName: `${slug(student.name)}-${slug(classSeed.id)}.pdf`,
         mimeType: 'application/pdf',
+        sizeBytes: 248000 + (studentIndex * 3200),
         textContent: `${student.name} handwritten copy for ${classSeed.topic}.`,
         ocrText: `OCR summary for ${student.name} on ${classSeed.topic}.`,
         pageCount: 2,
@@ -823,6 +826,9 @@ async function seedClassArtifacts(
       subject: 'math',
       gradeLevel: GradeLevel.CLASS_12,
       section,
+      currentChapter: classSeed.chapter,
+      currentTopic: classSeed.topic,
+      syllabusProgress: classSeed.progress,
       description: `${classSeed.topic} live demo class in Vedora.`,
       joinCode: classSeed.code,
       joinCodeEnabled: true,
@@ -837,6 +843,9 @@ async function seedClassArtifacts(
       subject: 'math',
       gradeLevel: GradeLevel.CLASS_12,
       section,
+      currentChapter: classSeed.chapter,
+      currentTopic: classSeed.topic,
+      syllabusProgress: classSeed.progress,
       description: `${classSeed.topic} live demo class in Vedora.`,
       joinCode: classSeed.code,
       joinCodeEnabled: true,

@@ -315,6 +315,9 @@ export type TeacherClassRow = {
   subject: string;
   gradeLevel: string | null;
   section: string | null;
+  currentChapter?: string | null;
+  currentTopic?: string | null;
+  syllabusProgress?: number | null;
   studentCount: number;
   assignmentCount: number;
   pendingSubmissionsCount?: number;
@@ -432,6 +435,8 @@ export type AssignmentSubmissionRow = {
     kind: string;
     fileUrl: string | null;
     fileName: string | null;
+    mimeType?: string | null;
+    sizeBytes?: number | null;
     textContent: string | null;
     ocrText: string | null;
   }>;
@@ -462,6 +467,8 @@ export type TeacherStudentAnalytics = {
       kind: string;
       fileUrl: string | null;
       fileName: string | null;
+      mimeType?: string | null;
+      sizeBytes?: number | null;
       textContent: string | null;
       ocrText: string | null;
     }>;
@@ -494,11 +501,84 @@ export type JoinCodePreview = {
   subject: string;
   gradeLevel: string | null;
   section: string | null;
+  currentChapter?: string | null;
+  currentTopic?: string | null;
+  syllabusProgress?: number | null;
   teacher: { id: string; name: string };
 };
 
+export type StudentClassSummary = {
+  id: string;
+  name: string;
+  subject: string;
+  gradeLevel: string | null;
+  section: string | null;
+  currentChapter?: string | null;
+  currentTopic?: string | null;
+  syllabusProgress?: number | null;
+  teacher: { id: string; name: string };
+  announcementCount: number;
+  assignmentCount: number;
+  pendingAssignmentCount: number;
+};
+
+export type StudentClassPortal = {
+  classRoom: {
+    id: string;
+    name: string;
+    subject: string;
+    gradeLevel: string | null;
+    section: string | null;
+    currentChapter?: string | null;
+    currentTopic?: string | null;
+    syllabusProgress?: number | null;
+    teacher: { id: string; name: string };
+  };
+  announcements: ClassAnnouncement[];
+  assignments: Array<{
+    id: string;
+    title: string;
+    instructions: string;
+    kind: string;
+    status: string;
+    totalMarks: number | null;
+    dueAt: string | null;
+    publishedAt: string | null;
+    fileUrl: string | null;
+    fileName: string | null;
+    submission: {
+      id: string;
+      status: string;
+      answerText: string | null;
+      submittedAt: string | null;
+      marksScored: number | null;
+      maxMarks: number | null;
+      teacherNote: string | null;
+      answerCopies: Array<{
+        id: string;
+        kind: string;
+        fileUrl: string | null;
+        fileName: string | null;
+        mimeType?: string | null;
+        sizeBytes?: number | null;
+        ocrText: string | null;
+        textContent: string | null;
+      }>;
+    } | null;
+  }>;
+};
+
 export const fetchTeacherClasses = () => get<TeacherClassRow[]>('/teacher/classes');
-export const createTeacherClass = (body: { name: string; subject?: string; gradeLevel?: string; section?: string; description?: string }) =>
+export const createTeacherClass = (body: {
+  name: string;
+  subject?: string;
+  gradeLevel?: string;
+  section?: string;
+  description?: string;
+  currentChapter?: string;
+  currentTopic?: string;
+  syllabusProgress?: number;
+}) =>
   post<TeacherClassRow>('/teacher/classes', body);
 export const fetchTeacherClass = (classId: string) => get<TeacherClassRow>(`/teacher/classes/${classId}`);
 export const fetchClassStudents = (classId: string) => get<StudentRow[]>(`/teacher/classes/${classId}/students`);
@@ -587,6 +667,12 @@ export const generateClassLessonPlan = (classId: string, body: {
 }) => post<LessonPlanDraft>(`/teacher/classes/${classId}/lesson-plans/generate`, body);
 export const fetchAssignmentSubmissions = (classId: string, assignmentId: string) =>
   get<AssignmentSubmissionRow[]>(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions`);
+export const gradeClassSubmission = (classId: string, assignmentId: string, submissionId: string, body: {
+  marksScored?: number | null;
+  maxMarks?: number | null;
+  teacherNote?: string | null;
+}) =>
+  patch<AssignmentSubmissionRow>(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/grade`, body);
 export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
   get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
 export const fetchClassAnnouncements = (classId: string) =>
@@ -607,6 +693,10 @@ export const updateClassJoinCode = (classId: string, body: { enabled: boolean; e
   patch<{ joinCode: string; joinCodeEnabled: boolean; joinCodeExpiresAt: string | null }>(`/teacher/classes/${classId}/join-code`, body);
 export const previewClassJoinCode = (joinCode: string) => get<JoinCodePreview>(`/classes/join-code/${joinCode}`);
 export const joinClassByCode = (joinCode: string) => post(`/classes/join-code/${joinCode}/join`, {});
+export const fetchStudentClasses = () => get<StudentClassSummary[]>('/student/classes');
+export const fetchStudentClassPortal = (classId: string) => get<StudentClassPortal>(`/student/classes/${classId}`);
+export const submitStudentAssignment = (classId: string, assignmentId: string, body: FormData) =>
+  post(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
 
 // ===== 단건 조회 =====
 export type WrongNoteDetail = WrongNoteCard & { similar: Array<{ id: string; source: string; difficulty: string }> };

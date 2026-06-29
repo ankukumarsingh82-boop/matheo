@@ -12,7 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
+import { diskStorage, memoryStorage } from 'multer';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -352,5 +352,33 @@ export class ClassJoinCodeController {
   @Post(':joinCode/join')
   join(@CurrentUser('id') userId: string, @Param('joinCode') joinCode: string) {
     return this.service.joinByCode(userId, joinCode);
+  }
+}
+
+@UseGuards(JwtAuthGuard)
+@Controller('student/classes')
+export class StudentClassroomController {
+  constructor(private readonly service: TeacherClassroomService) {}
+
+  @Get()
+  listClasses(@CurrentUser('id') userId: string) {
+    return this.service.listStudentClasses(userId);
+  }
+
+  @Get(':classId')
+  getClass(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
+    return this.service.getStudentClass(userId, classId);
+  }
+
+  @Post(':classId/assignments/:assignmentId/submit')
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 16 * 1024 * 1024 } }))
+  submitAssignment(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Body('answerText') answerText?: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return this.service.submitStudentAssignment(userId, classId, assignmentId, { answerText, file });
   }
 }

@@ -1,10 +1,9 @@
 import 'dotenv/config';
+import * as appInsights from 'applicationinsights';
 
 // Application Insights — Azure 모니터링. import 보다 먼저 시작해야 자동 계측이 동작.
 // APPINSIGHTS_CONNECTION_STRING 미설정이면 no-op (안전).
 if (process.env.APPINSIGHTS_CONNECTION_STRING) {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const appInsights = require('applicationinsights');
   appInsights.setup(process.env.APPINSIGHTS_CONNECTION_STRING)
     .setAutoDependencyCorrelation(true)
     .setAutoCollectRequests(true)
@@ -27,6 +26,8 @@ import { ConfigService } from '@nestjs/config';
 import * as Sentry from '@sentry/node';
 import * as promClient from 'prom-client';
 import helmet from 'helmet';
+import * as express from 'express';
+import * as path from 'node:path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
@@ -90,6 +91,8 @@ async function bootstrap() {
 
   // /metrics — Prometheus scrape endpoint (api/v1 prefix 미적용)
   const server = app.getHttpAdapter().getInstance();
+  const localUploadDir = config.get<string>('storage.localDir') ?? './uploads';
+  server.use('/uploads', express.static(path.resolve(process.cwd(), localUploadDir)));
   server.get('/metrics', async (_req: any, res: any) => {
     res.set('Content-Type', promClient.register.contentType);
     res.end(await promClient.register.metrics());

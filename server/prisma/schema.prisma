@@ -1147,6 +1147,9 @@ model TeacherClass {
   subject           String      @default("math")
   gradeLevel        GradeLevel?
   section           String?
+  currentChapter    String?
+  currentTopic      String?
+  syllabusProgress  Float?
   description       String?     @db.Text
   joinCode          String?     @unique
   joinCodeEnabled   Boolean     @default(true)
@@ -1284,9 +1287,11 @@ model StudentAnswerCopy {
   attemptId    String?
   uploadedById String?
   kind         AnswerCopyKind
+  blobKey      String?
   fileUrl      String?
   fileName     String?
   mimeType     String?
+  sizeBytes    Int?
   textContent  String?        @db.Text
   ocrText      String?        @db.Text
   pageCount    Int?

@@ -1,0 +1,8 @@
+ALTER TABLE "TeacherClass"
+  ADD COLUMN IF NOT EXISTS "currentChapter" TEXT,
+  ADD COLUMN IF NOT EXISTS "currentTopic" TEXT,
+  ADD COLUMN IF NOT EXISTS "syllabusProgress" DOUBLE PRECISION;
+
+ALTER TABLE "StudentAnswerCopy"
+  ADD COLUMN IF NOT EXISTS "blobKey" TEXT,
+  ADD COLUMN IF NOT EXISTS "sizeBytes" INTEGER;
