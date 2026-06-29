@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
+import TeacherRoute from './components/TeacherRoute';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 
@@ -24,6 +25,11 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 
 // 메인 sage 앱
 const MainAppPage = lazy(() => import('./pages/MainAppPage'));
+const TeacherDashboardPage = lazy(() => import('./pages/TeacherDashboardPage'));
+const TeacherClassPage = lazy(() => import('./pages/TeacherClassPage'));
+const TeacherStudentAnalyticsPage = lazy(() => import('./pages/TeacherStudentAnalyticsPage'));
+const TeacherWorkspaceSectionPage = lazy(() => import('./pages/TeacherWorkspaceSectionPage'));
+const JoinClassPage = lazy(() => import('./pages/JoinClassPage'));
 
 function PageViewTracker() {
   const location = useLocation();
@@ -59,6 +65,104 @@ export default function App() {
 
           {/* Main sage app — all post-auth UX */}
           <Route
+            path="/app/teacher"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherDashboardPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="classes" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/worksheets"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="worksheets" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/homework"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="homework" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/students"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="students" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/announcements"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="announcements" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/lesson-plans"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherWorkspaceSectionPage section="lesson-plans" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherClassPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId/students/:studentId"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherStudentAnalyticsPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/join-class/:joinCode"
+            element={
+              <ProtectedRoute>
+                <JoinClassPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/app/*"
             element={
               <ProtectedRoute>
@@ -66,21 +170,51 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/teacher"
+            element={<Navigate to="/app/teacher" replace />}
+          />
+          <Route
+            path="/teacher/classes"
+            element={<Navigate to="/app/teacher/classes" replace />}
+          />
+          <Route
+            path="/teacher/worksheets"
+            element={<Navigate to="/app/teacher/worksheets" replace />}
+          />
+          <Route
+            path="/teacher/homework"
+            element={<Navigate to="/app/teacher/homework" replace />}
+          />
+          <Route
+            path="/teacher/students"
+            element={<Navigate to="/app/teacher/students" replace />}
+          />
+          <Route
+            path="/teacher/announcements"
+            element={<Navigate to="/app/teacher/announcements" replace />}
+          />
+          <Route
+            path="/teacher/lesson-plans"
+            element={<Navigate to="/app/teacher/lesson-plans" replace />}
+          />
+          <Route
+            path="/teacher/classes/:classId"
+            element={<LegacyTeacherClassRedirect />}
+          />
+          <Route
+            path="/teacher/classes/:classId/students/:studentId"
+            element={<LegacyTeacherStudentRedirect />}
+          />
+          <Route
+            path="/join-class/:joinCode"
+            element={<LegacyJoinClassRedirect />}
+          />
 
           {/* Root + legacy paths → consolidate to /app */}
           <Route path="/" element={<Navigate to="/app" replace />} />
           <Route path="/student" element={<Navigate to="/app" replace />} />
           <Route path="/parent" element={<Navigate to="/app" replace />} />
-          <Route path="/teacher" element={<Navigate to="/app/teacher" replace />} />
-          <Route path="/teacher/classes" element={<Navigate to="/app/teacher/classes" replace />} />
-          <Route path="/teacher/worksheets" element={<Navigate to="/app/teacher/worksheets" replace />} />
-          <Route path="/teacher/homework" element={<Navigate to="/app/teacher/homework" replace />} />
-          <Route path="/teacher/students" element={<Navigate to="/app/teacher/students" replace />} />
-          <Route path="/teacher/announcements" element={<Navigate to="/app/teacher/announcements" replace />} />
-          <Route path="/teacher/lesson-plans" element={<Navigate to="/app/teacher/lesson-plans" replace />} />
-          <Route path="/teacher/classes/:classId" element={<TeacherClassRedirect />} />
-          <Route path="/teacher/classes/:classId/students/:studentId" element={<TeacherStudentRedirect />} />
-          <Route path="/join-class/:joinCode" element={<JoinClassRedirect />} />
           <Route path="/learn" element={<Navigate to="/app/learn" replace />} />
           <Route path="/learn/:code" element={<LegacyLessonRedirect />} />
           <Route path="/settings" element={<Navigate to="/app/me/settings" replace />} />
@@ -101,20 +235,19 @@ function LegacyLessonRedirect() {
   return <Navigate to={`/app/learn/${code}`} replace />;
 }
 
-function TeacherClassRedirect() {
-  const parts = useLocation().pathname.split('/');
-  const classId = parts[3] ?? '';
-  return <Navigate to={`/app/teacher/classes/${classId}`} replace />;
+function LegacyTeacherClassRedirect() {
+  const { classId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get('tab');
+  return <Navigate to={`/app/teacher/classes/${classId}${tab ? `?tab=${tab}` : ''}`} replace />;
 }
 
-function TeacherStudentRedirect() {
-  const parts = useLocation().pathname.split('/');
-  const classId = parts[3] ?? '';
-  const studentId = parts[5] ?? '';
+function LegacyTeacherStudentRedirect() {
+  const { classId = '', studentId = '' } = useParams();
   return <Navigate to={`/app/teacher/classes/${classId}/students/${studentId}`} replace />;
 }
 
-function JoinClassRedirect() {
-  const joinCode = useLocation().pathname.split('/').pop() || '';
+function LegacyJoinClassRedirect() {
+  const { joinCode = '' } = useParams();
   return <Navigate to={`/app/join-class/${joinCode}`} replace />;
 }

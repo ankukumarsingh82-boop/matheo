@@ -317,11 +317,7 @@ export type TeacherClassRow = {
   section: string | null;
   studentCount: number;
   assignmentCount: number;
-  activeHomeworkCount?: number;
   pendingSubmissionsCount?: number;
-  weakConceptCount?: number;
-  veryWeakConceptCount?: number;
-  announcementCount?: number;
   joinCode?: string | null;
   joinCodeEnabled?: boolean;
   updatedAt: string;
@@ -342,7 +338,6 @@ export type ClassKnowledgeItem = {
 
 export type ClassAssignment = {
   id: string;
-  worksheetDraftId?: string | null;
   title: string;
   instructions: string;
   kind: string;
@@ -414,6 +409,32 @@ export type LessonPlanDraft = {
   homeworkNote: string | null;
   metadata?: Record<string, unknown> | null;
   blocks: LessonPlanBlock[];
+};
+
+export type AssignmentSubmissionRow = {
+  id: string;
+  status: string;
+  answerText: string | null;
+  marksScored: number | null;
+  maxMarks: number | null;
+  teacherNote: string | null;
+  submittedAt: string | null;
+  gradedAt: string | null;
+  updatedAt?: string;
+  student: {
+    id: string;
+    name: string;
+    email: string;
+    gradeLevel: string | null;
+  };
+  answerCopies: Array<{
+    id: string;
+    kind: string;
+    fileUrl: string | null;
+    fileName: string | null;
+    textContent: string | null;
+    ocrText: string | null;
+  }>;
 };
 
 export type ClassAnnouncement = {
@@ -502,7 +523,7 @@ export const fetchClassWorksheets = (classId: string) => get<WorksheetDraft[]>(`
 export const createClassWorksheet = (classId: string, body: {
   title: string;
   sourceKind: string;
-  gradeLevel?: string | null;
+  gradeLevel?: string;
   bookLabel?: string;
   chapterLabel?: string;
   exerciseLabel?: string;
@@ -512,10 +533,10 @@ export const createClassWorksheet = (classId: string, body: {
 export const updateClassWorksheet = (classId: string, worksheetId: string, body: {
   title?: string;
   sourceKind?: string;
-  gradeLevel?: string | null;
   bookLabel?: string | null;
   chapterLabel?: string | null;
   exerciseLabel?: string | null;
+  uploadedFileName?: string | null;
   instructions?: string | null;
   status?: string;
   questions?: WorksheetQuestion[];
@@ -524,7 +545,6 @@ export const generateClassWorksheet = (classId: string, body: {
   title?: string;
   sourceKind?: string;
   gradeLevel?: string;
-  subject?: string;
   bookLabel?: string;
   chapterLabel?: string;
   exerciseLabel?: string;
@@ -542,7 +562,6 @@ export const createClassLessonPlan = (classId: string, body: {
   topic: string;
   gradeLevel?: string | null;
   durationMin?: number;
-  status?: string;
   teachingGoal?: string;
   homeworkNote?: string;
   blocks?: LessonPlanBlock[];
@@ -551,7 +570,7 @@ export const updateClassLessonPlan = (classId: string, lessonPlanId: string, bod
   title?: string;
   topic?: string;
   gradeLevel?: string | null;
-  durationMin?: number;
+  durationMin?: number | null;
   status?: string;
   teachingGoal?: string | null;
   homeworkNote?: string | null;
@@ -566,6 +585,8 @@ export const generateClassLessonPlan = (classId: string, body: {
   homeworkNote?: string;
   teacherNotes?: string;
 }) => post<LessonPlanDraft>(`/teacher/classes/${classId}/lesson-plans/generate`, body);
+export const fetchAssignmentSubmissions = (classId: string, assignmentId: string) =>
+  get<AssignmentSubmissionRow[]>(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions`);
 export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
   get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
 export const fetchClassAnnouncements = (classId: string) =>
@@ -744,7 +765,6 @@ export type UploadAnalysisResult = {
     confidence?: number;
   };
   result: import('./mathHelper').MathHelperSolveResponse;
-  items?: import('./mathHelper').MathHelperOcrSolveItem[];
   savedWrongNote?: boolean;
   message?: string;
 };

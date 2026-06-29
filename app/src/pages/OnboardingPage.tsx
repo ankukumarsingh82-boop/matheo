@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
-import { getHomePathForRole, useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
@@ -160,7 +160,7 @@ export default function OnboardingPage() {
       if (!active) return;
 
       if (session?.completedAt) {
-        navigate(getHomePathForRole(user.role), { replace: true });
+        navigate(user.role === 'TEACHER' || user.role === 'ADMIN' ? '/app/teacher' : '/app', { replace: true });
         return;
       }
 

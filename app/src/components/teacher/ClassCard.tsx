@@ -4,10 +4,9 @@ import type { TeacherClassRow } from '../../lib/queries';
 
 export default function ClassCard({ classRoom }: { classRoom: TeacherClassRow }) {
   return (
-    <Link to={`/app/teacher/classes/${classRoom.id}`} className="teacher-card teacher-class-card">
-      <div className="teacher-card-top">
+    <Link to={`/app/teacher/classes/${classRoom.id}`} className="teacher-card teacher-card--class" style={{ textDecoration: 'none', color: 'inherit' }}>
+      <div className="teacher-card__head">
         <div>
-          <div className="teacher-eyebrow">Class workspace</div>
           <h2>{classRoom.name}</h2>
           <div className="teacher-meta">
             <span className="teacher-chip">{classRoom.gradeLevel?.replace('CLASS_', 'Class ') ?? 'Mixed grade'}</span>
@@ -15,18 +14,16 @@ export default function ClassCard({ classRoom }: { classRoom: TeacherClassRow })
             {classRoom.section ? <span className="teacher-chip">Section {classRoom.section}</span> : null}
           </div>
         </div>
-        <span className="teacher-card-arrow"><ArrowRight size={18} /></span>
+        <ArrowRight size={19} color="var(--teacher-primary)" />
       </div>
-      <div className="teacher-stats">
+      <div className="teacher-stats teacher-stats--compact">
         <div className="teacher-stat"><strong>{classRoom.studentCount}</strong><span><Users size={13} /> Students</span></div>
         <div className="teacher-stat"><strong>{classRoom.assignmentCount}</strong><span><ClipboardList size={13} /> Homework</span></div>
         <div className="teacher-stat"><strong>{classRoom.pendingSubmissionsCount ?? 0}</strong><span><BookOpen size={13} /> Pending</span></div>
       </div>
-      <div className="teacher-card-foot">
-        <span className="teacher-muted">
-          Join code {classRoom.joinCode ?? 'not generated'} · {(classRoom.weakConceptCount ?? 0) + (classRoom.veryWeakConceptCount ?? 0)} weak concepts
-        </span>
-        <span className="teacher-chip subtle">{classRoom.joinCodeEnabled ? 'Open' : 'Paused'}</span>
+      <div className="teacher-inline-summary">
+        <span>{classRoom.joinCode ?? 'Join code pending'}</span>
+        <span>{classRoom.joinCodeEnabled ? 'Live' : 'Paused'}</span>
       </div>
     </Link>
   );
