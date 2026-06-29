@@ -1,6 +1,6 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BookOpen, ClipboardList, FileText, Home, LogOut, Megaphone, Menu, Users, X } from 'lucide-react';
+import { BookOpen, ClipboardList, FileText, Home, LogOut, Megaphone, Menu, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/teacher-dashboard.css';
 
@@ -11,7 +11,8 @@ export type TeacherSectionKey =
   | 'homework'
   | 'students'
   | 'announcements'
-  | 'lesson-plans';
+  | 'lesson-plans'
+  | 'settings';
 
 const navItems: Array<{
   id: TeacherSectionKey;
@@ -26,6 +27,7 @@ const navItems: Array<{
   { id: 'students', label: 'Students', icon: Users, to: '/app/teacher/students' },
   { id: 'announcements', label: 'Announcements', icon: Megaphone, to: '/app/teacher/announcements' },
   { id: 'lesson-plans', label: 'Lesson Plans', icon: FileText, to: '/app/teacher/lesson-plans' },
+  { id: 'settings', label: 'Settings', icon: Settings, to: '/app/teacher/settings' },
 ];
 
 const sectionMeta: Record<TeacherSectionKey, { title: string; navLabel: string }> = {
@@ -36,6 +38,7 @@ const sectionMeta: Record<TeacherSectionKey, { title: string; navLabel: string }
   students: { title: 'Students', navLabel: 'Student roster' },
   announcements: { title: 'Announcements', navLabel: 'Class updates' },
   'lesson-plans': { title: 'Lesson Plans', navLabel: 'Planning queue' },
+  settings: { title: 'Settings', navLabel: 'Teacher profile' },
 };
 
 export default function TeacherShell({
@@ -50,15 +53,6 @@ export default function TeacherShell({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.classList.add('teacher-theme');
-    document.body.classList.add('teacher-theme');
-    return () => {
-      document.documentElement.classList.remove('teacher-theme');
-      document.body.classList.remove('teacher-theme');
-    };
-  }, []);
 
   const activeMeta = sectionMeta[section];
   const userLabel = user?.name?.trim() || user?.email || 'Teacher';
