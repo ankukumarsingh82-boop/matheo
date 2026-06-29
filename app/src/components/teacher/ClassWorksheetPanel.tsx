@@ -1,7 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
-import { FileUp, Printer, Save, Send, Sparkles } from 'lucide-react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { BookOpenCheck, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Plus, Printer, Save, Send, Sparkles, Trash2 } from 'lucide-react';
 import TeacherErrorState from './TeacherErrorState';
+import MathText from '../MathText';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Separator } from '../ui/separator';
+import {
+  addQuestionToCustomPaper,
+  clearCustomQuestionPaper,
+  fetchCustomQuestionPaper,
+  fetchMathHelperChapters,
+  generateChapterTest,
+  type AssessmentDifficulty,
+  type AssessmentQuestionType,
+  type MathHelperAssessmentQuestion,
+  type MathHelperAssessmentResponse,
+} from '../../lib/mathHelper';
 import {
   createAssignmentFromWorksheet,
   fetchClassWorksheets,
@@ -19,12 +35,102 @@ const SOURCE_OPTIONS = [
   { value: 'TEACHER_FREEFORM', label: 'Freeform' },
 ];
 
+const GENERATED_ASSESSMENT_KEY = 'vedora.teacher.generated-assessment';
+const classLevels = [7, 8, 9, 10, 11, 12] as const;
+const countOptions = [5, 10, 15, 20, 25, 30, 40] as const;
+
 type WorksheetEditorState = {
   title: string;
   instructions: string;
   status: string;
   questions: Array<{ id?: string; prompt: string; answer: string; marks: string; questionRef: string; kind: string; sourceLabel: string }>;
 };
+
+type TeacherWorksheetView = 'builder' | 'generated' | 'custom-paper';
+
+type GeneratedAssessmentState = {
+  assessment: MathHelperAssessmentResponse;
+  source: 'chapter';
+};
+
+function backendMessage(error: any) {
+  const message = error?.response?.data?.error?.message
+    ?? error?.response?.data?.message
+    ?? error?.message
+    ?? 'backend error';
+  return typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : message;
+}
+
+function formatQuestionType(value?: string | null) {
+  if (!value) return 'Question';
+  return value
+    .toLowerCase()
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function formatDifficulty(question: MathHelperAssessmentQuestion) {
+  if (question.difficultyTag?.trim()) {
+    return question.difficultyTag.charAt(0).toUpperCase() + question.difficultyTag.slice(1);
+  }
+  return question.difficultyLevel ? `Level ${question.difficultyLevel}` : 'Mixed';
+}
+
+function formatFocusLabel(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return value;
+
+  return trimmed
+    .replace(/^C(\d+)_/i, 'Class $1 ')
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function isGeneratedAssessmentState(value: unknown): value is GeneratedAssessmentState {
+  const candidate = value as GeneratedAssessmentState | null;
+  return !!candidate?.assessment && Array.isArray(candidate.assessment.questions) && candidate.source === 'chapter';
+}
+
+function loadStoredAssessment() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(GENERATED_ASSESSMENT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return isGeneratedAssessmentState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function ConfigSelect({
+  children,
+  label,
+  onChange,
+  value,
+  wide,
+}: {
+  children: ReactNode;
+  label: string;
+  onChange: (value: string) => void;
+  value: number | string;
+  wide?: boolean;
+}) {
+  return (
+    <label className={wide ? 'stitch-test-config-card__field stitch-test-config-card__field--wide' : 'stitch-test-config-card__field'}>
+      <span>{label}</span>
+      <div className="stitch-select-wrap">
+        <select className="stitch-select" onChange={(event) => onChange(event.target.value)} value={value}>
+          {children}
+        </select>
+        <ChevronDown className="stitch-select__icon" size={16} />
+      </div>
+    </label>
+  );
+}
 
 function buildEditorState(worksheet: WorksheetDraft): WorksheetEditorState {
   return {
@@ -66,6 +172,18 @@ export default function ClassWorksheetPanel({
   const [editorState, setEditorState] = useState<WorksheetEditorState | null>(null);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [view, setView] = useState<TeacherWorksheetView>('builder');
+  const [message, setMessage] = useState<string | null>(null);
+  const [chapterClassLevel, setChapterClassLevel] = useState(10);
+  const [chapterCode, setChapterCode] = useState('');
+  const [chapterDifficulty, setChapterDifficulty] = useState<AssessmentDifficulty>('medium');
+  const [chapterQuestionType, setChapterQuestionType] = useState<AssessmentQuestionType>('MCQ');
+  const [chapterQuestionCount, setChapterQuestionCount] = useState(10);
+  const [generatedState, setGeneratedState] = useState<GeneratedAssessmentState | null>(() => loadStoredAssessment());
+  const [addedQuestionIds, setAddedQuestionIds] = useState<Set<string>>(() => new Set());
+
+  const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
+  const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
 
   useEffect(() => {
     if (!worksheets.data?.length) {
@@ -84,6 +202,20 @@ export default function ClassWorksheetPanel({
     () => worksheets.data?.find((worksheet) => worksheet.id === selectedWorksheetId) ?? null,
     [selectedWorksheetId, worksheets.data],
   );
+
+  const chapterOptions = useMemo(
+    () => (chapters.data ?? []).filter((chapter) => chapter.classLevel === chapterClassLevel),
+    [chapters.data, chapterClassLevel],
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!generatedState) {
+      sessionStorage.removeItem(GENERATED_ASSESSMENT_KEY);
+      return;
+    }
+    sessionStorage.setItem(GENERATED_ASSESSMENT_KEY, JSON.stringify(generatedState));
+  }, [generatedState]);
 
   const invalidate = async () => {
     await Promise.all([
@@ -167,6 +299,49 @@ export default function ClassWorksheetPanel({
     onSuccess: invalidate,
   });
 
+  const chapterTest = useMutation({
+    mutationFn: () => generateChapterTest({
+      classLevel: chapterClassLevel,
+      chapterCode,
+      difficulty: chapterDifficulty,
+      questionType: chapterQuestionType,
+      questionCount: chapterQuestionCount,
+    }),
+    onSuccess: (assessment) => {
+      setMessage(null);
+      setGeneratedState({ assessment, source: 'chapter' });
+      setAddedQuestionIds(new Set());
+      setView('generated');
+    },
+    onError: (error: any) => {
+      setMessage(`Could not generate chapter test: ${backendMessage(error)}`);
+    },
+  });
+
+  const addQuestion = useMutation({
+    mutationFn: (question: MathHelperAssessmentQuestion) => addQuestionToCustomPaper({
+      question,
+      assessmentTitle: generatedState?.assessment.title,
+      sourceType: generatedState?.source,
+    }),
+    onSuccess: (result, question) => {
+      setAddedQuestionIds((current) => new Set(current).add(question.questionId));
+      setMessage(result.added ? 'Added to your custom question paper.' : 'That question is already in your custom paper.');
+      qc.invalidateQueries({ queryKey: ['custom-question-paper'] });
+    },
+    onError: (error: any) => {
+      const nextMessage = error?.response?.data?.error?.message ?? error?.response?.data?.message ?? error?.message ?? 'Could not add question.';
+      setMessage(typeof nextMessage === 'string' ? nextMessage : 'Could not add question.');
+    },
+  });
+
+  const clearPaper = useMutation({
+    mutationFn: clearCustomQuestionPaper,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['custom-question-paper'] });
+    },
+  });
+
   const submitGenerate = (event: FormEvent) => {
     event.preventDefault();
     generate.mutate();
@@ -182,8 +357,323 @@ export default function ClassWorksheetPanel({
     setUploadFile(event.target.files?.[0] ?? null);
   };
 
+  const startChapterTest = () => {
+    if (!chapterCode) {
+      setMessage('Choose a chapter before generating the chapter-wise test.');
+      return;
+    }
+    chapterTest.mutate();
+  };
+
+  const deletePaper = () => {
+    if (!customPaper.data?.questions.length || clearPaper.isPending) return;
+    const confirmed = window.confirm('Delete this custom question paper and start fresh? This removes all saved questions from it.');
+    if (confirmed) clearPaper.mutate();
+  };
+
+  const generatedAssessment = generatedState?.assessment;
+  const generatedFocus = generatedAssessment?.revisionFocus.filter(Boolean) ?? [];
+  const customPaperQuestions = customPaper.data?.questions ?? [];
+
   return (
     <div className="teacher-stack">
+      <section className="teacher-panel teacher-stack">
+        <div className="teacher-panel-header">
+          <div>
+            <div className="teacher-eyebrow">Test launchpad</div>
+            <h2>Chapter-wise test and custom paper</h2>
+          </div>
+        </div>
+        <div className="stitch-launchpad__grid">
+          <button
+            className="stitch-launch-card"
+            onClick={() => setView('custom-paper')}
+            type="button"
+          >
+            <div className="stitch-launch-card__title">
+              <LibraryBig size={18} />
+              Custom Question Paper
+            </div>
+            <div className="stitch-launch-card__copy">
+              {`${customPaper.data?.questionCount ?? 0} saved questions from generated tests.`}
+            </div>
+            <div className="stitch-launch-card__cta">Open →</div>
+          </button>
+
+          <div className="stitch-launch-card stitch-test-config-card">
+            <div className="stitch-launch-card__title">
+              <BookOpenCheck size={18} />
+              {chapterTest.isPending ? 'Preparing...' : 'Chapter-wise Test'}
+            </div>
+            <div className="stitch-launch-card__copy">Choose a DB chapter aligned to the selected class.</div>
+            <div className="stitch-test-config-card__grid stitch-test-config-card__grid--chapter">
+              <ConfigSelect label="Class" value={chapterClassLevel} onChange={(value) => { setChapterClassLevel(Number(value)); setChapterCode(''); }}>
+                {classLevels.map((value) => <option key={value} value={value}>{`Class ${value}`}</option>)}
+              </ConfigSelect>
+              <ConfigSelect label="Chapter" value={chapterCode} onChange={setChapterCode} wide>
+                <option value="">{chapters.isLoading ? 'Loading chapters...' : 'Select chapter'}</option>
+                {chapterOptions.map((chapter) => (
+                  <option key={chapter.chapterCode} value={chapter.chapterCode}>
+                    {`${chapter.chapterNumber}. ${chapter.titleEn}`}
+                  </option>
+                ))}
+              </ConfigSelect>
+              <ConfigSelect label="Difficulty" value={chapterDifficulty} onChange={(value) => setChapterDifficulty(value as AssessmentDifficulty)}>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="difficult">Hard</option>
+              </ConfigSelect>
+              <ConfigSelect label="Type" value={chapterQuestionType} onChange={(value) => setChapterQuestionType(value as AssessmentQuestionType)}>
+                <option value="MCQ">MCQ</option>
+                <option value="FREE_RESPONSE">Descriptive</option>
+              </ConfigSelect>
+              <ConfigSelect label="Questions" value={chapterQuestionCount} onChange={(value) => setChapterQuestionCount(Number(value))}>
+                {countOptions.map((value) => <option key={value} value={value}>{value}</option>)}
+              </ConfigSelect>
+            </div>
+            <button
+              className="stitch-launch-card__cta stitch-test-config-card__button"
+              disabled={chapterTest.isPending || !chapterCode}
+              onClick={startChapterTest}
+              type="button"
+            >
+              Generate →
+            </button>
+          </div>
+        </div>
+        {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
+      </section>
+
+      {view === 'generated' && generatedAssessment ? (
+        <div className="stitch-generated-layout">
+          <div className="stitch-generated-rail">
+            <Card className="stitch-generated-summary">
+              <CardHeader className="stitch-generated-summary__header">
+                <div className="stitch-generated-summary__eyebrow">
+                  <Sparkles size={14} />
+                  <span>Assessment overview</span>
+                </div>
+                <CardTitle>{generatedAssessment.title}</CardTitle>
+                <CardDescription>Review the generated set, then save the best questions into your custom paper.</CardDescription>
+              </CardHeader>
+              <CardContent className="stitch-generated-summary__content">
+                <div className="stitch-generated-summary__stats">
+                  <div className="stitch-generated-summary__stat">
+                    <ListChecks size={16} />
+                    <div>
+                      <span>Questions</span>
+                      <strong>{generatedAssessment.questionCount}</strong>
+                    </div>
+                  </div>
+                  <div className="stitch-generated-summary__stat">
+                    <Clock3 size={16} />
+                    <div>
+                      <span>Duration</span>
+                      <strong>{`${generatedAssessment.durationMinutes} min`}</strong>
+                    </div>
+                  </div>
+                  <div className="stitch-generated-summary__stat">
+                    <BookOpenCheck size={16} />
+                    <div>
+                      <span>Class</span>
+                      <strong>{generatedAssessment.classLevel ? `Class ${generatedAssessment.classLevel}` : 'Adaptive mix'}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="stitch-generated-summary__focus">
+                  <div className="stitch-generated-summary__label">Revision focus</div>
+                  {generatedFocus.length ? (
+                    <div className="stitch-generated-summary__chips">
+                      {generatedFocus.map((item) => (
+                        <Badge key={item} variant="outline">{formatFocusLabel(item)}</Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="stitch-empty-inline">No focus tags were returned for this paper.</div>
+                  )}
+                </div>
+
+                <Separator />
+
+                <div className="stitch-generated-summary__actions">
+                  <Button onClick={() => setView('builder')} type="button">Worksheet builder</Button>
+                  <Button onClick={() => setView('custom-paper')} type="button" variant="outline">Open custom paper</Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="stitch-generated-paper">
+            <CardHeader className="stitch-generated-paper__header">
+              <div>
+                <div className="stitch-generated-paper__eyebrow">Question set</div>
+                <CardTitle>{`${generatedAssessment.questionCount} questions`}</CardTitle>
+                <CardDescription>Use Add to move selected questions into your custom paper.</CardDescription>
+              </div>
+              <Badge variant="secondary">Chapter test</Badge>
+            </CardHeader>
+            <Separator />
+            <div className="stitch-generated-paper__scroll">
+              <div className="stitch-generated-paper__list">
+                {generatedAssessment.questions.map((question, index) => (
+                  <Card className="stitch-generated-question" key={question.questionId || `${question.body}-${index}`}>
+                    <CardContent className="stitch-generated-question__content">
+                      <div className="stitch-generated-question__meta">
+                        <Badge variant="accent">{`Q${index + 1}`}</Badge>
+                        <Badge variant="outline">{formatQuestionType(question.questionType)}</Badge>
+                        <Badge variant="outline">{formatDifficulty(question)}</Badge>
+                        <span>{`~${Math.max(1, Math.ceil(question.estimatedTimeSec / 60))} min`}</span>
+                        <Button
+                          disabled={addQuestion.isPending || addedQuestionIds.has(question.questionId)}
+                          onClick={() => addQuestion.mutate(question)}
+                          size="sm"
+                          type="button"
+                          variant={addedQuestionIds.has(question.questionId) ? 'secondary' : 'outline'}
+                        >
+                          {addedQuestionIds.has(question.questionId) ? <Check size={14} /> : <Plus size={14} />}
+                          {addedQuestionIds.has(question.questionId) ? 'Added' : 'Add to custom paper'}
+                        </Button>
+                      </div>
+
+                      <div className="stitch-generated-question__body">
+                        <MathText text={question.body} />
+                      </div>
+
+                      {question.options?.length ? (
+                        <div className="stitch-generated-question__options">
+                          {question.options.map((option, optionIndex) => (
+                            <div className="stitch-generated-question__option" key={`${question.questionId}-${optionIndex}`}>
+                              <span className="stitch-generated-question__option-label">
+                                {String.fromCharCode(65 + optionIndex)}
+                              </span>
+                              <MathText text={option} />
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+      ) : null}
+
+      {view === 'custom-paper' ? (
+        !customPaper.isLoading && customPaperQuestions.length === 0 ? (
+          <section className="teacher-panel teacher-empty">
+            <div className="teacher-eyebrow">Custom paper</div>
+            <h2>No saved questions yet</h2>
+            <p className="teacher-muted">Generate a chapter-wise test and use Add on the questions you want to keep.</p>
+            <div className="teacher-inline-actions">
+              <button className="teacher-button secondary" onClick={() => setView(generatedAssessment ? 'generated' : 'builder')} type="button">
+                Back
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="stitch-generated-layout">
+            <div className="stitch-generated-rail">
+              <Card className="stitch-generated-summary">
+                <CardHeader className="stitch-generated-summary__header">
+                  <div className="stitch-generated-summary__eyebrow">
+                    <LibraryBig size={14} />
+                    <span>Saved paper</span>
+                  </div>
+                  <CardTitle>{customPaper.data?.title ?? 'Custom Question Paper'}</CardTitle>
+                  <CardDescription>Build this paper question-by-question from generated tests.</CardDescription>
+                </CardHeader>
+                <CardContent className="stitch-generated-summary__content">
+                  <div className="stitch-generated-summary__stats">
+                    <div className="stitch-generated-summary__stat">
+                      <ListChecks size={16} />
+                      <div>
+                        <span>Questions</span>
+                        <strong>{customPaper.data?.questionCount ?? 0}</strong>
+                      </div>
+                    </div>
+                    <div className="stitch-generated-summary__stat">
+                      <Clock3 size={16} />
+                      <div>
+                        <span>Practice time</span>
+                        <strong>{`${customPaper.data?.durationMinutes ?? 0} min`}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="stitch-generated-summary__actions">
+                    <Button onClick={() => setView(generatedAssessment ? 'generated' : 'builder')} type="button">
+                      {generatedAssessment ? 'Back to generated test' : 'Back to worksheets'}
+                    </Button>
+                    <Button disabled={clearPaper.isPending} onClick={deletePaper} type="button" variant="destructive">
+                      <Trash2 size={16} />
+                      {clearPaper.isPending ? 'Deleting...' : 'Delete paper'}
+                    </Button>
+                  </div>
+                  {clearPaper.isError ? <div className="stitch-inline-note stitch-inline-note--warning">Could not delete the paper. Try again.</div> : null}
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="stitch-generated-paper">
+              <CardHeader className="stitch-generated-paper__header">
+                <div>
+                  <div className="stitch-generated-paper__eyebrow">Question set</div>
+                  <CardTitle>{customPaper.isLoading ? 'Loading...' : `${customPaperQuestions.length} questions`}</CardTitle>
+                  <CardDescription>Saved permanently to this teacher account.</CardDescription>
+                </div>
+                <Badge variant="secondary">Custom</Badge>
+              </CardHeader>
+              <Separator />
+              <div className="stitch-generated-paper__scroll">
+                <div className="stitch-generated-paper__list">
+                  {customPaperQuestions.map((item, index) => {
+                    const question = item.question;
+                    return (
+                      <Card className="stitch-generated-question" key={item.id}>
+                        <CardContent className="stitch-generated-question__content">
+                          <div className="stitch-generated-question__meta">
+                            <Badge variant="accent">{`Q${index + 1}`}</Badge>
+                            <Badge variant="outline">{formatQuestionType(question.questionType)}</Badge>
+                            <Badge variant="outline">{formatDifficulty(question)}</Badge>
+                            {item.sourceAssessment ? <Badge variant="secondary">{item.sourceAssessment}</Badge> : null}
+                            <span>{`~${Math.max(1, Math.ceil((question.estimatedTimeSec ?? 120) / 60))} min`}</span>
+                          </div>
+
+                          <div className="stitch-generated-question__body">
+                            <MathText text={question.body} />
+                          </div>
+
+                          {question.options?.length ? (
+                            <div className="stitch-generated-question__options">
+                              {question.options.map((option, optionIndex) => (
+                                <div className="stitch-generated-question__option" key={`${item.id}-${optionIndex}`}>
+                                  <span className="stitch-generated-question__option-label">
+                                    {String.fromCharCode(65 + optionIndex)}
+                                  </span>
+                                  <MathText text={option} />
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            </Card>
+          </div>
+        )
+      ) : null}
+
+      {view !== 'builder' ? null : (
       <div className="teacher-two">
         <section className="teacher-panel teacher-stack">
           <div className="teacher-panel-header">
@@ -237,9 +727,11 @@ export default function ClassWorksheetPanel({
           {upload.isError ? <TeacherErrorState error={upload.error} title="Worksheet upload failed" /> : null}
         </section>
       </div>
+      )}
 
       {worksheets.isError ? <TeacherErrorState error={worksheets.error} title="Worksheets could not load" /> : null}
 
+      {view !== 'builder' ? null : (
       <div className="teacher-two teacher-two-balanced">
         <section className="teacher-panel teacher-stack">
           <div className="teacher-panel-header">
@@ -364,6 +856,7 @@ export default function ClassWorksheetPanel({
           )}
         </section>
       </div>
+      )}
     </div>
   );
 }
