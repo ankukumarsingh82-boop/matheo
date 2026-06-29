@@ -458,8 +458,7 @@ export class MathHelperService implements OnModuleInit {
   }
 
   private async persistOfflineUploads(requestId: string, files: Express.Multer.File[]): Promise<OfflineStoredUpload[]> {
-    const dir = this.offlineRequestDir(requestId);
-    await fs.mkdir(dir, { recursive: true });
+    const dir = await this.ensureOfflineRequestDir(requestId);
 
     return Promise.all(files.map(async (file, index) => {
       const safeName = `${index + 1}-${this.sanitizeFileName(file.originalname || 'upload.bin')}`;
@@ -501,13 +500,40 @@ export class MathHelperService implements OnModuleInit {
   }
 
   private async cleanupOfflineUploads(requestId: string) {
-    await fs.rm(this.offlineRequestDir(requestId), { recursive: true, force: true }).catch(() => undefined);
+    const dirs = new Set([
+      this.offlineRequestDir(requestId, this.preferredOfflineBaseDir()),
+      this.offlineRequestDir(requestId, this.fallbackOfflineBaseDir()),
+    ]);
+    await Promise.all([...dirs].map((dir) => fs.rm(dir, { recursive: true, force: true }).catch(() => undefined)));
   }
 
-  private offlineRequestDir(requestId: string) {
-    const baseDir = process.env.STORAGE_LOCAL_DIR
-      ?? path.join(os.tmpdir(), 'mathema-uploads');
+  private offlineRequestDir(requestId: string, baseDir: string) {
     return path.resolve(process.cwd(), baseDir, 'offline-math-helper', requestId);
+  }
+
+  private preferredOfflineBaseDir() {
+    return process.env.STORAGE_LOCAL_DIR
+      ?? this.config.get<string>('storage.localDir')
+      ?? './uploads';
+  }
+
+  private fallbackOfflineBaseDir() {
+    return path.join(os.tmpdir(), 'mathema-uploads');
+  }
+
+  private async ensureOfflineRequestDir(requestId: string) {
+    const primary = this.offlineRequestDir(requestId, this.preferredOfflineBaseDir());
+    try {
+      await fs.mkdir(primary, { recursive: true });
+      return primary;
+    } catch (error) {
+      const code = typeof error === 'object' && error && 'code' in error ? String((error as { code?: unknown }).code) : '';
+      if (code !== 'EACCES' && code !== 'EROFS') throw error;
+      const fallback = this.offlineRequestDir(requestId, this.fallbackOfflineBaseDir());
+      await fs.mkdir(fallback, { recursive: true });
+      this.logger.warn(`Offline uploads fell back from ${primary} to ${fallback}`);
+      return fallback;
+    }
   }
 
   private sanitizeFileName(name: string) {
