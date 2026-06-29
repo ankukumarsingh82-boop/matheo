@@ -1010,6 +1010,13 @@
   text-align: center;
 }
 
+.edvera-main-app .stitch-dashboard-launch-card__subtitle {
+  color: var(--stitch-text-soft);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
 .edvera-main-app .stitch-dashboard-page .stitch-feature-card {
   padding: 22px;
 }

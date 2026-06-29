@@ -18,9 +18,12 @@ import { ReportScreen } from '../components/main/ReportScreen';
 import { SettingsScreen } from '../components/main/SettingsScreen';
 import { UploadProblemScreen } from '../components/main/UploadProblemModal';
 import JoinClassPage from './JoinClassPage';
+import StudentClassesPage from './StudentClassesPage';
 import TeacherClassPage from './TeacherClassPage';
 import TeacherDashboardPage from './TeacherDashboardPage';
+import TeacherSettingsPage from './TeacherSettingsPage';
 import TeacherStudentAnalyticsPage from './TeacherStudentAnalyticsPage';
+import TeacherWorkspaceSectionPage from './TeacherWorkspaceSectionPage';
 import '../styles/onboarding.css';
 import '../styles/main-app.css';
 import '../styles/main-app-polish.css';
@@ -46,6 +49,7 @@ export default function MainAppPage() {
               <Route path="helper" element={<MathHelperScreen />} />
               <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />
               <Route path="mocks/result/:resultId" element={<MockResultDetailScreen />} />
+              <Route path="classes" element={<StudentClassesPage />} />
               <Route path="me" element={<MeScreen />} />
               <Route path="me/settings" element={<SettingsScreen />} />
               <Route path="report" element={<ReportScreen />} />
@@ -64,7 +68,7 @@ export default function MainAppPage() {
                 path="teacher/classes"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="classes" />
                   </TeacherRoute>
                 )}
               />
@@ -72,7 +76,7 @@ export default function MainAppPage() {
                 path="teacher/worksheets"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="worksheets" />
                   </TeacherRoute>
                 )}
               />
@@ -80,7 +84,7 @@ export default function MainAppPage() {
                 path="teacher/homework"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="homework" />
                   </TeacherRoute>
                 )}
               />
@@ -88,7 +92,7 @@ export default function MainAppPage() {
                 path="teacher/students"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="students" />
                   </TeacherRoute>
                 )}
               />
@@ -96,7 +100,7 @@ export default function MainAppPage() {
                 path="teacher/announcements"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="announcements" />
                   </TeacherRoute>
                 )}
               />
@@ -104,7 +108,15 @@ export default function MainAppPage() {
                 path="teacher/lesson-plans"
                 element={(
                   <TeacherRoute>
-                    <TeacherDashboardPage />
+                    <TeacherWorkspaceSectionPage section="lesson-plans" />
+                  </TeacherRoute>
+                )}
+              />
+              <Route
+                path="teacher/settings"
+                element={(
+                  <TeacherRoute>
+                    <TeacherSettingsPage />
                   </TeacherRoute>
                 )}
               />

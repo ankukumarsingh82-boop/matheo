@@ -7,23 +7,38 @@ import {
   Flame,
   Library,
   PenSquare,
+  Users,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { fetchMe, fetchStreak } from '../../lib/queries';
+import { Badge } from '@/components/ui/badge';
+import { fetchMe, fetchStreak, fetchStudentClasses } from '../../lib/queries';
 import { AppScaffold } from './AppScaffold';
 import { TabBar } from './TabBar';
 import { getFirstName, getInitials } from '../../lib/user-name';
+import { deriveClassIdentity } from '../../lib/teacherClassroom';
 
 export function HomeScreen() {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const streak = useQuery({ queryKey: ['streak'], queryFn: fetchStreak });
+  const studentClasses = useQuery({
+    queryKey: ['student-classes'],
+    queryFn: fetchStudentClasses,
+    enabled: me.data?.role === 'STUDENT',
+  });
 
   const firstName = getFirstName(me.data?.name, 'friend');
   const initials = getInitials(me.data?.name);
   const streakDays = streak.data?.days ?? 0;
+  const classPreview = (studentClasses.data ?? []).slice(0, 2);
 
   const launchTiles = [
+    ...(me.data?.role === 'STUDENT' ? [{
+      key: 'classes',
+      title: 'Classes',
+      icon: Users,
+      action: () => navigate('/app/classes'),
+    }] : []),
     {
       key: 'curriculum',
       title: 'Curriculum',
@@ -102,6 +117,38 @@ export function HomeScreen() {
             })}
           </div>
         </div>
+
+        {me.data?.role === 'STUDENT' && classPreview.length ? (
+          <div className="stitch-dashboard-tools">
+            <div className="stitch-section-head stitch-section-head--plain">
+              <h2>Class Feed</h2>
+            </div>
+            <div className="stitch-dashboard-launch-grid">
+              {classPreview.map((classRoom) => {
+                const identity = deriveClassIdentity(classRoom);
+
+                return (
+                  <button
+                    key={classRoom.id}
+                    className="stitch-dashboard-launch-card"
+                    onClick={() => navigate('/app/classes')}
+                    type="button"
+                  >
+                    <span className="stitch-dashboard-launch-card__icon" aria-hidden="true">
+                      <Users size={30} strokeWidth={1.75} />
+                    </span>
+                    <span className="stitch-dashboard-launch-card__title">{identity.className}</span>
+                    <span className="stitch-dashboard-launch-card__subtitle">{identity.currentChapter}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, width: '100%', alignItems: 'center' }}>
+                      <Badge variant="outline">{classRoom.pendingAssignmentCount} pending</Badge>
+                      <span style={{ color: 'var(--stitch-text-soft)', fontSize: 13 }}>{identity.chapterProgress ?? 0}%</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
     </AppScaffold>
   );
