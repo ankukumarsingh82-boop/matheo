@@ -114,7 +114,7 @@ export default function TeacherDashboardPage() {
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
                 </div>
-                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table teacher-scroll-panel--auto" scrollbars="both">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
@@ -190,7 +190,7 @@ export default function TeacherDashboardPage() {
                     </div>
                   </div>
                   {attentionFeed.length ? (
-                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list teacher-scroll-panel--auto">
                       <div className="teacher-stack">
                         {attentionFeed.map((item) => (
                           <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
@@ -218,7 +218,7 @@ export default function TeacherDashboardPage() {
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
                 </div>
-                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table teacher-scroll-panel--auto" scrollbars="both">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>

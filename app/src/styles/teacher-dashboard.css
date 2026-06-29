@@ -1472,14 +1472,26 @@
 }
 
 .teacher-scroll-panel {
-  border: 1px solid var(--teacher-border);
-  border-radius: 16px;
-  background: var(--teacher-surface);
   min-width: 0;
+}
+
+.teacher-scroll-panel .ui-scroll-area__viewport {
+  border-radius: 16px;
 }
 
 .teacher-scroll-panel .ui-scroll-area__viewport > * {
   min-width: 0;
+}
+
+.teacher-scroll-panel--table .ui-scroll-area__viewport > table,
+.teacher-scroll-panel--list .ui-scroll-area__viewport > div {
+  border: 1px solid var(--teacher-border);
+  border-radius: 16px;
+  background: var(--teacher-surface);
+}
+
+.teacher-scroll-panel--table .ui-scroll-area__viewport > table {
+  overflow: hidden;
 }
 
 .teacher-scroll-panel--table {
@@ -1490,9 +1502,22 @@
   height: min(420px, 58vh);
 }
 
+.teacher-scroll-panel--auto {
+  height: auto;
+  max-height: min(360px, 48vh);
+}
+
+.teacher-scroll-panel--auto .ui-scroll-area__viewport {
+  height: auto;
+  max-height: inherit;
+}
+
 .teacher-app .ui-scroll-area__scrollbar {
+  opacity: 1;
   width: 10px;
   padding: 2px;
+  border-radius: 999px;
+  background: var(--stitch-scrollbar-track, rgba(224, 211, 199, 0.2));
 }
 
 .teacher-app .ui-scroll-area__scrollbar--horizontal {
@@ -1506,6 +1531,10 @@
 
 .teacher-app .ui-scroll-area__thumb:hover {
   background: linear-gradient(180deg, var(--stitch-scrollbar-thumb-strong, rgba(88, 64, 49, 0.76)), rgba(125, 91, 69, 0.5));
+}
+
+.teacher-app .ui-scroll-area__corner {
+  background: var(--stitch-scrollbar-track, rgba(224, 211, 199, 0.2));
 }
 
 .teacher-table__cell {
