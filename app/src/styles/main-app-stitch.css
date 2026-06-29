@@ -672,6 +672,8 @@
 .edvera-main-app .stitch-mobile-nav__copy {
   align-items: center;
   display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .edvera-main-app .stitch-mobile-nav__label {
@@ -2926,12 +2928,14 @@
   }
 
   .edvera-main-app .stitch-mobile-nav__label {
+    display: block;
     font-size: 10px;
     max-width: 100%;
     overflow: hidden;
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
+    width: 100%;
   }
 
   .edvera-main-app .stitch-dashboard-toolbar {
