@@ -5,6 +5,7 @@ import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import {
   createAssignmentFromWorksheet,
@@ -44,6 +45,32 @@ type TeacherWorksheetView = 'launchpad' | 'generated' | 'custom-paper';
 type GeneratedAssessmentState = {
   assessment: MathHelperAssessmentResponse;
   source: 'chapter';
+};
+
+type PendingWorksheetDraft = {
+  localId: string;
+  title: string;
+  sourceKind: string;
+  questionCount: number;
+  bookLabel?: string | null;
+  chapterLabel?: string | null;
+  exerciseLabel?: string | null;
+  status: 'saving' | 'generating' | 'failed';
+  retryKind: 'build' | 'upload' | 'generated' | 'custom';
+  errorMessage?: string;
+  uploadFile?: File | null;
+  uploadTitle?: string;
+  payload?: {
+    title?: string;
+    sourceKind?: string;
+    gradeLevel?: string | null;
+    bookLabel?: string;
+    chapterLabel?: string;
+    exerciseLabel?: string;
+    questionRefs?: string;
+    pastedText?: string;
+    questions?: WorksheetQuestion[];
+  };
 };
 
 function backendMessage(error: any) {
@@ -127,6 +154,18 @@ function loadStoredAssessment(storageKey: string) {
   }
 }
 
+function createPendingDraftId(prefix: string) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function estimateQuestionCount(questionRefs: string, pastedText: string) {
+  const refs = questionRefs.split(/[\n,]+/).map((value) => value.trim()).filter(Boolean);
+  if (refs.length) return refs.length;
+  const pastedBlocks = pastedText.split(/\n\s*\n/).map((value) => value.trim()).filter(Boolean);
+  if (pastedBlocks.length > 1) return pastedBlocks.length;
+  return pastedText.trim() ? 1 : 0;
+}
+
 function ConfigSelect({
   children,
   label,
@@ -181,6 +220,7 @@ export default function ClassWorksheetPanel({
   const [title, setTitle] = useState('');
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [pendingDrafts, setPendingDrafts] = useState<PendingWorksheetDraft[]>([]);
 
   const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
   const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
@@ -188,16 +228,6 @@ export default function ClassWorksheetPanel({
     queryKey: ['class-worksheets', classId],
     queryFn: () => fetchClassWorksheets(classId),
   });
-
-  useEffect(() => {
-    setChapterClassLevel(defaultClassLevel);
-    setChapterCode('');
-  }, [defaultClassLevel]);
-
-  useEffect(() => {
-    setGeneratedState(loadStoredAssessment(storageKey));
-    setAddedQuestionIds(new Set());
-  }, [storageKey]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -220,51 +250,119 @@ export default function ClassWorksheetPanel({
     ]);
   };
 
+  const addPendingDraft = (draft: PendingWorksheetDraft) => {
+    setPendingDrafts((current) => [draft, ...current.filter((item) => item.localId !== draft.localId)]);
+  };
+
+  const updatePendingDraft = (localId: string | undefined, updater: (draft: PendingWorksheetDraft) => PendingWorksheetDraft) => {
+    if (!localId) return;
+    setPendingDrafts((current) => current.map((draft) => (draft.localId === localId ? updater(draft) : draft)));
+  };
+
+  const removePendingDraft = (localId: string | undefined) => {
+    if (!localId) return;
+    setPendingDrafts((current) => current.filter((draft) => draft.localId !== localId));
+  };
+
   const buildFromSource = useMutation({
-    mutationFn: () => generateClassWorksheet(classId, {
-      title: title || undefined,
-      sourceKind,
-      gradeLevel: gradeLevel ?? undefined,
-      bookLabel: bookLabel || undefined,
-      chapterLabel: chapterLabel || undefined,
-      exerciseLabel: exerciseLabel || undefined,
-      questionRefs: questionRefs || undefined,
-      pastedText: pastedText || undefined,
+    mutationFn: (payload?: PendingWorksheetDraft['payload']) => generateClassWorksheet(classId, {
+      title: payload?.title ?? (title || undefined),
+      sourceKind: payload?.sourceKind ?? sourceKind,
+      gradeLevel: payload?.gradeLevel ?? gradeLevel ?? undefined,
+      bookLabel: payload?.bookLabel ?? (bookLabel || undefined),
+      chapterLabel: payload?.chapterLabel ?? (chapterLabel || undefined),
+      exerciseLabel: payload?.exerciseLabel ?? (exerciseLabel || undefined),
+      questionRefs: payload?.questionRefs ?? (questionRefs || undefined),
+      pastedText: payload?.pastedText ?? (pastedText || undefined),
     }),
-    onSuccess: async () => {
+    onMutate: (payload) => {
+      const localId = createPendingDraftId('worksheet-build');
+      addPendingDraft({
+        localId,
+        title: payload?.title ?? title ?? (chapterLabel || 'Worksheet draft'),
+        sourceKind: payload?.sourceKind ?? sourceKind,
+        bookLabel: payload?.bookLabel ?? (bookLabel || null),
+        chapterLabel: payload?.chapterLabel ?? (chapterLabel || null),
+        exerciseLabel: payload?.exerciseLabel ?? (exerciseLabel || null),
+        questionCount: estimateQuestionCount(payload?.questionRefs ?? questionRefs, payload?.pastedText ?? pastedText),
+        status: 'generating',
+        retryKind: 'build',
+        payload: payload ?? {
+          title: title || undefined,
+          sourceKind,
+          gradeLevel: gradeLevel ?? undefined,
+          bookLabel: bookLabel || undefined,
+          chapterLabel: chapterLabel || undefined,
+          exerciseLabel: exerciseLabel || undefined,
+          questionRefs: questionRefs || undefined,
+          pastedText: pastedText || undefined,
+        },
+      });
+      return { localId };
+    },
+    onSuccess: async (_result, _variables, context) => {
       setTitle('');
       setQuestionRefs('');
       setPastedText('');
-      setMessage('Worksheet draft created. You can publish it from Drafts.');
+      removePendingDraft(context?.localId);
+      setMessage('Worksheet draft created.');
       await invalidateWorksheets();
     },
-    onError: (error: any) => {
+    onError: (error: any, _variables, context) => {
+      updatePendingDraft(context?.localId, (draft) => ({
+        ...draft,
+        status: 'failed',
+        errorMessage: backendMessage(error),
+      }));
       setMessage(`Could not create worksheet draft: ${backendMessage(error)}`);
     },
   });
 
   const uploadWorksheet = useMutation({
-    mutationFn: () => {
+    mutationFn: (input?: { file: File | null; title?: string }) => {
       const formData = new FormData();
-      if (uploadFile) formData.set('file', uploadFile);
-      if (uploadTitle.trim()) formData.set('title', uploadTitle.trim());
+      const nextFile = input?.file ?? uploadFile;
+      const nextTitle = input?.title ?? uploadTitle.trim();
+      if (nextFile) formData.set('file', nextFile);
+      if (nextTitle.trim()) formData.set('title', nextTitle.trim());
       formData.set('sourceKind', 'TEACHER_UPLOAD');
       if (gradeLevel) formData.set('gradeLevel', gradeLevel);
       return uploadClassWorksheet(classId, formData);
     },
-    onSuccess: async () => {
+    onMutate: (input) => {
+      const nextFile = input?.file ?? uploadFile;
+      const localId = createPendingDraftId('worksheet-upload');
+      addPendingDraft({
+        localId,
+        title: input?.title ?? (uploadTitle.trim() || nextFile?.name?.replace(/\.[^/.]+$/, '') || 'Uploaded worksheet'),
+        sourceKind: 'TEACHER_UPLOAD',
+        questionCount: 0,
+        status: 'saving',
+        retryKind: 'upload',
+        uploadFile: nextFile,
+        uploadTitle: input?.title ?? uploadTitle.trim(),
+      });
+      return { localId };
+    },
+    onSuccess: async (_result, _variables, context) => {
       setUploadTitle('');
       setUploadFile(null);
+      removePendingDraft(context?.localId);
       setMessage('Uploaded worksheet saved as a draft.');
       await invalidateWorksheets();
     },
-    onError: (error: any) => {
+    onError: (error: any, _variables, context) => {
+      updatePendingDraft(context?.localId, (draft) => ({
+        ...draft,
+        status: 'failed',
+        errorMessage: backendMessage(error),
+      }));
       setMessage(`Could not upload worksheet: ${backendMessage(error)}`);
     },
   });
 
   const saveGeneratedAsDraft = useMutation({
-    mutationFn: () => {
+    mutationFn: (questions?: WorksheetQuestion[]) => {
       if (!generatedAssessment) throw new Error('Generate a paper first.');
       return createClassWorksheet(classId, {
         title: generatedAssessment.title,
@@ -273,20 +371,49 @@ export default function ClassWorksheetPanel({
         bookLabel: 'Chapter-wise test',
         chapterLabel: generatedAssessment.chapterCode ?? (chapterCode || undefined),
         instructions: 'Solve all questions carefully and show complete working.',
-        questions: generatedAssessment.questions.map(assessmentQuestionToWorksheetQuestion),
+        questions: questions ?? generatedAssessment.questions.map(assessmentQuestionToWorksheetQuestion),
       });
     },
-    onSuccess: async () => {
+    onMutate: (questions) => {
+      if (!generatedAssessment) return {};
+      const localId = createPendingDraftId('worksheet-generated');
+      addPendingDraft({
+        localId,
+        title: generatedAssessment.title,
+        sourceKind: 'TEACHER_FREEFORM',
+        bookLabel: 'Chapter-wise test',
+        chapterLabel: generatedAssessment.chapterCode ?? (chapterCode || null),
+        questionCount: questions?.length ?? generatedAssessment.questions.length,
+        status: 'saving',
+        retryKind: 'generated',
+        payload: {
+          title: generatedAssessment.title,
+          sourceKind: 'TEACHER_FREEFORM',
+          gradeLevel: generatedAssessment.classLevel ? `CLASS_${generatedAssessment.classLevel}` : gradeLevel ?? undefined,
+          bookLabel: 'Chapter-wise test',
+          chapterLabel: generatedAssessment.chapterCode ?? (chapterCode || undefined),
+          questions: questions ?? generatedAssessment.questions.map(assessmentQuestionToWorksheetQuestion),
+        },
+      });
+      return { localId };
+    },
+    onSuccess: async (_result, _variables, context) => {
+      removePendingDraft(context?.localId);
       setMessage('Generated paper saved as a worksheet draft.');
       await invalidateWorksheets();
     },
-    onError: (error: any) => {
+    onError: (error: any, _variables, context) => {
+      updatePendingDraft(context?.localId, (draft) => ({
+        ...draft,
+        status: 'failed',
+        errorMessage: backendMessage(error),
+      }));
       setMessage(`Could not save generated paper as draft: ${backendMessage(error)}`);
     },
   });
 
   const saveCustomAsDraft = useMutation({
-    mutationFn: () => {
+    mutationFn: (questions?: WorksheetQuestion[]) => {
       if (!customPaperQuestions.length) throw new Error('Custom paper has no questions.');
       return createClassWorksheet(classId, {
         title: customPaper.data?.title ?? 'Custom Question Paper',
@@ -294,14 +421,40 @@ export default function ClassWorksheetPanel({
         gradeLevel: gradeLevel ?? undefined,
         bookLabel: 'Custom paper',
         instructions: 'Solve all questions carefully and show complete working.',
-        questions: customPaperQuestions.map((item, index) => assessmentQuestionToWorksheetQuestion(item.question, index)),
+        questions: questions ?? customPaperQuestions.map((item, index) => assessmentQuestionToWorksheetQuestion(item.question, index)),
       });
     },
-    onSuccess: async () => {
+    onMutate: (questions) => {
+      const localId = createPendingDraftId('worksheet-custom');
+      addPendingDraft({
+        localId,
+        title: customPaper.data?.title ?? 'Custom Question Paper',
+        sourceKind: 'TEACHER_FREEFORM',
+        bookLabel: 'Custom paper',
+        questionCount: questions?.length ?? customPaperQuestions.length,
+        status: 'saving',
+        retryKind: 'custom',
+        payload: {
+          title: customPaper.data?.title ?? 'Custom Question Paper',
+          sourceKind: 'TEACHER_FREEFORM',
+          gradeLevel: gradeLevel ?? undefined,
+          bookLabel: 'Custom paper',
+          questions: questions ?? customPaperQuestions.map((item, index) => assessmentQuestionToWorksheetQuestion(item.question, index)),
+        },
+      });
+      return { localId };
+    },
+    onSuccess: async (_result, _variables, context) => {
+      removePendingDraft(context?.localId);
       setMessage('Custom paper saved as a worksheet draft.');
       await invalidateWorksheets();
     },
-    onError: (error: any) => {
+    onError: (error: any, _variables, context) => {
+      updatePendingDraft(context?.localId, (draft) => ({
+        ...draft,
+        status: 'failed',
+        errorMessage: backendMessage(error),
+      }));
       setMessage(`Could not save custom paper as draft: ${backendMessage(error)}`);
     },
   });
@@ -374,7 +527,7 @@ export default function ClassWorksheetPanel({
 
   const submitBuildFromSource = (event: FormEvent) => {
     event.preventDefault();
-    buildFromSource.mutate();
+    buildFromSource.mutate(undefined);
   };
 
   const submitUpload = (event: FormEvent) => {
@@ -383,7 +536,7 @@ export default function ClassWorksheetPanel({
       setMessage('Choose a PDF or image before uploading a worksheet.');
       return;
     }
-    uploadWorksheet.mutate();
+    uploadWorksheet.mutate(undefined);
   };
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -396,6 +549,26 @@ export default function ClassWorksheetPanel({
     if (confirmed) clearPaper.mutate();
   };
 
+  const retryPendingDraft = (draft: PendingWorksheetDraft) => {
+    if (draft.retryKind === 'build') {
+      buildFromSource.mutate(draft.payload);
+      removePendingDraft(draft.localId);
+      return;
+    }
+    if (draft.retryKind === 'upload') {
+      uploadWorksheet.mutate({ file: draft.uploadFile ?? null, title: draft.uploadTitle });
+      removePendingDraft(draft.localId);
+      return;
+    }
+    if (draft.retryKind === 'generated') {
+      saveGeneratedAsDraft.mutate(draft.payload?.questions);
+      removePendingDraft(draft.localId);
+      return;
+    }
+    saveCustomAsDraft.mutate(draft.payload?.questions);
+    removePendingDraft(draft.localId);
+  };
+
   return (
     <div className="teacher-stack teacher-worksheet-runtime">
       <div className="teacher-worksheet-main-grid">
@@ -404,7 +577,6 @@ export default function ClassWorksheetPanel({
             <div>
               <div className="teacher-eyebrow">Create worksheets</div>
               <h2>Generate, build, or upload</h2>
-              <p className="teacher-muted">Every path saves into Worksheet Drafts, where it can be published as homework.</p>
             </div>
             <button className="teacher-button secondary" onClick={() => setView('custom-paper')} type="button">
               <LibraryBig size={16} />
@@ -505,6 +677,9 @@ export default function ClassWorksheetPanel({
         <WorksheetDraftsPanel
           isLoading={worksheets.isLoading}
           onPublish={(worksheetId) => publishWorksheet.mutate(worksheetId)}
+          onRemovePending={removePendingDraft}
+          onRetryPending={retryPendingDraft}
+          pendingDrafts={pendingDrafts}
           publishPending={publishWorksheet.isPending}
           worksheets={worksheets.data ?? []}
         />
@@ -514,7 +689,6 @@ export default function ClassWorksheetPanel({
         <section className="teacher-panel teacher-worksheet-empty-state">
           <div className="teacher-eyebrow">Ready</div>
           <h2>Select a chapter and generate a paper</h2>
-          <p className="teacher-muted">Generated questions will appear here immediately with the same add-to-custom-paper flow used by students.</p>
         </section>
       ) : null}
 
@@ -526,7 +700,7 @@ export default function ClassWorksheetPanel({
           focus={generatedFocus}
           onBack={() => setView('launchpad')}
           onOpenCustomPaper={() => setView('custom-paper')}
-          onSaveDraft={() => saveGeneratedAsDraft.mutate()}
+          onSaveDraft={() => saveGeneratedAsDraft.mutate(undefined)}
           saveDraftPending={saveGeneratedAsDraft.isPending}
         />
       ) : null}
@@ -537,7 +711,7 @@ export default function ClassWorksheetPanel({
           isLoading={customPaper.isLoading}
           onBack={() => setView(generatedAssessment ? 'generated' : 'launchpad')}
           onDelete={deletePaper}
-          onSaveDraft={() => saveCustomAsDraft.mutate()}
+          onSaveDraft={() => saveCustomAsDraft.mutate(undefined)}
           paper={customPaper.data ?? null}
           questions={customPaperQuestions}
           saveDraftPending={saveCustomAsDraft.isPending}
@@ -550,11 +724,17 @@ export default function ClassWorksheetPanel({
 function WorksheetDraftsPanel({
   isLoading,
   onPublish,
+  onRemovePending,
+  onRetryPending,
+  pendingDrafts,
   publishPending,
   worksheets,
 }: {
   isLoading: boolean;
   onPublish: (worksheetId: string) => void;
+  onRemovePending: (localId: string | undefined) => void;
+  onRetryPending: (draft: PendingWorksheetDraft) => void;
+  pendingDrafts: PendingWorksheetDraft[];
   publishPending: boolean;
   worksheets: WorksheetDraft[];
 }) {
@@ -565,42 +745,75 @@ function WorksheetDraftsPanel({
           <div className="teacher-eyebrow">Worksheet drafts</div>
           <h2>Saved drafts</h2>
         </div>
-        <span className="teacher-chip subtle">{isLoading ? 'Loading' : `${worksheets.length} drafts`}</span>
+        <span className="teacher-chip subtle">{isLoading ? 'Loading' : `${worksheets.length + pendingDrafts.length} drafts`}</span>
       </div>
 
-      {worksheets.length ? (
-        <div className="teacher-worksheet-draft-list">
-          {worksheets.map((worksheet) => (
-            <article className="teacher-subpanel teacher-worksheet-draft-card" key={worksheet.id}>
-              <div className="teacher-row teacher-row-wrap">
-                <div>
-                  <strong>{worksheet.title}</strong>
-                  <div className="teacher-muted">
-                    {worksheet.sourceKind.replaceAll('_', ' ')} · {worksheet.questions.length} questions
+      {worksheets.length || pendingDrafts.length ? (
+        <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+          <div className="teacher-worksheet-draft-list">
+            {pendingDrafts.map((draft) => (
+              <article className="teacher-subpanel teacher-worksheet-draft-card" key={draft.localId}>
+                <div className="teacher-row teacher-row-wrap">
+                  <div>
+                    <strong className="teacher-truncate">{draft.title}</strong>
+                    <div className="teacher-muted teacher-truncate">
+                      {draft.sourceKind.replaceAll('_', ' ')} · {draft.questionCount ? `${draft.questionCount} questions` : 'Preparing draft'}
+                    </div>
                   </div>
+                  <span className={`teacher-status-pill ${draft.status === 'failed' ? 'warning' : 'muted'}`}>
+                    {draft.status === 'generating' ? 'Generating' : draft.status === 'saving' ? 'Saving' : 'Failed'}
+                  </span>
                 </div>
-                <span className="teacher-chip subtle">{worksheet.status}</span>
-              </div>
-              <div className="teacher-meta">
-                {worksheet.bookLabel ? <span className="teacher-chip subtle">{worksheet.bookLabel}</span> : null}
-                {worksheet.chapterLabel ? <span className="teacher-chip subtle">{worksheet.chapterLabel}</span> : null}
-                {worksheet.exerciseLabel ? <span className="teacher-chip subtle">{worksheet.exerciseLabel}</span> : null}
-              </div>
-              <div className="teacher-worksheet-draft-card__footer">
-                <span className="teacher-muted">
-                  {worksheet.publishedAssignments.length ? `${worksheet.publishedAssignments.length} homework draft` : 'Not published yet'}
-                </span>
-                <button className="teacher-button secondary" disabled={publishPending} onClick={() => onPublish(worksheet.id)} type="button">
-                  <Send size={16} />
-                  Publish
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="teacher-meta">
+                  {draft.bookLabel ? <span className="teacher-chip subtle">{draft.bookLabel}</span> : null}
+                  {draft.chapterLabel ? <span className="teacher-chip subtle">{draft.chapterLabel}</span> : null}
+                  {draft.exerciseLabel ? <span className="teacher-chip subtle">{draft.exerciseLabel}</span> : null}
+                </div>
+                <div className="teacher-worksheet-draft-card__footer">
+                  <span className="teacher-muted teacher-wrap">{draft.errorMessage ?? (draft.status === 'generating' ? 'Draft will appear as soon as generation finishes.' : 'Draft is being saved.')}</span>
+                  {draft.status === 'failed' ? (
+                    <div className="teacher-action-group">
+                      <button className="teacher-action-chip" onClick={() => onRetryPending(draft)} type="button">Retry</button>
+                      <button className="teacher-action-chip" onClick={() => onRemovePending(draft.localId)} type="button">Remove</button>
+                    </div>
+                  ) : (
+                    <span className="teacher-status-pill muted">Pending</span>
+                  )}
+                </div>
+              </article>
+            ))}
+            {worksheets.map((worksheet) => (
+              <article className="teacher-subpanel teacher-worksheet-draft-card" key={worksheet.id}>
+                <div className="teacher-row teacher-row-wrap">
+                  <div>
+                    <strong className="teacher-truncate">{worksheet.title}</strong>
+                    <div className="teacher-muted teacher-truncate">
+                      {worksheet.sourceKind.replaceAll('_', ' ')} · {worksheet.questions.length} questions
+                    </div>
+                  </div>
+                  <span className="teacher-chip subtle">{worksheet.status}</span>
+                </div>
+                <div className="teacher-meta">
+                  {worksheet.bookLabel ? <span className="teacher-chip subtle">{worksheet.bookLabel}</span> : null}
+                  {worksheet.chapterLabel ? <span className="teacher-chip subtle">{worksheet.chapterLabel}</span> : null}
+                  {worksheet.exerciseLabel ? <span className="teacher-chip subtle">{worksheet.exerciseLabel}</span> : null}
+                </div>
+                <div className="teacher-worksheet-draft-card__footer">
+                  <span className="teacher-muted">
+                    {worksheet.publishedAssignments.length ? `${worksheet.publishedAssignments.length} homework draft` : 'Not published yet'}
+                  </span>
+                  <button className="teacher-button secondary" disabled={publishPending} onClick={() => onPublish(worksheet.id)} type="button">
+                    <Send size={16} />
+                    Publish
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </ScrollArea>
       ) : (
         <div className="teacher-empty">
-          {isLoading ? 'Loading worksheet drafts...' : 'No drafts yet. Generate, build, upload, or save a custom paper as a draft.'}
+          {isLoading ? 'Loading worksheet drafts...' : 'No drafts yet.'}
         </div>
       )}
     </section>
@@ -737,7 +950,6 @@ function CustomPaperView({
       <section className="teacher-panel teacher-worksheet-empty-state">
         <div className="teacher-eyebrow">Custom paper</div>
         <h2>No saved questions yet</h2>
-        <p className="teacher-muted">Generate a chapter-wise test and use Add on the questions you want to keep.</p>
         <button className="teacher-button secondary" onClick={onBack} type="button">Back to generator</button>
       </section>
     );

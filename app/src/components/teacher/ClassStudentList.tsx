@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useMemo, useState } from 'react';
-import { Archive, Copy, RefreshCw, Search, UserPlus } from 'lucide-react';
+import { Archive, Copy, RefreshCw, Search, Trash2, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { addStudentToClass, archiveStudentInClass, fetchClassStudents, regenerateClassJoinCode } from '../../lib/queries';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { addStudentToClass, archiveStudentInClass, fetchClassStudents, regenerateClassJoinCode, removeStudentFromClass } from '../../lib/queries';
 import TeacherErrorState from './TeacherErrorState';
 
 export default function ClassStudentList({
@@ -28,6 +29,7 @@ export default function ClassStudentList({
     },
   });
   const archive = useMutation({ mutationFn: (id: string) => archiveStudentInClass(classId, id), onSuccess: invalidate });
+  const remove = useMutation({ mutationFn: (id: string) => removeStudentFromClass(classId, id), onSuccess: invalidate });
   const regenerate = useMutation({ mutationFn: () => regenerateClassJoinCode(classId), onSuccess: invalidate });
   const filtered = useMemo(() => {
     const needle = query.toLowerCase();
@@ -61,30 +63,37 @@ export default function ClassStudentList({
         </div>
 
         {filtered.length ? (
-          <div className="teacher-table-wrap">
-            <table className="teacher-table">
+          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+            <table className="teacher-table teacher-roster-table">
               <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Analytics</th><th /></tr></thead>
               <tbody>
                 {filtered.map((student) => (
                   <tr key={student.id}>
-                    <td>{student.name}</td>
-                    <td className="teacher-text-break">{student.email}</td>
+                    <td className="teacher-table__cell">
+                      <div className="teacher-table__title teacher-truncate">{student.name}</div>
+                    </td>
+                    <td className="teacher-table__cell">
+                      <div className="teacher-table__meta teacher-truncate">{student.email}</div>
+                    </td>
                     <td>{student.gradeLevel?.replace('CLASS_', 'Class ') ?? '—'}</td>
                     <td>
-                      <Link className="teacher-link-inline" to={`/app/teacher/classes/${classId}/students/${student.id}`}>
-                        Open analytics
-                      </Link>
+                      <Link className="teacher-action-chip" to={`/app/teacher/classes/${classId}/students/${student.id}`}>Analytics</Link>
                     </td>
                     <td>
-                      <button className="teacher-button ghost" onClick={() => archive.mutate(student.id)} type="button">
-                        <Archive size={16} /> Archive
-                      </button>
+                      <div className="teacher-action-group">
+                        <button className="teacher-action-chip" onClick={() => archive.mutate(student.id)} type="button">
+                          <Archive size={14} /> Archive
+                        </button>
+                        <button className="teacher-action-chip" onClick={() => remove.mutate(student.id)} type="button">
+                          <Trash2 size={14} /> Remove
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         ) : <div className="teacher-empty">No enrolled students found.</div>}
       </section>
 
@@ -122,6 +131,7 @@ export default function ClassStudentList({
           </form>
           {add.error ? <TeacherErrorState error={add.error} title="Could not add student to class" /> : null}
           {archive.error ? <TeacherErrorState error={archive.error} title="Could not archive student" /> : null}
+          {remove.error ? <TeacherErrorState error={remove.error} title="Could not remove student" /> : null}
         </section>
       </aside>
     </div>
