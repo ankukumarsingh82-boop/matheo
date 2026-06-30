@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { BookOpenCheck, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
+import { BookOpenCheck, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
 import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -19,6 +19,7 @@ import {
 import {
   addQuestionToCustomPaper,
   clearCustomQuestionPaper,
+  editAssessmentQuestion,
   fetchCustomQuestionPaper,
   fetchMathHelperChapters,
   generateChapterTest,
@@ -489,6 +490,30 @@ export default function ClassWorksheetPanel({
     },
   });
 
+  const editQuestion = useMutation({
+    mutationFn: ({ question, instruction }: { question: MathHelperAssessmentQuestion; instruction: string }) =>
+      editAssessmentQuestion({ question, instruction }),
+    onSuccess: (updatedQuestion, variables) => {
+      setGeneratedState((current) => {
+        if (!current) return current;
+        const questions = current.assessment.questions.map((question) =>
+          question.questionId === variables.question.questionId ? updatedQuestion : question,
+        );
+        return {
+          ...current,
+          assessment: {
+            ...current.assessment,
+            questions,
+          },
+        };
+      });
+      setMessage('Question updated.');
+    },
+    onError: (error: any) => {
+      setMessage(`Could not edit question: ${backendMessage(error)}`);
+    },
+  });
+
   const addQuestion = useMutation({
     mutationFn: (question: MathHelperAssessmentQuestion) => addQuestionToCustomPaper({
       question,
@@ -699,8 +724,10 @@ export default function ClassWorksheetPanel({
           assessment={generatedAssessment}
           focus={generatedFocus}
           onBack={() => setView('launchpad')}
+          onEditQuestion={(question, instruction) => editQuestion.mutate({ question, instruction })}
           onOpenCustomPaper={() => setView('custom-paper')}
           onSaveDraft={() => saveGeneratedAsDraft.mutate(undefined)}
+          questionEditPending={editQuestion.isPending}
           saveDraftPending={saveGeneratedAsDraft.isPending}
         />
       ) : null}
@@ -826,8 +853,10 @@ function GeneratedPaperView({
   assessment,
   focus,
   onBack,
+  onEditQuestion,
   onOpenCustomPaper,
   onSaveDraft,
+  questionEditPending,
   saveDraftPending,
 }: {
   addQuestion: ReturnType<typeof useMutation<any, any, MathHelperAssessmentQuestion>>;
@@ -835,8 +864,10 @@ function GeneratedPaperView({
   assessment: MathHelperAssessmentResponse;
   focus: string[];
   onBack: () => void;
+  onEditQuestion: (question: MathHelperAssessmentQuestion, instruction: string) => void;
   onOpenCustomPaper: () => void;
   onSaveDraft: () => void;
+  questionEditPending: boolean;
   saveDraftPending: boolean;
 }) {
   return (
@@ -907,6 +938,8 @@ function GeneratedPaperView({
       <QuestionListCard
         badge="Chapter test"
         description="Use Add to move selected questions into your custom paper."
+        onEditQuestion={onEditQuestion}
+        questionEditPending={questionEditPending}
         questions={assessment.questions.map((question) => ({ id: question.questionId, question }))}
         title={`${assessment.questionCount} questions`}
         renderAction={(question) => (
@@ -1016,15 +1049,30 @@ function QuestionListCard({
   badge,
   description,
   questions,
+  onEditQuestion,
+  questionEditPending,
   renderAction,
   title,
 }: {
   badge: string;
   description: string;
   questions: Array<{ id: string; question: MathHelperAssessmentQuestion; sourceAssessment?: string | null }>;
+  onEditQuestion?: (question: MathHelperAssessmentQuestion, instruction: string) => void;
+  questionEditPending?: boolean;
   renderAction?: (question: MathHelperAssessmentQuestion) => ReactNode;
   title: string;
 }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editInstruction, setEditInstruction] = useState('');
+
+  const submitEdit = (question: MathHelperAssessmentQuestion) => {
+    const instruction = editInstruction.trim();
+    if (!instruction || !onEditQuestion) return;
+    onEditQuestion(question, instruction);
+    setEditingId(null);
+    setEditInstruction('');
+  };
+
   return (
     <Card className="stitch-generated-paper">
       <CardHeader className="stitch-generated-paper__header">
@@ -1049,6 +1097,21 @@ function QuestionListCard({
                     <Badge variant="outline">{formatDifficulty(question)}</Badge>
                     {item.sourceAssessment ? <Badge variant="secondary">{item.sourceAssessment}</Badge> : null}
                     <span>{`~${Math.max(1, Math.ceil((question.estimatedTimeSec ?? 120) / 60))} min`}</span>
+                    {onEditQuestion ? (
+                      <Button
+                        disabled={questionEditPending}
+                        onClick={() => {
+                          setEditingId(item.id);
+                          setEditInstruction('');
+                        }}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </Button>
+                    ) : null}
                     {renderAction?.(question)}
                   </div>
 
@@ -1066,6 +1129,33 @@ function QuestionListCard({
                           <MathText text={option} />
                         </div>
                       ))}
+                    </div>
+                  ) : null}
+
+                  {editingId === item.id ? (
+                    <div className="teacher-form">
+                      <textarea
+                        onChange={(event) => setEditInstruction(event.target.value)}
+                        placeholder="Tell AI what to change in this question"
+                        value={editInstruction}
+                      />
+                      <div className="teacher-inline-actions">
+                        <Button disabled={questionEditPending || !editInstruction.trim()} onClick={() => submitEdit(question)} size="sm" type="button">
+                          {questionEditPending ? 'Updating...' : 'Update this question'}
+                        </Button>
+                        <Button
+                          disabled={questionEditPending}
+                          onClick={() => {
+                            setEditingId(null);
+                            setEditInstruction('');
+                          }}
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
                     </div>
                   ) : null}
                 </CardContent>

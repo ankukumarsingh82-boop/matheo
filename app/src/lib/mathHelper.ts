@@ -244,6 +244,11 @@ export const generateWeeklyAssessment = (body: {
 }) =>
   post<MathHelperAssessmentResponse>('/math-helper/assessments/weekly', body);
 
+export const editAssessmentQuestion = (body: {
+  question: MathHelperAssessmentQuestion;
+  instruction: string;
+}) => post<MathHelperAssessmentQuestion>('/math-helper/assessments/question-edit', body);
+
 export const fetchMathHelperChapters = () =>
   get<MathHelperChapter[]>('/math-helper/curriculum/chapters');
 

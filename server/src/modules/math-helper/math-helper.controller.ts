@@ -3,7 +3,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { AddCustomQuestionDto, ChapterTestDto, WeeklyAssessmentDto } from './dto/assessment.dto';
+import { AddCustomQuestionDto, ChapterTestDto, EditAssessmentQuestionDto, WeeklyAssessmentDto } from './dto/assessment.dto';
 import { SolveMathHelperDto } from './dto/solve-math-helper.dto';
 import { TutorChatDto } from './dto/tutor-chat.dto';
 import { MathHelperService } from './math-helper.service';
@@ -137,6 +137,11 @@ export class MathHelperController {
   @Post('assessments/weekly')
   weekly(@CurrentUser('id') userId: string, @Body() dto: WeeklyAssessmentDto) {
     return this.service.weekly(userId, dto);
+  }
+
+  @Post('assessments/question-edit')
+  editAssessmentQuestion(@CurrentUser('id') userId: string, @Body() dto: EditAssessmentQuestionDto) {
+    return this.service.editAssessmentQuestion(userId, dto);
   }
 
   @Get('custom-paper')

@@ -71,3 +71,12 @@ export class AddCustomQuestionDto {
   @MaxLength(40)
   sourceType?: string;
 }
+
+export class EditAssessmentQuestionDto {
+  @IsObject()
+  question!: Record<string, unknown>;
+
+  @IsString()
+  @MaxLength(1000)
+  instruction!: string;
+}
