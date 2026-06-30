@@ -299,7 +299,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
               </div>
             </div>
             {recentActivity.length ? (
-              <TeacherScrollFrame tone="list">
+              <TeacherScrollFrame auto={recentActivity.length <= 4} tone="list">
                 <div className="teacher-stack">
                   {recentActivity.map((item) => (
                     <div className="teacher-feed-item" key={`${item.assignmentId}-${item.studentName}-${item.status}`}>

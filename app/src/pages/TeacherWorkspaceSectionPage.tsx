@@ -482,28 +482,32 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               </div>
             </div>
             {feed.length ? (
-              feed.map((item) => (
-                <div
-                  className="teacher-feed-item"
-                  key={`${item.classId}-${item.title}-${item.body}`}
-                >
-                  <div className={`teacher-feed-item__icon ${item.tone}`}>
-                    {item.tone === "warning" ? (
-                      <AlertTriangle size={16} />
-                    ) : item.tone === "success" ? (
-                      <Send size={16} />
-                    ) : (
-                      <ClipboardList size={16} />
-                    )}
-                  </div>
-                  <div className="teacher-stack" style={{ gap: 2 }}>
-                    <strong className="teacher-truncate">{item.title}</strong>
-                    <div className="teacher-muted teacher-wrap">
-                      {item.body}
+              <TeacherScrollFrame auto={feed.length <= 4} tone="list">
+                <div className="teacher-stack">
+                  {feed.map((item) => (
+                    <div
+                      className="teacher-feed-item"
+                      key={`${item.classId}-${item.title}-${item.body}`}
+                    >
+                      <div className={`teacher-feed-item__icon ${item.tone}`}>
+                        {item.tone === "warning" ? (
+                          <AlertTriangle size={16} />
+                        ) : item.tone === "success" ? (
+                          <Send size={16} />
+                        ) : (
+                          <ClipboardList size={16} />
+                        )}
+                      </div>
+                      <div className="teacher-stack" style={{ gap: 2 }}>
+                        <strong className="teacher-truncate">{item.title}</strong>
+                        <div className="teacher-muted teacher-wrap">
+                          {item.body}
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))
+              </TeacherScrollFrame>
             ) : (
               <div className="teacher-empty">
                 Homework activity will appear here.

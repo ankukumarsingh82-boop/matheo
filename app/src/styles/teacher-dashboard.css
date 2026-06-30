@@ -373,6 +373,15 @@
   align-items: start;
 }
 
+.teacher-dashboard-grid > .teacher-panel,
+.teacher-dashboard-grid > aside,
+.teacher-command-grid > .teacher-panel,
+.teacher-command-grid > aside,
+.teacher-class-hero__grid > * {
+  align-self: start;
+  height: auto;
+}
+
 .teacher-panel,
 .teacher-card,
 .teacher-role-gate__card {
