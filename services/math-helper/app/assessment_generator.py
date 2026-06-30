@@ -48,6 +48,8 @@ class GeneratedQuestions(BaseModel):
 
 
 class EditedQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     body: str
     answer: Optional[str] = None
     difficultyLevel: int = Field(default=3, ge=1, le=5)
@@ -57,7 +59,7 @@ class EditedQuestion(BaseModel):
     options: Optional[list[str]] = None
     conceptCodes: list[str] = []
     hints: list[str] = []
-    solution: Optional[dict[str, Any]] = None
+    solution: Optional[GeneratedSolution] = None
 
 
 def _blueprint(code: str) -> dict[str, Any]:
