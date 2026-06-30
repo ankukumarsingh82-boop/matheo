@@ -20,7 +20,7 @@ export default function ErrorPatternProfile({ patterns }: { patterns: TeacherStu
               {pattern.severity}
             </span>
           </div>
-          <div className="teacher-summary-grid">
+          <div className="teacher-summary-grid teacher-summary-grid--compact">
             <div className="teacher-summary-card">
               <div className="teacher-summary-card__label">Total</div>
               <div className="teacher-summary-card__value">{pattern.frequency}</div>

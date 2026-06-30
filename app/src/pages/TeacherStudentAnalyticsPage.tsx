@@ -55,7 +55,7 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.assignments.length ? (
-                    <TeacherScrollFrame tone="list">
+                    <TeacherScrollFrame auto={data.assignments.length <= 4} tone="list">
                       <div className="teacher-analytics-list">
                         {data.assignments.map((assignment) => (
                           <article className="teacher-analytics-row" key={assignment.assignmentId}>
@@ -96,7 +96,7 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.masteryAttempts.length ? (
-                    <TeacherScrollFrame scrollbars="both" tone="table">
+                    <TeacherScrollFrame auto={data.masteryAttempts.length <= 6} scrollbars="both" tone="table">
                       <table className="teacher-table teacher-submission-table">
                         <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Error pattern</th></tr></thead>
                         <tbody>
@@ -155,6 +155,7 @@ function ConceptPanel({ title, rows }: { title: string; rows: Array<{ conceptId:
 
 function RingMetric({
   label,
+  tone,
   value,
   max,
 }: {
@@ -166,8 +167,8 @@ function RingMetric({
   const percent = Math.max(0, Math.min(100, Math.round((value / Math.max(max, 1)) * 100)));
 
   return (
-    <div className="teacher-ring-card">
-      <div className="teacher-ring" style={{ ['--teacher-ring-value' as string]: percent }}>
+    <div className={`teacher-ring-card tone-${tone}`}>
+      <div className={`teacher-ring tone-${tone}`} style={{ ['--teacher-ring-value' as string]: percent }}>
         <span>{value}</span>
       </div>
       <strong>{label}</strong>

@@ -55,25 +55,72 @@ export default function TeacherDashboardPage() {
   const totalAssignments = rows.reduce((sum, item) => sum + item.assignmentCount, 0);
   const totalPending = rows.reduce((sum, item) => sum + (item.pendingSubmissionsCount ?? 0), 0);
   const liveCodes = rows.filter((item) => item.joinCodeEnabled && item.joinCode).length;
+  const averageProgress = rows.length
+    ? Math.round(rows.reduce((sum, item) => sum + (deriveClassIdentity(item).chapterProgress ?? 0), 0) / rows.length)
+    : 0;
   const attentionFeed = buildDashboardFeed(rows);
   const busiestClasses = rows
     .slice()
     .sort((left, right) => (right.pendingSubmissionsCount ?? 0) - (left.pendingSubmissionsCount ?? 0))
     .slice(0, 5);
+  const momentumClasses = rows
+    .slice()
+    .sort((left, right) => (deriveClassIdentity(right).chapterProgress ?? 0) - (deriveClassIdentity(left).chapterProgress ?? 0))
+    .slice(0, 4);
 
   return (
     <TeacherShell section="dashboard">
       <div className="teacher-stack teacher-page-stack">
-        <PageHeader title="Dashboard" />
-        <MetricStrip
-          items={[
-            { label: 'Classes', value: rows.length, tone: 'primary' },
-            { label: 'Students', value: totalStudents, tone: 'neutral' },
-            { label: 'Homework', value: totalAssignments, tone: 'neutral' },
-            { label: 'Pending', value: totalPending, tone: totalPending ? 'warning' : 'success' },
-            { label: 'Live codes', value: liveCodes, tone: liveCodes ? 'success' : 'neutral' },
-          ]}
-        />
+        <PageHeader title="Teacher workspace" caption="Classes, review, and publishing in one view." />
+        <section className="teacher-workspace-hero">
+          <div className="teacher-workspace-hero__copy">
+            <span className="teacher-workspace-hero__eyebrow">Live overview</span>
+            <h2>{rows.length ? `${rows.length} active classes across Mathematics` : 'Set up your first Mathematics class'}</h2>
+            <p className="teacher-muted">
+              {rows.length
+                ? `${totalPending} submissions need review, ${liveCodes} join codes are live, and chapter progress is averaging ${averageProgress}%.`
+                : 'Create a class, set the current chapter, and start sharing homework with students.'}
+            </p>
+            <MetricStrip
+              items={[
+                { label: 'Classes', value: rows.length, tone: 'primary' },
+                { label: 'Students', value: totalStudents, tone: 'neutral' },
+                { label: 'Homework', value: totalAssignments, tone: 'neutral' },
+                { label: 'Pending', value: totalPending, tone: totalPending ? 'warning' : 'success' },
+                { label: 'Live codes', value: liveCodes, tone: liveCodes ? 'success' : 'neutral' },
+              ]}
+            />
+          </div>
+          <div className="teacher-workspace-hero__panel">
+            <div className="teacher-workspace-hero__panel-head">
+              <div>
+                <div className="teacher-summary-card__label">Class momentum</div>
+                <strong>{averageProgress}% average chapter completion</strong>
+              </div>
+            </div>
+            <div className="teacher-workspace-hero__pulse">
+              {(momentumClasses.length ? momentumClasses : rows.slice(0, 3)).map((classRoom) => {
+                const identity = deriveClassIdentity(classRoom);
+                return (
+                  <div className="teacher-pulse-row" key={classRoom.id}>
+                    <div className="teacher-pulse-row__head">
+                      <strong className="teacher-truncate">{identity.className}</strong>
+                      <span>{identity.chapterProgress ?? 0}%</span>
+                    </div>
+                    <div className="teacher-pulse-row__meta">
+                      <span className="teacher-truncate">{identity.currentChapter}</span>
+                      <span>{classRoom.pendingSubmissionsCount ?? 0} waiting</span>
+                    </div>
+                    <Progress value={identity.chapterProgress ?? 0} />
+                  </div>
+                );
+              })}
+              {!rows.length ? (
+                <div className="teacher-empty teacher-empty--left">Your first class will appear here once created.</div>
+              ) : null}
+            </div>
+          </div>
+        </section>
 
         {!rows.length ? (
           <div className="teacher-dashboard-grid">
@@ -114,7 +161,7 @@ export default function TeacherDashboardPage() {
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
                 </div>
-                <TeacherScrollFrame auto scrollbars="both" tone="table">
+                <TeacherScrollFrame auto={rows.length <= 5} scrollbars="both" tone="table">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
@@ -190,7 +237,7 @@ export default function TeacherDashboardPage() {
                     </div>
                   </div>
                   {attentionFeed.length ? (
-                    <TeacherScrollFrame auto tone="list">
+                    <TeacherScrollFrame auto={attentionFeed.length <= 4} tone="list">
                       <div className="teacher-stack">
                         {attentionFeed.map((item) => (
                           <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
@@ -214,38 +261,50 @@ export default function TeacherDashboardPage() {
               <section className="teacher-panel teacher-stack">
                 <div className="teacher-section-head">
                   <div>
-                    <h2>Queue by class</h2>
+                    <h2>Class health</h2>
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
                 </div>
-                <TeacherScrollFrame auto scrollbars="both" tone="table">
-                  <table className="teacher-table teacher-table--compact">
-                    <thead>
-                      <tr>
-                        <th>Class</th>
-                        <th>Pending</th>
-                        <th>Homework</th>
-                        <th>Students</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {busiestClasses.map((classRoom) => (
-                        <tr key={classRoom.id}>
-                          <td className="teacher-table__cell">
-                            <div className="teacher-table__title">{deriveClassIdentity(classRoom).className}</div>
-                            <div className="teacher-table__meta teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</div>
-                          </td>
-                          <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
-                          <td>{classRoom.assignmentCount}</td>
-                          <td>{classRoom.studentCount}</td>
-                          <td>
-                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Manage</Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <TeacherScrollFrame auto={busiestClasses.length <= 4} tone="list">
+                  <div className="teacher-class-health-list">
+                    {busiestClasses.map((classRoom) => {
+                      const identity = deriveClassIdentity(classRoom);
+                      const reviewLoad = Math.min(
+                        100,
+                        Math.round(((classRoom.pendingSubmissionsCount ?? 0) / Math.max(classRoom.studentCount || 1, 1)) * 100),
+                      );
+
+                      return (
+                        <article className="teacher-class-health-row" key={classRoom.id}>
+                          <div className="teacher-class-health-row__head">
+                            <div className="teacher-stack" style={{ gap: 4 }}>
+                              <strong className="teacher-truncate">{identity.className}</strong>
+                              <div className="teacher-muted teacher-truncate">{identity.currentChapter}</div>
+                            </div>
+                            <span className={`teacher-status-pill ${reviewLoad > 35 ? 'warning' : 'success'}`}>
+                              {classRoom.pendingSubmissionsCount ?? 0} waiting
+                            </span>
+                          </div>
+                          <div className="teacher-class-health-row__meta">
+                            <span>{classRoom.assignmentCount} homework</span>
+                            <span>{classRoom.studentCount} students</span>
+                            <span>{identity.chapterProgress ?? 0}% chapter</span>
+                          </div>
+                          <div className="teacher-progress-stack">
+                            <div className="teacher-progress-row">
+                              <span className="teacher-progress-label">Review load</span>
+                              <span className="teacher-progress-value">{reviewLoad}%</span>
+                            </div>
+                            <Progress value={reviewLoad} />
+                          </div>
+                          <div className="teacher-action-group">
+                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Review</Link>
+                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open class</Link>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
                 </TeacherScrollFrame>
               </section>
 

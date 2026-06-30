@@ -145,7 +145,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
           {publish.error ? <TeacherErrorState error={publish.error} title="Could not publish assignment" /> : null}
           {close.error ? <TeacherErrorState error={close.error} title="Could not close assignment" /> : null}
           {rows.length ? (
-            <TeacherScrollFrame scrollbars="both" tone="table">
+            <TeacherScrollFrame auto={rows.length <= 5} scrollbars="both" tone="table">
               <table className="teacher-table teacher-assignment-table">
                 <thead>
                   <tr>
@@ -199,7 +199,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
               </div>
             </div>
             {selectedAssignment && submissionRows.length ? (
-              <TeacherScrollFrame tone="list">
+              <TeacherScrollFrame auto={submissionRows.length <= 3} tone="list">
                 <div className="teacher-analytics-list">
                   {submissionRows.map((submission) => {
                     const gradeDraft = gradeDrafts[submission.id] ?? {

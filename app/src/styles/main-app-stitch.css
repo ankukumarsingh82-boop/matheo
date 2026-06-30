@@ -3137,3 +3137,644 @@
     padding: 20px 16px;
   }
 }
+
+@keyframes stitchRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.edvera-main-app .stitch-dashboard-page > * {
+  animation: stitchRiseIn 420ms ease both;
+}
+
+.edvera-main-app .stitch-dashboard-page > *:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.edvera-main-app .stitch-dashboard-page > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.edvera-main-app .stitch-dashboard-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 360px);
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top right, rgba(125, 91, 69, 0.12), transparent 16rem),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.92));
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-dashboard-hero__copy,
+.edvera-main-app .stitch-dashboard-hero__spotlight,
+.edvera-main-app .stitch-dashboard-spotlight-card,
+.edvera-main-app .stitch-class-preview-card,
+.edvera-main-app .student-class-hub,
+.edvera-main-app .student-class-hub__intro,
+.edvera-main-app .student-class-hub__join,
+.edvera-main-app .student-class-layout,
+.edvera-main-app .student-class-picker,
+.edvera-main-app .student-assignment-card,
+.edvera-main-app .student-update-card,
+.edvera-main-app .student-class-summary__copy,
+.edvera-main-app .student-class-summary__progress {
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-dashboard-hero__eyebrow,
+.edvera-main-app .student-class-hub__eyebrow {
+  color: var(--stitch-accent);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-dashboard-hero__copy {
+  display: grid;
+  gap: 16px;
+}
+
+.edvera-main-app .stitch-dashboard-hero__lede {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--stitch-text-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.edvera-main-app .stitch-dashboard-hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.edvera-main-app .stitch-dashboard-hero__metric {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid rgba(125, 91, 69, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.edvera-main-app .stitch-dashboard-hero__metric span,
+.edvera-main-app .student-class-picker__copy span,
+.edvera-main-app .student-class-hub__join-note,
+.edvera-main-app .student-class-summary__meta,
+.edvera-main-app .student-assignment-card__meta,
+.edvera-main-app .student-class-picker__progress-head,
+.edvera-main-app .stitch-class-preview-card__meta,
+.edvera-main-app .stitch-class-preview-card__progress-head,
+.edvera-main-app .stitch-dashboard-spotlight-card__meta,
+.edvera-main-app .stitch-dashboard-spotlight-card__progress-head {
+  color: var(--stitch-text-soft);
+  font-size: 13px;
+}
+
+.edvera-main-app .stitch-dashboard-hero__metric strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 2.5vw, 2.5rem);
+  line-height: 1;
+}
+
+.edvera-main-app .stitch-dashboard-hero__spotlight {
+  display: grid;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 20px;
+  border: 1px solid rgba(125, 91, 69, 0.2);
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(243, 235, 228, 0.92), rgba(255, 255, 255, 0.96));
+  color: var(--stitch-text);
+  text-align: left;
+  box-shadow: 0 16px 34px rgba(125, 91, 69, 0.12);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(125, 91, 69, 0.28);
+  box-shadow: 0 24px 40px rgba(125, 91, 69, 0.16);
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--stitch-accent);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.08;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__meta,
+.edvera-main-app .stitch-dashboard-spotlight-card__progress-head,
+.edvera-main-app .stitch-class-preview-card__progress-head,
+.edvera-main-app .student-class-picker__progress-head,
+.edvera-main-app .student-class-summary__progress-head,
+.edvera-main-app .student-assignment-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__chapter {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__progress {
+  display: grid;
+  gap: 8px;
+}
+
+.edvera-main-app .stitch-dashboard-spotlight-card__cta,
+.edvera-main-app .stitch-dashboard-launch-card__cta,
+.edvera-main-app .student-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-dashboard-launch-grid {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.edvera-main-app .stitch-dashboard-launch-card {
+  align-items: flex-start;
+  min-height: 184px;
+  padding: 20px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.9));
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.06);
+}
+
+.edvera-main-app .stitch-dashboard-launch-card:hover {
+  border-color: rgba(125, 91, 69, 0.3);
+  box-shadow: 0 20px 36px rgba(15, 23, 42, 0.08);
+  transform: translateY(-3px);
+}
+
+.edvera-main-app .stitch-dashboard-launch-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--stitch-accent-soft);
+  color: var(--stitch-accent-strong);
+}
+
+.edvera-main-app .stitch-dashboard-launch-card__title {
+  text-align: left;
+}
+
+.edvera-main-app .stitch-dashboard-launch-card__subtitle {
+  flex: 1;
+  text-align: left;
+  color: var(--stitch-text-soft);
+}
+
+.edvera-main-app .stitch-class-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.edvera-main-app .stitch-class-preview-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 235, 228, 0.32));
+  text-align: left;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.edvera-main-app .stitch-class-preview-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+  border-color: rgba(125, 91, 69, 0.28);
+}
+
+.edvera-main-app .stitch-class-preview-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.edvera-main-app .stitch-class-preview-card__head strong,
+.edvera-main-app .student-class-picker__copy strong,
+.edvera-main-app .student-update-card__head strong,
+.edvera-main-app .student-assignment-card__copy strong {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edvera-main-app .stitch-class-preview-card__chapter {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.edvera-main-app .stitch-class-preview-card__progress {
+  display: grid;
+  gap: 8px;
+}
+
+.edvera-main-app .student-class-hub {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 360px);
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top right, rgba(125, 91, 69, 0.08), transparent 16rem),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.92));
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+}
+
+.edvera-main-app .student-class-hub__intro,
+.edvera-main-app .student-class-hub__join {
+  display: grid;
+  gap: 14px;
+}
+
+.edvera-main-app .student-class-hub h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.8vw, 2.7rem);
+  line-height: 1.05;
+}
+
+.edvera-main-app .student-class-hub p {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--stitch-text-soft);
+  line-height: 1.6;
+}
+
+.edvera-main-app .student-class-hub__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.edvera-main-app .student-class-hub__metrics .app-metric-panel {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.edvera-main-app .student-class-hub__join {
+  align-content: start;
+  padding: 18px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.edvera-main-app .student-class-hub__join-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.edvera-main-app .student-class-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 280px) minmax(0, 1fr) minmax(280px, 320px);
+  gap: 16px;
+  align-items: start;
+}
+
+.edvera-main-app .student-scroll-frame {
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(125, 91, 69, 0.16);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.06);
+}
+
+.edvera-main-app .student-scroll-panel {
+  width: 100%;
+}
+
+.edvera-main-app .student-scroll-panel .ui-scroll-area__viewport > * {
+  min-width: 0;
+}
+
+.edvera-main-app .student-scroll-panel--classes {
+  height: min(540px, 64vh);
+}
+
+.edvera-main-app .student-scroll-panel--updates {
+  height: min(720px, 74vh);
+}
+
+.edvera-main-app .student-scroll-panel--assignments {
+  height: min(760px, 76vh);
+}
+
+.edvera-main-app .student-class-picker-grid,
+.edvera-main-app .student-update-list,
+.edvera-main-app .student-assignment-list {
+  display: grid;
+  gap: 12px;
+  padding-right: 6px;
+}
+
+.edvera-main-app .student-class-picker {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(125, 91, 69, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(243, 235, 228, 0.28));
+  text-align: left;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.edvera-main-app .student-class-picker:hover,
+.edvera-main-app .student-class-picker.is-active {
+  transform: translateY(-1px);
+  border-color: rgba(125, 91, 69, 0.3);
+  box-shadow: 0 16px 30px rgba(125, 91, 69, 0.12);
+}
+
+.edvera-main-app .student-class-picker__head,
+.edvera-main-app .student-update-card__head,
+.edvera-main-app .student-assignment-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.edvera-main-app .student-class-picker__copy,
+.edvera-main-app .student-assignment-card__copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.edvera-main-app .student-class-picker__chapter {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.24;
+}
+
+.edvera-main-app .student-class-picker__progress,
+.edvera-main-app .student-class-summary__progress,
+.edvera-main-app .student-assignment-card__composer {
+  display: grid;
+  gap: 8px;
+}
+
+.edvera-main-app .student-class-workspace {
+  border-radius: 26px;
+  overflow: hidden;
+}
+
+.edvera-main-app .student-class-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(125, 91, 69, 0.16);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(243, 235, 228, 0.62), rgba(255, 255, 255, 0.9));
+}
+
+.edvera-main-app .student-class-summary__copy {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .student-class-summary__copy strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.16;
+}
+
+.edvera-main-app .student-class-summary__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.edvera-main-app .student-assignment-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid rgba(125, 91, 69, 0.15);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.92));
+}
+
+.edvera-main-app .student-assignment-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.edvera-main-app .student-assignment-card__body,
+.edvera-main-app .student-update-card__body,
+.edvera-main-app .student-note-banner {
+  color: var(--stitch-text-soft);
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+}
+
+.edvera-main-app .student-assignment-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.edvera-main-app .student-inline-link,
+.edvera-main-app .student-upload-chip {
+  padding: 8px 12px;
+  border: 1px solid rgba(125, 91, 69, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--stitch-text);
+  text-decoration: none;
+}
+
+.edvera-main-app .student-upload-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.edvera-main-app .student-upload-row input[type='file'] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.edvera-main-app .student-assignment-card__textarea {
+  width: 100%;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid rgba(125, 91, 69, 0.16);
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.96);
+  color: var(--stitch-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.edvera-main-app .student-assignment-card__composer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.edvera-main-app .student-file-badge {
+  display: inline-flex;
+  max-width: min(100%, 280px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edvera-main-app .student-note-banner {
+  padding: 10px 12px;
+  border: 1px solid rgba(125, 91, 69, 0.14);
+  border-radius: 16px;
+  background: rgba(243, 235, 228, 0.48);
+}
+
+.edvera-main-app .student-assignment-card__error {
+  color: #a45045;
+  font-size: 13px;
+}
+
+.edvera-main-app .student-update-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(125, 91, 69, 0.14);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 235, 228, 0.22));
+}
+
+.edvera-main-app .student-update-card__head strong {
+  white-space: normal;
+}
+
+@media (max-width: 1120px) {
+  .edvera-main-app .stitch-dashboard-hero,
+  .edvera-main-app .student-class-hub,
+  .edvera-main-app .student-class-layout,
+  .edvera-main-app .student-class-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .edvera-main-app .student-class-layout {
+    grid-template-areas:
+      'main'
+      'side'
+      'rail';
+  }
+
+  .edvera-main-app .student-class-layout > .app-me-main {
+    grid-area: main;
+  }
+
+  .edvera-main-app .student-class-layout > .app-me-side {
+    grid-area: side;
+  }
+
+  .edvera-main-app .student-class-layout > .student-scroll-frame:first-child {
+    grid-area: rail;
+  }
+}
+
+@media (max-width: 720px) {
+  .edvera-main-app .stitch-dashboard-hero,
+  .edvera-main-app .student-class-hub {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .edvera-main-app .stitch-dashboard-hero__metrics,
+  .edvera-main-app .student-class-hub__metrics,
+  .edvera-main-app .student-class-hub__join-row {
+    grid-template-columns: 1fr;
+  }
+
+  .edvera-main-app .student-scroll-panel--classes,
+  .edvera-main-app .student-scroll-panel--updates,
+  .edvera-main-app .student-scroll-panel--assignments {
+    height: auto;
+    max-height: min(520px, 65vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edvera-main-app .stitch-dashboard-page > *,
+  .edvera-main-app .stitch-dashboard-launch-card,
+  .edvera-main-app .stitch-dashboard-spotlight-card,
+  .edvera-main-app .stitch-class-preview-card,
+  .edvera-main-app .student-class-picker {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChangeEvent, useMemo, useState } from 'react';
-import { BookOpen, FileUp, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, FileUp, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { AppScaffold, AppTopBar, EmptyState, MetricPanel, PageIntro, SectionHeading } from '../components/main/AppScaffold';
 import { TabBar } from '../components/main/TabBar';
 import {
@@ -64,6 +65,7 @@ export default function StudentClassesPage() {
       pending: rows.reduce((sum, item) => sum + item.pendingAssignmentCount, 0),
     };
   }, [classes.data]);
+  const selectedIdentity = selectedClass ? deriveClassIdentity(selectedClass) : null;
 
   const handleJoinCode = () => {
     const trimmed = joinCode.trim().toUpperCase();
@@ -107,40 +109,49 @@ export default function StudentClassesPage() {
       <AppTopBar contextIcon={<Users size={12} />} contextLabel="Classes" />
       <PageIntro title="Classes" />
 
-      <div className="app-grid-2">
-        <MetricPanel label="Joined classes" value={`${metrics.classes}`} />
-        <MetricPanel label="Live homework" value={`${metrics.assignments}`} />
-        <MetricPanel label="Need to submit" value={`${metrics.pending}`} />
-      </div>
-
-      <Card>
-        <CardContent className="app-panel-stack">
+      <section className="student-class-hub">
+        <div className="student-class-hub__intro">
+          <span className="student-class-hub__eyebrow">Student portal</span>
+          <h2>{selectedIdentity?.className ?? 'Join your class workspace'}</h2>
+          <p>
+            {selectedIdentity
+              ? `${selectedIdentity.subjectLabel} is currently on ${selectedIdentity.currentChapter}. Track homework, class updates, and submissions in one place.`
+              : 'Enter your teacher’s code to join a class and start receiving homework and announcements.'}
+          </p>
+          <div className="student-class-hub__metrics">
+            <MetricPanel label="Joined classes" value={`${metrics.classes}`} />
+            <MetricPanel label="Live homework" value={`${metrics.assignments}`} />
+            <MetricPanel label="Need to submit" value={`${metrics.pending}`} />
+          </div>
+        </div>
+        <div className="student-class-hub__join">
           <SectionHeading meta="join" title="Join with code" />
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="student-class-hub__join-row">
             <Input
               onChange={(event) => setJoinCode(event.target.value)}
               placeholder="Enter class code"
-              style={{ flex: '1 1 220px', textTransform: 'uppercase' }}
+              style={{ textTransform: 'uppercase' }}
               value={joinCode}
             />
             <Button disabled={!joinCode.trim()} onClick={handleJoinCode} type="button">
               Join class
             </Button>
           </div>
-        </CardContent>
-      </Card>
+          <div className="student-class-hub__join-note">Use the exact code shared by your teacher.</div>
+        </div>
+      </section>
 
       {!classes.isLoading && !(classes.data ?? []).length ? (
         <EmptyState title="No classes yet" description="Join a class with your teacher's code." />
       ) : null}
 
       {(classes.data ?? []).length ? (
-        <div className="app-me-shell">
-          <div className="app-me-main">
-            <Card>
-              <CardContent className="app-panel-stack">
-                <SectionHeading meta="joined" title="Your classes" />
-                <div style={{ display: 'grid', gap: 12 }}>
+        <div className="student-class-layout">
+          <Card className="student-scroll-frame">
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="joined" title="Your classes" />
+              <ScrollArea className="student-scroll-panel student-scroll-panel--classes" scrollbars="vertical">
+                <div className="student-class-picker-grid">
                   {(classes.data ?? []).map((classRoom) => {
                     const identity = deriveClassIdentity(classRoom);
                     const isActive = classRoom.id === selectedClass?.id;
@@ -148,33 +159,21 @@ export default function StudentClassesPage() {
                     return (
                       <button
                         key={classRoom.id}
+                        className={`student-class-picker ${isActive ? 'is-active' : ''}`}
                         onClick={() => setSelectedClassId(classRoom.id)}
                         type="button"
-                        style={{
-                          display: 'grid',
-                          gap: 10,
-                          border: isActive ? '2px solid var(--stitch-accent)' : '1px solid var(--stitch-border)',
-                          borderRadius: 20,
-                          padding: 16,
-                          background: 'var(--stitch-surface)',
-                          textAlign: 'left',
-                          cursor: 'pointer',
-                        }}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'start' }}>
-                          <div style={{ minWidth: 0 }}>
-                            <strong style={{ display: 'block', fontSize: 18, minWidth: 0 }}>{identity.className}</strong>
-                            <div style={{ color: 'var(--stitch-text-soft)' }}>{identity.subjectLabel}</div>
+                        <div className="student-class-picker__head">
+                          <div className="student-class-picker__copy">
+                            <strong>{identity.className}</strong>
+                            <span>{identity.subjectLabel}</span>
                           </div>
                           <Badge variant="chip">{classRoom.pendingAssignmentCount} pending</Badge>
                         </div>
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                          <Badge variant="outline">{identity.currentChapter}</Badge>
-                          <Badge variant="outline">{classRoom.teacher.name}</Badge>
-                        </div>
-                        <div style={{ display: 'grid', gap: 8 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: 'var(--stitch-text-soft)', fontSize: 13 }}>
-                            <span style={{ minWidth: 0 }}>{identity.currentTopic}</span>
+                        <div className="student-class-picker__chapter">{identity.currentChapter}</div>
+                        <div className="student-class-picker__progress">
+                          <div className="student-class-picker__progress-head">
+                            <span>{identity.currentTopic}</span>
                             <span>{identity.chapterProgress ?? 0}%</span>
                           </div>
                           <Progress value={identity.chapterProgress ?? 0} />
@@ -183,9 +182,11 @@ export default function StudentClassesPage() {
                     );
                   })}
                 </div>
-              </CardContent>
-            </Card>
+              </ScrollArea>
+            </CardContent>
+          </Card>
 
+          <div className="app-me-main">
             {portal.data ? <StudentClassDetail
               data={portal.data}
               fileErrors={fileErrors}
@@ -200,21 +201,23 @@ export default function StudentClassesPage() {
           </div>
 
           <div className="app-me-side">
-            <Card>
+            <Card className="student-scroll-frame">
               <CardContent className="app-panel-stack">
                 <SectionHeading meta="announcements" title="Updates" />
                 {portal.data?.announcements.length ? (
-                  <div style={{ display: 'grid', gap: 10 }}>
-                    {portal.data.announcements.map((announcement) => (
-                      <div key={announcement.id} style={{ border: '1px solid var(--stitch-border)', borderRadius: 18, padding: 14, background: 'var(--stitch-surface)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'start' }}>
-                          <strong style={{ minWidth: 0 }}>{announcement.title}</strong>
-                          {announcement.pinned ? <Badge variant="accent">Pinned</Badge> : null}
-                        </div>
-                        <div style={{ color: 'var(--stitch-text-soft)', marginTop: 8 }}>{announcement.body}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <ScrollArea className="student-scroll-panel student-scroll-panel--updates" scrollbars="vertical">
+                    <div className="student-update-list">
+                      {portal.data.announcements.map((announcement) => (
+                        <article className="student-update-card" key={announcement.id}>
+                          <div className="student-update-card__head">
+                            <strong>{announcement.title}</strong>
+                            {announcement.pinned ? <Badge variant="accent">Pinned</Badge> : null}
+                          </div>
+                          <div className="student-update-card__body">{announcement.body}</div>
+                        </article>
+                      ))}
+                    </div>
+                  </ScrollArea>
                 ) : (
                   <div style={{ color: 'var(--stitch-text-soft)' }}>No announcements.</div>
                 )}
@@ -248,94 +251,96 @@ function StudentClassDetail({
   submitError: string;
   texts: Record<string, string>;
 }) {
+  const identity = deriveClassIdentity(data.classRoom);
+
   return (
-    <Card>
+    <Card className="student-class-workspace">
       <CardContent className="app-panel-stack">
-        <SectionHeading meta="published" title="Homework" />
+        <div className="student-class-summary">
+          <div className="student-class-summary__copy">
+            <SectionHeading meta="published" title="Homework" />
+            <strong>{identity.className}</strong>
+            <div className="student-class-summary__meta">
+              <span>{identity.subjectLabel}</span>
+              <span>{identity.currentChapter}</span>
+              <span>{identity.currentTopic}</span>
+            </div>
+          </div>
+          <div className="student-class-summary__progress">
+            <div className="student-class-summary__progress-head">
+              <span>Chapter progress</span>
+              <span>{identity.chapterProgress ?? 0}%</span>
+            </div>
+            <Progress value={identity.chapterProgress ?? 0} />
+          </div>
+        </div>
         {data.assignments.length ? (
-          <div style={{ display: 'grid', gap: 12 }}>
-            {data.assignments.map((assignment) => (
-              <div key={assignment.id} style={{ border: '1px solid var(--stitch-border)', borderRadius: 18, padding: 16, background: 'var(--stitch-surface)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'start' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <strong style={{ display: 'block', minWidth: 0 }}>{assignment.title}</strong>
-                    <div style={{ color: 'var(--stitch-text-soft)', marginTop: 6 }}>
-                      {assignment.totalMarks ? `${assignment.totalMarks} marks` : 'Homework'}
-                      {assignment.dueAt ? ` · Due ${new Date(assignment.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
+          <ScrollArea className="student-scroll-panel student-scroll-panel--assignments" scrollbars="vertical">
+            <div className="student-assignment-list">
+              {data.assignments.map((assignment) => (
+                <article className="student-assignment-card" key={assignment.id}>
+                  <div className="student-assignment-card__head">
+                    <div className="student-assignment-card__copy">
+                      <strong>{assignment.title}</strong>
+                      <div className="student-assignment-card__meta">
+                        <span>{assignment.totalMarks ? `${assignment.totalMarks} marks` : 'Homework'}</span>
+                        {assignment.dueAt ? <span>{`Due ${new Date(assignment.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</span> : null}
+                      </div>
                     </div>
+                    <Badge variant={assignment.submission?.status === 'GRADED' ? 'success' : assignment.submission?.status === 'SUBMITTED' ? 'secondary' : 'outline'}>
+                      {assignment.submission?.status ?? 'PUBLISHED'}
+                    </Badge>
                   </div>
-                  <Badge variant={assignment.submission?.status === 'GRADED' ? 'success' : assignment.submission?.status === 'SUBMITTED' ? 'secondary' : 'outline'}>
-                    {assignment.submission?.status ?? 'PUBLISHED'}
-                  </Badge>
-                </div>
 
-                <div style={{ color: 'var(--stitch-text-soft)', marginTop: 12, whiteSpace: 'pre-wrap' }}>{assignment.instructions}</div>
+                  <div className="student-assignment-card__body">{assignment.instructions}</div>
 
-                {assignment.fileUrl ? (
-                  <div style={{ marginTop: 12 }}>
-                    <a className="teacher-action-chip" href={assignment.fileUrl} target="_blank" rel="noreferrer">
-                      <BookOpen size={14} /> Open worksheet
-                    </a>
-                  </div>
-                ) : null}
-
-                <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-                  <textarea
-                    value={texts[assignment.id] ?? ''}
-                    onChange={(event) => onTextChange(assignment.id, event.target.value)}
-                    placeholder="Answer note"
-                    style={{
-                      width: '100%',
-                      minHeight: 84,
-                      boxSizing: 'border-box',
-                      borderRadius: 16,
-                      border: '1px solid var(--stitch-border)',
-                      background: 'var(--stitch-surface-muted)',
-                      padding: 12,
-                      font: 'inherit',
-                    }}
-                  />
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <span className="teacher-action-chip"><FileUp size={14} /> Upload answer copy</span>
-                    <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={(event) => onFileChange(assignment.id, event)} />
-                    {files[assignment.id] ? (
-                      <Badge
-                        style={{
-                          display: 'inline-flex',
-                          maxWidth: 'min(100%, 280px)',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                        variant="outline"
-                      >
-                        {files[assignment.id]?.name}
-                      </Badge>
+                  <div className="student-assignment-card__actions">
+                    {assignment.fileUrl ? (
+                      <a className="student-inline-link" href={assignment.fileUrl} target="_blank" rel="noreferrer">
+                        <BookOpen size={14} /> Open worksheet
+                      </a>
                     ) : null}
-                  </label>
-                  {fileErrors[assignment.id] ? (
-                    <div style={{ color: 'var(--stitch-danger)', fontSize: 13 }}>{fileErrors[assignment.id]}</div>
-                  ) : null}
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <Button
-                      disabled={pendingAssignmentId === assignment.id || (!(texts[assignment.id]?.trim()) && !files[assignment.id]) || !!fileErrors[assignment.id]}
-                      onClick={() => submitAnswer(assignment.id)}
-                    >
-                      {pendingAssignmentId === assignment.id ? 'Submitting...' : 'Submit'}
-                    </Button>
                     {assignment.submission?.answerCopies?.map((copy) => (
-                      copy.fileUrl ? <a className="teacher-action-chip" href={copy.fileUrl} key={copy.id} rel="noreferrer" target="_blank">Open submission</a> : null
+                      copy.fileUrl ? <a className="student-inline-link" href={copy.fileUrl} key={copy.id} rel="noreferrer" target="_blank">Open submission</a> : null
                     ))}
-                    {assignment.submission?.teacherNote ? <Badge variant="secondary">{assignment.submission.teacherNote}</Badge> : null}
                     {assignment.submission?.marksScored != null ? <Badge variant="success">{assignment.submission.marksScored} / {assignment.submission.maxMarks ?? assignment.totalMarks ?? '—'}</Badge> : null}
                   </div>
-                  {submitError && pendingAssignmentId === null ? (
-                    <div style={{ color: 'var(--stitch-danger)', fontSize: 13 }}>{submitError}</div>
-                  ) : null}
-                </div>
-              </div>
-            ))}
-          </div>
+
+                  <div className="student-assignment-card__composer">
+                    <textarea
+                      className="student-assignment-card__textarea"
+                      value={texts[assignment.id] ?? ''}
+                      onChange={(event) => onTextChange(assignment.id, event.target.value)}
+                      placeholder="Answer note"
+                    />
+                    <div className="student-assignment-card__composer-row">
+                      <label className="student-upload-row">
+                        <span className="student-upload-chip"><FileUp size={14} /> Upload answer copy</span>
+                        <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={(event) => onFileChange(assignment.id, event)} />
+                      </label>
+                      {files[assignment.id] ? (
+                        <Badge className="student-file-badge" variant="outline">{files[assignment.id]?.name}</Badge>
+                      ) : null}
+                      <Button
+                        disabled={pendingAssignmentId === assignment.id || (!(texts[assignment.id]?.trim()) && !files[assignment.id]) || !!fileErrors[assignment.id]}
+                        onClick={() => submitAnswer(assignment.id)}
+                      >
+                        {pendingAssignmentId === assignment.id ? 'Submitting...' : 'Submit'}
+                        <ArrowRight size={14} />
+                      </Button>
+                    </div>
+                    {assignment.submission?.teacherNote ? <div className="student-note-banner">{assignment.submission.teacherNote}</div> : null}
+                    {fileErrors[assignment.id] ? (
+                      <div className="student-assignment-card__error">{fileErrors[assignment.id]}</div>
+                    ) : null}
+                    {submitError && pendingAssignmentId === null ? (
+                      <div className="student-assignment-card__error">{submitError}</div>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </ScrollArea>
         ) : (
           <div style={{ color: 'var(--stitch-text-soft)' }}>
             No published homework.

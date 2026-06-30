@@ -63,7 +63,7 @@ export default function ClassStudentList({
         </div>
 
         {filtered.length ? (
-          <TeacherScrollFrame scrollbars="both" tone="table">
+          <TeacherScrollFrame auto={filtered.length <= 6} scrollbars="both" tone="table">
             <table className="teacher-table teacher-roster-table">
               <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Analytics</th><th /></tr></thead>
               <tbody>
