@@ -14,7 +14,6 @@ import * as path from "node:path";
 import { errorTypeFromErrorCodes } from "../../common/utils/error-classification.util";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
-import { AiService } from "../../infrastructure/ai/ai.service";
 import { AttemptsService } from "../attempts/attempts.service";
 import { ConceptResolverService } from "../../common/curriculum/concept-resolver.service";
 import { AddCustomQuestionDto, ChapterTestDto, EditAssessmentQuestionDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
@@ -123,7 +122,6 @@ export class MathHelperService implements OnModuleInit {
     private readonly attempts: AttemptsService,
     private readonly mathOcr: MathOcrService,
     private readonly conceptResolver: ConceptResolverService,
-    private readonly ai: AiService,
   ) {}
 
   onModuleInit() {
@@ -1144,44 +1142,11 @@ export class MathHelperService implements OnModuleInit {
     if (!instruction) {
       throw new HttpException({ message: "instruction is required" }, HttpStatus.BAD_REQUEST);
     }
-
-    const response = await this.ai.generateText(
-      {
-        system:
-          "You edit one math assessment question for an Indian school teacher. Return only valid JSON for the updated question. Preserve the original schema and unchanged fields. Update only what the teacher requested. If options change, keep them as an array of strings. Keep math notation readable in plain text or LaTeX.",
-        prompt: JSON.stringify({ currentQuestion: question, teacherInstruction: instruction }),
-        jsonObject: true,
-        maxTokens: 1200,
-      },
-      { userId, allowStale: false },
+    return this.request(
+      "POST",
+      "/assessments/question-edit",
+      this.withoutUndefined({ userId, question, instruction }),
     );
-
-    const parsed = this.parseJson(response.text);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new HttpException({ message: "AI did not return a valid question" }, HttpStatus.BAD_GATEWAY);
-    }
-
-    const updated = { ...question, ...parsed } as Record<string, unknown>;
-    const updatedBody = typeof updated.body === "string" ? updated.body.trim() : "";
-    if (!updatedBody) {
-      throw new HttpException({ message: "AI returned an empty question body" }, HttpStatus.BAD_GATEWAY);
-    }
-
-    return {
-      ...updated,
-      body: updatedBody,
-      questionId: typeof updated.questionId === "string" && updated.questionId.trim()
-        ? updated.questionId.trim()
-        : typeof question.questionId === "string"
-          ? question.questionId
-          : `edited-${Date.now()}`,
-      conceptCodes: Array.isArray(updated.conceptCodes) ? updated.conceptCodes : [],
-      hints: Array.isArray(updated.hints) ? updated.hints : [],
-      options: Array.isArray(updated.options) ? updated.options : null,
-      estimatedTimeSec: typeof updated.estimatedTimeSec === "number" ? updated.estimatedTimeSec : 120,
-      difficultyLevel: typeof updated.difficultyLevel === "number" ? updated.difficultyLevel : 2,
-      questionType: typeof updated.questionType === "string" ? updated.questionType : "FREE_RESPONSE",
-    };
   }
 
   async customPaper(userId: string) {

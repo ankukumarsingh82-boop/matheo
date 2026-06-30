@@ -75,6 +75,7 @@ type PendingWorksheetDraft = {
 };
 
 function backendMessage(error: any) {
+  if (typeof error?.response?.data === 'string' && error.response.data.trim()) return error.response.data.trim();
   const message = error?.response?.data?.error?.message
     ?? error?.response?.data?.message
     ?? error?.message

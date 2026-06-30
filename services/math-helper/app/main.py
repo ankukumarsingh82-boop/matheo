@@ -7,13 +7,15 @@ from dotenv import load_dotenv
 from schemas import (
     ChapterTestRequest,
     MarkSolutionRequest,
+    QuestionEditRequest,
+    AssessmentQuestion,
     WeeklyAssessmentRequest,
     AssessmentResponse,
     SolveRequest,
     SolveResponse,
 )
 from graph import solve_math_problem, stream_solve_math_problem
-from assessment_generator import generate_chapter_test, generate_weekly_assessment
+from assessment_generator import edit_assessment_question, generate_chapter_test, generate_weekly_assessment
 from marking_scheme import seed_pgvector_index
 from math_ocr import extract_math_ocr
 from ocr_workflow import extract_wrong_note_pairs
@@ -252,5 +254,13 @@ async def chapter_test(req: ChapterTestRequest):
 async def weekly_assessment(req: WeeklyAssessmentRequest):
     try:
         return await generate_weekly_assessment(req)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@app.post("/assessments/question-edit", response_model=AssessmentQuestion)
+async def question_edit(req: QuestionEditRequest):
+    try:
+        return await edit_assessment_question(req)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error

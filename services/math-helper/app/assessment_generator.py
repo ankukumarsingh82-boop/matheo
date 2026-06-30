@@ -4,7 +4,7 @@ from typing import Any, Optional
 from curriculum_data import load_ncert_data, _score
 from llm import structured
 from marking_scheme import retrieve_marking_scheme_context
-from schemas import ChapterTestRequest, WeeklyAssessmentRequest
+from schemas import AssessmentQuestion, ChapterTestRequest, QuestionEditRequest, WeeklyAssessmentRequest
 from student_store import get_student_profile
 
 
@@ -45,6 +45,19 @@ class GeneratedQuestions(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     questions: list[GeneratedQuestion]
+
+
+class EditedQuestion(BaseModel):
+    body: str
+    answer: Optional[str] = None
+    difficultyLevel: int = Field(default=3, ge=1, le=5)
+    difficultyTag: Optional[str] = None
+    estimatedTimeSec: int = 60
+    questionType: str = "FREE_RESPONSE"
+    options: Optional[list[str]] = None
+    conceptCodes: list[str] = []
+    hints: list[str] = []
+    solution: Optional[dict[str, Any]] = None
 
 
 def _blueprint(code: str) -> dict[str, Any]:
@@ -298,6 +311,56 @@ Use only the provided concept codes. If none are provided, use an empty conceptC
             "adaptiveReason": "generated to complete the adaptive blueprint",
         }, difficulty, question_type))
     return questions
+
+
+async def edit_assessment_question(req: QuestionEditRequest) -> AssessmentQuestion:
+    question = dict(req.question or {})
+    body = str(question.get("body") or "").strip()
+    instruction = req.instruction.strip()
+    if not body:
+        raise ValueError("question.body is required")
+    if not instruction:
+        raise ValueError("instruction is required")
+
+    prompt = f"""
+Edit exactly one maths assessment question according to the teacher's instruction.
+
+{LATEX_OUTPUT_RULES}
+
+Rules:
+- Return JSON only for the edited question content.
+- Update only what the teacher requested.
+- Preserve unchanged meaning, class level, chapter, topic, concepts, and difficulty unless the instruction asks to change them.
+- For MCQ questions, keep exactly four options unless the teacher asks otherwise, and ensure the answer matches the correct option.
+- For FREE_RESPONSE questions, do not include options.
+- Include a concise solution object when useful.
+
+Current question JSON:
+{question}
+
+Teacher instruction:
+{instruction}
+
+Return JSON with keys: body, answer, difficultyLevel, difficultyTag, estimatedTimeSec, questionType, options, conceptCodes, hints, solution.
+""".strip()
+
+    edited = await structured(prompt, EditedQuestion)
+    question_type = _normalize_question_type(edited.questionType, edited.options)
+    difficulty_tag = _normalize_difficulty_tag(edited.difficultyTag, edited.difficultyLevel)
+    updated = {**question, **edited.model_dump()}
+    updated["body"] = edited.body.strip()
+    updated["questionId"] = str(question.get("questionId") or "edited-question")
+    updated["source"] = str(question.get("source") or "AI_EDIT")
+    updated["classLevel"] = int(question.get("classLevel") or 12)
+    updated["chapterCode"] = question.get("chapterCode")
+    updated["topicCode"] = question.get("topicCode")
+    updated["conceptCodes"] = edited.conceptCodes or question.get("conceptCodes") or []
+    updated["difficultyLevel"] = _difficulty_level_for_tag(difficulty_tag, edited.difficultyLevel)
+    updated["difficultyTag"] = difficulty_tag
+    updated["questionType"] = question_type
+    updated["hints"] = edited.hints or question.get("hints") or []
+    updated["options"] = _clean_options(edited.options) if question_type == "MCQ" else None
+    return AssessmentQuestion.model_validate(updated)
 
 
 async def _generate_complete_chapter_questions(

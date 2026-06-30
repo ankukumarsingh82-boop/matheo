@@ -77,6 +77,12 @@ class WeeklyAssessmentRequest(BaseModel):
     studentProfile: Optional[dict[str, Any]] = None
 
 
+class QuestionEditRequest(BaseModel):
+    userId: Optional[str] = None
+    question: dict[str, Any]
+    instruction: str = Field(min_length=1, max_length=1000)
+
+
 class AssessmentQuestion(BaseModel):
     questionId: str
     source: str
