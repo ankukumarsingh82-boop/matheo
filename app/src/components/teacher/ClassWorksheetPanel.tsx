@@ -724,7 +724,7 @@ export default function ClassWorksheetPanel({
           assessment={generatedAssessment}
           focus={generatedFocus}
           onBack={() => setView('launchpad')}
-          onEditQuestion={(question, instruction) => editQuestion.mutate({ question, instruction })}
+          onEditQuestion={(question, instruction) => editQuestion.mutateAsync({ question, instruction })}
           onOpenCustomPaper={() => setView('custom-paper')}
           onSaveDraft={() => saveGeneratedAsDraft.mutate(undefined)}
           questionEditPending={editQuestion.isPending}
@@ -864,7 +864,7 @@ function GeneratedPaperView({
   assessment: MathHelperAssessmentResponse;
   focus: string[];
   onBack: () => void;
-  onEditQuestion: (question: MathHelperAssessmentQuestion, instruction: string) => void;
+  onEditQuestion: (question: MathHelperAssessmentQuestion, instruction: string) => Promise<MathHelperAssessmentQuestion>;
   onOpenCustomPaper: () => void;
   onSaveDraft: () => void;
   questionEditPending: boolean;
@@ -1057,20 +1057,26 @@ function QuestionListCard({
   badge: string;
   description: string;
   questions: Array<{ id: string; question: MathHelperAssessmentQuestion; sourceAssessment?: string | null }>;
-  onEditQuestion?: (question: MathHelperAssessmentQuestion, instruction: string) => void;
+  onEditQuestion?: (question: MathHelperAssessmentQuestion, instruction: string) => Promise<MathHelperAssessmentQuestion>;
   questionEditPending?: boolean;
   renderAction?: (question: MathHelperAssessmentQuestion) => ReactNode;
   title: string;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editInstruction, setEditInstruction] = useState('');
+  const [submittingEditId, setSubmittingEditId] = useState<string | null>(null);
 
-  const submitEdit = (question: MathHelperAssessmentQuestion) => {
+  const submitEdit = async (itemId: string, question: MathHelperAssessmentQuestion) => {
     const instruction = editInstruction.trim();
     if (!instruction || !onEditQuestion) return;
-    onEditQuestion(question, instruction);
-    setEditingId(null);
-    setEditInstruction('');
+    setSubmittingEditId(itemId);
+    try {
+      await onEditQuestion(question, instruction);
+      setEditingId(null);
+      setEditInstruction('');
+    } finally {
+      setSubmittingEditId(null);
+    }
   };
 
   return (
@@ -1088,6 +1094,8 @@ function QuestionListCard({
         <div className="stitch-generated-paper__list">
           {questions.map((item, index) => {
             const question = item.question;
+            const isUpdatingThisQuestion = submittingEditId === item.id || (questionEditPending && editingId === item.id);
+            const isAnyQuestionUpdating = Boolean(submittingEditId) || Boolean(questionEditPending);
             return (
               <Card className="stitch-generated-question" key={item.id || `${question.body}-${index}`}>
                 <CardContent className="stitch-generated-question__content">
@@ -1099,7 +1107,7 @@ function QuestionListCard({
                     <span>{`~${Math.max(1, Math.ceil((question.estimatedTimeSec ?? 120) / 60))} min`}</span>
                     {onEditQuestion ? (
                       <Button
-                        disabled={questionEditPending}
+                        disabled={isAnyQuestionUpdating}
                         onClick={() => {
                           setEditingId(item.id);
                           setEditInstruction('');
@@ -1140,11 +1148,11 @@ function QuestionListCard({
                         value={editInstruction}
                       />
                       <div className="teacher-inline-actions">
-                        <Button disabled={questionEditPending || !editInstruction.trim()} onClick={() => submitEdit(question)} size="sm" type="button">
-                          {questionEditPending ? 'Updating...' : 'Update this question'}
+                        <Button disabled={isUpdatingThisQuestion || !editInstruction.trim()} onClick={() => void submitEdit(item.id, question)} size="sm" type="button">
+                          {isUpdatingThisQuestion ? 'Updating...' : 'Update this question'}
                         </Button>
                         <Button
-                          disabled={questionEditPending}
+                          disabled={isUpdatingThisQuestion}
                           onClick={() => {
                             setEditingId(null);
                             setEditInstruction('');
@@ -1156,6 +1164,7 @@ function QuestionListCard({
                           Cancel
                         </Button>
                       </div>
+                      {isUpdatingThisQuestion ? <div className="teacher-muted">AI is updating this question. Edit actions are disabled until it finishes.</div> : null}
                     </div>
                   ) : null}
                 </CardContent>
