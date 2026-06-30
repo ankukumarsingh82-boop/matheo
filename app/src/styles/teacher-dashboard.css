@@ -1471,44 +1471,66 @@
   font-weight: 800;
 }
 
+.teacher-scroll-frame {
+  min-width: 0;
+  border: 1px solid var(--teacher-border);
+  border-radius: 16px;
+  background: var(--teacher-surface);
+  overflow: hidden;
+}
+
+.teacher-scroll-frame--table {
+  height: min(420px, 58vh);
+}
+
+.teacher-scroll-frame--list {
+  height: min(420px, 58vh);
+}
+
+.teacher-scroll-frame--auto {
+  height: auto;
+  max-height: min(360px, 48vh);
+}
+
+.teacher-app .ui-scroll-area {
+  overflow: hidden;
+  width: 100%;
+}
+
 .teacher-scroll-panel {
   min-width: 0;
+  height: 100%;
+}
+
+.teacher-scroll-frame--auto .teacher-scroll-panel {
+  height: auto;
+  max-height: inherit;
 }
 
 .teacher-scroll-panel .ui-scroll-area__viewport {
-  border-radius: 16px;
+  border-radius: inherit;
+  height: 100%;
+  width: 100%;
+}
+
+.teacher-scroll-frame--auto .teacher-scroll-panel .ui-scroll-area__viewport {
+  height: auto;
+  max-height: inherit;
 }
 
 .teacher-scroll-panel .ui-scroll-area__viewport > * {
   min-width: 0;
 }
 
-.teacher-scroll-panel--table .ui-scroll-area__viewport > table,
-.teacher-scroll-panel--list .ui-scroll-area__viewport > div {
-  border: 1px solid var(--teacher-border);
-  border-radius: 16px;
-  background: var(--teacher-surface);
-}
-
-.teacher-scroll-panel--table .ui-scroll-area__viewport > table {
-  overflow: hidden;
-}
-
 .teacher-scroll-panel--table {
-  height: min(420px, 58vh);
+  height: 100%;
 }
 
 .teacher-scroll-panel--list {
-  height: min(420px, 58vh);
+  height: 100%;
 }
 
 .teacher-scroll-panel--auto {
-  height: auto;
-  max-height: min(360px, 48vh);
-}
-
-.teacher-scroll-panel--auto .ui-scroll-area__viewport {
-  height: auto;
   max-height: inherit;
 }
 

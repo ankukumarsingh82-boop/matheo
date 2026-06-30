@@ -33,12 +33,6 @@ export function HomeScreen() {
   const classPreview = (studentClasses.data ?? []).slice(0, 2);
 
   const launchTiles = [
-    ...(me.data?.role === 'STUDENT' ? [{
-      key: 'classes',
-      title: 'Classes',
-      icon: Users,
-      action: () => navigate('/app/classes'),
-    }] : []),
     {
       key: 'curriculum',
       title: 'Curriculum',
@@ -121,7 +115,7 @@ export function HomeScreen() {
         {me.data?.role === 'STUDENT' && classPreview.length ? (
           <div className="stitch-dashboard-tools">
             <div className="stitch-section-head stitch-section-head--plain">
-              <h2>Class Feed</h2>
+              <h2>Joined Classes</h2>
             </div>
             <div className="stitch-dashboard-launch-grid">
               {classPreview.map((classRoom) => {

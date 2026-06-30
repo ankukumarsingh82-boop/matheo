@@ -1,27 +1,29 @@
-import { BarChart3, BookOpen, Bot, Calculator, CircleHelp, Home, Library, Plus, Search, Settings } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { BarChart3, BookOpen, Bot, Calculator, CircleHelp, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
+import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-type TabId = 'home' | 'learn' | 'solve' | 'corrector' | 'notes' | 'mocks';
+type TabId = 'home' | 'classes' | 'learn' | 'solve' | 'corrector' | 'notes' | 'mocks';
 type TabBarVariant = 'studio' | 'dashboard';
 const GENERATED_ASSESSMENT_STORAGE_KEY = 'mathema.generated-assessment';
 
-const tabs: Array<{
+const baseTabs: Array<{
   id: TabId;
   label: string;
   hint: string;
   path: string;
   icon: typeof Home;
 }> = [
-    { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
-    { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
-    { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
-    { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
-    { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
-    { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
-  ];
+  { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
+  { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
+  { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
+  { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
+  { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
+  { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
+];
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 
@@ -47,6 +49,14 @@ export function TabBar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+  const tabs = me.data?.role === 'STUDENT'
+    ? [
+      baseTabs[0],
+      { id: 'classes' as const, label: 'Classes', hint: 'Joined', path: '/app/classes', icon: Users },
+      ...baseTabs.slice(1),
+    ]
+    : baseTabs;
 
   const navigateToTab = (tab: typeof tabs[number]) => {
     if (tab.id === 'mocks' && hasStoredGeneratedAssessment()) {
@@ -58,7 +68,8 @@ export function TabBar({
   };
 
   const active: TabId =
-    location.pathname.startsWith('/app/learn') ? 'learn'
+    location.pathname.startsWith('/app/classes') ? 'classes'
+      : location.pathname.startsWith('/app/learn') ? 'learn'
       : location.pathname.startsWith('/app/solve') || location.pathname.startsWith('/app/helper') ? 'solve'
         : location.pathname.startsWith('/app/corrector') ? 'corrector'
           : location.pathname.startsWith('/app/notes') ? 'notes'

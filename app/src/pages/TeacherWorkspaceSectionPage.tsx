@@ -15,8 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import TeacherErrorState from "../components/teacher/TeacherErrorState";
+import TeacherScrollFrame from "../components/teacher/TeacherScrollFrame";
 import TeacherShell, {
   type TeacherSectionKey,
 } from "../components/teacher/TeacherShell";
@@ -160,7 +160,7 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <h2>Class roster</h2>
             </div>
           </div>
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+          <TeacherScrollFrame scrollbars="both" tone="table">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -229,7 +229,7 @@ function ClassesWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </ScrollArea>
+          </TeacherScrollFrame>
         </section>
 
         <aside className="teacher-stack">
@@ -403,7 +403,7 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               ))}
             </div>
           </div>
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+          <TeacherScrollFrame scrollbars="both" tone="table">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -466,7 +466,7 @@ function HomeworkWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 )}
               </tbody>
             </table>
-          </ScrollArea>
+          </TeacherScrollFrame>
           {!visibleRows.length ? (
             <div className="teacher-empty">
               No assignments match this filter.
@@ -603,7 +603,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               />
             </label>
           </div>
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+          <TeacherScrollFrame scrollbars="both" tone="table">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -641,7 +641,7 @@ function StudentsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </ScrollArea>
+          </TeacherScrollFrame>
           {!filtered.length ? (
             <div className="teacher-empty">No students match this search.</div>
           ) : null}
@@ -748,7 +748,7 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
             </div>
           </div>
           {flattened.length ? (
-            <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+            <TeacherScrollFrame tone="list">
               <div className="teacher-stack">
               {flattened.map((item) => (
                 <article className="teacher-feed-card" key={item.id}>
@@ -770,7 +770,7 @@ function AnnouncementsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 </article>
               ))}
               </div>
-            </ScrollArea>
+            </TeacherScrollFrame>
           ) : (
             <div className="teacher-empty">
               No announcements have been posted yet.
@@ -949,7 +949,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
               <h2>Planning queue</h2>
             </div>
           </div>
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+          <TeacherScrollFrame scrollbars="both" tone="table">
             <table className="teacher-table">
               <thead>
                 <tr>
@@ -996,7 +996,7 @@ function LessonPlansWorkspace({ classes }: { classes: TeacherClassRow[] }) {
                 ))}
               </tbody>
             </table>
-          </ScrollArea>
+          </TeacherScrollFrame>
         </section>
 
         <aside className="teacher-stack">

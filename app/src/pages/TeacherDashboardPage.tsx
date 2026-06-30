@@ -3,8 +3,8 @@ import { FormEvent, useState } from 'react';
 import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, Megaphone, Plus, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherScrollFrame from '../components/teacher/TeacherScrollFrame';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { createTeacherClass, fetchTeacherClasses, type TeacherClassRow } from '../lib/queries';
 import { buildTeacherClassName, deriveClassIdentity, formatGradeLabel } from '../lib/teacherClassroom';
@@ -114,7 +114,7 @@ export default function TeacherDashboardPage() {
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
                 </div>
-                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table teacher-scroll-panel--auto" scrollbars="both">
+                <TeacherScrollFrame auto scrollbars="both" tone="table">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
@@ -166,7 +166,7 @@ export default function TeacherDashboardPage() {
                       ))}
                     </tbody>
                   </table>
-                </ScrollArea>
+                </TeacherScrollFrame>
               </section>
 
               <aside className="teacher-stack">
@@ -190,7 +190,7 @@ export default function TeacherDashboardPage() {
                     </div>
                   </div>
                   {attentionFeed.length ? (
-                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list teacher-scroll-panel--auto">
+                    <TeacherScrollFrame auto tone="list">
                       <div className="teacher-stack">
                         {attentionFeed.map((item) => (
                           <div className="teacher-feed-item" key={`${item.title}-${item.body}`}>
@@ -204,7 +204,7 @@ export default function TeacherDashboardPage() {
                           </div>
                         ))}
                       </div>
-                    </ScrollArea>
+                    </TeacherScrollFrame>
                   ) : <div className="teacher-empty">No classes need attention.</div>}
                 </section>
               </aside>
@@ -214,11 +214,11 @@ export default function TeacherDashboardPage() {
               <section className="teacher-panel teacher-stack">
                 <div className="teacher-section-head">
                   <div>
-                    <h2>Homework queue</h2>
+                    <h2>Queue by class</h2>
                   </div>
                   <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
                 </div>
-                <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table teacher-scroll-panel--auto" scrollbars="both">
+                <TeacherScrollFrame auto scrollbars="both" tone="table">
                   <table className="teacher-table teacher-table--compact">
                     <thead>
                       <tr>
@@ -246,20 +246,19 @@ export default function TeacherDashboardPage() {
                       ))}
                     </tbody>
                   </table>
-                </ScrollArea>
+                </TeacherScrollFrame>
               </section>
 
               <section className="teacher-panel teacher-stack">
                 <div className="teacher-section-head">
                   <div>
-                    <h2>Shortcuts</h2>
+                    <h2>Command center</h2>
                   </div>
                 </div>
                 <div className="teacher-next-grid">
-                  <ActionLink icon={<Users size={16} />} title="Students" body="Roster" to="/app/teacher/students" />
-                  <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Build" to="/app/teacher/worksheets" />
-                  <ActionLink icon={<Megaphone size={16} />} title="Announcements" body="Post" to="/app/teacher/announcements" />
-                  <ActionLink icon={<ClipboardList size={16} />} title="Lesson plans" body="Plan" to="/app/teacher/lesson-plans" />
+                  <ActionLink icon={<BookOpen size={16} />} title="Worksheets" body="Draft, publish" to="/app/teacher/worksheets" />
+                  <ActionLink icon={<ClipboardList size={16} />} title="Homework" body="Review queue" to="/app/teacher/homework" />
+                  <ActionLink icon={<Users size={16} />} title="Students" body="Roster, analytics" to="/app/teacher/students" />
                 </div>
               </section>
             </div>

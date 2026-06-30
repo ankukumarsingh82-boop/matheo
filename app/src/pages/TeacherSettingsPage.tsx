@@ -42,21 +42,6 @@ export default function TeacherSettingsPage() {
 
         <div className="teacher-split-grid">
           <section className="teacher-panel teacher-stack">
-            <div className="teacher-summary-grid">
-              <div className="teacher-summary-card">
-                <div className="teacher-summary-card__label">Name</div>
-                <div className="teacher-summary-card__value teacher-truncate">{me.data?.name ?? 'Teacher'}</div>
-              </div>
-              <div className="teacher-summary-card">
-                <div className="teacher-summary-card__label">Email</div>
-                <div className="teacher-summary-card__value teacher-truncate">{me.data?.email ?? '—'}</div>
-              </div>
-              <div className="teacher-summary-card">
-                <div className="teacher-summary-card__label">Role</div>
-                <div className="teacher-summary-card__value">{me.data?.role ?? 'TEACHER'}</div>
-              </div>
-            </div>
-
             <section className="teacher-subpanel teacher-stack">
               <div className="teacher-section-head">
                 <div>

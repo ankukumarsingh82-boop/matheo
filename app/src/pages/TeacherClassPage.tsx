@@ -3,11 +3,11 @@ import { FormEvent, useState } from 'react';
 import { Copy, Megaphone } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import ClassAssignmentPanel from '../components/teacher/ClassAssignmentPanel';
 import ClassKnowledgePanel from '../components/teacher/ClassKnowledgePanel';
 import ClassStudentList from '../components/teacher/ClassStudentList';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherScrollFrame from '../components/teacher/TeacherScrollFrame';
 import TeacherShell, { type TeacherSectionKey } from '../components/teacher/TeacherShell';
 import {
   createClassAnnouncement,
@@ -158,7 +158,7 @@ function AnnouncementsTab({ classId }: { classId: string }) {
         </div>
         {announcements.error ? <TeacherErrorState error={announcements.error} title="Announcements could not load" action={{ label: 'Retry', onClick: () => void announcements.refetch() }} /> : null}
         {(announcements.data ?? []).length ? (
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+          <TeacherScrollFrame tone="list">
             <div className="teacher-stack">
               {(announcements.data ?? []).map((item) => (
                 <article className="teacher-feed-card" key={item.id}>
@@ -173,7 +173,7 @@ function AnnouncementsTab({ classId }: { classId: string }) {
                 </article>
               ))}
             </div>
-          </ScrollArea>
+          </TeacherScrollFrame>
         ) : null}
         {!announcements.isLoading && !(announcements.data ?? []).length ? <div className="teacher-empty">No announcements have been posted for this class yet.</div> : null}
       </section>

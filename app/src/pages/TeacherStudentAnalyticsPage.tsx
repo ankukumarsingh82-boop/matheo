@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherScrollFrame from '../components/teacher/TeacherScrollFrame';
 import StudentAnalyticsDrawer from '../components/teacher/StudentAnalyticsDrawer';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchTeacherStudentAnalytics } from '../lib/queries';
@@ -55,7 +55,7 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.assignments.length ? (
-                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+                    <TeacherScrollFrame tone="list">
                       <div className="teacher-analytics-list">
                         {data.assignments.map((assignment) => (
                           <article className="teacher-analytics-row" key={assignment.assignmentId}>
@@ -85,7 +85,7 @@ export default function TeacherStudentAnalyticsPage() {
                           </article>
                         ))}
                       </div>
-                    </ScrollArea>
+                    </TeacherScrollFrame>
                   ) : <div className="teacher-empty">No assignment history is available for this student yet.</div>}
                 </section>
 
@@ -96,7 +96,7 @@ export default function TeacherStudentAnalyticsPage() {
                     </div>
                   </div>
                   {data.masteryAttempts.length ? (
-                    <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+                    <TeacherScrollFrame scrollbars="both" tone="table">
                       <table className="teacher-table teacher-submission-table">
                         <thead><tr><th>Problem</th><th>Result</th><th>Duration</th><th>Error pattern</th></tr></thead>
                         <tbody>
@@ -110,7 +110,7 @@ export default function TeacherStudentAnalyticsPage() {
                           ))}
                         </tbody>
                       </table>
-                    </ScrollArea>
+                    </TeacherScrollFrame>
                   ) : <div className="teacher-empty">No attempt history is available yet.</div>}
                 </section>
               </section>

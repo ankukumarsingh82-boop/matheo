@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useMemo, useState } from 'react';
 import { Archive, Copy, RefreshCw, Search, Trash2, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { addStudentToClass, archiveStudentInClass, fetchClassStudents, regenerateClassJoinCode, removeStudentFromClass } from '../../lib/queries';
 import TeacherErrorState from './TeacherErrorState';
+import TeacherScrollFrame from './TeacherScrollFrame';
 
 export default function ClassStudentList({
   classId,
@@ -63,7 +63,7 @@ export default function ClassStudentList({
         </div>
 
         {filtered.length ? (
-          <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+          <TeacherScrollFrame scrollbars="both" tone="table">
             <table className="teacher-table teacher-roster-table">
               <thead><tr><th>Name</th><th>Email</th><th>Grade</th><th>Analytics</th><th /></tr></thead>
               <tbody>
@@ -93,7 +93,7 @@ export default function ClassStudentList({
                 ))}
               </tbody>
             </table>
-          </ScrollArea>
+          </TeacherScrollFrame>
         ) : <div className="teacher-empty">No enrolled students found.</div>}
       </section>
 

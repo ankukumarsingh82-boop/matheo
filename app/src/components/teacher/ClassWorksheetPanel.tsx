@@ -5,8 +5,8 @@ import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
+import TeacherScrollFrame from './TeacherScrollFrame';
 import {
   createAssignmentFromWorksheet,
   createClassWorksheet,
@@ -749,7 +749,7 @@ function WorksheetDraftsPanel({
       </div>
 
       {worksheets.length || pendingDrafts.length ? (
-        <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+        <TeacherScrollFrame tone="list">
           <div className="teacher-worksheet-draft-list">
             {pendingDrafts.map((draft) => (
               <article className="teacher-subpanel teacher-worksheet-draft-card" key={draft.localId}>
@@ -810,7 +810,7 @@ function WorksheetDraftsPanel({
               </article>
             ))}
           </div>
-        </ScrollArea>
+        </TeacherScrollFrame>
       ) : (
         <div className="teacher-empty">
           {isLoading ? 'Loading worksheet drafts...' : 'No drafts yet.'}

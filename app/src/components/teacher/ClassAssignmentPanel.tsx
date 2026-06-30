@@ -2,8 +2,8 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { FormEvent, useState } from 'react';
 import { CheckCircle2, Lock, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import TeacherErrorState from './TeacherErrorState';
+import TeacherScrollFrame from './TeacherScrollFrame';
 import {
   closeClassAssignment,
   createClassAssignment,
@@ -145,7 +145,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
           {publish.error ? <TeacherErrorState error={publish.error} title="Could not publish assignment" /> : null}
           {close.error ? <TeacherErrorState error={close.error} title="Could not close assignment" /> : null}
           {rows.length ? (
-            <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--table" scrollbars="both">
+            <TeacherScrollFrame scrollbars="both" tone="table">
               <table className="teacher-table teacher-assignment-table">
                 <thead>
                   <tr>
@@ -189,7 +189,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                   ))}
                 </tbody>
               </table>
-            </ScrollArea>
+            </TeacherScrollFrame>
           ) : <div className="teacher-empty">No homework has been created for this class yet.</div>}
 
           <section className="teacher-subpanel teacher-stack">
@@ -199,7 +199,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
               </div>
             </div>
             {selectedAssignment && submissionRows.length ? (
-              <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+              <TeacherScrollFrame tone="list">
                 <div className="teacher-analytics-list">
                   {submissionRows.map((submission) => {
                     const gradeDraft = gradeDrafts[submission.id] ?? {
@@ -266,7 +266,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                     );
                   })}
                 </div>
-              </ScrollArea>
+              </TeacherScrollFrame>
             ) : (
               <div className="teacher-empty">{selectedAssignment ? 'No submitted work for this assignment yet.' : 'Pick an assignment to review submissions.'}</div>
             )}
@@ -299,7 +299,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
               </div>
             </div>
             {recentActivity.length ? (
-              <ScrollArea className="teacher-scroll-panel teacher-scroll-panel--list">
+              <TeacherScrollFrame tone="list">
                 <div className="teacher-stack">
                   {recentActivity.map((item) => (
                     <div className="teacher-feed-item" key={`${item.assignmentId}-${item.studentName}-${item.status}`}>
@@ -311,7 +311,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                     </div>
                   ))}
                 </div>
-              </ScrollArea>
+              </TeacherScrollFrame>
             ) : (
               <div className="teacher-empty">Submission activity will appear here.</div>
             )}
