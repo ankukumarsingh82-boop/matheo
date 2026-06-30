@@ -373,10 +373,24 @@
   align-items: start;
 }
 
+.teacher-dashboard-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 18px;
+  align-items: start;
+}
+
+.teacher-dashboard-main,
+.teacher-dashboard-side {
+  min-width: 0;
+}
+
 .teacher-dashboard-grid > .teacher-panel,
 .teacher-dashboard-grid > aside,
 .teacher-command-grid > .teacher-panel,
 .teacher-command-grid > aside,
+.teacher-dashboard-shell > .teacher-dashboard-main,
+.teacher-dashboard-shell > .teacher-dashboard-side,
 .teacher-class-hero__grid > * {
   align-self: start;
   height: auto;
@@ -1989,7 +2003,8 @@
 @media (max-width: 1180px) {
   .teacher-command-grid,
   .teacher-command-grid--wide,
-  .teacher-dashboard-grid {
+  .teacher-dashboard-grid,
+  .teacher-dashboard-shell {
     grid-template-columns: 1fr;
   }
 

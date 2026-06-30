@@ -153,70 +153,122 @@ export default function TeacherDashboardPage() {
           </div>
         ) : (
           <>
-            <div className="teacher-dashboard-grid">
-              <section className="teacher-panel teacher-stack">
-                <div className="teacher-section-head">
-                  <div>
-                    <h2>Your classes</h2>
+            <div className="teacher-dashboard-shell">
+              <div className="teacher-dashboard-main teacher-stack">
+                <section className="teacher-panel teacher-stack">
+                  <div className="teacher-section-head">
+                    <div>
+                      <h2>Your classes</h2>
+                    </div>
+                    <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
                   </div>
-                  <Link className="teacher-button ghost" to="/app/teacher/classes">All classes</Link>
-                </div>
-                <TeacherScrollFrame auto={rows.length <= 5} scrollbars="both" tone="table">
-                  <table className="teacher-table teacher-table--compact">
-                    <thead>
-                      <tr>
-                        <th>Class</th>
-                        <th>Subject</th>
-                        <th>Current chapter</th>
-                        <th>Students</th>
-                        <th>Homework</th>
-                        <th>Pending</th>
-                        <th>Join code</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.slice(0, 8).map((classRoom) => (
-                        <tr key={classRoom.id}>
-                          <td className="teacher-table__cell">
-                            <div className="teacher-table__title">{deriveClassIdentity(classRoom).className}</div>
-                            <div className="teacher-table__meta teacher-truncate">{deriveClassIdentity(classRoom).currentTopic}</div>
-                          </td>
-                          <td className="teacher-table__cell">{deriveClassIdentity(classRoom).subjectLabel}</td>
-                          <td className="teacher-table__cell">
+                  <TeacherScrollFrame auto={rows.length <= 5} scrollbars="both" tone="table">
+                    <table className="teacher-table teacher-table--compact">
+                      <thead>
+                        <tr>
+                          <th>Class</th>
+                          <th>Subject</th>
+                          <th>Current chapter</th>
+                          <th>Students</th>
+                          <th>Homework</th>
+                          <th>Pending</th>
+                          <th>Join code</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.slice(0, 8).map((classRoom) => (
+                          <tr key={classRoom.id}>
+                            <td className="teacher-table__cell">
+                              <div className="teacher-table__title">{deriveClassIdentity(classRoom).className}</div>
+                              <div className="teacher-table__meta teacher-truncate">{deriveClassIdentity(classRoom).currentTopic}</div>
+                            </td>
+                            <td className="teacher-table__cell">{deriveClassIdentity(classRoom).subjectLabel}</td>
+                            <td className="teacher-table__cell">
+                              <div className="teacher-progress-stack">
+                                <div className="teacher-progress-row">
+                                  <span className="teacher-progress-label teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</span>
+                                  <span className="teacher-progress-value">{deriveClassIdentity(classRoom).chapterProgress ?? 0}%</span>
+                                </div>
+                                <Progress value={deriveClassIdentity(classRoom).chapterProgress ?? 0} />
+                              </div>
+                            </td>
+                            <td>{classRoom.studentCount}</td>
+                            <td>{classRoom.assignmentCount}</td>
+                            <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
+                            <td>
+                              <div className="teacher-table__badge-wrap">
+                                <span className={`teacher-status-pill ${classRoom.joinCodeEnabled ? 'success' : 'muted'}`}>
+                                  {classRoom.joinCodeEnabled ? 'Live' : 'Paused'}
+                                </span>
+                                <span className="teacher-table__meta teacher-no-wrap">{classRoom.joinCode ?? '—'}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="teacher-action-group">
+                                <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open</Link>
+                                <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>Roster</Link>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TeacherScrollFrame>
+                </section>
+
+                <section className="teacher-panel teacher-stack">
+                  <div className="teacher-section-head">
+                    <div>
+                      <h2>Class health</h2>
+                    </div>
+                    <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
+                  </div>
+                  <TeacherScrollFrame auto={busiestClasses.length <= 4} tone="list">
+                    <div className="teacher-class-health-list">
+                      {busiestClasses.map((classRoom) => {
+                        const identity = deriveClassIdentity(classRoom);
+                        const reviewLoad = Math.min(
+                          100,
+                          Math.round(((classRoom.pendingSubmissionsCount ?? 0) / Math.max(classRoom.studentCount || 1, 1)) * 100),
+                        );
+
+                        return (
+                          <article className="teacher-class-health-row" key={classRoom.id}>
+                            <div className="teacher-class-health-row__head">
+                              <div className="teacher-stack" style={{ gap: 4 }}>
+                                <strong className="teacher-truncate">{identity.className}</strong>
+                                <div className="teacher-muted teacher-truncate">{identity.currentChapter}</div>
+                              </div>
+                              <span className={`teacher-status-pill ${reviewLoad > 35 ? 'warning' : 'success'}`}>
+                                {classRoom.pendingSubmissionsCount ?? 0} waiting
+                              </span>
+                            </div>
+                            <div className="teacher-class-health-row__meta">
+                              <span>{classRoom.assignmentCount} homework</span>
+                              <span>{classRoom.studentCount} students</span>
+                              <span>{identity.chapterProgress ?? 0}% chapter</span>
+                            </div>
                             <div className="teacher-progress-stack">
                               <div className="teacher-progress-row">
-                                <span className="teacher-progress-label teacher-truncate">{deriveClassIdentity(classRoom).currentChapter}</span>
-                                <span className="teacher-progress-value">{deriveClassIdentity(classRoom).chapterProgress ?? 0}%</span>
+                                <span className="teacher-progress-label">Review load</span>
+                                <span className="teacher-progress-value">{reviewLoad}%</span>
                               </div>
-                              <Progress value={deriveClassIdentity(classRoom).chapterProgress ?? 0} />
+                              <Progress value={reviewLoad} />
                             </div>
-                          </td>
-                          <td>{classRoom.studentCount}</td>
-                          <td>{classRoom.assignmentCount}</td>
-                          <td>{classRoom.pendingSubmissionsCount ?? 0}</td>
-                          <td>
-                            <div className="teacher-table__badge-wrap">
-                              <span className={`teacher-status-pill ${classRoom.joinCodeEnabled ? 'success' : 'muted'}`}>
-                                {classRoom.joinCodeEnabled ? 'Live' : 'Paused'}
-                              </span>
-                              <span className="teacher-table__meta teacher-no-wrap">{classRoom.joinCode ?? '—'}</span>
-                            </div>
-                          </td>
-                          <td>
                             <div className="teacher-action-group">
-                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open</Link>
-                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=students`}>Roster</Link>
+                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Review</Link>
+                              <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open class</Link>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </TeacherScrollFrame>
-              </section>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </TeacherScrollFrame>
+                </section>
+              </div>
 
-              <aside className="teacher-stack">
+              <aside className="teacher-dashboard-side teacher-stack">
                 <CreateClassCard
                   createError={create.error}
                   createPending={create.isPending}
@@ -254,61 +306,7 @@ export default function TeacherDashboardPage() {
                     </TeacherScrollFrame>
                   ) : <div className="teacher-empty">No classes need attention.</div>}
                 </section>
-              </aside>
-            </div>
-
-            <div className="teacher-command-grid">
-              <section className="teacher-panel teacher-stack">
-                <div className="teacher-section-head">
-                  <div>
-                    <h2>Class health</h2>
-                  </div>
-                  <Link className="teacher-button ghost" to="/app/teacher/homework">Homework tracker</Link>
-                </div>
-                <TeacherScrollFrame auto={busiestClasses.length <= 4} tone="list">
-                  <div className="teacher-class-health-list">
-                    {busiestClasses.map((classRoom) => {
-                      const identity = deriveClassIdentity(classRoom);
-                      const reviewLoad = Math.min(
-                        100,
-                        Math.round(((classRoom.pendingSubmissionsCount ?? 0) / Math.max(classRoom.studentCount || 1, 1)) * 100),
-                      );
-
-                      return (
-                        <article className="teacher-class-health-row" key={classRoom.id}>
-                          <div className="teacher-class-health-row__head">
-                            <div className="teacher-stack" style={{ gap: 4 }}>
-                              <strong className="teacher-truncate">{identity.className}</strong>
-                              <div className="teacher-muted teacher-truncate">{identity.currentChapter}</div>
-                            </div>
-                            <span className={`teacher-status-pill ${reviewLoad > 35 ? 'warning' : 'success'}`}>
-                              {classRoom.pendingSubmissionsCount ?? 0} waiting
-                            </span>
-                          </div>
-                          <div className="teacher-class-health-row__meta">
-                            <span>{classRoom.assignmentCount} homework</span>
-                            <span>{classRoom.studentCount} students</span>
-                            <span>{identity.chapterProgress ?? 0}% chapter</span>
-                          </div>
-                          <div className="teacher-progress-stack">
-                            <div className="teacher-progress-row">
-                              <span className="teacher-progress-label">Review load</span>
-                              <span className="teacher-progress-value">{reviewLoad}%</span>
-                            </div>
-                            <Progress value={reviewLoad} />
-                          </div>
-                          <div className="teacher-action-group">
-                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}?tab=homework`}>Review</Link>
-                            <Link className="teacher-action-chip" to={`/app/teacher/classes/${classRoom.id}`}>Open class</Link>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </TeacherScrollFrame>
-              </section>
-
-              <section className="teacher-panel teacher-stack">
+                <section className="teacher-panel teacher-stack">
                 <div className="teacher-section-head">
                   <div>
                     <h2>Command center</h2>
@@ -319,7 +317,8 @@ export default function TeacherDashboardPage() {
                   <ActionLink icon={<ClipboardList size={16} />} title="Homework" body="Review queue" to="/app/teacher/homework" />
                   <ActionLink icon={<Users size={16} />} title="Students" body="Roster, analytics" to="/app/teacher/students" />
                 </div>
-              </section>
+                </section>
+              </aside>
             </div>
           </>
         )}
