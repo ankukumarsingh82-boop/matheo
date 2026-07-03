@@ -19,6 +19,7 @@ import {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AiService } from '../../infrastructure/ai/ai.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
+import { MathHelperService } from '../math-helper/math-helper.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
@@ -48,6 +49,7 @@ export class TeacherClassroomService {
     private readonly prisma: PrismaService,
     private readonly ai?: AiService,
     private readonly storage?: StorageService,
+    private readonly mathHelper?: MathHelperService,
   ) {}
 
   async listClasses(userId: string) {
@@ -1039,7 +1041,22 @@ export class TeacherClassroomService {
 
     const assignment = await this.prisma.classAssignment.findFirst({
       where: { id: assignmentId, classId, status: { in: [AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED] } },
-      select: { id: true, totalMarks: true },
+      select: {
+        id: true,
+        title: true,
+        instructions: true,
+        totalMarks: true,
+        classRoom: { select: { gradeLevel: true } },
+        worksheetDraft: {
+          select: {
+            title: true,
+            questions: {
+              orderBy: { position: 'asc' },
+              select: { position: true, prompt: true, answer: true, marks: true, sourceLabel: true },
+            },
+          },
+        },
+      },
     });
     if (!assignment) throw new NotFoundException('Assignment not found');
 
@@ -1057,7 +1074,7 @@ export class TeacherClassroomService {
       savedFile = await this.storage?.save(file.buffer, blobKey, { contentType: file.mimetype }) ?? null;
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const saved = await this.prisma.$transaction(async (tx) => {
       const submission = await tx.assignmentSubmission.upsert({
         where: { assignmentId_studentId: { assignmentId, studentId: userId } },
         create: {
@@ -1076,8 +1093,9 @@ export class TeacherClassroomService {
         },
       });
 
+      let answerCopyId: string | null = null;
       if (savedFile && file) {
-        await tx.studentAnswerCopy.create({
+        const answerCopy = await tx.studentAnswerCopy.create({
           data: {
             submissionId: submission.id,
             uploadedById: userId,
@@ -1091,17 +1109,120 @@ export class TeacherClassroomService {
             textContent: answerText || null,
             metadata: this.jsonValue({ uploadedFrom: 'student-classroom' }),
           },
+          select: { id: true },
         });
+        answerCopyId = answerCopy.id;
       }
 
-      return tx.assignmentSubmission.findUniqueOrThrow({
+      const row = await tx.assignmentSubmission.findUniqueOrThrow({
         where: { id: submission.id },
         include: {
           answerCopies: true,
           student: { select: { id: true, name: true, email: true, gradeLevel: true } },
         },
       });
+      return { row, answerCopyId };
     });
+
+    const wrongNoteResult = await this.processAssignmentWrongNotes({
+      userId,
+      assignment,
+      file,
+      answerText,
+      answerCopyId: saved.answerCopyId,
+    });
+
+    return {
+      ...saved.row,
+      savedWrongNote: wrongNoteResult.savedWrongNote,
+      wrongNoteMessage: wrongNoteResult.savedWrongNote
+        ? 'Wrong-note library updated from this submission.'
+        : null,
+    };
+  }
+
+  private async processAssignmentWrongNotes({
+    userId,
+    assignment,
+    file,
+    answerText,
+    answerCopyId,
+  }: {
+    userId: string;
+    assignment: {
+      title: string;
+      instructions: string;
+      classRoom: { gradeLevel: GradeLevel | null };
+      worksheetDraft: {
+        title: string;
+        questions: Array<{ position: number; prompt: string; answer: string | null; marks: number | null; sourceLabel: string | null }>;
+      } | null;
+    };
+    file?: Express.Multer.File;
+    answerText: string;
+    answerCopyId: string | null;
+  }): Promise<{ savedWrongNote: boolean }> {
+    if (!this.mathHelper) return { savedWrongNote: false };
+
+    const question = this.buildWrongNoteQuestionContext(assignment);
+    if (!question) return { savedWrongNote: false };
+
+    try {
+      const classLevel = this.gradeLevelToNumber(assignment.classRoom.gradeLevel);
+      const result = file
+        ? await this.mathHelper.ocrMarkWrongNote(userId, [file], {
+            classLevel,
+            question,
+            studentAnswer: answerText || undefined,
+          })
+        : null;
+
+      if (answerCopyId && result && 'ocr' in result) {
+        const ocr = result.ocr ?? {};
+        const ocrText = typeof ocr.text === 'string' ? ocr.text : null;
+        if (ocrText) {
+          await this.prisma.studentAnswerCopy.update({
+            where: { id: answerCopyId },
+            data: { ocrText },
+          });
+        }
+      }
+
+      if (!result) return { savedWrongNote: false };
+      return { savedWrongNote: result.savedWrongNote === true };
+    } catch (error) {
+      this.logger.warn(`Could not process assignment wrong notes: ${(error as Error).message}`);
+      return { savedWrongNote: false };
+    }
+  }
+
+  private buildWrongNoteQuestionContext(assignment: {
+    title: string;
+    instructions: string;
+    worksheetDraft: {
+      title: string;
+      questions: Array<{ position: number; prompt: string; answer: string | null; marks: number | null; sourceLabel: string | null }>;
+    } | null;
+  }) {
+    const questions = assignment.worksheetDraft?.questions ?? [];
+    if (questions.length) {
+      return [
+        `Worksheet: ${assignment.worksheetDraft?.title ?? assignment.title}`,
+        ...questions.map((question) => [
+          `Q${question.position}. ${question.prompt}`,
+          question.answer ? `Expected answer: ${question.answer}` : null,
+          question.marks != null ? `Marks: ${question.marks}` : null,
+          question.sourceLabel ? `Source: ${question.sourceLabel}` : null,
+        ].filter(Boolean).join('\n')),
+      ].join('\n\n');
+    }
+    return [assignment.title, assignment.instructions].filter(Boolean).join('\n\n').trim();
+  }
+
+  private gradeLevelToNumber(gradeLevel: GradeLevel | null) {
+    if (!gradeLevel) return undefined;
+    const match = gradeLevel.match(/CLASS_(\d+)/);
+    return match ? Number(match[1]) : undefined;
   }
 
   private async getAccessibleWorksheet(userId: string, classId: string, worksheetId: string) {

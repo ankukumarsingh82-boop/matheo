@@ -31,6 +31,7 @@ export default function StudentClassesPage() {
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [fileErrors, setFileErrors] = useState<Record<string, string>>({});
   const [joinCode, setJoinCode] = useState('');
+  const [libraryNotice, setLibraryNotice] = useState('');
 
   const selectedClass = classes.data?.find((item) => item.id === selectedClassId) ?? classes.data?.[0] ?? null;
   const portal = useQuery({
@@ -48,12 +49,17 @@ export default function StudentClassesPage() {
       if (file) formData.set('file', file);
       return submitStudentAssignment(classId, assignmentId, formData);
     },
-    onSuccess: async (_result, variables) => {
+    onSuccess: async (result, variables) => {
       setAnswerText((current) => ({ ...current, [variables.assignmentId]: '' }));
       setFiles((current) => ({ ...current, [variables.assignmentId]: null }));
       setFileErrors((current) => ({ ...current, [variables.assignmentId]: '' }));
+      setLibraryNotice(result.savedWrongNote ? (result.wrongNoteMessage ?? 'Wrong-note library updated from this submission.') : '');
       await qc.invalidateQueries({ queryKey: ['student-class-portal', variables.classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
+      if (result.savedWrongNote) {
+        await qc.invalidateQueries({ queryKey: ['wrong-notes'] });
+        await qc.invalidateQueries({ queryKey: ['wn-stats'] });
+      }
     },
   });
 
@@ -191,6 +197,7 @@ export default function StudentClassesPage() {
               data={portal.data}
               fileErrors={fileErrors}
               files={files}
+              libraryNotice={libraryNotice}
               onFileChange={handleFileChange}
               onTextChange={(assignmentId, value) => setAnswerText((current) => ({ ...current, [assignmentId]: value }))}
               pendingAssignmentId={submit.isPending ? submit.variables?.assignmentId ?? null : null}
@@ -234,6 +241,7 @@ function StudentClassDetail({
   data,
   fileErrors,
   files,
+  libraryNotice,
   onFileChange,
   onTextChange,
   pendingAssignmentId,
@@ -244,6 +252,7 @@ function StudentClassDetail({
   data: StudentClassPortal;
   fileErrors: Record<string, string>;
   files: Record<string, File | null>;
+  libraryNotice: string;
   onFileChange: (assignmentId: string, event: ChangeEvent<HTMLInputElement>) => void;
   onTextChange: (assignmentId: string, value: string) => void;
   pendingAssignmentId: string | null;
@@ -274,6 +283,7 @@ function StudentClassDetail({
             <Progress value={identity.chapterProgress ?? 0} />
           </div>
         </div>
+        {libraryNotice ? <div className="student-note-banner">{libraryNotice}</div> : null}
         {data.assignments.length ? (
           <ScrollArea className="student-scroll-panel student-scroll-panel--assignments" scrollbars="vertical">
             <div className="student-assignment-list">
