@@ -3532,7 +3532,8 @@
 }
 
 .edvera-main-app .student-scroll-panel--assignments {
-  height: min(760px, 76vh);
+  height: min(680px, calc(100dvh - 300px), 68vh);
+  min-height: 360px;
 }
 
 .edvera-main-app .student-class-picker-grid,
@@ -3541,6 +3542,10 @@
   display: grid;
   gap: 12px;
   padding-right: 6px;
+}
+
+.edvera-main-app .student-assignment-list {
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
 }
 
 .edvera-main-app .student-class-picker {
@@ -3774,7 +3779,11 @@
   .edvera-main-app .student-scroll-panel--updates,
   .edvera-main-app .student-scroll-panel--assignments {
     height: auto;
-    max-height: min(520px, 65vh);
+    max-height: min(520px, calc(100dvh - 220px), 65vh);
+  }
+
+  .edvera-main-app .student-scroll-panel--assignments {
+    min-height: 320px;
   }
 }
 
