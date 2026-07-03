@@ -167,11 +167,8 @@ export async function get<T>(url: string, params?: any): Promise<T> {
   const r = await api.get(url, { params });
   return r.data.data as T;
 }
-export async function post<T>(url: string, body?: any, opts?: { isMultipart?: boolean }): Promise<T> {
-  const cfg = opts?.isMultipart
-    ? { headers: { 'Content-Type': 'multipart/form-data' } }
-    : undefined;
-  const r = await api.post(url, body, cfg);
+export async function post<T>(url: string, body?: any, _opts?: { isMultipart?: boolean }): Promise<T> {
+  const r = await api.post(url, body);
   return r.data.data as T;
 }
 export async function del<T>(url: string): Promise<T> {
