@@ -285,7 +285,11 @@ function StudentClassDetail({
         </div>
         {libraryNotice ? <div className="student-note-banner">{libraryNotice}</div> : null}
         {data.assignments.length ? (
-          <ScrollArea className="student-scroll-panel student-scroll-panel--assignments" scrollbars="vertical">
+          <div
+            aria-label="Homework assignments"
+            className="student-scroll-panel student-scroll-panel--assignments student-scroll-panel--native"
+            role="region"
+          >
             <div className="student-assignment-list">
               {data.assignments.map((assignment) => (
                 <article className="student-assignment-card" key={assignment.id}>
@@ -350,7 +354,7 @@ function StudentClassDetail({
                 </article>
               ))}
             </div>
-          </ScrollArea>
+          </div>
         ) : (
           <div style={{ color: 'var(--stitch-text-soft)' }}>
             No published homework.

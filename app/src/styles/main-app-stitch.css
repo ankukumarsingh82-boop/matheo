@@ -3509,7 +3509,17 @@
   width: 100%;
 }
 
+.edvera-main-app .student-scroll-panel--native {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .edvera-main-app .student-scroll-panel .ui-scroll-area__viewport > * {
+  min-width: 0;
+}
+
+.edvera-main-app .student-scroll-panel--native > * {
   min-width: 0;
 }
 
