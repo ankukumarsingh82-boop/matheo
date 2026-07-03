@@ -2745,9 +2745,10 @@
 }
 
 .edvera-main-app .stitch-generated-paper__scroll {
-  height: auto;
-  max-height: none;
+  max-height: min(820px, 72dvh);
   min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .edvera-main-app .stitch-generated-paper__list {
@@ -3002,8 +3003,7 @@
   }
 
   .edvera-main-app .stitch-generated-paper__scroll {
-    height: auto;
-    max-height: none;
+    max-height: min(680px, 64dvh);
   }
 }
 
