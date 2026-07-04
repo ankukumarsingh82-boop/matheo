@@ -102,4 +102,167 @@ describe('TeacherClassroomService', () => {
     expect(result.weakConcepts).toHaveLength(1);
     expect(result.errorPatternProfile[0].concept.code).toBe('linear_equations');
   });
+
+  it('publishes worksheet homework immediately and seeds submissions', async () => {
+    const createMany = jest.fn().mockResolvedValue({ count: 1 });
+    const create = jest.fn().mockResolvedValue({ id: 'assignment-1', totalMarks: 5 });
+    const updateWorksheet = jest.fn().mockResolvedValue({ id: 'worksheet-1' });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'Mathematics' }),
+      },
+      worksheetDraft: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'worksheet-1',
+          title: 'Fractions practice',
+          metadata: null,
+          questions: [{ position: 0, prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT' }],
+          publishedAssignments: [],
+        }),
+      },
+      classEnrollment: {
+        findMany: jest.fn().mockResolvedValue([{ studentId: 'student-1' }]),
+      },
+      $transaction: jest.fn().mockImplementation((callback) => callback({
+        classAssignment: {
+          findFirst: jest.fn().mockResolvedValue(null),
+          create,
+        },
+        assignmentSubmission: {
+          createMany,
+        },
+        worksheetDraft: {
+          update: updateWorksheet,
+        },
+      })),
+    };
+    const service = new TeacherClassroomService(prisma as any);
+
+    await service.createAssignmentFromWorksheet('teacher-1', 'class-1', 'worksheet-1');
+
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        worksheetDraftId: 'worksheet-1',
+        status: 'PUBLISHED',
+        publishedAt: expect.any(Date),
+      }),
+    }));
+    expect(createMany).toHaveBeenCalledWith({
+      data: [{
+        assignmentId: 'assignment-1',
+        studentId: 'student-1',
+        status: 'NOT_STARTED',
+        maxMarks: 5,
+      }],
+      skipDuplicates: true,
+    });
+    expect(updateWorksheet).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'worksheet-1' },
+      data: expect.objectContaining({ status: 'PUBLISHED' }),
+    }));
+  });
+
+  it('reuses existing worksheet homework instead of duplicating it', async () => {
+    const updateAssignment = jest.fn().mockResolvedValue({ id: 'assignment-1', totalMarks: 5, publishedAt: new Date('2026-07-04T10:00:00.000Z') });
+    const createAssignment = jest.fn();
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'Mathematics' }),
+      },
+      worksheetDraft: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'worksheet-1',
+          title: 'Fractions practice',
+          metadata: null,
+          questions: [{ position: 0, prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT' }],
+          publishedAssignments: [{ id: 'assignment-1', title: 'Fractions practice', status: 'DRAFT', dueAt: null, publishedAt: null }],
+        }),
+      },
+      classEnrollment: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+      $transaction: jest.fn().mockImplementation((callback) => callback({
+        classAssignment: {
+          findFirst: jest.fn().mockResolvedValue({ id: 'assignment-1', publishedAt: null }),
+          create: createAssignment,
+          update: updateAssignment,
+        },
+        assignmentSubmission: {
+          createMany: jest.fn(),
+        },
+        worksheetDraft: {
+          update: jest.fn().mockResolvedValue({ id: 'worksheet-1' }),
+        },
+      })),
+    };
+    const service = new TeacherClassroomService(prisma as any);
+
+    await service.createAssignmentFromWorksheet('teacher-1', 'class-1', 'worksheet-1');
+
+    expect(updateAssignment).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'assignment-1' },
+      data: expect.objectContaining({
+        status: 'PUBLISHED',
+        closedAt: null,
+      }),
+    }));
+    expect(createAssignment).not.toHaveBeenCalled();
+  });
+
+  it('stores worksheet self uploads through the shared storage service', async () => {
+    const save = jest.fn().mockResolvedValue({
+      key: 'teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+      sizeBytes: 512,
+      url: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+    });
+    const createWorksheet = jest.fn().mockResolvedValue({ id: 'worksheet-1' });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'Mathematics', gradeLevel: 'CLASS_10', name: 'Class 10 A' }),
+      },
+      worksheetDraft: {
+        create: createWorksheet,
+      },
+    };
+    const service = new TeacherClassroomService(prisma as any, undefined, { save } as any);
+
+    await service.uploadWorksheet(
+      'teacher-1',
+      'class-1',
+      { title: 'Uploaded worksheet', sourceKind: 'TEACHER_UPLOAD' } as any,
+      {
+        buffer: Buffer.from('pdf'),
+        originalname: 'worksheet.pdf',
+        mimetype: 'application/pdf',
+      } as Express.Multer.File,
+    );
+
+    expect(save).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      expect.stringMatching(/^teacher-classroom\/class-1\/worksheets\/teacher-1\//),
+      { contentType: 'application/pdf' },
+    );
+    expect(createWorksheet).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        uploadedFileUrl: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+        uploadedFileName: 'worksheet.pdf',
+        metadata: expect.objectContaining({
+          upload: expect.objectContaining({
+            fileUrl: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+            fileName: 'worksheet.pdf',
+            mimeType: 'application/pdf',
+          }),
+        }),
+      }),
+    }));
+  });
 });
