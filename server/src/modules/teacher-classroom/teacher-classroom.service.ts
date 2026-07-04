@@ -539,28 +539,44 @@ export class TeacherClassroomService {
     });
     const assignment = await this.prisma.$transaction(async (tx) => {
       const publishedAt = new Date();
-      const nextAssignment = await tx.classAssignment.create({
-        data: {
-          tenantId: classRoom.tenantId,
-          classId,
-          createdById: userId,
-          worksheetDraftId: worksheet.id,
-          title: worksheet.title,
-          instructions,
-          kind:
-            metadata.fileUrl && worksheet.questions.length
-              ? AssignmentKind.MIXED
-              : metadata.fileUrl
-                ? AssignmentKind.PDF
-                : AssignmentKind.TEXT,
-          status: AssignmentStatus.PUBLISHED,
-          fileUrl: metadata.fileUrl,
-          fileName: metadata.fileName,
-          mimeType: metadata.mimeType,
-          totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
-          publishedAt,
-        },
+      const assignmentData = {
+        tenantId: classRoom.tenantId,
+        classId,
+        createdById: userId,
+        worksheetDraftId: worksheet.id,
+        title: worksheet.title,
+        instructions,
+        kind:
+          metadata.fileUrl && worksheet.questions.length
+            ? AssignmentKind.MIXED
+            : metadata.fileUrl
+              ? AssignmentKind.PDF
+              : AssignmentKind.TEXT,
+        status: AssignmentStatus.PUBLISHED,
+        fileUrl: metadata.fileUrl,
+        fileName: metadata.fileName,
+        mimeType: metadata.mimeType,
+        totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
+        closedAt: null,
+      } satisfies Prisma.ClassAssignmentUncheckedCreateInput;
+      const existingAssignment = await tx.classAssignment.findFirst({
+        where: { classId, worksheetDraftId: worksheet.id },
+        orderBy: { createdAt: 'desc' },
       });
+      const nextAssignment = existingAssignment
+        ? await tx.classAssignment.update({
+            where: { id: existingAssignment.id },
+            data: {
+              ...assignmentData,
+              publishedAt: existingAssignment.publishedAt ?? publishedAt,
+            },
+          })
+        : await tx.classAssignment.create({
+            data: {
+              ...assignmentData,
+              publishedAt,
+            },
+          });
       if (students.length) {
         await tx.assignmentSubmission.createMany({
           data: students.map((student) => ({
