@@ -533,30 +533,50 @@ export class TeacherClassroomService {
     const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
     const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet);
     const metadata = this.readUploadMetadata(worksheet.metadata);
-    const assignment = await this.prisma.classAssignment.create({
-      data: {
-        tenantId: classRoom.tenantId,
-        classId,
-        createdById: userId,
-        worksheetDraftId: worksheet.id,
-        title: worksheet.title,
-        instructions,
-        kind:
-          metadata.fileUrl && worksheet.questions.length
-            ? AssignmentKind.MIXED
-            : metadata.fileUrl
-              ? AssignmentKind.PDF
-              : AssignmentKind.TEXT,
-        status: AssignmentStatus.DRAFT,
-        fileUrl: metadata.fileUrl,
-        fileName: metadata.fileName,
-        mimeType: metadata.mimeType,
-        totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
-      },
+    const students = await this.prisma.classEnrollment.findMany({
+      where: { classId, status: ClassEnrollmentStatus.ACTIVE },
+      select: { studentId: true },
     });
-    await this.prisma.worksheetDraft.update({
-      where: { id: worksheet.id },
-      data: { status: WorksheetDraftStatus.PUBLISHED, publishedAt: new Date() },
+    const assignment = await this.prisma.$transaction(async (tx) => {
+      const publishedAt = new Date();
+      const nextAssignment = await tx.classAssignment.create({
+        data: {
+          tenantId: classRoom.tenantId,
+          classId,
+          createdById: userId,
+          worksheetDraftId: worksheet.id,
+          title: worksheet.title,
+          instructions,
+          kind:
+            metadata.fileUrl && worksheet.questions.length
+              ? AssignmentKind.MIXED
+              : metadata.fileUrl
+                ? AssignmentKind.PDF
+                : AssignmentKind.TEXT,
+          status: AssignmentStatus.PUBLISHED,
+          fileUrl: metadata.fileUrl,
+          fileName: metadata.fileName,
+          mimeType: metadata.mimeType,
+          totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
+          publishedAt,
+        },
+      });
+      if (students.length) {
+        await tx.assignmentSubmission.createMany({
+          data: students.map((student) => ({
+            assignmentId: nextAssignment.id,
+            studentId: student.studentId,
+            status: AssignmentSubmissionStatus.NOT_STARTED,
+            maxMarks: nextAssignment.totalMarks,
+          })),
+          skipDuplicates: true,
+        });
+      }
+      await tx.worksheetDraft.update({
+        where: { id: worksheet.id },
+        data: { status: WorksheetDraftStatus.PUBLISHED, publishedAt },
+      });
+      return nextAssignment;
     });
     return assignment;
   }
