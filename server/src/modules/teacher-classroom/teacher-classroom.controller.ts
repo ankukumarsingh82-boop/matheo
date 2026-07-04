@@ -183,23 +183,14 @@ export class TeacherClassroomController {
   }
 
   @Post(':classId/worksheets/upload')
-  @UseInterceptors(FileInterceptor('file', { storage, limits: { fileSize: 24 * 1024 * 1024 } }))
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
   uploadWorksheet(
     @CurrentUser('id') userId: string,
     @Param('classId') classId: string,
     @Body() dto: GenerateWorksheetDto,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const fileDto = file
-      ? {
-          ...dto,
-          title: dto.title ?? file.originalname.replace(/\.[^/.]+$/, ''),
-          sourceKind: dto.sourceKind,
-          uploadedFileUrl: `/uploads/teacher-classroom/${file.filename}`,
-          uploadedFileName: file.originalname,
-        }
-      : dto;
-    return this.service.uploadWorksheet(userId, classId, fileDto, file?.mimetype);
+    return this.service.uploadWorksheet(userId, classId, dto, file);
   }
 
   @Post(':classId/assignments')

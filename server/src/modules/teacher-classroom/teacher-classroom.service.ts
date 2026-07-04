@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import {
   AnswerCopyKind,
   AssignmentKind,
@@ -463,10 +463,24 @@ export class TeacherClassroomService {
   async uploadWorksheet(
     userId: string,
     classId: string,
-    dto: GenerateWorksheetDto & { uploadedFileUrl?: string; uploadedFileName?: string },
-    mimeType?: string,
+    dto: GenerateWorksheetDto,
+    file?: Express.Multer.File,
   ) {
     const classRoom = await this.getAccessibleClass(userId, classId);
+    let savedUpload: { url: string; fileName: string; mimeType: string | null } | null = null;
+    if (file) {
+      if (!this.storage) {
+        throw new ServiceUnavailableException('Worksheet upload storage is unavailable.');
+      }
+      const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const blobKey = `teacher-classroom/${classId}/worksheets/${userId}/${Date.now()}-${safeName}`;
+      const stored = await this.storage.save(file.buffer, blobKey, { contentType: file.mimetype });
+      savedUpload = {
+        url: stored.url,
+        fileName: file.originalname,
+        mimeType: file.mimetype,
+      };
+    }
     const questions = this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
       ...question,
       position: index,
@@ -477,7 +491,7 @@ export class TeacherClassroomService {
         tenantId: classRoom.tenantId,
         classId,
         teacherId: userId,
-        title: dto.title ?? dto.uploadedFileName ?? `${classRoom.name} worksheet`,
+        title: dto.title ?? savedUpload?.fileName ?? `${classRoom.name} worksheet`,
         sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_UPLOAD,
         subject: dto.subject ?? classRoom.subject,
         gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
@@ -488,13 +502,13 @@ export class TeacherClassroomService {
         status: WorksheetDraftStatus.DRAFT,
         metadata: this.jsonValue({
           upload: {
-            fileUrl: dto.uploadedFileUrl ?? null,
-            fileName: dto.uploadedFileName ?? null,
-            mimeType: mimeType ?? null,
+            fileUrl: savedUpload?.url ?? null,
+            fileName: savedUpload?.fileName ?? null,
+            mimeType: savedUpload?.mimeType ?? null,
           },
         }),
-        uploadedFileUrl: dto.uploadedFileUrl,
-        uploadedFileName: dto.uploadedFileName,
+        uploadedFileUrl: savedUpload?.url,
+        uploadedFileName: savedUpload?.fileName,
         questions: questions.length ? { create: questions } : undefined,
       },
       include: {
