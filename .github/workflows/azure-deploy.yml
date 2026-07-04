@@ -113,16 +113,12 @@ jobs:
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
             --set-env-vars "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
 
-      - name: Route traffic to latest backend revision
+      - name: Keep a single active backend revision
         run: |
           az containerapp revision set-mode \
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
-            --mode multiple
-          az containerapp ingress traffic set \
-            --name "$BACKEND_APP" \
-            --resource-group "$RESOURCE_GROUP" \
-            --revision-weight latest=100
+            --mode single
 
       - name: Wait for health
         run: |
