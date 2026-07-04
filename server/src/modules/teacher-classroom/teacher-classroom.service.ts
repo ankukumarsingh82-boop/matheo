@@ -44,6 +44,17 @@ type Requester = {
 @Injectable()
 export class TeacherClassroomService {
   private readonly logger = new Logger(TeacherClassroomService.name);
+  private readonly answerCopySelect = {
+    id: true,
+    kind: true,
+    fileUrl: true,
+    fileName: true,
+    mimeType: true,
+    textContent: true,
+    ocrText: true,
+    pageCount: true,
+    createdAt: true,
+  } as const;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -652,7 +663,7 @@ export class TeacherClassroomService {
       orderBy: { updatedAt: 'desc' },
       include: {
         student: { select: { id: true, name: true, email: true, gradeLevel: true } },
-        answerCopies: true,
+        answerCopies: { select: this.answerCopySelect },
       },
     });
   }
@@ -782,7 +793,7 @@ export class TeacherClassroomService {
         orderBy: { updatedAt: 'desc' },
         include: {
           assignment: { select: { id: true, title: true, dueAt: true, status: true } },
-          answerCopies: true,
+          answerCopies: { select: this.answerCopySelect },
         },
       }),
       this.prisma.attempt.findMany({
@@ -833,7 +844,7 @@ export class TeacherClassroomService {
           fileUrl: copy.fileUrl,
           fileName: copy.fileName,
           mimeType: copy.mimeType,
-          sizeBytes: copy.sizeBytes,
+          sizeBytes: null,
           textContent: copy.textContent,
           ocrText: copy.ocrText,
         })),
@@ -1022,7 +1033,7 @@ export class TeacherClassroomService {
           include: {
             submissions: {
               where: { studentId: userId },
-              include: { answerCopies: true },
+              include: { answerCopies: { select: this.answerCopySelect } },
             },
           },
         },
@@ -1069,7 +1080,7 @@ export class TeacherClassroomService {
               fileUrl: copy.fileUrl,
               fileName: copy.fileName,
               mimeType: copy.mimeType,
-              sizeBytes: copy.sizeBytes,
+              sizeBytes: null,
               ocrText: copy.ocrText,
               textContent: copy.textContent,
             })),
@@ -1150,11 +1161,9 @@ export class TeacherClassroomService {
             submissionId: submission.id,
             uploadedById: userId,
             kind: file.mimetype === 'application/pdf' ? AnswerCopyKind.PDF : AnswerCopyKind.IMAGE,
-            blobKey: savedFile.key,
             fileUrl: savedFile.url,
             fileName: file.originalname,
             mimeType: file.mimetype,
-            sizeBytes: savedFile.sizeBytes,
             ocrText: null,
             textContent: answerText || null,
             metadata: this.jsonValue({ uploadedFrom: 'student-classroom' }),
@@ -1167,7 +1176,7 @@ export class TeacherClassroomService {
       const row = await tx.assignmentSubmission.findUniqueOrThrow({
         where: { id: submission.id },
         include: {
-          answerCopies: true,
+          answerCopies: { select: this.answerCopySelect },
           student: { select: { id: true, name: true, email: true, gradeLevel: true } },
         },
       });

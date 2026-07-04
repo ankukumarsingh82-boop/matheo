@@ -49,6 +49,9 @@ ENV NODE_ENV=production \
     PORT=4000 \
     NODE_OPTIONS="--enable-source-maps"
 
+RUN mkdir -p /app/uploads \
+ && chown -R app:app /app
+
 # Flatten the workspace layout into /app — runtime doesn't need the monorepo shape.
 # Workspaces hoist deps to the repo-root node_modules, so we ship that one.
 COPY --from=build --chown=app:app /repo/server/dist          ./dist
