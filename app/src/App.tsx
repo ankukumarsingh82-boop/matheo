@@ -29,6 +29,7 @@ const TeacherDashboardPage = lazy(() => import('./pages/TeacherDashboardPage'));
 const TeacherClassPage = lazy(() => import('./pages/TeacherClassPage'));
 const TeacherStudentAnalyticsPage = lazy(() => import('./pages/TeacherStudentAnalyticsPage'));
 const TeacherWorkspaceSectionPage = lazy(() => import('./pages/TeacherWorkspaceSectionPage'));
+const WorksheetPrintPage = lazy(() => import('./pages/WorksheetPrintPage'));
 const JoinClassPage = lazy(() => import('./pages/JoinClassPage'));
 
 function PageViewTracker() {
@@ -80,6 +81,16 @@ export default function App() {
               <ProtectedRoute>
                 <TeacherRoute>
                   <TeacherWorkspaceSectionPage section="classes" />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/worksheets/:classId/:worksheetId/print"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <WorksheetPrintPage />
                 </TeacherRoute>
               </ProtectedRoute>
             }

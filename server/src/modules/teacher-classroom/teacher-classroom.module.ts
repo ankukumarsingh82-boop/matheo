@@ -1,12 +1,18 @@
 import { Module } from '@nestjs/common';
+import { MathOcrModule } from '../../infrastructure/math-ocr/math-ocr.module';
+import { KbModule } from '../kb/kb.module';
+import { MathHelperModule } from '../math-helper/math-helper.module';
 import { TeacherClassroomController, ClassJoinCodeController, StudentClassroomController } from './teacher-classroom.controller';
 import { TeacherClassroomService } from './teacher-classroom.service';
-import { MathHelperModule } from '../math-helper/math-helper.module';
+import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
+import { WorksheetPdfService } from './worksheet-pdf.service';
+import { WorksheetExtractService } from './worksheet-extract.service';
+import { WorksheetAiEditService } from './worksheet-ai-edit.service';
 
 @Module({
-  imports: [MathHelperModule],
+  imports: [KbModule, MathOcrModule, MathHelperModule],
   controllers: [TeacherClassroomController, ClassJoinCodeController, StudentClassroomController],
-  providers: [TeacherClassroomService],
+  providers: [TeacherClassroomService, QuickWorksheetPlanner, WorksheetPdfService, WorksheetExtractService, WorksheetAiEditService],
   exports: [TeacherClassroomService],
 })
 export class TeacherClassroomModule {}

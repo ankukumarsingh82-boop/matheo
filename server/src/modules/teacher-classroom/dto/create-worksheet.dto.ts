@@ -2,6 +2,7 @@ import {
   IsArray,
   IsEnum,
   IsInt,
+  IsIn,
   IsNumber,
   IsObject,
   IsOptional,
@@ -205,4 +206,81 @@ export class GenerateWorksheetDto {
   @IsOptional()
   @IsString()
   instructions?: string;
+}
+
+export class QuickGenerateSectionDto {
+  @IsString()
+  @MaxLength(120)
+  id!: string;
+
+  @IsString()
+  @MaxLength(180)
+  label!: string;
+
+  @IsIn(['mcq', 'very_short', 'short', 'long', 'case_study'])
+  questionType!: 'mcq' | 'very_short' | 'short' | 'long' | 'case_study';
+
+  @IsInt()
+  @Min(1)
+  questionCount!: number;
+
+  @IsNumber()
+  @Min(0.5)
+  marksPerQuestion!: number;
+}
+
+export class QuickChapterSelectionDto {
+  @IsString()
+  documentId!: string;
+
+  @IsInt()
+  chapterNumber!: number;
+}
+
+export class QuickGenerateWorksheetDto {
+  @IsOptional()
+  @IsString()
+  documentId?: string;
+
+  @IsString()
+  @MaxLength(20)
+  classLevel!: string;
+
+  @IsString()
+  @MaxLength(80)
+  subject!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  classSection?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  chapterNumbers?: number[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuickChapterSelectionDto)
+  chapterSelections?: QuickChapterSelectionDto[];
+
+  @IsIn(['easy', 'medium', 'hard', 'mixed'])
+  difficulty!: 'easy' | 'medium' | 'hard' | 'mixed';
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuickGenerateSectionDto)
+  sections!: QuickGenerateSectionDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  bookTitle?: string;
 }

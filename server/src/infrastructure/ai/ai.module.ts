@@ -13,6 +13,6 @@ import { RedisModule } from '../redis/redis.module';
 @Module({
   imports: [RedisModule],
   providers: [AiService, LlmProvider, VisionProvider, EmbeddingProvider],
-  exports: [AiService],
+  exports: [AiService, LlmProvider],
 })
 export class AiModule {}
