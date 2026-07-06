@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EvidenceModule } from '../evidence/evidence.module';
 import { MasteryController } from './mastery.controller';
 import { MasteryService } from './mastery.service';
 import { MasteryRepository } from './mastery.repository';
@@ -8,6 +9,7 @@ import { ErrorPatternService } from './error-pattern.service';
 import { MasteryTrajectoryListener } from './listeners/mastery-trajectory.listener';
 
 @Module({
+  imports: [EvidenceModule],
   controllers: [MasteryController],
   providers: [
     MasteryService,

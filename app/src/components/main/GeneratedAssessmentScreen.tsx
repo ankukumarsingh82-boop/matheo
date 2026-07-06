@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, BookCheck, Check, Clock3, ListChecks, Plus, Sparkles } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, BookCheck, Check, Clock3, ListChecks, Play, Plus, Sparkles } from 'lucide-react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { MathHelperAssessmentQuestion, MathHelperAssessmentResponse } from '../../lib/mathHelper';
-import { addQuestionToCustomPaper } from '../../lib/mathHelper';
+import { addQuestionToCustomPaper, fetchAssessmentSession, startAssessmentSession } from '../../lib/mathHelper';
 import MathText from '../MathText';
 import { AppScaffold, EmptyState } from './AppScaffold';
 import { TabBar } from './TabBar';
@@ -15,6 +15,7 @@ import { TabBar } from './TabBar';
 const STORAGE_KEY = 'mathema.generated-assessment';
 
 type GeneratedAssessmentState = {
+  sessionId?: string;
   assessment: MathHelperAssessmentResponse;
   source: 'weekly' | 'chapter';
 };
@@ -69,18 +70,76 @@ function formatFocusLabel(value: string) {
 export function GeneratedAssessmentScreen() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const sessionIdParam = searchParams.get('sessionId');
   const [addedQuestionIds, setAddedQuestionIds] = useState<Set<string>>(() => new Set());
   const [addMessage, setAddMessage] = useState<string | null>(null);
-  const state = useMemo<GeneratedAssessmentState | null>(() => {
+  const [starting, setStarting] = useState(false);
+
+  const sessionQuery = useQuery({
+    queryKey: ['assessment-session', sessionIdParam],
+    queryFn: () => fetchAssessmentSession(sessionIdParam!),
+    enabled: !!sessionIdParam,
+  });
+
+  const legacyState = useMemo<GeneratedAssessmentState | null>(() => {
     if (isGeneratedAssessmentState(location.state)) return location.state;
     return loadStoredAssessment();
   }, [location.state]);
+
+  const state = useMemo<GeneratedAssessmentState | null>(() => {
+    if (sessionQuery.data) {
+      const s = sessionQuery.data;
+      const focus = Array.isArray(s.revisionFocus) ? s.revisionFocus.filter((v): v is string => typeof v === 'string') : [];
+      return {
+        sessionId: s.sessionId,
+        source: s.assessmentType === 'CHAPTER_TEST' ? 'chapter' : 'weekly',
+        assessment: {
+          assessmentType: s.assessmentType,
+          title: s.title,
+          classLevel: s.classLevel,
+          chapterCode: s.chapterCode,
+          durationMinutes: s.durationMinutes,
+          questionCount: s.questionCount,
+          adaptiveBasis: s.adaptiveBasis,
+          revisionFocus: focus,
+          questions: s.questions.map((q) => ({
+            questionId: q.questionId,
+            source: 'assessment',
+            classLevel: s.classLevel ?? 10,
+            conceptCodes: q.conceptCodes,
+            difficultyLevel: q.difficultyLevel,
+            estimatedTimeSec: q.estimatedTimeSec,
+            questionType: q.questionType,
+            body: q.body,
+            options: q.options,
+            hints: [],
+          })),
+        },
+      };
+    }
+    return legacyState;
+  }, [sessionQuery.data, legacyState]);
 
   useEffect(() => {
     if (!state) return;
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  async function handleStartTest() {
+    if (!state?.sessionId) return;
+    setStarting(true);
+    try {
+      await startAssessmentSession(state.sessionId);
+      queryClient.invalidateQueries({ queryKey: ['assessment-session', state.sessionId] });
+      navigate(`/app/mocks/play-assessment/${state.sessionId}`);
+    } catch (e: unknown) {
+      const message = (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setAddMessage(typeof message === 'string' ? message : 'Could not start test.');
+      setStarting(false);
+    }
+  }
 
   const addQuestion = useMutation({
     mutationFn: (question: MathHelperAssessmentQuestion) => addQuestionToCustomPaper({
@@ -98,6 +157,14 @@ export function GeneratedAssessmentScreen() {
       setAddMessage(typeof message === 'string' ? message : 'Could not add question.');
     },
   });
+
+  if (!state && sessionIdParam && sessionQuery.isLoading) {
+    return (
+      <AppScaffold footer={<TabBar />}>
+        <div className="stitch-page"><p>Loading paper…</p></div>
+      </AppScaffold>
+    );
+  }
 
   if (!state) {
     return (
@@ -199,7 +266,13 @@ export function GeneratedAssessmentScreen() {
                 <Separator />
 
                 <div className="stitch-generated-summary__actions">
-                  <Button onClick={() => navigate('/app/mocks')} type="button">
+                  {state.sessionId ? (
+                    <Button disabled={starting || state.assessment.questionCount === 0} onClick={handleStartTest} type="button">
+                      <Play size={16} />
+                      Start test
+                    </Button>
+                  ) : null}
+                  <Button onClick={() => navigate('/app/mocks')} type="button" variant={state.sessionId ? 'outline' : 'default'}>
                     Generate another
                   </Button>
                   <Button onClick={() => navigate('/app/mocks/custom-paper')} type="button" variant="outline">

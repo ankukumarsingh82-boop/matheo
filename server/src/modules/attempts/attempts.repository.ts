@@ -6,6 +6,7 @@ import {
 } from '../../common/utils/error-classification.util';
 import { normalizeConfidencePair } from '../../common/utils/confidence-scale.util';
 import { GradingService } from '../grading/grading.service';
+import { ErrorType } from '@prisma/client';
 
 /**
  * AttemptsRepository — Attempt 1 row 저장 + WrongNote upsert + 이벤트 페이로드 구성.
@@ -47,16 +48,20 @@ export class AttemptsRepository {
         select: { id: true, text: true, isCorrect: true, distractorType: true, stepId: true },
       });
       if (!choice) throw new Error(`Invalid choiceId: ${dto.choiceId}`);
-      isCorrect = choice.isCorrect;
+      isCorrect =
+        typeof dto.isCorrectOverride === 'boolean' ? dto.isCorrectOverride : choice.isCorrect;
       answerText = choice.text;
       distractorType = choice.distractorType ?? null;
     } else {
-      isCorrect = problem.answer.trim() === String(dto.answer ?? '').trim();
+      isCorrect =
+        typeof dto.isCorrectOverride === 'boolean'
+          ? dto.isCorrectOverride
+          : problem.answer.trim() === String(dto.answer ?? '').trim();
       answerText = String(dto.answer ?? '');
     }
 
-    // 재시도 판정 — 학습 모드에서 같은 (session, problem, stepIndex) 의 이전 attempt 가 있으면 retry.
-    const isRetry = !!(
+    // Retry: study session step retries, or assessment question retries (attemptNo > 1).
+    const studyRetry = !!(
       dto.studySessionId &&
       typeof dto.stepIndex === 'number' &&
       (await this.prisma.attempt.count({
@@ -68,6 +73,20 @@ export class AttemptsRepository {
         },
       })) > 0
     );
+    const assessmentRetry =
+      dto.assessmentIsRetry === true ||
+      (dto.assessmentSessionId &&
+        typeof dto.questionIndex === 'number' &&
+        ((typeof dto.attemptNo === 'number' && dto.attemptNo > 1) ||
+          (await this.prisma.attempt.count({
+            where: {
+              userId,
+              problemId: dto.problemId,
+              assessmentSessionId: dto.assessmentSessionId,
+              questionIndex: dto.questionIndex,
+            },
+          })) > 0));
+    const isRetry = studyRetry || assessmentRetry;
 
     const timeOfDay =
       typeof dto.timeOfDay === 'number'
@@ -85,17 +104,24 @@ export class AttemptsRepository {
 
     // GradingService 로 rule-based errorCodes + legacyErrorType 1차 추정.
     const stepByStepInput = Array.isArray(dto.stepByStepInput) ? dto.stepByStepInput : null;
-    const { errorCodes, legacyErrorType } = this.grading.gradeAttempt({
-      isCorrect,
-      distractorType,
-      durationSec: dto.durationSec ?? 0,
-      expectedTimeSec: problem.expectedTimeSec ?? null,
-      hintUsed: dto.hintUsed === true,
-      hintCount: dto.hintCount,
-      confidence: normalizedConfidence.confidence,
-      stepByStepInput,
-      problemHasSteps: !!problem.expectedSolutionSteps,
-    });
+    const graded =
+      Array.isArray(dto.errorCodesOverride) && dto.errorCodesOverride.length > 0
+        ? {
+            errorCodes: dto.errorCodesOverride,
+            legacyErrorType: errorTypeFromErrorCodes(dto.errorCodesOverride, ErrorType.OTHER),
+          }
+        : this.grading.gradeAttempt({
+            isCorrect,
+            distractorType,
+            durationSec: dto.durationSec ?? 0,
+            expectedTimeSec: problem.expectedTimeSec ?? null,
+            hintUsed: dto.hintUsed === true,
+            hintCount: dto.hintCount,
+            confidence: normalizedConfidence.confidence,
+            stepByStepInput,
+            problemHasSteps: !!problem.expectedSolutionSteps,
+          });
+    const { errorCodes, legacyErrorType } = graded;
     const normalizedErrorCodes = normalizeErrorCodes(errorCodes, legacyErrorType);
     const normalizedErrorType = errorTypeFromErrorCodes(normalizedErrorCodes, legacyErrorType);
 
@@ -131,6 +157,14 @@ export class AttemptsRepository {
         choiceId: dto.choiceId ?? null,
         studySessionId: dto.studySessionId ?? null,
         mockExamResultId: dto.mockExamResultId ?? null,
+        assessmentSessionId: dto.assessmentSessionId ?? null,
+        assessmentQuestionId: dto.assessmentQuestionId ?? null,
+        questionIndex: typeof dto.questionIndex === 'number' ? dto.questionIndex : null,
+        attemptNo: typeof dto.attemptNo === 'number' ? Math.max(1, dto.attemptNo) : 1,
+        answerChangedCount:
+          typeof dto.answerChangedCount === 'number' ? Math.max(0, dto.answerChangedCount) : 0,
+        skipped: dto.skipped === true,
+        markedForReview: dto.markedForReview === true,
       },
     });
 

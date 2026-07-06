@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { ErrorCode, MasteryUpdateSource } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { EvidenceService } from '../../evidence/evidence.service';
+import { LearningEventsService } from '../../learning-events/learning-events.service';
 import { MasteryTrajectoryService } from '../mastery-trajectory.service';
 import { ErrorPatternService } from '../error-pattern.service';
 
@@ -41,6 +43,8 @@ export class MasteryTrajectoryListener {
     private readonly prisma: PrismaService,
     private readonly trajectory: MasteryTrajectoryService,
     private readonly errorPattern: ErrorPatternService,
+    private readonly learningEvents: LearningEventsService,
+    private readonly evidence: EvidenceService,
   ) {}
 
   @OnEvent('attempt.completed')
@@ -71,7 +75,7 @@ export class MasteryTrajectoryListener {
     for (const cid of conceptIds) {
       const hasActive = await this.errorPattern.hasActiveForConcept(payload.userId, cid);
       try {
-        await this.trajectory.updateAfterAttempt({
+        const updated = await this.trajectory.updateAfterAttempt({
           userId: payload.userId,
           conceptId: cid,
           tenantId: payload.tenantId ?? null,
@@ -84,6 +88,40 @@ export class MasteryTrajectoryListener {
           confidence: payload.confidence ?? null,
           hasActiveErrorPattern: hasActive,
           source: MasteryUpdateSource.RULE_BASED,
+        });
+
+        const signal = this.evidence.inferSignal(payload.isCorrect);
+        const summary = payload.isCorrect
+          ? `Correct attempt raised mastery to ${updated.score.toFixed(0)}.`
+          : `Incorrect attempt adjusted mastery to ${updated.score.toFixed(0)}.`;
+
+        const masteryEvent = await this.learningEvents.emit({
+          userId: payload.userId,
+          eventType: 'mastery.updated',
+          entityType: 'attempt',
+          entityId: payload.id,
+          conceptId: cid,
+          tenantId: payload.tenantId ?? null,
+          payload: {
+            masteryScore: updated.score,
+            delta: updated.delta,
+            isCorrect: payload.isCorrect,
+          },
+        });
+
+        await this.evidence.write({
+          userId: payload.userId,
+          conceptId: cid,
+          evidenceType: 'attempt',
+          signal,
+          summary,
+          sourceEventId: masteryEvent.id,
+          sourceEntityType: 'attempt',
+          sourceEntityId: payload.id,
+          metadata: {
+            masteryScore: updated.score,
+            errorCodes: payload.errorCodes ?? [],
+          },
         });
       } catch (err) {
         this.logger.error(`Mastery update failed for concept ${cid}: ${(err as Error).message}`);
@@ -102,6 +140,29 @@ export class MasteryTrajectoryListener {
           isCorrect: payload.isCorrect,
           masteryScoreByConcept: masteryByConcept,
         });
+
+        for (const cid of conceptIds) {
+          await this.learningEvents.emit({
+            userId: payload.userId,
+            eventType: 'error_pattern.updated',
+            entityType: 'attempt',
+            entityId: payload.id,
+            conceptId: cid,
+            tenantId: payload.tenantId ?? null,
+            payload: { errorCodes: payload.errorCodes },
+          });
+
+          await this.evidence.write({
+            userId: payload.userId,
+            conceptId: cid,
+            evidenceType: 'error_pattern',
+            signal: 'supports_weakness',
+            summary: `Error pattern observed: ${payload.errorCodes.join(', ')}.`,
+            sourceEntityType: 'attempt',
+            sourceEntityId: payload.id,
+            metadata: { errorCodes: payload.errorCodes },
+          });
+        }
       } catch (err) {
         this.logger.error(`ErrorPattern update failed: ${(err as Error).message}`);
       }

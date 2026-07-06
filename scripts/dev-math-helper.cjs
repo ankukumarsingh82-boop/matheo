@@ -1,7 +1,7 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const port = process.env.MATH_HELPER_PORT || '8000';
+const port = process.env.MATH_HELPER_PORT || '8020';
 const cwd = path.join(__dirname, '..', 'services', 'math-helper', 'app');
 const args = ['-m', 'uvicorn', 'main:app', '--reload', '--host', '0.0.0.0', '--port', String(port)];
 const candidates = process.platform === 'win32' ? ['python', 'py'] : ['python3', 'python'];

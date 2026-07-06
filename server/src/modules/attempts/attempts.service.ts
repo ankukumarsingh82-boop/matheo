@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ErrorCode } from '@prisma/client';
 import { AttemptsRepository } from './attempts.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { LearningEventsService } from '../learning-events/learning-events.service';
 
 /**
  * 명세서 §4 Flow 2 — POST /attempts 응답:
@@ -17,11 +18,33 @@ export class AttemptsService {
     private readonly repo: AttemptsRepository,
     private readonly events: EventEmitter2,
     private readonly prisma: PrismaService,
+    private readonly learningEvents: LearningEventsService,
   ) {}
 
   async create(userId: string, dto: any) {
     const attempt = await this.repo.create(userId, dto);
     this.events.emit('attempt.completed', attempt);
+
+    void this.learningEvents
+      .emit({
+        userId,
+        eventType: 'attempt.completed',
+        entityType: 'attempt',
+        entityId: attempt.id,
+        tenantId: attempt.tenantId ?? null,
+        payload: {
+          problemId: attempt.problemId,
+          isCorrect: attempt.isCorrect,
+          durationSec: attempt.durationSec,
+          hintUsed: attempt.hintUsed,
+          confidence: attempt.confidence,
+          errorCodes: attempt.errorCodes,
+          isRetry: attempt.isRetry,
+          conceptTags: attempt.conceptTags,
+          assessmentSessionId: attempt.assessmentSessionId ?? null,
+        },
+      })
+      .catch(() => undefined);
 
     // 선택된 보기 + 정답 보기 정보 추가 (해설/rationale 노출용).
     let selectedChoice: any = null;
@@ -65,31 +88,31 @@ export class AttemptsService {
     durationSec: number;
   }): string {
     if (a.isCorrect) {
-      if (a.hintUsed) return '정답입니다. 다음엔 힌트 없이 한 번 더 시도해볼게요.';
-      return '정답입니다.';
+      if (a.hintUsed) return 'Correct! Next time, try once more without hints.';
+      return 'Correct!';
     }
-    if (a.errorCodes.includes(ErrorCode.SIGN)) return '풀이 과정에서 부호 처리 실수가 의심돼요.';
-    if (a.errorCodes.includes(ErrorCode.CALC)) return '단계별 계산 실수가 의심돼요.';
-    if (a.errorCodes.includes(ErrorCode.CON)) return '개념 적용 단계에서 막힘이 있어 보여요.';
-    if (a.errorCodes.includes(ErrorCode.FORMULA)) return '공식 선택/적용을 다시 살펴볼게요.';
-    if (a.errorCodes.includes(ErrorCode.LOGIC)) return '풀이 흐름에서 단계 누락이 있어 보여요.';
-    if (a.errorCodes.includes(ErrorCode.GRAPH)) return '그래프 해석 부분을 다시 살펴볼게요.';
-    if (a.errorCodes.includes(ErrorCode.UNIT)) return '단위 변환 부분을 다시 살펴볼게요.';
-    if (a.errorCodes.includes(ErrorCode.ALG)) return '대수 변형 과정을 다시 살펴볼게요.';
+    if (a.errorCodes.includes(ErrorCode.SIGN)) return 'Check the sign in your working — a sign error is likely.';
+    if (a.errorCodes.includes(ErrorCode.CALC)) return 'A calculation step looks off — review your arithmetic.';
+    if (a.errorCodes.includes(ErrorCode.CON)) return 'The concept may not have been applied correctly.';
+    if (a.errorCodes.includes(ErrorCode.FORMULA)) return 'Review the formula you chose and how you applied it.';
+    if (a.errorCodes.includes(ErrorCode.LOGIC)) return 'A step in your solution may be missing or out of order.';
+    if (a.errorCodes.includes(ErrorCode.GRAPH)) return 'Review how you read or used the graph.';
+    if (a.errorCodes.includes(ErrorCode.UNIT)) return 'Check your unit conversion.';
+    if (a.errorCodes.includes(ErrorCode.ALG)) return 'Review your algebraic manipulation.';
     if (a.errorCodes.includes(ErrorCode.TIME))
-      return '시간 압박으로 풀이가 무너진 것 같아요. 단계와 시간 배분을 같이 잡아볼게요.';
+      return 'Time pressure may have affected this attempt — we can work on pacing next.';
     if (a.errorCodes.includes(ErrorCode.OTHER))
-      return '오답은 확인됐지만 원인이 아직 넓게 잡혀 있어요. 풀이를 같이 좁혀볼게요.';
+      return 'Not quite right — let\'s narrow down where the working went wrong.';
     if (a.durationSec > 240)
-      return '시간이 충분치 않았어요. 다음엔 풀이 순서를 정리하며 풀어볼게요.';
-    return '함께 다시 풀어볼게요.';
+      return 'That took a while — try outlining the steps before you solve next time.';
+    return 'Let\'s try this one again together.';
   }
 
   private buildNextAction(a: { isCorrect: boolean; errorCodes: ErrorCode[] }): string {
-    if (a.isCorrect) return '같은 개념의 한 단계 어려운 문제를 추천할게요.';
+    if (a.isCorrect) return 'We\'ll suggest a slightly harder problem on the same concept.';
     if (a.errorCodes.includes(ErrorCode.TIME))
-      return '시간 배분을 연습할 수 있는 비슷한 문제를 추천할게요.';
-    if (a.errorCodes.length === 0) return '비슷한 난이도의 다른 표현 문제를 추천할게요.';
-    return '풀이 단계를 하나씩 확인하는 같은 개념 문제를 추천할게요.';
+      return 'We\'ll suggest a similar problem to practise time management.';
+    if (a.errorCodes.length === 0) return 'We\'ll suggest another problem at a similar level.';
+    return 'We\'ll suggest a same-concept problem to check each step.';
   }
 }
