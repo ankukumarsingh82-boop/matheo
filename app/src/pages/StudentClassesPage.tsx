@@ -18,6 +18,7 @@ import {
   type StudentClassPortal,
 } from '../lib/queries';
 import { deriveClassIdentity } from '../lib/teacherClassroom';
+import { resolveFileUrl } from '../lib/utils';
 
 const MAX_UPLOAD_SIZE_BYTES = 16 * 1024 * 1024;
 const ACCEPTED_FILE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
@@ -311,12 +312,12 @@ function StudentClassDetail({
 
                   <div className="student-assignment-card__actions">
                     {assignment.fileUrl ? (
-                      <a className="student-inline-link" href={assignment.fileUrl} target="_blank" rel="noreferrer">
+                      <a className="student-inline-link" href={resolveFileUrl(assignment.fileUrl)} target="_blank" rel="noreferrer">
                         <BookOpen size={14} /> Open worksheet
                       </a>
                     ) : null}
                     {assignment.submission?.answerCopies?.map((copy) => (
-                      copy.fileUrl ? <a className="student-inline-link" href={copy.fileUrl} key={copy.id} rel="noreferrer" target="_blank">Open submission</a> : null
+                      copy.fileUrl ? <a className="student-inline-link" href={resolveFileUrl(copy.fileUrl)} key={copy.id} rel="noreferrer" target="_blank">Open submission</a> : null
                     ))}
                     {assignment.submission?.marksScored != null ? <Badge variant="success">{assignment.submission.marksScored} / {assignment.submission.maxMarks ?? assignment.totalMarks ?? '—'}</Badge> : null}
                   </div>
