@@ -1,0 +1,341 @@
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .worksheet-print-document {
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .worksheet-print-question {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .worksheet-print-section {
+    break-inside: auto;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+.ws-print-page {
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.ws-print-controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.ws-print-controls__inner {
+  max-width: 48rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ws-print-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ws-print-controls__grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ws-print-controls__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ws-print-controls__panel {
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 0.75rem;
+}
+
+.ws-print-controls label {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.ws-print-controls label span {
+  font-weight: 500;
+  color: #334155;
+}
+
+.ws-print-controls input[type='text'],
+.ws-print-controls input[type='date'],
+.ws-print-controls select,
+.ws-print-controls textarea {
+  margin-top: 0.25rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.ws-print-controls__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.ws-print-embedded-warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ws-print-frame {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+@media print {
+  .ws-print-frame {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+.worksheet-print-document {
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 2rem;
+  box-shadow: 0 4px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Print document typography */
+.ws-print-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  text-align: center;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ws-print-header--cbse {
+  border: 2px solid #1e293b;
+}
+
+.ws-print-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ws-print-header__school {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+.ws-print-header__session {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #475569;
+}
+
+.ws-print-header__exam-title {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.ws-print-header__instructions-title {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #1e293b;
+}
+
+.ws-print-header__instructions {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.75rem;
+  color: #475569;
+  text-align: left;
+}
+
+.ws-print-header__notes {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: #475569;
+  text-align: left;
+}
+
+.ws-print-header__meta {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: #475569;
+}
+
+.ws-print-header__grid {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: #334155;
+}
+
+.ws-print-instructions {
+  margin-bottom: 1.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: #334155;
+}
+
+.ws-print-instructions strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #1e293b;
+}
+
+.ws-print-section {
+  margin-bottom: 2rem;
+}
+
+.ws-print-section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ws-print-section__hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.ws-print-section__hint--italic {
+  font-style: italic;
+}
+
+.worksheet-print-question {
+  margin-bottom: 1.5rem;
+}
+
+.worksheet-print-question p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #0f172a;
+}
+
+.ws-print-options {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.ws-print-options li {
+  margin-bottom: 0.25rem;
+}
+
+.ws-print-answer-lines {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ws-print-answer-lines div {
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ws-print-answer-box {
+  margin-top: 1rem;
+  height: 7rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.25rem;
+}
+
+.ws-print-answer-key table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.ws-print-answer-key th {
+  border-bottom: 1px solid #cbd5e1;
+  padding: 0.25rem 0;
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.ws-print-answer-key td {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  vertical-align: top;
+}
+
+.ws-print-solution-final {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: #166534;
+}
+
+.ws-print-solution-steps {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: #1e293b;
+}
+
+.ws-print-solution-steps li {
+  margin-bottom: 0.5rem;
+}

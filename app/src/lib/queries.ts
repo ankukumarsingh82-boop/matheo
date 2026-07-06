@@ -619,6 +619,7 @@ export const updateClassWorksheet = (classId: string, worksheetId: string, body:
   uploadedFileName?: string | null;
   instructions?: string | null;
   status?: string;
+  metadata?: Record<string, unknown> | null;
   questions?: WorksheetQuestion[];
 }) => patch<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/${worksheetId}`, body);
 export const generateClassWorksheet = (classId: string, body: {
@@ -634,6 +635,92 @@ export const generateClassWorksheet = (classId: string, body: {
 }) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/generate`, body);
 export const uploadClassWorksheet = (classId: string, body: FormData) =>
   post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/upload`, body, { isMultipart: true });
+
+export type KbLibraryBook = {
+  documentId: string;
+  title: string;
+  classLevel: string;
+  subject: string;
+  chapterCount: number;
+};
+
+export type KbChapter = {
+  id: string;
+  documentId: string;
+  chapterNumber: number;
+  title: string;
+  questionCount: number;
+  bookLabel?: string;
+  partLabel?: string;
+};
+
+export const fetchKbLibrary = (classId: string, params?: { classLevel?: string; subject?: string }) =>
+  get<KbLibraryBook[]>(`/teacher/classes/${classId}/kb/library`, params);
+
+export const fetchKbChapters = (
+  classId: string,
+  params: { classLevel: string; subject: string } | { documentId: string },
+) => get<KbChapter[]>(`/teacher/classes/${classId}/kb/chapters`, params);
+
+export const quickGenerateWorksheet = (classId: string, body: {
+  documentId?: string;
+  classLevel: string;
+  subject: string;
+  classSection?: string;
+  chapterSelections: Array<{ documentId: string; chapterNumber: number }>;
+  chapterNumbers?: number[];
+  difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
+  sections: Array<{
+    id: string;
+    label: string;
+    questionType: 'mcq' | 'very_short' | 'short' | 'long' | 'case_study';
+    questionCount: number;
+    marksPerQuestion: number;
+  }>;
+  title?: string;
+  bookTitle?: string;
+}) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/quick-generate`, body);
+
+export type WorksheetAiEditResponse = {
+  suggested: {
+    id: string;
+    body: string;
+    questionType: string;
+    options?: Array<{ key: string; text: string }>;
+    correctOption?: string;
+    answer?: string;
+    solutionSteps?: string[];
+    marks?: number;
+  };
+  rationale?: string;
+};
+
+export const aiEditWorksheetQuestion = (
+  classId: string,
+  worksheetId: string,
+  questionId: string,
+  body: { instruction?: string },
+) =>
+  post<WorksheetAiEditResponse>(
+    `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}/ai-edit`,
+    body,
+  );
+
+export const downloadWorksheetPdf = async (classId: string, worksheetId: string, answerKey = false) => {
+  const { api } = await import('./api');
+  const response = await api.get(`/teacher/classes/${classId}/worksheets/${worksheetId}/pdf`, {
+    params: answerKey ? { answerKey: 'true' } : undefined,
+    responseType: 'blob',
+  });
+  const blob = new Blob([response.data], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `worksheet-${worksheetId}${answerKey ? '-answers' : ''}.pdf`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+};
+
 export const createAssignmentFromWorksheet = (classId: string, worksheetId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/from-worksheet/${worksheetId}`, {});
 export const fetchClassLessonPlans = (classId: string) => get<LessonPlanDraft[]>(`/teacher/classes/${classId}/lesson-plans`);

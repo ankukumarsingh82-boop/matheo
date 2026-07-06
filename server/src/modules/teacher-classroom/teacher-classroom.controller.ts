@@ -8,10 +8,13 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, memoryStorage } from 'multer';
 import * as fs from 'node:fs/promises';
@@ -25,7 +28,8 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
+import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
+import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
 
 const storage = diskStorage({
@@ -181,6 +185,61 @@ export class TeacherClassroomController {
     @Body() dto: GenerateWorksheetDto,
   ) {
     return this.service.generateWorksheet(userId, classId, dto);
+  }
+
+  @Post(':classId/worksheets/quick-generate')
+  quickGenerateWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: QuickGenerateWorksheetDto,
+  ) {
+    return this.service.quickGenerateWorksheet(userId, classId, dto);
+  }
+
+  @Post(':classId/worksheets/:worksheetId/questions/:questionId/ai-edit')
+  aiEditWorksheetQuestion(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Param('questionId') questionId: string,
+    @Body() dto: WorksheetAiEditDto,
+  ) {
+    return this.service.aiEditWorksheetQuestion(userId, classId, worksheetId, questionId, dto);
+  }
+
+  @Get(':classId/worksheets/:worksheetId/pdf')
+  async downloadWorksheetPdf(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Query('answerKey') answerKey: string | undefined,
+    @Res() res: Response,
+  ) {
+    const pdf = await this.service.getWorksheetPdf(userId, classId, worksheetId, answerKey === '1' || answerKey === 'true');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="worksheet-${worksheetId}.pdf"`);
+    res.send(pdf);
+  }
+
+  @Get(':classId/kb/library')
+  listKbLibrary(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Query('classLevel') classLevel?: string,
+    @Query('subject') subject?: string,
+  ) {
+    return this.service.listKbLibrary(userId, classId, classLevel, subject);
+  }
+
+  @Get(':classId/kb/chapters')
+  listKbChapters(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Query('documentId') documentId?: string,
+    @Query('classLevel') classLevel?: string,
+    @Query('subject') subject?: string,
+  ) {
+    return this.service.listKbChapters(userId, classId, { documentId, classLevel, subject });
   }
 
   @Post(':classId/worksheets/upload')
