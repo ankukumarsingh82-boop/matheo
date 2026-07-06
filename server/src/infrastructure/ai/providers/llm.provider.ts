@@ -58,39 +58,14 @@ export class LlmProvider {
     }
   }
 
-  isReady(): boolean {
-    return this.isConfigured();
-  }
-
-  configurationMessage(): string {
-    if (this.isConfigured()) return '';
-    if (this.provider === 'azure-openai') {
-      return 'Set AZURE_OPENAI_API_KEY, AZURE_OPENAI_INSTANCE (or AZURE_OPENAI_ENDPOINT), and AZURE_OPENAI_DEPLOYMENT in .env, then restart the backend.';
-    }
-    if (this.provider === 'openai') {
-      return 'Set AI_LLM_API_KEY to your OpenAI API key in .env, then restart the backend.';
-    }
-    if (this.provider === 'anthropic') {
-      return 'Set AI_LLM_API_KEY to your Anthropic API key in .env, then restart the backend.';
-    }
-    return 'Configure AI_LLM_PROVIDER and API keys in .env, then restart the backend.';
-  }
-
   private isConfigured(): boolean {
-    if (this.provider === 'azure-openai') {
-      const apiKey = process.env.AZURE_OPENAI_API_KEY ?? this.apiKey;
-      const endpoint = this.azureEndpoint();
-      const deployment = process.env.AZURE_OPENAI_DEPLOYMENT ?? this.model;
-      return Boolean(apiKey && apiKey !== 'PLACEHOLDER_KEY' && endpoint && deployment);
-    }
-    return Boolean(this.apiKey && this.apiKey !== 'PLACEHOLDER_KEY');
+    return !!this.apiKey && this.apiKey !== 'PLACEHOLDER_KEY';
   }
 
   async generate(req: LlmRequest): Promise<LlmResponse> {
     if (!this.isConfigured()) {
-      const hint = this.configurationMessage();
-      this.logger.error(`AI LLM not configured. ${hint}`);
-      throw new Error(`LLM_PROVIDER_NOT_CONFIGURED: ${hint}`);
+      this.logger.error('AI_LLM_API_KEY not configured.');
+      throw new Error('LLM_PROVIDER_NOT_CONFIGURED');
     }
 
     if (this.provider === 'anthropic' && this.anthropic) {

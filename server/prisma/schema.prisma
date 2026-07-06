@@ -432,7 +432,6 @@ model User {
   uploadedAnswerCopies    StudentAnswerCopy[]    @relation("AnswerCopyUploader")
   classAnnouncements      ClassAnnouncement[]
   worksheetDrafts         WorksheetDraft[]      @relation("WorksheetCreator")
-  worksheetQuestionUsages WorksheetQuestionUsage[]
   customQuestionPapers    CustomQuestionPaper[]
   lessonPlanDrafts        LessonPlanDraft[]     @relation("LessonPlanCreator")
   offlineMathHelperRequests OfflineMathHelperRequest[]
@@ -1380,18 +1379,6 @@ model WorksheetQuestion {
 
   @@unique([worksheetDraftId, position])
   @@index([worksheetDraftId, position])
-}
-
-model WorksheetQuestionUsage {
-  id         String   @id @default(cuid())
-  teacherId  String
-  questionId String
-  usedAt     DateTime @default(now())
-
-  teacher User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-
-  @@index([questionId, usedAt])
-  @@index([teacherId])
 }
 
 model LessonPlanDraft {

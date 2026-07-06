@@ -845,37 +845,36 @@ function WorksheetsWorkspace({ classes }: { classes: TeacherClassRow[] }) {
 
   return (
     <div className="teacher-stack teacher-page-stack">
-      {classes.length > 1 ? (
-        <section className="teacher-panel teacher-worksheet-classbar">
-          <div className="topics-field teacher-worksheet-classbar__field">
-            <span className="topics-field__label">Your class</span>
-            <div className="topics-pill-row" role="group" aria-label="Your class">
-              {classes.map((classRoom) => {
-                const identity = deriveClassIdentity(classRoom);
-                const active = selectedClass?.id === classRoom.id;
-                return (
-                  <button
-                    className={`topics-pill${active ? " is-active" : ""}`}
-                    key={classRoom.id}
-                    onClick={() => setSelectedClassId(classRoom.id)}
-                    type="button"
-                  >
-                    {identity.className}
-                  </button>
-                );
-              })}
-            </div>
+      <section className="teacher-panel teacher-worksheet-classbar">
+        <div className="teacher-worksheet-classbar__copy">
+          <div>
+            <div className="teacher-eyebrow">Worksheets</div>
+            <h2>{selectedClass ? deriveClassIdentity(selectedClass).className : "Choose a class"}</h2>
           </div>
+        </div>
+        <div className="teacher-worksheet-classbar__actions">
+          <select
+            className="teacher-compact-select"
+            onChange={(event) => setSelectedClassId(event.target.value)}
+            value={selectedClass?.id ?? ""}
+          >
+            {classes.map((classRoom) => (
+              <option
+                key={classRoom.id}
+                value={classRoom.id}
+              >{`${deriveClassIdentity(classRoom).className} · ${deriveClassIdentity(classRoom).currentChapter}`}</option>
+            ))}
+          </select>
           {selectedClass ? (
             <Link
-              className="teacher-link-inline teacher-worksheet-classbar__link"
+              className="teacher-link-inline"
               to={`/app/teacher/classes/${selectedClass.id}`}
             >
               Open full class
             </Link>
           ) : null}
-        </section>
-      ) : null}
+        </div>
+      </section>
       {selectedClass ? (
         <ClassWorksheetPanel
           key={selectedClass.id}

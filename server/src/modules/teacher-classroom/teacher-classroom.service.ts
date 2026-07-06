@@ -26,26 +26,13 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, WorksheetQuestionInputDto } from './dto/create-worksheet.dto';
+import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto, WorksheetQuestionInputDto } from './dto/create-worksheet.dto';
 import {
   CreateLessonPlanDto,
   GenerateLessonPlanDto,
   LessonPlanBlockInputDto,
   UpdateLessonPlanDto,
 } from './dto/create-lesson-plan.dto';
-import { KbQuestionRepository } from '../kb/kb-question.repository';
-import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
-import type { QuickSectionQuestionType } from './quick-worksheet/types';
-import { WorksheetPdfService } from './worksheet-pdf.service';
-import { WorksheetExtractService } from './worksheet-extract.service';
-import { WorksheetAiEditService } from './worksheet-ai-edit.service';
-import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
-import {
-  buildWorksheetSectionsFromExtracted,
-  summarizeExtractedSections,
-} from './worksheet-section-builder';
-
-const MAX_QUICK_WORKSHEET_ITEMS = 50;
 
 type Requester = {
   id: string;
@@ -71,11 +58,6 @@ export class TeacherClassroomService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly kbRepo: KbQuestionRepository,
-    private readonly quickPlanner: QuickWorksheetPlanner,
-    private readonly worksheetPdf: WorksheetPdfService,
-    private readonly worksheetExtract: WorksheetExtractService,
-    private readonly worksheetAiEdit: WorksheetAiEditService,
     private readonly ai?: AiService,
     private readonly storage?: StorageService,
     private readonly mathHelper?: MathHelperService,
@@ -489,264 +471,6 @@ export class TeacherClassroomService {
     });
   }
 
-  async listKbLibrary(userId: string, classId: string, classLevel?: string, subject?: string) {
-    await this.getAccessibleClass(userId, classId);
-    return this.kbRepo.fetchLibraryBooks(classLevel, subject);
-  }
-
-  async listKbChapters(
-    userId: string,
-    classId: string,
-    query: { documentId?: string; classLevel?: string; subject?: string },
-  ) {
-    await this.getAccessibleClass(userId, classId);
-    if (query.classLevel?.trim() && query.subject?.trim()) {
-      return this.kbRepo.fetchChaptersForClassSubject(query.classLevel, query.subject);
-    }
-    if (query.documentId?.trim()) {
-      return this.kbRepo.fetchChapters(query.documentId);
-    }
-    throw new BadRequestException('classLevel and subject, or documentId is required');
-  }
-
-  async quickGenerateWorksheet(userId: string, classId: string, dto: QuickGenerateWorksheetDto) {
-    const classRoom = await this.getAccessibleClass(userId, classId);
-    if (!dto.sections?.length) {
-      throw new BadRequestException('At least one section is required.');
-    }
-    const itemCount = dto.sections.reduce((sum, section) => sum + section.questionCount, 0);
-    if (itemCount > MAX_QUICK_WORKSHEET_ITEMS) {
-      throw new BadRequestException(`Quick worksheets are limited to ${MAX_QUICK_WORKSHEET_ITEMS} items.`);
-    }
-    if (!dto.chapterSelections?.length && !dto.chapterNumbers?.length) {
-      throw new BadRequestException('Select at least one chapter.');
-    }
-
-    const chapterSelections =
-      dto.chapterSelections?.length
-        ? dto.chapterSelections
-        : (dto.chapterNumbers ?? []).map((chapterNumber) => ({
-            documentId: dto.documentId!,
-            chapterNumber,
-          }));
-
-    if (!chapterSelections.length) {
-      throw new BadRequestException('Select at least one chapter.');
-    }
-    if (!chapterSelections.every((selection) => selection.documentId?.trim())) {
-      throw new BadRequestException('Each chapter selection must include a documentId.');
-    }
-
-    const recentUsage = await this.prisma.worksheetQuestionUsage.findMany({
-      where: {
-        teacherId: userId,
-        usedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-      },
-      select: { questionId: true },
-    });
-
-    const planned = await this.quickPlanner.planQuickWorksheet(
-      {
-        documentId: dto.documentId ?? chapterSelections[0].documentId,
-        classLevel: dto.classLevel,
-        subject: dto.subject,
-        classSection: dto.classSection,
-        chapterNumbers: chapterSelections.map((selection) => selection.chapterNumber),
-        chapterSelections,
-        difficulty: dto.difficulty,
-        sections: dto.sections,
-        bookTitle: dto.bookTitle,
-      },
-      recentUsage.map((row) => row.questionId),
-    );
-
-    const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;
-    const chapterLabel = chapterSelections
-      .map((selection) => `Ch ${selection.chapterNumber}`)
-      .join(', ');
-    const questions = planned.sections.flatMap((section) =>
-      section.questions.map((question) => ({
-        position: question.position,
-        kind: this.mapQuickQuestionKind(question.questionType as QuickSectionQuestionType),
-        questionRef: question.kbQuestionId,
-        prompt: question.prompt,
-        answer: question.answer,
-        marks: question.marks,
-        options: this.jsonValue(question.options),
-        solution: this.jsonValue(question.subQuestions),
-        sourceLabel: dto.bookTitle ?? 'KB',
-        metadata: this.jsonValue({
-          mode: 'quick',
-          sectionId: section.id,
-          sectionLabel: section.label,
-          questionType: question.questionType,
-          primaryConcept: question.primaryConcept,
-          bloomLevel: question.bloomLevel,
-          difficulty: question.difficulty,
-          chapterNumber: question.chapterNumber,
-          ...question.metadata,
-        }),
-      })),
-    );
-
-    const worksheet = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.worksheetDraft.create({
-        data: {
-          tenantId: classRoom.tenantId,
-          classId,
-          teacherId: userId,
-          title: dto.title ?? planned.title,
-          sourceKind: WorksheetSourceKind.NCERT,
-          subject: dto.subject ?? classRoom.subject,
-          gradeLevel,
-          bookLabel: dto.bookTitle ?? null,
-          chapterLabel,
-          exerciseLabel: dto.classSection ?? null,
-          instructions: `Complete all sections. Total marks: ${planned.summary.totalPoints}.`,
-          status: WorksheetDraftStatus.READY,
-          metadata: this.jsonValue({
-            mode: 'quick',
-            difficulty: dto.difficulty,
-            documentId: dto.documentId ?? chapterSelections[0]?.documentId,
-            chapterNumbers: chapterSelections.map((selection) => selection.chapterNumber),
-            chapterSelections,
-            summary: planned.summary,
-            sections: planned.sections.map((section) => ({
-              id: section.id,
-              label: section.label,
-              questionType: section.questionType,
-              marksPerQuestion: section.marksPerQuestion,
-              sectionPoints: section.sectionPoints,
-            })),
-            coverageReport: planned.coverageReport,
-            validation: planned.validation,
-          }),
-          questions: questions.length ? { create: questions } : undefined,
-        },
-        include: {
-          questions: { orderBy: { position: 'asc' } },
-          publishedAssignments: {
-            select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
-            orderBy: { createdAt: 'desc' },
-          },
-        },
-      });
-
-      const kbIds = questions.map((question) => question.questionRef).filter(Boolean) as string[];
-      if (kbIds.length) {
-        await tx.worksheetQuestionUsage.createMany({
-          data: kbIds.map((questionId) => ({ teacherId: userId, questionId })),
-        });
-      }
-
-      return created;
-    });
-
-    return worksheet;
-  }
-
-  async getWorksheetPdf(
-    userId: string,
-    classId: string,
-    worksheetId: string,
-    includeAnswerKey = false,
-  ) {
-    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
-    const full = await this.prisma.worksheetDraft.findUniqueOrThrow({
-      where: { id: worksheet.id },
-      include: { questions: { orderBy: { position: 'asc' } } },
-    });
-    return this.worksheetPdf.buildWorksheetPdf(full, { includeAnswerKey });
-  }
-
-  async aiEditWorksheetQuestion(
-    userId: string,
-    classId: string,
-    worksheetId: string,
-    questionId: string,
-    dto: WorksheetAiEditDto,
-  ) {
-    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
-    const full = await this.prisma.worksheetDraft.findUniqueOrThrow({
-      where: { id: worksheet.id },
-      include: { questions: { orderBy: { position: 'asc' } } },
-    });
-
-    const question = full.questions.find((item) => item.id === questionId);
-    if (!question) {
-      throw new NotFoundException('Question not found');
-    }
-
-    const meta = (question.metadata ?? {}) as Record<string, unknown>;
-    const options = this.parseQuestionOptions(question.options);
-
-    const current = {
-      id: question.id,
-      body: question.prompt,
-      questionType: String(meta.questionType ?? (question.kind === 'MCQ' ? 'mcq' : 'short_answer')),
-      options,
-      correctOption: this.resolveCorrectOption(question.answer, options),
-      answer: question.answer ?? undefined,
-      solutionSteps: this.parseSolutionSteps(question.solution),
-      marks: question.marks ?? undefined,
-    };
-
-    return this.worksheetAiEdit.suggestEdit({
-      current,
-      instruction: dto.instruction,
-      worksheetTitle: full.title,
-      userId,
-    });
-  }
-
-  private parseQuestionOptions(options: unknown): Array<{ key: string; text: string }> | undefined {
-    if (!options) return undefined;
-    if (Array.isArray(options)) {
-      return options
-        .map((entry, index) => {
-          if (typeof entry === 'string') {
-            return { key: String.fromCharCode(65 + index), text: entry };
-          }
-          if (entry && typeof entry === 'object') {
-            const row = entry as Record<string, unknown>;
-            return {
-              key: String(row.key ?? String.fromCharCode(65 + index)),
-              text: String(row.text ?? row.label ?? ''),
-            };
-          }
-          return null;
-        })
-        .filter((row): row is { key: string; text: string } => Boolean(row?.text));
-    }
-    if (typeof options === 'object' && options !== null) {
-      const obj = options as Record<string, unknown>;
-      if (Array.isArray(obj.choices)) {
-        return this.parseQuestionOptions(obj.choices);
-      }
-    }
-    return undefined;
-  }
-
-  private resolveCorrectOption(
-    answer: string | null,
-    options?: Array<{ key: string; text: string }>,
-  ): string | undefined {
-    if (!answer || !options?.length) return undefined;
-    const trimmed = answer.trim();
-    if (/^[A-D]$/i.test(trimmed)) return trimmed.toUpperCase();
-    return options.find((option) => option.text.trim() === trimmed)?.key;
-  }
-
-  private parseSolutionSteps(solution: unknown): string[] {
-    if (!solution) return [];
-    if (typeof solution === 'string') return [solution];
-    if (typeof solution === 'object' && solution !== null) {
-      const obj = solution as Record<string, unknown>;
-      if (Array.isArray(obj.steps)) return obj.steps.map(String).filter(Boolean);
-    }
-    return [];
-  }
-
   async uploadWorksheet(
     userId: string,
     classId: string,
@@ -768,61 +492,17 @@ export class TeacherClassroomService {
         mimeType: file.mimetype,
       };
     }
-
-    const title = dto.title ?? savedUpload?.fileName ?? `${classRoom.name} worksheet`;
-
-    let extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null = null;
-    let extractionError: string | null = null;
-
-    if (file?.buffer?.length && file.mimetype) {
-      try {
-        const rawQuestions = await this.worksheetExtract.extractQuestionsFromUpload(
-          file.buffer,
-          file.mimetype,
-          savedUpload?.fileName ?? file.originalname ?? 'upload',
-          userId,
-        );
-        extractedQuestions = buildWorksheetSectionsFromExtracted(rawQuestions);
-      } catch (error) {
-        extractionError = error instanceof Error ? error.message : 'Extraction failed';
-        this.logger.warn(`Worksheet upload extraction failed: ${extractionError}`);
-      }
-    }
-
-    const sections = extractedQuestions?.sections ?? [];
-    const summary = extractedQuestions
-      ? summarizeExtractedSections(sections, extractedQuestions.questions.length)
-      : null;
-
-    const questionRows = extractedQuestions
-      ? extractedQuestions.questions.map((question, index) => ({
-          position: index,
-          kind: question.questionType === 'mcq' ? WorksheetQuestionKind.MCQ : WorksheetQuestionKind.FREE_RESPONSE,
-          questionRef: null,
-          prompt: question.body,
-          answer: null,
-          marks: question.marks ?? null,
-          options: this.jsonValue(question.options?.length ? { choices: question.options } : null),
-          solution: Prisma.JsonNull,
-          sourceLabel: savedUpload?.fileName ?? null,
-          metadata: this.jsonValue({
-            sectionId: question.sectionId,
-            questionType: question.questionType,
-            extracted: true,
-          }),
-        }))
-      : this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
-          ...question,
-          position: index,
-          metadata: this.jsonValue(question.metadata),
-        }));
-
+    const questions = this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
+      ...question,
+      position: index,
+      metadata: this.jsonValue(question.metadata),
+    }));
     return this.prisma.worksheetDraft.create({
       data: {
         tenantId: classRoom.tenantId,
         classId,
         teacherId: userId,
-        title,
+        title: dto.title ?? savedUpload?.fileName ?? `${classRoom.name} worksheet`,
         sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_UPLOAD,
         subject: dto.subject ?? classRoom.subject,
         gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
@@ -830,21 +510,17 @@ export class TeacherClassroomService {
         chapterLabel: dto.chapterLabel,
         exerciseLabel: dto.exerciseLabel,
         instructions: dto.instructions,
-        status: extractedQuestions ? WorksheetDraftStatus.READY : WorksheetDraftStatus.DRAFT,
+        status: WorksheetDraftStatus.DRAFT,
         metadata: this.jsonValue({
-          mode: 'upload',
           upload: {
             fileUrl: savedUpload?.url ?? null,
             fileName: savedUpload?.fileName ?? null,
             mimeType: savedUpload?.mimeType ?? null,
           },
-          sections,
-          summary,
-          extractionError,
         }),
         uploadedFileUrl: savedUpload?.url,
         uploadedFileName: savedUpload?.fileName,
-        questions: questionRows.length ? { create: questionRows } : undefined,
+        questions: questions.length ? { create: questions } : undefined,
       },
       include: {
         questions: { orderBy: { position: 'asc' } },
@@ -2088,26 +1764,6 @@ export class TeacherClassroomService {
     return Object.values(WorksheetQuestionKind).includes(value as WorksheetQuestionKind)
       ? (value as WorksheetQuestionKind)
       : null;
-  }
-
-  private mapQuickQuestionKind(value: QuickSectionQuestionType): WorksheetQuestionKind {
-    switch (value) {
-      case 'mcq':
-        return WorksheetQuestionKind.MCQ;
-      case 'very_short':
-      case 'short':
-        return WorksheetQuestionKind.SHORT_ANSWER;
-      case 'long':
-        return WorksheetQuestionKind.LONG_ANSWER;
-      default:
-        return WorksheetQuestionKind.FREE_RESPONSE;
-    }
-  }
-
-  private parseClassLevelToGradeLevel(classLevel: string): GradeLevel | null {
-    const normalized = classLevel.trim().toUpperCase().replace(/^CLASS[_\s-]*/, '');
-    const key = `CLASS_${normalized}` as GradeLevel;
-    return Object.values(GradeLevel).includes(key) ? key : null;
   }
 
   private parseLessonPlanBlockKind(value: unknown) {

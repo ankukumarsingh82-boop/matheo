@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Send, Sparkles, Trash2, Zap } from 'lucide-react';
+import { BookOpenCheck, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
 import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -12,7 +12,6 @@ import {
   createClassWorksheet,
   fetchClassWorksheets,
   generateClassWorksheet,
-  quickGenerateWorksheet,
   uploadClassWorksheet,
   type WorksheetDraft,
   type WorksheetQuestion,
@@ -29,18 +28,8 @@ import {
   type MathHelperAssessmentQuestion,
   type MathHelperAssessmentResponse,
 } from '../../lib/mathHelper';
-import {
-  DEFAULT_QUICK_SECTIONS,
-  type QuickDifficulty,
-  type QuickWorksheetSection,
-} from '../../lib/worksheet/section-presets';
-import WorksheetDetailView from './worksheet/WorksheetDetailView';
-import SectionsStep from './worksheet/SectionsStep';
-import TopicsStep, { type QuickTopicsState } from './worksheet/TopicsStep';
-import WorksheetWizardShell from './worksheet/WorksheetWizardShell';
 
 const GENERATED_ASSESSMENT_KEY = 'vedora.teacher.generated-assessment';
-const QUICK_WIZARD_KEY = 'vedora.teacher.quick-wizard';
 const classLevels = [7, 8, 9, 10, 11, 12] as const;
 const countOptions = [5, 10, 15, 20, 25, 30, 40] as const;
 
@@ -52,15 +41,7 @@ const SOURCE_OPTIONS = [
   { value: 'TEACHER_FREEFORM', label: 'Freeform' },
 ];
 
-type TeacherWorksheetView =
-  | 'launchpad'
-  | 'legacy'
-  | 'upload'
-  | 'generated'
-  | 'custom-paper'
-  | 'quick-topics'
-  | 'quick-sections'
-  | 'quick-detail';
+type TeacherWorksheetView = 'launchpad' | 'generated' | 'custom-paper';
 
 type GeneratedAssessmentState = {
   assessment: MathHelperAssessmentResponse;
@@ -100,14 +81,6 @@ function backendMessage(error: any) {
     ?? error?.message
     ?? 'backend error';
   return typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : message;
-}
-
-function formatExtractionError(message: string) {
-  const cleaned = message.replace(/^LLM_PROVIDER_NOT_CONFIGURED:\s*/i, '').trim();
-  if (/LLM_PROVIDER_NOT_CONFIGURED|AZURE_OPENAI_NOT_CONFIGURED|scanned|little readable text/i.test(message)) {
-    return cleaned || 'Question extraction needs Azure OpenAI. Add AZURE_OPENAI_API_KEY and AZURE_OPENAI_INSTANCE to .env, then restart the backend.';
-  }
-  return cleaned;
 }
 
 function gradeLevelToNumber(gradeLevel?: string | null) {
@@ -183,20 +156,6 @@ function loadStoredAssessment(storageKey: string) {
   }
 }
 
-function loadQuickWizardState(storageKey: string): {
-  topics: QuickTopicsState;
-  sections: QuickWorksheetSection[];
-  difficulty?: QuickDifficulty;
-} | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(storageKey);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 function createPendingDraftId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -207,36 +166,6 @@ function estimateQuestionCount(questionRefs: string, pastedText: string) {
   const pastedBlocks = pastedText.split(/\n\s*\n/).map((value) => value.trim()).filter(Boolean);
   if (pastedBlocks.length > 1) return pastedBlocks.length;
   return pastedText.trim() ? 1 : 0;
-}
-
-function WorksheetSubviewShell({
-  title,
-  eyebrow,
-  description,
-  onBack,
-  children,
-}: {
-  title: string;
-  eyebrow: string;
-  description?: string;
-  onBack: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <section className="teacher-panel teacher-stack teacher-worksheet-subview">
-      <div className="teacher-worksheet-subview__head">
-        <button className="teacher-button secondary" onClick={onBack} type="button">
-          ← Back
-        </button>
-        <div>
-          <div className="teacher-eyebrow">{eyebrow}</div>
-          <h2>{title}</h2>
-          {description ? <p className="teacher-muted">{description}</p> : null}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
 }
 
 function ConfigSelect({
@@ -275,7 +204,6 @@ export default function ClassWorksheetPanel({
   const qc = useQueryClient();
   const defaultClassLevel = gradeLevelToNumber(gradeLevel);
   const storageKey = useMemo(() => `${GENERATED_ASSESSMENT_KEY}.${classId}`, [classId]);
-  const quickWizardKey = useMemo(() => `${QUICK_WIZARD_KEY}.${classId}`, [classId]);
   const [view, setView] = useState<TeacherWorksheetView>('launchpad');
   const [message, setMessage] = useState<string | null>(null);
   const [chapterClassLevel, setChapterClassLevel] = useState(defaultClassLevel);
@@ -295,31 +223,6 @@ export default function ClassWorksheetPanel({
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [pendingDrafts, setPendingDrafts] = useState<PendingWorksheetDraft[]>([]);
-  const initialQuick = loadQuickWizardState(quickWizardKey);
-  const [quickTopics, setQuickTopics] = useState<QuickTopicsState>(() => {
-    const base = initialQuick?.topics;
-    const legacySelections = (base as QuickTopicsState | undefined)?.chapterSelections;
-    return {
-      classLevel: base?.classLevel ?? String(defaultClassLevel),
-      subject: base?.subject ?? 'Mathematics',
-      difficulty: base?.difficulty ?? initialQuick?.difficulty ?? 'medium',
-      chapterSelections: legacySelections ?? [],
-      bookTitle: base?.bookTitle ?? '',
-    };
-  });
-  const [quickSections, setQuickSections] = useState<QuickWorksheetSection[]>(
-    () => initialQuick?.sections ?? DEFAULT_QUICK_SECTIONS.map((section) => ({ ...section })),
-  );
-  const [quickDetailWorksheet, setQuickDetailWorksheet] = useState<WorksheetDraft | null>(null);
-  const [quickGenerateError, setQuickGenerateError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    sessionStorage.setItem(quickWizardKey, JSON.stringify({
-      topics: quickTopics,
-      sections: quickSections,
-    }));
-  }, [quickSections, quickTopics, quickWizardKey]);
 
   const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
   const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
@@ -440,26 +343,14 @@ export default function ClassWorksheetPanel({
         retryKind: 'upload',
         uploadFile: nextFile,
         uploadTitle: input?.title ?? uploadTitle.trim(),
-        errorMessage: 'Extracting questions from your file…',
       });
       return { localId };
     },
-    onSuccess: async (worksheet, _variables, context) => {
+    onSuccess: async (_result, _variables, context) => {
       setUploadTitle('');
       setUploadFile(null);
       removePendingDraft(context?.localId);
-      const metadata = (worksheet.metadata ?? {}) as Record<string, unknown>;
-      if (metadata.extractionError) {
-        setMessage(`Uploaded file saved, but extraction failed: ${formatExtractionError(String(metadata.extractionError))}`);
-        setView('launchpad');
-      } else if (metadata.mode === 'upload' && worksheet.questions.length > 0) {
-        setMessage('Worksheet extracted and ready to view.');
-        setQuickDetailWorksheet(worksheet);
-        setView('quick-detail');
-      } else {
-        setMessage('Uploaded worksheet saved as a draft.');
-        setView('launchpad');
-      }
+      setMessage('Uploaded worksheet saved as a draft.');
       await invalidateWorksheets();
     },
     onError: (error: any, _variables, context) => {
@@ -648,45 +539,6 @@ export default function ClassWorksheetPanel({
     },
   });
 
-  const quickGenerate = useMutation({
-    mutationFn: () => quickGenerateWorksheet(classId, {
-      documentId: quickTopics.chapterSelections[0]?.documentId,
-      classLevel: quickTopics.classLevel,
-      subject: quickTopics.subject,
-      chapterSelections: quickTopics.chapterSelections.map((chapter) => ({
-        documentId: chapter.documentId,
-        chapterNumber: chapter.chapterNumber,
-      })),
-      chapterNumbers: quickTopics.chapterSelections.map((chapter) => chapter.chapterNumber),
-      difficulty: quickTopics.difficulty,
-      sections: quickSections,
-      bookTitle: quickTopics.bookTitle,
-      title: `${quickTopics.bookTitle || 'Class ' + quickTopics.classLevel} Quick Worksheet`,
-    }),
-    onSuccess: async (worksheet) => {
-      setQuickGenerateError(null);
-      setMessage(null);
-      setQuickDetailWorksheet(worksheet);
-      setView('quick-detail');
-      await invalidateWorksheets();
-      const validation = (worksheet.metadata as Record<string, unknown> | null)?.validation as
-        | { warnings?: string[] }
-        | undefined;
-      if (validation?.warnings?.length) {
-        setMessage('Worksheet created with some gaps — see availability notes on the worksheet page.');
-      } else if (!worksheet.questions.length) {
-        setMessage('Worksheet created, but no questions were available for the selected chapters and types.');
-      } else {
-        setMessage('Quick worksheet generated.');
-      }
-    },
-    onError: (error: any) => {
-      const text = backendMessage(error);
-      setQuickGenerateError(text);
-      setMessage(`Quick generate failed: ${text}`);
-    },
-  });
-
   const generatedAssessment = generatedState?.assessment;
   const generatedFocus = generatedAssessment?.revisionFocus.filter(Boolean) ?? [];
   const customPaperQuestions = customPaper.data?.questions ?? [];
@@ -746,53 +598,12 @@ export default function ClassWorksheetPanel({
   return (
     <div className="teacher-stack teacher-worksheet-runtime">
       <div className="teacher-worksheet-main-grid">
-        {view === 'launchpad' ? (
         <section className="teacher-panel teacher-worksheet-launch">
           <div className="teacher-worksheet-launch__head">
             <div>
               <div className="teacher-eyebrow">Create worksheets</div>
-              <h2>Choose how to create</h2>
-              <p className="teacher-muted">Pick a path — quick KB generation, classic builder, or upload your own file.</p>
+              <h2>Generate, build, or upload</h2>
             </div>
-          </div>
-
-          <div className="teacher-worksheet-mode-grid">
-            <button className="teacher-worksheet-mode-card" onClick={() => setView('quick-topics')} type="button">
-              <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--quick">
-                <Zap size={22} />
-              </span>
-              <strong>Quick Generate</strong>
-              <span className="teacher-muted">Topics → sections wizard from curated KB questions.</span>
-            </button>
-
-            <button className="teacher-worksheet-mode-card" onClick={() => setView('legacy')} type="button">
-              <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--legacy">
-                <Sparkles size={22} />
-              </span>
-              <strong>Generate, build, or upload</strong>
-              <span className="teacher-muted">Chapter-wise test, worksheet builder, and custom paper.</span>
-            </button>
-
-            <button className="teacher-worksheet-mode-card" onClick={() => setView('upload')} type="button">
-              <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--upload">
-                <Camera size={22} />
-              </span>
-              <strong>Upload worksheet</strong>
-              <span className="teacher-muted">Take a photo or upload a PDF of an existing worksheet.</span>
-            </button>
-          </div>
-          {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
-        </section>
-        ) : null}
-
-        {view === 'legacy' ? (
-        <WorksheetSubviewShell
-          description="Chapter-wise tests, pasted questions, and your custom question paper."
-          eyebrow="Classic worksheet tools"
-          onBack={() => setView('launchpad')}
-          title="Generate, build, or upload"
-        >
-          <div className="teacher-row teacher-row-wrap">
             <button className="teacher-button secondary" onClick={() => setView('custom-paper')} type="button">
               <LibraryBig size={16} />
               Custom paper ({customPaper.data?.questionCount ?? 0})
@@ -869,65 +680,43 @@ export default function ClassWorksheetPanel({
                 </button>
               </form>
             </section>
+
+            <section className="teacher-subpanel teacher-stack">
+              <div>
+                <div className="teacher-eyebrow">Self upload</div>
+                <h3>Upload worksheet</h3>
+              </div>
+              <form className="teacher-form" onSubmit={submitUpload}>
+                <input value={uploadTitle} onChange={(event) => setUploadTitle(event.target.value)} placeholder="Optional title" />
+                <input type="file" onChange={onFileChange} accept=".pdf,.png,.jpg,.jpeg" />
+                <button className="teacher-button secondary" type="submit" disabled={uploadWorksheet.isPending || !uploadFile}>
+                  <FileUp size={16} />
+                  {uploadWorksheet.isPending ? 'Uploading...' : 'Upload draft'}
+                </button>
+              </form>
+            </section>
           </div>
+          {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
           {chapters.isError ? <div className="stitch-inline-note stitch-inline-note--warning">Could not load chapters.</div> : null}
-          {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
-        </WorksheetSubviewShell>
-        ) : null}
+        </section>
 
-        {view === 'upload' ? (
-        <WorksheetSubviewShell
-          description="Upload a PDF or take a photo of a worksheet you already have."
-          eyebrow="Self upload"
-          onBack={() => setView('launchpad')}
-          title="Upload worksheet"
-        >
-          <section className="teacher-subpanel teacher-stack teacher-worksheet-upload-panel">
-            <form className="teacher-form teacher-stack" onSubmit={submitUpload}>
-              <label className="teacher-form-field">
-                <span>Title (optional)</span>
-                <input value={uploadTitle} onChange={(event) => setUploadTitle(event.target.value)} placeholder="Worksheet title" />
-              </label>
-              <label className="teacher-form-field">
-                <span>Photo or PDF</span>
-                <input
-                  accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
-                  capture="environment"
-                  onChange={onFileChange}
-                  type="file"
-                />
-              </label>
-              {uploadFile ? (
-                <span className="teacher-chip subtle">{uploadFile.name}</span>
-              ) : (
-                <p className="teacher-muted">On mobile, this can open your camera. On desktop, choose a PDF or image file.</p>
-              )}
-              <button className="teacher-button" disabled={uploadWorksheet.isPending || !uploadFile} type="submit">
-                <FileUp size={16} />
-                {uploadWorksheet.isPending ? 'Extracting questions…' : 'Upload & extract'}
-              </button>
-            </form>
-          </section>
-          {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
-        </WorksheetSubviewShell>
-        ) : null}
-
-        {view === 'launchpad' ? (
         <WorksheetDraftsPanel
           isLoading={worksheets.isLoading}
           onPublish={(worksheetId) => publishWorksheet.mutate(worksheetId)}
           onRemovePending={removePendingDraft}
           onRetryPending={retryPendingDraft}
-          onViewQuick={(worksheet) => {
-            setQuickDetailWorksheet(worksheet);
-            setView('quick-detail');
-          }}
           pendingDrafts={pendingDrafts}
           publishPending={publishWorksheet.isPending}
           worksheets={worksheets.data ?? []}
         />
-        ) : null}
       </div>
+
+      {view === 'launchpad' && !generatedAssessment ? (
+        <section className="teacher-panel teacher-worksheet-empty-state">
+          <div className="teacher-eyebrow">Ready</div>
+          <h2>Select a chapter and generate a paper</h2>
+        </section>
+      ) : null}
 
       {view === 'generated' && generatedAssessment ? (
         <GeneratedPaperView
@@ -935,7 +724,7 @@ export default function ClassWorksheetPanel({
           addedQuestionIds={addedQuestionIds}
           assessment={generatedAssessment}
           focus={generatedFocus}
-          onBack={() => setView('legacy')}
+          onBack={() => setView('launchpad')}
           onEditQuestion={(question, instruction) => editQuestion.mutateAsync({ question, instruction })}
           onOpenCustomPaper={() => setView('custom-paper')}
           onSaveDraft={() => saveGeneratedAsDraft.mutate(undefined)}
@@ -948,63 +737,12 @@ export default function ClassWorksheetPanel({
         <CustomPaperView
           clearPaper={clearPaper}
           isLoading={customPaper.isLoading}
-          onBack={() => setView(generatedAssessment ? 'generated' : 'legacy')}
+          onBack={() => setView(generatedAssessment ? 'generated' : 'launchpad')}
           onDelete={deletePaper}
           onSaveDraft={() => saveCustomAsDraft.mutate(undefined)}
           paper={customPaper.data ?? null}
           questions={customPaperQuestions}
           saveDraftPending={saveCustomAsDraft.isPending}
-        />
-      ) : null}
-
-      {view === 'quick-topics' ? (
-        <WorksheetWizardShell
-          classLevel={quickTopics.classLevel}
-          level={quickTopics.difficulty}
-          onBack={() => setView('launchpad')}
-          step={1}
-          subject={quickTopics.subject}
-        >
-          <TopicsStep
-            classId={classId}
-            onChange={setQuickTopics}
-            onContinue={() => setView('quick-sections')}
-            value={quickTopics}
-          />
-        </WorksheetWizardShell>
-      ) : null}
-
-      {view === 'quick-sections' ? (
-        <WorksheetWizardShell
-          classLevel={quickTopics.classLevel}
-          footer={null}
-          level={quickTopics.difficulty}
-          onBack={() => {
-            setQuickGenerateError(null);
-            setView('quick-topics');
-          }}
-          step={2}
-          subject={quickTopics.subject}
-        >
-          <SectionsStep
-            error={quickGenerateError}
-            generating={quickGenerate.isPending}
-            onGenerate={() => quickGenerate.mutate()}
-            onSectionsChange={setQuickSections}
-            sections={quickSections}
-          />
-        </WorksheetWizardShell>
-      ) : null}
-
-      {view === 'quick-detail' && quickDetailWorksheet ? (
-        <WorksheetDetailView
-          classId={classId}
-          onBack={() => setView('launchpad')}
-          onSaved={(worksheet) => {
-            setQuickDetailWorksheet(worksheet);
-            void invalidateWorksheets();
-          }}
-          worksheet={quickDetailWorksheet}
         />
       ) : null}
     </div>
@@ -1016,7 +754,6 @@ function WorksheetDraftsPanel({
   onPublish,
   onRemovePending,
   onRetryPending,
-  onViewQuick,
   pendingDrafts,
   publishPending,
   worksheets,
@@ -1025,7 +762,6 @@ function WorksheetDraftsPanel({
   onPublish: (worksheetId: string) => void;
   onRemovePending: (localId: string | undefined) => void;
   onRetryPending: (draft: PendingWorksheetDraft) => void;
-  onViewQuick: (worksheet: WorksheetDraft) => void;
   pendingDrafts: PendingWorksheetDraft[];
   publishPending: boolean;
   worksheets: WorksheetDraft[];
@@ -1074,10 +810,7 @@ function WorksheetDraftsPanel({
                 </div>
               </article>
             ))}
-            {worksheets.map((worksheet) => {
-              const metadata = (worksheet.metadata as Record<string, unknown> | null) ?? {};
-              const canView = metadata.mode === 'quick' || metadata.mode === 'upload';
-              return (
+            {worksheets.map((worksheet) => (
               <article className="teacher-subpanel teacher-worksheet-draft-card" key={worksheet.id}>
                 <div className="teacher-row teacher-row-wrap">
                   <div>
@@ -1097,20 +830,13 @@ function WorksheetDraftsPanel({
                   <span className="teacher-muted">
                     {worksheet.publishedAssignments.length ? `${worksheet.publishedAssignments.length} homework draft` : 'Not published yet'}
                   </span>
-                  <div className="teacher-action-group">
-                    {canView ? (
-                      <button className="teacher-button secondary" onClick={() => onViewQuick(worksheet)} type="button">
-                        View
-                      </button>
-                    ) : null}
-                    <button className="teacher-button secondary" disabled={publishPending} onClick={() => onPublish(worksheet.id)} type="button">
-                      <Send size={16} />
-                      Publish
-                    </button>
-                  </div>
+                  <button className="teacher-button secondary" disabled={publishPending} onClick={() => onPublish(worksheet.id)} type="button">
+                    <Send size={16} />
+                    Publish
+                  </button>
                 </div>
               </article>
-            );})}
+            ))}
           </div>
         </TeacherScrollFrame>
       ) : (

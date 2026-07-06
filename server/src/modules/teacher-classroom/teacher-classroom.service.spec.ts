@@ -11,14 +11,7 @@ describe('TeacherClassroomService', () => {
         findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-2', tenantId: 'tenant-1' }),
       },
     };
-    const service = new TeacherClassroomService(
-      prisma as any,
-      { isEnabled: () => false } as any,
-      { planQuickWorksheet: jest.fn() } as any,
-      { buildWorksheetPdf: jest.fn() } as any,
-      { extractQuestionsFromUpload: jest.fn() } as any,
-      { suggestEdit: jest.fn() } as any,
-    );
+    const service = new TeacherClassroomService(prisma as any);
 
     await expect(service.getAccessibleClass('teacher-1', 'class-1')).rejects.toBeInstanceOf(ForbiddenException);
   });
@@ -98,14 +91,7 @@ describe('TeacherClassroomService', () => {
         ]),
       },
     };
-    const service = new TeacherClassroomService(
-      prisma as any,
-      { isEnabled: () => false } as any,
-      { planQuickWorksheet: jest.fn() } as any,
-      { buildWorksheetPdf: jest.fn() } as any,
-      { extractQuestionsFromUpload: jest.fn() } as any,
-      { suggestEdit: jest.fn() } as any,
-    );
+    const service = new TeacherClassroomService(prisma as any);
 
     const result = await service.getStudentAnalytics('teacher-1', 'class-1', 'student-1');
 
