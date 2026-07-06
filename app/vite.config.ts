@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -13,7 +13,10 @@ function buildVersion() {
   return process.env.VITE_APP_VERSION ?? `${appPackage.version ?? '0.0.0'}+${timestamp}`;
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname, '');
+
+  return {
   define: {
     __APP_VERSION__: JSON.stringify(buildVersion()),
   },
@@ -54,7 +57,7 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, 'src') },
   },
   server: {
-    port: 5173,
+    port: Number(env.VITE_DEV_PORT) || 5173,
     host: true,
     allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.io'],
     proxy: {
@@ -77,4 +80,5 @@ export default defineConfig({
       },
     },
   },
+};
 });
