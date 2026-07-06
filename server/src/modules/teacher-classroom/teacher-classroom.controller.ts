@@ -437,7 +437,7 @@ export class StudentClassroomController {
 @UseGuards(JwtAuthGuard)
 @Controller('files')
 export class ServeFileController {
-  @Get(':path(*)')
+  @Get('*path')
   async serveFile(
     @Param('path') filePath: string,
     @Res() res: Response,
