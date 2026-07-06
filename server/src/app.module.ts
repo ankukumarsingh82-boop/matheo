@@ -53,6 +53,11 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { TeacherClassroomModule } from './modules/teacher-classroom/teacher-classroom.module';
+import { AssessmentsModule } from './modules/assessments/assessments.module';
+import { LearningEventsModule } from './modules/learning-events/learning-events.module';
+import { EvidenceModule } from './modules/evidence/evidence.module';
+import { MemoryModule } from './modules/memory/memory.module';
+import { DoubtsModule } from './modules/doubts/doubts.module';
 
 const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [LlmAnalysisModule];
 
@@ -73,6 +78,11 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     StorageModule,
     MailModule,
     MathModule,
+
+    LearningEventsModule,
+    EvidenceModule,
+    MemoryModule,
+    DoubtsModule,
 
     // 도메인 (의존성 방향: 위 → 아래)
     AuthModule,
@@ -104,6 +114,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     MathHelperModule,
     OnboardingModule,
     TeacherClassroomModule,
+    AssessmentsModule,
   ],
 })
 export class AppModule {}

@@ -11,4 +11,5 @@ export enum SessionContext {
   EXAM = 'EXAM',
   PRACTICE = 'PRACTICE',
   DIAGNOSTIC = 'DIAGNOSTIC',
+  ASSESSMENT = 'ASSESSMENT',
 }

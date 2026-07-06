@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import AsyncIterator, TypedDict, Optional, Dict, Any
 from langgraph.graph import StateGraph, START, END
 from schemas import SolveRequest

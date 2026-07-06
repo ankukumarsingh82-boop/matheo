@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 from pydantic import BaseModel, Field
 from typing import Any, Optional, List
+
+from .memory_models import AssessmentContext, ConceptEvidence, StudentMemoryProfile
 
 
 class SolveRequest(BaseModel):
@@ -11,6 +15,9 @@ class SolveRequest(BaseModel):
     # Supplied by the main NestJS backend from Prisma. When present, the
     # LangGraph service stays stateless and does not use its local JSON store.
     studentProfile: Optional[dict[str, Any]] = None
+    memoryProfile: Optional[StudentMemoryProfile] = None
+    recentEvidence: Optional[List[ConceptEvidence]] = None
+    assessmentContext: Optional[AssessmentContext] = None
 
 
 class Detected(BaseModel):
@@ -55,6 +62,9 @@ class MarkSolutionRequest(BaseModel):
     studentWork: str = Field(min_length=1, max_length=8000)
     studentAnswer: Optional[str] = None
     studentProfile: Optional[dict[str, Any]] = None
+    memoryProfile: Optional[StudentMemoryProfile] = None
+    recentEvidence: Optional[List[ConceptEvidence]] = None
+    assessmentContext: Optional[AssessmentContext] = None
 
 
 class ChapterTestRequest(BaseModel):
@@ -66,6 +76,9 @@ class ChapterTestRequest(BaseModel):
     difficulty: Optional[str] = Field(default=None, pattern="^(easy|medium|difficult)$")
     questionType: Optional[str] = Field(default=None, pattern="^(MCQ|FREE_RESPONSE)$")
     studentProfile: Optional[dict[str, Any]] = None
+    memoryProfile: Optional[StudentMemoryProfile] = None
+    recentEvidence: Optional[List[ConceptEvidence]] = None
+    assessmentContext: Optional[AssessmentContext] = None
 
 
 class WeeklyAssessmentRequest(BaseModel):
@@ -75,6 +88,9 @@ class WeeklyAssessmentRequest(BaseModel):
     difficulty: Optional[str] = Field(default=None, pattern="^(easy|medium|difficult)$")
     questionType: Optional[str] = Field(default=None, pattern="^(MCQ|FREE_RESPONSE)$")
     studentProfile: Optional[dict[str, Any]] = None
+    memoryProfile: Optional[StudentMemoryProfile] = None
+    recentEvidence: Optional[List[ConceptEvidence]] = None
+    assessmentContext: Optional[AssessmentContext] = None
 
 
 class QuestionEditRequest(BaseModel):

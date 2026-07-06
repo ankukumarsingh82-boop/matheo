@@ -16,6 +16,8 @@ import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { MathOcrService } from "../../infrastructure/math-ocr/math-ocr.service";
 import { AttemptsService } from "../attempts/attempts.service";
 import { ConceptResolverService } from "../../common/curriculum/concept-resolver.service";
+import { CorrectorCaptureService } from "../memory/corrector-capture.service";
+import { MemoryRetrievalService } from "../memory/memory-retrieval.service";
 import { AddCustomQuestionDto, ChapterTestDto, EditAssessmentQuestionDto, WeeklyAssessmentDto } from "./dto/assessment.dto";
 import { SolveMathHelperDto } from "./dto/solve-math-helper.dto";
 import { TutorChatDto } from "./dto/tutor-chat.dto";
@@ -25,6 +27,10 @@ type DbStudentProfile = {
   frequentUnits: Array<Record<string, unknown>>;
   recentWrongNotes: Array<Record<string, unknown>>;
   source: "database";
+  conceptMasteries?: Array<Record<string, unknown>>;
+  recentEvidence?: Array<Record<string, unknown>>;
+  preferences?: Record<string, unknown>;
+  recentSummaries?: string[];
 };
 
 type SolveHelperResponse = {
@@ -122,6 +128,8 @@ export class MathHelperService implements OnModuleInit {
     private readonly attempts: AttemptsService,
     private readonly mathOcr: MathOcrService,
     private readonly conceptResolver: ConceptResolverService,
+    private readonly correctorCapture: CorrectorCaptureService,
+    private readonly memoryRetrieval: MemoryRetrievalService,
   ) {}
 
   onModuleInit() {
@@ -429,7 +437,12 @@ export class MathHelperService implements OnModuleInit {
         result = await this.solve(request.userId, this.readOfflineSolvePayload(request.requestJson));
       } else {
         const files = await this.loadOfflineUploads(this.readOfflineUploads(request.uploadFiles));
-        result = await this.ocrSolve(request.userId, files, this.readOfflineOcrPayload(request.requestJson));
+        result = await this.ocrSolve(
+          request.userId,
+          files,
+          this.readOfflineOcrPayload(request.requestJson),
+          { source: 'offline' },
+        );
       }
 
       await this.prisma.offlineMathHelperRequest.update({
@@ -652,6 +665,42 @@ export class MathHelperService implements OnModuleInit {
     yield { type: "result", data: { ...response, savedWrongNote } };
   }
 
+  /** OCR + stepwise marking for a known question (no wrong-note persistence). */
+  async ocrMarkKnownQuestion(
+    userId: string,
+    files: Express.Multer.File[],
+    dto: {
+      classLevel?: number;
+      question: string;
+      studentAnswer?: string;
+    },
+  ) {
+    const [profile, classLevel] = await Promise.all([
+      this.buildStudentProfile(userId),
+      dto.classLevel
+        ? Promise.resolve(dto.classLevel)
+        : this.defaultClassLevel(userId),
+    ]);
+
+    const response = await this.requestOcrMark(files, classLevel, profile, {
+      question: dto.question,
+      studentAnswer: dto.studentAnswer,
+    });
+    if (!response.result) {
+      throw new HttpException(
+        { message: "Could not read a solution from the uploaded files." },
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+
+    return {
+      response: response.result,
+      extracted: response.extracted,
+      errorCodes: this.errorCodesForResponse(response.result),
+      ocr: response.ocr,
+    };
+  }
+
   async evaluateWrongNoteAnswer(userId: string, dto: SolveMathHelperDto) {
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
@@ -732,7 +781,13 @@ export class MathHelperService implements OnModuleInit {
     userId: string,
     files: Express.Multer.File[],
     dto: Omit<SolveMathHelperDto, "question">,
+    options: { source?: 'live' | 'offline' } = {},
   ) {
+    await this.correctorCapture.emitUploadStarted(
+      userId,
+      files.length,
+      options.source ?? 'live',
+    );
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
       dto.classLevel
@@ -742,12 +797,18 @@ export class MathHelperService implements OnModuleInit {
     const response = await this.requestOcrMark(files, classLevel, profile, {
       studentAnswer: dto.studentAnswer,
     });
+    const ocr = response.ocr ?? {};
+    const captureOpts = {
+      files,
+      source: options.source ?? 'live' as const,
+      ocrConfidence: ocr.confidence ?? null,
+    };
     const decoratedItems = response.items?.length
       ? await Promise.all(
           response.items.map((item) =>
             this.decorateOcrMarkedItem(userId, item, classLevel, {
               studentAnswer: dto.studentAnswer,
-            }),
+            }, captureOpts),
           ),
         )
       : undefined;
@@ -760,9 +821,8 @@ export class MathHelperService implements OnModuleInit {
           {
             studentAnswer: dto.studentAnswer,
           },
+          captureOpts,
         );
-    const ocr = response.ocr ?? {};
-
     return {
       extractedText: ocr.text ?? "",
       latex: ocr.latex ?? null,
@@ -825,6 +885,7 @@ export class MathHelperService implements OnModuleInit {
       studentAnswer?: string;
     } = {},
   ) {
+    await this.correctorCapture.emitUploadStarted(userId, files.length, 'live');
     const [profile, classLevel] = await Promise.all([
       this.buildStudentProfile(userId),
       dto.classLevel
@@ -833,10 +894,11 @@ export class MathHelperService implements OnModuleInit {
     ]);
 
     const response = await this.requestOcrMark(files, classLevel, profile, dto);
+    const captureOpts = { files, source: 'live' as const, ocrConfidence: response.ocr?.confidence ?? null };
     const decoratedItems = response.items?.length
       ? await Promise.all(
           response.items.map((item) =>
-            this.decorateOcrMarkedItem(userId, item, classLevel, dto),
+            this.decorateOcrMarkedItem(userId, item, classLevel, dto, captureOpts),
           ),
         )
       : undefined;
@@ -847,6 +909,7 @@ export class MathHelperService implements OnModuleInit {
           response,
           classLevel,
           dto,
+          captureOpts,
         );
     return {
       ...response,
@@ -871,6 +934,12 @@ export class MathHelperService implements OnModuleInit {
   ): AsyncGenerator<Record<string, unknown>> {
     yield {
       type: "stage",
+      node: "upload_started",
+      stage: "Backend: recording corrector upload",
+    };
+    await this.correctorCapture.emitUploadStarted(userId, files.length, 'live');
+    yield {
+      type: "stage",
       node: "build_student_profile",
       stage: "Backend: loading student profile for OCR marking",
     };
@@ -882,6 +951,11 @@ export class MathHelperService implements OnModuleInit {
     ]);
 
     const form = this.buildOcrMarkForm(files, classLevel, profile, dto);
+    const captureOpts: {
+      files: Express.Multer.File[];
+      source: 'live';
+      ocrConfidence?: number | null;
+    } = { files, source: 'live' };
     let response: WrongNoteOcrMarkResponse | null = null;
     const streamedItems: WrongNoteOcrMarkItem[] = [];
     for await (const event of this.requestFormStream(
@@ -896,6 +970,7 @@ export class MathHelperService implements OnModuleInit {
           event.data as WrongNoteOcrMarkItem,
           classLevel,
           dto,
+          captureOpts,
         );
         streamedItems.push(item);
         yield { type: "item_result", data: item };
@@ -921,7 +996,11 @@ export class MathHelperService implements OnModuleInit {
       streamedItems,
       classLevel,
       dto,
+      captureOpts,
     );
+    if (response.ocr?.confidence != null) {
+      captureOpts.ocrConfidence = response.ocr.confidence;
+    }
     const savedWrongNote = finalItems?.length
       ? finalItems.some((item) => item.savedWrongNote)
       : await this.recordOcrMarkedAttempt(
@@ -929,6 +1008,7 @@ export class MathHelperService implements OnModuleInit {
           response,
           classLevel,
           dto,
+          captureOpts,
         );
     yield {
       type: "result",
@@ -950,6 +1030,11 @@ export class MathHelperService implements OnModuleInit {
     item: WrongNoteOcrMarkItem,
     classLevel?: number,
     fallback: { question?: string; studentAnswer?: string } = {},
+    captureOpts: {
+      files?: Express.Multer.File[];
+      source?: 'live' | 'offline';
+      ocrConfidence?: number | null;
+    } = {},
   ): Promise<WrongNoteOcrMarkItem> {
     const response: WrongNoteOcrMarkResponse = {
       extracted: item.extracted,
@@ -960,6 +1045,7 @@ export class MathHelperService implements OnModuleInit {
       response,
       classLevel,
       fallback,
+      captureOpts,
     );
     return {
       ...item,
@@ -974,6 +1060,11 @@ export class MathHelperService implements OnModuleInit {
     streamedItems: WrongNoteOcrMarkItem[],
     classLevel?: number,
     fallback: { question?: string; studentAnswer?: string } = {},
+    captureOpts: {
+      files?: Express.Multer.File[];
+      source?: 'live' | 'offline';
+      ocrConfidence?: number | null;
+    } = {},
   ): Promise<WrongNoteOcrMarkItem[] | undefined> {
     const merged = new Map<string, WrongNoteOcrMarkItem>();
     for (const item of streamedItems) {
@@ -986,7 +1077,7 @@ export class MathHelperService implements OnModuleInit {
         merged.set(
           key,
           item.savedWrongNote === undefined
-            ? await this.decorateOcrMarkedItem(userId, item, classLevel, fallback)
+            ? await this.decorateOcrMarkedItem(userId, item, classLevel, fallback, captureOpts)
             : item,
         );
       }
@@ -1043,6 +1134,11 @@ export class MathHelperService implements OnModuleInit {
     response: WrongNoteOcrMarkResponse,
     classLevel?: number,
     fallback: { question?: string; studentAnswer?: string } = {},
+    captureOpts: {
+      files?: Express.Multer.File[];
+      source?: 'live' | 'offline';
+      ocrConfidence?: number | null;
+    } = {},
   ): Promise<boolean> {
     const result = response.result;
     const extracted = response.extracted;
@@ -1052,23 +1148,74 @@ export class MathHelperService implements OnModuleInit {
       extracted?.studentAnswer ??
       fallback.studentAnswer
     )?.trim();
-    if (!result || !question || !submittedAnswer) return false;
+    if (!result || !question || !submittedAnswer || !result.answer) return false;
 
-    return this.recordWrongSolveAttempt(
+    const problemId = await this.createPracticeProblem(
       userId,
-      {
-        classLevel,
-        question,
-        studentAnswer: submittedAnswer,
-      },
+      question,
       result,
       classLevel,
-    ).catch((err) => {
-      this.logger.warn(
-        `Could not record OCR wrong-note marking: ${(err as Error).message}`,
-      );
-      return false;
+    );
+    if (!problemId) return false;
+
+    const errorCodes = this.errorCodesForResponse(result);
+    const isCorrect =
+      result.isStudentCorrect === true &&
+      !this.hasLostStepMarks(result) &&
+      !this.hasConceptualIssue(result);
+
+    const attempt = await this.attempts.create(userId, {
+      problemId,
+      answer: submittedAnswer,
+      durationSec: 1,
+      context: "PRACTICE",
+      isCorrectOverride: isCorrect,
+      errorCodesOverride: errorCodes,
     });
+
+    let savedWrongNote = false;
+    if (this.shouldSaveWrongNote(result)) {
+      const insight = this.stepMarkingInsight(result);
+      await this.prisma.wrongNote.upsert({
+        where: { userId_problemId: { userId, problemId } },
+        update: {
+          errorType: errorTypeFromErrorCodes(errorCodes, ErrorType.OTHER),
+          errorCodes,
+          insight,
+          insightJson: result.stepwiseMarking as Prisma.InputJsonValue,
+          status: NoteStatus.ANALYZING,
+        },
+        create: {
+          userId,
+          problemId,
+          errorType: errorTypeFromErrorCodes(errorCodes, ErrorType.OTHER),
+          errorCodes,
+          insight,
+          insightJson: result.stepwiseMarking as Prisma.InputJsonValue,
+          status: NoteStatus.ANALYZING,
+        },
+      });
+      savedWrongNote = true;
+    }
+
+    await this.correctorCapture.afterCorrectorMark({
+      userId,
+      problemId,
+      attemptId: attempt.id,
+      question,
+      studentAnswer: submittedAnswer,
+      response: result,
+      classLevel,
+      files: captureOpts.files,
+      source: captureOpts.source ?? 'live',
+      ocrConfidence: captureOpts.ocrConfidence ?? response.ocr?.confidence ?? null,
+    }).catch((err) => {
+      this.logger.warn(
+        `Could not capture corrector memory: ${(err as Error).message}`,
+      );
+    });
+
+    return savedWrongNote;
   }
 
   private async extractFiles(files: Express.Multer.File[]) {
@@ -1252,7 +1399,7 @@ export class MathHelperService implements OnModuleInit {
 
   private async request(method: "GET" | "POST", path: string, body?: unknown) {
     const baseUrl = (
-      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8020"
     ).replace(/\/$/, "");
     const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
     const controller = new AbortController();
@@ -1304,7 +1451,7 @@ export class MathHelperService implements OnModuleInit {
 
   private async requestForm(path: string, form: FormData) {
     const baseUrl = (
-      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8020"
     ).replace(/\/$/, "");
     const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
     const controller = new AbortController();
@@ -1497,7 +1644,7 @@ export class MathHelperService implements OnModuleInit {
     init: RequestInit,
   ): AsyncGenerator<any> {
     const baseUrl = (
-      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8000"
+      this.config.get<string>("mathHelper.url") ?? "http://127.0.0.1:8020"
     ).replace(/\/$/, "");
     const timeoutMs = this.config.get<number>("mathHelper.timeoutMs") ?? 120000;
     const controller = new AbortController();
@@ -1569,6 +1716,27 @@ export class MathHelperService implements OnModuleInit {
   }
 
   private async buildStudentProfile(userId: string): Promise<DbStudentProfile> {
+    const [legacy, memory] = await Promise.all([
+      this.buildLegacyStudentProfile(userId),
+      this.memoryRetrieval.buildStudentProfile(userId).catch(() => null),
+    ]);
+
+    if (!memory) return legacy;
+
+    return {
+      ...legacy,
+      conceptMasteries: memory.conceptMasteries,
+      recentEvidence: memory.recentEvidence,
+      preferences: memory.preferences,
+      recentSummaries: memory.recentSummaries,
+      weakConcepts:
+        legacy.weakConcepts.length > 0
+          ? legacy.weakConcepts
+          : memory.weakConcepts,
+    };
+  }
+
+  private async buildLegacyStudentProfile(userId: string): Promise<DbStudentProfile> {
     const [weakTrajectories, weakUnitSnapshots, recentAttempts, recentWrongNotes] =
       await Promise.all([
         this.prisma.masteryTrajectory.findMany({

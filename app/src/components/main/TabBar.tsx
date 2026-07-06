@@ -33,7 +33,12 @@ function hasStoredGeneratedAssessment() {
   try {
     const raw = sessionStorage.getItem(GENERATED_ASSESSMENT_STORAGE_KEY);
     if (!raw) return false;
-    const parsed = JSON.parse(raw) as { assessment?: { questions?: unknown[] }; source?: unknown } | null;
+    const parsed = JSON.parse(raw) as {
+      sessionId?: string;
+      assessment?: { questions?: unknown[] };
+      source?: unknown;
+    } | null;
+    if (parsed?.sessionId) return true;
     return !!parsed?.assessment && Array.isArray(parsed.assessment.questions) && typeof parsed.source === 'string';
   } catch {
     return false;

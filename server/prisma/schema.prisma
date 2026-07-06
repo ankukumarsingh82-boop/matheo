@@ -45,6 +45,20 @@ enum SessionContext {
   EXAM
   PRACTICE
   DIAGNOSTIC
+  ASSESSMENT
+}
+
+enum AssessmentType {
+  CHAPTER_TEST
+  WEEKLY_ADAPTIVE
+}
+
+enum AssessmentStatus {
+  GENERATED
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+  INSUFFICIENT_DATA
 }
 
 enum MockExamType {
@@ -436,6 +450,13 @@ model User {
   customQuestionPapers    CustomQuestionPaper[]
   lessonPlanDrafts        LessonPlanDraft[]     @relation("LessonPlanCreator")
   offlineMathHelperRequests OfflineMathHelperRequest[]
+  assessmentSessions      AssessmentSession[]
+  assessmentResults       AssessmentResult[]
+  learningEvents          LearningEvent[]
+  conceptEvidence         ConceptEvidence[]
+  doubtThreads            DoubtThread[]
+  studentPreferences      StudentPreference[]
+  memorySummaries         MemorySummary[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -534,7 +555,8 @@ model Problem {
   wrongNotes      WrongNote[]
   steps           ProblemStep[]
   concepts        ProblemConcept[] // many-to-many with Concept
-  recommendations RecommendationLog[] @relation("RecommendedProblem")
+  recommendations        RecommendationLog[]  @relation("RecommendedProblem")
+  assessmentQuestions    AssessmentQuestion[]
 
   @@index([unitId, difficulty])
   @@index([difficultyLevel])
@@ -629,22 +651,34 @@ model Attempt {
   stepIndex           Int?
   /// The ProblemChoice the student selected. NULL = free-form / single-answer mode
   choiceId            String?
-  studySessionId      String?
-  mockExamResultId    String?
-  createdAt           DateTime       @default(now())
+  studySessionId        String?
+  mockExamResultId      String?
+  assessmentSessionId   String?
+  assessmentQuestionId  String?
+  /// Position within the assessment paper (0-based).
+  questionIndex         Int?
+  /// Attempt number within the same question (1 = official score).
+  attemptNo             Int            @default(1)
+  answerChangedCount    Int            @default(0)
+  skipped               Boolean        @default(false)
+  markedForReview       Boolean        @default(false)
+  createdAt             DateTime       @default(now())
 
-  user            User                @relation(fields: [userId], references: [id])
-  problem         Problem             @relation(fields: [problemId], references: [id])
-  choice          ProblemChoice?      @relation(fields: [choiceId], references: [id])
-  studySession    StudySession?       @relation(fields: [studySessionId], references: [id])
-  mockExamResult  MockExamResult?     @relation(fields: [mockExamResultId], references: [id])
-  llmAnalysisLogs LLMAnalysisLog[]
-  answerCopies    StudentAnswerCopy[]
+  user               User                @relation(fields: [userId], references: [id])
+  problem            Problem             @relation(fields: [problemId], references: [id])
+  choice             ProblemChoice?      @relation(fields: [choiceId], references: [id])
+  studySession       StudySession?       @relation(fields: [studySessionId], references: [id])
+  mockExamResult     MockExamResult?     @relation(fields: [mockExamResultId], references: [id])
+  assessmentSession  AssessmentSession?  @relation(fields: [assessmentSessionId], references: [id])
+  assessmentQuestion AssessmentQuestion? @relation(fields: [assessmentQuestionId], references: [id])
+  llmAnalysisLogs    LLMAnalysisLog[]
+  answerCopies       StudentAnswerCopy[]
 
   @@index([userId, createdAt])
   @@index([userId, problemId])
   @@index([choiceId])
   @@index([tenantId, createdAt])
+  @@index([assessmentSessionId, questionIndex])
 }
 
 // ---------- WRONG NOTE ----------
@@ -752,6 +786,222 @@ model MockExamResult {
   attempts Attempt[]
 
   @@index([userId, takenAt])
+}
+
+// ---------- CBSE ASSESSMENTS (chapter test + weekly adaptive) ----------
+
+model AssessmentSession {
+  id               String           @id @default(uuid())
+  userId           String
+  tenantId         String?
+  assessmentType   AssessmentType
+  chapterCode      String?
+  classLevel       Int
+  title            String
+  durationMinutes  Int
+  questionCount    Int
+  adaptiveBasis    Json             @default("{}")
+  revisionFocus    Json             @default("[]")
+  status           AssessmentStatus @default(GENERATED)
+  timedMode        Boolean          @default(true)
+  timeLimitSec     Int
+  insufficientData Boolean          @default(false)
+  isoWeek          String?
+  weekStart        DateTime?        @db.Date
+  startedAt        DateTime?
+  submittedAt      DateTime?
+  gradedAt         DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user      User                 @relation(fields: [userId], references: [id])
+  questions AssessmentQuestion[]
+  attempts  Attempt[]
+  result    AssessmentResult?
+
+  @@index([userId, createdAt])
+  @@index([userId, assessmentType, status])
+  @@index([tenantId, createdAt])
+}
+
+model AssessmentQuestion {
+  id               String   @id @default(uuid())
+  sessionId        String
+  questionIndex    Int
+  sourceQuestionId String
+  problemId        String?
+  questionType     String
+  body             String   @db.Text
+  answer           String?
+  options          Json?
+  difficultyLevel  Int      @default(3)
+  conceptCodes     String[] @default([])
+  estimatedTimeSec Int      @default(60)
+  hints            Json     @default("[]")
+  solution         Json?
+  createdAt        DateTime @default(now())
+
+  session  AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  problem  Problem?          @relation(fields: [problemId], references: [id])
+  attempts Attempt[]
+
+  @@unique([sessionId, questionIndex])
+  @@index([sessionId])
+  @@index([problemId])
+}
+
+model AssessmentResult {
+  id                  String   @id @default(uuid())
+  sessionId           String   @unique
+  userId              String
+  score               Int
+  maxScore            Int
+  accuracyPct         Float
+  durationSec         Int
+  overTimeSec         Int      @default(0)
+  questionsAttempted  Int
+  questionsSkipped    Int      @default(0)
+  easyCorrect         Int      @default(0)
+  mediumCorrect       Int      @default(0)
+  hardCorrect         Int      @default(0)
+  conceptScores       Json     @default("{}")
+  errorBreakdown      Json     @default("{}")
+  confidenceGap       Float?
+  firstAttemptScore   Int
+  bestScore           Int
+  gradingSource       String   @default("rule")
+  gradedAt            DateTime @default(now())
+  createdAt           DateTime @default(now())
+
+  session AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id])
+
+  @@index([userId, gradedAt])
+}
+
+model LearningEvent {
+  id         String    @id @default(uuid())
+  userId     String
+  tenantId   String?
+  eventType  String
+  entityType String?
+  entityId   String?
+  conceptId  String?
+  sessionId  String?
+  deviceType String?
+  payload    Json      @default("{}")
+  eventTime  DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept Concept? @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+
+  @@index([userId, eventTime])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@index([eventType, eventTime])
+  @@index([conceptId, eventTime])
+}
+
+// ---------- LIFELONG MEMORY: EVIDENCE + PREFERENCES + DOUBTS ----------
+
+model ConceptEvidence {
+  id               String   @id @default(uuid())
+  userId           String
+  conceptId        String
+  evidenceType     String
+  sourceEventId    String?
+  sourceEntityType String?
+  sourceEntityId   String?
+  signal           String
+  weight           Float    @default(1.0)
+  summary          String   @db.Text
+  metadata         Json?
+  createdAt        DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@index([userId, conceptId, createdAt])
+  @@index([sourceEntityType, sourceEntityId])
+  @@index([evidenceType, createdAt])
+}
+
+model DoubtThread {
+  id        String   @id @default(uuid())
+  userId    String
+  conceptId String?
+  subject   String   @default("math")
+  doubtType String?
+  language  String   @default("en")
+  urgency   String?
+  resolved  Boolean  @default(false)
+  source    String   @default("math_helper")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept  Concept?       @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  messages DoubtMessage[]
+
+  @@index([userId, createdAt])
+  @@index([conceptId])
+}
+
+model DoubtMessage {
+  id        String   @id @default(uuid())
+  threadId  String
+  role      String
+  content   String   @db.Text
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  thread DoubtThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model StudentPreference {
+  userId          String
+  preferenceKey   String
+  preferenceValue String
+  confidence      Float    @default(0.5)
+  source          String   @default("inferred")
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, preferenceKey])
+}
+
+model MemorySummary {
+  id              String    @id @default(uuid())
+  userId          String
+  summaryType     String
+  summaryText     String    @db.Text
+  timeWindowStart DateTime?
+  timeWindowEnd   DateTime?
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, summaryType, createdAt])
+}
+
+model ConceptRelationship {
+  id               String   @id @default(uuid())
+  fromConceptId    String
+  toConceptId      String
+  relationshipType String   @default("PREREQUISITE_OF")
+  strength         Float    @default(1.0)
+  createdAt        DateTime @default(now())
+
+  fromConcept Concept @relation("ConceptRelFrom", fields: [fromConceptId], references: [id], onDelete: Cascade)
+  toConcept   Concept @relation("ConceptRelTo", fields: [toConceptId], references: [id], onDelete: Cascade)
+
+  @@unique([fromConceptId, toConceptId, relationshipType])
+  @@index([toConceptId])
 }
 
 model CustomQuestionPaper {
@@ -1473,6 +1723,11 @@ model Concept {
   masteryTrajectories MasteryTrajectory[]
   masteryEvents       MasteryEvent[]
   errorPatterns       ErrorPatternProfile[]
+  conceptEvidence     ConceptEvidence[]
+  doubtThreads        DoubtThread[]
+  learningEvents      LearningEvent[]
+  relationshipsFrom   ConceptRelationship[] @relation("ConceptRelFrom")
+  relationshipsTo     ConceptRelationship[] @relation("ConceptRelTo")
 
   @@index([subject, gradeLevel])
   @@index([parentConceptId])

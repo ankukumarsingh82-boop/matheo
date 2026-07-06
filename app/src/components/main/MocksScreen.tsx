@@ -5,10 +5,10 @@ import { BookOpenCheck, CalendarDays, ChevronDown, ClipboardList, LibraryBig, Tr
 import { useNavigate } from 'react-router-dom';
 import type { AssessmentDifficulty, AssessmentQuestionType } from '../../lib/mathHelper';
 import {
-  fetchMathHelperChapters,
+  createChapterTestSession,
+  createWeeklyTestSession,
   fetchCustomQuestionPaper,
-  generateChapterTest,
-  generateWeeklyAssessment,
+  fetchMathHelperChapters,
 } from '../../lib/mathHelper';
 import { fetchExamResults, fetchMockSummary, fetchTrajectory } from '../../lib/queries';
 import { AppScaffold } from './AppScaffold';
@@ -93,15 +93,21 @@ export function MocksScreen() {
   const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
 
   const weeklyTest = useMutation({
-    mutationFn: () => generateWeeklyAssessment({
+    mutationFn: () => createWeeklyTestSession({
       classLevel: weeklyClassLevel,
       difficulty: weeklyDifficulty,
       questionType: weeklyQuestionType,
       questionCount: weeklyQuestionCount,
     }),
-    onSuccess: (assessment) => {
+    onSuccess: (session) => {
       setMessage(null);
-      navigate('/app/mocks/generated', { state: { assessment, source: 'weekly' } });
+      if (session.insufficientData) {
+        setMessage('Not enough practice data yet for a weekly adaptive test. Keep studying and try again.');
+        return;
+      }
+      navigate(`/app/mocks/generated?sessionId=${session.sessionId}`, {
+        state: { sessionId: session.sessionId, source: 'weekly' },
+      });
     },
     onError: (error: any) => {
       setMessage(`Could not generate weekly test: ${backendMessage(error)}`);
@@ -109,16 +115,18 @@ export function MocksScreen() {
   });
 
   const chapterTest = useMutation({
-    mutationFn: () => generateChapterTest({
+    mutationFn: () => createChapterTestSession({
       classLevel: chapterClassLevel,
       chapterCode,
       difficulty: chapterDifficulty,
       questionType: chapterQuestionType,
       questionCount: chapterQuestionCount,
     }),
-    onSuccess: (assessment) => {
+    onSuccess: (session) => {
       setMessage(null);
-      navigate('/app/mocks/generated', { state: { assessment, source: 'chapter' } });
+      navigate(`/app/mocks/generated?sessionId=${session.sessionId}`, {
+        state: { sessionId: session.sessionId, source: 'chapter' },
+      });
     },
     onError: (error: any) => {
       setMessage(`Could not generate chapter test: ${backendMessage(error)}`);

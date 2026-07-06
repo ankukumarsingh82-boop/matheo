@@ -6,6 +6,8 @@ import TeacherRoute from '../components/TeacherRoute';
 import { ConceptLessonScreen } from '../components/main/ConceptLessonScreen';
 import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
+import { AssessmentPlayScreen } from '../components/main/AssessmentPlayScreen';
+import { AssessmentResultScreen } from '../components/main/AssessmentResultScreen';
 import { HomeScreen } from '../components/main/HomeScreen';
 import { LearnScreen } from '../components/main/LearnScreen';
 import { MathHelperScreen } from '../components/main/MathHelperScreen';
@@ -44,6 +46,8 @@ export default function MainAppPage() {
               <Route path="corrector" element={<UploadProblemScreen />} />
               <Route path="mocks" element={<MocksScreen />} />
               <Route path="mocks/generated" element={<GeneratedAssessmentScreen />} />
+              <Route path="mocks/play-assessment/:sessionId" element={<AssessmentPlayScreen />} />
+              <Route path="mocks/assessment-result/:sessionId" element={<AssessmentResultScreen />} />
               <Route path="mocks/custom-paper" element={<CustomQuestionPaperScreen />} />
               <Route path="solve" element={<MathHelperScreen />} />
               <Route path="helper" element={<MathHelperScreen />} />

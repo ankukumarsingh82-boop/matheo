@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 
 from marking_scheme import seed_pgvector_index

@@ -3797,3 +3797,260 @@
     transition: none;
   }
 }
+
+/* CBSE assessment test-taking */
+.edvera-main-app .stitch-assessment-play__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.edvera-main-app .stitch-assessment-play__eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+  margin-bottom: 4px;
+}
+
+.edvera-main-app .stitch-assessment-play__timer {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+}
+
+.edvera-main-app .stitch-assessment-play__timer--warn {
+  color: #b45309;
+  border-color: #f59e0b;
+}
+
+.edvera-main-app .stitch-assessment-play__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.edvera-main-app .stitch-assessment-play__pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+  cursor: pointer;
+}
+
+.edvera-main-app .stitch-assessment-play__pill.is-active {
+  border-color: var(--p-primary);
+  background: var(--p-primary-tint);
+}
+
+.edvera-main-app .stitch-assessment-play__pill.is-done {
+  background: #e8f5e9;
+}
+
+.edvera-main-app .stitch-assessment-play__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--p-border);
+  font: inherit;
+  min-height: 160px;
+}
+
+.edvera-main-app .stitch-assessment-play__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.edvera-main-app .stitch-assessment-play__footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-border);
+}
+
+.edvera-main-app .stitch-assessment-play__error {
+  color: #c62828;
+  margin-top: 10px;
+}
+
+.edvera-main-app .stitch-assessment-upload {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.edvera-main-app .stitch-assessment-upload__hint {
+  color: var(--stitch-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.edvera-main-app .stitch-assessment-upload__drop {
+  cursor: default;
+  min-height: 100px;
+}
+
+.edvera-main-app .stitch-assessment-upload__queue {
+  border-top: none;
+  padding-top: 0;
+  width: 100%;
+}
+
+.edvera-main-app .stitch-assessment-upload__clear {
+  background: transparent;
+  border: none;
+  color: var(--stitch-accent);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.edvera-main-app .stitch-assessment-upload__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edvera-main-app .stitch-assessment-upload__btn {
+  align-items: center;
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  color: var(--p-ink);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  padding: 11px 12px;
+}
+
+.edvera-main-app .stitch-assessment-upload__btn--primary {
+  background: var(--p-primary);
+  border-color: var(--p-primary);
+  color: var(--p-primary-fg);
+}
+
+.edvera-main-app .stitch-assessment-upload__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.edvera-main-app .stitch-assessment-upload__optional {
+  display: grid;
+  gap: 6px;
+}
+
+.edvera-main-app .stitch-assessment-upload__optional > span {
+  color: var(--stitch-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .stitch-assessment-upload__stage {
+  margin: 0;
+}
+
+.edvera-main-app .stitch-assessment-play__mode-note {
+  color: var(--stitch-muted);
+  font-size: 13px;
+  margin: 6px 0 0;
+  max-width: 42rem;
+}
+
+.edvera-main-app .stitch-assessment-hint-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--p-border);
+  border-radius: 999px;
+  color: var(--p-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 10px;
+}
+
+.edvera-main-app .stitch-assessment-hint-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.edvera-main-app .stitch-assessment-hint-penalty {
+  color: #b45309;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.edvera-main-app .stitch-assessment-feedback--hint-only {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  margin-top: 12px;
+}
+
+.edvera-main-app .stitch-assessment-feedback {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--p-border);
+}
+
+.edvera-main-app .stitch-assessment-feedback.is-correct {
+  background: #e8f5e9;
+}
+
+.edvera-main-app .stitch-assessment-feedback.is-wrong {
+  background: #fff8e1;
+}
+
+.edvera-main-app .stitch-assessment-feedback__hint,
+.edvera-main-app .stitch-assessment-feedback__solution {
+  margin-top: 10px;
+}
+
+.edvera-main-app .stitch-assessment-feedback__label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--p-muted);
+  margin-bottom: 4px;
+}
+
+.edvera-main-app .stitch-generated-question__option.choice.is-selected {
+  border-color: var(--p-primary);
+  background: var(--p-primary-tint);
+}
+
+.edvera-main-app .stitch-assessment-result__score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 28px;
+}
+
+.edvera-main-app .stitch-assessment-result__concept-row,
+.edvera-main-app .stitch-assessment-result__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--p-border);
+}

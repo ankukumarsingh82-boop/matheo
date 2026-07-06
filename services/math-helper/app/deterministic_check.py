@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # these are handwritten functions for the maths algos as LLMs make mistake
 # they will not contain the whole syllabus but rather some core concepts, as many as we can put as checks
 import ast
