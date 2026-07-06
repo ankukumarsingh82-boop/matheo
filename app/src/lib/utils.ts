@@ -1,23 +1,23 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { api } from './api';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? '/api/v1';
+export async function openFileUrl(fileUrl: string | null | undefined): Promise<void> {
+  if (!fileUrl) return;
 
-function backendOrigin(): string {
-  if (API_BASE.startsWith('http://') || API_BASE.startsWith('https://')) {
-    const url = new URL(API_BASE);
-    return url.origin;
+  const relativePath = fileUrl.startsWith('/uploads/') ? fileUrl.slice('/uploads/'.length) : fileUrl;
+
+  const win = window.open('', '_blank');
+  if (!win) return;
+
+  try {
+    const resp = await api.get(`/files/${relativePath}`, { responseType: 'blob' });
+    win.location.href = URL.createObjectURL(new Blob([resp.data]));
+  } catch {
+    win.close();
   }
-  return '';
-}
-
-export function resolveFileUrl(url: string | null | undefined): string | undefined {
-  if (!url) return undefined;
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const origin = backendOrigin();
-  return origin ? `${origin}${url}` : url;
 }

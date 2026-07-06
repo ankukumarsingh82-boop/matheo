@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Logger,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -371,5 +372,31 @@ export class StudentClassroomController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     return this.service.submitStudentAssignment(userId, classId, assignmentId, { answerText, file });
+  }
+}
+
+@UseGuards(JwtAuthGuard)
+@Controller('files')
+export class ServeFileController {
+  @Get(':path(*)')
+  async serveFile(
+    @Param('path') filePath: string,
+    @Res() res: Response,
+  ) {
+    const uploadDir = path.resolve(process.cwd(), process.env.STORAGE_LOCAL_DIR ?? './uploads');
+    const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
+    const fullPath = path.resolve(uploadDir, safePath);
+
+    if (!fullPath.startsWith(uploadDir)) {
+      throw new NotFoundException('File not found');
+    }
+
+    try {
+      await fs.access(fullPath);
+    } catch {
+      throw new NotFoundException('File not found');
+    }
+
+    return res.sendFile(fullPath);
   }
 }

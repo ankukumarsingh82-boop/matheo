@@ -3661,12 +3661,20 @@
 
 .edvera-main-app .student-inline-link,
 .edvera-main-app .student-upload-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 12px;
   border: 1px solid rgba(125, 91, 69, 0.18);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--stitch-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .edvera-main-app .student-upload-row {
