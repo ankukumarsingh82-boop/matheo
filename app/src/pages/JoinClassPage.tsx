@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
@@ -9,10 +9,14 @@ import '../styles/teacher-dashboard.css';
 export default function JoinClassPage() {
   const { joinCode = '' } = useParams();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const preview = useQuery({ queryKey: ['join-code-preview', joinCode], queryFn: () => previewClassJoinCode(joinCode), enabled: !!joinCode });
   const join = useMutation({
     mutationFn: () => joinClassByCode(joinCode),
-    onSuccess: () => navigate('/app', { replace: true }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['student-classes'] });
+      navigate('/app', { replace: true });
+    },
   });
 
   return (

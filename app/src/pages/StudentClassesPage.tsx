@@ -10,6 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AppScaffold, AppTopBar, EmptyState, MetricPanel, PageIntro, SectionHeading } from '../components/main/AppScaffold';
 import { TabBar } from '../components/main/TabBar';
+import MathText from '../components/MathText';
 import {
   fetchStudentClassPortal,
   fetchStudentClasses,
@@ -176,10 +177,10 @@ export default function StudentClassesPage() {
                           </div>
                           <Badge variant="chip">{classRoom.pendingAssignmentCount} pending</Badge>
                         </div>
-                        <div className="student-class-picker__chapter">{identity.currentChapter}</div>
+                        <div className="student-class-picker__chapter"><MathText text={identity.currentChapter} /></div>
                         <div className="student-class-picker__progress">
                           <div className="student-class-picker__progress-head">
-                            <span>{identity.currentTopic}</span>
+                            <span><MathText text={identity.currentTopic} /></span>
                             <span>{identity.chapterProgress ?? 0}%</span>
                           </div>
                           <Progress value={identity.chapterProgress ?? 0} />
@@ -217,10 +218,10 @@ export default function StudentClassesPage() {
                       {portal.data.announcements.map((announcement) => (
                         <article className="student-update-card" key={announcement.id}>
                           <div className="student-update-card__head">
-                            <strong>{announcement.title}</strong>
+                            <strong><MathText text={announcement.title} /></strong>
                             {announcement.pinned ? <Badge variant="accent">Pinned</Badge> : null}
                           </div>
-                          <div className="student-update-card__body">{announcement.body}</div>
+                          <div className="student-update-card__body"><MathText text={announcement.body} /></div>
                         </article>
                       ))}
                     </div>
@@ -271,8 +272,8 @@ function StudentClassDetail({
             <strong>{identity.className}</strong>
             <div className="student-class-summary__meta">
               <span>{identity.subjectLabel}</span>
-              <span>{identity.currentChapter}</span>
-              <span>{identity.currentTopic}</span>
+              <span><MathText text={identity.currentChapter} /></span>
+              <span><MathText text={identity.currentTopic} /></span>
             </div>
           </div>
           <div className="student-class-summary__progress">
@@ -283,7 +284,7 @@ function StudentClassDetail({
             <Progress value={identity.chapterProgress ?? 0} />
           </div>
         </div>
-        {libraryNotice ? <div className="student-note-banner">{libraryNotice}</div> : null}
+        {libraryNotice ? <div className="student-note-banner"><MathText text={libraryNotice} /></div> : null}
         {data.assignments.length ? (
           <div
             aria-label="Homework assignments"
@@ -295,7 +296,7 @@ function StudentClassDetail({
                 <article className="student-assignment-card" key={assignment.id}>
                   <div className="student-assignment-card__head">
                     <div className="student-assignment-card__copy">
-                      <strong>{assignment.title}</strong>
+                      <strong><MathText text={assignment.title} /></strong>
                       <div className="student-assignment-card__meta">
                         <span>{assignment.totalMarks ? `${assignment.totalMarks} marks` : 'Homework'}</span>
                         {assignment.dueAt ? <span>{`Due ${new Date(assignment.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</span> : null}
@@ -306,7 +307,7 @@ function StudentClassDetail({
                     </Badge>
                   </div>
 
-                  <div className="student-assignment-card__body">{assignment.instructions}</div>
+                  <div className="student-assignment-card__body"><MathText text={assignment.instructions} /></div>
 
                   <div className="student-assignment-card__actions">
                     {assignment.fileUrl ? (
@@ -343,7 +344,7 @@ function StudentClassDetail({
                         <ArrowRight size={14} />
                       </Button>
                     </div>
-                    {assignment.submission?.teacherNote ? <div className="student-note-banner">{assignment.submission.teacherNote}</div> : null}
+                    {assignment.submission?.teacherNote ? <div className="student-note-banner"><MathText text={assignment.submission.teacherNote} /></div> : null}
                     {fileErrors[assignment.id] ? (
                       <div className="student-assignment-card__error">{fileErrors[assignment.id]}</div>
                     ) : null}
