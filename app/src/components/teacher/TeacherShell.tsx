@@ -1,124 +1,72 @@
-import { ReactNode, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { BookOpen, ClipboardList, FileText, Home, LogOut, Megaphone, Menu, Settings, Users, X } from 'lucide-react';
+import { ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/teacher-dashboard.css';
 
-export type TeacherSectionKey =
-  | 'dashboard'
-  | 'classes'
-  | 'worksheets'
-  | 'homework'
-  | 'students'
-  | 'announcements'
-  | 'lesson-plans'
-  | 'settings';
-
-const navItems: Array<{
-  id: TeacherSectionKey;
-  label: string;
-  icon: typeof Home;
-  to: string;
-}> = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home, to: '/app/teacher' },
-  { id: 'classes', label: 'Classes', icon: Users, to: '/app/teacher/classes' },
-  { id: 'worksheets', label: 'Worksheets', icon: BookOpen, to: '/app/teacher/worksheets' },
-  { id: 'homework', label: 'Homework', icon: ClipboardList, to: '/app/teacher/homework' },
-  { id: 'students', label: 'Students', icon: Users, to: '/app/teacher/students' },
-  { id: 'announcements', label: 'Announcements', icon: Megaphone, to: '/app/teacher/announcements' },
-  { id: 'lesson-plans', label: 'Lesson Plans', icon: FileText, to: '/app/teacher/lesson-plans' },
-  { id: 'settings', label: 'Settings', icon: Settings, to: '/app/teacher/settings' },
-];
-
-const sectionMeta: Record<TeacherSectionKey, { title: string; navLabel: string }> = {
-  dashboard: { title: 'Dashboard', navLabel: 'Overview' },
-  classes: { title: 'Classes', navLabel: 'Class management' },
-  worksheets: { title: 'Worksheets', navLabel: 'Worksheet drafting' },
-  homework: { title: 'Homework', navLabel: 'Homework tracker' },
-  students: { title: 'Students', navLabel: 'Student roster' },
-  announcements: { title: 'Announcements', navLabel: 'Class updates' },
-  'lesson-plans': { title: 'Lesson Plans', navLabel: 'Planning queue' },
-  settings: { title: 'Settings', navLabel: 'Teacher profile' },
-};
-
 export default function TeacherShell({
   children,
-  classId,
-  section = 'dashboard',
+  title = 'Mathematics',
+  backTo,
+  backLabel = 'All classes',
+  showSettings = true,
 }: {
   children: ReactNode;
-  classId?: string;
-  section?: TeacherSectionKey;
+  title?: string;
+  backTo?: string;
+  backLabel?: string;
+  showSettings?: boolean;
 }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
-  const activeMeta = sectionMeta[section];
   const userLabel = user?.name?.trim() || user?.email || 'Teacher';
 
   return (
-    <div className="teacher-app">
-      <div className="teacher-shell">
-        <aside className={`teacher-sidebar ${mobileNavOpen ? 'is-open' : ''}`}>
-          <button className="teacher-brand" onClick={() => {
-            setMobileNavOpen(false);
-            navigate('/app/teacher');
-          }} type="button">
-            <span className="teacher-brand-mark">V</span>
-            <span className="teacher-brand-copy">
-              <strong>Vedora</strong>
-              <span>Teacher workspace</span>
-            </span>
-          </button>
-          <nav className="teacher-nav">
-            {navItems.map(({ id, label, icon: Icon, to }) => (
-              <NavLink key={id} to={to} end={id === 'dashboard'} onClick={() => setMobileNavOpen(false)}>
-                <Icon size={18} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
-          <div className="teacher-sidebar-footer">
-            {classId ? (
-              <button className="teacher-sidebar-chip" onClick={() => {
-                setMobileNavOpen(false);
-                navigate(`/app/teacher/classes/${classId}`);
-              }} type="button">
-                Current class
-              </button>
-            ) : null}
-            <button type="button" onClick={() => void logout()}>
-              <LogOut size={18} />
-              <span>Sign out</span>
+    <div className="teacher-app teacher-app--standalone">
+      <header className="teacher-minimal-header">
+        <div className="teacher-minimal-header__leading">
+          {backTo ? (
+            <Link className="teacher-minimal-header__back" to={backTo}>
+              <ArrowLeft size={16} />
+              <span>{backLabel}</span>
+            </Link>
+          ) : (
+            <button
+              className="teacher-minimal-header__brand"
+              onClick={() => navigate('/app/teacher')}
+              type="button"
+            >
+              <span className="teacher-brand-mark">V</span>
+              <span className="teacher-brand-copy">
+                <strong>Vedora</strong>
+                <span>Teacher</span>
+              </span>
             </button>
-          </div>
-        </aside>
-        <div className={`teacher-sidebar-backdrop ${mobileNavOpen ? 'is-open' : ''}`} onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
-        <main className="teacher-main">
-          <div className="teacher-topbar">
-            <div className="teacher-topbar__leading">
-              <button className="teacher-menu-button" onClick={() => setMobileNavOpen((value) => !value)} type="button" aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}>
-                {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-              <div className="teacher-topbar__copy">
-                <div className="teacher-topbar__label">Vedora</div>
-                <div className="teacher-topbar__title">{activeMeta.navLabel}</div>
-              </div>
+          )}
+        </div>
+        <div className="teacher-minimal-header__title">{title}</div>
+        <div className="teacher-minimal-header__actions">
+          {showSettings ? (
+            <Link className="teacher-minimal-header__icon-button" to="/app/teacher/settings" aria-label="Settings">
+              <Settings size={18} />
+            </Link>
+          ) : null}
+          <div className="teacher-user teacher-user--compact">
+            <div className="teacher-user__copy">
+              <strong>{userLabel}</strong>
             </div>
-            <div className="teacher-user">
-              <div className="teacher-user__copy">
-                <strong>{userLabel}</strong>
-                <span className="teacher-muted teacher-text-break">{user?.email}</span>
-              </div>
-              <span className="teacher-avatar">{userLabel.slice(0, 1).toUpperCase()}</span>
-            </div>
+            <span className="teacher-avatar">{userLabel.slice(0, 1).toUpperCase()}</span>
           </div>
-          <div className="teacher-content">
-            {children}
-          </div>
-        </main>
-      </div>
+          <button className="teacher-minimal-header__icon-button" onClick={() => void logout()} type="button" aria-label="Sign out">
+            <LogOut size={18} />
+          </button>
+        </div>
+      </header>
+      <main className="teacher-minimal-main">
+        <div className="teacher-content teacher-content--centered">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

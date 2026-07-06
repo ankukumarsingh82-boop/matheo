@@ -19,21 +19,21 @@ export default function TeacherStudentAnalyticsPage() {
 
   if (analytics.error) {
     return (
-      <TeacherShell classId={classId} section="students">
+      <TeacherShell backLabel="Back to students" backTo={`/app/teacher/classes/${classId}/students`} title="Student analytics">
         <TeacherErrorState error={analytics.error} title="Student analytics could not load" action={{ label: 'Try again', onClick: () => void analytics.refetch() }} />
       </TeacherShell>
     );
   }
 
   return (
-    <TeacherShell classId={classId} section="students">
+    <TeacherShell backLabel="Back to students" backTo={`/app/teacher/classes/${classId}/students`} title={data?.student.name ?? 'Student analytics'}>
       <div className="teacher-stack teacher-page-stack">
         <div className="teacher-page-head">
           <div>
             <h1>{data?.student.name ?? 'Student Analytics'}</h1>
             <p className="teacher-muted teacher-truncate">{data?.student.email ?? 'Loading student profile'}</p>
           </div>
-          {classId ? <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}?tab=students`}>Back to class</Link> : null}
+          {classId ? <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}/students`}>Back to students</Link> : null}
         </div>
         {!data ? <div className="teacher-empty teacher-panel">Loading analytics...</div> : (
           <div className="teacher-stack">

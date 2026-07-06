@@ -23,7 +23,7 @@ export default function TeacherSettingsPage() {
 
   if (me.error) {
     return (
-      <TeacherShell section="settings">
+      <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Settings">
         <TeacherErrorState error={me.error} title="Teacher profile could not load" action={{ label: 'Try again', onClick: () => void me.refetch() }} />
       </TeacherShell>
     );
@@ -32,7 +32,7 @@ export default function TeacherSettingsPage() {
   const subject = formatSubjectLabel('math');
 
   return (
-    <TeacherShell section="settings">
+    <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Settings">
       <div className="teacher-stack teacher-page-stack">
         <div className="teacher-page-head">
           <div>

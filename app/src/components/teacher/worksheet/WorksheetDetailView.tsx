@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { Send } from 'lucide-react';
 import type { WorksheetDraft } from '../../../lib/queries';
-import { updateClassWorksheet } from '../../../lib/queries';
+import { createAssignmentFromWorksheet, updateClassWorksheet } from '../../../lib/queries';
+import { toast } from '../../Toast';
 import type { WorksheetDocument, WorksheetSection } from '../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset } from '../../../lib/worksheet/worksheet-export';
 import {
@@ -19,6 +23,7 @@ type WorksheetDetailViewProps = {
   worksheet: WorksheetDraft;
   onBack?: () => void;
   onSaved?: (worksheet: WorksheetDraft) => void;
+  onPublished?: () => void;
 };
 
 export default function WorksheetDetailView({
@@ -26,7 +31,9 @@ export default function WorksheetDetailView({
   worksheet: initialWorksheet,
   onBack,
   onSaved,
+  onPublished,
 }: WorksheetDetailViewProps) {
+  const navigate = useNavigate();
   const [worksheet, setWorksheet] = useState(initialWorksheet);
   const [doc, setDoc] = useState<WorksheetDocument>(() => toWorksheetDocument(initialWorksheet));
   const [draft, setDraft] = useState<WorksheetDocument>(() => toWorksheetDocument(initialWorksheet));
@@ -34,6 +41,19 @@ export default function WorksheetDetailView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paperPreset, setPaperPreset] = useState<WorksheetPaperPreset>('assignment');
+
+  const publish = useMutation({
+    mutationFn: () => createAssignmentFromWorksheet(classId, worksheet.id),
+    onSuccess: () => {
+      toast('Worksheet published to class.', 'success');
+      onPublished?.();
+      navigate(`/app/teacher/classes/${classId}`);
+    },
+    onError: (publishError: unknown) => {
+      const message = publishError instanceof Error ? publishError.message : 'Publish failed';
+      setError(message);
+    },
+  });
 
   useEffect(() => {
     const nextDoc = toWorksheetDocument(initialWorksheet);
@@ -303,6 +323,18 @@ export default function WorksheetDetailView({
         worksheetId={worksheet.id}
         worksheetTitle={doc.title}
       />
+
+      <div className="teacher-action-group">
+        <button
+          className="teacher-button"
+          disabled={publish.isPending || saving || !worksheet.questions.length}
+          onClick={() => publish.mutate()}
+          type="button"
+        >
+          <Send size={16} />
+          {publish.isPending ? 'Publishing…' : 'Publish to class'}
+        </button>
+      </div>
     </section>
   );
 }

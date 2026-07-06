@@ -6,7 +6,7 @@ export function buildWorksheetPrintPath(
   type: WorksheetExportType,
   preset: WorksheetPaperPreset,
 ): string {
-  return `/app/teacher/worksheets/${classId}/${worksheetId}/print?type=${type}&preset=${preset}`;
+  return `/app/teacher/classes/${classId}/worksheets/${worksheetId}/print?type=${type}&preset=${preset}`;
 }
 
 /** Cursor Simple Browser — window.print() can crash the IDE. */

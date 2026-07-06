@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Send, Sparkles, Trash2, Zap } from 'lucide-react';
+import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Sparkles, Trash2, Zap } from 'lucide-react';
 import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -8,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Separator } from '../ui/separator';
 import TeacherScrollFrame from './TeacherScrollFrame';
 import {
-  createAssignmentFromWorksheet,
   createClassWorksheet,
   fetchClassWorksheets,
   generateClassWorksheet,
@@ -399,12 +398,13 @@ export default function ClassWorksheetPanel({
       });
       return { localId };
     },
-    onSuccess: async (_result, _variables, context) => {
+    onSuccess: async (worksheet, _variables, context) => {
       setTitle('');
       setQuestionRefs('');
       setPastedText('');
       removePendingDraft(context?.localId);
-      setMessage('Worksheet draft created.');
+      setQuickDetailWorksheet(worksheet);
+      setView('quick-detail');
       await invalidateWorksheets();
     },
     onError: (error: any, _variables, context) => {
@@ -457,8 +457,9 @@ export default function ClassWorksheetPanel({
         setQuickDetailWorksheet(worksheet);
         setView('quick-detail');
       } else {
-        setMessage('Uploaded worksheet saved as a draft.');
-        setView('launchpad');
+        setMessage('Uploaded worksheet ready to review.');
+        setQuickDetailWorksheet(worksheet);
+        setView('quick-detail');
       }
       await invalidateWorksheets();
     },
@@ -508,9 +509,10 @@ export default function ClassWorksheetPanel({
       });
       return { localId };
     },
-    onSuccess: async (_result, _variables, context) => {
+    onSuccess: async (worksheet, _variables, context) => {
       removePendingDraft(context?.localId);
-      setMessage('Generated paper saved as a worksheet draft.');
+      setQuickDetailWorksheet(worksheet);
+      setView('quick-detail');
       await invalidateWorksheets();
     },
     onError: (error: any, _variables, context) => {
@@ -555,9 +557,10 @@ export default function ClassWorksheetPanel({
       });
       return { localId };
     },
-    onSuccess: async (_result, _variables, context) => {
+    onSuccess: async (worksheet, _variables, context) => {
       removePendingDraft(context?.localId);
-      setMessage('Custom paper saved as a worksheet draft.');
+      setQuickDetailWorksheet(worksheet);
+      setView('quick-detail');
       await invalidateWorksheets();
     },
     onError: (error: any, _variables, context) => {
@@ -567,17 +570,6 @@ export default function ClassWorksheetPanel({
         errorMessage: backendMessage(error),
       }));
       setMessage(`Could not save custom paper as draft: ${backendMessage(error)}`);
-    },
-  });
-
-  const publishWorksheet = useMutation({
-    mutationFn: (worksheetId: string) => createAssignmentFromWorksheet(classId, worksheetId),
-    onSuccess: async () => {
-      setMessage('Worksheet published to homework.');
-      await invalidateWorksheets();
-    },
-    onError: (error: any) => {
-      setMessage(`Could not publish worksheet: ${backendMessage(error)}`);
     },
   });
 
@@ -865,7 +857,7 @@ export default function ClassWorksheetPanel({
                 <textarea value={pastedText} onChange={(event) => setPastedText(event.target.value)} placeholder="Paste questions here if you already have them" />
                 <button className="teacher-button" type="submit" disabled={buildFromSource.isPending}>
                   <Sparkles size={16} />
-                  {buildFromSource.isPending ? 'Creating...' : 'Create draft'}
+                  {buildFromSource.isPending ? 'Creating...' : 'Create worksheet'}
                 </button>
               </form>
             </section>
@@ -912,21 +904,6 @@ export default function ClassWorksheetPanel({
         </WorksheetSubviewShell>
         ) : null}
 
-        {view === 'launchpad' ? (
-        <WorksheetDraftsPanel
-          isLoading={worksheets.isLoading}
-          onPublish={(worksheetId) => publishWorksheet.mutate(worksheetId)}
-          onRemovePending={removePendingDraft}
-          onRetryPending={retryPendingDraft}
-          onViewQuick={(worksheet) => {
-            setQuickDetailWorksheet(worksheet);
-            setView('quick-detail');
-          }}
-          pendingDrafts={pendingDrafts}
-          publishPending={publishWorksheet.isPending}
-          worksheets={worksheets.data ?? []}
-        />
-        ) : null}
       </div>
 
       {view === 'generated' && generatedAssessment ? (
@@ -1000,6 +977,9 @@ export default function ClassWorksheetPanel({
         <WorksheetDetailView
           classId={classId}
           onBack={() => setView('launchpad')}
+          onPublished={() => {
+            void invalidateWorksheets();
+          }}
           onSaved={(worksheet) => {
             setQuickDetailWorksheet(worksheet);
             void invalidateWorksheets();
@@ -1008,117 +988,6 @@ export default function ClassWorksheetPanel({
         />
       ) : null}
     </div>
-  );
-}
-
-function WorksheetDraftsPanel({
-  isLoading,
-  onPublish,
-  onRemovePending,
-  onRetryPending,
-  onViewQuick,
-  pendingDrafts,
-  publishPending,
-  worksheets,
-}: {
-  isLoading: boolean;
-  onPublish: (worksheetId: string) => void;
-  onRemovePending: (localId: string | undefined) => void;
-  onRetryPending: (draft: PendingWorksheetDraft) => void;
-  onViewQuick: (worksheet: WorksheetDraft) => void;
-  pendingDrafts: PendingWorksheetDraft[];
-  publishPending: boolean;
-  worksheets: WorksheetDraft[];
-}) {
-  return (
-    <section className="teacher-panel teacher-stack teacher-worksheet-drafts-panel">
-      <div className="teacher-panel-header">
-        <div>
-          <div className="teacher-eyebrow">Worksheet drafts</div>
-          <h2>Saved drafts</h2>
-        </div>
-        <span className="teacher-chip subtle">{isLoading ? 'Loading' : `${worksheets.length + pendingDrafts.length} drafts`}</span>
-      </div>
-
-      {worksheets.length || pendingDrafts.length ? (
-        <TeacherScrollFrame tone="list">
-          <div className="teacher-worksheet-draft-list">
-            {pendingDrafts.map((draft) => (
-              <article className="teacher-subpanel teacher-worksheet-draft-card" key={draft.localId}>
-                <div className="teacher-row teacher-row-wrap">
-                  <div>
-                    <strong className="teacher-truncate">{draft.title}</strong>
-                    <div className="teacher-muted teacher-truncate">
-                      {draft.sourceKind.replaceAll('_', ' ')} · {draft.questionCount ? `${draft.questionCount} questions` : 'Preparing draft'}
-                    </div>
-                  </div>
-                  <span className={`teacher-status-pill ${draft.status === 'failed' ? 'warning' : 'muted'}`}>
-                    {draft.status === 'generating' ? 'Generating' : draft.status === 'saving' ? 'Saving' : 'Failed'}
-                  </span>
-                </div>
-                <div className="teacher-meta">
-                  {draft.bookLabel ? <span className="teacher-chip subtle">{draft.bookLabel}</span> : null}
-                  {draft.chapterLabel ? <span className="teacher-chip subtle">{draft.chapterLabel}</span> : null}
-                  {draft.exerciseLabel ? <span className="teacher-chip subtle">{draft.exerciseLabel}</span> : null}
-                </div>
-                <div className="teacher-worksheet-draft-card__footer">
-                  <span className="teacher-muted teacher-wrap">{draft.errorMessage ?? (draft.status === 'generating' ? 'Draft will appear as soon as generation finishes.' : 'Draft is being saved.')}</span>
-                  {draft.status === 'failed' ? (
-                    <div className="teacher-action-group">
-                      <button className="teacher-action-chip" onClick={() => onRetryPending(draft)} type="button">Retry</button>
-                      <button className="teacher-action-chip" onClick={() => onRemovePending(draft.localId)} type="button">Remove</button>
-                    </div>
-                  ) : (
-                    <span className="teacher-status-pill muted">Pending</span>
-                  )}
-                </div>
-              </article>
-            ))}
-            {worksheets.map((worksheet) => {
-              const metadata = (worksheet.metadata as Record<string, unknown> | null) ?? {};
-              const canView = metadata.mode === 'quick' || metadata.mode === 'upload';
-              return (
-              <article className="teacher-subpanel teacher-worksheet-draft-card" key={worksheet.id}>
-                <div className="teacher-row teacher-row-wrap">
-                  <div>
-                    <strong className="teacher-truncate">{worksheet.title}</strong>
-                    <div className="teacher-muted teacher-truncate">
-                      {worksheet.sourceKind.replaceAll('_', ' ')} · {worksheet.questions.length} questions
-                    </div>
-                  </div>
-                  <span className="teacher-chip subtle">{worksheet.status}</span>
-                </div>
-                <div className="teacher-meta">
-                  {worksheet.bookLabel ? <span className="teacher-chip subtle">{worksheet.bookLabel}</span> : null}
-                  {worksheet.chapterLabel ? <span className="teacher-chip subtle">{worksheet.chapterLabel}</span> : null}
-                  {worksheet.exerciseLabel ? <span className="teacher-chip subtle">{worksheet.exerciseLabel}</span> : null}
-                </div>
-                <div className="teacher-worksheet-draft-card__footer">
-                  <span className="teacher-muted">
-                    {worksheet.publishedAssignments.length ? `${worksheet.publishedAssignments.length} homework draft` : 'Not published yet'}
-                  </span>
-                  <div className="teacher-action-group">
-                    {canView ? (
-                      <button className="teacher-button secondary" onClick={() => onViewQuick(worksheet)} type="button">
-                        View
-                      </button>
-                    ) : null}
-                    <button className="teacher-button secondary" disabled={publishPending} onClick={() => onPublish(worksheet.id)} type="button">
-                      <Send size={16} />
-                      Publish
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );})}
-          </div>
-        </TeacherScrollFrame>
-      ) : (
-        <div className="teacher-empty">
-          {isLoading ? 'Loading worksheet drafts...' : 'No drafts yet.'}
-        </div>
-      )}
-    </section>
   );
 }
 
