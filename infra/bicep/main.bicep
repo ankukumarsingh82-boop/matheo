@@ -417,7 +417,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             // https:// 필수 — http 로 가면 ACA ingress 가 301 redirect 하고 Node fetch 가
             // redirect 시 POST→GET 으로 메서드 변환해 Python /solve 가 405 반환. ACA 내부
             // 호출도 TLS 자동 인증서 발급되므로 https 가 정상 경로.
-            { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperAppName}.${containerEnv.properties.defaultDomain}' }
+            { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperAppName}.internal.${containerEnv.properties.defaultDomain}' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '600000' }
             { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }

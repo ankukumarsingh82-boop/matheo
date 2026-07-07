@@ -105,6 +105,14 @@ jobs:
           docker push "${IMAGE}:${{ steps.tag.outputs.tag }}"
           docker push "${IMAGE}:latest"
 
+      - name: Resolve math-helper internal URL
+        id: math_helper
+        run: |
+          MH_FQDN=$(az containerapp show -n "$MATH_HELPER_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          test -n "$MH_FQDN"
+          echo "url=https://${MH_FQDN}" >> "$GITHUB_OUTPUT"
+
       - name: Sync KB database secret
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
@@ -122,7 +130,7 @@ jobs:
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
-          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
+          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }}"
           if [ -n "$KB_DATABASE_URL" ]; then
             ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
           fi
