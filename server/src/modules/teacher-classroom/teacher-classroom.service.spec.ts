@@ -1,6 +1,16 @@
 import { ForbiddenException } from '@nestjs/common';
 import { TeacherClassroomService } from './teacher-classroom.service';
 
+const kbRepo = { isEnabled: () => false } as any;
+const kbQuickCanonical = {
+  fetchCanonicalChaptersForQuickGenerate: jest.fn().mockResolvedValue([]),
+  expandCanonicalChapterSelections: jest.fn().mockResolvedValue([]),
+} as any;
+const quickPlanner = { planQuickWorksheet: jest.fn() } as any;
+const worksheetPdf = { buildWorksheetPdf: jest.fn() } as any;
+const worksheetExtract = { extractQuestionsFromUpload: jest.fn() } as any;
+const worksheetAiEdit = { suggestEdit: jest.fn() } as any;
+
 describe('TeacherClassroomService', () => {
   it('rejects a teacher accessing a class they do not own', async () => {
     const prisma = {
@@ -13,11 +23,12 @@ describe('TeacherClassroomService', () => {
     };
     const service = new TeacherClassroomService(
       prisma as any,
-      { isEnabled: () => false } as any,
-      { planQuickWorksheet: jest.fn() } as any,
-      { buildWorksheetPdf: jest.fn() } as any,
-      { extractQuestionsFromUpload: jest.fn() } as any,
-      { suggestEdit: jest.fn() } as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
     );
 
     await expect(service.getAccessibleClass('teacher-1', 'class-1')).rejects.toBeInstanceOf(ForbiddenException);
@@ -100,11 +111,12 @@ describe('TeacherClassroomService', () => {
     };
     const service = new TeacherClassroomService(
       prisma as any,
-      { isEnabled: () => false } as any,
-      { planQuickWorksheet: jest.fn() } as any,
-      { buildWorksheetPdf: jest.fn() } as any,
-      { extractQuestionsFromUpload: jest.fn() } as any,
-      { suggestEdit: jest.fn() } as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
     );
 
     const result = await service.getStudentAnalytics('teacher-1', 'class-1', 'student-1');
@@ -153,7 +165,15 @@ describe('TeacherClassroomService', () => {
         },
       })),
     };
-    const service = new TeacherClassroomService(prisma as any);
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
 
     await service.createAssignmentFromWorksheet('teacher-1', 'class-1', 'worksheet-1');
 
@@ -215,7 +235,15 @@ describe('TeacherClassroomService', () => {
         },
       })),
     };
-    const service = new TeacherClassroomService(prisma as any);
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
 
     await service.createAssignmentFromWorksheet('teacher-1', 'class-1', 'worksheet-1');
 
@@ -247,7 +275,17 @@ describe('TeacherClassroomService', () => {
         create: createWorksheet,
       },
     };
-    const service = new TeacherClassroomService(prisma as any, undefined, { save } as any);
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+      undefined,
+      { save } as any,
+    );
 
     await service.uploadWorksheet(
       'teacher-1',

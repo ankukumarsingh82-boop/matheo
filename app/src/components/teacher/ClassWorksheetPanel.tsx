@@ -646,8 +646,9 @@ export default function ClassWorksheetPanel({
       classLevel: quickTopics.classLevel,
       subject: quickTopics.subject,
       chapterSelections: quickTopics.chapterSelections.map((chapter) => ({
-        documentId: chapter.documentId,
-        chapterNumber: chapter.chapterNumber,
+        ...(chapter.canonicalChapterId
+          ? { canonicalChapterId: chapter.canonicalChapterId, chapterNumber: chapter.chapterNumber }
+          : { documentId: chapter.documentId!, chapterNumber: chapter.chapterNumber }),
       })),
       chapterNumbers: quickTopics.chapterSelections.map((chapter) => chapter.chapterNumber),
       difficulty: quickTopics.difficulty,

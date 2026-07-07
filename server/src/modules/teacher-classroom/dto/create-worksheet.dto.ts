@@ -230,11 +230,17 @@ export class QuickGenerateSectionDto {
 }
 
 export class QuickChapterSelectionDto {
+  @IsOptional()
   @IsString()
-  documentId!: string;
+  canonicalChapterId?: string;
 
+  @IsOptional()
+  @IsString()
+  documentId?: string;
+
+  @IsOptional()
   @IsInt()
-  chapterNumber!: number;
+  chapterNumber?: number;
 }
 
 export class QuickGenerateWorksheetDto {

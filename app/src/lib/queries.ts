@@ -646,7 +646,8 @@ export type KbLibraryBook = {
 
 export type KbChapter = {
   id: string;
-  documentId: string;
+  documentId?: string;
+  canonicalChapterId?: string;
   chapterNumber: number;
   title: string;
   questionCount: number;
@@ -667,7 +668,11 @@ export const quickGenerateWorksheet = (classId: string, body: {
   classLevel: string;
   subject: string;
   classSection?: string;
-  chapterSelections: Array<{ documentId: string; chapterNumber: number }>;
+  chapterSelections: Array<{
+    canonicalChapterId?: string;
+    documentId?: string;
+    chapterNumber: number;
+  }>;
   chapterNumbers?: number[];
   difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
   sections: Array<{

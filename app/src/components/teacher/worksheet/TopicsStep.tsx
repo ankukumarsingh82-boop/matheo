@@ -6,7 +6,8 @@ import { fetchKbChapters } from '../../../lib/queries';
 
 export type QuickChapterSelection = {
   id: string;
-  documentId: string;
+  canonicalChapterId?: string;
+  documentId?: string;
   chapterNumber: number;
   title: string;
   partLabel?: string;
@@ -94,6 +95,7 @@ export default function TopicsStep({
     () =>
       (kbChapters.data ?? []).map((chapter) => ({
         id: chapter.id,
+        canonicalChapterId: chapter.canonicalChapterId,
         documentId: chapter.documentId,
         chapterNumber: chapter.chapterNumber,
         title: chapter.title,
@@ -128,23 +130,19 @@ export default function TopicsStep({
           ...value.chapterSelections,
           {
             id: chapter.id,
+            canonicalChapterId: chapter.canonicalChapterId,
             documentId: chapter.documentId,
             chapterNumber: chapter.chapterNumber,
             title: chapter.title,
             partLabel: chapter.partLabel,
             bookLabel: chapter.bookLabel,
           },
-        ].sort((left, right) => {
-          const partOrder = (label?: string) => (label === 'Part II' ? 2 : 1);
-          const partDiff = partOrder(left.partLabel) - partOrder(right.partLabel);
-          if (partDiff !== 0) return partDiff;
-          return left.chapterNumber - right.chapterNumber;
-        });
+        ].sort((left, right) => left.chapterNumber - right.chapterNumber);
 
     const bookTitle =
       nextSelections.length === 1
         ? nextSelections[0].bookLabel ?? nextSelections[0].title
-        : `Class ${value.classLevel} ${value.subject}`;
+        : `NCERT Class ${value.classLevel} ${value.subject}`;
 
     onChange({
       ...value,

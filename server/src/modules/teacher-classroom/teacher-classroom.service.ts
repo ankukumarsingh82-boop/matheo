@@ -34,6 +34,8 @@ import {
   UpdateLessonPlanDto,
 } from './dto/create-lesson-plan.dto';
 import { KbQuestionRepository } from '../kb/kb-question.repository';
+import { KbQuickCanonicalRepository } from '../kb/kb-quick-canonical.repository';
+import type { KbChapterSelection } from '../kb/kb.types';
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
@@ -72,6 +74,7 @@ export class TeacherClassroomService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly kbRepo: KbQuestionRepository,
+    private readonly kbQuickCanonical: KbQuickCanonicalRepository,
     private readonly quickPlanner: QuickWorksheetPlanner,
     private readonly worksheetPdf: WorksheetPdfService,
     private readonly worksheetExtract: WorksheetExtractService,
@@ -501,6 +504,13 @@ export class TeacherClassroomService {
   ) {
     await this.getAccessibleClass(userId, classId);
     if (query.classLevel?.trim() && query.subject?.trim()) {
+      const canonical = await this.kbQuickCanonical.fetchCanonicalChaptersForQuickGenerate(
+        query.classLevel,
+        query.subject,
+      );
+      if (canonical.length) {
+        return canonical;
+      }
       return this.kbRepo.fetchChaptersForClassSubject(query.classLevel, query.subject);
     }
     if (query.documentId?.trim()) {
@@ -522,19 +532,9 @@ export class TeacherClassroomService {
       throw new BadRequestException('Select at least one chapter.');
     }
 
-    const chapterSelections =
-      dto.chapterSelections?.length
-        ? dto.chapterSelections
-        : (dto.chapterNumbers ?? []).map((chapterNumber) => ({
-            documentId: dto.documentId!,
-            chapterNumber,
-          }));
-
+    const chapterSelections = await this.resolveQuickChapterSelections(dto);
     if (!chapterSelections.length) {
       throw new BadRequestException('Select at least one chapter.');
-    }
-    if (!chapterSelections.every((selection) => selection.documentId?.trim())) {
-      throw new BadRequestException('Each chapter selection must include a documentId.');
     }
 
     const recentUsage = await this.prisma.worksheetQuestionUsage.findMany({
@@ -551,7 +551,7 @@ export class TeacherClassroomService {
         classLevel: dto.classLevel,
         subject: dto.subject,
         classSection: dto.classSection,
-        chapterNumbers: chapterSelections.map((selection) => selection.chapterNumber),
+        chapterNumbers: this.quickCanonicalChapterNumbers(dto, chapterSelections),
         chapterSelections,
         difficulty: dto.difficulty,
         sections: dto.sections,
@@ -561,9 +561,7 @@ export class TeacherClassroomService {
     );
 
     const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;
-    const chapterLabel = chapterSelections
-      .map((selection) => `Ch ${selection.chapterNumber}`)
-      .join(', ');
+    const chapterLabel = this.formatQuickChapterLabel(dto, chapterSelections);
     const questions = planned.sections.flatMap((section) =>
       section.questions.map((question) => ({
         position: question.position,
@@ -608,7 +606,10 @@ export class TeacherClassroomService {
             mode: 'quick',
             difficulty: dto.difficulty,
             documentId: dto.documentId ?? chapterSelections[0]?.documentId,
-            chapterNumbers: chapterSelections.map((selection) => selection.chapterNumber),
+            chapterNumbers: this.quickCanonicalChapterNumbers(dto, chapterSelections),
+            canonicalChapterIds: dto.chapterSelections
+              ?.map((selection) => selection.canonicalChapterId)
+              .filter((value): value is string => Boolean(value?.trim())),
             chapterSelections,
             summary: planned.summary,
             sections: planned.sections.map((section) => ({
@@ -2088,6 +2089,69 @@ export class TeacherClassroomService {
     return Object.values(WorksheetQuestionKind).includes(value as WorksheetQuestionKind)
       ? (value as WorksheetQuestionKind)
       : null;
+  }
+
+  private async resolveQuickChapterSelections(
+    dto: QuickGenerateWorksheetDto,
+  ): Promise<KbChapterSelection[]> {
+    const rawSelections = dto.chapterSelections ?? [];
+    const canonicalIds = rawSelections
+      .map((selection) => selection.canonicalChapterId?.trim())
+      .filter((value): value is string => Boolean(value));
+
+    if (canonicalIds.length) {
+      if (canonicalIds.length !== rawSelections.length) {
+        throw new BadRequestException(
+          'Each chapter selection must include canonicalChapterId when using NCERT chapter mapping.',
+        );
+      }
+      const expanded = await this.kbQuickCanonical.expandCanonicalChapterSelections(canonicalIds);
+      if (!expanded.length) {
+        throw new BadRequestException('No question sources found for the selected NCERT chapters.');
+      }
+      return expanded;
+    }
+
+    if (rawSelections.length) {
+      if (!rawSelections.every((selection) => selection.documentId?.trim() && selection.chapterNumber != null)) {
+        throw new BadRequestException('Each chapter selection must include documentId and chapterNumber.');
+      }
+      return rawSelections.map((selection) => ({
+        documentId: selection.documentId!.trim(),
+        chapterNumber: selection.chapterNumber!,
+      }));
+    }
+
+    if (!dto.documentId?.trim()) {
+      throw new BadRequestException('documentId is required when chapter selections are omitted.');
+    }
+    return (dto.chapterNumbers ?? []).map((chapterNumber) => ({
+      documentId: dto.documentId!.trim(),
+      chapterNumber,
+    }));
+  }
+
+  private quickCanonicalChapterNumbers(
+    dto: QuickGenerateWorksheetDto,
+    chapterSelections: KbChapterSelection[],
+  ): number[] {
+    const fromCanonical = (dto.chapterSelections ?? [])
+      .map((selection) => selection.chapterNumber)
+      .filter((value): value is number => typeof value === 'number');
+    if (fromCanonical.length === (dto.chapterSelections?.length ?? 0) && fromCanonical.length > 0) {
+      return fromCanonical;
+    }
+    return [...new Set(chapterSelections.map((selection) => selection.chapterNumber))].sort(
+      (a, b) => a - b,
+    );
+  }
+
+  private formatQuickChapterLabel(
+    dto: QuickGenerateWorksheetDto,
+    chapterSelections: KbChapterSelection[],
+  ): string {
+    const numbers = this.quickCanonicalChapterNumbers(dto, chapterSelections);
+    return numbers.map((chapterNumber) => `Ch ${chapterNumber}`).join(', ');
   }
 
   private mapQuickQuestionKind(value: QuickSectionQuestionType): WorksheetQuestionKind {

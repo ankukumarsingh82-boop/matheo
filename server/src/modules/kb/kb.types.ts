@@ -16,6 +16,24 @@ export type KbChapter = {
   partLabel?: string;
 };
 
+/** NCERT-unified chapter for Quick Generate only (may span multiple PDFs). */
+export type KbCanonicalChapter = {
+  id: string;
+  canonicalChapterId: string;
+  chapterNumber: number;
+  title: string;
+  questionCount: number;
+  bookLabel?: string;
+  partLabel?: string;
+  board?: string;
+};
+
+export type KbChapterSelection = {
+  documentId: string;
+  chapterNumber: number;
+  canonicalChapterId?: string;
+};
+
 export type KbChapterQuestionStat = {
   documentId: string;
   chapterNumber: number;
@@ -50,10 +68,6 @@ export type KbQuestionRow = {
   confidence: number | null;
 };
 
-export type KbChapterSelection = {
-  documentId: string;
-  chapterNumber: number;
-};
 
 export type KbSlotQuery = {
   documentId?: string;
