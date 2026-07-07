@@ -199,6 +199,15 @@ resource pgDatabase 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12
   properties: { charset: 'UTF8', collation: 'en_US.utf8' }
 }
 
+resource pgExtensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2023-12-01-preview' = {
+  parent: pgServer
+  name: 'azure.extensions'
+  properties: {
+    value: 'PGCRYPTO,VECTOR'
+    source: 'user-override'
+  }
+}
+
 // ---------- Azure Managed Redis ----------
 
 resource redis 'Microsoft.Cache/redisEnterprise@2025-04-01' = {
