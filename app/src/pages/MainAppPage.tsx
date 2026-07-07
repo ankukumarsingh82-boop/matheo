@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { cn } from '@/lib/utils';
 import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScreen';
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
 import { AdminIngestScreen } from '../components/admin/AdminIngestScreen';
@@ -28,11 +27,8 @@ import '../styles/main-app-adaptive.css';
 import '../styles/main-app-stitch.css';
 
 export default function MainAppPage() {
-  const forceDesktopLayout =
-    !import.meta.env.PROD && import.meta.env.VITE_FORCE_DESKTOP_LAYOUT === 'true';
-
   return (
-    <div className={cn('edvera-main-app mathema-app', forceDesktopLayout && 'force-desktop-layout')}>
+    <div className="edvera-main-app mathema-app">
       <div className="mathema-viewport">
         <div className="mathema-workspace">
           <div className="mathema-stage">
