@@ -105,13 +105,32 @@ jobs:
           docker push "${IMAGE}:${{ steps.tag.outputs.tag }}"
           docker push "${IMAGE}:latest"
 
-      - name: Update Container App
+      - name: Sync KB database secret
+        env:
+          KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
+          if [ -z "$KB_DATABASE_URL" ]; then
+            echo "KB_DATABASE_URL GitHub secret not set — skipping KB sync"
+            exit 0
+          fi
+          az containerapp secret set \
+            --name "$BACKEND_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --secrets "kb-database-url=${KB_DATABASE_URL}"
+
+      - name: Update Container App
+        env:
+          KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
+        run: |
+          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
+          if [ -n "$KB_DATABASE_URL" ]; then
+            ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
+          fi
           az containerapp update \
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
-            --set-env-vars "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
+            --set-env-vars "$ENV_VARS"
 
       - name: Keep a single active backend revision
         run: |

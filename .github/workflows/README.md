@@ -31,6 +31,7 @@ chmod +x infra/scripts/setup-github-oidc.sh
 | `AZURE_TENANT_ID` | From script output |
 | `AZURE_SUBSCRIPTION_ID` | Your subscription ID |
 | `AZURE_STATIC_WEB_APPS_API_TOKEN` | From script output |
+| `KB_DATABASE_URL` | Supabase Session pooler URL for the KB Postgres (Quick Generate question bank) |
 
 ### 3. First deploy (manual)
 
