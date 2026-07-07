@@ -34,7 +34,7 @@ on:
         type: boolean
 
 env:
-  RESOURCE_GROUP: mathema-prod-cin
+  RESOURCE_GROUP: matheo-prod
   BACKEND_APP: mathema-backend
   SEED_JOB: mathema-db-seed
   SEED_IMAGE: mathema-db-seed

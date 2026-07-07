@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# One-time: wire GitHub Actions (ankukumarsingh82-boop/matheo) to Azure via OIDC.
+# One-time: wire GitHub Actions (howzadoing-1927/matheomycopy) to Azure via OIDC.
 # Requires: az CLI, logged in (az login), Contributor on the subscription/RG.
 set -euo pipefail
 
-RESOURCE_GROUP="${RESOURCE_GROUP:-mathema-prod-cin}"
-GITHUB_ORG="${GITHUB_ORG:-ankukumarsingh82-boop}"
-GITHUB_REPO="${GITHUB_REPO:-matheo}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-matheo-prod}"
+GITHUB_ORG="${GITHUB_ORG:-howzadoing-1927}"
+GITHUB_REPO="${GITHUB_REPO:-matheomycopy}"
 GITHUB_BRANCH="${GITHUB_BRANCH:-main}"
 APP_DISPLAY_NAME="${APP_DISPLAY_NAME:-matheo-github-deploy}"
 

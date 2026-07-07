@@ -346,7 +346,7 @@ Current production target:
 - Redis → **Azure Cache for Redis**
 - secrets → **Azure Key Vault**
 
-Production resource group: `mathema-prod-cin`.
+Production resource group: `matheo-prod`.
 
 Current production URLs:
 - web → `https://victorious-hill-0d0491b00.7.azurestaticapps.net`

@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RESOURCE_GROUP: mathema-prod-cin
+  RESOURCE_GROUP: matheo-prod
   BACKEND_APP: mathema-backend
   MATH_HELPER_APP: mathema-math-helper
   SWA_NAME: mathema-swa

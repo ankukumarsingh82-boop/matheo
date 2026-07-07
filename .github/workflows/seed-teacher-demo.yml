@@ -62,7 +62,7 @@ jobs:
         if: ${{ inputs.database_target == 'azure-secret' }}
         run: |
           az postgres flexible-server restart \
-            --resource-group mathema-prod-cin \
+            --resource-group matheo-prod \
             --name mathema-pg-3vccoip3n56ba
           sleep 60
 

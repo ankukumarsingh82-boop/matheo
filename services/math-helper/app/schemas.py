@@ -3,7 +3,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 from typing import Any, Optional, List
 
-from .memory_models import AssessmentContext, ConceptEvidence, StudentMemoryProfile
+from memory_models import AssessmentContext, ConceptEvidence, StudentMemoryProfile
 
 
 class SolveRequest(BaseModel):

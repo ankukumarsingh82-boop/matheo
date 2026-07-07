@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-RG="${RESOURCE_GROUP:-mathema-prod-cin}"
+RG="${RESOURCE_GROUP:-matheo-prod}"
 BACKEND_APP="${BACKEND_APP:-mathema-backend}"
 MATH_HELPER_APP="${MATH_HELPER_APP:-mathema-math-helper}"
 

@@ -6,7 +6,7 @@
 #   bash scripts/deploy-math-helper.sh
 #
 # Optional env vars:
-#   RESOURCE_GROUP=mathema-prod-cin
+#   RESOURCE_GROUP=matheo-prod
 #   BACKEND_APP=mathema-backend
 #   MATH_HELPER_APP=mathema-math-helper
 #   NAME_PREFIX=mathema
@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-RG="${RESOURCE_GROUP:-mathema-prod-cin}"
+RG="${RESOURCE_GROUP:-matheo-prod}"
 BACKEND_APP="${BACKEND_APP:-mathema-backend}"
 MATH_HELPER_APP="${MATH_HELPER_APP:-mathema-math-helper}"
 NAME_PREFIX="${NAME_PREFIX:-mathema}"
