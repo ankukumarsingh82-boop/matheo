@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { BlobServiceClient } from '@azure/storage-blob';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
 
 type SaveOptions = {
   contentType?: string;
@@ -54,7 +55,7 @@ export class StorageService {
 
   private async saveToLocal(buffer: Buffer, key: string): Promise<SaveResult> {
     const normalizedKey = key.replace(/^\/+/, '');
-    const absolutePath = path.resolve(process.cwd(), this.localDir, normalizedKey);
+    const absolutePath = path.resolve(resolvePrimaryLocalStorageRoot(this.localDir), normalizedKey);
     await fs.mkdir(path.dirname(absolutePath), { recursive: true });
     await fs.writeFile(absolutePath, buffer);
 

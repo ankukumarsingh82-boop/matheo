@@ -27,10 +27,10 @@ import * as Sentry from '@sentry/node';
 import * as promClient from 'prom-client';
 import helmet from 'helmet';
 import * as express from 'express';
-import * as path from 'node:path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { resolveLocalStorageRoots } from './common/utils/local-storage-path.util';
 
 // Sentry 초기화 — DSN 미설정이면 SDK 가 no-op 모드로 동작 (안전).
 if (process.env.SENTRY_DSN) {
@@ -92,7 +92,9 @@ async function bootstrap() {
   // /metrics — Prometheus scrape endpoint (api/v1 prefix 미적용)
   const server = app.getHttpAdapter().getInstance();
   const localUploadDir = config.get<string>('storage.localDir') ?? './uploads';
-  server.use('/uploads', express.static(path.resolve(process.cwd(), localUploadDir)));
+  resolveLocalStorageRoots(localUploadDir).forEach((uploadRoot) => {
+    server.use('/uploads', express.static(uploadRoot));
+  });
   server.get('/metrics', async (_req: any, res: any) => {
     res.set('Content-Type', promClient.register.contentType);
     res.end(await promClient.register.metrics());

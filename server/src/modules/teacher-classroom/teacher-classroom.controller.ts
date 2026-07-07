@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -16,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, memoryStorage } from 'multer';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { TeacherClassroomService } from './teacher-classroom.service';
@@ -27,11 +29,12 @@ import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
 import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
+import { resolveLocalStorageRoots, resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
 
 const storage = diskStorage({
   destination: async (_req, _file, cb) => {
     const base = process.env.STORAGE_LOCAL_DIR ?? './uploads';
-    const dir = path.resolve(process.cwd(), base, 'teacher-classroom');
+    const dir = path.resolve(resolvePrimaryLocalStorageRoot(base), 'teacher-classroom');
     await fs.mkdir(dir, { recursive: true });
     cb(null, dir);
   },
@@ -383,20 +386,23 @@ export class ServeFileController {
     @Param('path') filePath: string,
     @Res() res: Response,
   ) {
-    const uploadDir = path.resolve(process.cwd(), process.env.STORAGE_LOCAL_DIR ?? './uploads');
     const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
-    const fullPath = path.resolve(uploadDir, safePath);
+    const uploadRoots = resolveLocalStorageRoots(process.env.STORAGE_LOCAL_DIR ?? './uploads');
 
-    if (!fullPath.startsWith(uploadDir)) {
-      throw new NotFoundException('File not found');
+    for (const uploadRoot of uploadRoots) {
+      const fullPath = path.resolve(uploadRoot, safePath);
+      if (!fullPath.startsWith(uploadRoot)) {
+        continue;
+      }
+
+      try {
+        await fs.access(fullPath);
+        return res.sendFile(fullPath);
+      } catch {
+        continue;
+      }
     }
 
-    try {
-      await fs.access(fullPath);
-    } catch {
-      throw new NotFoundException('File not found');
-    }
-
-    return res.sendFile(fullPath);
+    throw new NotFoundException('File not found');
   }
 }

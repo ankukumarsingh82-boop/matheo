@@ -8,6 +8,7 @@ import { diskStorage } from 'multer';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
 import { UploadsService, UploadResult } from './uploads.service';
 import type { Request } from 'express';
 
@@ -26,7 +27,7 @@ export class UploadsController {
       storage: diskStorage({
         destination: async (_req, _file, cb) => {
           const base = process.env.STORAGE_LOCAL_DIR ?? './uploads';
-          const dir = path.resolve(process.cwd(), base, 'student-uploads');
+          const dir = path.resolve(resolvePrimaryLocalStorageRoot(base), 'student-uploads');
           await fs.mkdir(dir, { recursive: true });
           cb(null, dir);
         },
