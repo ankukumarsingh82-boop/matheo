@@ -6,7 +6,7 @@
 //    - Azure Container Registry (ACR)
 //    - Azure Container Apps Environment + Container App (backend NestJS)
 //    - PostgreSQL Flexible Server 16 + 'mathema' database
-//    - Azure Cache for Redis (Basic C0 — PoC)
+//    - Azure Managed Redis (Balanced_B0 — PoC)
 //    - Azure Key Vault (secrets: DB url, Redis key, JWT secrets, LLM keys)
 //    - Azure Static Web App (frontend Vite SPA)
 //    - Azure OpenAI account (opt-in — provisionAzureOpenAi=true)
@@ -199,16 +199,24 @@ resource pgDatabase 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12
   properties: { charset: 'UTF8', collation: 'en_US.utf8' }
 }
 
-// ---------- Redis ----------
+// ---------- Azure Managed Redis ----------
 
-resource redis 'Microsoft.Cache/redis@2024-03-01' = {
+resource redis 'Microsoft.Cache/redisEnterprise@2025-04-01' = {
   name: redisName
   location: location
+  sku: {
+    name: 'Balanced_B0'
+  }
   properties: {
-    sku: { name: 'Basic', family: 'C', capacity: 0 }
-    enableNonSslPort: false
     minimumTlsVersion: '1.2'
-    redisVersion: '6'
+  }
+}
+
+resource redisDatabase 'Microsoft.Cache/redisEnterprise/databases@2025-04-01' = {
+  parent: redis
+  name: 'default'
+  properties: {
+    clientProtocol: 'Encrypted'
   }
 }
 
@@ -271,7 +279,7 @@ resource kvRedisUrl 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: keyVault
   name: 'redis-url'
   properties: {
-    value: 'rediss://:${redis.listKeys().primaryKey}@${redis.properties.hostName}:${redis.properties.sslPort}'
+    value: 'rediss://:${redisDatabase.listKeys().primaryKey}@${redis.properties.hostName}:${redisDatabase.properties.port}'
   }
 }
 
@@ -372,7 +380,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat([
             { name: 'NODE_ENV',            value: 'production' }
             { name: 'PORT',                value: '4000' }
-            { name: 'APP_URL',             value: 'https://${backendApp.properties.configuration.ingress.fqdn}' }
+            { name: 'APP_URL',             value: 'https://${backendAppName}.${containerEnv.properties.defaultDomain}' }
             { name: 'DATABASE_URL',        secretRef: 'database-url' }
             { name: 'REDIS_URL',           secretRef: 'redis-url' }
             { name: 'JWT_ACCESS_SECRET',   secretRef: 'jwt-access-secret' }
@@ -400,7 +408,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             // https:// 필수 — http 로 가면 ACA ingress 가 301 redirect 하고 Node fetch 가
             // redirect 시 POST→GET 으로 메서드 변환해 Python /solve 가 405 반환. ACA 내부
             // 호출도 TLS 자동 인증서 발급되므로 https 가 정상 경로.
-            { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperApp.properties.configuration.ingress.fqdn}' }
+            { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperAppName}.${containerEnv.properties.defaultDomain}' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '600000' }
             { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }
