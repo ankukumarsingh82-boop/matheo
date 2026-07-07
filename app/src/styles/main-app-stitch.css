@@ -4063,3 +4063,100 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--p-border);
 }
+
+/* Dev-only: force laptop layout when VITE_FORCE_DESKTOP_LAYOUT=true (narrow Cursor browser panel). */
+.edvera-main-app.force-desktop-layout .mathema-viewport {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.edvera-main-app.force-desktop-layout .mathema-viewport,
+.edvera-main-app.force-desktop-layout .mathema-workspace,
+.edvera-main-app.force-desktop-layout .mathema-stage {
+  width: 100%;
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 100dvh;
+}
+
+.edvera-main-app.force-desktop-layout .mathema-workspace {
+  padding: 24px;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-rail {
+  display: flex;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-mobile-nav {
+  display: none;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-classic-topbar {
+  display: flex;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-classic-topbar__mobilebrand {
+  display: none;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-classic-topbar__search,
+.edvera-main-app.force-desktop-layout .stitch-classic-topbar__icon--desktop,
+.edvera-main-app.force-desktop-layout .stitch-classic-rail {
+  display: flex;
+}
+
+.edvera-main-app.force-desktop-layout .app-screen__content {
+  margin-left: calc(var(--stitch-rail-width) + 24px);
+  margin-right: auto;
+  max-width: none;
+  padding: 8px 20px 44px 0;
+  width: min(var(--stitch-content-max-current), calc(100% - var(--stitch-rail-width) - 56px));
+}
+
+.edvera-main-app.force-desktop-layout .stitch-curriculum-layout {
+  grid-template-columns: 1fr;
+}
+
+.edvera-main-app.force-desktop-layout .stitch-curriculum-layout__aside {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.edvera-main-app.force-desktop-layout .stitch-curriculum-layout__modules {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.edvera-main-app.force-desktop-layout .stitch-dashboard-grid,
+.edvera-main-app.force-desktop-layout .stitch-generated-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(248px, 304px);
+}
+
+.edvera-main-app.force-desktop-layout .stitch-solver-grid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.96fr);
+}
+
+.edvera-main-app.force-desktop-layout .stitch-notes-layout {
+  grid-template-columns: minmax(224px, 278px) minmax(0, 1fr);
+}
+
+.edvera-main-app.force-desktop-layout .stitch-mocks-grid {
+  grid-template-columns: minmax(248px, 312px) minmax(0, 1fr);
+}
+
+.edvera-main-app.force-desktop-layout .stitch-dashboard-hero {
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 360px);
+}
+
+.edvera-main-app.force-desktop-layout .student-class-layout {
+  grid-template-columns: minmax(270px, 300px) minmax(0, 1fr) minmax(290px, 340px);
+  grid-template-areas: none;
+}
+
+.edvera-main-app.force-desktop-layout .student-class-hub {
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 360px);
+}
