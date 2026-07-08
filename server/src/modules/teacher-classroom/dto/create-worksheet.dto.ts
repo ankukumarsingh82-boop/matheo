@@ -40,8 +40,7 @@ export class WorksheetQuestionInputDto {
   marks?: number;
 
   @IsOptional()
-  @IsObject()
-  options?: Record<string, unknown>;
+  options?: unknown;
 
   @IsOptional()
   @IsObject()

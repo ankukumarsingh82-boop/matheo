@@ -39,6 +39,7 @@ import { KbQuickCanonicalRepository } from '../kb/kb-quick-canonical.repository'
 import type { KbChapterSelection } from '../kb/kb.types';
 import {
   buildQuickWorksheetTitle,
+  normalizeQuestionOptionsForStorage,
   parseWorksheetQuestionOptions,
 } from './worksheet-question-options';
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
@@ -579,28 +580,37 @@ export class TeacherClassroomService {
     const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;
     const chapterLabel = this.formatQuickChapterLabel(dto, chapterSelections);
     const questions = planned.sections.flatMap((section) =>
-      section.questions.map((question) => ({
-        position: question.position,
-        kind: this.mapQuickQuestionKind(question.questionType as QuickSectionQuestionType),
-        questionRef: question.kbQuestionId,
-        prompt: question.prompt,
-        answer: question.answer,
-        marks: question.marks,
-        options: this.jsonValue(question.options),
-        solution: this.jsonValue(question.subQuestions),
-        sourceLabel: dto.bookTitle ?? 'KB',
-        metadata: this.jsonValue({
-          mode: 'quick',
-          sectionId: section.id,
-          sectionLabel: section.label,
-          questionType: question.questionType,
-          primaryConcept: question.primaryConcept,
-          bloomLevel: question.bloomLevel,
-          difficulty: question.difficulty,
-          chapterNumber: question.chapterNumber,
-          ...question.metadata,
-        }),
-      })),
+      section.questions.map((question) => {
+        const kind = this.mapQuickQuestionKind(question.questionType as QuickSectionQuestionType);
+        const normalized = normalizeQuestionOptionsForStorage(
+          question.options,
+          question.prompt,
+          question.questionType,
+          kind,
+        );
+        return {
+          position: question.position,
+          kind,
+          questionRef: question.kbQuestionId,
+          prompt: normalized.prompt,
+          answer: question.answer,
+          marks: question.marks,
+          options: this.jsonValue(normalized.options),
+          solution: this.jsonValue(question.subQuestions),
+          sourceLabel: dto.bookTitle ?? 'KB',
+          metadata: this.jsonValue({
+            mode: 'quick',
+            sectionId: section.id,
+            sectionLabel: section.label,
+            questionType: question.questionType,
+            primaryConcept: question.primaryConcept,
+            bloomLevel: question.bloomLevel,
+            difficulty: question.difficulty,
+            chapterNumber: question.chapterNumber,
+            ...question.metadata,
+          }),
+        };
+      }),
     );
 
     const worksheet = await this.prisma.$transaction(async (tx) => {
@@ -699,7 +709,12 @@ export class TeacherClassroomService {
 
     const meta = (question.metadata ?? {}) as Record<string, unknown>;
     const questionType = String(meta.questionType ?? (question.kind === 'MCQ' ? 'mcq' : 'short_answer'));
-    const options = parseWorksheetQuestionOptions(question.options, question.prompt, questionType);
+    const options = parseWorksheetQuestionOptions(
+      question.options,
+      question.prompt,
+      questionType,
+      question.kind,
+    );
 
     const current = {
       id: question.id,
@@ -788,22 +803,33 @@ export class TeacherClassroomService {
       : null;
 
     const questionRows = extractedQuestions
-      ? extractedQuestions.questions.map((question, index) => ({
-          position: index,
-          kind: question.questionType === 'mcq' ? WorksheetQuestionKind.MCQ : WorksheetQuestionKind.FREE_RESPONSE,
-          questionRef: null,
-          prompt: question.body,
-          answer: null,
-          marks: question.marks ?? null,
-          options: this.jsonValue(question.options?.length ? { choices: question.options } : null),
-          solution: Prisma.JsonNull,
-          sourceLabel: savedUpload?.fileName ?? null,
-          metadata: this.jsonValue({
-            sectionId: question.sectionId,
-            questionType: question.questionType,
-            extracted: true,
-          }),
-        }))
+      ? extractedQuestions.questions.map((question, index) => {
+          const kind = question.questionType === 'mcq'
+            ? WorksheetQuestionKind.MCQ
+            : WorksheetQuestionKind.FREE_RESPONSE;
+          const normalized = normalizeQuestionOptionsForStorage(
+            question.options?.length ? { choices: question.options } : null,
+            question.body,
+            question.questionType,
+            kind,
+          );
+          return {
+            position: index,
+            kind,
+            questionRef: null,
+            prompt: normalized.prompt,
+            answer: null,
+            marks: question.marks ?? null,
+            options: this.jsonValue(normalized.options),
+            solution: Prisma.JsonNull,
+            sourceLabel: savedUpload?.fileName ?? null,
+            metadata: this.jsonValue({
+              sectionId: question.sectionId,
+              questionType: question.questionType,
+              extracted: true,
+            }),
+          };
+        })
       : this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
           ...question,
           position: index,
@@ -1958,18 +1984,29 @@ export class TeacherClassroomService {
   private normalizeWorksheetQuestions(questions: WorksheetQuestionInputDto[]) {
     return [...questions]
       .sort((a, b) => a.position - b.position)
-      .map((question, index) => ({
-        position: index,
-        kind: question.kind ?? WorksheetQuestionKind.FREE_RESPONSE,
-        questionRef: question.questionRef,
-        prompt: question.prompt.trim(),
-        answer: question.answer,
-        marks: question.marks,
-        options: this.jsonValue(question.options),
-        solution: this.jsonValue(question.solution),
-        sourceLabel: question.sourceLabel,
-        metadata: this.jsonValue(question.metadata),
-      }));
+      .map((question, index) => {
+        const meta = (question.metadata ?? {}) as Record<string, unknown>;
+        const questionType = meta.questionType ? String(meta.questionType) : undefined;
+        const normalized = normalizeQuestionOptionsForStorage(
+          question.options,
+          question.prompt.trim(),
+          questionType,
+          question.kind,
+        );
+
+        return {
+          position: index,
+          kind: question.kind ?? WorksheetQuestionKind.FREE_RESPONSE,
+          questionRef: question.questionRef,
+          prompt: normalized.prompt,
+          answer: question.answer,
+          marks: question.marks,
+          options: this.jsonValue(normalized.options ?? question.options ?? undefined),
+          solution: this.jsonValue(question.solution),
+          sourceLabel: question.sourceLabel,
+          metadata: this.jsonValue(question.metadata),
+        };
+      });
   }
 
   private normalizeLessonPlanBlocks(blocks: LessonPlanBlockInputDto[]) {

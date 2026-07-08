@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import type { WorksheetDraft, WorksheetQuestion } from '@prisma/client';
+import { parseWorksheetQuestionOptions } from './worksheet-question-options';
 
 type SectionMeta = {
   id: string;
@@ -48,6 +49,31 @@ export class WorksheetPdfService {
     doc.moveDown(1);
     doc.fillColor('#000');
 
+    const renderQuestion = (question: WorksheetQuestion, index: number, sectionType?: string) => {
+      const meta = (question.metadata ?? {}) as Record<string, unknown>;
+      const questionType = String(meta.questionType ?? sectionType ?? question.kind ?? '');
+      const mcqOptions = parseWorksheetQuestionOptions(
+        question.options,
+        question.prompt,
+        questionType,
+        question.kind,
+      );
+
+      doc.text(`${index + 1}. ${question.prompt}`, { width: 500 });
+      if (mcqOptions?.length) {
+        doc.moveDown(0.2);
+        mcqOptions.forEach((option) => {
+          doc.fontSize(10).text(`   ${option.key}) ${option.text}`, { width: 480 });
+        });
+        doc.fontSize(11);
+      }
+      if (question.marks != null) {
+        doc.fontSize(9).fillColor('#666').text(`[${question.marks} mark${question.marks === 1 ? '' : 's'}]`, { align: 'right' });
+        doc.fillColor('#000').fontSize(11);
+      }
+      doc.moveDown(0.4);
+    };
+
     if (sections.length) {
       for (const section of sections) {
         const sectionQuestions = worksheet.questions.filter((question) => {
@@ -64,19 +90,13 @@ export class WorksheetPdfService {
         doc.moveDown(0.5);
         doc.fillColor('#000').fontSize(11);
         sectionQuestions.forEach((question, index) => {
-          doc.text(`${index + 1}. ${question.prompt}`, { width: 500 });
-          if (question.marks != null) {
-            doc.fontSize(9).fillColor('#666').text(`[${question.marks} mark${question.marks === 1 ? '' : 's'}]`, { align: 'right' });
-            doc.fillColor('#000').fontSize(11);
-          }
-          doc.moveDown(0.4);
+          renderQuestion(question, index, section.questionType);
         });
         doc.moveDown(0.8);
       }
     } else {
       worksheet.questions.forEach((question, index) => {
-        doc.text(`${index + 1}. ${question.prompt}`, { width: 500 });
-        doc.moveDown(0.4);
+        renderQuestion(question, index);
       });
     }
 

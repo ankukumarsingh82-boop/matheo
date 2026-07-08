@@ -1,0 +1,70 @@
+import {
+  normalizeQuestionOptionsForStorage,
+  parseWorksheetQuestionOptions,
+} from './worksheet-question-options';
+
+describe('parseWorksheetQuestionOptions', () => {
+  const kbOptions = [
+    { key: 'A', text: '$24$' },
+    { key: 'B', text: '$12$' },
+    { key: 'C', text: '$36$' },
+    { key: 'D', text: '$48$' },
+  ];
+
+  it('parses KB array format', () => {
+    expect(parseWorksheetQuestionOptions(kbOptions, 'Pick one', 'mcq')).toEqual(kbOptions);
+  });
+
+  it('parses choices wrapper', () => {
+    expect(parseWorksheetQuestionOptions({ choices: kbOptions }, 'Pick one', 'mcq')).toEqual(kbOptions);
+  });
+
+  it('parses option_text rows', () => {
+    expect(
+      parseWorksheetQuestionOptions(
+        [
+          { option: 'A', option_text: 'First' },
+          { option: 'B', option_text: 'Second' },
+          { option: 'C', option_text: 'Third' },
+          { option: 'D', option_text: 'Fourth' },
+        ],
+        'Pick one',
+        'mcq',
+      ),
+    ).toEqual([
+      { key: 'A', text: 'First' },
+      { key: 'B', text: 'Second' },
+      { key: 'C', text: 'Third' },
+      { key: 'D', text: 'Fourth' },
+    ]);
+  });
+
+  it('extracts options from body when options field is empty', () => {
+    const body = 'What is 2+2?\n(A) 3\n(B) 4\n(C) 5\n(D) 6';
+    expect(parseWorksheetQuestionOptions(null, body, 'mcq')).toEqual([
+      { key: 'A', text: '3' },
+      { key: 'B', text: '4' },
+      { key: 'C', text: '5' },
+      { key: 'D', text: '6' },
+    ]);
+  });
+
+  it('treats MCQ kind as mcq for body extraction', () => {
+    const body = 'Find x.\n(A) 1\n(B) 2\n(C) 3\n(D) 4';
+    expect(parseWorksheetQuestionOptions(null, body, undefined, 'MCQ')).toHaveLength(4);
+  });
+});
+
+describe('normalizeQuestionOptionsForStorage', () => {
+  it('stores MCQ options in choices format', () => {
+    const result = normalizeQuestionOptionsForStorage(
+      [{ key: 'A', text: 'One' }, { key: 'B', text: 'Two' }],
+      'Pick one',
+      'mcq',
+      'MCQ',
+    );
+    expect(result.options).toEqual({
+      choices: [{ key: 'A', text: 'One' }, { key: 'B', text: 'Two' }],
+    });
+  });
+});

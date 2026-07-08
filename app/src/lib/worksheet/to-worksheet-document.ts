@@ -41,8 +41,13 @@ function resolveQuestionType(question: WorksheetQuestion, sectionType?: string):
   return MATHEO_TO_REFERENCE_TYPE[raw] ?? 'short_answer';
 }
 
-function parseOptions(options: unknown, prompt?: string, questionType?: string) {
-  return parseWorksheetQuestionOptions(options, prompt, questionType);
+function parseOptions(
+  options: unknown,
+  prompt?: string,
+  questionType?: string,
+  kind?: string,
+) {
+  return parseWorksheetQuestionOptions(options, prompt, questionType, kind);
 }
 
 function parseSolutionSteps(solution: unknown): string[] {
@@ -77,7 +82,8 @@ function questionToSnapshot(
 ): WorksheetQuestionSnapshot {
   const questionType = resolveQuestionType(question, sectionType);
   const meta = (question.metadata ?? {}) as Record<string, unknown>;
-  const options = parseOptions(question.options, question.prompt, questionType);
+  const rawQuestionType = String(meta.questionType ?? sectionType ?? question.kind ?? '');
+  const options = parseOptions(question.options, question.prompt, rawQuestionType, question.kind);
 
   return {
     id: question.id ?? `q-${question.position}`,

@@ -1,5 +1,69 @@
 import type { WorksheetQuestionOption } from './worksheet-document';
 
+function optionTextFromRow(row: Record<string, unknown>): string {
+  const optionField = row.option;
+  const optionIsLetter =
+    typeof optionField === 'string' && /^[A-D]$/i.test(optionField.trim());
+
+  const candidates = [
+    row.text,
+    row.option_text,
+    row.optionText,
+    row.content,
+    row.description,
+    row.label,
+    row.value,
+    row.body,
+    !optionIsLetter ? optionField : undefined,
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate == null) continue;
+    const text = String(candidate).trim();
+    if (text) return text;
+  }
+
+  return '';
+}
+
+function optionKeyFromRow(row: Record<string, unknown>, index: number): string {
+  const key = row.key ?? row.option_key ?? row.optionKey;
+  if (typeof key === 'string' && key.trim()) return key.trim().toUpperCase();
+
+  const optionField = row.option;
+  if (typeof optionField === 'string' && /^[A-D]$/i.test(optionField.trim())) {
+    return optionField.trim().toUpperCase();
+  }
+
+  return String.fromCharCode(65 + index);
+}
+
+function letterFromObjectKey(key: string): string | null {
+  const optionMatch = key.match(/^option[_\s-]?([a-d])$/i)?.[1];
+  if (optionMatch) return optionMatch.toUpperCase();
+  if (/^[a-d]$/i.test(key)) return key.toUpperCase();
+  if (/^[0-3]$/.test(key)) return String.fromCharCode(65 + Number(key));
+  return null;
+}
+
+function parseOptionsFromMultilineString(value: string): WorksheetQuestionOption[] | undefined {
+  const lines = value
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length < 2) return undefined;
+
+  const options = lines
+    .map((line, index) => {
+      const match = line.match(/^[([]?([A-D])[)\].]?\s*(.+)$/i);
+      if (match) return { key: match[1].toUpperCase(), text: match[2].trim() };
+      return { key: String.fromCharCode(65 + index), text: line };
+    })
+    .filter((row) => row.text);
+
+  return options.length >= 2 ? options.slice(0, 4) : undefined;
+}
+
 function parseOptionsValue(options: unknown): WorksheetQuestionOption[] | undefined {
   if (!options) return undefined;
 
@@ -9,50 +73,53 @@ function parseOptionsValue(options: unknown): WorksheetQuestionOption[] | undefi
     try {
       return parseOptionsValue(JSON.parse(trimmed));
     } catch {
-      return undefined;
+      return parseOptionsFromMultilineString(trimmed);
     }
   }
 
   if (Array.isArray(options)) {
-    return options
+    const parsed = options
       .map((entry, index) => {
         if (typeof entry === 'string') {
-          const match = entry.match(/^([A-D])[.)]\s*(.+)$/i);
+          const match = entry.match(/^[([]?([A-D])[)\].]?\s*(.+)$/i);
           if (match) return { key: match[1].toUpperCase(), text: match[2].trim() };
-          return { key: String.fromCharCode(65 + index), text: entry };
+          return { key: String.fromCharCode(65 + index), text: entry.trim() };
         }
         if (Array.isArray(entry) && entry.length >= 2) {
-          return { key: String(entry[0]).toUpperCase(), text: String(entry[1]) };
+          return { key: String(entry[0]).toUpperCase(), text: String(entry[1]).trim() };
         }
         if (entry && typeof entry === 'object') {
           const row = entry as Record<string, unknown>;
-          const text = String(row.text ?? row.label ?? row.value ?? row.option ?? row.body ?? '');
+          const text = optionTextFromRow(row);
           if (!text) return null;
           return {
-            key: String(row.key ?? row.option_key ?? String.fromCharCode(65 + index)).toUpperCase(),
+            key: optionKeyFromRow(row, index),
             text,
           };
         }
         return null;
       })
       .filter((row): row is WorksheetQuestionOption => Boolean(row?.text));
+
+    return parsed.length ? parsed : undefined;
   }
 
   if (typeof options === 'object' && options !== null) {
     const obj = options as Record<string, unknown>;
     if (Array.isArray(obj.choices)) return parseOptionsValue(obj.choices);
     if (Array.isArray(obj.options)) return parseOptionsValue(obj.options);
+    if (Array.isArray(obj.items)) return parseOptionsValue(obj.items);
 
     const entries = Object.entries(obj).flatMap(([key, value]) => {
       if (typeof value === 'string') {
-        const letter = key.match(/^option[_\s-]?([a-d])$/i)?.[1] ?? (/^[a-d]$/i.test(key) ? key : null);
-        return letter ? [[letter.toUpperCase(), value] as const] : [[key.toUpperCase(), value] as const];
+        const letter = letterFromObjectKey(key);
+        return [[(letter ?? key).toUpperCase(), value] as const];
       }
       if (value && typeof value === 'object' && !Array.isArray(value)) {
         const nested = value as Record<string, unknown>;
-        const text = String(nested.text ?? nested.label ?? nested.value ?? '');
+        const text = optionTextFromRow(nested);
         if (!text) return [];
-        const letter = key.match(/^option[_\s-]?([a-d])$/i)?.[1] ?? (/^[a-d]$/i.test(key) ? key : null);
+        const letter = letterFromObjectKey(key);
         return [[(letter ?? key).toUpperCase(), text] as const];
       }
       return [];
@@ -64,6 +131,11 @@ function parseOptionsValue(options: unknown): WorksheetQuestionOption[] | undefi
   }
 
   return undefined;
+}
+
+export function isMcqQuestionType(questionType?: string | null, kind?: string | null): boolean {
+  const raw = String(questionType ?? kind ?? '').toLowerCase();
+  return raw === 'mcq';
 }
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
@@ -90,11 +162,12 @@ export function parseWorksheetQuestionOptions(
   options: unknown,
   prompt?: string | null,
   questionType?: string | null,
+  kind?: string | null,
 ): WorksheetQuestionOption[] | undefined {
   const parsed = parseOptionsValue(options);
   if (parsed?.length) return parsed;
 
-  const isMcq = String(questionType ?? '').toLowerCase() === 'mcq';
+  const isMcq = isMcqQuestionType(questionType, kind);
   if (!isMcq || !prompt?.trim()) return undefined;
 
   const extracted = extractMcqOptionsFromBody(prompt);
