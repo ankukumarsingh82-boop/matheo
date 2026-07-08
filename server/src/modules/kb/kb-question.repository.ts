@@ -23,6 +23,10 @@ export class KbQuestionRepository {
     }
   }
 
+  isEnabled(): boolean {
+    return this.kbDb.isEnabled();
+  }
+
   async fetchLibraryBooks(classLevel?: string, subject?: string): Promise<KbLibraryBook[]> {
     this.assertEnabled();
     const filters: string[] = [
