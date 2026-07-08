@@ -51,6 +51,11 @@ export default function WorksheetDetailView({
     setDraft(nextDoc);
   }, [initialWorksheet]);
 
+  useEffect(() => {
+    if (!publishOpen) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [publishOpen]);
+
   const metadata = (worksheet.metadata ?? {}) as Record<string, unknown>;
   const validation = metadata.validation as
     | { warnings?: string[]; passed?: boolean }
@@ -313,7 +318,13 @@ export default function WorksheetDetailView({
         worksheetTitle={doc.title}
       />
 
-      <div className="teacher-action-group">
+      <section className="ws-publish-section">
+        <div>
+          <h3 className="ws-publish-section__title">Ready to publish?</h3>
+          <p className="ws-publish-section__hint">
+            Students will receive this worksheet as a class assignment. You can confirm marks on the next step.
+          </p>
+        </div>
         <button
           className="teacher-button"
           disabled={saving || !worksheet.questions.length}
@@ -323,7 +334,7 @@ export default function WorksheetDetailView({
           <Send size={16} />
           Publish to class
         </button>
-      </div>
+      </section>
 
       <PublishMarksModal
         classId={classId}

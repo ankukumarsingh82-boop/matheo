@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { apiErrorMessage } from '../../../lib/api';
 import MathText from '../../MathText';
 import {
   fetchWorksheetPublishPrep,
@@ -67,22 +69,36 @@ export default function PublishMarksModal({
   if (!open) return null;
 
   const data = prep.data as WorksheetPublishPrep | undefined;
+  const prepError = prep.error ? apiErrorMessage(prep.error) : null;
+  const publishError = publish.error ? apiErrorMessage(publish.error) : null;
 
-  return (
-    <div className="teacher-modal-backdrop" role="dialog" aria-modal="true">
-      <div className="teacher-modal teacher-modal--wide">
+  return createPortal(
+    <div className="teacher-modal-backdrop" role="presentation">
+      <div
+        aria-labelledby="publish-marks-title"
+        aria-modal="true"
+        className="teacher-modal teacher-modal--wide"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+      >
         <header className="teacher-modal__header">
           <div>
-            <h2>Confirm marks before publish</h2>
+            <h2 id="publish-marks-title">Confirm marks before publish</h2>
             <p className="teacher-muted">{data?.title ?? 'Loading worksheet…'}</p>
           </div>
           <button className="teacher-modal__close" onClick={onClose} type="button">×</button>
         </header>
 
         {prep.isLoading ? <div className="teacher-modal__body">Loading questions…</div> : null}
-        {prep.error ? (
+        {prepError ? (
           <div className="teacher-modal__body teacher-error">
-            Could not load publish prep. Try again.
+            Could not load publish prep: {prepError}
+          </div>
+        ) : null}
+
+        {publishError ? (
+          <div className="teacher-modal__body teacher-error">
+            Could not publish: {publishError}
           </div>
         ) : null}
 
@@ -157,6 +173,7 @@ export default function PublishMarksModal({
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
