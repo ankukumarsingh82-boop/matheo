@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { ClassLayout } from '../../components/student/ClassLayout';
 import { EmptyState } from '../../components/main/AppScaffold';
 import MathText from '../../components/MathText';
 import StudentGradingReport from '../../components/student/StudentGradingReport';
