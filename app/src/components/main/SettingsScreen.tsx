@@ -127,7 +127,9 @@ export function SettingsScreen({ embedded = false }: { embedded?: boolean }) {
 
   const page = (
     <>
-      <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
+      {!embedded ? (
+        <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
+      ) : null}
 
       <PageIntro title="Settings" description="Manage profile details, privacy controls, exports, and account actions." />
 

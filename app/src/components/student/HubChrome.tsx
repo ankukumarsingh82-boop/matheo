@@ -1,5 +1,5 @@
-import { CircleHelp, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, CircleHelp, Settings } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
@@ -9,15 +9,26 @@ const SUPPORT_EMAIL = 'support@edvera.app';
 
 export function HubChrome() {
   const navigate = useNavigate();
+  const location = useLocation();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const initials = getInitials(me.data?.name);
+  const showBack = location.pathname !== '/app';
 
   return (
     <header className="student-hub-chrome">
-      <button className="student-hub-chrome__brand" onClick={() => navigate('/app')} type="button">
-        <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
-        <span>Vedora</span>
-      </button>
+      <div className="student-hub-chrome__leading">
+        {showBack ? (
+          <button className="student-hub-chrome__back" onClick={() => navigate('/app')} type="button">
+            <ArrowLeft size={18} />
+            <span>Back to classes</span>
+          </button>
+        ) : (
+          <button className="student-hub-chrome__brand" onClick={() => navigate('/app')} type="button">
+            <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
+            <span>Vedora</span>
+          </button>
+        )}
+      </div>
 
       <div className="student-hub-chrome__actions">
         <button

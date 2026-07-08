@@ -44,7 +44,9 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
 
   const page = (
     <>
-      <AppTopBar contextIcon={<Settings size={12} />} contextLabel="Profile and account" name={userName} />
+      {!embedded ? (
+        <AppTopBar contextIcon={<Settings size={12} />} contextLabel="Profile and account" name={userName} />
+      ) : null}
 
       <PageIntro title="Me" description="Account, study rhythm, installs, and shortcuts in one place." />
 

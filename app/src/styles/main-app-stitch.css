@@ -4069,6 +4069,62 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  background:
+    radial-gradient(circle at top right, rgba(15, 99, 83, 0.12), transparent 34%),
+    linear-gradient(180deg, #fdfbf7 0%, var(--app-bg) 58%, #f3efe5 100%);
+  color: var(--app-text);
+}
+
+.edvera-main-app .student-hub-shell .app-screen {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+  padding-bottom: 44px;
+}
+
+.edvera-main-app .student-hub-shell .app-screen__content {
+  margin-left: 0;
+  margin-right: auto;
+  max-width: min(1100px, 100%);
+  padding: 8px 18px 44px;
+  width: 100%;
+}
+
+.edvera-main-app .student-hub-shell .app-brand-logo {
+  height: 28px;
+  width: auto;
+}
+
+.edvera-main-app .student-hub-shell .app-me-shell {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+}
+
+.edvera-main-app .student-hub-shell .app-me-hero,
+.edvera-main-app .student-hub-shell .ui-card,
+.edvera-main-app .student-hub-shell .app-mentor-card {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.edvera-main-app .student-hub-shell .stitch-page-header h1,
+.edvera-main-app .student-hub-shell .app-me-hero__title,
+.edvera-main-app .student-hub-shell .app-setting-row__title,
+.edvera-main-app .student-hub-shell .app-shortcut-card__title {
+  color: var(--app-text);
+}
+
+.edvera-main-app .student-hub-shell .app-profile-card__email,
+.edvera-main-app .student-hub-shell .app-setting-row__description,
+.edvera-main-app .student-hub-shell .stitch-page-header p,
+.edvera-main-app .student-hub-shell .app-shortcut-card__description,
+.edvera-main-app .student-hub-shell .app-mentor-card__meta {
+  color: var(--app-text-soft);
+}
+
+@media (max-width: 1023px) {
+  .edvera-main-app .student-hub-shell .app-me-shell {
+    grid-template-columns: 1fr;
+  }
 }
 
 .edvera-main-app .student-hub-chrome {
@@ -4079,6 +4135,25 @@
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.edvera-main-app .student-hub-chrome__leading {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+}
+
+.edvera-main-app .student-hub-chrome__back {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(70, 72, 212, 0.12);
+  border-radius: 999px;
+  color: var(--app-text);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 8px;
+  padding: 10px 14px;
 }
 
 .edvera-main-app .student-hub-chrome__brand {
