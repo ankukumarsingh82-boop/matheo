@@ -793,7 +793,7 @@ export class AuthService {
       `${REFRESH_FINGERPRINT_NAMESPACE}${jti}`,
       this.refreshTokenFingerprint(ctx),
       refreshTtlSeconds,
-    );
+    ).catch(() => undefined);
 
     return { accessToken, refreshToken };
   }

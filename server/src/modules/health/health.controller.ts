@@ -31,8 +31,15 @@ export class HealthController {
     const checks: Record<string, 'ok' | string> = {};
     try { await this.prisma.$queryRaw`SELECT 1`; checks.db = 'ok'; }
     catch (e) { checks.db = (e as Error).message; }
-    try { await this.redis.get('health:ping'); checks.redis = 'ok'; }
-    catch (e) { checks.redis = (e as Error).message; }
+    try {
+      await Promise.race([
+        this.redis.get('health:ping'),
+        new Promise<null>((_, reject) =>
+          setTimeout(() => reject(new Error('redis ping timed out')), 2_000),
+        ),
+      ]);
+      checks.redis = 'ok';
+    } catch (e) { checks.redis = (e as Error).message; }
     const ready = checks.db === 'ok' && checks.redis === 'ok';
     return { status: ready ? 'ready' : 'degraded', checks, time: new Date().toISOString() };
   }

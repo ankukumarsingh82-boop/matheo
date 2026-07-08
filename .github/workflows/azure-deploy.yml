@@ -172,13 +172,6 @@ jobs:
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
             --set-env-vars "$ENV_VARS"
 
-      - name: Keep a single active backend revision
-        run: |
-          az containerapp revision set-mode \
-            --name "$BACKEND_APP" \
-            --resource-group "$RESOURCE_GROUP" \
-            --mode single
-
       - name: Wait for health
         run: |
           FQDN=$(az containerapp show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" \
@@ -196,6 +189,13 @@ jobs:
           echo "::error::Backend did not become healthy in time"
           az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
+
+      - name: Keep a single active backend revision
+        run: |
+          az containerapp revision set-mode \
+            --name "$BACKEND_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --mode single
 
   deploy-math-helper:
     needs: changes
