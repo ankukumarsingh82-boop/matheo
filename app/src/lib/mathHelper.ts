@@ -283,6 +283,7 @@ export type AssessmentAnswerResponse = {
   attemptNo: number;
   maxAttempts: number;
   locked: boolean;
+  hintUsed?: boolean;
   hintTier?: string | null;
   solutionReveal?: unknown;
   correctOptionIndex?: number;

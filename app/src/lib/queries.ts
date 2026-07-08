@@ -546,6 +546,12 @@ export type StudentClassPortal = {
     publishedAt: string | null;
     fileUrl: string | null;
     fileName: string | null;
+    questions: Array<{
+      position: number;
+      prompt: string;
+      marks: number | null;
+      sourceLabel: string | null;
+    }>;
     submission: {
       id: string;
       status: string;

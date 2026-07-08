@@ -124,7 +124,7 @@ function buildSolveSteps(data: MathHelperSolveResponse) {
   );
 }
 
-export function MathHelperScreen() {
+export function MathHelperScreen({ embedded = false }: { embedded?: boolean }) {
   const storedSession = loadStoredSolveSession();
   const [classLevel, setClassLevel] = useState(storedSession?.classLevel ?? 12);
   const [question, setQuestion] = useState(storedSession?.question ?? '');
@@ -338,8 +338,7 @@ export function MathHelperScreen() {
   const pendingUploadResults = Math.max((uploadExpectedCount ?? 0) - solveResults.length, 0);
   const expectedResultCount = uploadExpectedCount ?? solveResults.length;
 
-  return (
-    <AppScaffold className="stitch-shell--solver" footer={<TabBar />}>
+  const page = (
       <div className="stitch-page stitch-solver-page">
         <header className="stitch-page-header">
           <h1>Solve</h1>
@@ -573,6 +572,13 @@ export function MathHelperScreen() {
 
         <TutorChatPanel question={question} sessionKey={solveVersion} solveResult={solveResult} />
       </div>
+  );
+
+  if (embedded) return page;
+
+  return (
+    <AppScaffold className="stitch-shell--solver" footer={<TabBar />}>
+      {page}
     </AppScaffold>
   );
 }

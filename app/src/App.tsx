@@ -175,8 +175,8 @@ export default function App() {
           <Route path="/" element={<Navigate to="/app" replace />} />
           <Route path="/student" element={<Navigate to="/app" replace />} />
           <Route path="/parent" element={<Navigate to="/app" replace />} />
-          <Route path="/learn" element={<Navigate to="/app/learn" replace />} />
-          <Route path="/learn/:code" element={<LegacyLessonRedirect />} />
+          <Route path="/learn" element={<Navigate to="/app" replace />} />
+          <Route path="/learn/:code" element={<Navigate to="/app" replace />} />
           <Route path="/settings" element={<Navigate to="/app/me/settings" replace />} />
           <Route path="/app-legacy" element={<Navigate to="/app" replace />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
@@ -185,11 +185,6 @@ export default function App() {
       <ToastHost />
     </>
   );
-}
-
-function LegacyLessonRedirect() {
-  const code = useLocation().pathname.split('/').pop() || '';
-  return <Navigate to={`/app/learn/${code}`} replace />;
 }
 
 function LegacyTeacherClassRedirect() {

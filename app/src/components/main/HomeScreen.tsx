@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
   Bot,
   Clock3,
   Flame,
@@ -38,13 +37,6 @@ export function HomeScreen() {
   const spotlightClass = classPreview[0] ?? null;
 
   const launchTiles = [
-    {
-      key: 'curriculum',
-      title: 'Curriculum',
-      subtitle: 'Continue your chapter map',
-      icon: BookOpen,
-      action: () => navigate('/app/learn'),
-    },
     {
       key: 'drop-question',
       title: 'Drop a question',

@@ -73,7 +73,7 @@ function backendMessage(error: any) {
   return typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : message;
 }
 
-export function MocksScreen() {
+export function MocksScreen({ embedded = false, basePath = '/app/mocks' }: { embedded?: boolean; basePath?: string }) {
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
   const [weeklyClassLevel, setWeeklyClassLevel] = useState(10);
@@ -105,7 +105,7 @@ export function MocksScreen() {
         setMessage('Not enough practice data yet for a weekly adaptive test. Keep studying and try again.');
         return;
       }
-      navigate(`/app/mocks/generated?sessionId=${session.sessionId}`, {
+      navigate(`${basePath}/generated?sessionId=${session.sessionId}`, {
         state: { sessionId: session.sessionId, source: 'weekly' },
       });
     },
@@ -124,7 +124,7 @@ export function MocksScreen() {
     }),
     onSuccess: (session) => {
       setMessage(null);
-      navigate(`/app/mocks/generated?sessionId=${session.sessionId}`, {
+      navigate(`${basePath}/generated?sessionId=${session.sessionId}`, {
         state: { sessionId: session.sessionId, source: 'chapter' },
       });
     },
@@ -173,8 +173,7 @@ export function MocksScreen() {
     return { path, points };
   }, [chartRows]);
 
-  return (
-    <AppScaffold footer={<TabBar />}>
+  const page = (
       <div className="stitch-page stitch-mocks-page">
         <header className="stitch-page-header stitch-mocks-header">
           <div>
@@ -260,7 +259,7 @@ export function MocksScreen() {
                 <button
                   key={result.id}
                   className="stitch-results-row"
-                  onClick={() => navigate(`/app/mocks/result/${result.id}`)}
+                  onClick={() => navigate(`${basePath}/result/${result.id}`)}
                   type="button"
                 >
                   <div className="stitch-results-row__meta">
@@ -282,7 +281,7 @@ export function MocksScreen() {
             <div className="stitch-launchpad__grid">
               <button
                 className="stitch-launch-card"
-                onClick={() => navigate('/app/mocks/custom-paper')}
+                onClick={() => navigate(`${basePath}/custom-paper`)}
                 type="button"
               >
                 <div className="stitch-launch-card__title">
@@ -375,6 +374,13 @@ export function MocksScreen() {
           </section>
         </div>
       </div>
+  );
+
+  if (embedded) return page;
+
+  return (
+    <AppScaffold footer={<TabBar />}>
+      {page}
     </AppScaffold>
   );
 }

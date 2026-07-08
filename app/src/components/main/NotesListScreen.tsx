@@ -23,7 +23,7 @@ function shouldShowInsightPreview(note: WrongNoteCard) {
   return note.noteMode !== 'manual' && note.insight.trim().length > 0;
 }
 
-export function NotesListScreen() {
+export function NotesListScreen({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const [unitFilter, setUnitFilter] = useState<string | undefined>(undefined);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
@@ -48,8 +48,7 @@ export function NotesListScreen() {
       .slice(0, 2);
   }, [notes.data]);
 
-  return (
-    <AppScaffold className="app-notes-screen" footer={<TabBar />}>
+  const page = (
       <div className="stitch-page stitch-notes-page">
         <header className="stitch-page-header">
           <h1>Notes</h1>
@@ -172,8 +171,23 @@ export function NotesListScreen() {
           </div>
         </div>
       </div>
+  );
 
-      <WrongNoteDetailModal noteId={selectedNoteId} onClose={() => setSelectedNoteId(null)} />
+  const modal = <WrongNoteDetailModal noteId={selectedNoteId} onClose={() => setSelectedNoteId(null)} />;
+
+  if (embedded) {
+    return (
+      <>
+        {page}
+        {modal}
+      </>
+    );
+  }
+
+  return (
+    <AppScaffold className="app-notes-screen" footer={<TabBar />}>
+      {page}
+      {modal}
     </AppScaffold>
   );
 }
