@@ -7,6 +7,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
+        // Hash-tagged prefix keeps all BullMQ keys in one slot on clustered
+        // Redis (Azure Cache), avoiding CROSSSLOT errors on queue scripts.
+        prefix: '{bull}',
         connection: {
           host: config.get<string>('redis.host'),
           port: config.get<number>('redis.port'),
