@@ -853,6 +853,19 @@ export type StudentGradingResult = {
       awardedMarks: number | null;
       maxMarks: number;
       feedback: string;
+      prompt?: string;
+      extractedAnswer?: string | null;
+      studentWork?: string | null;
+      markingRationale?: string;
+      strengths?: string[];
+      conceptualWeaknesses?: Array<{
+        area: string;
+        description: string;
+        severity: 'minor' | 'moderate' | 'major';
+        evidence?: string;
+        remediation?: string;
+      }>;
+      confidence?: number | null;
     }>;
   } | null;
 };

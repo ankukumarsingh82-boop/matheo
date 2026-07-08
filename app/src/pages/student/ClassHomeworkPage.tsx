@@ -45,6 +45,10 @@ export default function ClassHomeworkPage() {
                 && status !== 'SUBMITTED'
                 && status !== 'GRADED'
                 && status !== 'RETURNED';
+              const submitted = status === 'SUBMITTED' || status === 'GRADED' || status === 'RETURNED';
+              const released = Boolean(assignment.submission?.releasedToStudentAt);
+              const gradingInProgress = assignment.submission?.gradingStatus === 'QUEUED'
+                || assignment.submission?.gradingStatus === 'PROCESSING';
 
               return (
                 <article className="student-assignment-card" key={assignment.id}>
@@ -61,7 +65,7 @@ export default function ClassHomeworkPage() {
                       </div>
                     </div>
                     <Badge variant={status === 'GRADED' ? 'success' : status === 'SUBMITTED' ? 'secondary' : 'outline'}>
-                      {status === 'NOT_STARTED' ? 'PUBLISHED' : status}
+                      {gradingInProgress ? 'GRADING' : status === 'NOT_STARTED' ? 'PUBLISHED' : status}
                     </Badge>
                   </div>
 
@@ -73,15 +77,32 @@ export default function ClassHomeworkPage() {
                   </div>
 
                   <div className="student-assignment-card__actions">
+                    {submitted ? (
+                      <Button
+                        onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/attempt`)}
+                        type="button"
+                        variant="outline"
+                      >
+                        View homework
+                      </Button>
+                    ) : null}
                     {assignment.fileUrl ? (
                       <button className="student-inline-link" type="button" onClick={() => openFileUrl(assignment.fileUrl)}>
-                        Open worksheet
+                        Open PDF attachment
                       </button>
                     ) : null}
                     {assignment.submission?.marksScored != null ? (
                       <Badge variant="success">
                         {assignment.submission.marksScored} / {assignment.submission.maxMarks ?? assignment.totalMarks ?? '—'}
                       </Badge>
+                    ) : null}
+                    {released ? (
+                      <Button
+                        onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/attempt`)}
+                        type="button"
+                      >
+                        View graded report
+                      </Button>
                     ) : null}
                     {canAttempt ? (
                       <Button

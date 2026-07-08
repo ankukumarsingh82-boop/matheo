@@ -31,7 +31,7 @@ export default function PublishMarksModal({
   });
 
   const [marksById, setMarksById] = useState<Record<string, number>>({});
-  const [autoReleaseGrades, setAutoReleaseGrades] = useState(false);
+  const [autoReleaseGrades, setAutoReleaseGrades] = useState(true);
   const [dueAt, setDueAt] = useState('');
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function PublishMarksModal({
       next[question.id] = question.suggestedMarks;
     }
     setMarksById(next);
-    setAutoReleaseGrades(false);
+    setAutoReleaseGrades(true);
     setDueAt('');
   }, [prep.data]);
 

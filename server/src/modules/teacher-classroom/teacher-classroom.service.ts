@@ -56,6 +56,7 @@ import {
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
 import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
 import {
+  buildRichStudentReportFromGrades,
   formatGradingSummaryBrief,
   type GradingSummary,
   type StudentGradingReport,
@@ -1209,6 +1210,19 @@ export class TeacherClassroomService {
       where: { assignmentId, studentId: userId },
       include: {
         assignment: { select: { classId: true, title: true, totalMarks: true } },
+        questionGrades: {
+          orderBy: { questionNumber: 'asc' },
+          select: {
+            questionNumber: true,
+            prompt: true,
+            maxMarks: true,
+            awardedMarks: true,
+            extractedAnswer: true,
+            studentWork: true,
+            confidence: true,
+            marking: true,
+          },
+        },
       },
     });
     if (!submission || submission.assignment.classId !== classId) {
@@ -1218,11 +1232,14 @@ export class TeacherClassroomService {
       throw new ForbiddenException('Results not released yet');
     }
 
+    const summary = submission.studentReport as StudentGradingReport | null;
+    const report = buildRichStudentReportFromGrades(summary, submission.questionGrades);
+
     return {
       assignmentTitle: submission.assignment.title,
       releasedAt: submission.releasedToStudentAt,
       gradingStatus: submission.gradingStatus,
-      report: submission.studentReport as StudentGradingReport | null,
+      report,
       marksScored: submission.marksScored,
       maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
       teacherNote: submission.teacherNote,
