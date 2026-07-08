@@ -19,6 +19,7 @@ import JoinClassPage from './JoinClassPage';
 import { HubLayout } from '../components/student/HubLayout';
 import { StudentClassRoutes, StudentHomeEntry } from './student/StudentAppRoutes';
 import { StudentAwareScreen, StudentOnlyRedirect } from './student/StudentRouteGuards';
+import '../styles/student-shell.css';
 
 function StudentProfilePage() {
   return (

@@ -24,7 +24,15 @@ export function HubChrome() {
           </button>
         ) : (
           <button className="student-hub-chrome__brand" onClick={() => navigate('/app')} type="button">
-            <img alt="" aria-hidden="true" className="app-brand-logo" src={vedoraLogoUrl} />
+            <img
+              alt=""
+              aria-hidden="true"
+              className="app-brand-logo"
+              height={28}
+              src={vedoraLogoUrl}
+              style={{ objectFit: 'cover' }}
+              width={34}
+            />
             <span>Vedora</span>
           </button>
         )}

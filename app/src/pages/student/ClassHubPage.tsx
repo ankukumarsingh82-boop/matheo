@@ -48,7 +48,7 @@ export default function ClassHubPage() {
           </div>
         </header>
 
-        <section className="student-class-hub">
+        <section className="student-class-hub student-class-hub--join-only">
           <div className="student-class-hub__join">
             <span className="student-class-hub__eyebrow">Join a class</span>
             <h2>Join a class to start learning</h2>
@@ -68,7 +68,11 @@ export default function ClassHubPage() {
         </section>
 
         {classes.isLoading ? (
-          <div className="student-class-hub-page__loading">Loading your classes…</div>
+          <div className="student-class-hub-page__loading" aria-busy="true" aria-label="Loading your classes">
+            <div className="student-class-hub-page__skeleton" />
+            <div className="student-class-hub-page__skeleton" />
+            <div className="student-class-hub-page__skeleton" />
+          </div>
         ) : null}
 
         {!classes.isLoading && !classRows.length ? (

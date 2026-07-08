@@ -4229,6 +4229,19 @@
 .edvera-main-app .student-class-dashboard-card {
   display: grid;
   gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.edvera-main-app .student-class-hub-card__head .ui-badge,
+.edvera-main-app .student-class-hub-card__head [class*='badge'] {
+  flex-shrink: 0;
+}
+
+.edvera-main-app .student-class-hub-card__copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .edvera-main-app .student-class-hub-card__copy span,
@@ -4413,4 +4426,37 @@
 
 .edvera-main-app .student-class-mobile-nav__back .stitch-mobile-nav__label {
   font-weight: 600;
+}
+
+/* Class Hub — join-only layout (single column) */
+.edvera-main-app .student-class-hub--join-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.edvera-main-app .student-class-hub-page__loading {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.edvera-main-app .student-class-hub-page__skeleton {
+  animation: student-hub-skeleton-pulse 1.4s ease-in-out infinite;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.5) 100%);
+  background-size: 200% 100%;
+  border: 1px solid rgba(70, 72, 212, 0.08);
+  border-radius: 24px;
+  min-height: 140px;
+}
+
+@keyframes student-hub-skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Class sidebar — align content offset with 320px rail */
+@media (min-width: 1024px) {
+  .edvera-main-app .app-shell:has(.student-class-rail) .app-screen__content {
+    margin-left: calc(var(--stitch-dashboard-rail-width) + 24px);
+    width: min(var(--stitch-content-max-current), calc(100% - var(--stitch-dashboard-rail-width) - 56px));
+  }
 }
