@@ -59,7 +59,7 @@ function extractErrorMessage(error: unknown) {
   return typeof message === 'string' ? message : 'Could not save profile changes.';
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const qc = useQueryClient();
@@ -125,9 +125,11 @@ export function SettingsScreen() {
     || profile.gradeLevel !== initialProfile.gradeLevel
     || profile.studyGoal !== initialProfile.studyGoal;
 
-  return (
-    <AppScaffold footer={<TabBar />}>
-      <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
+  const page = (
+    <>
+      {!embedded ? (
+        <AppTopBar contextIcon={<Settings2 size={12} />} contextLabel="Account settings" name={me.data?.name} />
+      ) : null}
 
       <PageIntro title="Settings" description="Manage profile details, privacy controls, exports, and account actions." />
 
@@ -334,6 +336,14 @@ export function SettingsScreen() {
           </Card>
         </div>
       </div>
+    </>
+  );
+
+  if (embedded) return page;
+
+  return (
+    <AppScaffold footer={<TabBar />}>
+      {page}
     </AppScaffold>
   );
 }

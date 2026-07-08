@@ -65,7 +65,7 @@ export function UploadProblemScreen() {
   );
 }
 
-function UploadProblemExperience({ mode, open, onClose }: Props & { mode: CorrectorMode }) {
+export function UploadProblemExperience({ mode, open, onClose }: Props & { mode: CorrectorMode }) {
   const [tab, setTab] = useState<Tab>('ai');
   const [phase, setPhase] = useState<Phase>('pick');
   const [uploads, setUploads] = useState<QueuedUpload[]>([]);

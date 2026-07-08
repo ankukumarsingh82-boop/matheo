@@ -11,11 +11,12 @@ import {
   Query,
   Res,
   UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage, memoryStorage } from 'multer';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
@@ -422,15 +423,28 @@ export class StudentClassroomController {
   }
 
   @Post(':classId/assignments/:assignmentId/submit')
-  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 16 * 1024 * 1024 } }))
+  @UseInterceptors(FilesInterceptor('files', 20, { storage: memoryStorage(), limits: { fileSize: 16 * 1024 * 1024 } }))
   submitAssignment(
     @CurrentUser('id') userId: string,
     @Param('classId') classId: string,
     @Param('assignmentId') assignmentId: string,
     @Body('answerText') answerText?: string,
-    @UploadedFile() file?: Express.Multer.File,
+    @Body('pageNumbers') pageNumbersRaw?: string,
+    @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    return this.service.submitStudentAssignment(userId, classId, assignmentId, { answerText, file });
+    const pageNumbers = parsePageNumbers(pageNumbersRaw);
+    return this.service.submitStudentAssignment(userId, classId, assignmentId, { answerText, files: files ?? [], pageNumbers });
+  }
+}
+
+function parsePageNumbers(raw?: string): number[] | undefined {
+  if (!raw?.trim()) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return undefined;
+    return parsed.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
+  } catch {
+    return undefined;
   }
 }
 

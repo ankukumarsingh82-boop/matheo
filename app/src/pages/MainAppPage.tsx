@@ -2,13 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScreen';
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
 import { AdminIngestScreen } from '../components/admin/AdminIngestScreen';
-import { ConceptLessonScreen } from '../components/main/ConceptLessonScreen';
 import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
 import { AssessmentPlayScreen } from '../components/main/AssessmentPlayScreen';
 import { AssessmentResultScreen } from '../components/main/AssessmentResultScreen';
-import { HomeScreen } from '../components/main/HomeScreen';
-import { LearnScreen } from '../components/main/LearnScreen';
 import { MathHelperScreen } from '../components/main/MathHelperScreen';
 import { MeScreen } from '../components/main/MeScreen';
 import { MockExamPlayScreen } from '../components/main/MockExamPlayScreen';
@@ -19,12 +16,26 @@ import { ReportScreen } from '../components/main/ReportScreen';
 import { SettingsScreen } from '../components/main/SettingsScreen';
 import { UploadProblemScreen } from '../components/main/UploadProblemModal';
 import JoinClassPage from './JoinClassPage';
-import StudentClassesPage from './StudentClassesPage';
-import '../styles/onboarding.css';
-import '../styles/main-app.css';
-import '../styles/main-app-polish.css';
-import '../styles/main-app-adaptive.css';
-import '../styles/main-app-stitch.css';
+import { HubLayout } from '../components/student/HubLayout';
+import { StudentClassRoutes, StudentHomeEntry } from './student/StudentAppRoutes';
+import { StudentAwareScreen, StudentOnlyRedirect } from './student/StudentRouteGuards';
+import '../styles/student-shell.css';
+
+function StudentProfilePage() {
+  return (
+    <HubLayout>
+      <MeScreen embedded />
+    </HubLayout>
+  );
+}
+
+function StudentSettingsPage() {
+  return (
+    <HubLayout>
+      <SettingsScreen embedded />
+    </HubLayout>
+  );
+}
 
 export default function MainAppPage() {
   return (
@@ -33,23 +44,118 @@ export default function MainAppPage() {
         <div className="mathema-workspace">
           <div className="mathema-stage">
             <Routes>
-              <Route index element={<HomeScreen />} />
-              <Route path="learn" element={<LearnScreen />} />
-              <Route path="learn/:code" element={<ConceptLessonScreen />} />
-              <Route path="notes" element={<NotesListScreen />} />
-              <Route path="corrector" element={<UploadProblemScreen />} />
-              <Route path="mocks" element={<MocksScreen />} />
-              <Route path="mocks/generated" element={<GeneratedAssessmentScreen />} />
-              <Route path="mocks/play-assessment/:sessionId" element={<AssessmentPlayScreen />} />
-              <Route path="mocks/assessment-result/:sessionId" element={<AssessmentResultScreen />} />
-              <Route path="mocks/custom-paper" element={<CustomQuestionPaperScreen />} />
-              <Route path="solve" element={<MathHelperScreen />} />
-              <Route path="helper" element={<MathHelperScreen />} />
-              <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />
-              <Route path="mocks/result/:resultId" element={<MockResultDetailScreen />} />
-              <Route path="classes" element={<StudentClassesPage />} />
-              <Route path="me" element={<MeScreen />} />
-              <Route path="me/settings" element={<SettingsScreen />} />
+              <Route index element={<StudentHomeEntry />} />
+              <Route path="classes" element={<Navigate to="/app" replace />} />
+              <Route path="classes/:classId/*" element={<StudentClassRoutes />} />
+              <Route path="learn/*" element={<Navigate to="/app" replace />} />
+
+              <Route
+                path="notes"
+                element={(
+                  <StudentOnlyRedirect>
+                    <NotesListScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="corrector"
+                element={(
+                  <StudentOnlyRedirect>
+                    <UploadProblemScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks"
+                element={(
+                  <StudentOnlyRedirect>
+                    <MocksScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/generated"
+                element={(
+                  <StudentOnlyRedirect>
+                    <GeneratedAssessmentScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/play-assessment/:sessionId"
+                element={(
+                  <StudentOnlyRedirect>
+                    <AssessmentPlayScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/assessment-result/:sessionId"
+                element={(
+                  <StudentOnlyRedirect>
+                    <AssessmentResultScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/custom-paper"
+                element={(
+                  <StudentOnlyRedirect>
+                    <CustomQuestionPaperScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="solve"
+                element={(
+                  <StudentOnlyRedirect>
+                    <MathHelperScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="helper"
+                element={(
+                  <StudentOnlyRedirect>
+                    <MathHelperScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/play/:resultId"
+                element={(
+                  <StudentOnlyRedirect>
+                    <MockExamPlayScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+              <Route
+                path="mocks/result/:resultId"
+                element={(
+                  <StudentOnlyRedirect>
+                    <MockResultDetailScreen />
+                  </StudentOnlyRedirect>
+                )}
+              />
+
+              <Route
+                path="me"
+                element={(
+                  <StudentAwareScreen
+                    fallback={<MeScreen />}
+                    student={<StudentProfilePage />}
+                  />
+                )}
+              />
+              <Route
+                path="me/settings"
+                element={(
+                  <StudentAwareScreen
+                    fallback={<SettingsScreen />}
+                    student={<StudentSettingsPage />}
+                  />
+                )}
+              />
               <Route path="report" element={<ReportScreen />} />
               <Route path="admin/ingest" element={<AdminIngestScreen />} />
               <Route path="admin/drafts" element={<AdminDraftListScreen />} />

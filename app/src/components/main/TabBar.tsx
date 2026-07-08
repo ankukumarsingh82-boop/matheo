@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, BookOpen, Bot, Calculator, CircleHelp, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
+import { BarChart3, Bot, Calculator, CircleHelp, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-type TabId = 'home' | 'classes' | 'learn' | 'solve' | 'corrector' | 'notes' | 'mocks';
+type TabId = 'home' | 'classes' | 'solve' | 'corrector' | 'notes' | 'mocks';
 type TabBarVariant = 'studio' | 'dashboard';
 const GENERATED_ASSESSMENT_STORAGE_KEY = 'mathema.generated-assessment';
 
@@ -18,7 +18,6 @@ const baseTabs: Array<{
   icon: typeof Home;
 }> = [
   { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
-  { id: 'learn', label: 'Curriculum', hint: 'Mastery', path: '/app/learn', icon: BookOpen },
   { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
   { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
   { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
@@ -74,7 +73,6 @@ export function TabBar({
 
   const active: TabId =
     location.pathname.startsWith('/app/classes') ? 'classes'
-      : location.pathname.startsWith('/app/learn') ? 'learn'
       : location.pathname.startsWith('/app/solve') || location.pathname.startsWith('/app/helper') ? 'solve'
         : location.pathname.startsWith('/app/corrector') ? 'corrector'
           : location.pathname.startsWith('/app/notes') ? 'notes'

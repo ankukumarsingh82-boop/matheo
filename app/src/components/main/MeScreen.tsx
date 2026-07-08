@@ -28,7 +28,7 @@ const gradeLabels: Record<string, string> = {
   CLASS_12: 'Class 12',
 };
 
-export function MeScreen() {
+export function MeScreen({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -42,9 +42,11 @@ export function MeScreen() {
     ? Math.floor((Date.now() - new Date(me.data.createdAt).getTime()) / 86400000)
     : 0;
 
-  return (
-    <AppScaffold footer={<TabBar />}>
-      <AppTopBar contextIcon={<Settings size={12} />} contextLabel="Profile and account" name={userName} />
+  const page = (
+    <>
+      {!embedded ? (
+        <AppTopBar contextIcon={<Settings size={12} />} contextLabel="Profile and account" name={userName} />
+      ) : null}
 
       <PageIntro title="Me" description="Account, study rhythm, installs, and shortcuts in one place." />
 
@@ -170,6 +172,14 @@ export function MeScreen() {
           </Card>
         </div>
       </div>
+    </>
+  );
+
+  if (embedded) return page;
+
+  return (
+    <AppScaffold footer={<TabBar />}>
+      {page}
     </AppScaffold>
   );
 }

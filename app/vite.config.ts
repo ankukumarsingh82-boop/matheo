@@ -58,6 +58,7 @@ export default defineConfig(({ mode }) => {
   },
   server: {
     port: Number(env.VITE_DEV_PORT) || 5173,
+    strictPort: true,
     host: true,
     allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.io'],
     proxy: {

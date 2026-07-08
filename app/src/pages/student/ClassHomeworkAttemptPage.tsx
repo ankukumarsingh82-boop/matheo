@@ -1,0 +1,282 @@
+import { ChangeEvent, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Camera, FileUp, Trash2, X } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import MathText from '../../components/MathText';
+import { fetchStudentClassPortal, submitStudentAssignment } from '../../lib/queries';
+import { openFileUrl } from '../../lib/utils';
+
+const MAX_UPLOAD_SIZE_BYTES = 16 * 1024 * 1024;
+const ACCEPTED_FILE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
+const ACCEPTED_FILE_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
+
+type PhotoPage = {
+  id: string;
+  file: File;
+  previewUrl: string | null;
+};
+
+function hasUnsavedWork(answerText: string, pages: PhotoPage[], pdfFile: File | null) {
+  return Boolean(answerText.trim() || pages.length || pdfFile);
+}
+
+export default function ClassHomeworkAttemptPage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { classId = '', assignmentId = '' } = useParams();
+  const [answerText, setAnswerText] = useState('');
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pages, setPages] = useState<PhotoPage[]>([]);
+  const [fileError, setFileError] = useState('');
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  const portal = useQuery({
+    queryKey: ['student-class-portal', classId],
+    queryFn: () => fetchStudentClassPortal(classId),
+    enabled: !!classId,
+  });
+
+  const assignment = useMemo(
+    () => portal.data?.assignments.find((item) => item.id === assignmentId) ?? null,
+    [assignmentId, portal.data?.assignments],
+  );
+
+  const submit = useMutation({
+    mutationFn: async () => {
+      const formData = new FormData();
+      const text = answerText.trim();
+      if (text) formData.set('answerText', text);
+
+      if (pdfFile) {
+        formData.append('files', pdfFile);
+        formData.append('pageNumbers', JSON.stringify([1]));
+      } else if (pages.length) {
+        pages.forEach((page, index) => {
+          formData.append('files', page.file);
+        });
+        formData.append('pageNumbers', JSON.stringify(pages.map((_, index) => index + 1)));
+      }
+
+      return submitStudentAssignment(classId, assignmentId, formData);
+    },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
+      await qc.invalidateQueries({ queryKey: ['student-classes'] });
+      navigate(`/app/classes/${classId}/homework`, { replace: true });
+    },
+  });
+
+  const validateFile = (file: File) => {
+    const extension = `.${file.name.split('.').pop()?.toLowerCase() ?? ''}`;
+    const isAcceptedType =
+      ACCEPTED_FILE_TYPES.has(file.type) ||
+      (file.type === '' && ACCEPTED_FILE_EXTENSIONS.includes(extension));
+
+    if (!isAcceptedType) return 'Upload PDF, PNG, JPG, or WEBP only.';
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) return 'File must be 16 MB or smaller.';
+    return '';
+  };
+
+  const handlePdfChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    if (!file) return;
+
+    const error = validateFile(file);
+    if (error) {
+      setFileError(error);
+      return;
+    }
+
+    setFileError('');
+    setPdfFile(file);
+    setPages([]);
+  };
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (!selected.length) return;
+
+    const nextPages: PhotoPage[] = [];
+    for (const file of selected) {
+      const error = validateFile(file);
+      if (error) {
+        setFileError(error);
+        return;
+      }
+      nextPages.push({
+        id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+        file,
+        previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+      });
+    }
+
+    setFileError('');
+    setPdfFile(null);
+    setPages((current) => [...current, ...nextPages]);
+  };
+
+  const removePage = (id: string) => {
+    setPages((current) => current.filter((page) => page.id !== id));
+  };
+
+  const requestExit = () => {
+    if (hasUnsavedWork(answerText, pages, pdfFile)) {
+      setShowExitConfirm(true);
+      return;
+    }
+    navigate(`/app/classes/${classId}/homework`);
+  };
+
+  const canSubmit = Boolean(answerText.trim() || pdfFile || pages.length) && !fileError;
+
+  if (!assignment) {
+    return (
+      <div className="student-attempt-shell">
+        <div className="student-attempt-shell__bar">
+          <button className="student-attempt-shell__exit" onClick={requestExit} type="button">
+            <ArrowLeft size={16} />
+            Exit attempt
+          </button>
+        </div>
+        <div className="student-attempt-shell__body">Loading assignment…</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="student-attempt-shell">
+      <div className="student-attempt-shell__bar">
+        <button className="student-attempt-shell__exit" onClick={requestExit} type="button">
+          <ArrowLeft size={16} />
+          Exit attempt
+        </button>
+        <Badge variant="outline">{assignment.title}</Badge>
+      </div>
+
+      <div className="student-attempt-shell__body">
+        <section className="student-attempt-panel">
+          <header className="student-attempt-panel__header">
+            <h1><MathText text={assignment.title} /></h1>
+            {assignment.totalMarks ? <span>{assignment.totalMarks} marks</span> : null}
+          </header>
+
+          <div className="student-attempt-panel__instructions">
+            <MathText text={assignment.instructions} />
+          </div>
+
+          {assignment.questions?.length ? (
+            <div className="student-attempt-questions">
+              {assignment.questions.map((question) => (
+                <article className="student-attempt-question" key={question.position}>
+                  <div className="student-attempt-question__head">
+                    <strong>{`Question ${question.position}`}</strong>
+                    {question.marks ? <span>{question.marks} marks</span> : null}
+                  </div>
+                  <MathText text={question.prompt} />
+                </article>
+              ))}
+            </div>
+          ) : null}
+
+          {assignment.fileUrl ? (
+            <button className="student-inline-link" type="button" onClick={() => openFileUrl(assignment.fileUrl)}>
+              Open attached worksheet
+            </button>
+          ) : null}
+        </section>
+
+        <section className="student-attempt-submit">
+          <h2>Submit your answer</h2>
+          <p>Upload one PDF or add photos for each page of your written work.</p>
+
+          <textarea
+            className="student-assignment-card__textarea"
+            onChange={(event) => setAnswerText(event.target.value)}
+            placeholder="Optional note for your teacher"
+            value={answerText}
+          />
+
+          <div className="student-attempt-submit__modes">
+            <label className="student-upload-row">
+              <span className="student-upload-chip"><FileUp size={14} /> Upload PDF</span>
+              <input accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handlePdfChange} type="file" />
+            </label>
+
+            <label className="student-upload-row">
+              <span className="student-upload-chip"><Camera size={14} /> Add photo pages</span>
+              <input
+                accept="image/*"
+                capture="environment"
+                multiple
+                onChange={handlePhotoChange}
+                type="file"
+              />
+            </label>
+
+            <label className="student-upload-row">
+              <span className="student-upload-chip"><Camera size={14} /> Choose from gallery</span>
+              <input accept="image/*" multiple onChange={handlePhotoChange} type="file" />
+            </label>
+          </div>
+
+          {pdfFile ? (
+            <div className="student-attempt-file-row">
+              <Badge variant="outline">{pdfFile.name}</Badge>
+              <button onClick={() => setPdfFile(null)} type="button"><Trash2 size={14} /></button>
+            </div>
+          ) : null}
+
+          {pages.length ? (
+            <div className="student-attempt-pages">
+              {pages.map((page, index) => (
+                <div className="student-attempt-page" key={page.id}>
+                  <div className="student-attempt-page__head">
+                    <strong>{`Page ${index + 1}`}</strong>
+                    <button onClick={() => removePage(page.id)} type="button"><X size={14} /></button>
+                  </div>
+                  {page.previewUrl ? (
+                    <img alt={`Page ${index + 1}`} className="student-attempt-page__preview" src={page.previewUrl} />
+                  ) : (
+                    <div className="student-attempt-page__filename">{page.file.name}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {fileError ? <div className="student-assignment-card__error">{fileError}</div> : null}
+          {submit.isError ? <div className="student-assignment-card__error">Submission failed. Try again.</div> : null}
+
+          <Button disabled={!canSubmit || submit.isPending} onClick={() => submit.mutate()} type="button">
+            {submit.isPending ? 'Submitting…' : 'Submit homework'}
+          </Button>
+        </section>
+      </div>
+
+      {showExitConfirm ? (
+        <div className="student-attempt-dialog" role="dialog" aria-modal="true">
+          <div className="student-attempt-dialog__panel">
+            <h3>Discard your work and exit?</h3>
+            <p>You have unsaved photos or notes. Leaving now will discard them.</p>
+            <div className="student-attempt-dialog__actions">
+              <Button onClick={() => setShowExitConfirm(false)} type="button" variant="outline">
+                Cancel
+              </Button>
+              <Button
+                onClick={() => navigate(`/app/classes/${classId}/homework`)}
+                type="button"
+                variant="destructive"
+              >
+                Discard and exit
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

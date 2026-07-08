@@ -1356,6 +1356,14 @@ export class TeacherClassroomService {
           where: { status: { in: [AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED] } },
           orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
           include: {
+            worksheetDraft: {
+              select: {
+                questions: {
+                  orderBy: { position: 'asc' },
+                  select: { position: true, prompt: true, marks: true, sourceLabel: true },
+                },
+              },
+            },
             submissions: {
               where: { studentId: userId },
               include: { answerCopies: { select: this.answerCopySelect } },
@@ -1391,6 +1399,12 @@ export class TeacherClassroomService {
           publishedAt: assignment.publishedAt,
           fileUrl: assignment.fileUrl,
           fileName: assignment.fileName,
+          questions: assignment.worksheetDraft?.questions.map((question) => ({
+            position: question.position,
+            prompt: question.prompt,
+            marks: question.marks,
+            sourceLabel: question.sourceLabel,
+          })) ?? [],
           submission: submission ? {
             id: submission.id,
             status: submission.status,
@@ -1419,7 +1433,7 @@ export class TeacherClassroomService {
     userId: string,
     classId: string,
     assignmentId: string,
-    payload: { answerText?: string; file?: Express.Multer.File },
+    payload: { answerText?: string; files?: Express.Multer.File[]; pageNumbers?: number[] },
   ) {
     const requester = await this.getRequester(userId);
     if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
@@ -1447,17 +1461,24 @@ export class TeacherClassroomService {
     if (!assignment) throw new NotFoundException('Assignment not found');
 
     const answerText = payload.answerText?.trim() ?? '';
-    const file = payload.file;
-    if (!answerText && !file) throw new BadRequestException('Answer text or file is required');
+    const files = payload.files ?? [];
+    if (!answerText && !files.length) throw new BadRequestException('Answer text or file is required');
 
-    let savedFile: { key: string; url: string; sizeBytes: number } | null = null;
-    if (file) {
+    const savedFiles: Array<{ file: Express.Multer.File; pageNumber: number; saved: { key: string; url: string; sizeBytes: number } }> = [];
+    for (const [index, file] of files.entries()) {
       const isPdf = file.mimetype === 'application/pdf';
       const isImage = /^image\/(png|jpeg|jpg|webp)$/i.test(file.mimetype);
       if (!isPdf && !isImage) throw new BadRequestException('Only PDF or image submissions are allowed');
       const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const blobKey = `student-submissions/${classId}/${assignmentId}/${userId}/${Date.now()}-${safeName}`;
-      savedFile = await this.storage?.save(file.buffer, blobKey, { contentType: file.mimetype }) ?? null;
+      const blobKey = `student-submissions/${classId}/${assignmentId}/${userId}/${Date.now()}-${index}-${safeName}`;
+      const saved = await this.storage?.save(file.buffer, blobKey, { contentType: file.mimetype }) ?? null;
+      if (saved) {
+        savedFiles.push({
+          file,
+          pageNumber: payload.pageNumbers?.[index] ?? index + 1,
+          saved,
+        });
+      }
     }
 
     const saved = await this.prisma.$transaction(async (tx) => {
@@ -1480,18 +1501,18 @@ export class TeacherClassroomService {
       });
 
       let answerCopyId: string | null = null;
-      if (savedFile && file) {
+      for (const entry of savedFiles) {
         const answerCopy = await tx.studentAnswerCopy.create({
           data: {
             submissionId: submission.id,
             uploadedById: userId,
-            kind: file.mimetype === 'application/pdf' ? AnswerCopyKind.PDF : AnswerCopyKind.IMAGE,
-            fileUrl: savedFile.url,
-            fileName: file.originalname,
-            mimeType: file.mimetype,
+            kind: entry.file.mimetype === 'application/pdf' ? AnswerCopyKind.PDF : AnswerCopyKind.IMAGE,
+            fileUrl: entry.saved.url,
+            fileName: entry.file.originalname,
+            mimeType: entry.file.mimetype,
             ocrText: null,
             textContent: answerText || null,
-            metadata: this.jsonValue({ uploadedFrom: 'student-classroom' }),
+            metadata: this.jsonValue({ uploadedFrom: 'student-classroom', pageNumber: entry.pageNumber }),
           },
           select: { id: true },
         });
@@ -1511,7 +1532,7 @@ export class TeacherClassroomService {
     const wrongNoteResult = await this.processAssignmentWrongNotes({
       userId,
       assignment,
-      file,
+      file: savedFiles[0]?.file,
       answerText,
       answerCopyId: saved.answerCopyId,
     });
