@@ -1,4 +1,4 @@
-import { ChangeEvent, useMemo, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, FileUp, Trash2, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -43,6 +43,20 @@ export default function ClassHomeworkAttemptPage() {
     [assignmentId, portal.data?.assignments],
   );
 
+  const gradingInProgress = assignment?.submission?.gradingStatus === 'QUEUED'
+    || assignment?.submission?.gradingStatus === 'PROCESSING';
+  const submitted = assignment?.submission?.status === 'SUBMITTED'
+    || assignment?.submission?.status === 'GRADED'
+    || assignment?.submission?.status === 'RETURNED';
+
+  useEffect(() => {
+    if (!gradingInProgress) return undefined;
+    const timer = window.setInterval(() => {
+      void portal.refetch();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [gradingInProgress, portal]);
+
   const submit = useMutation({
     mutationFn: async () => {
       const formData = new FormData();
@@ -64,7 +78,6 @@ export default function ClassHomeworkAttemptPage() {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
-      navigate(`/app/classes/${classId}/homework`, { replace: true });
     },
   });
 
@@ -131,7 +144,7 @@ export default function ClassHomeworkAttemptPage() {
     navigate(`/app/classes/${classId}/homework`);
   };
 
-  const canSubmit = Boolean(answerText.trim() || pdfFile || pages.length) && !fileError;
+  const canSubmit = Boolean(pdfFile || pages.length) && !fileError && !submitted;
 
   if (!assignment) {
     return (
@@ -168,29 +181,37 @@ export default function ClassHomeworkAttemptPage() {
             <MathText text={assignment.instructions} />
           </div>
 
-          {assignment.questions?.length ? (
-            <div className="student-attempt-questions">
-              {assignment.questions.map((question) => (
-                <article className="student-attempt-question" key={question.position}>
-                  <div className="student-attempt-question__head">
-                    <strong>{`Question ${question.position}`}</strong>
-                    {question.marks ? <span>{question.marks} marks</span> : null}
-                  </div>
-                  <MathText text={question.prompt} />
-                </article>
-              ))}
-            </div>
-          ) : null}
-
           {assignment.fileUrl ? (
             <button className="student-inline-link" type="button" onClick={() => openFileUrl(assignment.fileUrl)}>
               Open attached worksheet
             </button>
           ) : null}
+
+          {assignment.dueAt ? (
+            <p className="student-attempt-due">
+              Due: {new Date(assignment.dueAt).toLocaleString('en-IN')}
+            </p>
+          ) : null}
         </section>
 
         <section className="student-attempt-submit">
-          <h2>Submit your answer</h2>
+          {submitted ? (
+            <>
+              <h2>Submitted</h2>
+              <p>
+                {gradingInProgress
+                  ? 'Your answer sheet was received. AI grading is in progress.'
+                  : assignment.submission?.releasedToStudentAt
+                    ? 'Grading complete. View your report on the Results page.'
+                    : 'Your answer sheet was received. Your teacher will release results after review.'}
+              </p>
+              <Button onClick={() => navigate(`/app/classes/${classId}/homework`)} type="button" variant="outline">
+                Back to homework
+              </Button>
+            </>
+          ) : (
+            <>
+          <h2>Upload your answer sheet</h2>
           <p>Upload one PDF or add photos for each page of your written work.</p>
 
           <textarea
@@ -254,6 +275,8 @@ export default function ClassHomeworkAttemptPage() {
           <Button disabled={!canSubmit || submit.isPending} onClick={() => submit.mutate()} type="button">
             {submit.isPending ? 'Submitting…' : 'Submit homework'}
           </Button>
+            </>
+          )}
         </section>
       </div>
 

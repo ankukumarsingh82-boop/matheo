@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+from typing import TypeVar
+
+from langchain_core.messages import HumanMessage
+from langchain_openai import AzureChatOpenAI
+from pydantic import BaseModel
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
+
+T = TypeVar("T", bound=BaseModel)
+
+REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env", "../../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    azure_openai_api_key: str = ""
+    azure_openai_endpoint: str = ""
+    math_ocr_deployment: str = "gpt-5.4-mini"
+    math_ocr_azure_api_version: str = "preview"
+    math_ocr_timeout_ms: int = 600_000
+    ai_llm_provider: str = "azure-openai"
+    azure_openai_deployment: str = "gpt-5-mini"
+    ai_llm_model: str = "gpt-5-mini"
+    azure_openai_api_version: str = "2024-08-01-preview"
+    corrector_timeout_ms: int = 300_000
+    site_auth_username: str = "teacher"
+    site_auth_password: str = ""
+
+
+settings = Settings()
+
+_llm: AzureChatOpenAI | None = None
+
+
+def _is_reasoning_model(deployment: str) -> bool:
+    lowered = deployment.lower()
+    return any(lowered.startswith(prefix) for prefix in REASONING_MODEL_PREFIXES)
+
+
+def get_chat_llm() -> AzureChatOpenAI:
+    global _llm
+    if _llm is None:
+        kwargs: dict = {
+            "azure_deployment": settings.azure_openai_deployment,
+            "api_version": settings.azure_openai_api_version,
+            "azure_endpoint": settings.azure_openai_endpoint,
+            "api_key": settings.azure_openai_api_key,
+        }
+        if not _is_reasoning_model(settings.azure_openai_deployment):
+            kwargs["temperature"] = 0
+        _llm = AzureChatOpenAI(**kwargs)
+    return _llm
+
+
+def _extract_json_text(content: str) -> str:
+    text = content.strip()
+    fence_match = re.search(r"```(?:json)?\s*([\s\S]*?)```", text)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return text
+
+
+async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
+    """Invoke chat LLM with structured output; retry once on parse failure."""
+    llm = get_chat_llm()
+    last_error: Exception | None = None
+
+    for attempt in range(retries + 1):
+        try:
+            structured_llm = llm.with_structured_output(schema)
+            result = await structured_llm.ainvoke([HumanMessage(content=prompt)])
+            return schema.model_validate(result)
+        except Exception as exc:
+            last_error = exc
+            logger.warning("Structured output attempt %s failed: %s", attempt + 1, exc)
+            try:
+                raw = await llm.ainvoke([HumanMessage(content=prompt)])
+                content = raw.content if isinstance(raw.content, str) else str(raw.content)
+                parsed = json.loads(_extract_json_text(content))
+                return schema.model_validate(parsed)
+            except Exception as fallback_exc:
+                last_error = fallback_exc
+                logger.warning("JSON fallback attempt %s failed: %s", attempt + 1, fallback_exc)
+
+    raise RuntimeError(f"Failed to get structured output after {retries + 1} attempts") from last_error
+
+
+def get_ocr_config() -> dict[str, str | int]:
+    return {
+        "api_key": settings.azure_openai_api_key,
+        "endpoint": settings.azure_openai_endpoint.rstrip("/"),
+        "deployment": settings.math_ocr_deployment,
+        "api_version": settings.math_ocr_azure_api_version,
+        "timeout_ms": settings.math_ocr_timeout_ms,
+    }

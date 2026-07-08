@@ -1,0 +1,160 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  AssignmentGradingStatus,
+  AssignmentSubmissionStatus,
+  Prisma,
+} from '@prisma/client';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { CorrectorService } from './corrector.service';
+import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
+import type { CorrectorGradingSetup } from './grading-setup.mapper';
+import { questionNumberForWorksheetQuestion } from './grading-setup.mapper';
+import type { GradeSubmissionPayload } from './corrector.service';
+
+@Injectable()
+export class AssignmentGradingService {
+  private readonly logger = new Logger(AssignmentGradingService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly corrector: CorrectorService,
+  ) {}
+
+  async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {
+    const submission = await this.prisma.assignmentSubmission.findUnique({
+      where: { id: payload.submissionId },
+      include: {
+        student: { select: { id: true, name: true } },
+        answerCopies: true,
+        assignment: {
+          include: {
+            worksheetDraft: {
+              include: { questions: { orderBy: { position: 'asc' } } },
+            },
+          },
+        },
+      },
+    });
+    if (!submission) throw new NotFoundException('Submission not found');
+
+    const setup = submission.assignment.gradingSetup as CorrectorGradingSetup | null;
+    if (!setup || !submission.assignment.gradingEnabled) {
+      this.logger.warn(`Grading skipped for submission ${submission.id} — no setup`);
+      return;
+    }
+
+    await this.prisma.assignmentSubmission.update({
+      where: { id: submission.id },
+      data: { gradingStatus: AssignmentGradingStatus.PROCESSING },
+    });
+
+    try {
+      const files = await this.loadSubmissionFiles(submission.answerCopies);
+      if (!files.length) {
+        throw new Error('No answer sheet files on submission');
+      }
+
+      const result = await this.corrector.markCandidate({
+        setup,
+        candidateId: submission.studentId,
+        candidateName: submission.student.name ?? 'Student',
+        files,
+      });
+
+      const questionByNumber = new Map(
+        (submission.assignment.worksheetDraft?.questions ?? []).map((q) => [
+          questionNumberForWorksheetQuestion(q),
+          q,
+        ]),
+      );
+      const hasAnswerKey = (submission.assignment.worksheetDraft?.questions ?? []).some((q) => q.answer);
+
+      const perQuestion: PerQuestionMarking[] = result.items.map((item) => ({
+        questionNumber: item.questionNumber,
+        awardedMarks: item.marking.awardedMarks,
+        maxMarks: item.marking.totalMarks,
+        markingRationale: item.marking.markingRationale,
+        overallFeedback: item.marking.overallFeedback,
+        strengths: item.marking.strengths,
+        conceptualWeaknesses: item.marking.conceptualWeaknesses,
+        improvementFocus: item.marking.improvementFocus,
+        confidence: item.extracted.extractionConfidence ?? null,
+        needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+      }));
+
+      const { summary, studentReport } = buildGradingSummary({
+        studentName: submission.student.name ?? 'Student',
+        assignmentTitle: submission.assignment.title,
+        submittedAt: submission.submittedAt,
+        autoRelease: submission.assignment.autoReleaseGrades,
+        items: perQuestion,
+        hasAnswerKey,
+      });
+
+      await this.prisma.$transaction(async (tx) => {
+        await tx.assignmentQuestionGrade.deleteMany({ where: { submissionId: submission.id } });
+        for (const item of result.items) {
+          const worksheetQuestion = questionByNumber.get(item.questionNumber);
+          await tx.assignmentQuestionGrade.create({
+            data: {
+              submissionId: submission.id,
+              worksheetQuestionId: worksheetQuestion?.id,
+              questionNumber: item.questionNumber,
+              prompt: item.question,
+              maxMarks: item.marking.totalMarks,
+              awardedMarks: item.marking.awardedMarks,
+              extractedAnswer: item.extracted.studentAnswer,
+              studentWork: item.extracted.studentWork,
+              marking: item.marking as unknown as Prisma.InputJsonValue,
+              confidence: item.extracted.extractionConfidence ?? null,
+              needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+            },
+          });
+        }
+
+        const autoRelease = submission.assignment.autoReleaseGrades;
+        await tx.assignmentSubmission.update({
+          where: { id: submission.id },
+          data: {
+            gradingStatus: AssignmentGradingStatus.COMPLETED,
+            marksScored: result.totalAwarded,
+            maxMarks: result.totalPossible,
+            gradingSummary: summary as unknown as Prisma.InputJsonValue,
+            studentReport: studentReport as unknown as Prisma.InputJsonValue,
+            gradedAt: new Date(),
+            status: autoRelease ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED,
+            releasedToStudentAt: autoRelease ? new Date() : null,
+            reviewedById: null,
+            reviewedAt: null,
+          },
+        });
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Grading failed for ${submission.id}: ${message}`);
+      await this.prisma.assignmentSubmission.update({
+        where: { id: submission.id },
+        data: { gradingStatus: AssignmentGradingStatus.FAILED },
+      });
+      throw error;
+    }
+  }
+
+  private async loadSubmissionFiles(
+    copies: Array<{ fileUrl: string | null; fileName: string | null; mimeType: string | null }>,
+  ): Promise<Array<{ filename: string; buffer: Buffer; mimeType: string }>> {
+    const files: Array<{ filename: string; buffer: Buffer; mimeType: string }> = [];
+    for (const copy of copies) {
+      if (!copy.fileUrl) continue;
+      const res = await fetch(copy.fileUrl);
+      if (!res.ok) continue;
+      const buffer = Buffer.from(await res.arrayBuffer());
+      files.push({
+        filename: copy.fileName ?? 'answer-sheet',
+        buffer,
+        mimeType: copy.mimeType ?? 'application/octet-stream',
+      });
+    }
+    return files;
+  }
+}

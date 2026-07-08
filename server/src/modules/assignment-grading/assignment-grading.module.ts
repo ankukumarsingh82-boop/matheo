@@ -1,0 +1,22 @@
+import { Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
+import { BullQueueModule } from '../../infrastructure/bull/bull-queue.module';
+import { CorrectorService, ASSIGNMENT_GRADING_QUEUE } from './corrector.service';
+import { AssignmentGradingQueueService } from './assignment-grading-queue.service';
+import { AssignmentGradingProcessor } from './assignment-grading.processor';
+import { AssignmentGradingService } from './assignment-grading.service';
+
+@Module({
+  imports: [
+    BullQueueModule,
+    BullModule.registerQueue({ name: ASSIGNMENT_GRADING_QUEUE }),
+  ],
+  providers: [
+    CorrectorService,
+    AssignmentGradingQueueService,
+    AssignmentGradingProcessor,
+    AssignmentGradingService,
+  ],
+  exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService],
+})
+export class AssignmentGradingModule {}

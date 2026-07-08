@@ -1,0 +1,540 @@
+from __future__ import annotations
+
+import re
+
+from app.schemas import ExtractedQuestion, ExtractedStudentAnswer, QuestionOnlySetup
+
+_PARENT_NUMBER_RE = re.compile(r"^(\d+)")
+_SUBPART_RE = re.compile(
+    r"[\(\[](i{1,3}|iv|v|vi{0,3}|ix|x{1,3}|[a-e])[\)\]]",
+    re.IGNORECASE,
+)
+_QUESTION_VERB_RE = re.compile(
+    r"\b(find|prove|evaluate|show|calculate|determine|verify|solve|hence|therefore)\b",
+    re.IGNORECASE,
+)
+_MCQ_OPTION_RE = re.compile(
+    r"^(?:\(?)?(?:option\s*)?([a-e1-4])(?:\)?)?\.?\s*$",
+    re.IGNORECASE,
+)
+_MCQ_ANSWER_LINE_RE = re.compile(
+    r"^(?:answer|ans)\s*[:.]?\s*(?:\(?)?(?:option\s*)?([a-e1-4])(?:\)?)?\.?\s*$",
+    re.IGNORECASE,
+)
+_MCQ_SELECTED_RE = re.compile(
+    r"(?:selected|chosen|circled)\s+(?:option\s*)?([a-e1-4])\b",
+    re.IGNORECASE,
+)
+_OCR_SELECTED_LINE_RE = re.compile(
+    r"(?:SELECTED|CIRCLED)\s*:\s*(?:\(?)?([A-Ea-e1-4])(?:\)?)?",
+    re.IGNORECASE,
+)
+_CIRCLED_OPTION_MAP = {"①": "1", "②": "2", "③": "3", "④": "4"}
+FILE_WRAPPER_RE = re.compile(r"^File\s+\d+:\s*[^\n]*\n?", re.MULTILINE)
+_TRIG_N_RE = re.compile(
+    r"\b(sin|cos|tan|cot|sec|cosec|csc)\s+n\b",
+    re.IGNORECASE,
+)
+_TRIG_PI_WORD_RE = re.compile(
+    r"\b(sin|cos|tan|cot|sec|cosec|csc)\s+pi\b",
+    re.IGNORECASE,
+)
+_LOG_MISREAD_RE = re.compile(r"\b(?:1og|10g|l0g)\b", re.IGNORECASE)
+_NESTED_EXP_RE = re.compile(r"([a-zA-Z0-9]+)\^\(([^)]+)\)", re.IGNORECASE)
+_SQRT_PAREN_RE = re.compile(r"sqrt\s*\(\s*([^)]+)\s*\)", re.IGNORECASE)
+_SQRT_UNICODE_RE = re.compile(r"√\s*\(?\s*([^)\s;,]+)\s*\)?")
+_BARE_FRAC_RE = re.compile(
+    r"([^\s/]+(?:\+[^\s/]+)*)\s*/\s*([^\s/]+(?:\+[^\s/]+)*)",
+)
+_STRAY_TEXT_BRACE_RE = re.compile(r"\\text\{([^{}]*)\}\s*\}")
+_MCQ_TEXT_LABEL_RE = re.compile(r"\\text\{[a-dA-D]\}")
+_MCQ_PAREN_LABEL_RE = re.compile(r"\([a-dA-D]\)")
+_BARE_TRIG_RE = re.compile(
+    r"\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))", re.IGNORECASE
+)
+_DOLLAR_INLINE_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)")
+
+# Keep repair order aligned with corrector-ui/src/utils/mathText.ts
+REPAIR_CHAIN = (
+    "_repair_dollar_delimiters",
+    "_repair_stray_text_braces",
+    "_repair_mcq_options_line",
+    "_repair_nested_exponents",
+    "_repair_sqrt_notation",
+    "_repair_math_symbols",
+    "_repair_bare_fractions",
+    "_repair_bare_trig",
+    "_remove_extra_closing_braces",
+)
+
+
+def normalize_question_number(value: str) -> str:
+    if not value:
+        return ""
+    text = value.strip().lower()
+    text = re.sub(r"^question\s+", "", text)
+    text = re.sub(r"^q", "", text)
+    text = text.replace("(", "").replace(")", "")
+    text = text.replace("[", "").replace("]", "")
+    text = text.replace(" ", "")
+    return text.rstrip(".")
+
+
+def question_number_header_pattern(question_number: str) -> re.Pattern[str]:
+    parent = re.match(r"^(\d+)", question_number.strip())
+    number = parent.group(1) if parent else question_number.strip()
+    return re.compile(
+        rf"(?:^|\n)\s*(?:Q(?:uestion)?\s*)?(?<!\d){re.escape(number)}(?!\d)\s*[\.\):]",
+        re.IGNORECASE,
+    )
+
+
+def extract_mcq_choice(text: str | None) -> str | None:
+    if not text:
+        return None
+    stripped = text.strip()
+    if not stripped:
+        return None
+    if stripped in _CIRCLED_OPTION_MAP:
+        return _CIRCLED_OPTION_MAP[stripped]
+    for pattern in (_MCQ_OPTION_RE, _MCQ_ANSWER_LINE_RE):
+        match = pattern.match(stripped)
+        if match:
+            return match.group(1).upper()
+    selected = _MCQ_SELECTED_RE.search(stripped)
+    if selected:
+        return selected.group(1).upper()
+    ocr_selected = _OCR_SELECTED_LINE_RE.search(stripped)
+    if ocr_selected:
+        return ocr_selected.group(1).upper()
+    numeric = re.match(r"^\(([1-4])\)$", stripped)
+    if numeric:
+        return numeric.group(1)
+    return None
+
+
+def dedupe_text(text: str) -> str:
+    if not text:
+        return text
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    seen: set[str] = set()
+    unique_lines: list[str] = []
+    for line in lines:
+        if line not in seen:
+            seen.add(line)
+            unique_lines.append(line)
+    result = "\n".join(unique_lines)
+    half = len(result) // 2
+    if half > 0 and result[:half] == result[half:]:
+        return result[:half]
+    return result
+
+
+def strip_file_wrappers(text: str) -> str:
+    if not text:
+        return text
+    return FILE_WRAPPER_RE.sub("", text).strip()
+
+
+def prepare_question_paper_ocr_for_extraction(aggregate_text: str) -> str:
+    text = strip_file_wrappers(aggregate_text)
+    text, _ = _repair_math_notation(text)
+    return text
+
+
+def prepare_answer_sheet_ocr_for_extraction(aggregate_text: str) -> str:
+    text = strip_file_wrappers(aggregate_text)
+    text, _ = _repair_math_notation(text)
+    return text
+
+
+def _parent_question_number(question_number: str) -> str:
+    match = _PARENT_NUMBER_RE.match(question_number.strip())
+    return match.group(1) if match else question_number.strip()
+
+
+def _has_subpart_label(question_number: str, question_label: str) -> bool:
+    combined = f"{question_number} {question_label}"
+    return bool(_SUBPART_RE.search(combined))
+
+
+def _looks_like_passage_only(text: str) -> bool:
+    stripped = text.strip()
+    if len(stripped) < 80:
+        return False
+    if "?" in stripped:
+        return False
+    if _QUESTION_VERB_RE.search(stripped):
+        return False
+    return True
+
+
+def _repair_math_symbols(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    repaired = text
+    changed = False
+    if "π" in repaired:
+        repaired = repaired.replace("π", r"\pi")
+        changed = True
+
+    def _trig_n_to_pi(match: re.Match[str]) -> str:
+        return f"{match.group(1)} \\pi"
+
+    new_repaired, count = _TRIG_N_RE.subn(_trig_n_to_pi, repaired)
+    if count:
+        repaired = new_repaired
+        changed = True
+
+    def _trig_pi_word_to_latex(match: re.Match[str]) -> str:
+        return f"{match.group(1)} \\pi"
+
+    new_repaired, count = _TRIG_PI_WORD_RE.subn(_trig_pi_word_to_latex, repaired)
+    if count:
+        repaired = new_repaired
+        changed = True
+
+    new_repaired, count = _LOG_MISREAD_RE.subn("log", repaired)
+    if count:
+        repaired = new_repaired
+        changed = True
+    return repaired, changed
+
+
+def _repair_nested_exponents(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    changed = False
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal changed
+        base = match.group(1)
+        inner = match.group(2).strip()
+        inner_fixed = re.sub(r"\^(\w+)", r"^{\1}", inner)
+        changed = True
+        return f"{base}^{{{inner_fixed}}}"
+
+    result = _NESTED_EXP_RE.sub(_replace, text)
+    return result, changed
+
+
+def _repair_sqrt_notation(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    changed = False
+    result = re.sub(r"√\s*\(", "sqrt(", text)
+    if result != text:
+        changed = True
+
+    def _sqrt_paren(match: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        return rf"\sqrt{{{match.group(1).strip()}}}"
+
+    result, count = _SQRT_PAREN_RE.subn(_sqrt_paren, result)
+    if count:
+        changed = True
+
+    def _sqrt_unicode(match: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        return rf"\sqrt{{{match.group(1).strip()}}}"
+
+    result, count = _SQRT_UNICODE_RE.subn(_sqrt_unicode, result)
+    if count:
+        changed = True
+    return result, changed
+
+
+def _repair_bare_fractions(text: str) -> tuple[str, bool]:
+    if not text or r"\frac" in text:
+        return text, False
+    changed = False
+
+    def _paren_frac(match: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        num = match.group(1).strip()
+        den = match.group(2).strip()
+        return rf"\frac{{({num})}}{{{den}}}"
+
+    result = re.sub(
+        r"\(([^)]+)\)\s*/\s*([a-zA-Z0-9\\^_{}\s]+)",
+        _paren_frac,
+        text,
+    )
+
+    def _frac(match: re.Match[str]) -> str:
+        nonlocal changed
+        num = match.group(1).strip()
+        den = match.group(2).strip()
+        if num.startswith(r"\frac") or den.startswith(r"\frac"):
+            return match.group(0)
+        if not re.search(r"[\\^0-9]", num + den):
+            return match.group(0)
+        changed = True
+        return rf"\frac{{{num}}}{{{den}}}"
+
+    result = _BARE_FRAC_RE.sub(_frac, result)
+    return result, changed
+
+
+def _repair_bare_trig(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+
+    def _trig(match: re.Match[str]) -> str:
+        fn = match.group(1).lower()
+        if match.group(2) == "(":
+            return rf"\{fn}("
+        return rf"\{fn} {match.group(3)}"
+
+    result, count = _BARE_TRIG_RE.subn(_trig, text)
+    return result, count > 0
+
+
+def _repair_dollar_delimiters(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result, count = _DOLLAR_INLINE_RE.subn(r"\\(\1\\)", text)
+    return result, count > 0
+
+
+def _remove_extra_closing_braces(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    depth = 0
+    result_chars: list[str] = []
+    changed = False
+    for ch in text:
+        if ch == "{":
+            depth += 1
+            result_chars.append(ch)
+            continue
+        if ch == "}":
+            if depth == 0:
+                changed = True
+                continue
+            depth -= 1
+            result_chars.append(ch)
+            continue
+        result_chars.append(ch)
+    return "".join(result_chars), changed
+
+
+def _looks_like_mcq_row(content: str) -> bool:
+    if _MCQ_TEXT_LABEL_RE.search(content):
+        return True
+    return len(_MCQ_PAREN_LABEL_RE.findall(content)) >= 2
+
+
+def _split_mcq_parts(content: str) -> list[str] | None:
+    trimmed = content.strip()
+    if not _looks_like_mcq_row(trimmed):
+        return None
+
+    if r"\qquad" in trimmed:
+        parts = [part.strip() for part in re.split(r"\\qquad+", trimmed) if part.strip()]
+        if len(parts) >= 2:
+            return parts
+
+    paren_parts = re.split(r"\s+(?=\([a-dA-D]\)\s)", trimmed)
+    paren_parts = [part.strip() for part in paren_parts if part.strip()]
+    if len(paren_parts) >= 2:
+        return paren_parts
+
+    text_parts = re.split(r"\s+(?=\\text\{[a-dA-D]\})", trimmed)
+    text_parts = [part.strip() for part in text_parts if part.strip()]
+    if len(text_parts) >= 2:
+        return text_parts
+
+    return None
+
+
+def _repair_stray_text_braces(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result, count = _STRAY_TEXT_BRACE_RE.subn(r"\\text{\1}", text)
+    return result, count > 0
+
+
+def _repair_mcq_options_line(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+
+    trimmed = text.strip()
+    content = trimmed
+    if content.startswith(r"\(") and content.endswith(r"\)"):
+        content = content[2:-2].strip()
+
+    parts = _split_mcq_parts(content) or _split_mcq_parts(trimmed)
+    if not parts:
+        repaired, changed = _repair_stray_text_braces(text)
+        return repaired, changed
+
+    cleaned = [
+        _STRAY_TEXT_BRACE_RE.sub(r"\\text{\1}", part.strip()) for part in parts
+    ]
+    return " \\qquad ".join(rf"\({part}\)" for part in cleaned), True
+
+
+def _repair_math_notation(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result = text
+    any_changed = False
+    for repair_fn in (
+        _repair_dollar_delimiters,
+        _repair_stray_text_braces,
+        _repair_mcq_options_line,
+        _repair_nested_exponents,
+        _repair_sqrt_notation,
+        _repair_math_symbols,
+        _repair_bare_fractions,
+        _repair_bare_trig,
+        _remove_extra_closing_braces,
+    ):
+        result, changed = repair_fn(result)
+        any_changed = any_changed or changed
+    return result, any_changed
+
+
+def restructure_case_studies(
+    questions: list[ExtractedQuestion],
+) -> list[ExtractedQuestion]:
+    if len(questions) < 2:
+        return questions
+    result = [question.model_copy(deep=True) for question in questions]
+    by_parent: dict[str, list[int]] = {}
+    for index, question in enumerate(result):
+        parent = _parent_question_number(question.questionNumber)
+        by_parent.setdefault(parent, []).append(index)
+    for indices in by_parent.values():
+        if len(indices) < 2:
+            continue
+        subpart_indices = [
+            i
+            for i in indices
+            if _has_subpart_label(result[i].questionNumber, result[i].questionLabel)
+        ]
+        if len(subpart_indices) < 2:
+            continue
+        passage = next((result[i].passage for i in indices if result[i].passage), None)
+        first_idx = subpart_indices[0]
+        if not passage and _looks_like_passage_only(result[first_idx].question):
+            passage = result[first_idx].question.strip()
+            result[first_idx].question = ""
+        if passage:
+            for idx in subpart_indices:
+                result[idx].passage = passage
+    return result
+
+
+def normalize_question_text(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result = strip_file_wrappers(text)
+    result = dedupe_text(result)
+    result, repaired = _repair_math_notation(result)
+    return result, repaired
+
+
+def looks_like_student_work(text: str | None) -> bool:
+    if not text:
+        return False
+    stripped = text.strip()
+    if extract_mcq_choice(stripped):
+        return False
+    if _MCQ_ANSWER_LINE_RE.match(stripped):
+        return False
+    if _OCR_SELECTED_LINE_RE.search(stripped):
+        return False
+    lower = stripped.lower()
+    if (
+        stripped.count("=") >= 2
+        or "∴" in stripped
+        or "=>" in stripped
+        or any(word in lower for word in ["lhs", "rhs", "therefore", "hence", "solution"])
+    ):
+        return True
+    if any(token in stripped for token in [r"\frac", r"\sqrt", r"\pi", "π", "^", "_"]):
+        return True
+    if re.search(r"[+\-×÷*/]", stripped) and re.search(r"\d", stripped):
+        if stripped.count("=") >= 1 or len(stripped.splitlines()) >= 2:
+            return True
+    if re.search(r"\bstep\s*\d+\b", lower) or re.search(r"\([ivx]+\)", lower):
+        return True
+    lines = [line.strip() for line in stripped.splitlines() if line.strip()]
+    if len(lines) >= 3 and re.search(r"\d", stripped) and re.search(r"[+\-*/=]", stripped):
+        return True
+    return False
+
+
+def normalize_extraction(item: ExtractedStudentAnswer) -> ExtractedStudentAnswer:
+    student_work = item.studentWork
+    question = item.question or ""
+    if student_work:
+        student_work = dedupe_text(student_work)
+        student_work, _ = normalize_question_text(student_work)
+    if item.studentAnswer:
+        repaired_answer, _ = normalize_question_text(item.studentAnswer)
+        item.studentAnswer = repaired_answer
+    if student_work and question and student_work.strip() == question.strip():
+        student_work = None
+        item.hasStudentWork = False
+    if student_work and not looks_like_student_work(student_work) and len(student_work) < 40:
+        item.hasStudentWork = False
+    item.studentWork = student_work
+    if not item.hasStudentWork:
+        item.studentWork = student_work if student_work else None
+        if not item.studentAnswer and student_work:
+            choice = extract_mcq_choice(student_work)
+            if choice:
+                item.studentAnswer = choice
+                item.studentWork = None
+                item.hasStudentWork = False
+            elif len(student_work.strip()) <= 60 and not looks_like_student_work(student_work):
+                item.studentAnswer = student_work.strip()
+                item.studentWork = None
+    if not item.studentAnswer and student_work:
+        for line in student_work.splitlines():
+            choice = extract_mcq_choice(line.strip())
+            if choice:
+                item.studentAnswer = choice
+                break
+    if item.studentWork and item.studentWork.strip():
+        item.hasStudentWork = True
+    elif not item.studentWork and item.studentAnswer and extract_mcq_choice(item.studentAnswer):
+        item.hasStudentWork = False
+    return item
+
+
+def format_question_text(passage: str | None, question: str | None) -> str:
+    parts: list[str] = []
+    if passage and passage.strip():
+        parts.append(passage.strip())
+    if question and question.strip():
+        parts.append(question.strip())
+    return "\n\n".join(parts)
+
+
+def validate_question_only_setup(setup: QuestionOnlySetup) -> None:
+    if not setup.questions:
+        raise ValueError("At least one question is required")
+    marks_by_number = {normalize_question_number(m.questionNumber): m for m in setup.marks}
+    if not marks_by_number:
+        raise ValueError("Max marks must be set for every question")
+    for question in setup.questions:
+        key = normalize_question_number(question.questionNumber)
+        mark = marks_by_number.get(key)
+        if mark is None:
+            raise ValueError(f"No max marks set for question {question.questionNumber}")
+        if mark.maxMarks <= 0:
+            raise ValueError(
+                f"Max marks for question {question.questionNumber} must be greater than 0"
+            )
+    question_keys = {normalize_question_number(q.questionNumber) for q in setup.questions}
+    for mark in setup.marks:
+        key = normalize_question_number(mark.questionNumber)
+        if key not in question_keys:
+            raise ValueError(f"Unknown question number in marks: {mark.questionNumber}")

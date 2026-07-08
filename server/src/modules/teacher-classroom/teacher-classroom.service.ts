@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import {
   AnswerCopyKind,
+  AssignmentGradingStatus,
   AssignmentKind,
   AssignmentStatus,
   AssignmentSubmissionStatus,
@@ -46,6 +47,16 @@ import {
   buildWorksheetSectionsFromExtracted,
   summarizeExtractedSections,
 } from './worksheet-section-builder';
+import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
+import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
+import {
+  formatGradingSummaryBrief,
+  type GradingSummary,
+  type StudentGradingReport,
+} from '../assignment-grading/grading-summary.builder';
+import { PublishWorksheetDto } from './dto/publish-worksheet.dto';
+import { defaultMarksForQuestionKind } from './worksheet-marks.util';
+import { isQuickGenerateWorksheet, suggestedMarksForPublish } from './worksheet-publish.util';
 
 const MAX_QUICK_WORKSHEET_ITEMS = 50;
 
@@ -82,6 +93,7 @@ export class TeacherClassroomService {
     private readonly ai?: AiService,
     private readonly storage?: StorageService,
     private readonly mathHelper?: MathHelperService,
+    private readonly gradingQueue?: AssignmentGradingQueueService,
   ) {}
 
   async listClasses(userId: string) {
@@ -878,16 +890,66 @@ export class TeacherClassroomService {
     });
   }
 
-  async createAssignmentFromWorksheet(userId: string, classId: string, worksheetId: string) {
+  async getWorksheetPublishPrep(userId: string, classId: string, worksheetId: string) {
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const questions = worksheet.questions.map((question) => ({
+      id: question.id,
+      position: question.position,
+      questionRef: question.questionRef,
+      kind: question.kind,
+      prompt: question.prompt,
+      marks: question.marks,
+      suggestedMarks: suggestedMarksForPublish(worksheet, question),
+      hasAnswer: Boolean(question.answer?.trim()),
+    }));
+    const needsAnswerKey = questions.some((question) => !question.hasAnswer);
+    const totalMarks = questions.reduce((sum, question) => sum + question.suggestedMarks, 0);
+    return {
+      worksheetId: worksheet.id,
+      title: worksheet.title,
+      isQuickGenerate: isQuickGenerateWorksheet(worksheet.metadata),
+      needsAnswerKey,
+      totalMarks,
+      questions,
+    };
+  }
+
+  async publishWorksheetWithMarks(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+    dto: PublishWorksheetDto,
+  ) {
     const classRoom = await this.getAccessibleClass(userId, classId);
     const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    if (!worksheet.questions.length) throw new BadRequestException('Worksheet has no questions');
+
+    const marksByQuestionId = new Map(dto.marks.map((entry) => [entry.worksheetQuestionId, entry.maxMarks]));
+    for (const question of worksheet.questions) {
+      if (!marksByQuestionId.has(question.id)) {
+        throw new BadRequestException(`Missing marks for question ${question.position + 1}`);
+      }
+    }
+
     const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet);
     const metadata = this.readUploadMetadata(worksheet.metadata);
     const students = await this.prisma.classEnrollment.findMany({
       where: { classId, status: ClassEnrollmentStatus.ACTIVE },
       select: { studentId: true },
     });
+
     const assignment = await this.prisma.$transaction(async (tx) => {
+      for (const question of worksheet.questions) {
+        const maxMarks = marksByQuestionId.get(question.id)!;
+        await tx.worksheetQuestion.update({
+          where: { id: question.id },
+          data: { marks: maxMarks },
+        });
+        question.marks = maxMarks;
+      }
+
+      const gradingSetup = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
+      const totalMarks = worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0);
       const publishedAt = new Date();
       const assignmentData = {
         tenantId: classRoom.tenantId,
@@ -906,9 +968,14 @@ export class TeacherClassroomService {
         fileUrl: metadata.fileUrl,
         fileName: metadata.fileName,
         mimeType: metadata.mimeType,
-        totalMarks: worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0) || null,
+        totalMarks: totalMarks || null,
+        dueAt: this.parseOptionalDate(dto.dueAt),
         closedAt: null,
+        gradingEnabled: true,
+        autoReleaseGrades: dto.autoReleaseGrades ?? false,
+        gradingSetup: this.jsonValue(gradingSetup),
       } satisfies Prisma.ClassAssignmentUncheckedCreateInput;
+
       const existingAssignment = await tx.classAssignment.findFirst({
         where: { classId, worksheetDraftId: worksheet.id },
         orderBy: { createdAt: 'desc' },
@@ -927,6 +994,7 @@ export class TeacherClassroomService {
               publishedAt,
             },
           });
+
       if (students.length) {
         await tx.assignmentSubmission.createMany({
           data: students.map((student) => ({
@@ -938,13 +1006,26 @@ export class TeacherClassroomService {
           skipDuplicates: true,
         });
       }
+
       await tx.worksheetDraft.update({
         where: { id: worksheet.id },
         data: { status: WorksheetDraftStatus.PUBLISHED, publishedAt },
       });
       return nextAssignment;
     });
+
     return assignment;
+  }
+
+  async createAssignmentFromWorksheet(userId: string, classId: string, worksheetId: string) {
+    const prep = await this.getWorksheetPublishPrep(userId, classId, worksheetId);
+    return this.publishWorksheetWithMarks(userId, classId, worksheetId, {
+      marks: prep.questions.map((question) => ({
+        worksheetQuestionId: question.id,
+        maxMarks: question.suggestedMarks,
+      })),
+      autoReleaseGrades: false,
+    });
   }
 
   async publishAssignment(userId: string, classId: string, assignmentId: string) {
@@ -989,8 +1070,142 @@ export class TeacherClassroomService {
       include: {
         student: { select: { id: true, name: true, email: true, gradeLevel: true } },
         answerCopies: { select: this.answerCopySelect },
+        questionGrades: { orderBy: { questionNumber: 'asc' } },
       },
     });
+  }
+
+  async getAssignmentGradingHub(userId: string, classId: string, assignmentId: string) {
+    const assignment = await this.getAccessibleAssignment(userId, classId, assignmentId);
+    const submissions = await this.prisma.assignmentSubmission.findMany({
+      where: { assignmentId },
+      orderBy: [{ submittedAt: 'desc' }, { updatedAt: 'desc' }],
+      include: {
+        student: { select: { id: true, name: true, email: true } },
+        questionGrades: { orderBy: { questionNumber: 'asc' } },
+      },
+    });
+
+    return {
+      assignment: {
+        id: assignment.id,
+        title: assignment.title,
+        totalMarks: assignment.totalMarks,
+        autoReleaseGrades: assignment.autoReleaseGrades,
+        gradingEnabled: assignment.gradingEnabled,
+      },
+      submissions: submissions.map((submission) => {
+        const summary = submission.gradingSummary as GradingSummary | null;
+        return {
+          id: submission.id,
+          student: submission.student,
+          status: submission.status,
+          gradingStatus: submission.gradingStatus,
+          marksScored: submission.marksScored,
+          maxMarks: submission.maxMarks,
+          submittedAt: submission.submittedAt,
+          gradedAt: submission.gradedAt,
+          releasedToStudentAt: submission.releasedToStudentAt,
+          needsReview: submission.questionGrades.some((grade) => grade.needsReview),
+          gradingSummary: summary,
+          briefReport: summary ? formatGradingSummaryBrief(summary) : null,
+          questionGrades: submission.questionGrades,
+        };
+      }),
+    };
+  }
+
+  async releaseSubmissionGrades(
+    userId: string,
+    classId: string,
+    assignmentId: string,
+    submissionId: string,
+  ) {
+    await this.getAccessibleAssignment(userId, classId, assignmentId);
+    const submission = await this.prisma.assignmentSubmission.findFirst({
+      where: { id: submissionId, assignmentId },
+    });
+    if (!submission) throw new NotFoundException('Submission not found');
+    if (submission.gradingStatus !== AssignmentGradingStatus.COMPLETED) {
+      throw new BadRequestException('Submission grading is not complete');
+    }
+
+    const summary = submission.gradingSummary as GradingSummary | null;
+    const nextSummary = summary ? { ...summary, reviewStatus: 'APPROVED' as const } : null;
+
+    return this.prisma.assignmentSubmission.update({
+      where: { id: submissionId },
+      data: {
+        status: AssignmentSubmissionStatus.GRADED,
+        releasedToStudentAt: new Date(),
+        reviewedById: userId,
+        reviewedAt: new Date(),
+        gradingSummary: nextSummary ? this.jsonValue(nextSummary) : undefined,
+      },
+    });
+  }
+
+  async releaseSubmissionGradesBulk(
+    userId: string,
+    classId: string,
+    assignmentId: string,
+    submissionIds: string[],
+  ) {
+    const results = [];
+    for (const submissionId of submissionIds) {
+      results.push(await this.releaseSubmissionGrades(userId, classId, assignmentId, submissionId));
+    }
+    return { released: results.length };
+  }
+
+  async regradeSubmission(userId: string, classId: string, assignmentId: string, submissionId: string) {
+    await this.getAccessibleAssignment(userId, classId, assignmentId);
+    const submission = await this.prisma.assignmentSubmission.findFirst({
+      where: { id: submissionId, assignmentId },
+      select: { id: true, studentId: true, gradingStatus: true },
+    });
+    if (!submission) throw new NotFoundException('Submission not found');
+    if (!this.gradingQueue) throw new ServiceUnavailableException('Grading queue unavailable');
+
+    await this.prisma.assignmentSubmission.update({
+      where: { id: submissionId },
+      data: { gradingStatus: AssignmentGradingStatus.QUEUED },
+    });
+    await this.gradingQueue.enqueueSubmissionGrading({
+      submissionId,
+      assignmentId,
+      studentId: submission.studentId,
+    });
+    return { queued: true };
+  }
+
+  async getStudentGradingResult(userId: string, classId: string, assignmentId: string) {
+    const requester = await this.getRequester(userId);
+    if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
+    await this.assertStudentInClass(classId, userId);
+
+    const submission = await this.prisma.assignmentSubmission.findFirst({
+      where: { assignmentId, studentId: userId },
+      include: {
+        assignment: { select: { classId: true, title: true, totalMarks: true } },
+      },
+    });
+    if (!submission || submission.assignment.classId !== classId) {
+      throw new NotFoundException('Submission not found');
+    }
+    if (!submission.releasedToStudentAt) {
+      throw new ForbiddenException('Results not released yet');
+    }
+
+    return {
+      assignmentTitle: submission.assignment.title,
+      releasedAt: submission.releasedToStudentAt,
+      gradingStatus: submission.gradingStatus,
+      report: submission.studentReport as StudentGradingReport | null,
+      marksScored: submission.marksScored,
+      maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
+      teacherNote: submission.teacherNote,
+    };
   }
 
   async gradeSubmission(userId: string, classId: string, assignmentId: string, submissionId: string, dto: GradeSubmissionDto) {
@@ -1007,8 +1222,11 @@ export class TeacherClassroomService {
         maxMarks: dto.maxMarks,
         teacherNote: dto.teacherNote,
         gradedById: userId,
+        reviewedById: userId,
+        reviewedAt: new Date(),
         status: AssignmentSubmissionStatus.GRADED,
         gradedAt: new Date(),
+        releasedToStudentAt: new Date(),
       },
     });
   }
@@ -1399,20 +1617,17 @@ export class TeacherClassroomService {
           publishedAt: assignment.publishedAt,
           fileUrl: assignment.fileUrl,
           fileName: assignment.fileName,
-          questions: assignment.worksheetDraft?.questions.map((question) => ({
-            position: question.position,
-            prompt: question.prompt,
-            marks: question.marks,
-            sourceLabel: question.sourceLabel,
-          })) ?? [],
+          questions: [],
           submission: submission ? {
             id: submission.id,
             status: submission.status,
+            gradingStatus: submission.gradingStatus,
             answerText: submission.answerText,
             submittedAt: submission.submittedAt,
-            marksScored: submission.marksScored,
-            maxMarks: submission.maxMarks,
-            teacherNote: submission.teacherNote,
+            marksScored: submission.releasedToStudentAt ? submission.marksScored : null,
+            maxMarks: submission.releasedToStudentAt ? submission.maxMarks : null,
+            teacherNote: submission.releasedToStudentAt ? submission.teacherNote : null,
+            releasedToStudentAt: submission.releasedToStudentAt,
             answerCopies: submission.answerCopies.map((copy) => ({
               id: copy.id,
               kind: copy.kind,
@@ -1446,6 +1661,8 @@ export class TeacherClassroomService {
         title: true,
         instructions: true,
         totalMarks: true,
+        gradingEnabled: true,
+        gradingSetup: true,
         classRoom: { select: { gradeLevel: true } },
         worksheetDraft: {
           select: {
@@ -1462,7 +1679,7 @@ export class TeacherClassroomService {
 
     const answerText = payload.answerText?.trim() ?? '';
     const files = payload.files ?? [];
-    if (!answerText && !files.length) throw new BadRequestException('Answer text or file is required');
+    if (!files.length) throw new BadRequestException('Answer sheet upload is required');
 
     const savedFiles: Array<{ file: Express.Multer.File; pageNumber: number; saved: { key: string; url: string; sizeBytes: number } }> = [];
     for (const [index, file] of files.entries()) {
@@ -1491,12 +1708,18 @@ export class TeacherClassroomService {
           answerText: answerText || null,
           maxMarks: assignment.totalMarks,
           submittedAt: new Date(),
+          gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
+            ? AssignmentGradingStatus.QUEUED
+            : AssignmentGradingStatus.NOT_SUBMITTED,
         },
         update: {
           status: AssignmentSubmissionStatus.SUBMITTED,
           answerText: answerText || undefined,
           maxMarks: assignment.totalMarks,
           submittedAt: new Date(),
+          gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
+            ? AssignmentGradingStatus.QUEUED
+            : AssignmentGradingStatus.NOT_SUBMITTED,
         },
       });
 
@@ -1536,6 +1759,19 @@ export class TeacherClassroomService {
       answerText,
       answerCopyId: saved.answerCopyId,
     });
+
+    if (
+      this.gradingQueue &&
+      assignment.gradingEnabled &&
+      assignment.gradingSetup &&
+      savedFiles.length
+    ) {
+      await this.gradingQueue.enqueueSubmissionGrading({
+        submissionId: saved.row.id,
+        assignmentId,
+        studentId: userId,
+      });
+    }
 
     return {
       ...saved.row,
@@ -2061,7 +2297,9 @@ export class TeacherClassroomService {
       questionRef: typeof row.questionRef === 'string' ? row.questionRef : `${index + 1}`,
       prompt,
       answer: typeof row.answer === 'string' ? row.answer : null,
-      marks: typeof row.marks === 'number' ? row.marks : 2,
+      marks: typeof row.marks === 'number' ? row.marks : defaultMarksForQuestionKind(
+        this.parseWorksheetQuestionKind(row.kind) ?? WorksheetQuestionKind.FREE_RESPONSE,
+      ),
       options: this.objectOrUndefined(row.options),
       solution: this.objectOrUndefined(row.solution),
       sourceLabel: typeof row.sourceLabel === 'string' ? row.sourceLabel : null,

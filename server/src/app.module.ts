@@ -14,6 +14,7 @@ import storageConfig from './config/storage.config';
 import mathHelperConfig from './config/math-helper.config';
 import mathOcrConfig from './config/math-ocr.config';
 import kbDatabaseConfig from './config/kb-database.config';
+import correctorConfig from './config/corrector.config';
 
 // infrastructure (전역)
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -53,6 +54,7 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { TeacherClassroomModule } from './modules/teacher-classroom/teacher-classroom.module';
+import { AssignmentGradingModule } from './modules/assignment-grading/assignment-grading.module';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
 import { LearningEventsModule } from './modules/learning-events/learning-events.module';
 import { EvidenceModule } from './modules/evidence/evidence.module';
@@ -65,7 +67,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig],
+      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig, correctorConfig],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -114,6 +116,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     MathHelperModule,
     OnboardingModule,
     TeacherClassroomModule,
+    AssignmentGradingModule,
     AssessmentsModule,
   ],
 })

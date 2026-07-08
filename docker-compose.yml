@@ -32,5 +32,25 @@ services:
       timeout: 3s
       retries: 10
 
+  corrector:
+    build:
+      context: .
+      dockerfile: services/corrector/Dockerfile
+    container_name: mathema-corrector
+    ports:
+      - "8030:8030"
+    environment:
+      CORRECTOR_TIMEOUT_MS: "600000"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-gpt-4o}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-08-01-preview}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8030/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
 volumes:
   pgdata:

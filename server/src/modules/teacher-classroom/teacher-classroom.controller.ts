@@ -27,6 +27,7 @@ import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
+import { PublishWorksheetDto, ReleaseGradingBulkDto } from './dto/publish-worksheet.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
@@ -310,6 +311,64 @@ export class TeacherClassroomController {
     return this.service.createAssignmentFromWorksheet(userId, classId, worksheetId);
   }
 
+  @Get(':classId/worksheets/:worksheetId/publish-prep')
+  getWorksheetPublishPrep(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+  ) {
+    return this.service.getWorksheetPublishPrep(userId, classId, worksheetId);
+  }
+
+  @Post(':classId/worksheets/:worksheetId/publish')
+  publishWorksheetWithMarks(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Body() dto: PublishWorksheetDto,
+  ) {
+    return this.service.publishWorksheetWithMarks(userId, classId, worksheetId, dto);
+  }
+
+  @Get(':classId/assignments/:assignmentId/grading')
+  getAssignmentGradingHub(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+  ) {
+    return this.service.getAssignmentGradingHub(userId, classId, assignmentId);
+  }
+
+  @Post(':classId/assignments/:assignmentId/submissions/:submissionId/release')
+  releaseSubmissionGrades(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Param('submissionId') submissionId: string,
+  ) {
+    return this.service.releaseSubmissionGrades(userId, classId, assignmentId, submissionId);
+  }
+
+  @Post(':classId/assignments/:assignmentId/submissions/release-bulk')
+  releaseSubmissionGradesBulk(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Body() dto: ReleaseGradingBulkDto,
+  ) {
+    return this.service.releaseSubmissionGradesBulk(userId, classId, assignmentId, dto.submissionIds);
+  }
+
+  @Post(':classId/assignments/:assignmentId/submissions/:submissionId/regrade')
+  regradeSubmission(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Param('submissionId') submissionId: string,
+  ) {
+    return this.service.regradeSubmission(userId, classId, assignmentId, submissionId);
+  }
+
   @Get(':classId/lesson-plans')
   listLessonPlans(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
     return this.service.listLessonPlans(userId, classId);
@@ -434,6 +493,15 @@ export class StudentClassroomController {
   ) {
     const pageNumbers = parsePageNumbers(pageNumbersRaw);
     return this.service.submitStudentAssignment(userId, classId, assignmentId, { answerText, files: files ?? [], pageNumbers });
+  }
+
+  @Get(':classId/assignments/:assignmentId/my-grading-result')
+  getMyGradingResult(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+  ) {
+    return this.service.getStudentGradingResult(userId, classId, assignmentId);
   }
 }
 

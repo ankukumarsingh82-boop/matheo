@@ -94,6 +94,9 @@ param jwtRefreshSecret string
 @description('Bootstrap mode for math-helper Container App — true on first deploy (placeholder image), false after the real Python image is pushed to ACR.')
 param mathHelperBootstrap bool = true
 
+@description('Bootstrap mode for corrector Container App — true on first deploy (placeholder image), false after the real Python image is pushed to ACR.')
+param correctorBootstrap bool = true
+
 var uniqueSuffix = uniqueString(resourceGroup().id)
 var registryName = toLower('${namePrefix}acr${uniqueSuffix}')
 var logAnalyticsName = '${namePrefix}-logs'
@@ -101,6 +104,7 @@ var appInsightsName = '${namePrefix}-ai'
 var containerEnvName = '${namePrefix}-cae'
 var backendAppName = '${namePrefix}-backend'
 var mathHelperAppName = '${namePrefix}-math-helper'
+var correctorAppName = '${namePrefix}-corrector'
 var dbServerName = '${namePrefix}-pg-${uniqueSuffix}'
 var dbName = 'mathema'
 var redisName = '${namePrefix}-redis-${uniqueSuffix}'
@@ -418,6 +422,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             // redirect 시 POST→GET 으로 메서드 변환해 Python /solve 가 405 반환. ACA 내부
             // 호출도 TLS 자동 인증서 발급되므로 https 가 정상 경로.
             { name: 'MATH_HELPER_URL',         value: 'https://${mathHelperAppName}.internal.${containerEnv.properties.defaultDomain}' }
+            { name: 'CORRECTOR_URL',           value: 'https://${correctorAppName}.internal.${containerEnv.properties.defaultDomain}' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '600000' }
             { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }
@@ -558,6 +563,82 @@ resource kvSecretsUserRoleForMathHelper 'Microsoft.Authorization/roleAssignments
   }
 }
 
+// ---------- Corrector Container App (Python FastAPI · internal) ----------
+resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
+  name: correctorAppName
+  location: location
+  identity: { type: 'SystemAssigned' }
+  properties: {
+    environmentId: containerEnv.id
+    configuration: {
+      ingress: {
+        external: false
+        targetPort: 8030
+        transport: 'http'
+      }
+      registries: [
+        {
+          server: acr.properties.loginServer
+          username: acr.name
+          passwordSecretRef: 'acr-password'
+        }
+      ]
+      secrets: [
+        { name: 'acr-password',  value: acr.listCredentials().passwords[0].value }
+        { name: 'openai-api-key', keyVaultUrl: kvOpenai.properties.secretUri, identity: 'system' }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'corrector'
+          image: correctorBootstrap ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' : '${acr.properties.loginServer}/mathema-corrector:${containerImageTag}'
+          resources: { cpu: json('0.5'), memory: '1.0Gi' }
+          env: concat(backendLlmEnv, [
+            { name: 'OPENAI_API_KEY', secretRef: 'openai-api-key' }
+            { name: 'CORRECTOR_TIMEOUT_MS', value: '600000' }
+            { name: 'PYTHONUNBUFFERED', value: '1' }
+          ])
+          probes: [
+            {
+              type: 'liveness'
+              httpGet: { path: '/health', port: 8030 }
+              initialDelaySeconds: 20
+              periodSeconds: 30
+            }
+            {
+              type: 'readiness'
+              httpGet: { path: '/health', port: 8030 }
+              initialDelaySeconds: 5
+              periodSeconds: 15
+            }
+          ]
+        }
+      ]
+      scale: {
+        minReplicas: 1
+        maxReplicas: 3
+        rules: [
+          {
+            name: 'http-scale'
+            http: { metadata: { concurrentRequests: '10' } }
+          }
+        ]
+      }
+    }
+  }
+}
+
+resource kvSecretsUserRoleForCorrector 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: keyVault
+  name: guid(keyVault.id, correctorApp.id, 'kv-secrets-user-corrector')
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')
+    principalId: correctorApp.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 // ---------- Static Web App (frontend Vite SPA) ----------
 
 resource swa 'Microsoft.Web/staticSites@2023-12-01' = {
@@ -582,6 +663,7 @@ resource swa 'Microsoft.Web/staticSites@2023-12-01' = {
 
 output backendUrl       string = 'https://${backendApp.properties.configuration.ingress.fqdn}'
 output mathHelperInternalUrl string = 'http://${mathHelperApp.properties.configuration.ingress.fqdn}'
+output correctorInternalUrl string = 'http://${correctorApp.properties.configuration.ingress.fqdn}'
 output appInsightsKey   string = appInsights.properties.ConnectionString
 output acrLoginServer   string = acr.properties.loginServer
 output keyVaultName     string = keyVault.name

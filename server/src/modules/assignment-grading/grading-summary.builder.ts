@@ -1,0 +1,234 @@
+export type ConceptualWeakness = {
+  area: string;
+  description: string;
+  severity: 'minor' | 'moderate' | 'major';
+  evidence?: string;
+  remediation?: string;
+};
+
+export type PerQuestionMarking = {
+  questionNumber: string;
+  awardedMarks: number | null;
+  maxMarks: number;
+  markingRationale?: string;
+  overallFeedback?: string;
+  strengths?: string[];
+  conceptualWeaknesses?: ConceptualWeakness[];
+  improvementFocus?: string;
+  confidence?: number | null;
+  needsReview?: boolean;
+};
+
+export type GradingSummary = {
+  studentName: string;
+  assignmentTitle: string;
+  scoreEarned: number;
+  scorePossible: number;
+  scorePercent: number;
+  letterBand: string;
+  submittedAt: string | null;
+  gradedAt: string;
+  verdict: string;
+  attempt: {
+    attempted: number;
+    totalQuestions: number;
+    fullCount: number;
+    partialCount: number;
+    zeroCount: number;
+    blankCount: number;
+  };
+  strength: string;
+  priorityGap: string;
+  weakConcepts: Array<{ area: string; severity: string }>;
+  lostMarks: Array<{ questionNumber: string; awarded: number; max: number; reason: string }>;
+  nextStep: string;
+  flags: string[];
+  reviewStatus: 'PENDING' | 'APPROVED';
+  autoRelease: boolean;
+};
+
+export type StudentGradingReport = {
+  scoreEarned: number;
+  scorePossible: number;
+  scorePercent: number;
+  letterBand: string;
+  verdict: string;
+  improvementFocus: string;
+  items: Array<{
+    questionNumber: string;
+    awardedMarks: number | null;
+    maxMarks: number;
+    feedback: string;
+  }>;
+};
+
+function letterBand(percent: number): string {
+  if (percent >= 90) return 'A';
+  if (percent >= 75) return 'B';
+  if (percent >= 60) return 'C';
+  if (percent >= 40) return 'D';
+  return 'E';
+}
+
+function truncate(text: string, max: number): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= max) return trimmed;
+  return `${trimmed.slice(0, max - 1)}…`;
+}
+
+export function buildGradingSummary(input: {
+  studentName: string;
+  assignmentTitle: string;
+  submittedAt: Date | null;
+  autoRelease: boolean;
+  items: PerQuestionMarking[];
+  hasAnswerKey: boolean;
+}): { summary: GradingSummary; studentReport: StudentGradingReport } {
+  const gradedAt = new Date();
+  const scorePossible = input.items.reduce((sum, item) => sum + item.maxMarks, 0);
+  const scoreEarned = input.items.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
+  const scorePercent = scorePossible > 0 ? Math.round((scoreEarned / scorePossible) * 100) : 0;
+
+  let fullCount = 0;
+  let partialCount = 0;
+  let zeroCount = 0;
+  let blankCount = 0;
+  for (const item of input.items) {
+    const awarded = item.awardedMarks ?? 0;
+    if (awarded <= 0 && !item.needsReview) {
+      blankCount += 1;
+    } else if (awarded >= item.maxMarks) {
+      fullCount += 1;
+    } else if (awarded > 0) {
+      partialCount += 1;
+    } else {
+      zeroCount += 1;
+    }
+  }
+
+  const weaknesses: ConceptualWeakness[] = [];
+  const strengths: string[] = [];
+  for (const item of input.items) {
+    for (const weakness of item.conceptualWeaknesses ?? []) {
+      weaknesses.push(weakness);
+    }
+    for (const strength of item.strengths ?? []) {
+      if (strength && !strengths.includes(strength)) strengths.push(strength);
+    }
+  }
+
+  const severityRank = { major: 3, moderate: 2, minor: 1 } as const;
+  weaknesses.sort((a, b) => severityRank[b.severity] - severityRank[a.severity]);
+  const topWeakness = weaknesses[0];
+  const weakConcepts = weaknesses.slice(0, 2).map((w) => ({ area: w.area, severity: w.severity }));
+
+  const lostMarks = [...input.items]
+    .filter((item) => (item.awardedMarks ?? 0) < item.maxMarks)
+    .sort((a, b) => (a.awardedMarks ?? 0) - (b.awardedMarks ?? 0))
+    .slice(0, 3)
+    .map((item) => ({
+      questionNumber: item.questionNumber,
+      awarded: item.awardedMarks ?? 0,
+      max: item.maxMarks,
+      reason: truncate(item.markingRationale || item.overallFeedback || 'Needs review', 80),
+    }));
+
+  const flags: string[] = [];
+  if (input.items.some((item) => (item.confidence ?? 1) < 0.7)) flags.push('LOW_OCR_CONFIDENCE');
+  if (blankCount > 0) flags.push('INCOMPLETE_SUBMISSION');
+  if (input.items.some((item) => item.needsReview)) flags.push('NEEDS_MANUAL_REVIEW');
+  if (!input.hasAnswerKey) flags.push('NO_ANSWER_KEY');
+
+  const verdict = scorePercent >= 75
+    ? 'Strong performance with manageable gaps.'
+    : scorePercent >= 50
+      ? 'Mixed performance — some concepts secure, others need reinforcement.'
+      : 'Significant gaps — targeted remediation recommended.';
+
+  const summary: GradingSummary = {
+    studentName: input.studentName,
+    assignmentTitle: input.assignmentTitle,
+    scoreEarned,
+    scorePossible,
+    scorePercent,
+    letterBand: letterBand(scorePercent),
+    submittedAt: input.submittedAt?.toISOString() ?? null,
+    gradedAt: gradedAt.toISOString(),
+    verdict,
+    attempt: {
+      attempted: input.items.length - blankCount,
+      totalQuestions: input.items.length,
+      fullCount,
+      partialCount,
+      zeroCount,
+      blankCount,
+    },
+    strength: strengths[0] ?? 'Shows effort across attempted questions.',
+    priorityGap: topWeakness
+      ? `${topWeakness.area}: ${truncate(topWeakness.description, 100)}`
+      : 'No major conceptual gap flagged.',
+    weakConcepts,
+    lostMarks,
+    nextStep: topWeakness?.remediation
+      ?? input.items.find((item) => item.improvementFocus)?.improvementFocus
+      ?? 'Review incorrect questions in the next class.',
+    flags,
+    reviewStatus: 'PENDING',
+    autoRelease: input.autoRelease,
+  };
+
+  const studentReport: StudentGradingReport = {
+    scoreEarned,
+    scorePossible,
+    scorePercent,
+    letterBand: summary.letterBand,
+    verdict: summary.verdict,
+    improvementFocus: summary.nextStep,
+    items: input.items.map((item) => ({
+      questionNumber: item.questionNumber,
+      awardedMarks: item.awardedMarks,
+      maxMarks: item.maxMarks,
+      feedback: item.overallFeedback || item.markingRationale || '',
+    })),
+  };
+
+  return { summary, studentReport };
+}
+
+export function formatGradingSummaryBrief(summary: GradingSummary): string {
+  const lines = [
+    '────────────────────────────────────────',
+    `${summary.studentName} · ${summary.assignmentTitle}`,
+    `${summary.scoreEarned}/${summary.scorePossible} (${summary.scorePercent}%) · ${summary.letterBand}`,
+    `Submitted: ${summary.submittedAt ?? '—'} · Graded: ${summary.gradedAt}`,
+    '────────────────────────────────────────',
+    '',
+    'VERDICT (1 sentence)',
+    summary.verdict,
+    '',
+    'ATTEMPT',
+    `Answered ${summary.attempt.attempted}/${summary.attempt.totalQuestions} · Full marks ${summary.attempt.fullCount} · Partial ${summary.attempt.partialCount} · Zero ${summary.attempt.zeroCount} · Blank ${summary.attempt.blankCount}`,
+    '',
+    'STRENGTH',
+    summary.strength,
+    '',
+    'PRIORITY GAP',
+    summary.priorityGap,
+    '',
+    'WEAK CONCEPTS (max 2)',
+    ...summary.weakConcepts.map((item) => `• ${item.area} — ${item.severity}`),
+    '',
+    'LOST MARKS (top 3 questions only)',
+    ...summary.lostMarks.map((item) => `• Q${item.questionNumber}: ${item.awarded}/${item.max} — ${item.reason}`),
+    '',
+    'NEXT STEP (for teacher)',
+    summary.nextStep,
+    '',
+    'FLAGS',
+    summary.flags.length ? summary.flags.join(' | ') : '—',
+    '',
+    `Review: ${summary.reviewStatus} · Auto-release: ${summary.autoRelease ? 'ON' : 'OFF'}`,
+    '────────────────────────────────────────',
+  ];
+  return lines.join('\n');
+}

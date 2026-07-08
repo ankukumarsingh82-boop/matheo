@@ -173,6 +173,14 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                       <td>
                         <div className="teacher-action-group">
                           <button className="teacher-action-chip" onClick={() => setSelectedAssignmentId(row.assignment.id)} type="button">Review</button>
+                          {row.assignment.status !== 'DRAFT' ? (
+                            <Link
+                              className="teacher-action-chip"
+                              to={`/app/teacher/classes/${classId}/assignments/${row.assignment.id}/grading`}
+                            >
+                              AI grading
+                            </Link>
+                          ) : null}
                           {row.assignment.status === 'DRAFT' ? (
                             <button className="teacher-action-chip" onClick={() => publish.mutate(row.assignment.id)} type="button">
                               <CheckCircle2 size={14} /> Publish

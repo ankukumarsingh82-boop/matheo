@@ -1,0 +1,724 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.43.8.12551",
+      "templateHash": "12176833753742190577"
+    }
+  },
+  "parameters": {
+    "namePrefix": {
+      "type": "string",
+      "defaultValue": "mathema",
+      "metadata": {
+        "description": "Resource prefix — also used as DNS-safe parts of resource names."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "centralindia",
+      "metadata": {
+        "description": "Azure region. Central India recommended for India PoC."
+      }
+    },
+    "containerImageTag": {
+      "type": "string",
+      "defaultValue": "latest",
+      "metadata": {
+        "description": "Container image tag (set by CI: e.g. \\$(Build.BuildId) or git short SHA)."
+      }
+    },
+    "bootstrapMode": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Bootstrap mode — first deploy when ACR has no image yet. When true, the Container App runs a Microsoft hello-world placeholder so the resource can be provisioned. After you push the real mathema-backend image to ACR, redeploy with bootstrapMode=false (or run `az containerapp update --image ...`)."
+      }
+    },
+    "dbAdminUsername": {
+      "type": "string",
+      "defaultValue": "mathemaadmin",
+      "metadata": {
+        "description": "PostgreSQL admin login."
+      }
+    },
+    "dbAdminPassword": {
+      "type": "securestring",
+      "metadata": {
+        "description": "PostgreSQL admin password — must satisfy Azure complexity rules. IMPORTANT: avoid the URL-reserved characters @ : / ? # & % since this value is interpolated directly into the database-url KeyVault secret; Bicep has no URL-encoding helper. If you must use them, manually URL-encode the password in the KeyVault secret after deploy."
+      }
+    },
+    "containerCpu": {
+      "type": "string",
+      "defaultValue": "0.5",
+      "metadata": {
+        "description": "Initial backend container CPU."
+      }
+    },
+    "containerMemory": {
+      "type": "string",
+      "defaultValue": "1.0Gi",
+      "metadata": {
+        "description": "Initial backend container memory."
+      }
+    },
+    "minReplicas": {
+      "type": "int",
+      "defaultValue": 1,
+      "metadata": {
+        "description": "Min replicas — scale-to-zero=0, always-on=1."
+      }
+    },
+    "maxReplicas": {
+      "type": "int",
+      "defaultValue": 5,
+      "metadata": {
+        "description": "Max replicas — auto-scale ceiling on HTTP concurrency."
+      }
+    },
+    "swaLocation": {
+      "type": "string",
+      "defaultValue": "eastasia",
+      "allowedValues": [
+        "centralus",
+        "eastus2",
+        "westus2",
+        "westeurope",
+        "eastasia"
+      ],
+      "metadata": {
+        "description": "Static Web Apps region — must be one of: centralus, eastus2, westus2, westeurope, eastasia. SWA is not yet available in Central India."
+      }
+    },
+    "provisionAzureOpenAi": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Provision Azure OpenAI account in this RG. Default false — we use platform.openai.com directly."
+      }
+    },
+    "aoaiLocation": {
+      "type": "string",
+      "defaultValue": "southindia",
+      "metadata": {
+        "description": "Azure OpenAI account region. Other resources stay in `location`."
+      }
+    },
+    "openaiApiKey": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "OpenAI platform API key (sk-proj-...). Used when provisionAzureOpenAi=false. Leave empty when using Azure OpenAI only."
+      }
+    },
+    "anthropicApiKey": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Anthropic API key (optional — fallback LLM provider)."
+      }
+    },
+    "jwtAccessSecret": {
+      "type": "securestring",
+      "metadata": {
+        "description": "JWT access token secret (32+ chars, random)."
+      }
+    },
+    "jwtRefreshSecret": {
+      "type": "securestring",
+      "metadata": {
+        "description": "JWT refresh token secret (32+ chars, random — different from access)."
+      }
+    },
+    "mathHelperBootstrap": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Bootstrap mode for math-helper Container App — true on first deploy (placeholder image), false after the real Python image is pushed to ACR."
+      }
+    }
+  },
+  "variables": {
+    "uniqueSuffix": "[uniqueString(resourceGroup().id)]",
+    "registryName": "[toLower(format('{0}acr{1}', parameters('namePrefix'), variables('uniqueSuffix')))]",
+    "logAnalyticsName": "[format('{0}-logs', parameters('namePrefix'))]",
+    "appInsightsName": "[format('{0}-ai', parameters('namePrefix'))]",
+    "containerEnvName": "[format('{0}-cae', parameters('namePrefix'))]",
+    "backendAppName": "[format('{0}-backend', parameters('namePrefix'))]",
+    "mathHelperAppName": "[format('{0}-math-helper', parameters('namePrefix'))]",
+    "dbServerName": "[format('{0}-pg-{1}', parameters('namePrefix'), variables('uniqueSuffix'))]",
+    "dbName": "mathema",
+    "redisName": "[format('{0}-redis-{1}', parameters('namePrefix'), variables('uniqueSuffix'))]",
+    "keyVaultName": "[format('{0}-kv-{1}', parameters('namePrefix'), take(variables('uniqueSuffix'), 6))]",
+    "aoaiName": "[format('{0}-aoai-{1}', parameters('namePrefix'), take(variables('uniqueSuffix'), 4))]",
+    "swaName": "[format('{0}-swa', parameters('namePrefix'))]",
+    "backendLlmEnv": "[if(parameters('provisionAzureOpenAi'), createArray(createObject('name', 'AI_LLM_PROVIDER', 'value', 'azure-openai'), createObject('name', 'LLM_PROVIDER', 'value', 'azure-openai'), createObject('name', 'AI_LLM_MODEL', 'value', 'gpt-5.4-mini'), createObject('name', 'AZURE_OPENAI_API_KEY', 'secretRef', 'openai-api-key'), createObject('name', 'AZURE_OPENAI_INSTANCE', 'value', variables('aoaiName')), createObject('name', 'AZURE_OPENAI_DEPLOYMENT', 'value', 'gpt-5.4-mini'), createObject('name', 'AZURE_OPENAI_EMBEDDING_DEPLOYMENT', 'value', 'text-embedding-ada-002'), createObject('name', 'AZURE_OPENAI_API_VERSION', 'value', '2024-10-21'), createObject('name', 'OPENAI_MODEL', 'value', 'gpt-5.4-mini'), createObject('name', 'AZURE_OPENAI_ENDPOINT', 'value', format('https://{0}.openai.azure.com/', variables('aoaiName')))), createArray(createObject('name', 'AI_LLM_PROVIDER', 'value', 'openai'), createObject('name', 'LLM_PROVIDER', 'value', 'openai'), createObject('name', 'AI_LLM_MODEL', 'value', 'gpt-5-mini'), createObject('name', 'AI_LLM_API_KEY', 'secretRef', 'openai-api-key')))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2023-09-01",
+      "name": "[variables('logAnalyticsName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30
+      }
+    },
+    {
+      "type": "Microsoft.Insights/components",
+      "apiVersion": "2020-02-02",
+      "name": "[variables('appInsightsName')]",
+      "location": "[parameters('location')]",
+      "kind": "web",
+      "properties": {
+        "Application_Type": "web",
+        "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.ContainerRegistry/registries",
+      "apiVersion": "2023-11-01-preview",
+      "name": "[variables('registryName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Basic"
+      },
+      "properties": {
+        "adminUserEnabled": true
+      }
+    },
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "apiVersion": "2023-12-01-preview",
+      "name": "[variables('dbServerName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard_B1ms",
+        "tier": "Burstable"
+      },
+      "properties": {
+        "administratorLogin": "[parameters('dbAdminUsername')]",
+        "administratorLoginPassword": "[parameters('dbAdminPassword')]",
+        "version": "16",
+        "storage": {
+          "storageSizeGB": 32
+        },
+        "backup": {
+          "backupRetentionDays": 7,
+          "geoRedundantBackup": "Disabled"
+        },
+        "highAvailability": {
+          "mode": "Disabled"
+        },
+        "network": {
+          "publicNetworkAccess": "Enabled"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
+      "apiVersion": "2023-12-01-preview",
+      "name": "[format('{0}/{1}', variables('dbServerName'), 'AllowAzureServices')]",
+      "properties": {
+        "startIpAddress": "0.0.0.0",
+        "endIpAddress": "0.0.0.0"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('dbServerName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
+      "apiVersion": "2023-12-01-preview",
+      "name": "[format('{0}/{1}', variables('dbServerName'), variables('dbName'))]",
+      "properties": {
+        "charset": "UTF8",
+        "collation": "en_US.utf8"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('dbServerName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Cache/redisEnterprise",
+      "apiVersion": "2025-04-01",
+      "name": "[variables('redisName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Balanced_B0",
+        "capacity": 1
+      },
+      "properties": {
+        "minimumTlsVersion": "1.2"
+      }
+    },
+    {
+      "type": "Microsoft.Cache/redisEnterprise/databases",
+      "apiVersion": "2025-04-01",
+      "name": "[format('{0}/{1}', variables('redisName'), 'default')]",
+      "properties": {
+        "clientProtocol": "Encrypted"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Cache/redisEnterprise', variables('redisName'))]"
+      ]
+    },
+    {
+      "condition": "[parameters('provisionAzureOpenAi')]",
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2024-10-01",
+      "name": "[variables('aoaiName')]",
+      "location": "[parameters('aoaiLocation')]",
+      "kind": "OpenAI",
+      "sku": {
+        "name": "S0"
+      },
+      "properties": {
+        "customSubDomainName": "[variables('aoaiName')]",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "condition": "[parameters('provisionAzureOpenAi')]",
+      "type": "Microsoft.CognitiveServices/accounts/deployments",
+      "apiVersion": "2024-10-01",
+      "name": "[format('{0}/{1}', variables('aoaiName'), 'gpt-5.4-mini')]",
+      "sku": {
+        "name": "GlobalStandard",
+        "capacity": 10
+      },
+      "properties": {
+        "model": {
+          "format": "OpenAI",
+          "name": "gpt-5.4-mini",
+          "version": "2026-03-17"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName'))]"
+      ]
+    },
+    {
+      "condition": "[parameters('provisionAzureOpenAi')]",
+      "type": "Microsoft.CognitiveServices/accounts/deployments",
+      "apiVersion": "2024-10-01",
+      "name": "[format('{0}/{1}', variables('aoaiName'), 'text-embedding-ada-002')]",
+      "sku": {
+        "name": "Standard",
+        "capacity": 10
+      },
+      "properties": {
+        "model": {
+          "format": "OpenAI",
+          "name": "text-embedding-ada-002",
+          "version": "2"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "[variables('keyVaultName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "family": "A",
+          "name": "standard"
+        },
+        "tenantId": "[subscription().tenantId]",
+        "enableRbacAuthorization": true,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 7,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'database-url')]",
+      "properties": {
+        "value": "[format('postgresql://{0}:{1}@{2}:5432/{3}?sslmode=require', parameters('dbAdminUsername'), parameters('dbAdminPassword'), reference(resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('dbServerName')), '2023-12-01-preview').fullyQualifiedDomainName, variables('dbName'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('dbServerName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'redis-url')]",
+      "properties": {
+        "value": "[format('rediss://:{0}@{1}:{2}', listKeys(resourceId('Microsoft.Cache/redisEnterprise/databases', variables('redisName'), 'default'), '2025-04-01').primaryKey, reference(resourceId('Microsoft.Cache/redisEnterprise', variables('redisName')), '2025-04-01').hostName, reference(resourceId('Microsoft.Cache/redisEnterprise/databases', variables('redisName'), 'default'), '2025-04-01').port)]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+        "[resourceId('Microsoft.Cache/redisEnterprise', variables('redisName'))]",
+        "[resourceId('Microsoft.Cache/redisEnterprise/databases', variables('redisName'), 'default')]"
+      ]
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'jwt-access-secret')]",
+      "properties": {
+        "value": "[parameters('jwtAccessSecret')]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'jwt-refresh-secret')]",
+      "properties": {
+        "value": "[parameters('jwtRefreshSecret')]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'openai-api-key')]",
+      "properties": {
+        "value": "[if(parameters('provisionAzureOpenAi'), listKeys(resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName')), '2024-10-01').key1, parameters('openaiApiKey'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "condition": "[not(empty(parameters('anthropicApiKey')))]",
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'anthropic-api-key')]",
+      "properties": {
+        "value": "[parameters('anthropicApiKey')]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "condition": "[parameters('provisionAzureOpenAi')]",
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2023-07-01",
+      "name": "[format('{0}/{1}', variables('keyVaultName'), 'aoai-api-key')]",
+      "properties": {
+        "value": "[listKeys(resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName')), '2024-10-01').key1]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', variables('aoaiName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.App/managedEnvironments",
+      "apiVersion": "2024-03-01",
+      "name": "[variables('containerEnvName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "appLogsConfiguration": {
+          "destination": "log-analytics",
+          "logAnalyticsConfiguration": {
+            "customerId": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName')), '2023-09-01').customerId]",
+            "sharedKey": "[listKeys(resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName')), '2023-09-01').primarySharedKey]"
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2024-03-01",
+      "name": "[variables('backendAppName')]",
+      "location": "[parameters('location')]",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName'))]",
+        "configuration": {
+          "ingress": {
+            "external": true,
+            "targetPort": 4000,
+            "transport": "auto",
+            "corsPolicy": {
+              "allowedOrigins": [
+                "https://*.azurestaticapps.net",
+                "http://localhost:5173"
+              ],
+              "allowedMethods": [
+                "GET",
+                "POST",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+              ],
+              "allowedHeaders": [
+                "*"
+              ],
+              "allowCredentials": true
+            }
+          },
+          "registries": [
+            {
+              "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').loginServer]",
+              "username": "[variables('registryName')]",
+              "passwordSecretRef": "acr-password"
+            }
+          ],
+          "secrets": "[concat(createArray(createObject('name', 'acr-password', 'value', listCredentials(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').passwords[0].value), createObject('name', 'database-url', 'keyVaultUrl', reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'database-url'), '2023-07-01').secretUri, 'identity', 'system'), createObject('name', 'redis-url', 'keyVaultUrl', reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'redis-url'), '2023-07-01').secretUri, 'identity', 'system'), createObject('name', 'jwt-access-secret', 'keyVaultUrl', reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'jwt-access-secret'), '2023-07-01').secretUri, 'identity', 'system'), createObject('name', 'jwt-refresh-secret', 'keyVaultUrl', reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'jwt-refresh-secret'), '2023-07-01').secretUri, 'identity', 'system'), createObject('name', 'openai-api-key', 'keyVaultUrl', reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'openai-api-key'), '2023-07-01').secretUri, 'identity', 'system')), if(parameters('provisionAzureOpenAi'), createArray(createObject('name', 'aoai-api-key', 'keyVaultUrl', format('{0}secrets/aoai-api-key', reference(resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName')), '2023-07-01').vaultUri), 'identity', 'system')), createArray()))]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "backend",
+              "image": "[if(parameters('bootstrapMode'), 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest', format('{0}/mathema-backend:{1}', reference(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').loginServer, parameters('containerImageTag')))]",
+              "resources": {
+                "cpu": "[json(parameters('containerCpu'))]",
+                "memory": "[parameters('containerMemory')]"
+              },
+              "env": "[concat(createArray(createObject('name', 'NODE_ENV', 'value', 'production'), createObject('name', 'PORT', 'value', '4000'), createObject('name', 'APP_URL', 'value', format('https://{0}.{1}', variables('backendAppName'), reference(resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName')), '2024-03-01').defaultDomain)), createObject('name', 'DATABASE_URL', 'secretRef', 'database-url'), createObject('name', 'REDIS_URL', 'secretRef', 'redis-url'), createObject('name', 'JWT_ACCESS_SECRET', 'secretRef', 'jwt-access-secret'), createObject('name', 'JWT_REFRESH_SECRET', 'secretRef', 'jwt-refresh-secret'), createObject('name', 'APPINSIGHTS_CONNECTION_STRING', 'value', reference(resourceId('Microsoft.Insights/components', variables('appInsightsName')), '2020-02-02').ConnectionString)), variables('backendLlmEnv'), createArray(createObject('name', 'AI_VISION_PROVIDER', 'value', if(parameters('provisionAzureOpenAi'), 'azure-openai', 'openai')), createObject('name', 'AI_VISION_MODEL', 'value', 'gpt-5.4-mini'), createObject('name', 'AZURE_OPENAI_VISION_DEPLOYMENT', 'value', 'gpt-5.4-mini'), createObject('name', 'AI_VISION_API_KEY', 'secretRef', 'openai-api-key'), createObject('name', 'AI_EMBEDDING_PROVIDER', 'value', if(parameters('provisionAzureOpenAi'), 'azure-openai', 'openai')), createObject('name', 'AI_EMBEDDING_MODEL', 'value', 'text-embedding-ada-002'), createObject('name', 'AI_EMBEDDING_API_KEY', 'secretRef', 'openai-api-key'), createObject('name', 'ADMIN_EMAILS', 'value', 'ankukumarsingh82@gmail.com'), createObject('name', 'PRACTICE_SEED_MIN_COUNT', 'value', '100'), createObject('name', 'STORAGE_DRIVER', 'value', 'local'), createObject('name', 'LLM_DRAFT_CONCURRENCY', 'value', '5'), createObject('name', 'WEB_ORIGIN', 'value', format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', variables('swaName')), '2023-12-01').defaultHostname)), createObject('name', 'ADMIN_ORIGIN', 'value', format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', variables('swaName')), '2023-12-01').defaultHostname)), createObject('name', 'MATH_HELPER_URL', 'value', format('https://{0}.{1}', variables('mathHelperAppName'), reference(resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName')), '2024-03-01').defaultDomain)), createObject('name', 'MATH_HELPER_TIMEOUT_MS', 'value', '600000'), createObject('name', 'MATH_OCR_MODEL', 'value', 'gpt-5.4-mini'), createObject('name', 'MATH_OCR_DEPLOYMENT', 'value', 'gpt-5.4-mini'), createObject('name', 'MATH_OCR_AZURE_API_VERSION', 'value', 'preview'), createObject('name', 'MATH_OCR_TIMEOUT_MS', 'value', '600000')))]",
+              "probes": [
+                {
+                  "type": "liveness",
+                  "httpGet": {
+                    "path": "/api/v1/health/live",
+                    "port": 4000
+                  },
+                  "initialDelaySeconds": 20,
+                  "periodSeconds": 30
+                },
+                {
+                  "type": "readiness",
+                  "httpGet": {
+                    "path": "/api/v1/health/ready",
+                    "port": 4000
+                  },
+                  "initialDelaySeconds": 10,
+                  "periodSeconds": 15
+                }
+              ]
+            }
+          ],
+          "scale": {
+            "minReplicas": "[parameters('minReplicas')]",
+            "maxReplicas": "[parameters('maxReplicas')]",
+            "rules": [
+              {
+                "name": "http-scale",
+                "http": {
+                  "metadata": {
+                    "concurrentRequests": "50"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ContainerRegistry/registries', variables('registryName'))]",
+        "[resourceId('Microsoft.Insights/components', variables('appInsightsName'))]",
+        "[resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'database-url')]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'jwt-access-secret')]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'jwt-refresh-secret')]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'openai-api-key')]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'redis-url')]",
+        "[resourceId('Microsoft.Web/staticSites', variables('swaName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName')), resourceId('Microsoft.App/containerApps', variables('backendAppName')), 'kv-secrets-user')]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')]",
+        "principalId": "[reference(resourceId('Microsoft.App/containerApps', variables('backendAppName')), '2024-03-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.App/containerApps', variables('backendAppName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2024-03-01",
+      "name": "[variables('mathHelperAppName')]",
+      "location": "[parameters('location')]",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName'))]",
+        "configuration": {
+          "ingress": {
+            "external": false,
+            "targetPort": 8000,
+            "transport": "http"
+          },
+          "registries": [
+            {
+              "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').loginServer]",
+              "username": "[variables('registryName')]",
+              "passwordSecretRef": "acr-password"
+            }
+          ],
+          "secrets": [
+            {
+              "name": "acr-password",
+              "value": "[listCredentials(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').passwords[0].value]"
+            },
+            {
+              "name": "openai-api-key",
+              "keyVaultUrl": "[reference(resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'openai-api-key'), '2023-07-01').secretUri]",
+              "identity": "system"
+            }
+          ]
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "math-helper",
+              "image": "[if(parameters('mathHelperBootstrap'), 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest', format('{0}/mathema-math-helper:{1}', reference(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').loginServer, parameters('containerImageTag')))]",
+              "resources": {
+                "cpu": "[json('0.5')]",
+                "memory": "1.0Gi"
+              },
+              "env": "[concat(variables('backendLlmEnv'), createArray(createObject('name', 'OPENAI_API_KEY', 'secretRef', 'openai-api-key'), createObject('name', 'MATH_OCR_MODEL', 'value', 'gpt-5.4-mini'), createObject('name', 'MATH_OCR_DEPLOYMENT', 'value', 'gpt-5.4-mini'), createObject('name', 'MATH_OCR_AZURE_API_VERSION', 'value', 'preview'), createObject('name', 'MATH_OCR_TIMEOUT_MS', 'value', '180000'), createObject('name', 'AI_EMBEDDING_PROVIDER', 'value', if(parameters('provisionAzureOpenAi'), 'azure-openai', 'openai')), createObject('name', 'AI_EMBEDDING_MODEL', 'value', 'text-embedding-ada-002'), createObject('name', 'AI_EMBEDDING_API_KEY', 'secretRef', 'openai-api-key'), createObject('name', 'PYTHONUNBUFFERED', 'value', '1')))]",
+              "probes": [
+                {
+                  "type": "liveness",
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8000
+                  },
+                  "initialDelaySeconds": 20,
+                  "periodSeconds": 30
+                },
+                {
+                  "type": "readiness",
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8000
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 15
+                }
+              ]
+            }
+          ],
+          "scale": {
+            "minReplicas": 0,
+            "maxReplicas": 3,
+            "rules": [
+              {
+                "name": "http-scale",
+                "http": {
+                  "metadata": {
+                    "concurrentRequests": "20"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ContainerRegistry/registries', variables('registryName'))]",
+        "[resourceId('Microsoft.App/managedEnvironments', variables('containerEnvName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults/secrets', variables('keyVaultName'), 'openai-api-key')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName')), resourceId('Microsoft.App/containerApps', variables('mathHelperAppName')), 'kv-secrets-user')]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')]",
+        "principalId": "[reference(resourceId('Microsoft.App/containerApps', variables('mathHelperAppName')), '2024-03-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', variables('keyVaultName'))]",
+        "[resourceId('Microsoft.App/containerApps', variables('mathHelperAppName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Web/staticSites",
+      "apiVersion": "2023-12-01",
+      "name": "[variables('swaName')]",
+      "location": "[parameters('swaLocation')]",
+      "sku": {
+        "name": "Free",
+        "tier": "Free"
+      },
+      "properties": {
+        "repositoryUrl": "https://github.com/howzadoing-1927/matheomycopy",
+        "branch": "main",
+        "buildProperties": {
+          "appLocation": "app",
+          "apiLocation": "",
+          "outputLocation": "dist"
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "backendUrl": {
+      "type": "string",
+      "value": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', variables('backendAppName')), '2024-03-01').configuration.ingress.fqdn)]"
+    },
+    "mathHelperInternalUrl": {
+      "type": "string",
+      "value": "[format('http://{0}', reference(resourceId('Microsoft.App/containerApps', variables('mathHelperAppName')), '2024-03-01').configuration.ingress.fqdn)]"
+    },
+    "appInsightsKey": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Insights/components', variables('appInsightsName')), '2020-02-02').ConnectionString]"
+    },
+    "acrLoginServer": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.ContainerRegistry/registries', variables('registryName')), '2023-11-01-preview').loginServer]"
+    },
+    "keyVaultName": {
+      "type": "string",
+      "value": "[variables('keyVaultName')]"
+    },
+    "swaDefaultHostname": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/staticSites', variables('swaName')), '2023-12-01').defaultHostname]"
+    },
+    "azureOpenAiEnabled": {
+      "type": "bool",
+      "value": "[parameters('provisionAzureOpenAi')]"
+    },
+    "azureOpenAiInstanceName": {
+      "type": "string",
+      "value": "[if(parameters('provisionAzureOpenAi'), variables('aoaiName'), '')]"
+    }
+  }
+}

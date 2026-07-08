@@ -417,12 +417,14 @@ export type LessonPlanDraft = {
 export type AssignmentSubmissionRow = {
   id: string;
   status: string;
+  gradingStatus?: string;
   answerText: string | null;
   marksScored: number | null;
   maxMarks: number | null;
   teacherNote: string | null;
   submittedAt: string | null;
   gradedAt: string | null;
+  releasedToStudentAt?: string | null;
   updatedAt?: string;
   student: {
     id: string;
@@ -555,11 +557,13 @@ export type StudentClassPortal = {
     submission: {
       id: string;
       status: string;
+      gradingStatus?: string;
       answerText: string | null;
       submittedAt: string | null;
       marksScored: number | null;
       maxMarks: number | null;
       teacherNote: string | null;
+      releasedToStudentAt?: string | null;
       answerCopies: Array<{
         id: string;
         kind: string;
@@ -734,6 +738,112 @@ export const downloadWorksheetPdf = async (classId: string, worksheetId: string,
 
 export const createAssignmentFromWorksheet = (classId: string, worksheetId: string) =>
   post<ClassAssignment>(`/teacher/classes/${classId}/assignments/from-worksheet/${worksheetId}`, {});
+
+export type WorksheetPublishPrep = {
+  worksheetId: string;
+  title: string;
+  isQuickGenerate: boolean;
+  needsAnswerKey: boolean;
+  totalMarks: number;
+  questions: Array<{
+    id: string;
+    position: number;
+    questionRef: string | null;
+    kind: string;
+    prompt: string;
+    marks: number | null;
+    suggestedMarks: number;
+    hasAnswer: boolean;
+  }>;
+};
+
+export const fetchWorksheetPublishPrep = (classId: string, worksheetId: string) =>
+  get<WorksheetPublishPrep>(`/teacher/classes/${classId}/worksheets/${worksheetId}/publish-prep`);
+
+export const publishWorksheetWithMarks = (
+  classId: string,
+  worksheetId: string,
+  body: {
+    marks: Array<{ worksheetQuestionId: string; maxMarks: number }>;
+    autoReleaseGrades?: boolean;
+    dueAt?: string;
+  },
+) => post<ClassAssignment>(`/teacher/classes/${classId}/worksheets/${worksheetId}/publish`, body);
+
+export type AssignmentGradingHubResponse = {
+  assignment: {
+    id: string;
+    title: string;
+    totalMarks: number | null;
+    autoReleaseGrades: boolean;
+    gradingEnabled: boolean;
+  };
+  submissions: Array<{
+    id: string;
+    student: { id: string; name: string; email: string };
+    status: string;
+    gradingStatus: string;
+    marksScored: number | null;
+    maxMarks: number | null;
+    submittedAt: string | null;
+    gradedAt: string | null;
+    releasedToStudentAt: string | null;
+    needsReview: boolean;
+    briefReport: string | null;
+    questionGrades: Array<{
+      id: string;
+      questionNumber: string;
+      prompt: string;
+      maxMarks: number;
+      awardedMarks: number | null;
+      needsReview: boolean;
+    }>;
+  }>;
+};
+
+export const fetchAssignmentGradingHub = (classId: string, assignmentId: string) =>
+  get<AssignmentGradingHubResponse>(`/teacher/classes/${classId}/assignments/${assignmentId}/grading`);
+
+export const releaseSubmissionGrades = (classId: string, assignmentId: string, submissionId: string) =>
+  post(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/release`, {});
+
+export const releaseSubmissionGradesBulk = (
+  classId: string,
+  assignmentId: string,
+  submissionIds: string[],
+) =>
+  post(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/release-bulk`, {
+    submissionIds,
+  });
+
+export const regradeSubmission = (classId: string, assignmentId: string, submissionId: string) =>
+  post(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/regrade`, {});
+
+export type StudentGradingResult = {
+  assignmentTitle: string;
+  releasedAt: string;
+  gradingStatus: string;
+  marksScored: number | null;
+  maxMarks: number | null;
+  teacherNote: string | null;
+  report: {
+    scoreEarned: number;
+    scorePossible: number;
+    scorePercent: number;
+    letterBand: string;
+    verdict: string;
+    improvementFocus: string;
+    items: Array<{
+      questionNumber: string;
+      awardedMarks: number | null;
+      maxMarks: number;
+      feedback: string;
+    }>;
+  } | null;
+};
+
+export const fetchStudentGradingResult = (classId: string, assignmentId: string) =>
+  get<StudentGradingResult>(`/student/classes/${classId}/assignments/${assignmentId}/my-grading-result`);
 export const fetchClassLessonPlans = (classId: string) => get<LessonPlanDraft[]>(`/teacher/classes/${classId}/lesson-plans`);
 export const createClassLessonPlan = (classId: string, body: {
   title: string;

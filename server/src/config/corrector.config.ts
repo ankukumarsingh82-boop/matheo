@@ -1,0 +1,6 @@
+import { registerAs } from '@nestjs/config';
+
+export default registerAs('corrector', () => ({
+  url: process.env.CORRECTOR_URL ?? 'http://127.0.0.1:8030',
+  timeoutMs: parseInt(process.env.CORRECTOR_TIMEOUT_MS ?? '600000', 10),
+}));

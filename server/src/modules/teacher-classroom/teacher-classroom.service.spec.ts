@@ -145,7 +145,7 @@ describe('TeacherClassroomService', () => {
           id: 'worksheet-1',
           title: 'Fractions practice',
           metadata: null,
-          questions: [{ position: 0, prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT' }],
+          questions: [{ id: 'question-1', position: 0, kind: 'FREE_RESPONSE', questionRef: '1', prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT', metadata: null }],
           publishedAssignments: [],
         }),
       },
@@ -153,6 +153,9 @@ describe('TeacherClassroomService', () => {
         findMany: jest.fn().mockResolvedValue([{ studentId: 'student-1' }]),
       },
       $transaction: jest.fn().mockImplementation((callback) => callback({
+        worksheetQuestion: {
+          update: jest.fn().mockResolvedValue({}),
+        },
         classAssignment: {
           findFirst: jest.fn().mockResolvedValue(null),
           create,
@@ -214,7 +217,7 @@ describe('TeacherClassroomService', () => {
           id: 'worksheet-1',
           title: 'Fractions practice',
           metadata: null,
-          questions: [{ position: 0, prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT' }],
+          questions: [{ id: 'question-1', position: 0, kind: 'FREE_RESPONSE', questionRef: '1', prompt: 'Q1', answer: '2/3', marks: 5, sourceLabel: 'NCERT', metadata: null }],
           publishedAssignments: [{ id: 'assignment-1', title: 'Fractions practice', status: 'DRAFT', dueAt: null, publishedAt: null }],
         }),
       },
@@ -222,6 +225,9 @@ describe('TeacherClassroomService', () => {
         findMany: jest.fn().mockResolvedValue([]),
       },
       $transaction: jest.fn().mockImplementation((callback) => callback({
+        worksheetQuestion: {
+          update: jest.fn().mockResolvedValue({}),
+        },
         classAssignment: {
           findFirst: jest.fn().mockResolvedValue({ id: 'assignment-1', publishedAt: null }),
           create: createAssignment,

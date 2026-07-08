@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import type { WorksheetDraft } from '../../../lib/queries';
-import { createAssignmentFromWorksheet, updateClassWorksheet } from '../../../lib/queries';
+import { updateClassWorksheet } from '../../../lib/queries';
+import PublishMarksModal from './PublishMarksModal';
 import { toast } from '../../Toast';
 import type { WorksheetDocument, WorksheetSection } from '../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset } from '../../../lib/worksheet/worksheet-export';
@@ -41,19 +41,7 @@ export default function WorksheetDetailView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paperPreset, setPaperPreset] = useState<WorksheetPaperPreset>('assignment');
-
-  const publish = useMutation({
-    mutationFn: () => createAssignmentFromWorksheet(classId, worksheet.id),
-    onSuccess: () => {
-      toast('Worksheet published to class.', 'success');
-      onPublished?.();
-      navigate(`/app/teacher/classes/${classId}`);
-    },
-    onError: (publishError: unknown) => {
-      const message = publishError instanceof Error ? publishError.message : 'Publish failed';
-      setError(message);
-    },
-  });
+  const [publishOpen, setPublishOpen] = useState(false);
 
   useEffect(() => {
     const nextDoc = toWorksheetDocument(initialWorksheet);
@@ -327,14 +315,26 @@ export default function WorksheetDetailView({
       <div className="teacher-action-group">
         <button
           className="teacher-button"
-          disabled={publish.isPending || saving || !worksheet.questions.length}
-          onClick={() => publish.mutate()}
+          disabled={saving || !worksheet.questions.length}
+          onClick={() => setPublishOpen(true)}
           type="button"
         >
           <Send size={16} />
-          {publish.isPending ? 'Publishing…' : 'Publish to class'}
+          Publish to class
         </button>
       </div>
+
+      <PublishMarksModal
+        classId={classId}
+        onClose={() => setPublishOpen(false)}
+        onPublished={() => {
+          toast('Worksheet published to class.', 'success');
+          onPublished?.();
+          navigate(`/app/teacher/classes/${classId}`);
+        }}
+        open={publishOpen}
+        worksheetId={worksheet.id}
+      />
     </section>
   );
 }

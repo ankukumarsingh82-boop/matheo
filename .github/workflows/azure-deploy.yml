@@ -20,6 +20,10 @@ on:
         description: Deploy math-helper (Container App)
         type: boolean
         default: true
+      deploy_corrector:
+        description: Deploy mathema-corrector (Container App)
+        type: boolean
+        default: true
 
 concurrency:
   group: azure-deploy-${{ github.ref }}
@@ -29,6 +33,7 @@ env:
   RESOURCE_GROUP: matheo-prod
   BACKEND_APP: mathema-backend
   MATH_HELPER_APP: mathema-math-helper
+  CORRECTOR_APP: mathema-corrector
   SWA_NAME: mathema-swa
   GOOGLE_CLIENT_ID: 1053298985028-i8hjuh60d66c2vqoejdfq0otq7gg1bc5.apps.googleusercontent.com
 
@@ -39,6 +44,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       math_helper: ${{ steps.filter.outputs.math_helper }}
+      corrector: ${{ steps.filter.outputs.corrector }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -59,6 +65,9 @@ jobs:
             math_helper:
               - 'services/math-helper/**'
               - 'services/data/**'
+              - '.github/workflows/azure-deploy.yml'
+            corrector:
+              - 'services/corrector/**'
               - '.github/workflows/azure-deploy.yml'
 
   deploy-backend:
@@ -113,6 +122,17 @@ jobs:
           test -n "$MH_FQDN"
           echo "url=https://${MH_FQDN}" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve corrector internal URL
+        id: corrector
+        run: |
+          if az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" >/dev/null 2>&1; then
+            CR_FQDN=$(az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
+              --query properties.configuration.ingress.fqdn -o tsv)
+            echo "url=https://${CR_FQDN}" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=http://127.0.0.1:8030" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Sync KB database secret
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
@@ -139,7 +159,7 @@ jobs:
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
-          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }}"
+          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }}"
           if [ -n "$KB_DATABASE_URL" ]; then
             ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
           fi
@@ -239,7 +259,73 @@ jobs:
             --name "$MATH_HELPER_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
-  
+
+  deploy-corrector:
+    needs: changes
+    if: |
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_corrector) ||
+      (github.event_name == 'push' && needs.changes.outputs.corrector == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      IMAGE_NAME: mathema-corrector
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check Container App exists
+        id: app
+        run: |
+          if az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping corrector deploy because $CORRECTOR_APP does not exist in $RESOURCE_GROUP"
+          fi
+
+      - name: Resolve ACR
+        if: steps.app.outputs.exists == 'true'
+        id: acr
+        run: |
+          ACR_NAME=$(az acr list -g "$RESOURCE_GROUP" --query "[0].name" -o tsv)
+          test -n "$ACR_NAME"
+          echo "name=$ACR_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: ACR login
+        if: steps.app.outputs.exists == 'true'
+        run: az acr login --name ${{ steps.acr.outputs.name }}
+
+      - name: Compute image tag
+        if: steps.app.outputs.exists == 'true'
+        id: tag
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Docker build & push
+        if: steps.app.outputs.exists == 'true'
+        run: |
+          IMAGE="${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}"
+          docker build -f services/corrector/Dockerfile \
+            -t "${IMAGE}:${{ steps.tag.outputs.tag }}" \
+            -t "${IMAGE}:latest" .
+          docker push "${IMAGE}:${{ steps.tag.outputs.tag }}"
+          docker push "${IMAGE}:latest"
+
+      - name: Update Container App
+        if: steps.app.outputs.exists == 'true'
+        run: |
+          az containerapp update \
+            --name "$CORRECTOR_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
+
   deploy-frontend:
     needs:
       - changes

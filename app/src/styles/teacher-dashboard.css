@@ -3153,6 +3153,97 @@
   width: min(100%, 520px);
 }
 
+.teacher-modal--wide {
+  width: min(100%, 860px);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  background: var(--p-surface, #fff);
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.teacher-modal__header,
+.teacher-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.teacher-modal__body {
+  padding: 0 20px 16px;
+}
+
+.publish-marks-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.publish-marks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.publish-marks-row {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.publish-marks-row__marks input {
+  width: 100%;
+}
+
+.publish-marks-toggle,
+.publish-marks-due {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.grading-hub__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.grading-hub__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px;
+}
+
+.grading-hub__brief {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  background: rgba(15, 23, 42, 0.04);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.grading-hub__detail header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.grading-hub__actions {
+  display: flex;
+  gap: 8px;
+}
+
 @media (max-width: 768px) {
   .teacher-minimal-header {
     grid-template-columns: 1fr;

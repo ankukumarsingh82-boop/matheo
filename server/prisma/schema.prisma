@@ -229,6 +229,14 @@ enum AssignmentSubmissionStatus {
   RETURNED
 }
 
+enum AssignmentGradingStatus {
+  NOT_SUBMITTED
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 enum AnswerCopyKind {
   PDF
   IMAGE
@@ -442,6 +450,7 @@ model User {
   classEnrollments        ClassEnrollment[]      @relation("StudentEnrollments")
   createdAssignments      ClassAssignment[]      @relation("AssignmentCreator")
   assignmentSubmissions   AssignmentSubmission[]
+  reviewedSubmissions     AssignmentSubmission[] @relation("SubmissionReviewer")
   teacherKnowledgeItems   ClassKnowledgeItem[]   @relation("KnowledgeCreator")
   uploadedAnswerCopies    StudentAnswerCopy[]    @relation("AnswerCopyUploader")
   classAnnouncements      ClassAnnouncement[]
@@ -1491,6 +1500,9 @@ model ClassAssignment {
   dueAt        DateTime?
   publishedAt  DateTime?
   closedAt     DateTime?
+  gradingEnabled     Boolean @default(true)
+  autoReleaseGrades  Boolean @default(false)
+  gradingSetup       Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1519,13 +1531,21 @@ model AssignmentSubmission {
   teacherNote  String?                    @db.Text
   submittedAt  DateTime?
   gradedAt     DateTime?
+  gradingStatus      AssignmentGradingStatus @default(NOT_SUBMITTED)
+  gradingSummary     Json?
+  studentReport      Json?
+  releasedToStudentAt DateTime?
+  reviewedById       String?
+  reviewedAt         DateTime?
   createdAt    DateTime                   @default(now())
   updatedAt    DateTime                   @updatedAt
 
   assignment ClassAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   student    User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reviewer   User?           @relation("SubmissionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   answerCopies StudentAnswerCopy[]
+  questionGrades AssignmentQuestionGrade[]
 
   @@unique([assignmentId, studentId])
   @@index([studentId, submittedAt])
@@ -1627,9 +1647,34 @@ model WorksheetQuestion {
   updatedAt       DateTime              @updatedAt
 
   worksheetDraft WorksheetDraft @relation(fields: [worksheetDraftId], references: [id], onDelete: Cascade)
+  assignmentGrades AssignmentQuestionGrade[]
 
   @@unique([worksheetDraftId, position])
   @@index([worksheetDraftId, position])
+}
+
+model AssignmentQuestionGrade {
+  id                  String   @id @default(uuid())
+  submissionId        String
+  worksheetQuestionId String?
+  questionNumber      String
+  prompt              String   @db.Text
+  maxMarks            Float
+  awardedMarks        Float?
+  extractedAnswer     String?  @db.Text
+  studentWork         String?  @db.Text
+  marking             Json?
+  confidence          Float?
+  needsReview         Boolean  @default(false)
+  gradedAt            DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  submission        AssignmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  worksheetQuestion WorksheetQuestion?   @relation(fields: [worksheetQuestionId], references: [id], onDelete: SetNull)
+
+  @@index([submissionId, questionNumber])
+  @@index([worksheetQuestionId])
 }
 
 model WorksheetQuestionUsage {

@@ -4,9 +4,91 @@ import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
 import { EmptyState } from '../../components/main/AppScaffold';
 import MathText from '../../components/MathText';
-import { fetchMe, fetchStudentClassPortal } from '../../lib/queries';
+import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult } from '../../lib/queries';
 import { buildTeacherClassName } from '../../lib/teacherClassroom';
 import { getFirstName } from '../../lib/user-name';
+
+function AssignmentReportCard({
+  classId,
+  assignmentId,
+  title,
+  submittedAt,
+  status,
+  released,
+}: {
+  classId: string;
+  assignmentId: string;
+  title: string;
+  submittedAt: string | null;
+  status: string;
+  released: boolean;
+}) {
+  const result = useQuery({
+    queryKey: ['student-grading-result', classId, assignmentId],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    enabled: released,
+    retry: false,
+  });
+
+  return (
+    <article className="student-assignment-card">
+      <div className="student-assignment-card__head">
+        <div className="student-assignment-card__copy">
+          <strong><MathText text={title} /></strong>
+          <div className="student-assignment-card__meta">
+            {submittedAt ? (
+              <span>
+                {`Submitted ${new Date(submittedAt).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}`}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <Badge variant={released ? 'success' : 'secondary'}>
+          {released ? 'Released' : status}
+        </Badge>
+      </div>
+
+      {!released ? (
+        <div className="student-results-report-score student-results-report-score--pending">
+          Results will appear here after your teacher releases them.
+        </div>
+      ) : result.isLoading ? (
+        <div className="student-results-report-score student-results-report-score--pending">
+          Loading report…
+        </div>
+      ) : result.data?.report ? (
+        <>
+          <div className="student-results-report-score">
+            Score: {result.data.report.scoreEarned} / {result.data.report.scorePossible} ({result.data.report.letterBand})
+          </div>
+          <p className="student-results-report-verdict">{result.data.report.verdict}</p>
+          <div className="student-results-report-items">
+            {result.data.report.items.map((item) => (
+              <div className="student-results-report-item" key={item.questionNumber}>
+                <strong>Q{item.questionNumber}</strong>
+                <span>{item.awardedMarks ?? 0}/{item.maxMarks}</span>
+                {item.feedback ? <p>{item.feedback}</p> : null}
+              </div>
+            ))}
+          </div>
+          <p className="student-results-report-focus">{result.data.report.improvementFocus}</p>
+        </>
+      ) : (
+        <div className="student-results-report-score">
+          Score: {result.data?.marksScored ?? '—'} / {result.data?.maxMarks ?? '—'}
+        </div>
+      )}
+
+      {result.data?.teacherNote ? (
+        <div className="student-note-banner"><MathText text={result.data.teacherNote} /></div>
+      ) : null}
+    </article>
+  );
+}
 
 export default function ClassResultsPage() {
   const { classId = '' } = useParams();
@@ -43,10 +125,7 @@ export default function ClassResultsPage() {
         <section className="student-results-profile">
           <span className="student-class-hub__eyebrow">Student profile</span>
           <h2>{firstName}</h2>
-          <p>
-            A richer learning profile for this class will appear here. Assignment-wise AI reports will
-            be added after automated grading ships.
-          </p>
+          <p>Assignment reports appear here after your teacher releases grades.</p>
         </section>
 
         <section className="student-results-reports">
@@ -63,41 +142,15 @@ export default function ClassResultsPage() {
           ) : (
             <div className="student-assignment-list">
               {submissions.map((assignment) => (
-                <article className="student-assignment-card" key={assignment.id}>
-                  <div className="student-assignment-card__head">
-                    <div className="student-assignment-card__copy">
-                      <strong><MathText text={assignment.title} /></strong>
-                      <div className="student-assignment-card__meta">
-                        {assignment.submission?.submittedAt ? (
-                          <span>
-                            {`Submitted ${new Date(assignment.submission.submittedAt).toLocaleDateString('en-IN', {
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric',
-                            })}`}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                    <Badge variant={assignment.submission?.status === 'GRADED' ? 'success' : 'secondary'}>
-                      {assignment.submission?.status}
-                    </Badge>
-                  </div>
-
-                  {assignment.submission?.marksScored != null ? (
-                    <div className="student-results-report-score">
-                      Score: {assignment.submission.marksScored} / {assignment.submission.maxMarks ?? assignment.totalMarks ?? '—'}
-                    </div>
-                  ) : (
-                    <div className="student-results-report-score student-results-report-score--pending">
-                      Detailed AI report coming soon
-                    </div>
-                  )}
-
-                  {assignment.submission?.teacherNote ? (
-                    <div className="student-note-banner"><MathText text={assignment.submission.teacherNote} /></div>
-                  ) : null}
-                </article>
+                <AssignmentReportCard
+                  assignmentId={assignment.id}
+                  classId={classId}
+                  key={assignment.id}
+                  released={Boolean(assignment.submission?.releasedToStudentAt)}
+                  status={assignment.submission?.status ?? 'SUBMITTED'}
+                  submittedAt={assignment.submission?.submittedAt ?? null}
+                  title={assignment.title}
+                />
               ))}
             </div>
           )}

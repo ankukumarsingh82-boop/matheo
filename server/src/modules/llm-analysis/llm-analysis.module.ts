@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { BullQueueModule } from '../../infrastructure/bull/bull-queue.module';
 import { LLMAnalysisService } from './llm-analysis.service';
 import { LlmAnalysisListener } from './llm-analysis.listener';
 import { LLMAnalysisQueueService } from './llm-analysis-queue.service';
@@ -21,17 +21,7 @@ import { AdminGuard } from '../../common/guards/admin.guard';
   imports: [
     MasteryModule,
     AiModule,
-    BullModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (config: ConfigService) => ({
-        connection: {
-          host: config.get<string>('redis.host'),
-          port: config.get<number>('redis.port'),
-          password: config.get<string>('redis.password') || undefined,
-        },
-      }),
-      inject: [ConfigService],
-    }),
+    BullQueueModule,
     BullModule.registerQueue({ name: LLM_ANALYSIS_QUEUE }),
   ],
   controllers: [LLMAnalysisAdminController],
