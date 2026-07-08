@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BlobServiceClient } from '@azure/storage-blob';
 import * as fs from 'node:fs/promises';
@@ -12,6 +12,12 @@ type SaveResult = {
   key: string;
   sizeBytes: number;
   url: string;
+};
+
+type ReadResult = {
+  buffer: Buffer;
+  contentType?: string;
+  key: string;
 };
 
 @Injectable()
@@ -28,11 +34,51 @@ export class StorageService {
     this.azureContainer = config.get<string>('storage.azure.container') ?? 'vedora-files';
   }
 
+  getDriver(): string {
+    return this.driver;
+  }
+
+  resolveKey(fileUrlOrKey: string | null | undefined): string | null {
+    if (!fileUrlOrKey) return null;
+    const trimmed = fileUrlOrKey.trim();
+    if (!trimmed) return null;
+
+    if (trimmed.startsWith('/uploads/')) {
+      return trimmed.slice('/uploads/'.length).replace(/^\/+/, '');
+    }
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      try {
+        const parsed = new URL(trimmed);
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        const containerIndex = parts.findIndex((part) => part === this.azureContainer);
+        if (containerIndex >= 0 && containerIndex < parts.length - 1) {
+          return decodeURIComponent(parts.slice(containerIndex + 1).join('/'));
+        }
+        return decodeURIComponent(parts.slice(-1)[0] ?? '');
+      } catch {
+        return null;
+      }
+    }
+
+    return trimmed.replace(/^\/+/, '');
+  }
+
   async save(buffer: Buffer, key: string, options: SaveOptions = {}): Promise<SaveResult> {
     if (this.driver === 'azure-blob' && this.azureConnectionString) {
       return this.saveToAzure(buffer, key, options);
     }
     return this.saveToLocal(buffer, key);
+  }
+
+  async read(fileUrlOrKey: string): Promise<ReadResult> {
+    const key = this.resolveKey(fileUrlOrKey);
+    if (!key) throw new NotFoundException('Invalid file reference');
+
+    if (this.driver === 'azure-blob' && this.azureConnectionString) {
+      return this.readFromAzure(key);
+    }
+    return this.readFromLocal(key);
   }
 
   private async saveToAzure(buffer: Buffer, key: string, options: SaveOptions): Promise<SaveResult> {
@@ -63,5 +109,42 @@ export class StorageService {
       sizeBytes: buffer.byteLength,
       url: `/uploads/${normalizedKey.replace(/\\/g, '/')}`,
     };
+  }
+
+  private async readFromAzure(key: string): Promise<ReadResult> {
+    const service = BlobServiceClient.fromConnectionString(this.azureConnectionString);
+    const container = service.getContainerClient(this.azureContainer);
+    const client = container.getBlockBlobClient(key);
+    const exists = await client.exists();
+    if (!exists) throw new NotFoundException('File not found');
+
+    const download = await client.download();
+    const chunks: Buffer[] = [];
+    if (download.readableStreamBody) {
+      for await (const chunk of download.readableStreamBody) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+    }
+    return {
+      key,
+      buffer: Buffer.concat(chunks),
+      contentType: download.contentType ?? undefined,
+    };
+  }
+
+  private async readFromLocal(key: string): Promise<ReadResult> {
+    const normalizedKey = key.replace(/^\/+/, '');
+    const absolutePath = path.resolve(process.cwd(), this.localDir, normalizedKey);
+    const uploadRoot = path.resolve(process.cwd(), this.localDir);
+    if (!absolutePath.startsWith(uploadRoot)) {
+      throw new NotFoundException('File not found');
+    }
+
+    try {
+      const buffer = await fs.readFile(absolutePath);
+      return { key: normalizedKey, buffer };
+    } catch {
+      throw new NotFoundException('File not found');
+    }
   }
 }

@@ -1,23 +1,87 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { toast } from '../components/Toast';
 import { api } from './api';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export async function openFileUrl(fileUrl: string | null | undefined): Promise<void> {
-  if (!fileUrl) return;
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-  const relativePath = fileUrl.startsWith('/uploads/') ? fileUrl.slice('/uploads/'.length) : fileUrl;
+function resolveFileRequest(fileUrl: string): { url: string; filename: string; external: boolean } {
+  const trimmed = fileUrl.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    const filename = trimmed.split('/').pop()?.split('?')[0] ?? 'download';
+    return { url: trimmed, filename, external: true };
+  }
 
-  const win = window.open('', '_blank');
-  if (!win) return;
+  const relativePath = trimmed.startsWith('/uploads/')
+    ? trimmed.slice('/uploads/'.length)
+    : trimmed.replace(/^\/+/, '');
+  const filename = relativePath.split('/').pop() ?? 'download';
+  return {
+    url: `/files/${relativePath}`,
+    filename,
+    external: false,
+  };
+}
+
+export async function openFileUrl(
+  fileUrl: string | null | undefined,
+  options?: { download?: boolean; filename?: string },
+): Promise<void> {
+  if (!fileUrl) {
+    toast('No file is attached.', 'error');
+    return;
+  }
+
+  const { url, filename, external } = resolveFileRequest(fileUrl);
+  const preferredName = options?.filename ?? filename;
 
   try {
-    const resp = await api.get(`/files/${relativePath}`, { responseType: 'blob' });
-    win.location.href = URL.createObjectURL(new Blob([resp.data]));
+    if (external && !options?.download) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    let blob: Blob;
+    if (external) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('fetch failed');
+      blob = await resp.blob();
+    } else {
+      const resp = await api.get(url, { responseType: 'blob' });
+      const contentType = typeof resp.headers?.['content-type'] === 'string'
+        ? resp.headers['content-type']
+        : 'application/octet-stream';
+      blob = resp.data instanceof Blob
+        ? resp.data
+        : new Blob([resp.data], { type: contentType });
+    }
+
+    if (options?.download || blob.type === 'application/pdf') {
+      triggerBlobDownload(blob, preferredName);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+    const opened = window.open(objectUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      triggerBlobDownload(blob, preferredName);
+    }
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
   } catch {
-    win.close();
+    toast('Could not open file. Try again.', 'error');
   }
 }

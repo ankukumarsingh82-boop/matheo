@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MathOcrModule } from '../../infrastructure/math-ocr/math-ocr.module';
+import { StorageModule } from '../../infrastructure/storage/storage.module';
 import { KbModule } from '../kb/kb.module';
 import { MathHelperModule } from '../math-helper/math-helper.module';
 import { AssignmentGradingModule } from '../assignment-grading/assignment-grading.module';
@@ -11,7 +12,7 @@ import { WorksheetExtractService } from './worksheet-extract.service';
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
 
 @Module({
-  imports: [KbModule, MathOcrModule, MathHelperModule, AssignmentGradingModule],
+  imports: [KbModule, MathOcrModule, MathHelperModule, AssignmentGradingModule, StorageModule],
   controllers: [TeacherClassroomController, ClassJoinCodeController, StudentClassroomController, ServeFileController],
   providers: [TeacherClassroomService, QuickWorksheetPlanner, WorksheetPdfService, WorksheetExtractService, WorksheetAiEditService],
   exports: [TeacherClassroomService],

@@ -3629,6 +3629,62 @@
   gap: 8px 12px;
 }
 
+.edvera-main-app .student-assignment-list--compact {
+  display: grid;
+  gap: 12px;
+}
+
+.edvera-main-app .student-assignment-card--compact {
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.edvera-main-app .student-assignment-card__topic {
+  margin: 4px 0 0;
+  color: var(--stitch-text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.edvera-main-app .student-assignment-card__due--overdue {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.edvera-main-app .student-grading-status {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.96);
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  color: var(--stitch-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.edvera-main-app .student-grading-status--failed {
+  border-color: rgba(180, 35, 24, 0.25);
+  background: rgba(254, 243, 242, 0.95);
+  color: #7a271a;
+}
+
+.edvera-main-app .grading-hub__attachments,
+.edvera-main-app .grading-hub__report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edvera-main-app .grading-hub__attachment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(125, 91, 69, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
 .edvera-main-app .student-assignment-card {
   display: grid;
   gap: 14px;
@@ -4541,6 +4597,158 @@
 .edvera-main-app .student-results-report-score {
   color: var(--app-text-soft);
   font-size: 14px;
+}
+
+.edvera-main-app .student-grading-report {
+  display: grid;
+  gap: 16px;
+}
+
+.edvera-main-app .student-grading-report__summary {
+  display: grid;
+  gap: 8px;
+}
+
+.edvera-main-app .student-grading-report__score {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.edvera-main-app .student-grading-report__band {
+  margin-left: 8px;
+  color: var(--app-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.edvera-main-app .student-grading-report__verdict,
+.edvera-main-app .student-grading-report__focus {
+  color: var(--app-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.edvera-main-app .student-grading-report__items {
+  display: grid;
+  gap: 12px;
+}
+
+.edvera-main-app .student-grading-report__item {
+  border: 1px solid rgba(70, 72, 212, 0.12);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.edvera-main-app .student-grading-report__item-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.edvera-main-app .student-grading-report__section h4 {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .student-grading-report__section ul,
+.edvera-main-app .student-grading-report__weaknesses {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.edvera-main-app .student-grading-report__warning {
+  background: rgba(255, 193, 7, 0.12);
+  border-radius: 10px;
+  color: #8a6d00;
+  font-size: 13px;
+  margin: 0;
+  padding: 8px 10px;
+}
+
+.edvera-main-app .student-grading-report__feedback {
+  margin: 0;
+}
+
+.edvera-main-app .student-grading-report__weakness-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.edvera-main-app .student-grade-severity {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .student-grade-severity--minor {
+  background: rgba(76, 175, 80, 0.14);
+  color: #2e7d32;
+}
+
+.edvera-main-app .student-grade-severity--moderate {
+  background: rgba(255, 152, 0, 0.16);
+  color: #ef6c00;
+}
+
+.edvera-main-app .student-grade-severity--major {
+  background: rgba(244, 67, 54, 0.14);
+  color: #c62828;
+}
+
+.edvera-main-app .student-attempt-submission-files,
+.edvera-main-app .student-attempt-graded-report {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .student-attempt-graded-report__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.edvera-main-app .student-attempt-submission-files ul {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.edvera-main-app .student-attempt-submit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.edvera-main-app .student-assignment-card__status {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.edvera-main-app .student-assignment-card__status--released {
+  background: rgba(76, 175, 80, 0.14);
+  color: #2e7d32;
+}
+
+.edvera-main-app .student-assignment-card__status--pending {
+  background: rgba(70, 72, 212, 0.08);
+  color: var(--app-text-soft);
 }
 
 .edvera-main-app .student-class-mobile-nav__back .stitch-mobile-nav__label {

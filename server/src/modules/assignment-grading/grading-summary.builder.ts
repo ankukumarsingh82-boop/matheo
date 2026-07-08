@@ -59,8 +59,74 @@ export type StudentGradingReport = {
     awardedMarks: number | null;
     maxMarks: number;
     feedback: string;
+    prompt?: string;
+    extractedAnswer?: string | null;
+    studentWork?: string | null;
+    markingRationale?: string;
+    strengths?: string[];
+    conceptualWeaknesses?: ConceptualWeakness[];
+    confidence?: number | null;
   }>;
 };
+
+export function buildRichStudentReportFromGrades(
+  summary: StudentGradingReport | null,
+  grades: Array<{
+    questionNumber: string;
+    prompt: string;
+    maxMarks: number;
+    awardedMarks: number | null;
+    extractedAnswer: string | null;
+    studentWork: string | null;
+    confidence: number | null;
+    marking: unknown;
+  }>,
+): StudentGradingReport | null {
+  if (!grades.length && !summary) return summary;
+
+  const items = grades.length
+    ? grades.map((grade) => {
+        const marking = (grade.marking ?? {}) as {
+          overallFeedback?: string;
+          markingRationale?: string;
+          strengths?: string[];
+          conceptualWeaknesses?: ConceptualWeakness[];
+        };
+        return {
+          questionNumber: grade.questionNumber,
+          awardedMarks: grade.awardedMarks,
+          maxMarks: grade.maxMarks,
+          feedback: marking.overallFeedback || marking.markingRationale || '',
+          prompt: grade.prompt,
+          extractedAnswer: grade.extractedAnswer,
+          studentWork: grade.studentWork,
+          markingRationale: marking.markingRationale,
+          strengths: marking.strengths ?? [],
+          conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
+          confidence: grade.confidence,
+        };
+      })
+    : summary?.items ?? [];
+
+  if (!summary && !items.length) return null;
+
+  const scorePossible = summary?.scorePossible
+    ?? items.reduce((sum, item) => sum + item.maxMarks, 0);
+  const scoreEarned = summary?.scoreEarned
+    ?? items.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
+  const scorePercent = summary?.scorePercent
+    ?? (scorePossible > 0 ? Math.round((scoreEarned / scorePossible) * 100) : 0);
+
+  return {
+    scoreEarned,
+    scorePossible,
+    scorePercent,
+    letterBand: summary?.letterBand ?? letterBand(scorePercent),
+    verdict: summary?.verdict ?? 'Your graded report is ready.',
+    improvementFocus: summary?.improvementFocus ?? 'Review the questions below with your teacher.',
+    items,
+  };
+}
 
 function letterBand(percent: number): string {
   if (percent >= 90) return 'A';

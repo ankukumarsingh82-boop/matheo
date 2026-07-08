@@ -5,8 +5,9 @@ import {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CorrectorService } from './corrector.service';
-import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
+import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport, buildRichStudentReportFromGrades } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import { questionNumberForWorksheetQuestion } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
@@ -18,6 +19,7 @@ export class AssignmentGradingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly corrector: CorrectorService,
+    private readonly storage: StorageService,
   ) {}
 
   async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {
@@ -134,27 +136,42 @@ export class AssignmentGradingService {
       this.logger.error(`Grading failed for ${submission.id}: ${message}`);
       await this.prisma.assignmentSubmission.update({
         where: { id: submission.id },
-        data: { gradingStatus: AssignmentGradingStatus.FAILED },
+        data: {
+          gradingStatus: AssignmentGradingStatus.FAILED,
+          gradingSummary: { gradingError: message } as unknown as Prisma.InputJsonValue,
+        },
       });
       throw error;
     }
   }
 
   private async loadSubmissionFiles(
-    copies: Array<{ fileUrl: string | null; fileName: string | null; mimeType: string | null }>,
+    copies: Array<{ blobKey: string | null; fileUrl: string | null; fileName: string | null; mimeType: string | null }>,
   ): Promise<Array<{ filename: string; buffer: Buffer; mimeType: string }>> {
     const files: Array<{ filename: string; buffer: Buffer; mimeType: string }> = [];
+    const errors: string[] = [];
+
     for (const copy of copies) {
-      if (!copy.fileUrl) continue;
-      const res = await fetch(copy.fileUrl);
-      if (!res.ok) continue;
-      const buffer = Buffer.from(await res.arrayBuffer());
-      files.push({
-        filename: copy.fileName ?? 'answer-sheet',
-        buffer,
-        mimeType: copy.mimeType ?? 'application/octet-stream',
-      });
+      const reference = copy.blobKey ?? copy.fileUrl;
+      if (!reference) continue;
+
+      try {
+        const stored = await this.storage.read(reference);
+        files.push({
+          filename: copy.fileName ?? 'answer-sheet',
+          buffer: stored.buffer,
+          mimeType: copy.mimeType ?? stored.contentType ?? 'application/octet-stream',
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        errors.push(`${copy.fileName ?? reference}: ${message}`);
+      }
     }
+
+    if (!files.length && errors.length) {
+      throw new Error(`Could not load submission files: ${errors.join('; ')}`);
+    }
+
     return files;
   }
 }

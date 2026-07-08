@@ -1,0 +1,97 @@
+import { Test } from '@nestjs/testing';
+import { AssignmentGradingStatus, AssignmentSubmissionStatus } from '@prisma/client';
+import { AssignmentGradingService } from './assignment-grading.service';
+import { CorrectorService } from './corrector.service';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { StorageService } from '../../infrastructure/storage/storage.service';
+
+describe('AssignmentGradingService', () => {
+  it('sets releasedToStudentAt when autoReleaseGrades is true', async () => {
+    const updateMock = jest.fn().mockResolvedValue({});
+    const prisma = {
+      assignmentSubmission: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'sub-1',
+          studentId: 'student-1',
+          submittedAt: new Date('2026-07-08T10:00:00Z'),
+          student: { id: 'student-1', name: 'Ankit' },
+          answerCopies: [{
+            blobKey: 'student-submissions/test.pdf',
+            fileUrl: '/uploads/student-submissions/test.pdf',
+            fileName: 'test.pdf',
+            mimeType: 'application/pdf',
+          }],
+          assignment: {
+            title: 'Algebra HW',
+            gradingEnabled: true,
+            autoReleaseGrades: true,
+            gradingSetup: { questions: [] },
+            worksheetDraft: { questions: [] },
+          },
+        }),
+        update: updateMock,
+      },
+      assignmentQuestionGrade: {
+        deleteMany: jest.fn().mockResolvedValue({}),
+        create: jest.fn().mockResolvedValue({}),
+      },
+      $transaction: jest.fn(async (callback: (tx: typeof prisma) => Promise<void>) => callback(prisma)),
+    } as unknown as PrismaService;
+
+    const storage = {
+      read: jest.fn().mockResolvedValue({
+        buffer: Buffer.from('pdf'),
+        key: 'student-submissions/test.pdf',
+        contentType: 'application/pdf',
+      }),
+    } as unknown as StorageService;
+
+    const corrector = {
+      markCandidate: jest.fn().mockResolvedValue({
+        totalAwarded: 8,
+        totalPossible: 10,
+        items: [{
+          questionNumber: '1',
+          question: 'Solve x + 2 = 5',
+          extracted: {
+            studentAnswer: '3',
+            studentWork: 'x = 3',
+            extractionConfidence: 0.95,
+          },
+          marking: {
+            awardedMarks: 8,
+            totalMarks: 10,
+            markingRationale: 'Correct',
+            overallFeedback: 'Well done',
+            strengths: ['Clear steps'],
+            conceptualWeaknesses: [],
+            improvementFocus: 'Keep practicing',
+          },
+        }],
+      }),
+    } as unknown as CorrectorService;
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: StorageService, useValue: storage },
+        { provide: CorrectorService, useValue: corrector },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(AssignmentGradingService);
+    await service.gradeSubmission({
+      submissionId: 'sub-1',
+      assignmentId: 'assignment-1',
+      studentId: 'student-1',
+    });
+
+    expect(storage.read).toHaveBeenCalledWith('student-submissions/test.pdf');
+
+    const finalUpdate = updateMock.mock.calls.at(-1)?.[0];
+    expect(finalUpdate.data.gradingStatus).toBe(AssignmentGradingStatus.COMPLETED);
+    expect(finalUpdate.data.status).toBe(AssignmentSubmissionStatus.GRADED);
+    expect(finalUpdate.data.releasedToStudentAt).toBeInstanceOf(Date);
+  });
+});

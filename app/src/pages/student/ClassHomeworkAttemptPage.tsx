@@ -6,7 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import MathText from '../../components/MathText';
 import StudentAssignmentQuestions from '../../components/student/StudentAssignmentQuestions';
-import { fetchStudentClassPortal, submitStudentAssignment } from '../../lib/queries';
+import { StudentGradingReportPanel } from '../../components/student/StudentGradingReportPanel';
+import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
+import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult, submitStudentAssignment } from '../../lib/queries';
 import { openFileUrl } from '../../lib/utils';
 
 const MAX_UPLOAD_SIZE_BYTES = 16 * 1024 * 1024;
@@ -38,25 +40,42 @@ export default function ClassHomeworkAttemptPage() {
     queryFn: () => fetchStudentClassPortal(classId),
     enabled: !!classId,
   });
+  const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
 
   const assignment = useMemo(
     () => portal.data?.assignments.find((item) => item.id === assignmentId) ?? null,
     [assignmentId, portal.data?.assignments],
   );
 
+  const gradingFailed = assignment?.submission?.gradingStatus === 'FAILED';
   const gradingInProgress = assignment?.submission?.gradingStatus === 'QUEUED'
     || assignment?.submission?.gradingStatus === 'PROCESSING';
+  const gradingComplete = assignment?.submission?.gradingStatus === 'COMPLETED';
+  const released = Boolean(assignment?.submission?.releasedToStudentAt);
   const submitted = assignment?.submission?.status === 'SUBMITTED'
     || assignment?.submission?.status === 'GRADED'
     || assignment?.submission?.status === 'RETURNED';
 
+  const gradingResult = useQuery({
+    queryKey: ['student-grading-result', classId, assignmentId],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    enabled: released,
+    retry: false,
+  });
+
   useEffect(() => {
-    if (!gradingInProgress) return undefined;
+    if (!gradingInProgress && !released) return undefined;
     const timer = window.setInterval(() => {
       void portal.refetch();
+      void qc.invalidateQueries({ queryKey: ['student-grading-result', classId, assignmentId] });
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [gradingInProgress, portal]);
+  }, [assignmentId, classId, gradingInProgress, portal, qc, released]);
+
+  useEffect(() => {
+    if (!released) return;
+    document.getElementById('student-graded-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [released]);
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -79,6 +98,7 @@ export default function ClassHomeworkAttemptPage() {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
+      document.getElementById('student-grading-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
 
@@ -187,7 +207,7 @@ export default function ClassHomeworkAttemptPage() {
 
           {assignment.fileUrl ? (
             <button className="student-inline-link" type="button" onClick={() => openFileUrl(assignment.fileUrl)}>
-              Open attached worksheet
+              Open PDF attachment
             </button>
           ) : null}
 
@@ -198,20 +218,81 @@ export default function ClassHomeworkAttemptPage() {
           ) : null}
         </section>
 
-        <section className="student-attempt-submit">
+        <section className="student-attempt-submit" id="student-grading-status">
           {submitted ? (
             <>
               <h2>Submitted</h2>
               <p>
-                {gradingInProgress
+                {gradingFailed
+                  ? 'Grading failed. Your files were saved — contact your teacher or submit again if allowed.'
+                  : gradingInProgress
                   ? 'Your answer sheet was received. AI grading is in progress.'
-                  : assignment.submission?.releasedToStudentAt
-                    ? 'Grading complete. View your report on the Results page.'
-                    : 'Your answer sheet was received. Your teacher will release results after review.'}
+                  : gradingComplete && !released
+                    ? 'Grading is complete. Your teacher will release the full report soon.'
+                    : released
+                      ? 'Your graded report is ready below.'
+                      : 'Your answer sheet was received. Your teacher will release results after review.'}
               </p>
-              <Button onClick={() => navigate(`/app/classes/${classId}/homework`)} type="button" variant="outline">
-                Back to homework
-              </Button>
+
+              {assignment.submission?.answerCopies?.length ? (
+                <div className="student-attempt-submission-files">
+                  <h3>Your submitted files</h3>
+                  <ul>
+                    {assignment.submission.answerCopies.map((copy) => (
+                      <li key={copy.id}>
+                        {copy.fileUrl ? (
+                          <button className="student-inline-link" type="button" onClick={() => openFileUrl(copy.fileUrl)}>
+                            {copy.fileName ?? 'Answer sheet'}
+                          </button>
+                        ) : (
+                          <span>{copy.fileName ?? 'Answer sheet'}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {released ? (
+                <div className="student-attempt-graded-report" id="student-graded-report">
+                  <div className="student-attempt-graded-report__head">
+                    <h3>Graded report</h3>
+                    {gradingResult.data ? (
+                      <DownloadGradingReportButton
+                        label="Download PDF"
+                        result={gradingResult.data}
+                        studentId={me.data?.id ?? 'student'}
+                        studentName={me.data?.name ?? 'Student'}
+                      />
+                    ) : null}
+                  </div>
+                  <StudentGradingReportPanel
+                    assignmentId={assignmentId}
+                    classId={classId}
+                    compact
+                    gradingStatus={assignment.submission?.gradingStatus}
+                    released
+                  />
+                </div>
+              ) : (
+                <StudentGradingReportPanel
+                  assignmentId={assignmentId}
+                  classId={classId}
+                  gradingStatus={assignment.submission?.gradingStatus}
+                  released={false}
+                />
+              )}
+
+              <div className="student-attempt-submit__actions">
+                <Button onClick={() => navigate(`/app/classes/${classId}/homework`)} type="button" variant="outline">
+                  Back to homework
+                </Button>
+                {released ? (
+                  <Button onClick={() => navigate(`/app/classes/${classId}/results`)} type="button">
+                    Open results page
+                  </Button>
+                ) : null}
+              </div>
             </>
           ) : (
             <>

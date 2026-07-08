@@ -56,6 +56,7 @@ import {
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
 import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
 import {
+  buildRichStudentReportFromGrades,
   formatGradingSummaryBrief,
   type GradingSummary,
   type StudentGradingReport,
@@ -1103,6 +1104,7 @@ export class TeacherClassroomService {
       orderBy: [{ submittedAt: 'desc' }, { updatedAt: 'desc' }],
       include: {
         student: { select: { id: true, name: true, email: true } },
+        answerCopies: { select: this.answerCopySelect },
         questionGrades: { orderBy: { questionNumber: 'asc' } },
       },
     });
@@ -1117,6 +1119,7 @@ export class TeacherClassroomService {
       },
       submissions: submissions.map((submission) => {
         const summary = submission.gradingSummary as GradingSummary | null;
+        const studentReport = submission.studentReport as StudentGradingReport | null;
         return {
           id: submission.id,
           student: submission.student,
@@ -1129,8 +1132,13 @@ export class TeacherClassroomService {
           releasedToStudentAt: submission.releasedToStudentAt,
           needsReview: submission.questionGrades.some((grade) => grade.needsReview),
           gradingSummary: summary,
-          briefReport: summary ? formatGradingSummaryBrief(summary) : null,
+          briefReport: summary && 'verdict' in summary
+            ? formatGradingSummaryBrief(summary as GradingSummary)
+            : null,
           questionGrades: submission.questionGrades,
+          answerCopies: submission.answerCopies,
+          answerCopyCount: submission.answerCopies.length,
+          hasFullReport: Boolean(studentReport || submission.questionGrades.length),
         };
       }),
     };
@@ -1209,6 +1217,19 @@ export class TeacherClassroomService {
       where: { assignmentId, studentId: userId },
       include: {
         assignment: { select: { classId: true, title: true, totalMarks: true } },
+        questionGrades: {
+          orderBy: { questionNumber: 'asc' },
+          select: {
+            questionNumber: true,
+            prompt: true,
+            maxMarks: true,
+            awardedMarks: true,
+            extractedAnswer: true,
+            studentWork: true,
+            confidence: true,
+            marking: true,
+          },
+        },
       },
     });
     if (!submission || submission.assignment.classId !== classId) {
@@ -1218,14 +1239,77 @@ export class TeacherClassroomService {
       throw new ForbiddenException('Results not released yet');
     }
 
+    const summary = submission.studentReport as StudentGradingReport | null;
+    const report = buildRichStudentReportFromGrades(summary, submission.questionGrades);
+
     return {
       assignmentTitle: submission.assignment.title,
       releasedAt: submission.releasedToStudentAt,
       gradingStatus: submission.gradingStatus,
-      report: submission.studentReport as StudentGradingReport | null,
+      report,
       marksScored: submission.marksScored,
       maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
       teacherNote: submission.teacherNote,
+    };
+  }
+
+  async getTeacherSubmissionGradingResult(
+    userId: string,
+    classId: string,
+    assignmentId: string,
+    submissionId: string,
+  ) {
+    await this.getAccessibleAssignment(userId, classId, assignmentId);
+
+    const submission = await this.prisma.assignmentSubmission.findFirst({
+      where: { id: submissionId, assignmentId },
+      include: {
+        student: { select: { id: true, name: true, email: true } },
+        assignment: { select: { classId: true, title: true, totalMarks: true, autoReleaseGrades: true } },
+        answerCopies: { select: this.answerCopySelect },
+        questionGrades: {
+          orderBy: { questionNumber: 'asc' },
+          select: {
+            questionNumber: true,
+            prompt: true,
+            maxMarks: true,
+            awardedMarks: true,
+            extractedAnswer: true,
+            studentWork: true,
+            confidence: true,
+            marking: true,
+          },
+        },
+      },
+    });
+    if (!submission || submission.assignment.classId !== classId) {
+      throw new NotFoundException('Submission not found');
+    }
+
+    const summary = submission.gradingSummary as GradingSummary | null;
+    const studentSummary = submission.studentReport as StudentGradingReport | null;
+    const report = buildRichStudentReportFromGrades(studentSummary, submission.questionGrades);
+
+    return {
+      assignmentTitle: submission.assignment.title,
+      student: submission.student,
+      gradingStatus: submission.gradingStatus,
+      releasedToStudentAt: submission.releasedToStudentAt,
+      gradedAt: submission.gradedAt,
+      submittedAt: submission.submittedAt,
+      marksScored: submission.marksScored,
+      maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
+      teacherNote: submission.teacherNote,
+      autoReleaseGrades: submission.assignment.autoReleaseGrades,
+      gradingSummary: summary,
+      briefReport: summary && 'verdict' in summary
+        ? formatGradingSummaryBrief(summary as GradingSummary)
+        : null,
+      gradingError: summary && typeof summary === 'object' && 'gradingError' in summary
+        ? String((summary as { gradingError?: string }).gradingError ?? '')
+        : null,
+      report,
+      answerCopies: submission.answerCopies,
     };
   }
 
@@ -1598,6 +1682,9 @@ export class TeacherClassroomService {
             worksheetDraft: {
               select: {
                 metadata: true,
+                chapterLabel: true,
+                exerciseLabel: true,
+                bookLabel: true,
                 questions: {
                   orderBy: { position: 'asc' },
                   select: {
@@ -1658,6 +1745,12 @@ export class TeacherClassroomService {
           publishedAt: assignment.publishedAt,
           fileUrl: assignment.fileUrl,
           fileName: assignment.fileName,
+          topic: assignment.worksheetDraft?.chapterLabel
+            ?? assignment.worksheetDraft?.exerciseLabel
+            ?? null,
+          chapterLabel: assignment.worksheetDraft?.chapterLabel ?? null,
+          exerciseLabel: assignment.worksheetDraft?.exerciseLabel ?? null,
+          bookLabel: assignment.worksheetDraft?.bookLabel ?? null,
           questions,
           submission: submission ? {
             id: submission.id,
@@ -1771,8 +1864,10 @@ export class TeacherClassroomService {
             submissionId: submission.id,
             uploadedById: userId,
             kind: entry.file.mimetype === 'application/pdf' ? AnswerCopyKind.PDF : AnswerCopyKind.IMAGE,
+            blobKey: entry.saved.key,
             fileUrl: entry.saved.url,
             fileName: entry.file.originalname,
+            sizeBytes: entry.saved.sizeBytes,
             mimeType: entry.file.mimetype,
             ocrText: null,
             textContent: answerText || null,

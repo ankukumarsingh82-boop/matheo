@@ -1,15 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import MathText from '../../MathText';
+import { Download } from 'lucide-react';
+import GradingResultCards from '../../grading/GradingResultCards';
+import { DownloadGradingReportButton } from '../../grading/DownloadGradingReportButton';
 import TeacherErrorState from '../TeacherErrorState';
 import TeacherScrollFrame from '../TeacherScrollFrame';
 import {
   fetchAssignmentGradingHub,
+  fetchTeacherSubmissionGradingResult,
   releaseSubmissionGrades,
   releaseSubmissionGradesBulk,
   regradeSubmission,
 } from '../../../lib/queries';
+import { openFileUrl } from '../../../lib/utils';
+import { downloadAllStudentReports } from '../../../reports/downloadReports';
+import { toCandidateMarkResult } from '../../../reports/gradingReportAdapter';
 
 type GradingHubProps = {
   classId: string;
@@ -26,9 +32,25 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
     refetchInterval: 15_000,
   });
 
+  const selected = useMemo(
+    () => hub.data?.submissions.find((row) => row.id === selectedId) ?? hub.data?.submissions[0] ?? null,
+    [hub.data?.submissions, selectedId],
+  );
+
+  const detail = useQuery({
+    queryKey: ['teacher-submission-grading-result', classId, assignmentId, selected?.id],
+    queryFn: () => fetchTeacherSubmissionGradingResult(classId, assignmentId, selected!.id),
+    enabled: Boolean(selected?.id),
+  });
+
   const invalidate = async () => {
     await qc.invalidateQueries({ queryKey: ['assignment-grading-hub', classId, assignmentId] });
     await qc.invalidateQueries({ queryKey: ['assignment-submissions', classId, assignmentId] });
+    if (selected?.id) {
+      await qc.invalidateQueries({
+        queryKey: ['teacher-submission-grading-result', classId, assignmentId, selected.id],
+      });
+    }
   };
 
   const release = useMutation({
@@ -47,14 +69,24 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
     onSuccess: invalidate,
   });
 
-  const selected = useMemo(
-    () => hub.data?.submissions.find((row) => row.id === selectedId) ?? hub.data?.submissions[0] ?? null,
-    [hub.data?.submissions, selectedId],
-  );
-
   const pendingRelease = (hub.data?.submissions ?? []).filter(
     (row) => row.gradingStatus === 'COMPLETED' && !row.releasedToStudentAt,
   );
+
+  const completedSubmissions = (hub.data?.submissions ?? []).filter(
+    (row) => row.gradingStatus === 'COMPLETED' && row.hasFullReport,
+  );
+
+  const handleDownloadAll = async () => {
+    const results = [];
+    for (const row of completedSubmissions) {
+      const report = await fetchTeacherSubmissionGradingResult(classId, assignmentId, row.id);
+      const candidate = toCandidateMarkResult(report, row.student.name, row.student.id);
+      if (candidate) results.push(candidate);
+    }
+    if (!results.length) return;
+    await downloadAllStudentReports(results, hub.data?.assignment.title ?? 'Homework');
+  };
 
   if (hub.error) {
     return (
@@ -79,16 +111,24 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
             {hub.data?.assignment.autoReleaseGrades ? 'on' : 'off'}
           </p>
         </div>
-        {pendingRelease.length ? (
-          <button
-            className="teacher-button"
-            disabled={releaseBulk.isPending}
-            onClick={() => releaseBulk.mutate(pendingRelease.map((row) => row.id))}
-            type="button"
-          >
-            Approve & release all ({pendingRelease.length})
-          </button>
-        ) : null}
+        <div className="grading-hub__report-actions">
+          {completedSubmissions.length > 1 ? (
+            <button className="teacher-button teacher-button--ghost" onClick={() => void handleDownloadAll()} type="button">
+              <Download size={14} />
+              Download all graded PDFs
+            </button>
+          ) : null}
+          {pendingRelease.length ? (
+            <button
+              className="teacher-button"
+              disabled={releaseBulk.isPending}
+              onClick={() => releaseBulk.mutate(pendingRelease.map((row) => row.id))}
+              type="button"
+            >
+              Approve & release all ({pendingRelease.length})
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <div className="grading-hub__layout">
@@ -99,6 +139,7 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
                 <th>Student</th>
                 <th>Score</th>
                 <th>Grading</th>
+                <th>Files</th>
                 <th>Review</th>
               </tr>
             </thead>
@@ -116,6 +157,7 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
                       : '—'}
                   </td>
                   <td>{row.gradingStatus}</td>
+                  <td>{row.answerCopyCount ?? row.answerCopies?.length ?? 0}</td>
                   <td>{row.releasedToStudentAt ? 'Released' : row.needsReview ? 'Needs review' : 'Pending'}</td>
                 </tr>
               ))}
@@ -127,7 +169,7 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
           <section className="grading-hub__detail">
             <header>
               <h2>{selected.student.name}</h2>
-              <div className="grading-hub__actions">
+              <div className="grading-hub__actions grading-hub__report-actions">
                 {selected.gradingStatus === 'COMPLETED' && !selected.releasedToStudentAt ? (
                   <button
                     className="teacher-button"
@@ -146,30 +188,68 @@ export default function GradingHub({ classId, assignmentId }: GradingHubProps) {
                 >
                   Regrade
                 </button>
+                {detail.data?.report ? (
+                  <DownloadGradingReportButton
+                    result={detail.data}
+                    studentId={detail.data.student.id}
+                    studentName={detail.data.student.name}
+                  />
+                ) : null}
               </div>
             </header>
 
-            {selected.briefReport ? (
+            {detail.isLoading ? (
+              <p className="teacher-muted">Loading grading detail…</p>
+            ) : null}
+
+            {detail.data?.gradingStatus === 'FAILED' ? (
+              <p className="teacher-muted">
+                Grading failed{detail.data.gradingError ? `: ${detail.data.gradingError}` : '.'}
+              </p>
+            ) : null}
+
+            {(detail.data?.answerCopies ?? selected.answerCopies ?? []).length ? (
+              <section className="grading-hub__attachments">
+                <h3>Submitted work</h3>
+                {(detail.data?.answerCopies ?? selected.answerCopies ?? []).map((copy) => (
+                  <div className="grading-hub__attachment" key={copy.id}>
+                    <div>
+                      <strong>{copy.fileName ?? copy.kind}</strong>
+                      {copy.ocrText ? <p className="teacher-muted">{copy.ocrText}</p> : null}
+                    </div>
+                    {copy.fileUrl ? (
+                      <button
+                        className="teacher-action-chip"
+                        onClick={() => void openFileUrl(copy.fileUrl, {
+                          filename: copy.fileName ?? 'submission',
+                          download: true,
+                        })}
+                        type="button"
+                      >
+                        Open
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </section>
+            ) : null}
+
+            {detail.data?.briefReport ? (
+              <pre className="grading-hub__brief">{detail.data.briefReport}</pre>
+            ) : selected.briefReport ? (
               <pre className="grading-hub__brief">{selected.briefReport}</pre>
             ) : (
               <p className="teacher-muted">Brief report will appear after AI grading completes.</p>
             )}
 
-            {selected.questionGrades?.length ? (
-              <details className="grading-hub__questions">
-                <summary>Per-question detail</summary>
-                {selected.questionGrades.map((grade) => (
-                  <article className="grading-hub__question" key={grade.id}>
-                    <div className="grading-hub__question-head">
-                      <strong>Q{grade.questionNumber}</strong>
-                      <span>
-                        {grade.awardedMarks ?? '—'}/{grade.maxMarks}
-                      </span>
-                    </div>
-                    <MathText text={grade.prompt} />
-                  </article>
-                ))}
-              </details>
+            {detail.data?.report ? (
+              <section className="grading-hub__full-report">
+                <h3>Graded copy</h3>
+                <GradingResultCards
+                  report={detail.data.report}
+                  teacherNote={detail.data.teacherNote}
+                />
+              </section>
             ) : null}
           </section>
         ) : null}

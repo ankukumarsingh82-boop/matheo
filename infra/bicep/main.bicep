@@ -111,6 +111,8 @@ var redisName = '${namePrefix}-redis-${uniqueSuffix}'
 var keyVaultName = '${namePrefix}-kv-${take(uniqueSuffix, 6)}'
 var aoaiName = '${namePrefix}-aoai-${take(uniqueSuffix, 4)}'
 var swaName = '${namePrefix}-swa'
+var storageAccountName = toLower('${namePrefix}st${take(uniqueSuffix, 10)}')
+var storageContainerName = 'vedora-files'
 
 // LLM/OCR: Azure OpenAI when provisionAzureOpenAi=true, else platform OpenAI.
 var backendLlmEnv = provisionAzureOpenAi ? [
@@ -328,6 +330,39 @@ resource kvAoaiKey 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (provisio
   properties: { value: aoai!.listKeys().key1 }
 }
 
+// ---------- Blob storage (durable uploads for homework submissions) ----------
+
+resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
+  name: storageAccountName
+  location: location
+  sku: { name: 'Standard_LRS' }
+  kind: 'StorageV2'
+  properties: {
+    accessTier: 'Hot'
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+  }
+}
+
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-01-01' = {
+  parent: storageAccount
+  name: 'default'
+}
+
+resource filesContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-01-01' = {
+  parent: blobService
+  name: storageContainerName
+  properties: { publicAccess: 'None' }
+}
+
+resource kvStorageConn 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+  parent: keyVault
+  name: 'azure-storage-connection-string'
+  properties: {
+    value: 'DefaultEndpointsProtocol=https;AccountName=${storageAccount.name};AccountKey=${storageAccount.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
+  }
+}
+
 // ---------- Container Apps Environment ----------
 
 resource containerEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
@@ -378,6 +413,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'jwt-access-secret',    keyVaultUrl: kvJwtAccess.properties.secretUri,     identity: 'system' }
         { name: 'jwt-refresh-secret',   keyVaultUrl: kvJwtRefresh.properties.secretUri,    identity: 'system' }
         { name: 'openai-api-key',       keyVaultUrl: kvOpenai.properties.secretUri,        identity: 'system' }
+        { name: 'azure-storage-connection-string', keyVaultUrl: kvStorageConn.properties.secretUri, identity: 'system' }
       ], backendOpenAiSecret)
     }
     template: {
@@ -410,7 +446,9 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'ADMIN_EMAILS',        value: 'ankukumarsingh82@gmail.com' }
             // Auto-load NCERT practice problems when DB has fewer than ~100 linked rows.
             { name: 'PRACTICE_SEED_MIN_COUNT', value: '100' }
-            { name: 'STORAGE_DRIVER',      value: 'local' }
+            { name: 'STORAGE_DRIVER',      value: 'azure-blob' }
+            { name: 'AZURE_STORAGE_CONNECTION_STRING', secretRef: 'azure-storage-connection-string' }
+            { name: 'AZURE_STORAGE_CONTAINER', value: storageContainerName }
             { name: 'LLM_DRAFT_CONCURRENCY', value: '5' }
             // SPA origins for the backend's CORS allowlist. Both point at the
             // SWA's default hostname for now; if you ever split admin into its

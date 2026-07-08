@@ -22,6 +22,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 import { TeacherClassroomService } from './teacher-classroom.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
@@ -369,6 +370,16 @@ export class TeacherClassroomController {
     return this.service.regradeSubmission(userId, classId, assignmentId, submissionId);
   }
 
+  @Get(':classId/assignments/:assignmentId/submissions/:submissionId/grading-result')
+  getTeacherSubmissionGradingResult(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+    @Param('submissionId') submissionId: string,
+  ) {
+    return this.service.getTeacherSubmissionGradingResult(userId, classId, assignmentId, submissionId);
+  }
+
   @Get(':classId/lesson-plans')
   listLessonPlans(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
     return this.service.listLessonPlans(userId, classId);
@@ -519,25 +530,19 @@ function parsePageNumbers(raw?: string): number[] | undefined {
 @UseGuards(JwtAuthGuard)
 @Controller('files')
 export class ServeFileController {
+  constructor(private readonly storage: StorageService) {}
+
   @Get('*path')
   async serveFile(
     @Param('path') filePath: string,
     @Res() res: Response,
   ) {
-    const uploadDir = path.resolve(process.cwd(), process.env.STORAGE_LOCAL_DIR ?? './uploads');
     const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
-    const fullPath = path.resolve(uploadDir, safePath);
-
-    if (!fullPath.startsWith(uploadDir)) {
-      throw new NotFoundException('File not found');
+    const stored = await this.storage.read(safePath);
+    if (stored.contentType) {
+      res.setHeader('Content-Type', stored.contentType);
     }
-
-    try {
-      await fs.access(fullPath);
-    } catch {
-      throw new NotFoundException('File not found');
-    }
-
-    return res.sendFile(fullPath);
+    res.setHeader('Content-Length', stored.buffer.byteLength);
+    return res.send(stored.buffer);
   }
 }

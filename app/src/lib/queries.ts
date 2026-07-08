@@ -548,6 +548,10 @@ export type StudentClassPortal = {
     publishedAt: string | null;
     fileUrl: string | null;
     fileName: string | null;
+    topic?: string | null;
+    chapterLabel?: string | null;
+    exerciseLabel?: string | null;
+    bookLabel?: string | null;
     questions: Array<{
       position: number;
       kind: string;
@@ -805,6 +809,17 @@ export type AssignmentGradingHubResponse = {
     releasedToStudentAt: string | null;
     needsReview: boolean;
     briefReport: string | null;
+    answerCopyCount?: number;
+    hasFullReport?: boolean;
+    answerCopies?: Array<{
+      id: string;
+      kind: string;
+      fileUrl: string | null;
+      fileName: string | null;
+      mimeType?: string | null;
+      ocrText: string | null;
+      textContent: string | null;
+    }>;
     questionGrades: Array<{
       id: string;
       questionNumber: string;
@@ -818,6 +833,34 @@ export type AssignmentGradingHubResponse = {
 
 export const fetchAssignmentGradingHub = (classId: string, assignmentId: string) =>
   get<AssignmentGradingHubResponse>(`/teacher/classes/${classId}/assignments/${assignmentId}/grading`);
+
+export type TeacherSubmissionGradingResult = StudentGradingResult & {
+  student: { id: string; name: string; email: string };
+  submittedAt: string | null;
+  gradedAt: string | null;
+  releasedToStudentAt: string | null;
+  autoReleaseGrades: boolean;
+  briefReport: string | null;
+  gradingError: string | null;
+  answerCopies: Array<{
+    id: string;
+    kind: string;
+    fileUrl: string | null;
+    fileName: string | null;
+    mimeType?: string | null;
+    ocrText: string | null;
+    textContent: string | null;
+  }>;
+};
+
+export const fetchTeacherSubmissionGradingResult = (
+  classId: string,
+  assignmentId: string,
+  submissionId: string,
+) =>
+  get<TeacherSubmissionGradingResult>(
+    `/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/grading-result`,
+  );
 
 export const releaseSubmissionGrades = (classId: string, assignmentId: string, submissionId: string) =>
   post(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/release`, {});
@@ -853,6 +896,19 @@ export type StudentGradingResult = {
       awardedMarks: number | null;
       maxMarks: number;
       feedback: string;
+      prompt?: string;
+      extractedAnswer?: string | null;
+      studentWork?: string | null;
+      markingRationale?: string;
+      strengths?: string[];
+      conceptualWeaknesses?: Array<{
+        area: string;
+        description: string;
+        severity: 'minor' | 'moderate' | 'major';
+        evidence?: string;
+        remediation?: string;
+      }>;
+      confidence?: number | null;
     }>;
   } | null;
 };
