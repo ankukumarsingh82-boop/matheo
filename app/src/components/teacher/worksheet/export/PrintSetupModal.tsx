@@ -46,13 +46,13 @@ export default function PrintSetupModal({
   return createPortal(
     <div
       className="ws-print-setup-backdrop"
-      onClick={onClose}
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
       role="presentation"
     >
       <div
         className="ws-print-setup-modal"
         onClick={(event) => event.stopPropagation()}
+        aria-modal="true"
         role="dialog"
         aria-labelledby="print-setup-title"
       >

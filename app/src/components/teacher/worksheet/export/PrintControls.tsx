@@ -39,9 +39,9 @@ export default function PrintControls({
         <div className="ws-print-controls__row">
           <Link
             className="ws-action-bar__preview"
-            to={`/app/teacher/worksheets?classId=${classId}`}
+            to={`/app/teacher/classes/${classId}/worksheets`}
           >
-            ← Back to worksheets
+            ← Back to worksheet
           </Link>
           <button className="ws-btn ws-btn--primary" onClick={onPrint} type="button">
             Print {EXPORT_LABELS[exportType]}

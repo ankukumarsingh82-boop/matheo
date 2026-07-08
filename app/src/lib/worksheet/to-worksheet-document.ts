@@ -201,6 +201,21 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
   };
 }
 
+function mapQuestionTypeToKind(questionType: WorksheetQuestionType): string {
+  switch (questionType) {
+    case 'mcq':
+      return 'MCQ';
+    case 'short_answer':
+      return 'SHORT_ANSWER';
+    case 'long_answer':
+    case 'case_study':
+      return 'LONG_ANSWER';
+    default:
+      return 'FREE_RESPONSE';
+  }
+}
+
+/** API payload — omit client-only fields (e.g. question id) rejected by ValidationPipe. */
 export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQuestion[] {
   const questions: WorksheetQuestion[] = [];
   let position = 0;
@@ -209,9 +224,8 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
     for (const item of section.questions) {
       const content = item.editedContent ?? item.originalContent;
       questions.push({
-        id: item.id,
         position,
-        kind: content.questionType === 'mcq' ? 'MCQ' : 'FREE_RESPONSE',
+        kind: mapQuestionTypeToKind(content.questionType),
         questionRef: null,
         prompt: content.body,
         answer: content.correctOption ?? content.answer ?? null,

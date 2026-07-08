@@ -619,7 +619,14 @@ export const createClassWorksheet = (classId: string, body: {
   exerciseLabel?: string;
   instructions?: string;
   questions?: WorksheetQuestion[];
-}) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets`, body);
+}) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets`, {
+  ...body,
+  questions: body.questions ? sanitizeWorksheetQuestionsForApi(body.questions) : undefined,
+});
+function sanitizeWorksheetQuestionsForApi(questions: WorksheetQuestion[]) {
+  return questions.map(({ id: _id, ...question }) => question);
+}
+
 export const updateClassWorksheet = (classId: string, worksheetId: string, body: {
   title?: string;
   sourceKind?: string;
@@ -631,7 +638,10 @@ export const updateClassWorksheet = (classId: string, worksheetId: string, body:
   status?: string;
   metadata?: Record<string, unknown> | null;
   questions?: WorksheetQuestion[];
-}) => patch<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/${worksheetId}`, body);
+}) => patch<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/${worksheetId}`, {
+  ...body,
+  questions: body.questions ? sanitizeWorksheetQuestionsForApi(body.questions) : undefined,
+});
 export const generateClassWorksheet = (classId: string, body: {
   title?: string;
   sourceKind?: string;

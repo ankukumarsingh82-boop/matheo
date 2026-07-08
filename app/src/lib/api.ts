@@ -284,6 +284,19 @@ export async function postStream<T>(
   if (result === undefined) throw new Error('Stream ended without a result');
   return result;
 }
+export function apiErrorMessage(error: unknown): string {
+  if (!axios.isAxiosError(error)) {
+    return error instanceof Error ? error.message : 'Request failed';
+  }
+  const data = error.response?.data;
+  if (typeof data === 'string' && data.trim()) return data.trim();
+  const message = (data as { error?: { message?: unknown }; message?: unknown } | undefined)?.error?.message
+    ?? (data as { message?: unknown } | undefined)?.message;
+  if (Array.isArray(message)) return message.map(String).join(', ');
+  if (typeof message === 'string' && message.trim()) return message.trim();
+  return error.message;
+}
+
 export async function patch<T>(url: string, body?: any): Promise<T> {
   const r = await api.patch(url, body);
   return r.data.data as T;

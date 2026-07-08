@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send } from 'lucide-react';
+import { apiErrorMessage } from '../../../lib/api';
 import type { WorksheetDraft } from '../../../lib/queries';
 import { updateClassWorksheet } from '../../../lib/queries';
 import PublishMarksModal from './PublishMarksModal';
@@ -85,7 +86,7 @@ export default function WorksheetDetailView({
       setIsEditing(false);
       onSaved?.(updated);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Save failed');
+      setError(apiErrorMessage(saveError));
     } finally {
       setSaving(false);
     }
@@ -174,7 +175,7 @@ export default function WorksheetDetailView({
       setDraft(savedDoc);
       onSaved?.(updated);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save AI edit');
+      setError(apiErrorMessage(saveError));
     } finally {
       setSaving(false);
     }
