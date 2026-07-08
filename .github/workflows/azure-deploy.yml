@@ -121,6 +121,15 @@ jobs:
             echo "KB_DATABASE_URL GitHub secret not set — skipping KB sync"
             exit 0
           fi
+          if [[ "$KB_DATABASE_URL" != postgresql://* ]]; then
+            echo "::error::KB_DATABASE_URL must start with postgresql://"
+            exit 1
+          fi
+          KB_HOST=$(node -e "const u=new URL(process.env.KB_DATABASE_URL.replace('postgresql://','http://')); if(!u.hostname){process.exit(1)}; console.log(u.hostname)" )
+          if [[ "$KB_HOST" != *supabase* && "$KB_HOST" != *pooler* ]]; then
+            echo "::error::KB_DATABASE_URL hostname looks wrong: ${KB_HOST}"
+            exit 1
+          fi
           az containerapp secret set \
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
