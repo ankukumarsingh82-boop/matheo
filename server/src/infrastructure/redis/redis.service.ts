@@ -1,11 +1,12 @@
 import { Injectable, OnModuleDestroy, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Redis from 'ioredis';
+import Redis, { Cluster } from 'ioredis';
+import { createRedisClient } from './redis-client.factory';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
-  private readonly client: Redis;
+  private readonly client: Redis | Cluster;
 
   constructor(config: ConfigService) {
     if (process.env.REDIS_MOCK === 'true') {
@@ -14,13 +15,7 @@ export class RedisService implements OnModuleDestroy {
       this.client = new MockCtor();
       this.logger.log('Redis mock enabled');
     } else {
-      this.client = new Redis({
-        host: config.get<string>('redis.host'),
-        port: config.get<number>('redis.port'),
-        password: config.get<string>('redis.password') || undefined,
-        tls: config.get<boolean>('redis.tls') ? {} : undefined,
-        lazyConnect: false,
-      });
+      this.client = createRedisClient(config);
     }
     this.client.on('connect', () => this.logger.log('Redis connected'));
     this.client.on('error', (e) => this.logger.error(e));

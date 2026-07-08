@@ -5,11 +5,15 @@ import { registerAs } from '@nestjs/config';
 // For local dev we still support REDIS_HOST / REDIS_PORT / REDIS_PASSWORD.
 function fromUrl(raw: string) {
   const u = new URL(raw);
+  const port = Number(u.port || (u.protocol === 'rediss:' ? 6380 : 6379));
   return {
     host: u.hostname,
-    port: Number(u.port || (u.protocol === 'rediss:' ? 6380 : 6379)),
+    port,
     password: decodeURIComponent(u.password || ''),
     tls: u.protocol === 'rediss:',
+    // Azure Managed Redis (Enterprise) exposes OSS-cluster databases on port
+    // 10000; those need an ioredis Cluster client. Can be forced via env.
+    cluster: process.env.REDIS_CLUSTER === 'true' || port === 10000,
   };
 }
 
@@ -27,5 +31,6 @@ export default registerAs('redis', () => {
     port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
     password: process.env.REDIS_PASSWORD ?? '',
     tls: process.env.REDIS_TLS === 'true',
+    cluster: process.env.REDIS_CLUSTER === 'true',
   };
 });

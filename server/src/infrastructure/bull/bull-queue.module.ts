@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import type { ConnectionOptions } from 'bullmq';
+import { createRedisClient } from '../redis/redis-client.factory';
 
 @Module({
   imports: [
@@ -8,16 +10,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
         // Hash-tagged prefix keeps all BullMQ keys in one slot on clustered
-        // Redis (Azure Cache), avoiding CROSSSLOT errors on queue scripts.
+        // Redis (Azure Managed Redis), avoiding CROSSSLOT errors.
         prefix: '{bull}',
-        connection: {
-          host: config.get<string>('redis.host'),
-          port: config.get<number>('redis.port'),
-          password: config.get<string>('redis.password') || undefined,
-          // Azure Cache for Redis requires TLS (rediss:// on 6380).
-          tls: config.get<boolean>('redis.tls') ? {} : undefined,
-          maxRetriesPerRequest: null,
-        },
+        // Cast needed: bullmq bundles its own ioredis copy whose types differ
+        // slightly from the app-level ioredis; the runtime API is compatible.
+        connection: createRedisClient(config, { forBullmq: true }) as unknown as ConnectionOptions,
       }),
       inject: [ConfigService],
     }),
