@@ -4276,11 +4276,46 @@
   width: calc(100% - 24px);
 }
 
-.edvera-main-app .student-class-dashboard-summary,
-.edvera-main-app .student-results-reports {
+.edvera-main-app .student-class-dashboard-summary {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  width: 100%;
+}
+
+.edvera-main-app .student-results-reports {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.edvera-main-app .student-results-reports__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.edvera-main-app .student-results-reports__head h3 {
+  margin: 0;
+}
+
+.edvera-main-app .student-results-reports__head span {
+  color: var(--app-text-soft);
+  font-size: 14px;
+}
+
+.edvera-main-app .student-results-reports .student-assignment-list {
+  display: grid;
+  gap: 14px;
+  padding-right: 0;
+  width: 100%;
+}
+
+.edvera-main-app .student-results-reports .student-assignment-card {
   width: 100%;
 }
 
@@ -4425,8 +4460,7 @@
   justify-content: flex-end;
 }
 
-.edvera-main-app .student-results-profile,
-.edvera-main-app .student-results-reports__head {
+.edvera-main-app .student-results-profile {
   display: grid;
   gap: 8px;
 }
