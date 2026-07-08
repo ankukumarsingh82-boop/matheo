@@ -1107,6 +1107,9 @@ export class TeacherClassroomService {
         title: true,
         instructions: true,
         totalMarks: true,
+        fileUrl: true,
+        fileName: true,
+        mimeType: true,
         classRoom: { select: { gradeLevel: true } },
         worksheetDraft: {
           select: {
@@ -1211,6 +1214,9 @@ export class TeacherClassroomService {
     assignment: {
       title: string;
       instructions: string;
+      fileUrl: string | null;
+      fileName: string | null;
+      mimeType: string | null;
       classRoom: { gradeLevel: GradeLevel | null };
       worksheetDraft: {
         title: string;
@@ -1228,8 +1234,10 @@ export class TeacherClassroomService {
 
     try {
       const classLevel = this.gradeLevelToNumber(assignment.classRoom.gradeLevel);
-      const result = file
-        ? await this.mathHelper.ocrMarkWrongNote(userId, [file], {
+      const worksheetFile = await this.readAssignmentWorksheetFile(assignment);
+      const files = [worksheetFile, file].filter((item): item is Express.Multer.File => Boolean(item));
+      const result = files.length
+        ? await this.mathHelper.ocrMarkWrongNote(userId, files, {
             classLevel,
             question,
             studentAnswer: answerText || undefined,
@@ -1276,6 +1284,32 @@ export class TeacherClassroomService {
       ].join('\n\n');
     }
     return [assignment.title, assignment.instructions].filter(Boolean).join('\n\n').trim();
+  }
+
+  private async readAssignmentWorksheetFile(assignment: {
+    fileUrl: string | null;
+    fileName: string | null;
+    mimeType: string | null;
+  }): Promise<Express.Multer.File | null> {
+    if (!assignment.fileUrl || !this.storage) return null;
+    try {
+      const storedFile = await this.storage.readUrl(assignment.fileUrl, {
+        fileName: assignment.fileName,
+        mimeType: assignment.mimeType,
+      });
+      const isPdf = storedFile.mimeType === 'application/pdf';
+      const isImage = /^image\/(png|jpeg|jpg|webp)$/i.test(storedFile.mimeType);
+      if (!isPdf && !isImage) return null;
+      return {
+        buffer: storedFile.buffer,
+        originalname: storedFile.fileName,
+        mimetype: storedFile.mimeType,
+        size: storedFile.sizeBytes,
+      } as Express.Multer.File;
+    } catch (error) {
+      this.logger.warn(`Could not read assignment worksheet file for marking: ${(error as Error).message}`);
+      return null;
+    }
   }
 
   private gradeLevelToNumber(gradeLevel: GradeLevel | null) {

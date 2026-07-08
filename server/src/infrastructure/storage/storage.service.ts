@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { BlobServiceClient } from '@azure/storage-blob';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
+import { resolveLocalStorageRoots, resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
 
 type SaveOptions = {
   contentType?: string;
@@ -13,6 +13,13 @@ type SaveResult = {
   key: string;
   sizeBytes: number;
   url: string;
+};
+
+type ReadResult = {
+  buffer: Buffer;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
 };
 
 @Injectable()
@@ -34,6 +41,25 @@ export class StorageService {
       return this.saveToAzure(buffer, key, options);
     }
     return this.saveToLocal(buffer, key);
+  }
+
+  async readUrl(fileUrl: string, options: { fileName?: string | null; mimeType?: string | null } = {}): Promise<ReadResult> {
+    if (fileUrl.startsWith('/uploads/')) {
+      return this.readLocalUrl(fileUrl, options);
+    }
+
+    const response = await fetch(fileUrl);
+    if (!response.ok) {
+      throw new Error(`Could not read stored file (${response.status})`);
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    return {
+      buffer,
+      fileName: options.fileName ?? this.fileNameFromUrl(fileUrl),
+      mimeType: options.mimeType ?? response.headers.get('content-type') ?? this.mimeTypeFromFileName(fileUrl),
+      sizeBytes: buffer.byteLength,
+    };
   }
 
   private async saveToAzure(buffer: Buffer, key: string, options: SaveOptions): Promise<SaveResult> {
@@ -64,5 +90,46 @@ export class StorageService {
       sizeBytes: buffer.byteLength,
       url: `/uploads/${normalizedKey.replace(/\\/g, '/')}`,
     };
+  }
+
+  private async readLocalUrl(fileUrl: string, options: { fileName?: string | null; mimeType?: string | null }): Promise<ReadResult> {
+    const safePath = fileUrl.slice('/uploads/'.length).replace(/\.\./g, '').replace(/^\/+/, '');
+    const roots = resolveLocalStorageRoots(this.localDir);
+
+    let lastError: unknown;
+    for (const root of roots) {
+      const absolutePath = path.resolve(root, safePath);
+      if (!absolutePath.startsWith(root)) continue;
+      try {
+        const buffer = await fs.readFile(absolutePath);
+        return {
+          buffer,
+          fileName: options.fileName ?? path.basename(safePath),
+          mimeType: options.mimeType ?? this.mimeTypeFromFileName(safePath),
+          sizeBytes: buffer.byteLength,
+        };
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Could not read stored file');
+  }
+
+  private fileNameFromUrl(fileUrl: string) {
+    try {
+      const parsed = new URL(fileUrl);
+      return path.basename(parsed.pathname) || 'worksheet-file';
+    } catch {
+      return path.basename(fileUrl) || 'worksheet-file';
+    }
+  }
+
+  private mimeTypeFromFileName(fileName: string) {
+    const extension = path.extname(fileName).toLowerCase();
+    if (extension === '.pdf') return 'application/pdf';
+    if (extension === '.png') return 'image/png';
+    if (extension === '.jpg' || extension === '.jpeg') return 'image/jpeg';
+    if (extension === '.webp') return 'image/webp';
+    return 'application/octet-stream';
   }
 }
