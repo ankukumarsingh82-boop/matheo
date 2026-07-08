@@ -438,7 +438,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             }
             {
               type: 'readiness'
-              httpGet: { path: '/api/v1/health/ready', port: 4000 }
+              httpGet: { path: '/api/v1/health/live', port: 4000 }
               initialDelaySeconds: 10
               periodSeconds: 15
             }

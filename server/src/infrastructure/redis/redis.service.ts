@@ -18,43 +18,66 @@ export class RedisService implements OnModuleDestroy {
       this.client = createRedisClient(config);
     }
     this.client.on('connect', () => this.logger.log('Redis connected'));
-    this.client.on('error', (e) => this.logger.error(e));
+    this.client.on('error', (e) => {
+      // Avoid log storms when Azure cluster slot refresh is flaky.
+      if (!String(e.message).includes('slots cache')) {
+        this.logger.error(e);
+      }
+    });
+    void this.client.connect().catch((error) => {
+      this.logger.warn(`Redis initial connect deferred: ${(error as Error).message}`);
+    });
+  }
+
+  private async safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+    try {
+      return await fn();
+    } catch (error) {
+      this.logger.warn(`Redis operation failed: ${(error as Error).message}`);
+      return fallback;
+    }
   }
 
   async get(key: string): Promise<string | null> {
-    return this.client.get(key);
+    return this.safe(() => this.client.get(key), null);
   }
 
   async set(key: string, value: string, ttlSec?: number): Promise<void> {
-    if (ttlSec) await this.client.set(key, value, 'EX', ttlSec);
-    else await this.client.set(key, value);
+    await this.safe(async () => {
+      if (ttlSec) await this.client.set(key, value, 'EX', ttlSec);
+      else await this.client.set(key, value);
+    }, undefined);
   }
 
   async del(key: string): Promise<void> {
-    await this.client.del(key);
+    await this.safe(() => this.client.del(key).then(() => undefined), undefined);
   }
 
   async incr(key: string): Promise<number> {
-    return this.client.incr(key);
+    return this.safe(() => this.client.incr(key), 0);
   }
 
   async expire(key: string, ttlSec: number): Promise<void> {
-    await this.client.expire(key, ttlSec);
+    await this.safe(() => this.client.expire(key, ttlSec).then(() => undefined), undefined);
   }
 
   async incrWithTtl(key: string, ttlSec: number): Promise<number> {
-    const count = await this.client.incr(key);
-    if (count === 1) await this.client.expire(key, ttlSec);
-    return count;
+    return this.safe(async () => {
+      const count = await this.client.incr(key);
+      if (count === 1) await this.client.expire(key, ttlSec);
+      return count;
+    }, 0);
   }
 
   async exists(key: string): Promise<boolean> {
-    return (await this.client.exists(key)) === 1;
+    return this.safe(async () => (await this.client.exists(key)) === 1, false);
   }
 
   async setNx(key: string, value: string, ttlSec: number): Promise<boolean> {
-    const r = await this.client.set(key, value, 'EX', ttlSec, 'NX');
-    return r === 'OK';
+    return this.safe(async () => {
+      const r = await this.client.set(key, value, 'EX', ttlSec, 'NX');
+      return r === 'OK';
+    }, false);
   }
 
   async withLock<T>(key: string, ttlSec: number, fn: () => Promise<T>): Promise<T> {
