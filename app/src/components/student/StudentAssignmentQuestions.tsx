@@ -1,0 +1,84 @@
+import MathText from '../MathText';
+
+export type StudentAssignmentQuestion = {
+  position: number;
+  kind: string;
+  prompt: string;
+  marks: number | null;
+  sourceLabel: string | null;
+  questionType: string | null;
+  sectionLabel: string | null;
+  options: Array<{ key: string; text: string }>;
+};
+
+function assignmentIntro(instructions: string, questions: StudentAssignmentQuestion[]) {
+  if (!questions.length) return instructions;
+  const match = instructions.match(/^([\s\S]*?)(?:\n\n\d+\.\s)/);
+  if (match?.[1]?.trim()) return match[1].trim();
+  const firstBlock = instructions.split('\n\n')[0]?.trim();
+  return firstBlock || instructions;
+}
+
+export default function StudentAssignmentQuestions({
+  instructions,
+  questions,
+}: {
+  instructions: string;
+  questions: StudentAssignmentQuestion[];
+}) {
+  if (!questions.length) {
+    return instructions.trim() ? (
+      <div className="student-assignment-questions__intro">
+        <MathText text={instructions} />
+      </div>
+    ) : null;
+  }
+
+  const intro = assignmentIntro(instructions, questions);
+  let lastSectionLabel: string | null = null;
+
+  return (
+    <div className="student-assignment-questions">
+      {intro ? (
+        <div className="student-assignment-questions__intro">
+          <MathText text={intro} />
+        </div>
+      ) : null}
+
+      <ol className="student-assignment-questions__list">
+        {questions.map((question) => {
+          const showSection =
+            question.sectionLabel && question.sectionLabel !== lastSectionLabel;
+          if (showSection) lastSectionLabel = question.sectionLabel;
+
+          return (
+            <li className="student-assignment-questions__item" key={question.position}>
+              {showSection ? (
+                <p className="student-assignment-questions__section">{question.sectionLabel}</p>
+              ) : null}
+              <div className="student-assignment-questions__prompt">
+                <span className="student-assignment-questions__number">{question.position + 1}.</span>
+                <MathText text={question.prompt} />
+                {question.marks != null ? (
+                  <span className="student-assignment-questions__marks">[{question.marks}]</span>
+                ) : null}
+              </div>
+              {question.options.length > 0 ? (
+                <ul className="student-assignment-questions__options">
+                  {question.options.map((option) => (
+                    <li key={option.key}>
+                      <span className="student-assignment-questions__option-key">{option.key})</span>{' '}
+                      <MathText text={option.text} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+export { assignmentIntro };

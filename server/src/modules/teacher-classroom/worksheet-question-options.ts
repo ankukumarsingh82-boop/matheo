@@ -205,6 +205,65 @@ export function normalizeQuestionOptionsForStorage(
   };
 }
 
+export function mapStudentAssignmentQuestions(
+  questions: Array<{
+    position: number;
+    kind: string;
+    prompt: string;
+    marks: number | null;
+    sourceLabel: string | null;
+    options: unknown;
+    metadata: unknown;
+  }>,
+  worksheetMetadata?: unknown,
+): Array<{
+  position: number;
+  kind: string;
+  prompt: string;
+  marks: number | null;
+  sourceLabel: string | null;
+  questionType: string | null;
+  sectionLabel: string | null;
+  options: WorksheetQuestionOption[];
+}> {
+  const metadata = (worksheetMetadata ?? {}) as Record<string, unknown>;
+  const sections = Array.isArray(metadata.sections)
+    ? (metadata.sections as Array<{ id?: string; label?: string }>)
+    : [];
+  const sectionLabels = new Map(
+    sections
+      .filter((section) => section.id && section.label)
+      .map((section) => [String(section.id), String(section.label)]),
+  );
+
+  return questions.map((question) => {
+    const meta = (question.metadata ?? {}) as Record<string, unknown>;
+    const questionType = meta.questionType ? String(meta.questionType) : null;
+    const sectionId = meta.sectionId ? String(meta.sectionId) : null;
+    const sectionLabel =
+      (meta.sectionLabel ? String(meta.sectionLabel) : null)
+      ?? (sectionId ? sectionLabels.get(sectionId) ?? null : null);
+    const options =
+      parseWorksheetQuestionOptions(
+        question.options,
+        question.prompt,
+        questionType ?? question.kind,
+        question.kind,
+      ) ?? [];
+
+    return {
+      position: question.position,
+      kind: question.kind,
+      prompt: question.prompt,
+      marks: question.marks,
+      sourceLabel: question.sourceLabel,
+      questionType,
+      sectionLabel,
+      options,
+    };
+  });
+}
+
 export function buildQuickWorksheetTitle(
   chapters: Array<{ title?: string | null; chapterNumber?: number | null }>,
 ): string {

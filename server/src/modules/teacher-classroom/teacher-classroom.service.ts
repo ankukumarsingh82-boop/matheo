@@ -39,6 +39,7 @@ import { KbQuickCanonicalRepository } from '../kb/kb-quick-canonical.repository'
 import type { KbChapterSelection } from '../kb/kb.types';
 import {
   buildQuickWorksheetTitle,
+  mapStudentAssignmentQuestions,
   normalizeQuestionOptionsForStorage,
   parseWorksheetQuestionOptions,
 } from './worksheet-question-options';
@@ -1582,9 +1583,18 @@ export class TeacherClassroomService {
           include: {
             worksheetDraft: {
               select: {
+                metadata: true,
                 questions: {
                   orderBy: { position: 'asc' },
-                  select: { position: true, prompt: true, marks: true, sourceLabel: true },
+                  select: {
+                    position: true,
+                    kind: true,
+                    prompt: true,
+                    marks: true,
+                    sourceLabel: true,
+                    options: true,
+                    metadata: true,
+                  },
                 },
               },
             },
@@ -1623,7 +1633,12 @@ export class TeacherClassroomService {
           publishedAt: assignment.publishedAt,
           fileUrl: assignment.fileUrl,
           fileName: assignment.fileName,
-          questions: [],
+          questions: assignment.worksheetDraft?.questions?.length
+            ? mapStudentAssignmentQuestions(
+                assignment.worksheetDraft.questions,
+                assignment.worksheetDraft.metadata,
+              )
+            : [],
           submission: submission ? {
             id: submission.id,
             status: submission.status,

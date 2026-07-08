@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import MathText from '../../components/MathText';
+import StudentAssignmentQuestions from '../../components/student/StudentAssignmentQuestions';
 import { fetchStudentClassPortal, submitStudentAssignment } from '../../lib/queries';
 import { openFileUrl } from '../../lib/utils';
 
@@ -178,7 +179,10 @@ export default function ClassHomeworkAttemptPage() {
           </header>
 
           <div className="student-attempt-panel__instructions">
-            <MathText text={assignment.instructions} />
+            <StudentAssignmentQuestions
+              instructions={assignment.instructions}
+              questions={assignment.questions}
+            />
           </div>
 
           {assignment.fileUrl ? (

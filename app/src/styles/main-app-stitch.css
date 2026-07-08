@@ -4389,6 +4389,79 @@
   padding: 0 18px 24px;
 }
 
+.edvera-main-app .student-assignment-questions {
+  display: grid;
+  gap: 14px;
+}
+
+.edvera-main-app .student-assignment-questions__intro {
+  color: #334155;
+  line-height: 1.6;
+}
+
+.edvera-main-app .student-assignment-questions__list {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.edvera-main-app .student-assignment-questions__item {
+  display: grid;
+  gap: 10px;
+}
+
+.edvera-main-app .student-assignment-questions__section {
+  color: #6b4eff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.edvera-main-app .student-assignment-questions__prompt {
+  color: #0f172a;
+  display: grid;
+  gap: 6px;
+  line-height: 1.55;
+}
+
+.edvera-main-app .student-assignment-questions__number {
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+
+.edvera-main-app .student-assignment-questions__marks {
+  color: #64748b;
+  font-size: 0.82rem;
+  margin-left: 0.35rem;
+}
+
+.edvera-main-app .student-assignment-questions__options {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.edvera-main-app .student-assignment-questions__options li {
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  padding: 10px 12px;
+}
+
+.edvera-main-app .student-assignment-questions__option-key {
+  color: #6b4eff;
+  font-weight: 700;
+}
+
 .edvera-main-app .student-attempt-panel,
 .edvera-main-app .student-attempt-submit {
   background: rgba(255, 255, 255, 0.82);

@@ -1,4 +1,5 @@
 import {
+  mapStudentAssignmentQuestions,
   normalizeQuestionOptionsForStorage,
   parseWorksheetQuestionOptions,
 } from './worksheet-question-options';
@@ -66,5 +67,39 @@ describe('normalizeQuestionOptionsForStorage', () => {
     expect(result.options).toEqual({
       choices: [{ key: 'A', text: 'One' }, { key: 'B', text: 'Two' }],
     });
+  });
+});
+
+describe('mapStudentAssignmentQuestions', () => {
+  it('maps worksheet questions for student view without answers', () => {
+    const mapped = mapStudentAssignmentQuestions(
+      [
+        {
+          position: 0,
+          kind: 'MCQ',
+          prompt: 'What is 2+2?',
+          marks: 1,
+          sourceLabel: 'KB',
+          options: { choices: [{ key: 'A', text: '3' }, { key: 'B', text: '4' }] },
+          metadata: { questionType: 'mcq', sectionId: 'section-a', sectionLabel: 'Section A' },
+        },
+      ],
+      {
+        sections: [{ id: 'section-a', label: 'Section A — MCQ' }],
+      },
+    );
+
+    expect(mapped).toEqual([
+      {
+        position: 0,
+        kind: 'MCQ',
+        prompt: 'What is 2+2?',
+        marks: 1,
+        sourceLabel: 'KB',
+        questionType: 'mcq',
+        sectionLabel: 'Section A',
+        options: [{ key: 'A', text: '3' }, { key: 'B', text: '4' }],
+      },
+    ]);
   });
 });

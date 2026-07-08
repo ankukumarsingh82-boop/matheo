@@ -550,9 +550,13 @@ export type StudentClassPortal = {
     fileName: string | null;
     questions: Array<{
       position: number;
+      kind: string;
       prompt: string;
       marks: number | null;
       sourceLabel: string | null;
+      questionType: string | null;
+      sectionLabel: string | null;
+      options: Array<{ key: string; text: string }>;
     }>;
     submission: {
       id: string;
