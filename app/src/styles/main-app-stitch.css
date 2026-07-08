@@ -4194,10 +4194,12 @@
   font-weight: 700;
 }
 
-.edvera-main-app .student-hub-page__grid {
+.edvera-main-app .student-hub-page__grid,
+.edvera-main-app .student-class-hub-page__grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  width: 100%;
 }
 
 .edvera-main-app .student-class-hub-card {
@@ -4226,7 +4228,7 @@
 }
 
 .edvera-main-app .student-class-hub-card__copy,
-.edvera-main-app .student-class-dashboard-card {
+.edvera-main-app .student-class-dashboard-card__body {
   display: grid;
   gap: 6px;
   flex: 1;
@@ -4278,6 +4280,16 @@
 .edvera-main-app .student-results-reports {
   display: grid;
   gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  width: 100%;
+}
+
+.edvera-main-app .student-class-dashboard-card__body h3 {
+  margin: 0;
+}
+
+.edvera-main-app .student-class-dashboard-card__body p {
+  margin: 0;
 }
 
 .edvera-main-app .student-class-dashboard-card {
@@ -4436,7 +4448,8 @@
 .edvera-main-app .student-class-hub-page__loading {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  width: 100%;
 }
 
 .edvera-main-app .student-class-hub-page__skeleton {
