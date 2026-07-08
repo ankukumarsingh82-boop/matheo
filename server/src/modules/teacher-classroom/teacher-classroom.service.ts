@@ -1807,11 +1807,23 @@ export class TeacherClassroomService {
       assignment.gradingSetup &&
       savedFiles.length
     ) {
-      await this.gradingQueue.enqueueSubmissionGrading({
-        submissionId: saved.row.id,
-        assignmentId,
-        studentId: userId,
-      });
+      try {
+        await this.gradingQueue.enqueueSubmissionGrading({
+          submissionId: saved.row.id,
+          assignmentId,
+          studentId: userId,
+        });
+      } catch (error) {
+        // Never fail a student's submission because the grading queue is
+        // unavailable; the teacher can trigger a regrade from the hub.
+        this.logger.error(
+          `Could not enqueue grading for submission ${saved.row.id}: ${(error as Error).message}`,
+        );
+        await this.prisma.assignmentSubmission.update({
+          where: { id: saved.row.id },
+          data: { gradingStatus: AssignmentGradingStatus.FAILED },
+        }).catch(() => undefined);
+      }
     }
 
     return {
