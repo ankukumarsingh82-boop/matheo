@@ -2005,6 +2005,16 @@
   letter-spacing: 0.04em;
 }
 
+.teacher-join-card__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--teacher-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .teacher-error-state {
   gap: 10px;
 }

@@ -137,7 +137,7 @@ export default function StudentClassesPage() {
           <div className="student-class-hub__join-row">
             <Input
               onChange={(event) => setJoinCode(event.target.value)}
-              placeholder="Enter class code"
+              placeholder="Enter join code (e.g. MAT-A3K7)"
               style={{ textTransform: 'uppercase' }}
               value={joinCode}
             />

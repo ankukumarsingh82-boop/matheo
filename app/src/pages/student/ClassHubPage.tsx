@@ -55,7 +55,7 @@ export default function ClassHubPage() {
             <div className="student-class-hub__join-row">
               <Input
                 onChange={(event) => setJoinCode(event.target.value)}
-                placeholder="Enter class code"
+                placeholder="Enter join code (e.g. MAT-A3K7)"
                 style={{ textTransform: 'uppercase' }}
                 value={joinCode}
               />
@@ -63,7 +63,7 @@ export default function ClassHubPage() {
                 Join class
               </Button>
             </div>
-            <div className="student-class-hub__join-note">Use the exact code shared by your teacher.</div>
+            <div className="student-class-hub__join-note">Use the join code from your teacher — not the class name.</div>
           </div>
         </section>
 
