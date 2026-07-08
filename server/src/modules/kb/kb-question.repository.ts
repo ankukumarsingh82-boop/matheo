@@ -232,6 +232,21 @@ export class KbQuestionRepository {
     return [];
   }
 
+  async fetchQuestionOptionsById(questionId: string): Promise<unknown | null> {
+    this.assertEnabled();
+    const rows = await this.kbDb.query<{ options: unknown }>(
+      `
+      SELECT q.options
+      FROM questions q
+      WHERE q.id = $1::uuid
+        AND ${ACTIVE_QUESTION_FILTER}
+      LIMIT 1
+      `,
+      [questionId],
+    );
+    return rows[0]?.options ?? null;
+  }
+
   async fetchCandidatesForSlot(query: KbSlotQuery): Promise<KbQuestionRow[]> {
     this.assertEnabled();
     const conceptSql = await this.conceptSql();

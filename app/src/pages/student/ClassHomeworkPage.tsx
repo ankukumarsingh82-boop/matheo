@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ClassLayout } from '../../components/student/ClassLayout';
+import StudentAssignmentQuestions from '../../components/student/StudentAssignmentQuestions';
 import { EmptyState } from '../../components/main/AppScaffold';
 import MathText from '../../components/MathText';
 import { fetchStudentClassPortal } from '../../lib/queries';
@@ -64,7 +65,12 @@ export default function ClassHomeworkPage() {
                     </Badge>
                   </div>
 
-                  <div className="student-assignment-card__body"><MathText text={assignment.instructions} /></div>
+                  <div className="student-assignment-card__body">
+                    <StudentAssignmentQuestions
+                      instructions={assignment.instructions}
+                      questions={assignment.questions}
+                    />
+                  </div>
 
                   <div className="student-assignment-card__actions">
                     {assignment.fileUrl ? (

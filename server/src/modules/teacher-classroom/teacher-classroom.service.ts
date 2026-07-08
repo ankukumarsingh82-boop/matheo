@@ -39,9 +39,9 @@ import { KbQuickCanonicalRepository } from '../kb/kb-quick-canonical.repository'
 import type { KbChapterSelection } from '../kb/kb.types';
 import {
   buildQuickWorksheetTitle,
-  mapStudentAssignmentQuestions,
   normalizeQuestionOptionsForStorage,
   parseWorksheetQuestionOptions,
+  resolveStudentAssignmentQuestions,
 } from './worksheet-question-options';
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
@@ -948,11 +948,25 @@ export class TeacherClassroomService {
     const assignment = await this.prisma.$transaction(async (tx) => {
       for (const question of worksheet.questions) {
         const maxMarks = marksByQuestionId.get(question.id)!;
+        const meta = (question.metadata ?? {}) as Record<string, unknown>;
+        const questionType = meta.questionType ? String(meta.questionType) : undefined;
+        const normalized = normalizeQuestionOptionsForStorage(
+          question.options,
+          question.prompt,
+          questionType,
+          question.kind,
+        );
         await tx.worksheetQuestion.update({
           where: { id: question.id },
-          data: { marks: maxMarks },
+          data: {
+            marks: maxMarks,
+            prompt: normalized.prompt,
+            options: this.jsonValue(normalized.options),
+          },
         });
         question.marks = maxMarks;
+        question.prompt = normalized.prompt;
+        question.options = normalized.options;
       }
 
       const gradingSetup = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
@@ -1592,6 +1606,7 @@ export class TeacherClassroomService {
                     prompt: true,
                     marks: true,
                     sourceLabel: true,
+                    questionRef: true,
                     options: true,
                     metadata: true,
                   },
@@ -1620,8 +1635,18 @@ export class TeacherClassroomService {
         teacher: classRoom.teacher,
       },
       announcements: classRoom.announcements,
-      assignments: classRoom.assignments.map((assignment) => {
+      assignments: await Promise.all(classRoom.assignments.map(async (assignment) => {
         const submission = assignment.submissions[0] ?? null;
+        const worksheetQuestions = assignment.worksheetDraft?.questions ?? [];
+        const questions = worksheetQuestions.length
+          ? await resolveStudentAssignmentQuestions(
+              worksheetQuestions,
+              assignment.worksheetDraft?.metadata,
+              this.kbRepo.isEnabled()
+                ? (questionId) => this.kbRepo.fetchQuestionOptionsById(questionId)
+                : undefined,
+            )
+          : [];
         return {
           id: assignment.id,
           title: assignment.title,
@@ -1633,12 +1658,7 @@ export class TeacherClassroomService {
           publishedAt: assignment.publishedAt,
           fileUrl: assignment.fileUrl,
           fileName: assignment.fileName,
-          questions: assignment.worksheetDraft?.questions?.length
-            ? mapStudentAssignmentQuestions(
-                assignment.worksheetDraft.questions,
-                assignment.worksheetDraft.metadata,
-              )
-            : [],
+          questions,
           submission: submission ? {
             id: submission.id,
             status: submission.status,
@@ -1661,7 +1681,7 @@ export class TeacherClassroomService {
             })),
           } : null,
         };
-      }),
+      })),
     };
   }
 

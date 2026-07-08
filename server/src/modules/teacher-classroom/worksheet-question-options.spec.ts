@@ -1,7 +1,9 @@
 import {
+  mapStudentAssignmentQuestion,
   mapStudentAssignmentQuestions,
   normalizeQuestionOptionsForStorage,
   parseWorksheetQuestionOptions,
+  resolveStudentAssignmentQuestions,
 } from './worksheet-question-options';
 
 describe('parseWorksheetQuestionOptions', () => {
@@ -100,6 +102,52 @@ describe('mapStudentAssignmentQuestions', () => {
         sectionLabel: 'Section A',
         options: [{ key: 'A', text: '3' }, { key: 'B', text: '4' }],
       },
+    ]);
+  });
+
+  it('falls back to section question type when metadata omits questionType', () => {
+    const mapped = mapStudentAssignmentQuestion(
+      {
+        position: 0,
+        kind: 'MCQ',
+        prompt: 'Pick one',
+        marks: 1,
+        sourceLabel: null,
+        options: { choices: [{ key: 'A', text: 'Yes' }, { key: 'B', text: 'No' }] },
+        metadata: { sectionId: 'section-a' },
+      },
+      {
+        sections: [{ id: 'section-a', label: 'Section A', questionType: 'mcq' }],
+      },
+    );
+
+    expect(mapped.options).toHaveLength(2);
+    expect(mapped.questionType).toBe('mcq');
+  });
+});
+
+describe('resolveStudentAssignmentQuestions', () => {
+  it('loads missing MCQ options from KB by question ref', async () => {
+    const mapped = await resolveStudentAssignmentQuestions(
+      [
+        {
+          position: 0,
+          kind: 'MCQ',
+          prompt: 'Pick one',
+          marks: 1,
+          sourceLabel: 'KB',
+          questionRef: 'kb-q-1',
+          options: null,
+          metadata: { questionType: 'mcq' },
+        },
+      ],
+      null,
+      async () => [{ key: 'A', text: 'One' }, { key: 'B', text: 'Two' }],
+    );
+
+    expect(mapped[0].options).toEqual([
+      { key: 'A', text: 'One' },
+      { key: 'B', text: 'Two' },
     ]);
   });
 });

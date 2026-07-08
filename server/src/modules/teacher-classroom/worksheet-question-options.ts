@@ -205,6 +205,80 @@ export function normalizeQuestionOptionsForStorage(
   };
 }
 
+function resolveSectionLabels(worksheetMetadata?: unknown) {
+  const metadata = (worksheetMetadata ?? {}) as Record<string, unknown>;
+  const sections = Array.isArray(metadata.sections)
+    ? (metadata.sections as Array<{ id?: string; label?: string; questionType?: string }>)
+    : [];
+  const sectionLabels = new Map(
+    sections
+      .filter((section) => section.id && section.label)
+      .map((section) => [String(section.id), String(section.label)]),
+  );
+  const sectionTypes = new Map(
+    sections
+      .filter((section) => section.id && section.questionType)
+      .map((section) => [String(section.id), String(section.questionType)]),
+  );
+  return { sectionLabels, sectionTypes };
+}
+
+export function mapStudentAssignmentQuestion(
+  question: {
+    position: number;
+    kind: string;
+    prompt: string;
+    marks: number | null;
+    sourceLabel: string | null;
+    options: unknown;
+    metadata: unknown;
+  },
+  worksheetMetadata?: unknown,
+  optionsOverride?: unknown,
+): {
+  position: number;
+  kind: string;
+  prompt: string;
+  marks: number | null;
+  sourceLabel: string | null;
+  questionType: string | null;
+  sectionLabel: string | null;
+  options: WorksheetQuestionOption[];
+} {
+  const meta = (question.metadata ?? {}) as Record<string, unknown>;
+  const { sectionLabels, sectionTypes } = resolveSectionLabels(worksheetMetadata);
+  const sectionId = meta.sectionId ? String(meta.sectionId) : null;
+  const questionType =
+    (meta.questionType ? String(meta.questionType) : null)
+    ?? (sectionId ? sectionTypes.get(sectionId) ?? null : null);
+  const sectionLabel =
+    (meta.sectionLabel ? String(meta.sectionLabel) : null)
+    ?? (sectionId ? sectionLabels.get(sectionId) ?? null : null);
+  const rawQuestionType = questionType ?? question.kind;
+  const options =
+    parseWorksheetQuestionOptions(
+      optionsOverride ?? question.options,
+      question.prompt,
+      rawQuestionType,
+      question.kind,
+    ) ?? [];
+  const prompt =
+    options.length && isMcqQuestionType(questionType, question.kind)
+      ? stripMcqOptionsFromPrompt(question.prompt, options)
+      : question.prompt;
+
+  return {
+    position: question.position,
+    kind: question.kind,
+    prompt,
+    marks: question.marks,
+    sourceLabel: question.sourceLabel,
+    questionType,
+    sectionLabel,
+    options,
+  };
+}
+
 export function mapStudentAssignmentQuestions(
   questions: Array<{
     position: number;
@@ -216,52 +290,44 @@ export function mapStudentAssignmentQuestions(
     metadata: unknown;
   }>,
   worksheetMetadata?: unknown,
-): Array<{
-  position: number;
-  kind: string;
-  prompt: string;
-  marks: number | null;
-  sourceLabel: string | null;
-  questionType: string | null;
-  sectionLabel: string | null;
-  options: WorksheetQuestionOption[];
-}> {
-  const metadata = (worksheetMetadata ?? {}) as Record<string, unknown>;
-  const sections = Array.isArray(metadata.sections)
-    ? (metadata.sections as Array<{ id?: string; label?: string }>)
-    : [];
-  const sectionLabels = new Map(
-    sections
-      .filter((section) => section.id && section.label)
-      .map((section) => [String(section.id), String(section.label)]),
+) {
+  return questions.map((question) => mapStudentAssignmentQuestion(question, worksheetMetadata));
+}
+
+export async function resolveStudentAssignmentQuestions(
+  questions: Array<{
+    position: number;
+    kind: string;
+    prompt: string;
+    marks: number | null;
+    sourceLabel: string | null;
+    questionRef: string | null;
+    options: unknown;
+    metadata: unknown;
+  }>,
+  worksheetMetadata: unknown,
+  fetchKbOptions?: (questionId: string) => Promise<unknown | null>,
+) {
+  return Promise.all(
+    questions.map(async (question) => {
+      let mapped = mapStudentAssignmentQuestion(question, worksheetMetadata);
+      if (mapped.options.length || !fetchKbOptions || !question.questionRef) {
+        return mapped;
+      }
+      if (!isMcqQuestionType(mapped.questionType, mapped.kind)) {
+        return mapped;
+      }
+
+      try {
+        const kbOptions = await fetchKbOptions(question.questionRef);
+        if (!kbOptions) return mapped;
+        mapped = mapStudentAssignmentQuestion(question, worksheetMetadata, kbOptions);
+      } catch {
+        return mapped;
+      }
+      return mapped;
+    }),
   );
-
-  return questions.map((question) => {
-    const meta = (question.metadata ?? {}) as Record<string, unknown>;
-    const questionType = meta.questionType ? String(meta.questionType) : null;
-    const sectionId = meta.sectionId ? String(meta.sectionId) : null;
-    const sectionLabel =
-      (meta.sectionLabel ? String(meta.sectionLabel) : null)
-      ?? (sectionId ? sectionLabels.get(sectionId) ?? null : null);
-    const options =
-      parseWorksheetQuestionOptions(
-        question.options,
-        question.prompt,
-        questionType ?? question.kind,
-        question.kind,
-      ) ?? [];
-
-    return {
-      position: question.position,
-      kind: question.kind,
-      prompt: question.prompt,
-      marks: question.marks,
-      sourceLabel: question.sourceLabel,
-      questionType,
-      sectionLabel,
-      options,
-    };
-  });
 }
 
 export function buildQuickWorksheetTitle(

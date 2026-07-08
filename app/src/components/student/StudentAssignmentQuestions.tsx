@@ -1,4 +1,5 @@
 import MathText from '../MathText';
+import { parseWorksheetQuestionOptions } from '../../lib/worksheet/parse-question-options';
 
 export type StudentAssignmentQuestion = {
   position: number;
@@ -10,6 +11,16 @@ export type StudentAssignmentQuestion = {
   sectionLabel: string | null;
   options: Array<{ key: string; text: string }>;
 };
+
+function resolveQuestionOptions(question: StudentAssignmentQuestion) {
+  if (question.options?.length) return question.options;
+  return parseWorksheetQuestionOptions(
+    null,
+    question.prompt,
+    question.questionType ?? question.kind,
+    question.kind,
+  ) ?? [];
+}
 
 function assignmentIntro(instructions: string, questions: StudentAssignmentQuestion[]) {
   if (!questions.length) return instructions;
@@ -50,6 +61,7 @@ export default function StudentAssignmentQuestions({
           const showSection =
             question.sectionLabel && question.sectionLabel !== lastSectionLabel;
           if (showSection) lastSectionLabel = question.sectionLabel;
+          const options = resolveQuestionOptions(question);
 
           return (
             <li className="student-assignment-questions__item" key={question.position}>
@@ -63,9 +75,9 @@ export default function StudentAssignmentQuestions({
                   <span className="student-assignment-questions__marks">[{question.marks}]</span>
                 ) : null}
               </div>
-              {question.options.length > 0 ? (
+              {options.length > 0 ? (
                 <ul className="student-assignment-questions__options">
-                  {question.options.map((option) => (
+                  {options.map((option) => (
                     <li key={option.key}>
                       <span className="student-assignment-questions__option-key">{option.key})</span>{' '}
                       <MathText text={option.text} />
