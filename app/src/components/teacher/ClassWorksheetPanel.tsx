@@ -34,6 +34,8 @@ import {
   type QuickWorksheetSection,
 } from '../../lib/worksheet/section-presets';
 import WorksheetDetailView from './worksheet/WorksheetDetailView';
+import WorksheetLibraryPanel from './worksheet/WorksheetLibraryPanel';
+import { buildQuickWorksheetTitle } from '../../lib/worksheet/worksheet-title';
 import SectionsStep from './worksheet/SectionsStep';
 import TopicsStep, { type QuickTopicsState } from './worksheet/TopicsStep';
 import WorksheetWizardShell from './worksheet/WorksheetWizardShell';
@@ -647,14 +649,22 @@ export default function ClassWorksheetPanel({
       subject: quickTopics.subject,
       chapterSelections: quickTopics.chapterSelections.map((chapter) => ({
         ...(chapter.canonicalChapterId
-          ? { canonicalChapterId: chapter.canonicalChapterId, chapterNumber: chapter.chapterNumber }
-          : { documentId: chapter.documentId!, chapterNumber: chapter.chapterNumber }),
+          ? {
+              canonicalChapterId: chapter.canonicalChapterId,
+              chapterNumber: chapter.chapterNumber,
+              title: chapter.title,
+            }
+          : {
+              documentId: chapter.documentId!,
+              chapterNumber: chapter.chapterNumber,
+              title: chapter.title,
+            }),
       })),
       chapterNumbers: quickTopics.chapterSelections.map((chapter) => chapter.chapterNumber),
       difficulty: quickTopics.difficulty,
       sections: quickSections,
       bookTitle: quickTopics.bookTitle,
-      title: `${quickTopics.bookTitle || 'Class ' + quickTopics.classLevel} Quick Worksheet`,
+      title: buildQuickWorksheetTitle(quickTopics.chapterSelections),
     }),
     onSuccess: async (worksheet) => {
       setQuickGenerateError(null);
@@ -716,6 +726,12 @@ export default function ClassWorksheetPanel({
     if (confirmed) clearPaper.mutate();
   };
 
+  const openWorksheetDetail = (worksheet: WorksheetDraft) => {
+    setQuickDetailWorksheet(worksheet);
+    setView('quick-detail');
+    setMessage(null);
+  };
+
   const retryPendingDraft = (draft: PendingWorksheetDraft) => {
     if (draft.retryKind === 'build') {
       buildFromSource.mutate(draft.payload);
@@ -735,6 +751,8 @@ export default function ClassWorksheetPanel({
     saveCustomAsDraft.mutate(draft.payload?.questions);
     removePendingDraft(draft.localId);
   };
+
+  const showWorksheetLibrary = view === 'launchpad' || view === 'legacy' || view === 'upload';
 
   return (
     <div className="teacher-stack teacher-worksheet-runtime">
@@ -905,6 +923,13 @@ export default function ClassWorksheetPanel({
         </WorksheetSubviewShell>
         ) : null}
 
+        {showWorksheetLibrary ? (
+          <WorksheetLibraryPanel
+            isLoading={worksheets.isLoading}
+            onOpen={openWorksheetDetail}
+            worksheets={worksheets.data ?? []}
+          />
+        ) : null}
       </div>
 
       {view === 'generated' && generatedAssessment ? (

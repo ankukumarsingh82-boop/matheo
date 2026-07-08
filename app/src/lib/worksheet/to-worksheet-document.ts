@@ -1,4 +1,6 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
+import { parseWorksheetQuestionOptions } from './parse-question-options';
+import { resolveWorksheetDisplayTitle } from './worksheet-title';
 import type {
   WorksheetDocument,
   WorksheetQuestionItem,
@@ -39,39 +41,8 @@ function resolveQuestionType(question: WorksheetQuestion, sectionType?: string):
   return MATHEO_TO_REFERENCE_TYPE[raw] ?? 'short_answer';
 }
 
-function parseOptions(options: unknown): WorksheetQuestionOption[] | undefined {
-  if (!options) return undefined;
-
-  if (Array.isArray(options)) {
-    return options
-      .map((entry, index) => {
-        if (typeof entry === 'string') {
-          return { key: String.fromCharCode(65 + index), text: entry };
-        }
-        if (entry && typeof entry === 'object') {
-          const row = entry as Record<string, unknown>;
-          return {
-            key: String(row.key ?? String.fromCharCode(65 + index)),
-            text: String(row.text ?? row.label ?? row.value ?? ''),
-          };
-        }
-        return null;
-      })
-      .filter((row): row is WorksheetQuestionOption => Boolean(row?.text));
-  }
-
-  if (typeof options === 'object' && options !== null) {
-    const obj = options as Record<string, unknown>;
-    if (Array.isArray(obj.choices)) {
-      return parseOptions(obj.choices);
-    }
-    const entries = Object.entries(obj).filter(([, value]) => typeof value === 'string');
-    if (entries.length >= 2) {
-      return entries.map(([key, text]) => ({ key: key.toUpperCase(), text: String(text) }));
-    }
-  }
-
-  return undefined;
+function parseOptions(options: unknown, prompt?: string, questionType?: string) {
+  return parseWorksheetQuestionOptions(options, prompt, questionType);
 }
 
 function parseSolutionSteps(solution: unknown): string[] {
@@ -104,9 +75,9 @@ function questionToSnapshot(
   sectionType?: string,
   marksPerQuestion?: number,
 ): WorksheetQuestionSnapshot {
-  const options = parseOptions(question.options);
   const questionType = resolveQuestionType(question, sectionType);
   const meta = (question.metadata ?? {}) as Record<string, unknown>;
+  const options = parseOptions(question.options, question.prompt, questionType);
 
   return {
     id: question.id ?? `q-${question.position}`,
@@ -191,7 +162,7 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
 
   return {
     id: draft.id,
-    title: draft.title,
+    title: resolveWorksheetDisplayTitle(draft),
     classLevel: formatClassLevel(draft.gradeLevel),
     subject: draft.subject,
     instructions: draft.instructions,

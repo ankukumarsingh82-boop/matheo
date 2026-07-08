@@ -241,6 +241,11 @@ export class QuickChapterSelectionDto {
   @IsOptional()
   @IsInt()
   chapterNumber?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  title?: string;
 }
 
 export class QuickGenerateWorksheetDto {

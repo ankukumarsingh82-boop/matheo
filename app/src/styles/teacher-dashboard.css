@@ -1170,6 +1170,13 @@
   gap: 10px;
 }
 
+.teacher-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--teacher-text);
+}
+
 .teacher-worksheet-draft-card {
   gap: 12px;
 }

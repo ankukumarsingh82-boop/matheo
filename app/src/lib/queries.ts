@@ -692,6 +692,7 @@ export const quickGenerateWorksheet = (classId: string, body: {
     canonicalChapterId?: string;
     documentId?: string;
     chapterNumber: number;
+    title?: string;
   }>;
   chapterNumbers?: number[];
   difficulty: 'easy' | 'medium' | 'hard' | 'mixed';

@@ -37,6 +37,10 @@ import {
 import { KbQuestionRepository } from '../kb/kb-question.repository';
 import { KbQuickCanonicalRepository } from '../kb/kb-quick-canonical.repository';
 import type { KbChapterSelection } from '../kb/kb.types';
+import {
+  buildQuickWorksheetTitle,
+  parseWorksheetQuestionOptions,
+} from './worksheet-question-options';
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
@@ -605,7 +609,10 @@ export class TeacherClassroomService {
           tenantId: classRoom.tenantId,
           classId,
           teacherId: userId,
-          title: dto.title ?? planned.title,
+          title:
+            dto.title?.trim()
+            || buildQuickWorksheetTitle(dto.chapterSelections ?? [])
+            || planned.title,
           sourceKind: WorksheetSourceKind.NCERT,
           subject: dto.subject ?? classRoom.subject,
           gradeLevel,
@@ -691,12 +698,13 @@ export class TeacherClassroomService {
     }
 
     const meta = (question.metadata ?? {}) as Record<string, unknown>;
-    const options = this.parseQuestionOptions(question.options);
+    const questionType = String(meta.questionType ?? (question.kind === 'MCQ' ? 'mcq' : 'short_answer'));
+    const options = parseWorksheetQuestionOptions(question.options, question.prompt, questionType);
 
     const current = {
       id: question.id,
       body: question.prompt,
-      questionType: String(meta.questionType ?? (question.kind === 'MCQ' ? 'mcq' : 'short_answer')),
+      questionType,
       options,
       correctOption: this.resolveCorrectOption(question.answer, options),
       answer: question.answer ?? undefined,
@@ -710,34 +718,6 @@ export class TeacherClassroomService {
       worksheetTitle: full.title,
       userId,
     });
-  }
-
-  private parseQuestionOptions(options: unknown): Array<{ key: string; text: string }> | undefined {
-    if (!options) return undefined;
-    if (Array.isArray(options)) {
-      return options
-        .map((entry, index) => {
-          if (typeof entry === 'string') {
-            return { key: String.fromCharCode(65 + index), text: entry };
-          }
-          if (entry && typeof entry === 'object') {
-            const row = entry as Record<string, unknown>;
-            return {
-              key: String(row.key ?? String.fromCharCode(65 + index)),
-              text: String(row.text ?? row.label ?? ''),
-            };
-          }
-          return null;
-        })
-        .filter((row): row is { key: string; text: string } => Boolean(row?.text));
-    }
-    if (typeof options === 'object' && options !== null) {
-      const obj = options as Record<string, unknown>;
-      if (Array.isArray(obj.choices)) {
-        return this.parseQuestionOptions(obj.choices);
-      }
-    }
-    return undefined;
   }
 
   private resolveCorrectOption(
@@ -906,7 +886,7 @@ export class TeacherClassroomService {
     const totalMarks = questions.reduce((sum, question) => sum + question.suggestedMarks, 0);
     return {
       worksheetId: worksheet.id,
-      title: worksheet.title,
+      title: this.resolveWorksheetDisplayTitle(worksheet),
       isQuickGenerate: isQuickGenerateWorksheet(worksheet.metadata),
       needsAnswerKey,
       totalMarks,
@@ -2403,6 +2383,24 @@ export class TeacherClassroomService {
     return [...new Set(chapterSelections.map((selection) => selection.chapterNumber))].sort(
       (a, b) => a - b,
     );
+  }
+
+  private resolveWorksheetDisplayTitle(worksheet: {
+    title: string;
+    chapterLabel?: string | null;
+    metadata?: unknown;
+  }): string {
+    const metadata = (worksheet.metadata ?? {}) as Record<string, unknown>;
+    const selections = Array.isArray(metadata.chapterSelections)
+      ? (metadata.chapterSelections as Array<{ title?: string; chapterNumber?: number }>)
+      : [];
+    if (selections.length) {
+      return buildQuickWorksheetTitle(selections);
+    }
+    if (/quick worksheet$/i.test(worksheet.title) && worksheet.chapterLabel) {
+      return worksheet.chapterLabel.replace(/^Ch\s+/i, 'Chapter ').replace(/,\s*/g, ' · ');
+    }
+    return worksheet.title;
   }
 
   private formatQuickChapterLabel(

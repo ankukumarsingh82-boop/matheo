@@ -119,7 +119,7 @@ export default function PublishMarksModal({
               {data.questions.map((question) => (
                 <article className="publish-marks-row" key={question.id}>
                   <div className="publish-marks-row__copy">
-                    <strong>{question.questionRef ?? `Q${question.position + 1}`}</strong>
+                    <strong>{`Q${question.position + 1}`}</strong>
                     <div className="publish-marks-row__prompt">
                       <MathText text={question.prompt} />
                     </div>
