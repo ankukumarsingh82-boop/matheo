@@ -1,10 +1,42 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { ClassLayout } from '../../components/student/ClassLayout';
+import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
 import { AssignmentReportCard, ClassResultsEmpty } from '../../components/student/StudentGradingReportPanel';
-import { fetchMe, fetchStudentClassPortal } from '../../lib/queries';
+import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult } from '../../lib/queries';
 import { buildTeacherClassName } from '../../lib/teacherClassroom';
 import { getFirstName } from '../../lib/user-name';
+
+function ReleasedReportActions({
+  classId,
+  assignmentId,
+  studentId,
+  studentName,
+}: {
+  classId: string;
+  assignmentId: string;
+  studentId: string;
+  studentName: string;
+}) {
+  const result = useQuery({
+    queryKey: ['student-grading-result', classId, assignmentId],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    retry: false,
+  });
+
+  if (!result.data?.report) return null;
+
+  return (
+    <div className="student-results-report-actions">
+      <DownloadGradingReportButton
+        label="Download PDF"
+        result={result.data}
+        studentId={studentId}
+        studentName={studentName}
+      />
+    </div>
+  );
+}
 
 export default function ClassResultsPage() {
   const { classId = '' } = useParams();
@@ -55,16 +87,26 @@ export default function ClassResultsPage() {
           ) : (
             <div className="student-assignment-list">
               {submissions.map((assignment) => (
-                <AssignmentReportCard
-                  assignmentId={assignment.id}
-                  classId={classId}
-                  key={assignment.id}
-                  released={Boolean(assignment.submission?.releasedToStudentAt)}
-                  gradingStatus={assignment.submission?.gradingStatus}
-                  status={assignment.submission?.status ?? 'SUBMITTED'}
-                  submittedAt={assignment.submission?.submittedAt ?? null}
-                  title={assignment.title}
-                />
+                <div className="student-results-report-card" key={assignment.id}>
+                  <AssignmentReportCard
+                    assignmentId={assignment.id}
+                    classId={classId}
+                    gradingError={assignment.submission?.gradingError}
+                    gradingStatus={assignment.submission?.gradingStatus}
+                    released={Boolean(assignment.submission?.releasedToStudentAt)}
+                    status={assignment.submission?.status ?? 'SUBMITTED'}
+                    submittedAt={assignment.submission?.submittedAt ?? null}
+                    title={assignment.title}
+                  />
+                  {assignment.submission?.releasedToStudentAt ? (
+                    <ReleasedReportActions
+                      assignmentId={assignment.id}
+                      classId={classId}
+                      studentId={me.data?.id ?? 'student'}
+                      studentName={me.data?.name ?? 'Student'}
+                    />
+                  ) : null}
+                </div>
               ))}
             </div>
           )}

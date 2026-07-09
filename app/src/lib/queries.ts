@@ -566,6 +566,7 @@ export type StudentClassPortal = {
       id: string;
       status: string;
       gradingStatus?: string;
+      gradingError?: string | null;
       answerText: string | null;
       submittedAt: string | null;
       marksScored: number | null;
@@ -879,8 +880,9 @@ export const regradeSubmission = (classId: string, assignmentId: string, submiss
 
 export type StudentGradingResult = {
   assignmentTitle: string;
-  releasedAt: string;
+  releasedAt: string | null;
   gradingStatus: string;
+  gradingError?: string | null;
   marksScored: number | null;
   maxMarks: number | null;
   teacherNote: string | null;

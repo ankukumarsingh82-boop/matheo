@@ -11,6 +11,7 @@ import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import { questionNumberForWorksheetQuestion } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
+import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -132,8 +133,9 @@ export class AssignmentGradingService {
         });
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Grading failed for ${submission.id}: ${message}`);
+      const rawMessage = error instanceof Error ? error.message : String(error);
+      const message = sanitizeGradingErrorForStudent(parseCorrectorErrorBody(rawMessage)) ?? rawMessage;
+      this.logger.error(`Grading failed for ${submission.id}: ${rawMessage}`);
       await this.prisma.assignmentSubmission.update({
         where: { id: submission.id },
         data: {
@@ -147,6 +149,7 @@ export class AssignmentGradingService {
 
   private async loadSubmissionFiles(
     copies: Array<{ blobKey: string | null; fileUrl: string | null; fileName: string | null; mimeType: string | null }>,
+    attempt = 0,
   ): Promise<Array<{ filename: string; buffer: Buffer; mimeType: string }>> {
     const files: Array<{ filename: string; buffer: Buffer; mimeType: string }> = [];
     const errors: string[] = [];
@@ -156,7 +159,11 @@ export class AssignmentGradingService {
       if (!reference) continue;
 
       try {
+        const resolvedKey = this.storage.resolveKey(reference);
         const stored = await this.storage.read(reference);
+        this.logger.log(
+          `Loaded submission file ${copy.fileName ?? reference} (key=${resolvedKey}, bytes=${stored.buffer.length})`,
+        );
         files.push({
           filename: copy.fileName ?? 'answer-sheet',
           buffer: stored.buffer,
@@ -169,6 +176,11 @@ export class AssignmentGradingService {
     }
 
     if (!files.length && errors.length) {
+      if (attempt === 0) {
+        this.logger.warn(`Submission file load failed, retrying once in 2s: ${errors.join('; ')}`);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        return this.loadSubmissionFiles(copies, attempt + 1);
+      }
       throw new Error(`Could not load submission files: ${errors.join('; ')}`);
     }
 

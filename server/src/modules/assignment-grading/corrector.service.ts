@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { parseCorrectorErrorBody } from './grading-error.util';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 
 export const ASSIGNMENT_GRADING_QUEUE = 'assignment-grading';
@@ -56,7 +57,10 @@ export class CorrectorService {
   }
 
   async health(): Promise<unknown> {
-    const res = await fetch(`${this.baseUrl()}/health`);
+    const res = await fetch(`${this.baseUrl()}/health`, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) {
+      throw new Error(`Corrector health check failed (${res.status})`);
+    }
     return res.json();
   }
 
@@ -89,7 +93,7 @@ export class CorrectorService {
       });
       const text = await res.text();
       if (!res.ok) {
-        throw new Error(text || res.statusText);
+        throw new Error(parseCorrectorErrorBody(text || res.statusText));
       }
 
       const lines = text.trim().split('\n').filter(Boolean);

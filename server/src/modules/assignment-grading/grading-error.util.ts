@@ -1,0 +1,68 @@
+export function extractGradingError(summary: unknown): string | null {
+  if (!summary || typeof summary !== 'object') return null;
+  const value = (summary as { gradingError?: unknown }).gradingError;
+  if (value == null) return null;
+  const message = String(value).trim();
+  return message || null;
+}
+
+export function sanitizeGradingErrorForStudent(message: string | null | undefined): string | null {
+  if (!message?.trim()) return null;
+
+  let cleaned = message.trim();
+
+  if (cleaned.includes('\n')) {
+    cleaned = cleaned.split('\n').find((line) => line.trim())?.trim() ?? cleaned;
+  }
+
+  cleaned = cleaned
+    .replace(/^Error:\s*/i, '')
+    .replace(/^Corrector mark-candidates failed:\s*/i, '')
+    .replace(/^Could not load submission files:\s*/i, 'We could not read your uploaded files. ')
+    .replace(/\{[\s\S]*\}/g, '')
+    .replace(/\[[\s\S]*\]/g, '')
+    .trim();
+
+  if (!cleaned) return 'Grading could not be completed. Please contact your teacher.';
+
+  const lower = cleaned.toLowerCase();
+  if (lower.includes('no module named') || lower.includes('econnrefused') || lower.includes('fetch failed')) {
+    return 'Grading service was temporarily unavailable. Please ask your teacher to regrade your submission.';
+  }
+  if (lower.includes('could not load') || lower.includes('not found') || lower.includes('blob')) {
+    return 'We could not read your uploaded files. Please ask your teacher to regrade your submission.';
+  }
+  if (lower.includes('deployment') && lower.includes('not found')) {
+    return 'Grading AI is not configured correctly. Please contact your teacher.';
+  }
+
+  return cleaned.length > 180 ? `${cleaned.slice(0, 177)}…` : cleaned;
+}
+
+export function parseCorrectorErrorBody(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return 'Corrector request failed';
+
+  const lines = trimmed.split('\n').filter(Boolean);
+  for (const line of lines.reverse()) {
+    try {
+      const event = JSON.parse(line) as { type?: string; message?: string; detail?: string };
+      if (event.type === 'error') {
+        return event.message ?? event.detail ?? trimmed;
+      }
+    } catch {
+      // not NDJSON — fall through
+    }
+  }
+
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { message?: string; detail?: string; error?: string };
+      return parsed.message ?? parsed.detail ?? parsed.error ?? trimmed;
+    } catch {
+      return trimmed;
+    }
+  }
+
+  return trimmed;
+}

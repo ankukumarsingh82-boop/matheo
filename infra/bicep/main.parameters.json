@@ -18,6 +18,7 @@
     "jwtAccessSecret":       { "value": "FILL_AT_DEPLOY_TIME_OR_KEYVAULT_REF" },
     "jwtRefreshSecret":      { "value": "FILL_AT_DEPLOY_TIME_OR_KEYVAULT_REF" },
     "bootstrapMode":         { "value": false },
-    "mathHelperBootstrap":   { "value": true }
+    "mathHelperBootstrap":   { "value": false },
+    "correctorBootstrap":    { "value": false }
   }
 }

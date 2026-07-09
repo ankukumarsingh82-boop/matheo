@@ -39,6 +39,7 @@ describe('AssignmentGradingService', () => {
     } as unknown as PrismaService;
 
     const storage = {
+      resolveKey: jest.fn((key: string) => key),
       read: jest.fn().mockResolvedValue({
         buffer: Buffer.from('pdf'),
         key: 'student-submissions/test.pdf',

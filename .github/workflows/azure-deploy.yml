@@ -68,6 +68,8 @@ jobs:
               - '.github/workflows/azure-deploy.yml'
             corrector:
               - 'services/corrector/**'
+              - 'server/src/modules/assignment-grading/**'
+              - 'infra/bicep/main.bicep'
               - '.github/workflows/azure-deploy.yml'
 
   deploy-backend:
@@ -188,6 +190,35 @@ jobs:
           done
           echo "::error::Backend did not become healthy in time"
           az containerapp logs show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" --tail 40 || true
+          exit 1
+
+      - name: Verify storage driver
+        run: |
+          STORAGE_DRIVER=$(az containerapp show -n "$BACKEND_APP" -g "$RESOURCE_GROUP" \
+            --query "properties.template.containers[0].env[?name=='STORAGE_DRIVER'].value | [0]" -o tsv)
+          echo "STORAGE_DRIVER=$STORAGE_DRIVER"
+          if [ "$STORAGE_DRIVER" != "azure-blob" ]; then
+            echo "::warning::STORAGE_DRIVER is '$STORAGE_DRIVER' (expected azure-blob). Uploads may fail across replicas."
+          fi
+
+      - name: Verify corrector health
+        run: |
+          CORRECTOR_URL="${{ steps.corrector.outputs.url }}"
+          if [ -z "$CORRECTOR_URL" ] || [ "$CORRECTOR_URL" = "http://127.0.0.1:8030" ]; then
+            echo "::warning::Corrector URL not resolved — skipping health check"
+            exit 0
+          fi
+          echo "Checking ${CORRECTOR_URL}/health"
+          for i in $(seq 1 12); do
+            if curl -fsS --connect-timeout 5 --max-time 15 "${CORRECTOR_URL}/health" >/dev/null; then
+              echo "Corrector is healthy"
+              exit 0
+            fi
+            echo "Attempt $i/12 — waiting 10s..."
+            sleep 10
+          done
+          echo "::error::Corrector did not become healthy in time"
+          az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
       - name: Keep a single active backend revision
@@ -327,7 +358,32 @@ jobs:
           az containerapp update \
             --name "$CORRECTOR_APP" \
             --resource-group "$RESOURCE_GROUP" \
-            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
+            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            --set-env-vars \
+              AZURE_OPENAI_DEPLOYMENT=gpt-5.4-mini \
+              MATH_OCR_DEPLOYMENT=gpt-5.4-mini \
+              MATH_OCR_AZURE_API_VERSION=preview \
+              MATH_OCR_TIMEOUT_MS=600000 \
+              CORRECTOR_TIMEOUT_MS=600000
+
+      - name: Wait for corrector health
+        if: steps.app.outputs.exists == 'true'
+        run: |
+          CR_FQDN=$(az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          URL="https://${CR_FQDN}/health"
+          echo "Checking $URL"
+          for i in $(seq 1 18); do
+            if curl -fsS --connect-timeout 5 --max-time 15 "$URL" >/dev/null; then
+              echo "Corrector is healthy"
+              exit 0
+            fi
+            echo "Attempt $i/18 — waiting 10s..."
+            sleep 10
+          done
+          echo "::error::Corrector did not become healthy in time"
+          az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
+          exit 1
 
   deploy-frontend:
     needs:

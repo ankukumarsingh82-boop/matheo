@@ -9,12 +9,14 @@ export function StudentGradingReportPanel({
   assignmentId,
   released,
   gradingStatus,
+  gradingError,
   compact = false,
 }: {
   classId: string;
   assignmentId: string;
   released: boolean;
   gradingStatus?: string | null;
+  gradingError?: string | null;
   compact?: boolean;
 }) {
   const result = useQuery({
@@ -27,7 +29,10 @@ export function StudentGradingReportPanel({
   if (gradingStatus === 'FAILED') {
     return (
       <div className="student-grading-status student-grading-status--failed">
-        Grading failed. Your submission was saved — please contact your teacher or try submitting again.
+        <p>Grading failed. Your submission was saved — please contact your teacher or try submitting again.</p>
+        {gradingError ? (
+          <p className="student-grading-status__hint">{gradingError}</p>
+        ) : null}
       </div>
     );
   }
@@ -97,6 +102,7 @@ export function AssignmentReportCard({
   status,
   released,
   gradingStatus,
+  gradingError,
 }: {
   classId: string;
   assignmentId: string;
@@ -105,6 +111,7 @@ export function AssignmentReportCard({
   status: string;
   released: boolean;
   gradingStatus?: string | null;
+  gradingError?: string | null;
 }) {
   return (
     <article className="student-assignment-card">
@@ -131,6 +138,7 @@ export function AssignmentReportCard({
       <StudentGradingReportPanel
         assignmentId={assignmentId}
         classId={classId}
+        gradingError={gradingError}
         gradingStatus={gradingStatus}
         released={released}
       />

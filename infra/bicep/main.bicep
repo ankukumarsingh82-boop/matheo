@@ -635,6 +635,9 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY', secretRef: 'openai-api-key' }
             { name: 'CORRECTOR_TIMEOUT_MS', value: '600000' }
+            { name: 'MATH_OCR_DEPLOYMENT', value: 'gpt-5.4-mini' }
+            { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
+            { name: 'MATH_OCR_TIMEOUT_MS', value: '600000' }
             { name: 'PYTHONUNBUFFERED', value: '1' }
           ])
           probes: [

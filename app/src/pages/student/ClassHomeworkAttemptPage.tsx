@@ -224,7 +224,7 @@ export default function ClassHomeworkAttemptPage() {
               <h2>Submitted</h2>
               <p>
                 {gradingFailed
-                  ? 'Grading failed. Your files were saved — contact your teacher or submit again if allowed.'
+                  ? 'Your files were saved. See the grading status below for details.'
                   : gradingInProgress
                   ? 'Your answer sheet was received. AI grading is in progress.'
                   : gradingComplete && !released
@@ -270,6 +270,7 @@ export default function ClassHomeworkAttemptPage() {
                     assignmentId={assignmentId}
                     classId={classId}
                     compact
+                    gradingError={assignment.submission?.gradingError}
                     gradingStatus={assignment.submission?.gradingStatus}
                     released
                   />
@@ -278,6 +279,7 @@ export default function ClassHomeworkAttemptPage() {
                 <StudentGradingReportPanel
                   assignmentId={assignmentId}
                   classId={classId}
+                  gradingError={assignment.submission?.gradingError}
                   gradingStatus={assignment.submission?.gradingStatus}
                   released={false}
                 />

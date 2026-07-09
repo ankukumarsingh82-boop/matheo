@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY services/corrector/ ./services/corrector/
 
-WORKDIR /app/services/corrector/app
+WORKDIR /app/services/corrector
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
@@ -21,4 +21,4 @@ EXPOSE 8030
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -fsS http://localhost:8030/health || exit 1
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8030"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8030"]

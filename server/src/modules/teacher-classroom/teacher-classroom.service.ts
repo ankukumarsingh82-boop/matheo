@@ -54,6 +54,8 @@ import {
   summarizeExtractedSections,
 } from './worksheet-section-builder';
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
+import { CorrectorService } from '../assignment-grading/corrector.service';
+import { extractGradingError, sanitizeGradingErrorForStudent } from '../assignment-grading/grading-error.util';
 import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
 import {
   buildRichStudentReportFromGrades,
@@ -101,6 +103,7 @@ export class TeacherClassroomService {
     private readonly storage?: StorageService,
     private readonly mathHelper?: MathHelperService,
     private readonly gradingQueue?: AssignmentGradingQueueService,
+    private readonly corrector?: CorrectorService,
   ) {}
 
   async listClasses(userId: string) {
@@ -939,6 +942,21 @@ export class TeacherClassroomService {
       }
     }
 
+    const gradingSetupPreview = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
+    if (!gradingSetupPreview.questions.length) {
+      throw new BadRequestException('Grading setup has no questions');
+    }
+    if (this.corrector) {
+      try {
+        await this.corrector.health();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new ServiceUnavailableException(
+          `AI grading service is unavailable. Publishing was blocked so homework will not fail silently. (${message})`,
+        );
+      }
+    }
+
     const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet);
     const metadata = this.readUploadMetadata(worksheet.metadata);
     const students = await this.prisma.classEnrollment.findMany({
@@ -1235,6 +1253,23 @@ export class TeacherClassroomService {
     if (!submission || submission.assignment.classId !== classId) {
       throw new NotFoundException('Submission not found');
     }
+
+    if (submission.gradingStatus === AssignmentGradingStatus.FAILED) {
+      const gradingError = sanitizeGradingErrorForStudent(
+        extractGradingError(submission.gradingSummary),
+      );
+      return {
+        assignmentTitle: submission.assignment.title,
+        releasedAt: null,
+        gradingStatus: submission.gradingStatus,
+        gradingError,
+        report: null,
+        marksScored: submission.marksScored,
+        maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
+        teacherNote: submission.teacherNote,
+      };
+    }
+
     if (!submission.releasedToStudentAt) {
       throw new ForbiddenException('Results not released yet');
     }
@@ -1756,6 +1791,7 @@ export class TeacherClassroomService {
             id: submission.id,
             status: submission.status,
             gradingStatus: submission.gradingStatus,
+            gradingError: sanitizeGradingErrorForStudent(extractGradingError(submission.gradingSummary)),
             answerText: submission.answerText,
             submittedAt: submission.submittedAt,
             marksScored: submission.releasedToStudentAt ? submission.marksScored : null,
