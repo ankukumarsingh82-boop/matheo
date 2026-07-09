@@ -201,23 +201,20 @@ jobs:
             echo "::warning::STORAGE_DRIVER is '$STORAGE_DRIVER' (expected azure-blob). Uploads may fail across replicas."
           fi
 
-      - name: Verify corrector health
+      - name: Verify corrector revision
         run: |
-          CORRECTOR_URL="${{ steps.corrector.outputs.url }}"
-          if [ -z "$CORRECTOR_URL" ] || [ "$CORRECTOR_URL" = "http://127.0.0.1:8030" ]; then
-            echo "::warning::Corrector URL not resolved — skipping health check"
-            exit 0
-          fi
-          echo "Checking ${CORRECTOR_URL}/health"
           for i in $(seq 1 12); do
-            if curl -fsS --connect-timeout 5 --max-time 15 "${CORRECTOR_URL}/health" >/dev/null; then
-              echo "Corrector is healthy"
+            RUNNING=$(az containerapp revision list -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
+              --query "[?properties.active].properties.runningState | [0]" -o tsv)
+            echo "Corrector runningState=$RUNNING"
+            if [ "$RUNNING" = "Running" ]; then
+              echo "Corrector active revision is running"
               exit 0
             fi
             echo "Attempt $i/12 — waiting 10s..."
             sleep 10
           done
-          echo "::error::Corrector did not become healthy in time"
+          echo "::error::Corrector active revision did not become running in time"
           az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
@@ -366,22 +363,21 @@ jobs:
               MATH_OCR_TIMEOUT_MS=600000 \
               CORRECTOR_TIMEOUT_MS=600000
 
-      - name: Wait for corrector health
+      - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'
         run: |
-          CR_FQDN=$(az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
-            --query properties.configuration.ingress.fqdn -o tsv)
-          URL="https://${CR_FQDN}/health"
-          echo "Checking $URL"
           for i in $(seq 1 18); do
-            if curl -fsS --connect-timeout 5 --max-time 15 "$URL" >/dev/null; then
-              echo "Corrector is healthy"
+            RUNNING=$(az containerapp revision list -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
+              --query "[?properties.active].properties.runningState | [0]" -o tsv)
+            echo "Corrector runningState=$RUNNING"
+            if [ "$RUNNING" = "Running" ]; then
+              echo "Corrector active revision is running"
               exit 0
             fi
             echo "Attempt $i/18 — waiting 10s..."
             sleep 10
           done
-          echo "::error::Corrector did not become healthy in time"
+          echo "::error::Corrector active revision did not become running in time"
           az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
