@@ -265,4 +265,100 @@ describe('TeacherClassroomService', () => {
       }),
     }));
   });
+
+  it('marks uploaded worksheet homework from the saved worksheet file instead of placeholder text', async () => {
+    const save = jest.fn().mockResolvedValue({
+      key: 'student-submissions/class-1/assignment-1/student-1/answer.pdf',
+      sizeBytes: 256,
+      url: '/uploads/student-submissions/class-1/assignment-1/student-1/answer.pdf',
+    });
+    const readUrl = jest.fn().mockResolvedValue({
+      buffer: Buffer.from('worksheet-pdf'),
+      fileName: 'mixed2.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 512,
+    });
+    const ocrMarkWrongNote = jest.fn().mockResolvedValue({
+      savedWrongNote: false,
+      ocr: { text: 'answer ocr' },
+    });
+    const updateAnswerCopy = jest.fn().mockResolvedValue({ id: 'copy-1' });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'student-1', role: 'STUDENT', tenantId: 'tenant-1', name: 'Student' }),
+      },
+      classEnrollment: {
+        findUnique: jest.fn().mockResolvedValue({ status: 'ACTIVE' }),
+      },
+      classAssignment: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'assignment-1',
+          title: 'mixed2',
+          instructions: 'Complete the worksheet and submit your work.',
+          totalMarks: 2,
+          fileUrl: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/mixed2.pdf',
+          fileName: 'mixed2.pdf',
+          mimeType: 'application/pdf',
+          classRoom: { gradeLevel: 'CLASS_12' },
+          worksheetDraft: {
+            title: 'mixed2',
+            questions: [{ position: 0, prompt: 'Add your worksheet questions here.', answer: null, marks: 2, sourceLabel: null }],
+          },
+        }),
+      },
+      studentAnswerCopy: {
+        update: updateAnswerCopy,
+      },
+      $transaction: jest.fn().mockImplementation((callback) => callback({
+        assignmentSubmission: {
+          upsert: jest.fn().mockResolvedValue({ id: 'submission-1' }),
+          findUniqueOrThrow: jest.fn().mockResolvedValue({
+            id: 'submission-1',
+            status: 'SUBMITTED',
+            answerText: 'typed note should not override answer file',
+            answerCopies: [],
+            student: { id: 'student-1', name: 'Student', email: 'student@example.com', gradeLevel: 'CLASS_12' },
+          }),
+        },
+        studentAnswerCopy: {
+          create: jest.fn().mockResolvedValue({ id: 'copy-1' }),
+        },
+      })),
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      undefined,
+      { save, readUrl } as any,
+      { ocrMarkWrongNote } as any,
+    );
+
+    await service.submitStudentAssignment('student-1', 'class-1', 'assignment-1', {
+      answerText: 'typed note should not override answer file',
+      file: {
+        buffer: Buffer.from('answer-pdf'),
+        originalname: 'answer.pdf',
+        mimetype: 'application/pdf',
+      } as Express.Multer.File,
+    });
+
+    expect(readUrl).toHaveBeenCalledWith('/uploads/teacher-classroom/class-1/worksheets/teacher-1/mixed2.pdf', {
+      fileName: 'mixed2.pdf',
+      mimeType: 'application/pdf',
+    });
+    expect(ocrMarkWrongNote).toHaveBeenCalledWith(
+      'student-1',
+      expect.arrayContaining([
+        expect.objectContaining({ originalname: 'mixed2.pdf', mimetype: 'application/pdf' }),
+        expect.objectContaining({ originalname: 'answer.pdf', mimetype: 'application/pdf' }),
+      ]),
+      expect.objectContaining({
+        classLevel: 12,
+        question: undefined,
+        studentAnswer: undefined,
+      }),
+    );
+    expect(updateAnswerCopy).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'copy-1' },
+    }));
+  });
 });

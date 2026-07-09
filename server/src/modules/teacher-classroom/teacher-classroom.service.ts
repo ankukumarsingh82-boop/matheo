@@ -1229,18 +1229,17 @@ export class TeacherClassroomService {
   }): Promise<{ savedWrongNote: boolean }> {
     if (!this.mathHelper) return { savedWrongNote: false };
 
-    const question = this.buildWrongNoteQuestionContext(assignment);
-    if (!question) return { savedWrongNote: false };
-
     try {
       const classLevel = this.gradeLevelToNumber(assignment.classRoom.gradeLevel);
       const worksheetFile = await this.readAssignmentWorksheetFile(assignment);
+      const question = worksheetFile ? '' : this.buildWrongNoteQuestionContext(assignment);
       const files = [worksheetFile, file].filter((item): item is Express.Multer.File => Boolean(item));
+      if (!files.length || (!question && !worksheetFile)) return { savedWrongNote: false };
       const result = files.length
         ? await this.mathHelper.ocrMarkWrongNote(userId, files, {
             classLevel,
-            question,
-            studentAnswer: answerText || undefined,
+            question: question || undefined,
+            studentAnswer: file ? undefined : answerText || undefined,
           })
         : null;
 
@@ -1273,9 +1272,11 @@ export class TeacherClassroomService {
   }) {
     const questions = assignment.worksheetDraft?.questions ?? [];
     if (questions.length) {
+      const meaningfulQuestions = questions.filter((question) => !this.isPlaceholderWorksheetQuestion(question.prompt));
+      if (!meaningfulQuestions.length) return '';
       return [
         `Worksheet: ${assignment.worksheetDraft?.title ?? assignment.title}`,
-        ...questions.map((question) => [
+        ...meaningfulQuestions.map((question) => [
           `Q${question.position}. ${question.prompt}`,
           question.answer ? `Expected answer: ${question.answer}` : null,
           question.marks != null ? `Marks: ${question.marks}` : null,
@@ -1284,6 +1285,11 @@ export class TeacherClassroomService {
       ].join('\n\n');
     }
     return [assignment.title, assignment.instructions].filter(Boolean).join('\n\n').trim();
+  }
+
+  private isPlaceholderWorksheetQuestion(prompt: string) {
+    const normalized = prompt.trim().toLowerCase().replace(/\s+/g, ' ');
+    return normalized === 'add your worksheet questions here.' || normalized === 'add your worksheet questions here';
   }
 
   private async readAssignmentWorksheetFile(assignment: {
