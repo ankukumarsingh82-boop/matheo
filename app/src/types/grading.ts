@@ -65,5 +65,5 @@ const SEVERITY_CLASS: Record<string, string> = {
 };
 
 export function severityClass(severity: string): string {
-  return SEVERITY_CLASS[severity] ?? '';
+  return SEVERITY_CLASS[severity.toLowerCase()] ?? '';
 }

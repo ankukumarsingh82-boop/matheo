@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import TeacherRoute from './components/TeacherRoute';
+import './styles/student-grading-report.css';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 

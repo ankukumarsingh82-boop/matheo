@@ -86,7 +86,7 @@ function ResultCard({ item }: { item: ReportItem }) {
               <li className="weakness-item" key={`${weakness.area}-${index}`}>
                 <div className="weakness-header">
                   <strong>{weakness.area}</strong>
-                  <span className={`severity-badge ${SEVERITY_CLASS[weakness.severity] ?? ''}`}>
+                  <span className={`severity-badge ${SEVERITY_CLASS[weakness.severity.toLowerCase()] ?? ''}`}>
                     {weakness.severity}
                   </span>
                 </div>
