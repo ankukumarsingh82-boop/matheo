@@ -332,7 +332,7 @@ describe('TeacherClassroomService', () => {
       { ocrMarkWrongNote } as any,
     );
 
-    await service.submitStudentAssignment('student-1', 'class-1', 'assignment-1', {
+    const result = await service.submitStudentAssignment('student-1', 'class-1', 'assignment-1', {
       answerText: 'typed note should not override answer file',
       file: {
         buffer: Buffer.from('answer-pdf'),
@@ -340,7 +340,9 @@ describe('TeacherClassroomService', () => {
         mimetype: 'application/pdf',
       } as Express.Multer.File,
     });
+    await new Promise((resolve) => setImmediate(resolve));
 
+    expect(result.wrongNoteMessage).toBe('Submission saved. AI review is processing in the background.');
     expect(readUrl).toHaveBeenCalledWith('/uploads/teacher-classroom/class-1/worksheets/teacher-1/mixed2.pdf', {
       fileName: 'mixed2.pdf',
       mimeType: 'application/pdf',

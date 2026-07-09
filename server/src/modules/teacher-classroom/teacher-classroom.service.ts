@@ -1186,20 +1186,20 @@ export class TeacherClassroomService {
       return { row, answerCopyId };
     });
 
-    const wrongNoteResult = await this.processAssignmentWrongNotes({
+    void this.processAssignmentWrongNotes({
       userId,
       assignment,
       file,
       answerText,
       answerCopyId: saved.answerCopyId,
+    }).catch((error) => {
+      this.logger.warn(`Could not process assignment wrong notes: ${(error as Error).message}`);
     });
 
     return {
       ...saved.row,
-      savedWrongNote: wrongNoteResult.savedWrongNote,
-      wrongNoteMessage: wrongNoteResult.savedWrongNote
-        ? 'Wrong-note library updated from this submission.'
-        : null,
+      savedWrongNote: false,
+      wrongNoteMessage: 'Submission saved. AI review is processing in the background.',
     };
   }
 

@@ -24,6 +24,12 @@ const MAX_UPLOAD_SIZE_BYTES = 16 * 1024 * 1024;
 const ACCEPTED_FILE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
 const ACCEPTED_FILE_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
 
+function backendMessage(error: any) {
+  if (typeof error?.response?.data === 'string' && error.response.data.trim()) return error.response.data.trim();
+  const message = error?.response?.data?.error?.message ?? error?.response?.data?.message ?? error?.message;
+  return typeof message === 'string' && message.trim() ? message.trim() : 'Submission failed. Try again.';
+}
+
 export default function StudentClassesPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -55,7 +61,7 @@ export default function StudentClassesPage() {
       setAnswerText((current) => ({ ...current, [variables.assignmentId]: '' }));
       setFiles((current) => ({ ...current, [variables.assignmentId]: null }));
       setFileErrors((current) => ({ ...current, [variables.assignmentId]: '' }));
-      setLibraryNotice(result.savedWrongNote ? (result.wrongNoteMessage ?? 'Wrong-note library updated from this submission.') : '');
+      setLibraryNotice(result.wrongNoteMessage ?? (result.savedWrongNote ? 'Wrong-note library updated from this submission.' : ''));
       await qc.invalidateQueries({ queryKey: ['student-class-portal', variables.classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
       if (result.savedWrongNote) {
@@ -204,7 +210,7 @@ export default function StudentClassesPage() {
               onTextChange={(assignmentId, value) => setAnswerText((current) => ({ ...current, [assignmentId]: value }))}
               pendingAssignmentId={submit.isPending ? submit.variables?.assignmentId ?? null : null}
               submitAnswer={(assignmentId) => submit.mutate({ classId: portal.data.classRoom.id, assignmentId })}
-              submitError={submit.isError ? 'Submission failed. Try again.' : ''}
+              submitError={submit.isError ? backendMessage(submit.error) : ''}
               texts={answerText}
             /> : null}
           </div>
