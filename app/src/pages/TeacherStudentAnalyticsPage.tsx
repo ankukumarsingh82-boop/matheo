@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
+import TeacherGradingOverview from '../components/grading/TeacherGradingOverview';
 import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherScrollFrame from '../components/teacher/TeacherScrollFrame';
 import StudentAnalyticsDrawer from '../components/teacher/StudentAnalyticsDrawer';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchTeacherStudentAnalytics } from '../lib/queries';
+import { openFileUrl } from '../lib/utils';
 
 export default function TeacherStudentAnalyticsPage() {
   const { classId = '', studentId = '' } = useParams();
@@ -65,19 +67,52 @@ export default function TeacherStudentAnalyticsPage() {
                                 <div className="teacher-inline-summary">
                                   <span className={`teacher-status-pill ${assignment.status === 'SUBMITTED' || assignment.status === 'GRADED' ? 'success' : 'muted'}`}>{assignment.status}</span>
                                   <span>{assignment.submittedAt ? `Submitted ${new Date(assignment.submittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Not submitted'}</span>
+                                  {assignment.gradingStatus ? (
+                                    <span className="teacher-status-pill muted">{assignment.gradingStatus}</span>
+                                  ) : null}
                                 </div>
                               </div>
                               <span className="teacher-status-pill muted">{assignment.marksScored ?? '—'} / {assignment.maxMarks ?? '—'}</span>
                             </div>
+
+                            {assignment.gradingSummary ? (
+                              <TeacherGradingOverview compact summary={assignment.gradingSummary} />
+                            ) : assignment.gradingStatus === 'COMPLETED' ? (
+                              <p className="teacher-muted">Grading complete — open grading hub for full detail.</p>
+                            ) : assignment.gradingStatus === 'QUEUED' || assignment.gradingStatus === 'PROCESSING' ? (
+                              <p className="teacher-muted">AI grading in progress…</p>
+                            ) : null}
+
+                            <div className="teacher-analytics-row__actions">
+                              {classId && assignment.hasFullReport ? (
+                                <Link
+                                  className="teacher-button secondary"
+                                  to={`/app/teacher/classes/${classId}/assignments/${assignment.assignmentId}/grading`}
+                                >
+                                  Open grading hub
+                                </Link>
+                              ) : null}
+                            </div>
+
                             {assignment.answerCopies.length ? (
                               <div className="teacher-attachment-list">
                                 {assignment.answerCopies.map((copy) => (
                                   <div className="teacher-attachment" key={copy.id}>
                                     <div className="teacher-stack" style={{ gap: 2 }}>
                                       <strong className="teacher-truncate">{copy.fileName ?? copy.kind}</strong>
-                                      <div className="teacher-muted teacher-wrap">{copy.ocrText ?? copy.textContent ?? 'Answer copy attached'}</div>
+                                      <span className="teacher-muted">Submitted answer sheet</span>
                                     </div>
-                                    {copy.fileUrl ? <a className="teacher-action-chip" href={copy.fileUrl} target="_blank" rel="noreferrer">Open</a> : null}
+                                    {copy.fileUrl ? (
+                                      <button
+                                        className="teacher-action-chip"
+                                        onClick={() => void openFileUrl(copy.fileUrl, {
+                                          filename: copy.fileName ?? 'submission',
+                                        })}
+                                        type="button"
+                                      >
+                                        Open
+                                      </button>
+                                    ) : null}
                                   </div>
                                 ))}
                               </div>

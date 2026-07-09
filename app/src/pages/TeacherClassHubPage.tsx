@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, BookOpen, Users } from 'lucide-react';
+import { BarChart3, BookOpen, ClipboardCheck, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import ClassJoinCodePanel from '../components/teacher/ClassJoinCodePanel';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
@@ -92,13 +92,22 @@ export default function TeacherClassHubPage() {
                     <strong className="teacher-truncate">{item.title}</strong>
                     <span className="teacher-muted">{formatRelativeTime(item.publishedAt)}</span>
                   </div>
-                  <Link
-                    className="teacher-action-chip"
-                    to={`/app/teacher/classes/${classId}/assignments/${item.assignmentId}/performance`}
-                  >
-                    <BarChart3 size={14} />
-                    Class performance
-                  </Link>
+                  <div className="teacher-action-group">
+                    <Link
+                      className="teacher-action-chip"
+                      to={`/app/teacher/classes/${classId}/assignments/${item.assignmentId}/grading`}
+                    >
+                      <ClipboardCheck size={14} />
+                      Grading hub
+                    </Link>
+                    <Link
+                      className="teacher-action-chip"
+                      to={`/app/teacher/classes/${classId}/assignments/${item.assignmentId}/performance`}
+                    >
+                      <BarChart3 size={14} />
+                      Class performance
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from app.schemas import ExtractedQuestion, ExtractedStudentAnswer, QuestionOnlySetup
+from app.schemas import ExtractedQuestion, ExtractedStudentAnswer, QuestionMarks, QuestionOnlySetup
 
 _PARENT_NUMBER_RE = re.compile(r"^(\d+)")
 _SUBPART_RE = re.compile(
@@ -10,9 +10,11 @@ _SUBPART_RE = re.compile(
     re.IGNORECASE,
 )
 _QUESTION_VERB_RE = re.compile(
-    r"\b(find|prove|evaluate|show|calculate|determine|verify|solve|hence|therefore)\b",
+    r"\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive)\b",
     re.IGNORECASE,
 )
+_IF_THEN_RE = re.compile(r"\bif\b.+\bthen\b", re.IGNORECASE | re.DOTALL)
+_MCQ_OPTIONS_RE = re.compile(r"\(\s*[a-e]\s*\)", re.IGNORECASE)
 _MCQ_OPTION_RE = re.compile(
     r"^(?:\(?)?(?:option\s*)?([a-e1-4])(?:\)?)?\.?\s*$",
     re.IGNORECASE,
@@ -158,6 +160,15 @@ def _has_subpart_label(question_number: str, question_label: str) -> bool:
     return bool(_SUBPART_RE.search(combined))
 
 
+_DOUBLE_BRACE_RE = re.compile(r"\{\{([^{}]+)\}\}")
+
+def _repair_double_braces(text: str) -> tuple[str, bool]:
+    if not text or "{{" not in text:
+        return text, False
+    result, count = _DOUBLE_BRACE_RE.subn(r"{\1}", text)
+    return result, count > 0
+
+
 def _looks_like_passage_only(text: str) -> bool:
     stripped = text.strip()
     if len(stripped) < 80:
@@ -166,7 +177,72 @@ def _looks_like_passage_only(text: str) -> bool:
         return False
     if _QUESTION_VERB_RE.search(stripped):
         return False
+    if _IF_THEN_RE.search(stripped):
+        return False
+    if _MCQ_OPTIONS_RE.search(stripped):
+        return False
+    if re.search(r"\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]", stripped):
+        return False
     return True
+
+
+def is_title_or_header_question(question: ExtractedQuestion) -> bool:
+    """True for exam headers / title blocks that are not gradable questions."""
+    text = format_question_text(question.passage, question.question)
+    stripped = text.strip()
+    if not stripped:
+        return True
+    if _looks_like_passage_only(stripped):
+        return True
+    if re.search(r"\bMM\s*:", stripped, re.IGNORECASE) and not re.search(
+        r"\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]",
+        stripped,
+    ):
+        return True
+    if (
+        re.search(r"\b(test|examination|question\s*paper)\b", stripped, re.IGNORECASE)
+        and "?" not in stripped
+        and not _QUESTION_VERB_RE.search(stripped)
+    ):
+        return True
+    return False
+
+
+def gradable_questions(questions: list[ExtractedQuestion]) -> list[ExtractedQuestion]:
+    return [question for question in questions if not is_title_or_header_question(question)]
+
+
+def should_remap_answer_slices(questions: list[ExtractedQuestion]) -> bool:
+    """Only remap when setup still contains non-gradable header rows."""
+    gradable = gradable_questions(questions)
+    return bool(gradable) and len(gradable) < len(questions)
+
+
+def normalize_question_only_setup(setup: QuestionOnlySetup) -> QuestionOnlySetup:
+    """Drop title/header rows and renumber gradable questions 1…n."""
+    gradable = gradable_questions(setup.questions)
+    if len(gradable) == len(setup.questions):
+        return setup
+
+    marks_by_number = {
+        normalize_question_number(mark.questionNumber): mark.maxMarks
+        for mark in setup.marks
+    }
+    new_questions: list[ExtractedQuestion] = []
+    new_marks: list[QuestionMarks] = []
+    for index, question in enumerate(gradable, start=1):
+        number = str(index)
+        new_questions.append(
+            question.model_copy(update={"questionNumber": number, "questionLabel": f"Q{number}"})
+        )
+        original = normalize_question_number(question.questionNumber)
+        new_marks.append(
+            QuestionMarks(
+                questionNumber=number,
+                maxMarks=marks_by_number.get(original, 1),
+            )
+        )
+    return QuestionOnlySetup(questions=new_questions, marks=new_marks)
 
 
 def _repair_math_symbols(text: str) -> tuple[str, bool]:
@@ -384,6 +460,7 @@ def _repair_math_notation(text: str) -> tuple[str, bool]:
     result = text
     any_changed = False
     for repair_fn in (
+        _repair_double_braces,
         _repair_dollar_delimiters,
         _repair_stray_text_braces,
         _repair_mcq_options_line,

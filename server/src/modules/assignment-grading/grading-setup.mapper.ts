@@ -18,9 +18,106 @@ export type CorrectorGradingSetup = {
   marks: CorrectorQuestionMarks[];
 };
 
+const QUESTION_VERB_RE =
+  /\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|if\s+.+\s+then)\b/i;
+
+/** Exam title / header blocks extracted from PDFs — not gradable questions. */
+export function isExamHeaderPrompt(prompt: string): boolean {
+  const stripped = prompt.trim();
+  if (!stripped) return true;
+
+  const lower = stripped.toLowerCase();
+  const hasMath =
+    /\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]|\$[^$]+\$|\\\(|\\\[/i.test(stripped);
+  const hasQuestionMark = stripped.includes('?');
+
+  if (/\bmm\s*:/i.test(stripped) && !hasMath) return true;
+  if (
+    /\b(test|examination|question\s*paper)\b/i.test(lower) &&
+    !hasQuestionMark &&
+    !QUESTION_VERB_RE.test(stripped)
+  ) {
+    return true;
+  }
+  if (
+    stripped.length < 220 &&
+    !hasMath &&
+    !QUESTION_VERB_RE.test(stripped) &&
+    (/\b(mathematics|maths|mob\.|colony|school)\b/i.test(lower) || /\bm\.?m\.?\s*\d+/i.test(lower))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** Remove exam title/header rows and renumber remaining questions 1…n. */
+export function filterExamHeaderQuestions<T extends { body: string; questionNumber?: string }>(
+  questions: T[],
+): T[] {
+  const gradable = questions.filter((question) => !isExamHeaderPrompt(question.body));
+  if (!gradable.length || gradable.length === questions.length) {
+    return questions;
+  }
+  return gradable.map((question, index) => ({
+    ...question,
+    questionNumber: String(index + 1),
+  }));
+}
+
 export function questionNumberForWorksheetQuestion(question: WorksheetQuestion): string {
   if (question.questionRef?.trim()) return question.questionRef.trim();
   return String(question.position + 1);
+}
+
+export type SanitizedGradingSetup = {
+  setup: CorrectorGradingSetup;
+  /** Corrector numbering → original worksheet question number */
+  questionNumberMap: Map<string, string>;
+};
+
+/** Drop title/header rows and renumber gradable questions 1…n (matches AmitSirWork). */
+export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGradingSetup {
+  const gradableIndices: number[] = [];
+  setup.questions.forEach((question, index) => {
+    if (!isExamHeaderPrompt(question.question)) {
+      gradableIndices.push(index);
+    }
+  });
+
+  if (gradableIndices.length === setup.questions.length) {
+    return {
+      setup,
+      questionNumberMap: new Map(
+        setup.questions.map((question) => [question.questionNumber, question.questionNumber]),
+      ),
+    };
+  }
+
+  const marksByNumber = new Map(
+    setup.marks.map((mark) => [mark.questionNumber, mark.maxMarks]),
+  );
+
+  const questions: CorrectorExtractedQuestion[] = [];
+  const marks: CorrectorQuestionMarks[] = [];
+  const questionNumberMap = new Map<string, string>();
+
+  gradableIndices.forEach((sourceIndex, targetIndex) => {
+    const source = setup.questions[sourceIndex];
+    const newNumber = String(targetIndex + 1);
+    const originalNumber = source.questionNumber;
+    questions.push({
+      ...source,
+      questionNumber: newNumber,
+      questionLabel: `Q${newNumber}`,
+    });
+    marks.push({
+      questionNumber: newNumber,
+      maxMarks: marksByNumber.get(originalNumber) ?? 1,
+    });
+    questionNumberMap.set(newNumber, originalNumber);
+  });
+
+  return { setup: { questions, marks }, questionNumberMap };
 }
 
 export function buildGradingSetupFromWorksheetQuestions(
@@ -47,5 +144,5 @@ export function buildGradingSetupFromWorksheetQuestions(
     });
   }
 
-  return { questions: setupQuestions, marks };
+  return sanitizeGradingSetup({ questions: setupQuestions, marks }).setup;
 }

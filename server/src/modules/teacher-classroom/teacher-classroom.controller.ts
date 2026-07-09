@@ -360,16 +360,6 @@ export class TeacherClassroomController {
     return this.service.releaseSubmissionGradesBulk(userId, classId, assignmentId, dto.submissionIds);
   }
 
-  @Post(':classId/assignments/:assignmentId/submissions/:submissionId/regrade')
-  regradeSubmission(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Param('assignmentId') assignmentId: string,
-    @Param('submissionId') submissionId: string,
-  ) {
-    return this.service.regradeSubmission(userId, classId, assignmentId, submissionId);
-  }
-
   @Get(':classId/assignments/:assignmentId/submissions/:submissionId/grading-result')
   getTeacherSubmissionGradingResult(
     @CurrentUser('id') userId: string,

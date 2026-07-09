@@ -10,6 +10,9 @@ export type PerQuestionMarking = {
   questionNumber: string;
   awardedMarks: number | null;
   maxMarks: number;
+  prompt?: string;
+  studentWork?: string | null;
+  extractedAnswer?: string | null;
   markingRationale?: string;
   overallFeedback?: string;
   strengths?: string[];
@@ -66,6 +69,7 @@ export type StudentGradingReport = {
     strengths?: string[];
     conceptualWeaknesses?: ConceptualWeakness[];
     confidence?: number | null;
+    improvementFocus?: string;
   }>;
 };
 
@@ -91,6 +95,7 @@ export function buildRichStudentReportFromGrades(
           markingRationale?: string;
           strengths?: string[];
           conceptualWeaknesses?: ConceptualWeakness[];
+          improvementFocus?: string;
         };
         return {
           questionNumber: grade.questionNumber,
@@ -103,6 +108,7 @@ export function buildRichStudentReportFromGrades(
           markingRationale: marking.markingRationale,
           strengths: marking.strengths ?? [],
           conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
+          improvementFocus: marking.improvementFocus,
           confidence: grade.confidence,
         };
       })
@@ -255,6 +261,14 @@ export function buildGradingSummary(input: {
       awardedMarks: item.awardedMarks,
       maxMarks: item.maxMarks,
       feedback: item.overallFeedback || item.markingRationale || '',
+      prompt: item.prompt,
+      studentWork: item.studentWork ?? null,
+      extractedAnswer: item.extractedAnswer ?? null,
+      markingRationale: item.markingRationale,
+      strengths: item.strengths ?? [],
+      conceptualWeaknesses: item.conceptualWeaknesses ?? [],
+      improvementFocus: item.improvementFocus,
+      confidence: item.confidence ?? null,
     })),
   };
 

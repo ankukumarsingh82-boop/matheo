@@ -234,7 +234,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                               <div className="teacher-attachment" key={copy.id}>
                                 <div className="teacher-stack" style={{ gap: 2 }}>
                                   <strong className="teacher-truncate">{copy.fileName ?? copy.kind}</strong>
-                                  <div className="teacher-muted teacher-wrap">{copy.ocrText ?? copy.textContent ?? 'Answer copy attached'}</div>
+                                  <span className="teacher-muted">Submitted answer sheet</span>
                                 </div>
                                 {copy.fileUrl ? (
                                   <button

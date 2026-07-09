@@ -55,12 +55,37 @@ describe('TeacherClassroomService', () => {
       assignmentSubmission: {
         findMany: jest.fn().mockResolvedValue([
           {
+            id: 'submission-1',
             status: 'GRADED',
+            gradingStatus: 'COMPLETED',
             submittedAt: now,
+            gradedAt: now,
+            releasedToStudentAt: null,
             marksScored: 8,
             maxMarks: 10,
+            gradingSummary: {
+              studentName: 'Asha',
+              assignmentTitle: 'Linear Equations',
+              scoreEarned: 8,
+              scorePossible: 10,
+              scorePercent: 80,
+              letterBand: 'B',
+              submittedAt: now.toISOString(),
+              gradedAt: now.toISOString(),
+              verdict: 'Strong performance with manageable gaps.',
+              attempt: { attempted: 5, totalQuestions: 5, fullCount: 3, partialCount: 1, zeroCount: 1, blankCount: 0 },
+              strength: 'Accurate algebra steps',
+              priorityGap: 'Word problems: minor slips',
+              weakConcepts: [{ area: 'Word problems', severity: 'minor' }],
+              lostMarks: [],
+              nextStep: 'Review Q4 in class',
+              flags: [],
+              reviewStatus: 'PENDING',
+              autoRelease: false,
+            },
+            studentReport: { scoreEarned: 8, scorePossible: 10 },
             assignment: { id: 'assignment-1', title: 'Linear Equations', dueAt: now, status: 'PUBLISHED' },
-            answerCopies: [{ id: 'copy-1', kind: 'PDF', fileUrl: '/copy.pdf', fileName: 'copy.pdf', textContent: null, ocrText: null }],
+            answerCopies: [{ id: 'copy-1', kind: 'PDF', fileUrl: '/copy.pdf', fileName: 'copy.pdf', mimeType: 'application/pdf' }],
           },
         ]),
       },
@@ -123,6 +148,8 @@ describe('TeacherClassroomService', () => {
 
     expect(result.student.email).toBe('asha@example.com');
     expect(result.assignments[0].answerCopies[0].fileName).toBe('copy.pdf');
+    expect(result.assignments[0].gradingSummary?.scoreEarned).toBe(8);
+    expect(result.assignments[0].hasFullReport).toBe(true);
     expect(result.masteryAttempts[0].source).toBe('NCERT Q1');
     expect(result.veryWeakConcepts).toHaveLength(1);
     expect(result.weakConcepts).toHaveLength(1);

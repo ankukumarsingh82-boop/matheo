@@ -1205,27 +1205,6 @@ export class TeacherClassroomService {
     return { released: results.length };
   }
 
-  async regradeSubmission(userId: string, classId: string, assignmentId: string, submissionId: string) {
-    await this.getAccessibleAssignment(userId, classId, assignmentId);
-    const submission = await this.prisma.assignmentSubmission.findFirst({
-      where: { id: submissionId, assignmentId },
-      select: { id: true, studentId: true, gradingStatus: true },
-    });
-    if (!submission) throw new NotFoundException('Submission not found');
-    if (!this.gradingQueue) throw new ServiceUnavailableException('Grading queue unavailable');
-
-    await this.prisma.assignmentSubmission.update({
-      where: { id: submissionId },
-      data: { gradingStatus: AssignmentGradingStatus.QUEUED },
-    });
-    await this.gradingQueue.enqueueSubmissionGrading({
-      submissionId,
-      assignmentId,
-      studentId: submission.studentId,
-    });
-    return { queued: true };
-  }
-
   async getStudentGradingResult(userId: string, classId: string, assignmentId: string) {
     const requester = await this.getRequester(userId);
     if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
@@ -1270,8 +1249,19 @@ export class TeacherClassroomService {
       };
     }
 
-    if (!submission.releasedToStudentAt) {
-      throw new ForbiddenException('Results not released yet');
+    if (
+      submission.gradingStatus !== AssignmentGradingStatus.COMPLETED
+      && !submission.releasedToStudentAt
+    ) {
+      return {
+        assignmentTitle: submission.assignment.title,
+        releasedAt: null,
+        gradingStatus: submission.gradingStatus,
+        report: null,
+        marksScored: submission.marksScored,
+        maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
+        teacherNote: submission.teacherNote,
+      };
     }
 
     const summary = submission.studentReport as StudentGradingReport | null;
@@ -1513,25 +1503,32 @@ export class TeacherClassroomService {
         email: student.email,
         gradeLevel: student.gradeLevel,
       },
-      assignments: submissions.map((submission) => ({
-        assignmentId: submission.assignment.id,
-        title: submission.assignment.title,
-        dueAt: submission.assignment.dueAt,
-        status: submission.status,
-        submittedAt: submission.submittedAt,
-        marksScored: submission.marksScored,
-        maxMarks: submission.maxMarks,
-        answerCopies: submission.answerCopies.map((copy) => ({
-          id: copy.id,
-          kind: copy.kind,
-          fileUrl: copy.fileUrl,
-          fileName: copy.fileName,
-          mimeType: copy.mimeType,
-          sizeBytes: null,
-          textContent: copy.textContent,
-          ocrText: copy.ocrText,
-        })),
-      })),
+      assignments: submissions.map((submission) => {
+        const gradingSummary = submission.gradingSummary as GradingSummary | null;
+        return {
+          submissionId: submission.id,
+          assignmentId: submission.assignment.id,
+          title: submission.assignment.title,
+          dueAt: submission.assignment.dueAt,
+          status: submission.status,
+          gradingStatus: submission.gradingStatus,
+          submittedAt: submission.submittedAt,
+          gradedAt: submission.gradedAt,
+          releasedToStudentAt: submission.releasedToStudentAt,
+          marksScored: submission.marksScored,
+          maxMarks: submission.maxMarks,
+          gradingSummary: gradingSummary && 'verdict' in gradingSummary ? gradingSummary : null,
+          hasFullReport: Boolean(submission.studentReport || submission.marksScored != null),
+          answerCopies: submission.answerCopies.map((copy) => ({
+            id: copy.id,
+            kind: copy.kind,
+            fileUrl: copy.fileUrl,
+            fileName: copy.fileName,
+            mimeType: copy.mimeType,
+            sizeBytes: null,
+          })),
+        };
+      }),
       masteryAttempts: attempts.map((attempt) => ({
         attemptId: attempt.id,
         problemId: attempt.problemId,
@@ -1887,11 +1884,19 @@ export class TeacherClassroomService {
           answerText: answerText || undefined,
           maxMarks: assignment.totalMarks,
           submittedAt: new Date(),
+          gradedAt: null,
+          marksScored: null,
+          gradingSummary: Prisma.JsonNull,
+          studentReport: Prisma.JsonNull,
+          releasedToStudentAt: null,
           gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
             ? AssignmentGradingStatus.QUEUED
             : AssignmentGradingStatus.NOT_SUBMITTED,
         },
       });
+
+      await tx.assignmentQuestionGrade.deleteMany({ where: { submissionId: submission.id } });
+      await tx.studentAnswerCopy.deleteMany({ where: { submissionId: submission.id } });
 
       let answerCopyId: string | null = null;
       for (const entry of savedFiles) {
@@ -1946,7 +1951,7 @@ export class TeacherClassroomService {
         });
       } catch (error) {
         // Never fail a student's submission because the grading queue is
-        // unavailable; the teacher can trigger a regrade from the hub.
+        // unavailable; grading can be retried when the student resubmits.
         this.logger.error(
           `Could not enqueue grading for submission ${saved.row.id}: ${(error as Error).message}`,
         );

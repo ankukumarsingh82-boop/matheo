@@ -6,6 +6,7 @@ import logging
 from typing import Sequence
 
 import httpx
+from pydantic import ValidationError
 
 from app.llm import get_ocr_config
 from app.schemas import OcrAggregate, OcrFileResult, OcrResult, UploadFileMeta
@@ -99,6 +100,66 @@ def _build_content_part(file: UploadFileMeta) -> dict:
     return {"type": "input_image", "image_url": data_url}
 
 
+def _stringify_ocr_chunk(value: object) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        parts: list[str] = []
+        for item in value:
+            if isinstance(item, dict):
+                chunk = item.get("content") or item.get("text") or item.get("latex") or ""
+                if chunk:
+                    parts.append(str(chunk))
+            elif item and str(item).strip().lower() != "latex":
+                parts.append(str(item))
+        return "\n\n".join(parts)
+    if isinstance(value, dict):
+        return str(value.get("content") or value.get("text") or value.get("latex") or "")
+    return str(value)
+
+
+def _coerce_ocr_fields(parsed: dict) -> dict:
+    """Normalize varying OCR JSON shapes into text/latex/confidence."""
+    if not isinstance(parsed, dict):
+        text = _stringify_ocr_chunk(parsed)
+        return {"text": text, "latex": text, "confidence": None}
+
+    if "text" not in parsed and "pages" in parsed:
+        parts: list[str] = []
+        pages = parsed.get("pages") or []
+        if isinstance(pages, list):
+            for page in pages:
+                if isinstance(page, dict):
+                    chunk = page.get("text") or page.get("latex") or page.get("content") or ""
+                    if chunk:
+                        parts.append(_stringify_ocr_chunk(chunk))
+                elif page:
+                    parts.append(_stringify_ocr_chunk(page))
+        parsed["text"] = "\n\n".join(parts)
+
+    if "text" in parsed:
+        parsed["text"] = _stringify_ocr_chunk(parsed["text"])
+    if "latex" in parsed:
+        parsed["latex"] = _stringify_ocr_chunk(parsed["latex"])
+
+    if not str(parsed.get("latex") or "").strip():
+        parsed["latex"] = parsed.get("text", "")
+
+    if not str(parsed.get("text") or "").strip():
+        parsed["text"] = parsed.get("latex", "")
+
+    confidence = parsed.get("confidence")
+    if confidence is not None:
+        try:
+            parsed["confidence"] = float(confidence)
+        except (TypeError, ValueError):
+            parsed["confidence"] = None
+
+    return parsed
+
+
 def _parse_ocr_response(payload: dict) -> OcrFileResult:
     """Extract JSON OCR result from Azure Responses API payload."""
     if "output" in payload:
@@ -108,18 +169,24 @@ def _parse_ocr_response(payload: dict) -> OcrFileResult:
                     if content.get("type") == "output_text":
                         text = content.get("text", "")
                         try:
-                            parsed = json.loads(text)
+                            parsed = _coerce_ocr_fields(json.loads(text))
                             return OcrFileResult.model_validate(parsed)
-                        except json.JSONDecodeError:
-                            return OcrFileResult(text=text, latex=text, confidence=None)
+                        except (json.JSONDecodeError, ValidationError):
+                            fallback = _coerce_ocr_fields(
+                                {"text": text, "latex": text, "confidence": None}
+                            )
+                            return OcrFileResult.model_validate(fallback)
 
     if "choices" in payload:
         message = payload["choices"][0]["message"]["content"]
         try:
-            parsed = json.loads(message)
+            parsed = _coerce_ocr_fields(json.loads(message))
             return OcrFileResult.model_validate(parsed)
-        except (json.JSONDecodeError, KeyError, IndexError):
-            return OcrFileResult(text=str(message), latex=str(message), confidence=None)
+        except (json.JSONDecodeError, KeyError, IndexError, ValidationError):
+            fallback = _coerce_ocr_fields(
+                {"text": str(message), "latex": str(message), "confidence": None}
+            )
+            return OcrFileResult.model_validate(fallback)
 
     raise RuntimeError("Unexpected OCR API response format")
 

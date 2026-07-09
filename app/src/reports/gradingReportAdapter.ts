@@ -37,7 +37,7 @@ export function toCandidateMarkResult(
           evidence: weakness.evidence ?? '',
           remediation: weakness.remediation ?? '',
         })),
-        improvementFocus: data.report!.improvementFocus,
+        improvementFocus: item.improvementFocus ?? data.report!.improvementFocus,
       },
       message: item.feedback,
     })),

@@ -12,15 +12,18 @@ function ReleasedReportActions({
   assignmentId,
   studentId,
   studentName,
+  gradingStatus,
 }: {
   classId: string;
   assignmentId: string;
   studentId: string;
   studentName: string;
+  gradingStatus?: string | null;
 }) {
   const result = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    enabled: gradingStatus === 'COMPLETED',
     retry: false,
   });
 
@@ -34,6 +37,9 @@ function ReleasedReportActions({
         studentId={studentId}
         studentName={studentName}
       />
+      {!result.data.releasedAt ? (
+        <span className="student-results-report-actions__hint">Full report pending teacher release</span>
+      ) : null}
     </div>
   );
 }
@@ -73,7 +79,7 @@ export default function ClassResultsPage() {
         <section className="student-results-profile">
           <span className="student-class-hub__eyebrow">Student profile</span>
           <h2>{firstName}</h2>
-          <p>Full graded reports appear here after your teacher releases them.</p>
+          <p>Download graded PDFs as soon as grading completes. Full reports appear after your teacher releases them.</p>
         </section>
 
         <section className="student-results-reports">
@@ -98,10 +104,11 @@ export default function ClassResultsPage() {
                     submittedAt={assignment.submission?.submittedAt ?? null}
                     title={assignment.title}
                   />
-                  {assignment.submission?.releasedToStudentAt ? (
+                  {assignment.submission?.gradingStatus === 'COMPLETED' ? (
                     <ReleasedReportActions
                       assignmentId={assignment.id}
                       classId={classId}
+                      gradingStatus={assignment.submission?.gradingStatus}
                       studentId={me.data?.id ?? 'student'}
                       studentName={me.data?.name ?? 'Student'}
                     />

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import MathText from '../../components/MathText';
 import StudentAssignmentQuestions from '../../components/student/StudentAssignmentQuestions';
 import { StudentGradingReportPanel } from '../../components/student/StudentGradingReportPanel';
+import { StudentGradingProgressModal } from '../../components/student/StudentGradingProgressModal';
 import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
 import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult, submitStudentAssignment } from '../../lib/queries';
 import { openFileUrl } from '../../lib/utils';
@@ -34,6 +35,7 @@ export default function ClassHomeworkAttemptPage() {
   const [pages, setPages] = useState<PhotoPage[]>([]);
   const [fileError, setFileError] = useState('');
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showGradingModal, setShowGradingModal] = useState(false);
 
   const portal = useQuery({
     queryKey: ['student-class-portal', classId],
@@ -59,18 +61,36 @@ export default function ClassHomeworkAttemptPage() {
   const gradingResult = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
-    enabled: released,
+    enabled: gradingComplete || released,
     retry: false,
   });
 
   useEffect(() => {
-    if (!gradingInProgress && !released) return undefined;
+    if (!gradingInProgress && !gradingComplete && !released) return undefined;
     const timer = window.setInterval(() => {
       void portal.refetch();
-      void qc.invalidateQueries({ queryKey: ['student-grading-result', classId, assignmentId] });
+      if (gradingComplete || released) {
+        void qc.invalidateQueries({ queryKey: ['student-grading-result', classId, assignmentId] });
+      }
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [assignmentId, classId, gradingInProgress, portal, qc, released]);
+  }, [assignmentId, classId, gradingComplete, gradingInProgress, portal, qc, released]);
+
+  useEffect(() => {
+    if (gradingInProgress) {
+      setShowGradingModal(true);
+    }
+  }, [gradingInProgress]);
+
+  useEffect(() => {
+    if (!showGradingModal) return undefined;
+    if (gradingFailed) return undefined;
+    if (gradingComplete && released) {
+      const timer = window.setTimeout(() => setShowGradingModal(false), 1800);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [gradingComplete, gradingFailed, released, showGradingModal]);
 
   useEffect(() => {
     if (!released) return;
@@ -96,6 +116,7 @@ export default function ClassHomeworkAttemptPage() {
       return submitStudentAssignment(classId, assignmentId, formData);
     },
     onSuccess: async () => {
+      setShowGradingModal(true);
       await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
       document.getElementById('student-grading-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -165,7 +186,7 @@ export default function ClassHomeworkAttemptPage() {
     navigate(`/app/classes/${classId}/homework`);
   };
 
-  const canSubmit = Boolean(pdfFile || pages.length) && !fileError && !submitted;
+  const canSubmit = Boolean(pdfFile || pages.length) && !fileError && !gradingInProgress;
 
   if (!assignment) {
     return (
@@ -228,7 +249,7 @@ export default function ClassHomeworkAttemptPage() {
                   : gradingInProgress
                   ? 'Your answer sheet was received. AI grading is in progress.'
                   : gradingComplete && !released
-                    ? 'Grading is complete. Your teacher will release the full report soon.'
+                    ? 'Grading is complete. You can download your graded PDF below. Your teacher will release the full report soon.'
                     : released
                       ? 'Your graded report is ready below.'
                       : 'Your answer sheet was received. Your teacher will release results after review.'}
@@ -250,6 +271,23 @@ export default function ClassHomeworkAttemptPage() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              ) : null}
+
+              {gradingComplete && !released && gradingResult.data?.report ? (
+                <div className="student-attempt-graded-report student-attempt-graded-report--download">
+                  <div className="student-attempt-graded-report__head">
+                    <h3>Graded PDF ready</h3>
+                    <DownloadGradingReportButton
+                      label="Download PDF"
+                      result={gradingResult.data}
+                      studentId={me.data?.id ?? 'student'}
+                      studentName={me.data?.name ?? 'Student'}
+                    />
+                  </div>
+                  <p className="student-grading-status">
+                    Your detailed report will appear here after your teacher releases it.
+                  </p>
                 </div>
               ) : null}
 
@@ -281,6 +319,7 @@ export default function ClassHomeworkAttemptPage() {
                   classId={classId}
                   gradingError={assignment.submission?.gradingError}
                   gradingStatus={assignment.submission?.gradingStatus}
+                  onReopenGradingProgress={gradingInProgress ? () => setShowGradingModal(true) : undefined}
                   released={false}
                 />
               )}
@@ -295,6 +334,52 @@ export default function ClassHomeworkAttemptPage() {
                   </Button>
                 ) : null}
               </div>
+
+              {!gradingInProgress ? (
+                <div className="student-attempt-resubmit">
+                  <h3>Replace answer sheet</h3>
+                  <p>Upload your PDF or photos again to re-run AI grading with your latest file.</p>
+
+                  <textarea
+                    className="student-assignment-card__textarea"
+                    onChange={(event) => setAnswerText(event.target.value)}
+                    placeholder="Optional note for your teacher"
+                    value={answerText}
+                  />
+
+                  <div className="student-attempt-submit__modes">
+                    <label className="student-upload-row">
+                      <span className="student-upload-chip"><FileUp size={14} /> Upload PDF</span>
+                      <input accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handlePdfChange} type="file" />
+                    </label>
+
+                    <label className="student-upload-row">
+                      <span className="student-upload-chip"><Camera size={14} /> Add photo pages</span>
+                      <input
+                        accept="image/*"
+                        capture="environment"
+                        multiple
+                        onChange={handlePhotoChange}
+                        type="file"
+                      />
+                    </label>
+                  </div>
+
+                  {pdfFile ? (
+                    <div className="student-attempt-file-row">
+                      <Badge variant="outline">{pdfFile.name}</Badge>
+                      <button onClick={() => setPdfFile(null)} type="button"><Trash2 size={14} /></button>
+                    </div>
+                  ) : null}
+
+                  {fileError ? <div className="student-assignment-card__error">{fileError}</div> : null}
+                  {submit.isError ? <div className="student-assignment-card__error">Submission failed. Try again.</div> : null}
+
+                  <Button disabled={!canSubmit || submit.isPending} onClick={() => submit.mutate()} type="button">
+                    {submit.isPending ? 'Uploading…' : 'Replace answer sheet'}
+                  </Button>
+                </div>
+              ) : null}
             </>
           ) : (
             <>
@@ -366,6 +451,15 @@ export default function ClassHomeworkAttemptPage() {
           )}
         </section>
       </div>
+
+      <StudentGradingProgressModal
+        gradingError={assignment?.submission?.gradingError}
+        gradingStatus={assignment?.submission?.gradingStatus}
+        onContinueInBackground={() => setShowGradingModal(false)}
+        open={showGradingModal && (gradingInProgress || gradingFailed || (gradingComplete && !released))}
+        questionCount={assignment?.questions?.length ?? null}
+        released={released}
+      />
 
       {showExitConfirm ? (
         <div className="student-attempt-dialog" role="dialog" aria-modal="true">

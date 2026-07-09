@@ -11,6 +11,7 @@ export function StudentGradingReportPanel({
   gradingStatus,
   gradingError,
   compact = false,
+  onReopenGradingProgress,
 }: {
   classId: string;
   assignmentId: string;
@@ -18,6 +19,7 @@ export function StudentGradingReportPanel({
   gradingStatus?: string | null;
   gradingError?: string | null;
   compact?: boolean;
+  onReopenGradingProgress?: () => void;
 }) {
   const result = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
@@ -39,8 +41,13 @@ export function StudentGradingReportPanel({
 
   if (gradingStatus === 'QUEUED' || gradingStatus === 'PROCESSING') {
     return (
-      <div className="student-grading-status">
-        AI is grading your work. This usually takes a minute — stay on this page or check back shortly.
+      <div className="student-grading-status student-grading-status--inline">
+        <p>AI is grading your work. This usually takes about a minute.</p>
+        {onReopenGradingProgress ? (
+          <button className="student-grading-status__reopen" onClick={onReopenGradingProgress} type="button">
+            View live grading progress
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -49,7 +56,7 @@ export function StudentGradingReportPanel({
     if (gradingStatus === 'COMPLETED') {
       return (
         <div className="student-grading-status">
-          Grading is complete. Your teacher will release the full report soon.
+          Grading is complete. You can download your graded PDF above. Your teacher will release the full report soon.
         </div>
       );
     }

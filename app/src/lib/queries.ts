@@ -457,13 +457,19 @@ export type ClassAnnouncement = {
 export type TeacherStudentAnalytics = {
   student: { id: string; name: string; email: string; gradeLevel: string | null };
   assignments: Array<{
+    submissionId: string;
     assignmentId: string;
     title: string;
     dueAt: string | null;
     status: string;
+    gradingStatus: string;
     submittedAt: string | null;
+    gradedAt: string | null;
+    releasedToStudentAt: string | null;
     marksScored: number | null;
     maxMarks: number | null;
+    gradingSummary: import('../types/grading').GradingSummary | null;
+    hasFullReport: boolean;
     answerCopies: Array<{
       id: string;
       kind: string;
@@ -471,8 +477,6 @@ export type TeacherStudentAnalytics = {
       fileName: string | null;
       mimeType?: string | null;
       sizeBytes?: number | null;
-      textContent: string | null;
-      ocrText: string | null;
     }>;
   }>;
   masteryAttempts: Array<{
@@ -841,6 +845,7 @@ export type TeacherSubmissionGradingResult = StudentGradingResult & {
   gradedAt: string | null;
   releasedToStudentAt: string | null;
   autoReleaseGrades: boolean;
+  gradingSummary: import('../types/grading').GradingSummary | null;
   briefReport: string | null;
   gradingError: string | null;
   answerCopies: Array<{
@@ -875,9 +880,6 @@ export const releaseSubmissionGradesBulk = (
     submissionIds,
   });
 
-export const regradeSubmission = (classId: string, assignmentId: string, submissionId: string) =>
-  post(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/regrade`, {});
-
 export type StudentGradingResult = {
   assignmentTitle: string;
   releasedAt: string | null;
@@ -911,6 +913,7 @@ export type StudentGradingResult = {
         remediation?: string;
       }>;
       confidence?: number | null;
+      improvementFocus?: string;
     }>;
   } | null;
 };

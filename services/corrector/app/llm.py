@@ -8,7 +8,7 @@ from typing import TypeVar
 
 from langchain_core.messages import HumanMessage
 from langchain_openai import AzureChatOpenAI
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
@@ -27,11 +27,21 @@ class Settings(BaseSettings):
 
     azure_openai_api_key: str = ""
     azure_openai_endpoint: str = ""
-    math_ocr_deployment: str = "gpt-5.4-mini"
-    math_ocr_azure_api_version: str = "preview"
+    azure_openai_instance: str = ""
+    math_ocr_deployment: str = Field(
+        default="gpt-5.4-mini",
+        validation_alias=AliasChoices("MATH_OCR_DEPLOYMENT", "AZURE_OPENAI_VISION_DEPLOYMENT", "AZURE_OPENAI_DEPLOYMENT"),
+    )
+    math_ocr_azure_api_version: str = Field(
+        default="preview",
+        validation_alias="MATH_OCR_AZURE_API_VERSION",
+    )
     math_ocr_timeout_ms: int = 600_000
     ai_llm_provider: str = "azure-openai"
-    azure_openai_deployment: str = "gpt-5-mini"
+    azure_openai_deployment: str = Field(
+        default="gpt-5-mini",
+        validation_alias=AliasChoices("AZURE_OPENAI_CHAT_DEPLOYMENT", "AZURE_OPENAI_DEPLOYMENT"),
+    )
     ai_llm_model: str = "gpt-5-mini"
     azure_openai_api_version: str = "2024-08-01-preview"
     corrector_timeout_ms: int = 300_000
@@ -40,6 +50,18 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+def _resolved_azure_endpoint() -> str:
+    endpoint = settings.azure_openai_endpoint.strip()
+    if endpoint:
+        return endpoint.rstrip("/")
+    instance = settings.azure_openai_instance.strip()
+    if not instance:
+        return ""
+    if instance.startswith("http"):
+        return instance.rstrip("/")
+    return f"https://{instance}.openai.azure.com"
+
 
 _llm: AzureChatOpenAI | None = None
 
@@ -55,7 +77,7 @@ def get_chat_llm() -> AzureChatOpenAI:
         kwargs: dict = {
             "azure_deployment": settings.azure_openai_deployment,
             "api_version": settings.azure_openai_api_version,
-            "azure_endpoint": settings.azure_openai_endpoint,
+            "azure_endpoint": _resolved_azure_endpoint(),
             "api_key": settings.azure_openai_api_key,
         }
         if not _is_reasoning_model(settings.azure_openai_deployment):
@@ -98,9 +120,16 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
 
 
 def get_ocr_config() -> dict[str, str | int]:
+    endpoint = _resolved_azure_endpoint()
+    if not endpoint:
+        raise RuntimeError(
+            "Azure OpenAI endpoint is not configured. Set AZURE_OPENAI_ENDPOINT or AZURE_OPENAI_INSTANCE.",
+        )
+    if not settings.azure_openai_api_key:
+        raise RuntimeError("Azure OpenAI API key is not configured (AZURE_OPENAI_API_KEY).")
     return {
         "api_key": settings.azure_openai_api_key,
-        "endpoint": settings.azure_openai_endpoint.rstrip("/"),
+        "endpoint": endpoint,
         "deployment": settings.math_ocr_deployment,
         "api_version": settings.math_ocr_azure_api_version,
         "timeout_ms": settings.math_ocr_timeout_ms,

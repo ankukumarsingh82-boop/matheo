@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import type { Express } from 'express';
 import { PDFParse } from 'pdf-parse';
@@ -6,6 +7,7 @@ import { AiService } from '../../infrastructure/ai/ai.service';
 import { LlmProvider } from '../../infrastructure/ai/providers/llm.provider';
 import { MathOcrService } from '../../infrastructure/math-ocr/math-ocr.service';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
+import { filterExamHeaderQuestions, isExamHeaderPrompt } from '../assignment-grading/grading-setup.mapper';
 
 const MIN_PDF_TEXT_CHARS = 20;
 
@@ -33,7 +35,9 @@ Rules:
 - Put the question stem in body WITHOUT repeating option lines when options are listed separately
 - Split numbered items into separate questions
 - Preserve LaTeX math notation ($...$)
-- Skip headers and watermarks`;
+- Skip exam headers, titles, school names, "m.m" / max-marks lines, and watermarks — these are NOT questions
+- Do NOT emit an item for blocks like "INNOVATION MATHEMATICS", "Test (Differentiation)", school address, or mobile number lines
+- The first extracted item must be the first real math problem (usually numbered 1. in the paper)`;
 
 type RawExtracted = {
   question_number?: string | number;
@@ -53,6 +57,7 @@ export class WorksheetExtractService {
     private readonly ai: AiService,
     private readonly llm: LlmProvider,
     private readonly mathOcr: MathOcrService,
+    private readonly config: ConfigService,
   ) {}
 
   async extractQuestionsFromUpload(
@@ -126,7 +131,7 @@ export class WorksheetExtractService {
       }
 
       this.logger.log(`PDF "${sourceFile}" has little text — using vision/OCR extraction`);
-      return this.extractFromScannedPdf(parser, buffer, sourceFile, userId, pageCount);
+      return this.extractFromScannedPdf(buffer, sourceFile, userId);
     } finally {
       await parser.destroy();
     }
@@ -163,11 +168,9 @@ export class WorksheetExtractService {
   }
 
   private async extractFromScannedPdf(
-    parser: PDFParse,
     buffer: Buffer,
     sourceFile: string,
     userId: string,
-    pageCount: number,
   ): Promise<RawExtracted[]> {
     const ocrText = await this.tryOcrPdfText(buffer, sourceFile);
     if (ocrText.length >= MIN_PDF_TEXT_CHARS) {
@@ -177,10 +180,25 @@ export class WorksheetExtractService {
         this.logger.warn(
           `LLM parse of OCR text failed for ${sourceFile}: ${error instanceof Error ? error.message : error}`,
         );
+        const heuristic = this.extractHeuristicFromText(ocrText);
+        if (heuristic.length) {
+          this.logger.log(`Using heuristic extraction from OCR text for ${sourceFile}`);
+          return heuristic;
+        }
       }
     }
 
-    return this.extractFromPdfPageScreenshots(parser, sourceFile, userId, pageCount);
+    try {
+      return await this.extractViaCorrector(buffer, sourceFile);
+    } catch (error) {
+      this.logger.warn(
+        `Corrector extraction failed for ${sourceFile}: ${error instanceof Error ? error.message : error}`,
+      );
+    }
+
+    throw new Error(
+      'Could not extract questions from this scanned PDF. Ensure the corrector service is running (docker compose up corrector) and Azure OpenAI vision is configured.',
+    );
   }
 
   private async tryOcrPdfText(buffer: Buffer, sourceFile: string): Promise<string> {
@@ -199,35 +217,50 @@ export class WorksheetExtractService {
     }
   }
 
-  private async extractFromPdfPageScreenshots(
-    parser: PDFParse,
-    sourceFile: string,
-    userId: string,
-    pageCount: number,
-  ): Promise<RawExtracted[]> {
-    const limit = Math.min(Math.max(pageCount, 1), MAX_PAGES);
-    const shots = await parser.getScreenshot({ first: limit, scale: 1.5 });
-    const pages = shots.pages ?? [];
-    if (!pages.length) {
-      throw new Error('Could not render this PDF for vision extraction.');
-    }
+  private correctorBaseUrl(): string {
+    return (this.config.get<string>('corrector.url') ?? 'http://127.0.0.1:8030').replace(/\/$/, '');
+  }
 
-    const merged: RawExtracted[] = [];
-    for (const page of pages) {
-      if (!page.data?.length) continue;
-      const pageQuestions = await this.extractFromImage(
-        Buffer.from(page.data),
-        'image/png',
-        `${sourceFile} (page ${page.pageNumber})`,
-        userId,
-      );
-      merged.push(...pageQuestions);
-    }
+  private async extractViaCorrector(buffer: Buffer, sourceFile: string): Promise<RawExtracted[]> {
+    const form = new FormData();
+    form.append(
+      'questionPaper',
+      new Blob([buffer], { type: PDF_MIME }),
+      sourceFile || 'upload.pdf',
+    );
+    form.set('stream', 'false');
 
-    if (!merged.length) {
-      throw new Error('No questions detected after vision extraction from this PDF.');
+    const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${this.correctorBaseUrl()}/corrector/extract-questions`, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+      const payload = await res.json() as {
+        error?: string;
+        questions?: Array<{ questionNumber?: string; question?: string }>;
+      };
+      if (!res.ok) {
+        throw new Error(payload.error ?? res.statusText);
+      }
+
+      const questions = payload.questions ?? [];
+      if (!questions.length) {
+        throw new Error('Corrector returned no questions for this file.');
+      }
+
+      return questions.map((item, index) => ({
+        question_number: item.questionNumber ?? String(index + 1),
+        body: item.question ?? '',
+        question_type: this.inferQuestionType(item.question ?? ''),
+      }));
+    } finally {
+      clearTimeout(timeout);
     }
-    return merged.slice(0, MAX_QUESTIONS);
   }
 
   private extractHeuristicFromText(text: string): RawExtracted[] {
@@ -248,6 +281,7 @@ export class WorksheetExtractService {
         };
       })
       .filter((item) => item.body.length > 10)
+      .filter((item) => !isExamHeaderPrompt(item.body))
       .slice(0, MAX_QUESTIONS);
   }
 
@@ -285,6 +319,7 @@ export class WorksheetExtractService {
         body: (item.body ?? item.stem ?? item.question ?? item.text ?? '').trim(),
       }))
       .filter((item) => item.body.length > 10)
+      .filter((item) => !isExamHeaderPrompt(item.body))
       .slice(0, MAX_QUESTIONS);
   }
 
@@ -303,7 +338,7 @@ export class WorksheetExtractService {
   }
 
   private normalizeExtracted(raw: RawExtracted[], sourceFile: string): ExtractedWorksheetQuestion[] {
-    return raw.map((item, index) => {
+    const mapped = raw.map((item, index) => {
       const options = this.resolveMcqOptions(item);
       const questionType = options.length >= 4 ? 'mcq' : (item.question_type ?? 'short_answer');
       return {
@@ -315,6 +350,7 @@ export class WorksheetExtractService {
         marks: undefined,
       };
     });
+    return filterExamHeaderQuestions(mapped);
   }
 
   private resolveMcqOptions(item: RawExtracted): Array<{ key: string; text: string }> {

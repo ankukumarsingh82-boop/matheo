@@ -27,10 +27,10 @@ export function sanitizeGradingErrorForStudent(message: string | null | undefine
 
   const lower = cleaned.toLowerCase();
   if (lower.includes('no module named') || lower.includes('econnrefused') || lower.includes('fetch failed')) {
-    return 'Grading service was temporarily unavailable. Please ask your teacher to regrade your submission.';
+    return 'Grading service was temporarily unavailable. Please contact your teacher.';
   }
   if (lower.includes('could not load') || lower.includes('not found') || lower.includes('blob')) {
-    return 'We could not read your uploaded files. Please ask your teacher to regrade your submission.';
+    return 'We could not read your uploaded files. Please contact your teacher or try submitting again.';
   }
   if (lower.includes('deployment') && lower.includes('not found')) {
     return 'Grading AI is not configured correctly. Please contact your teacher.';

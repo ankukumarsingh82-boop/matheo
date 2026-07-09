@@ -8,6 +8,7 @@ from app.schemas import (
 )
 from app.utils import (
     dedupe_text,
+    is_title_or_header_question,
     normalize_extraction,
     normalize_question_number,
     validate_question_only_setup,
@@ -55,6 +56,19 @@ def test_validate_question_only_setup():
         marks=[QuestionMarks(questionNumber="1", maxMarks=3)],
     )
     validate_question_only_setup(setup)
+
+
+def test_mcq_questions_are_not_treated_as_headers():
+    mcq = ExtractedQuestion(
+        questionNumber="2",
+        questionLabel="Q2",
+        question=(
+            "If x = a cos^3 t, y = a sin^3 t, then dy/dx at t = 3pi/4 is:\n"
+            "    (a) -1    (b) -1/sqrt(3)"
+        ),
+        confidence=1,
+    )
+    assert is_title_or_header_question(mcq) is False
 
 
 def test_validate_question_only_setup_rejects_zero_marks():

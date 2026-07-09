@@ -9,7 +9,7 @@ import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CorrectorService } from './corrector.service';
 import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport, buildRichStudentReportFromGrades } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
-import { questionNumberForWorksheetQuestion } from './grading-setup.mapper';
+import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
 
@@ -40,11 +40,12 @@ export class AssignmentGradingService {
     });
     if (!submission) throw new NotFoundException('Submission not found');
 
-    const setup = submission.assignment.gradingSetup as CorrectorGradingSetup | null;
-    if (!setup || !submission.assignment.gradingEnabled) {
+    const rawSetup = submission.assignment.gradingSetup as CorrectorGradingSetup | null;
+    if (!rawSetup || !submission.assignment.gradingEnabled) {
       this.logger.warn(`Grading skipped for submission ${submission.id} — no setup`);
       return;
     }
+    const { setup, questionNumberMap } = sanitizeGradingSetup(rawSetup);
 
     await this.prisma.assignmentSubmission.update({
       where: { id: submission.id },
@@ -72,18 +73,24 @@ export class AssignmentGradingService {
       );
       const hasAnswerKey = (submission.assignment.worksheetDraft?.questions ?? []).some((q) => q.answer);
 
-      const perQuestion: PerQuestionMarking[] = result.items.map((item) => ({
-        questionNumber: item.questionNumber,
-        awardedMarks: item.marking.awardedMarks,
-        maxMarks: item.marking.totalMarks,
-        markingRationale: item.marking.markingRationale,
-        overallFeedback: item.marking.overallFeedback,
-        strengths: item.marking.strengths,
-        conceptualWeaknesses: item.marking.conceptualWeaknesses,
-        improvementFocus: item.marking.improvementFocus,
-        confidence: item.extracted.extractionConfidence ?? null,
-        needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
-      }));
+      const perQuestion: PerQuestionMarking[] = result.items.map((item) => {
+        const worksheetNumber = questionNumberMap.get(item.questionNumber) ?? item.questionNumber;
+        return {
+          questionNumber: worksheetNumber,
+          awardedMarks: item.marking.awardedMarks,
+          maxMarks: item.marking.totalMarks,
+          prompt: item.question,
+          studentWork: item.extracted.studentWork,
+          extractedAnswer: item.extracted.studentAnswer,
+          markingRationale: item.marking.markingRationale,
+          overallFeedback: item.marking.overallFeedback,
+          strengths: item.marking.strengths,
+          conceptualWeaknesses: item.marking.conceptualWeaknesses,
+          improvementFocus: item.marking.improvementFocus,
+          confidence: item.extracted.extractionConfidence ?? null,
+          needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+        };
+      });
 
       const { summary, studentReport } = buildGradingSummary({
         studentName: submission.student.name ?? 'Student',
@@ -97,12 +104,13 @@ export class AssignmentGradingService {
       await this.prisma.$transaction(async (tx) => {
         await tx.assignmentQuestionGrade.deleteMany({ where: { submissionId: submission.id } });
         for (const item of result.items) {
-          const worksheetQuestion = questionByNumber.get(item.questionNumber);
+          const worksheetNumber = questionNumberMap.get(item.questionNumber) ?? item.questionNumber;
+          const worksheetQuestion = questionByNumber.get(worksheetNumber);
           await tx.assignmentQuestionGrade.create({
             data: {
               submissionId: submission.id,
               worksheetQuestionId: worksheetQuestion?.id,
-              questionNumber: item.questionNumber,
+              questionNumber: worksheetNumber,
               prompt: item.question,
               maxMarks: item.marking.totalMarks,
               awardedMarks: item.marking.awardedMarks,

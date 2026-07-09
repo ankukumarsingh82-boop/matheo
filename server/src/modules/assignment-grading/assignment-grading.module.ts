@@ -6,18 +6,23 @@ import { CorrectorService, ASSIGNMENT_GRADING_QUEUE } from './corrector.service'
 import { AssignmentGradingQueueService } from './assignment-grading-queue.service';
 import { AssignmentGradingProcessor } from './assignment-grading.processor';
 import { AssignmentGradingService } from './assignment-grading.service';
+import { AssignmentGradingRecoveryService } from './assignment-grading-recovery.service';
+
+const useInlineGrading = process.env.REDIS_MOCK === 'true';
 
 @Module({
   imports: [
-    BullQueueModule,
     StorageModule,
-    BullModule.registerQueue({ name: ASSIGNMENT_GRADING_QUEUE }),
+    ...(useInlineGrading
+      ? []
+      : [BullQueueModule, BullModule.registerQueue({ name: ASSIGNMENT_GRADING_QUEUE })]),
   ],
   providers: [
     CorrectorService,
     AssignmentGradingQueueService,
-    AssignmentGradingProcessor,
     AssignmentGradingService,
+    AssignmentGradingRecoveryService,
+    ...(useInlineGrading ? [] : [AssignmentGradingProcessor]),
   ],
   exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService],
 })

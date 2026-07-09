@@ -45,7 +45,6 @@ def map_questions_to_answers(
     ocr_slices: dict[str, str] | None = None,
 ) -> list[MatchedQuestionAnswer]:
     slices = ocr_slices or {}
-    used_answer_keys: set[str] = set()
     matched: list[MatchedQuestionAnswer] = []
 
     for index, question in enumerate(setup.questions):
@@ -58,7 +57,6 @@ def map_questions_to_answers(
         max_marks = _marks_for_question(setup, question.questionNumber)
 
         if answer is not None:
-            used_answer_keys.add(normalize_question_number(answer.questionNumber))
             has_work = bool(
                 (answer.studentWork and answer.studentWork.strip())
                 or (answer.studentAnswer and answer.studentAnswer.strip())

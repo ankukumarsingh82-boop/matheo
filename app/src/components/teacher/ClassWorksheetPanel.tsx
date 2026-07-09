@@ -105,6 +105,12 @@ function backendMessage(error: any) {
 
 function formatExtractionError(message: string) {
   const cleaned = message.replace(/^LLM_PROVIDER_NOT_CONFIGURED:\s*/i, '').trim();
+  if (/deserialize cloned data/i.test(message)) {
+    return 'Scanned PDF rendering failed locally. Retry the upload — the backend now uses the corrector service instead.';
+  }
+  if (/corrector service is running/i.test(message)) {
+    return cleaned;
+  }
   if (/LLM_PROVIDER_NOT_CONFIGURED|AZURE_OPENAI_NOT_CONFIGURED|scanned|little readable text/i.test(message)) {
     return cleaned || 'Question extraction needs Azure OpenAI. Add AZURE_OPENAI_API_KEY and AZURE_OPENAI_INSTANCE to .env, then restart the backend.';
   }

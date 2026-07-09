@@ -4,6 +4,7 @@ from app.case_study_passage import fill_case_study_passages
 from app.llm import structured
 from app.schemas import QuestionExtractResult
 from app.utils import (
+    is_title_or_header_question,
     normalize_question_text,
     prepare_question_paper_ocr_for_extraction,
     restructure_case_studies,
@@ -45,6 +46,8 @@ Rules:
 - Do not include answer lines or solution hints — questions only.
 - Do not merge unrelated sub-questions.
 - Do not include file names or "File 1" labels in question text.
+- Do NOT create items for exam headers: school name, address, mobile number, "m.m" / max marks, or test title blocks (e.g. "INNOVATION MATHEMATICS", "Test (Differentiation)").
+- The first item must be the first actual math question (usually numbered 1. on the paper).
 
 Case Study / passage-based questions (when present):
 - The introductory passage is NOT a question. Do NOT create an item for the passage alone.
@@ -72,4 +75,11 @@ async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
 
     result.items = restructure_case_studies(result.items)
     result.items = fill_case_study_passages(result.items, cleaned_ocr)
+    result.items = [
+        item for item in result.items if not is_title_or_header_question(item)
+    ]
+    for index, item in enumerate(result.items, start=1):
+        number = str(index)
+        item.questionNumber = number
+        item.questionLabel = f"Q{number}"
     return result

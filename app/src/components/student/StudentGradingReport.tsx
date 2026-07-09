@@ -1,13 +1,123 @@
-import MathText from '../MathText';
+import CorrectorMathText from '../CorrectorMathText';
 import type { StudentGradingResult } from '../../lib/queries';
 
 type Report = NonNullable<StudentGradingResult['report']>;
+type ReportItem = Report['items'][number];
 
 const SEVERITY_CLASS: Record<string, string> = {
-  minor: 'student-grade-severity--minor',
-  moderate: 'student-grade-severity--moderate',
-  major: 'student-grade-severity--major',
+  minor: 'severity-minor',
+  moderate: 'severity-moderate',
+  major: 'severity-major',
 };
+
+function ResultCard({ item }: { item: ReportItem }) {
+  const lowConfidence = item.confidence != null && item.confidence < 0.8;
+  const studentWork = item.studentWork;
+  const studentAnswer = item.extractedAnswer;
+
+  return (
+    <article className="result-card">
+      <header>
+        <h3>Question {item.questionNumber}</h3>
+        <span className="marks">
+          {item.awardedMarks ?? 0}/{item.maxMarks} marks
+        </span>
+      </header>
+
+      {lowConfidence ? (
+        <p className="warning-banner">
+          Low extraction confidence ({Math.round((item.confidence ?? 0) * 100)}%).
+          Review the extracted answer before trusting marks.
+        </p>
+      ) : null}
+
+      {item.feedback ? (
+        <p className="banner">
+          <CorrectorMathText mode="inline" text={item.feedback} />
+        </p>
+      ) : null}
+
+      {item.prompt ? (
+        <section>
+          <h4>Problem</h4>
+          <CorrectorMathText mode="block" text={item.prompt} />
+        </section>
+      ) : null}
+
+      {studentAnswer ? (
+        <section>
+          <h4>Student answer</h4>
+          <CorrectorMathText mode="inline" text={studentAnswer} />
+        </section>
+      ) : null}
+
+      {studentWork ? (
+        <section>
+          <h4>Student work</h4>
+          <CorrectorMathText mode="block" text={studentWork} />
+        </section>
+      ) : null}
+
+      {item.markingRationale ? (
+        <section>
+          <h4>Marking rationale</h4>
+          <CorrectorMathText text={item.markingRationale} />
+        </section>
+      ) : null}
+
+      {item.strengths?.length ? (
+        <section>
+          <h4>Strengths</h4>
+          <ul>
+            {item.strengths.map((strength) => (
+              <li key={strength}>
+                <CorrectorMathText text={strength} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {item.conceptualWeaknesses?.length ? (
+        <section>
+          <h4>Conceptual weaknesses</h4>
+          <ul className="weakness-list">
+            {item.conceptualWeaknesses.map((weakness, index) => (
+              <li className="weakness-item" key={`${weakness.area}-${index}`}>
+                <div className="weakness-header">
+                  <strong>{weakness.area}</strong>
+                  <span className={`severity-badge ${SEVERITY_CLASS[weakness.severity] ?? ''}`}>
+                    {weakness.severity}
+                  </span>
+                </div>
+                <p>
+                  <CorrectorMathText text={weakness.description} />
+                </p>
+                {weakness.evidence ? (
+                  <p className="weakness-evidence">
+                    <em>Evidence:</em> <CorrectorMathText mode="inline" text={weakness.evidence} />
+                  </p>
+                ) : null}
+                {weakness.remediation ? (
+                  <p className="weakness-remediation">
+                    <em>Remediation:</em> <CorrectorMathText mode="inline" text={weakness.remediation} />
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {item.improvementFocus ? (
+        <section>
+          <h4>Improvement focus</h4>
+          <CorrectorMathText text={item.improvementFocus} />
+        </section>
+      ) : null}
+    </article>
+  );
+}
 
 export default function StudentGradingReport({
   report,
@@ -19,113 +129,32 @@ export default function StudentGradingReport({
   compact?: boolean;
 }) {
   return (
-    <div className={`student-grading-report${compact ? ' student-grading-report--compact' : ''}`}>
-      <div className="student-grading-report__summary">
-        <div className="student-grading-report__score">
-          {report.scoreEarned} / {report.scorePossible}
-          <span className="student-grading-report__band">{report.letterBand}</span>
+    <div className={`student-grading-report corrector-report${compact ? ' student-grading-report--compact' : ''}`}>
+      <div className="candidate-result-header">
+        <div className="student-grading-report__summary">
+          <div className="candidate-score">
+            <span className="candidate-name">Your score</span>
+            <span className="marks">{report.scoreEarned} / {report.scorePossible} marks</span>
+          </div>
+          <p className="student-grading-report__verdict">{report.verdict}</p>
         </div>
-        <p className="student-grading-report__verdict">{report.verdict}</p>
       </div>
 
-      <div className="student-grading-report__items">
-        {report.items.map((item) => {
-          const lowConfidence = item.confidence != null && item.confidence < 0.8;
-          return (
-            <article className="student-grading-report__item" key={item.questionNumber}>
-              <header className="student-grading-report__item-head">
-                <strong>Question {item.questionNumber}</strong>
-                <span>{item.awardedMarks ?? 0}/{item.maxMarks} marks</span>
-              </header>
-
-              {lowConfidence ? (
-                <p className="student-grading-report__warning">
-                  Low extraction confidence ({Math.round((item.confidence ?? 0) * 100)}%). Ask your teacher if something looks wrong.
-                </p>
-              ) : null}
-
-              {item.feedback ? (
-                <p className="student-grading-report__feedback">
-                  <MathText text={item.feedback} />
-                </p>
-              ) : null}
-
-              {item.prompt ? (
-                <section className="student-grading-report__section">
-                  <h4>Problem</h4>
-                  <MathText text={item.prompt} />
-                </section>
-              ) : null}
-
-              {item.extractedAnswer ? (
-                <section className="student-grading-report__section">
-                  <h4>Your answer</h4>
-                  <MathText text={item.extractedAnswer} />
-                </section>
-              ) : null}
-
-              {item.studentWork ? (
-                <section className="student-grading-report__section">
-                  <h4>Your work</h4>
-                  <MathText text={item.studentWork} />
-                </section>
-              ) : null}
-
-              {item.markingRationale ? (
-                <section className="student-grading-report__section">
-                  <h4>Marking rationale</h4>
-                  <MathText text={item.markingRationale} />
-                </section>
-              ) : null}
-
-              {item.strengths?.length ? (
-                <section className="student-grading-report__section">
-                  <h4>Strengths</h4>
-                  <ul>
-                    {item.strengths.map((strength) => (
-                      <li key={strength}><MathText text={strength} /></li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-
-              {item.conceptualWeaknesses?.length ? (
-                <section className="student-grading-report__section">
-                  <h4>Areas to improve</h4>
-                  <ul className="student-grading-report__weaknesses">
-                    {item.conceptualWeaknesses.map((weakness, index) => (
-                      <li key={`${weakness.area}-${index}`}>
-                        <div className="student-grading-report__weakness-head">
-                          <strong>{weakness.area}</strong>
-                          <span className={`student-grade-severity ${SEVERITY_CLASS[weakness.severity] ?? ''}`}>
-                            {weakness.severity}
-                          </span>
-                        </div>
-                        <MathText text={weakness.description} />
-                        {weakness.remediation ? (
-                          <p className="student-grading-report__remediation">
-                            <MathText text={weakness.remediation} />
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </article>
-          );
-        })}
+      <div className="candidate-items">
+        {report.items.map((item) => (
+          <ResultCard item={item} key={item.questionNumber} />
+        ))}
       </div>
 
       {report.improvementFocus ? (
         <p className="student-grading-report__focus">
-          <strong>Next step:</strong> <MathText text={report.improvementFocus} />
+          <strong>Next step:</strong> <CorrectorMathText mode="inline" text={report.improvementFocus} />
         </p>
       ) : null}
 
       {teacherNote ? (
         <div className="student-note-banner">
-          <MathText text={teacherNote} />
+          <CorrectorMathText text={teacherNote} />
         </div>
       ) : null}
     </div>

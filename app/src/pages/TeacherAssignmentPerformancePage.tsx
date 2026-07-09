@@ -54,9 +54,14 @@ export default function TeacherAssignmentPerformancePage() {
             <h1>{assignment?.title ?? 'Class performance'}</h1>
             <p className="teacher-muted">Read-only results for this published worksheet.</p>
           </div>
-          <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}`}>
-            Back to class hub
-          </Link>
+          <div className="teacher-action-group">
+            <Link className="teacher-button" to={`/app/teacher/classes/${classId}/assignments/${assignmentId}/grading`}>
+              Open grading hub
+            </Link>
+            <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}`}>
+              Back to class hub
+            </Link>
+          </div>
         </div>
 
         <div className="teacher-summary-grid">
