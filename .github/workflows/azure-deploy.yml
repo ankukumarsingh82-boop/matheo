@@ -357,7 +357,9 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
             --set-env-vars \
-              AZURE_OPENAI_DEPLOYMENT=gpt-5.4-mini \
+              AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-5-mini \
+              AZURE_OPENAI_API_VERSION=2024-08-01-preview \
+              AI_LLM_MODEL=gpt-5-mini \
               MATH_OCR_DEPLOYMENT=gpt-5.4-mini \
               MATH_OCR_AZURE_API_VERSION=preview \
               MATH_OCR_TIMEOUT_MS=600000 \

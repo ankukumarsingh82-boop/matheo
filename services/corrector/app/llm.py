@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     azure_openai_instance: str = ""
     math_ocr_deployment: str = Field(
         default="gpt-5.4-mini",
-        validation_alias=AliasChoices("MATH_OCR_DEPLOYMENT", "AZURE_OPENAI_VISION_DEPLOYMENT", "AZURE_OPENAI_DEPLOYMENT"),
+        validation_alias=AliasChoices("MATH_OCR_DEPLOYMENT", "AZURE_OPENAI_VISION_DEPLOYMENT"),
     )
     math_ocr_azure_api_version: str = Field(
         default="preview",

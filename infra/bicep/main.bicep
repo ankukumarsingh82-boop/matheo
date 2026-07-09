@@ -257,6 +257,18 @@ resource aoaiGpt54Mini 'Microsoft.CognitiveServices/accounts/deployments@2024-10
   }
 }
 
+resource aoaiGpt5Mini 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
+  parent: aoai
+  name: 'gpt-5-mini'
+  sku: { name: 'GlobalStandard', capacity: 10 }
+  properties: {
+    model: { format: 'OpenAI', name: 'gpt-5-mini', version: '2025-08-07' }
+  }
+  dependsOn: [
+    aoaiGpt54Mini
+  ]
+}
+
 resource aoaiEmbedding 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = if (provisionAzureOpenAi) {
   parent: aoai
   name: 'text-embedding-ada-002'
@@ -638,6 +650,9 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'MATH_OCR_DEPLOYMENT', value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
             { name: 'MATH_OCR_TIMEOUT_MS', value: '600000' }
+            { name: 'AZURE_OPENAI_CHAT_DEPLOYMENT', value: 'gpt-5-mini' }
+            { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
+            { name: 'AZURE_OPENAI_API_VERSION', value: '2024-08-01-preview' }
             { name: 'PYTHONUNBUFFERED', value: '1' }
           ])
           probes: [
