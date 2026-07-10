@@ -7,6 +7,7 @@ import {
 import { normalizeConfidencePair } from '../../common/utils/confidence-scale.util';
 import { GradingService } from '../grading/grading.service';
 import { ErrorType } from '@prisma/client';
+import { ATTEMPT_OBSERVATION_SCHEMA } from '../memory/memory-capture.util';
 
 /**
  * AttemptsRepository — Attempt 1 row 저장 + WrongNote upsert + 이벤트 페이로드 구성.
@@ -132,6 +133,21 @@ export class AttemptsRepository {
     });
     const tenantId = user?.tenantId ?? null;
 
+    const performanceRatio =
+      typeof dto.performanceRatio === 'number'
+        ? Math.max(0, Math.min(1, dto.performanceRatio))
+        : isCorrect
+          ? 1
+          : 0;
+    const extractionConfidence =
+      typeof dto.extractionConfidence === 'number'
+        ? Math.max(0, Math.min(1, dto.extractionConfidence))
+        : null;
+    const observationPayload =
+      dto.observationPayload && typeof dto.observationPayload === 'object'
+        ? dto.observationPayload
+        : null;
+
     const attempt = await this.prisma.attempt.create({
       data: {
         userId,
@@ -165,6 +181,12 @@ export class AttemptsRepository {
           typeof dto.answerChangedCount === 'number' ? Math.max(0, dto.answerChangedCount) : 0,
         skipped: dto.skipped === true,
         markedForReview: dto.markedForReview === true,
+        performanceRatio,
+        extractionConfidence,
+        observationSchemaVersion: observationPayload ? ATTEMPT_OBSERVATION_SCHEMA : null,
+        observationPayload: observationPayload ?? undefined,
+        assignmentSubmissionId: dto.assignmentSubmissionId ?? null,
+        worksheetQuestionId: dto.worksheetQuestionId ?? null,
       },
     });
 
@@ -203,6 +225,10 @@ export class AttemptsRepository {
       conceptIds,
       conceptTags: conceptCodes.map((c) => c.code), // 명세서 §1-2
       difficultyLevel: problem.difficultyLevel, // 명세서 §1-2
+      performanceRatio,
+      extractionConfidence,
+      observationPayload,
+      deviceType,
     });
   }
 }

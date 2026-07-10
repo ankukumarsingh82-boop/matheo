@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AnswerCopyKind, Prisma } from '@prisma/client';
 import { ConceptResolverService } from '../../common/curriculum/concept-resolver.service';
-import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
-import { EmbeddingProvider } from '../../infrastructure/ai/providers/embedding.provider';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { EvidenceService } from '../evidence/evidence.service';
-import { LearningEventsService } from '../learning-events/learning-events.service';
+import { versionedPayload, versionedMetadata } from './memory-payload.util';
+import { wrapAnswerCopyMetadata } from './memory-capture.util';
+import { LearningCaptureOrchestrator } from './learning-capture.orchestrator';
 
 type CorrectorMarkResponse = {
   answer?: string;
@@ -29,11 +29,10 @@ export class CorrectorCaptureService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly events: LearningEventsService,
+    private readonly orchestrator: LearningCaptureOrchestrator,
     private readonly evidence: EvidenceService,
     private readonly conceptResolver: ConceptResolverService,
     private readonly storage: StorageService,
-    private readonly embedding: EmbeddingProvider,
   ) {}
 
   async afterCorrectorMark(input: {
@@ -47,6 +46,7 @@ export class CorrectorCaptureService {
     files?: Express.Multer.File[];
     source?: 'live' | 'offline';
     ocrConfidence?: number | null;
+    questionNumber?: string | number | null;
   }) {
     const source = input.source ?? 'live';
     const conceptIds = await this.resolveConceptIds(input);
@@ -58,79 +58,103 @@ export class CorrectorCaptureService {
       this.hasConceptualIssue(input.response),
     );
 
-    const uploadEvent = await this.events.emit({
+    await this.orchestrator.captureStudentLearningEvent({
       userId: input.userId,
+      source: 'corrector',
       eventType: 'corrector.solution_uploaded',
       entityType: 'attempt',
       entityId: input.attemptId,
-      payload: {
+      rawPayload: versionedPayload('learningEventPayload', {
         source,
         problemId: input.problemId,
         fileCount: input.files?.length ?? 0,
         ocrConfidence: input.ocrConfidence ?? null,
         questionLength: input.question.length,
         workLength: input.studentAnswer.length,
-      },
+        questionNumber: input.questionNumber ?? null,
+      }),
+      idempotencyKey: `corrector-upload:${input.attemptId}`,
     });
 
-    const markedEvent = await this.events.emit({
+    const { event: markedEvent } = await this.orchestrator.captureStudentLearningEvent({
       userId: input.userId,
+      source: 'corrector',
       eventType: 'corrector.marked',
       entityType: 'attempt',
       entityId: input.attemptId,
-      payload: {
+      conceptId: conceptIds[0] ?? null,
+      rawPayload: versionedPayload('learningEventPayload', {
         isStudentCorrect: input.response.isStudentCorrect ?? null,
         conceptCodes: input.response.detected?.conceptCodes ?? [],
         errorCodes,
         lostMarks,
         mistakeDiagnosis: input.response.mistakeDiagnosis ?? null,
-      },
+      }),
+      structured: conceptIds.length
+        ? {
+            evidence: {
+              userId: input.userId,
+              conceptId: conceptIds[0],
+              evidenceType: 'notebook_upload',
+              signal,
+              summary: this.buildSummary(input.response, signal),
+              sourceEntityType: 'attempt',
+              sourceEntityId: input.attemptId,
+              metadata: versionedMetadata('correctorMarking', {
+                stepwiseMarking: input.response.stepwiseMarking ?? null,
+                mistakeDiagnosis: input.response.mistakeDiagnosis ?? null,
+                isStudentCorrect: input.response.isStudentCorrect ?? null,
+              }),
+            },
+            embedding: input.response.mistakeDiagnosis?.trim()
+              ? {
+                  content: input.response.mistakeDiagnosis.trim(),
+                  chunkType: 'corrector_diagnosis',
+                  conceptId: conceptIds[0] ?? null,
+                }
+              : undefined,
+          }
+        : undefined,
+      idempotencyKey: `corrector-marked:${input.attemptId}`,
     });
 
-    if (conceptIds.length) {
-      const summary = this.buildSummary(input.response, signal);
-      await this.evidence.writeForConcepts(input.userId, conceptIds, {
+    if (conceptIds.length > 1) {
+      await this.evidence.writeForConcepts(input.userId, conceptIds.slice(1), {
         evidenceType: 'notebook_upload',
         signal,
-        summary,
+        summary: this.buildSummary(input.response, signal),
         sourceEventId: markedEvent.id,
         sourceEntityType: 'attempt',
         sourceEntityId: input.attemptId,
-        metadata: {
+        metadata: versionedMetadata('correctorMarking', {
           stepwiseMarking: input.response.stepwiseMarking ?? null,
           mistakeDiagnosis: input.response.mistakeDiagnosis ?? null,
           isStudentCorrect: input.response.isStudentCorrect ?? null,
-        },
+        }),
       });
     }
 
     if (input.files?.length) {
-      await this.persistAnswerCopies(input.userId, input.attemptId, input.files, input.studentAnswer);
+      await this.persistAnswerCopies(
+        input.userId,
+        input.attemptId,
+        input.files,
+        input.studentAnswer,
+        input.questionNumber ?? null,
+      );
     }
 
-    const diagnosis = input.response.mistakeDiagnosis?.trim();
-    if (diagnosis && diagnosis.length > 20) {
-      await this.embedStudentChunk({
-        userId: input.userId,
-        content: diagnosis,
-        chunkType: 'corrector_diagnosis',
-        sourceEventId: markedEvent.id,
-        conceptId: conceptIds[0] ?? null,
-      }).catch((err) => {
-        this.logger.warn(`Corrector diagnosis embed skipped: ${(err as Error).message}`);
-      });
-    }
-
-    return { uploadEventId: uploadEvent.id, markedEventId: markedEvent.id };
+    return { markedEventId: markedEvent.id };
   }
 
   async emitUploadStarted(userId: string, fileCount: number, source: 'live' | 'offline' = 'live') {
-    return this.events.emit({
+    return this.orchestrator.captureStudentLearningEvent({
       userId,
+      source: 'corrector',
       eventType: 'corrector.upload_started',
       entityType: 'corrector_session',
       entityId: userId,
-      payload: { fileCount, source },
+      rawPayload: versionedPayload('learningEventPayload', { fileCount, source }),
     });
   }
 
@@ -168,6 +192,7 @@ export class CorrectorCaptureService {
     attemptId: string,
     files: Express.Multer.File[],
     ocrText: string,
+    questionNumber: string | number | null,
   ) {
     for (const [index, file] of files.entries()) {
       const buffer = file.buffer ?? Buffer.alloc(0);
@@ -195,32 +220,13 @@ export class CorrectorCaptureService {
           sizeBytes: saved.sizeBytes || file.size || null,
           ocrText: index === 0 ? ocrText : null,
           textContent: index === 0 ? ocrText : null,
-          metadata: { source: 'corrector' } as Prisma.InputJsonValue,
+          metadata: wrapAnswerCopyMetadata({
+            source: 'corrector',
+            questionNumber: questionNumber != null ? String(questionNumber) : null,
+          }) as Prisma.InputJsonValue,
         },
       });
     }
-  }
-
-  private async embedStudentChunk(input: {
-    userId: string;
-    content: string;
-    chunkType: string;
-    sourceEventId: string;
-    conceptId: string | null;
-  }) {
-    const vector = await this.embedding.embed(input.content);
-    if (!vector.length) return;
-    const literal = `[${vector.join(',')}]`;
-    await this.prisma.$executeRawUnsafe(
-      `INSERT INTO student_memory_chunks (user_id, concept_id, content, chunk_type, embedding, source_event_id)
-       VALUES ($1, $2, $3, $4, $5::vector, $6)`,
-      input.userId,
-      input.conceptId,
-      input.content,
-      input.chunkType,
-      literal,
-      input.sourceEventId,
-    );
   }
 
   private buildSummary(response: CorrectorMarkResponse, signal: string) {

@@ -10,11 +10,19 @@ import { GraphQueryService } from './graph-query.service';
 import { MemorySummarizerService } from './memory-summarizer.service';
 import { AnalyticsExportService } from './analytics-export.service';
 import { MemoryController } from './memory.controller';
+import { LearningCaptureOrchestrator } from './learning-capture.orchestrator';
+import { StudentMemoryChunkService } from './student-memory-chunk.service';
+import { AttemptCaptureService } from './attempt-capture.service';
+import { HomeworkCaptureService } from './homework-capture.service';
 
 @Module({
   imports: [LearningEventsModule, EvidenceModule, AiModule, StorageModule],
   controllers: [MemoryController],
   providers: [
+    LearningCaptureOrchestrator,
+    StudentMemoryChunkService,
+    AttemptCaptureService,
+    HomeworkCaptureService,
     CorrectorCaptureService,
     MemoryRetrievalService,
     GraphQueryService,
@@ -22,6 +30,14 @@ import { MemoryController } from './memory.controller';
     AnalyticsExportService,
     ConceptResolverService,
   ],
-  exports: [CorrectorCaptureService, MemoryRetrievalService, GraphQueryService],
+  exports: [
+    LearningCaptureOrchestrator,
+    AttemptCaptureService,
+    HomeworkCaptureService,
+    CorrectorCaptureService,
+    MemoryRetrievalService,
+    GraphQueryService,
+    StudentMemoryChunkService,
+  ],
 })
 export class MemoryModule {}

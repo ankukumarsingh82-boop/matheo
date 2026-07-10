@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { MEMORY_SCHEMA_VERSIONS } from '../../common/constants/memory-schema.constants';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { versionedMetadata } from '../memory/memory-payload.util';
 
 export type EvidenceSignal = 'supports_mastery' | 'supports_weakness' | 'neutral';
 
@@ -22,6 +24,12 @@ export class EvidenceService {
   constructor(private readonly prisma: PrismaService) {}
 
   async write(input: WriteConceptEvidenceInput) {
+    const metadata = input.metadata
+      ? typeof input.metadata.schemaVersion === 'string'
+        ? input.metadata
+        : versionedMetadata('conceptEvidenceMetadata', input.metadata)
+      : undefined;
+
     return this.prisma.conceptEvidence.create({
       data: {
         userId: input.userId,
@@ -33,7 +41,8 @@ export class EvidenceService {
         sourceEventId: input.sourceEventId ?? null,
         sourceEntityType: input.sourceEntityType ?? null,
         sourceEntityId: input.sourceEntityId ?? null,
-        metadata: input.metadata as Prisma.InputJsonValue | undefined,
+        metadataSchemaVersion: MEMORY_SCHEMA_VERSIONS.conceptEvidenceMetadata,
+        metadata: metadata as Prisma.InputJsonValue | undefined,
       },
     });
   }
@@ -46,8 +55,14 @@ export class EvidenceService {
     const unique = [...new Set(conceptIds.filter(Boolean))];
     if (!unique.length) return [];
     return this.prisma.$transaction(
-      unique.map((conceptId) =>
-        this.prisma.conceptEvidence.create({
+      unique.map((conceptId) => {
+        const metadata = base.metadata
+          ? typeof base.metadata.schemaVersion === 'string'
+            ? base.metadata
+            : versionedMetadata('conceptEvidenceMetadata', base.metadata)
+          : undefined;
+
+        return this.prisma.conceptEvidence.create({
           data: {
             userId,
             conceptId,
@@ -58,10 +73,11 @@ export class EvidenceService {
             sourceEventId: base.sourceEventId ?? null,
             sourceEntityType: base.sourceEntityType ?? null,
             sourceEntityId: base.sourceEntityId ?? null,
-            metadata: base.metadata as Prisma.InputJsonValue | undefined,
+            metadataSchemaVersion: MEMORY_SCHEMA_VERSIONS.conceptEvidenceMetadata,
+            metadata: metadata as Prisma.InputJsonValue | undefined,
           },
-        }),
-      ),
+        });
+      }),
     );
   }
 

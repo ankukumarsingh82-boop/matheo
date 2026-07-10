@@ -12,6 +12,8 @@ import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
+import { HomeworkCaptureService } from '../memory/homework-capture.service';
+import { wrapHomeworkMarking } from '../memory/memory-capture.util';
 import {
   completedGradingProgress,
   gradingProgressFromCorrectorEvent,
@@ -27,6 +29,7 @@ export class AssignmentGradingService {
     private readonly prisma: PrismaService,
     private readonly corrector: CorrectorService,
     private readonly storage: StorageService,
+    private readonly homeworkCapture: HomeworkCaptureService,
   ) {}
 
   async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {
@@ -37,6 +40,7 @@ export class AssignmentGradingService {
         answerCopies: true,
         assignment: {
           include: {
+            classRoom: { select: { gradeLevel: true } },
             worksheetDraft: {
               include: { questions: { orderBy: { position: 'asc' } } },
             },
@@ -152,7 +156,8 @@ export class AssignmentGradingService {
               awardedMarks: item.marking.awardedMarks,
               extractedAnswer: item.extracted.studentAnswer,
               studentWork: item.extracted.studentWork,
-              marking: item.marking as unknown as Prisma.InputJsonValue,
+              marking: wrapHomeworkMarking(item.marking as Record<string, unknown>) as unknown as Prisma.InputJsonValue,
+              markingSchemaVersion: wrapHomeworkMarking({}).schemaVersion,
               confidence: item.extracted.extractionConfidence ?? null,
               needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
             },
@@ -176,6 +181,31 @@ export class AssignmentGradingService {
             reviewedAt: null,
           },
         });
+      });
+
+      const classLevel = submission.assignment.classRoom?.gradeLevel
+        ? (() => {
+            const match = String(submission.assignment.classRoom?.gradeLevel).match(/CLASS_(\d+)/);
+            return match ? Number(match[1]) : null;
+          })()
+        : null;
+
+      await this.homeworkCapture.afterHomeworkGraded({
+        submissionId: submission.id,
+        studentId: submission.studentId,
+        assignmentTitle: submission.assignment.title,
+        classLevel,
+        chapterLabel:
+          (submission.assignment.worksheetDraft as { chapterLabel?: string } | null)?.chapterLabel ?? null,
+        gradeLevel: submission.assignment.classRoom?.gradeLevel ?? null,
+        items: result.items.map((item) => ({
+          questionNumber: questionNumberMap.get(item.questionNumber) ?? item.questionNumber,
+          question: item.question,
+          marking: item.marking,
+          extracted: item.extracted,
+        })),
+        questionByNumber,
+        answerCopies: submission.answerCopies.map((c) => ({ id: c.id, metadata: c.metadata })),
       });
     } catch (error) {
       const rawMessage = error instanceof Error ? error.message : String(error);

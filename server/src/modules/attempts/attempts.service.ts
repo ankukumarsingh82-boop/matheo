@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ErrorCode } from '@prisma/client';
 import { AttemptsRepository } from './attempts.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { LearningEventsService } from '../learning-events/learning-events.service';
+import { AttemptCaptureService } from '../memory/attempt-capture.service';
 
 /**
  * 명세서 §4 Flow 2 — POST /attempts 응답:
@@ -16,35 +15,13 @@ import { LearningEventsService } from '../learning-events/learning-events.servic
 export class AttemptsService {
   constructor(
     private readonly repo: AttemptsRepository,
-    private readonly events: EventEmitter2,
     private readonly prisma: PrismaService,
-    private readonly learningEvents: LearningEventsService,
+    private readonly attemptCapture: AttemptCaptureService,
   ) {}
 
   async create(userId: string, dto: any) {
     const attempt = await this.repo.create(userId, dto);
-    this.events.emit('attempt.completed', attempt);
-
-    void this.learningEvents
-      .emit({
-        userId,
-        eventType: 'attempt.completed',
-        entityType: 'attempt',
-        entityId: attempt.id,
-        tenantId: attempt.tenantId ?? null,
-        payload: {
-          problemId: attempt.problemId,
-          isCorrect: attempt.isCorrect,
-          durationSec: attempt.durationSec,
-          hintUsed: attempt.hintUsed,
-          confidence: attempt.confidence,
-          errorCodes: attempt.errorCodes,
-          isRetry: attempt.isRetry,
-          conceptTags: attempt.conceptTags,
-          assessmentSessionId: attempt.assessmentSessionId ?? null,
-        },
-      })
-      .catch(() => undefined);
+    await this.attemptCapture.captureCompleted(attempt);
 
     // 선택된 보기 + 정답 보기 정보 추가 (해설/rationale 노출용).
     let selectedChoice: any = null;

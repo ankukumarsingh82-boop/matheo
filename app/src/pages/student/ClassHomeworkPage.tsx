@@ -91,6 +91,7 @@ export default function ClassHomeworkPage() {
                 && status !== 'RETURNED';
               const submitted = status === 'SUBMITTED' || status === 'GRADED' || status === 'RETURNED';
               const released = Boolean(assignment.submission?.releasedToStudentAt);
+              const gradingComplete = assignment.submission?.gradingStatus === 'COMPLETED';
               const gradingFailed = assignment.submission?.gradingStatus === 'FAILED';
               const badge = resolveHomeworkBadge(assignment);
               const overdue = assignment.dueAt ? new Date(assignment.dueAt).getTime() < Date.now() && canAttempt : false;
@@ -147,14 +148,14 @@ export default function ClassHomeworkPage() {
                         View submission
                       </Button>
                     ) : null}
-                    {released ? (
+                    {gradingComplete ? (
                       <Button
-                        onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/attempt`)}
+                        onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/reflection`)}
                         type="button"
                       >
                         View graded report
                       </Button>
-                    ) : submitted && !released ? (
+                    ) : submitted ? (
                       <Button
                         onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/attempt`)}
                         type="button"

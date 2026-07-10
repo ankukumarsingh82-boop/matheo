@@ -1,10 +1,10 @@
-import { BarChart3, Bot, ChevronLeft, CircleHelp, ClipboardList, Home, LineChart, Settings } from 'lucide-react';
+import { BarChart3, Bot, ChevronLeft, CircleHelp, ClipboardList, Home, Library, LineChart, Settings } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 
-type ClassTabId = 'dashboard' | 'homework' | 'corrector' | 'tests' | 'results';
+type ClassTabId = 'dashboard' | 'homework' | 'corrector' | 'tests' | 'results' | 'library';
 
 const classTabs: Array<{
   id: ClassTabId;
@@ -15,6 +15,7 @@ const classTabs: Array<{
   { id: 'dashboard', label: 'Dashboard', segment: '', icon: Home },
   { id: 'homework', label: 'Homework', segment: 'homework', icon: ClipboardList },
   { id: 'corrector', label: 'AI Corrector', segment: 'corrector', icon: Bot },
+  { id: 'library', label: 'Library', segment: 'notes', icon: Library },
   { id: 'tests', label: 'Tests', segment: 'mocks', icon: BarChart3 },
   { id: 'results', label: 'Results', segment: 'results', icon: LineChart },
 ];
@@ -25,7 +26,8 @@ function resolveActiveTab(pathname: string, classId: string): ClassTabId {
   if (pathname.startsWith(`${base}/corrector`)) return 'corrector';
   if (pathname.startsWith(`${base}/mocks`)) return 'tests';
   if (pathname.startsWith(`${base}/results`)) return 'results';
-  if (pathname.startsWith(`${base}/solve`) || pathname.startsWith(`${base}/notes`)) return 'dashboard';
+  if (pathname.startsWith(`${base}/notes`)) return 'library';
+  if (pathname.startsWith(`${base}/solve`)) return 'dashboard';
   if (pathname === base || pathname.startsWith(`${base}/`)) return 'dashboard';
   return 'dashboard';
 }
@@ -98,19 +100,6 @@ export function ClassSidebar() {
       </aside>
 
       <nav className="stitch-mobile-nav student-class-mobile-nav" aria-label="Class navigation">
-        <button
-          className="stitch-mobile-nav__item student-class-mobile-nav__back"
-          onClick={() => navigate('/app')}
-          type="button"
-        >
-          <div className="stitch-mobile-nav__icon">
-            <ChevronLeft size={16} />
-          </div>
-          <div className="stitch-mobile-nav__copy">
-            <span className="stitch-mobile-nav__label">Classes</span>
-          </div>
-        </button>
-
         {classTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === active && !isSettingsRoute;

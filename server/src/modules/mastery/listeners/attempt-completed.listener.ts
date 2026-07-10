@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { MASTERY_MODEL_VERSIONS } from '../../../common/constants/memory-schema.constants';
 import {
   BKT_BY_DIFFICULTY, bktUpdate, timeAdjustedParams,
   probToScore, scoreToProb,
@@ -68,6 +69,7 @@ export class MasteryAttemptListener {
         samples: { increment: 1 },
         lastErrorTypes: nextDist,
         lastAttemptAt: new Date(),
+        modelVersion: MASTERY_MODEL_VERSIONS.unitSnapshot,
       },
       create: {
         userId: attempt.userId, unitId: problem.unitId,
@@ -75,6 +77,7 @@ export class MasteryAttemptListener {
         samples: 1,
         lastErrorTypes: nextDist,
         lastAttemptAt: new Date(),
+        modelVersion: MASTERY_MODEL_VERSIONS.unitSnapshot,
       },
     });
   }

@@ -61,6 +61,7 @@ type StudentGradingProgressModalProps = {
   questionCount?: number | null;
   gradingError?: string | null;
   onContinueInBackground?: () => void;
+  onViewReflection?: () => void;
 };
 
 export function StudentGradingProgressModal({
@@ -71,6 +72,7 @@ export function StudentGradingProgressModal({
   questionCount = null,
   gradingError,
   onContinueInBackground,
+  onViewReflection,
 }: StudentGradingProgressModalProps) {
   const stages = useMemo(() => buildGradingStages(questionCount), [questionCount]);
   const [localStartedAt, setLocalStartedAt] = useState<number | null>(null);
@@ -127,20 +129,16 @@ export function StudentGradingProgressModal({
             <h2 id="student-grading-modal-title">
               {failed
                 ? 'Grading could not finish'
-                : done && released
-                  ? 'Your graded report is ready'
-                  : done
-                    ? 'Grading complete'
-                    : 'AI is grading your work'}
+                : done
+                  ? 'Grading complete'
+                  : 'AI is grading your work'}
             </h2>
             <p className="student-grading-modal__subtitle">
               {failed
                 ? gradingError ?? 'Your submission was saved. Please contact your teacher or try again.'
-                : done && released
-                  ? 'Opening your results…'
-                  : done
-                    ? 'Your teacher will release the full report soon.'
-                    : activeLabel}
+                : done
+                  ? 'Your learning reflection is ready — see how you grew and what to try next.'
+                  : activeLabel}
             </p>
           </div>
         </div>
@@ -189,6 +187,19 @@ export function StudentGradingProgressModal({
                 ? 'Marking each question with AI. This step usually takes the longest.'
                 : 'This usually takes a few minutes. You can continue in the background and check back anytime.'}
           </p>
+        ) : null}
+
+        {done && onViewReflection ? (
+          <div className="student-grading-modal__actions">
+            <Button onClick={onViewReflection} type="button">
+              View Learning Reflection
+            </Button>
+            {onContinueInBackground ? (
+              <Button onClick={onContinueInBackground} type="button" variant="outline">
+                Stay on this page
+              </Button>
+            ) : null}
+          </div>
         ) : null}
 
         {!failed && !done && onContinueInBackground ? (

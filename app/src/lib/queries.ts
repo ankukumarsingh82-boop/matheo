@@ -930,6 +930,33 @@ export type StudentGradingResult = {
 
 export const fetchStudentGradingResult = (classId: string, assignmentId: string) =>
   get<StudentGradingResult>(`/student/classes/${classId}/assignments/${assignmentId}/my-grading-result`);
+
+export type StudentLearningReflection = {
+  assignmentTitle: string;
+  topic: string;
+  scoreEarned: number;
+  scorePossible: number;
+  scorePercent: number;
+  understandingLevel: 'strong' | 'developing' | 'building';
+  understandingLabel: string;
+  understandingSubtext: string;
+  strength: string;
+  nextOpportunity: string;
+  growth: {
+    kind: 'first' | 'improving' | 'declining' | 'stable';
+    previousScore: number | null;
+    previousMaxMarks: number | null;
+    previousAssignmentTitle: string | null;
+    message: string;
+  };
+  rememberQuote: string;
+  footerQuote: string;
+  releasedToStudentAt: string | null;
+};
+
+export const fetchStudentLearningReflection = (classId: string, assignmentId: string) =>
+  get<StudentLearningReflection>(`/student/classes/${classId}/assignments/${assignmentId}/my-learning-reflection`);
+
 export const fetchClassLessonPlans = (classId: string) => get<LessonPlanDraft[]>(`/teacher/classes/${classId}/lesson-plans`);
 export const createClassLessonPlan = (classId: string, body: {
   title: string;

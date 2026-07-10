@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { MEMORY_SCHEMA_VERSIONS } from '../../common/constants/memory-schema.constants';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { versionedPayload } from '../memory/memory-payload.util';
 
 export interface EmitLearningEventInput {
   userId: string;
@@ -20,6 +22,12 @@ export class LearningEventsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async emit(input: EmitLearningEventInput) {
+    const payload = input.payload ?? {};
+    const hasVersion = typeof payload.schemaVersion === 'string';
+    const stamped = hasVersion
+      ? payload
+      : versionedPayload('learningEventPayload', payload);
+
     return this.prisma.learningEvent.create({
       data: {
         userId: input.userId,
@@ -30,7 +38,8 @@ export class LearningEventsService {
         conceptId: input.conceptId ?? null,
         sessionId: input.sessionId ?? null,
         deviceType: input.deviceType ?? null,
-        payload: (input.payload ?? {}) as Prisma.InputJsonValue,
+        payloadSchemaVersion: MEMORY_SCHEMA_VERSIONS.learningEventPayload,
+        payload: stamped as Prisma.InputJsonValue,
         eventTime: input.eventTime ?? new Date(),
       },
     });
@@ -39,8 +48,14 @@ export class LearningEventsService {
   async emitMany(inputs: EmitLearningEventInput[]) {
     if (!inputs.length) return [];
     return this.prisma.$transaction(
-      inputs.map((input) =>
-        this.prisma.learningEvent.create({
+      inputs.map((input) => {
+        const payload = input.payload ?? {};
+        const hasVersion = typeof payload.schemaVersion === 'string';
+        const stamped = hasVersion
+          ? payload
+          : versionedPayload('learningEventPayload', payload);
+
+        return this.prisma.learningEvent.create({
           data: {
             userId: input.userId,
             tenantId: input.tenantId ?? null,
@@ -50,11 +65,12 @@ export class LearningEventsService {
             conceptId: input.conceptId ?? null,
             sessionId: input.sessionId ?? null,
             deviceType: input.deviceType ?? null,
-            payload: (input.payload ?? {}) as Prisma.InputJsonValue,
+            payloadSchemaVersion: MEMORY_SCHEMA_VERSIONS.learningEventPayload,
+            payload: stamped as Prisma.InputJsonValue,
             eventTime: input.eventTime ?? new Date(),
           },
-        }),
-      ),
+        });
+      }),
     );
   }
 }

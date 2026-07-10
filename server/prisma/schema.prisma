@@ -46,6 +46,7 @@ enum SessionContext {
   PRACTICE
   DIAGNOSTIC
   ASSESSMENT
+  HOMEWORK
 }
 
 enum AssessmentType {
@@ -466,6 +467,7 @@ model User {
   doubtThreads            DoubtThread[]
   studentPreferences      StudentPreference[]
   memorySummaries         MemorySummary[]
+  studentMemoryChunks     StudentMemoryChunk[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -671,6 +673,16 @@ model Attempt {
   answerChangedCount    Int            @default(0)
   skipped               Boolean        @default(false)
   markedForReview       Boolean        @default(false)
+  /// Normalized performance 0~1 (homework partial marks, binary attempts as 0/1).
+  performanceRatio      Float?
+  /// OCR / extraction confidence from AI grading (0~1). NULL when not applicable.
+  extractionConfidence  Float?
+  /// Version of observationPayload JSON contract.
+  observationSchemaVersion String?
+  /// Flow-specific observation envelope (marking, stepwise, assessment context).
+  observationPayload    Json?
+  assignmentSubmissionId String?
+  worksheetQuestionId    String?
   createdAt             DateTime       @default(now())
 
   user               User                @relation(fields: [userId], references: [id])
@@ -680,14 +692,19 @@ model Attempt {
   mockExamResult     MockExamResult?     @relation(fields: [mockExamResultId], references: [id])
   assessmentSession  AssessmentSession?  @relation(fields: [assessmentSessionId], references: [id])
   assessmentQuestion AssessmentQuestion? @relation(fields: [assessmentQuestionId], references: [id])
+  assignmentSubmission AssignmentSubmission? @relation(fields: [assignmentSubmissionId], references: [id], onDelete: SetNull)
+  worksheetQuestion    WorksheetQuestion?    @relation(fields: [worksheetQuestionId], references: [id], onDelete: SetNull)
   llmAnalysisLogs    LLMAnalysisLog[]
   answerCopies       StudentAnswerCopy[]
+  questionGrades     AssignmentQuestionGrade[]
 
   @@index([userId, createdAt])
   @@index([userId, problemId])
   @@index([choiceId])
   @@index([tenantId, createdAt])
   @@index([assessmentSessionId, questionIndex])
+  @@index([assignmentSubmissionId])
+  @@unique([assignmentSubmissionId, worksheetQuestionId])
 }
 
 // ---------- WRONG NOTE ----------
@@ -898,6 +915,8 @@ model LearningEvent {
   conceptId  String?
   sessionId  String?
   deviceType String?
+  /// Contract version for payload JSON — see memory-schema.constants.ts
+  payloadSchemaVersion String?
   payload    Json      @default("{}")
   eventTime  DateTime  @default(now())
   createdAt  DateTime  @default(now())
@@ -926,6 +945,7 @@ model ConceptEvidence {
   weight           Float    @default(1.0)
   summary          String   @db.Text
   metadata         Json?
+  metadataSchemaVersion String?
   createdAt        DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -996,6 +1016,25 @@ model MemorySummary {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, summaryType, createdAt])
+}
+
+/// Semantic memory chunks for RAG / profile enrichment (pgvector).
+/// Managed alongside Prisma; embedding writes use raw SQL until native vector support.
+model StudentMemoryChunk {
+  id            String   @id @default(uuid()) @map("id")
+  userId        String   @map("user_id")
+  conceptId     String?  @map("concept_id")
+  content       String   @db.Text
+  chunkType     String   @map("chunk_type")
+  sourceEventId String?  @map("source_event_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept Concept? @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([conceptId])
+  @@map("student_memory_chunks")
 }
 
 model ConceptRelationship {
@@ -1088,6 +1127,8 @@ model MasterySnapshot {
   lastErrorTypes Json?
   /// Time of last attempt — used to compute the recall (decay) curve. NULL = not yet attempted.
   lastAttemptAt  DateTime?
+  /// Algorithm that produced this cache row — recomputable; not source of truth.
+  modelVersion   String    @default("unit-bkt@1")
   updatedAt      DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id])
@@ -1547,6 +1588,7 @@ model AssignmentSubmission {
 
   answerCopies StudentAnswerCopy[]
   questionGrades AssignmentQuestionGrade[]
+  attempts       Attempt[]
 
   @@unique([assignmentId, studentId])
   @@index([studentId, submittedAt])
@@ -1649,6 +1691,7 @@ model WorksheetQuestion {
 
   worksheetDraft WorksheetDraft @relation(fields: [worksheetDraftId], references: [id], onDelete: Cascade)
   assignmentGrades AssignmentQuestionGrade[]
+  attempts           Attempt[]
 
   @@unique([worksheetDraftId, position])
   @@index([worksheetDraftId, position])
@@ -1658,6 +1701,7 @@ model AssignmentQuestionGrade {
   id                  String   @id @default(uuid())
   submissionId        String
   worksheetQuestionId String?
+  attemptId           String?
   questionNumber      String
   prompt              String   @db.Text
   maxMarks            Float
@@ -1665,6 +1709,7 @@ model AssignmentQuestionGrade {
   extractedAnswer     String?  @db.Text
   studentWork         String?  @db.Text
   marking             Json?
+  markingSchemaVersion String?
   confidence          Float?
   needsReview         Boolean  @default(false)
   gradedAt            DateTime @default(now())
@@ -1673,9 +1718,11 @@ model AssignmentQuestionGrade {
 
   submission        AssignmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   worksheetQuestion WorksheetQuestion?   @relation(fields: [worksheetQuestionId], references: [id], onDelete: SetNull)
+  attempt           Attempt?             @relation(fields: [attemptId], references: [id], onDelete: SetNull)
 
   @@index([submissionId, questionNumber])
   @@index([worksheetQuestionId])
+  @@index([attemptId])
 }
 
 model WorksheetQuestionUsage {
@@ -1772,6 +1819,7 @@ model Concept {
   conceptEvidence     ConceptEvidence[]
   doubtThreads        DoubtThread[]
   learningEvents      LearningEvent[]
+  memoryChunks        StudentMemoryChunk[]
   relationshipsFrom   ConceptRelationship[] @relation("ConceptRelFrom")
   relationshipsTo     ConceptRelationship[] @relation("ConceptRelTo")
 
@@ -1820,6 +1868,10 @@ model MasteryTrajectory {
   lastAttemptAt DateTime?
   /// 'rule_based' | 'llm' | 'hybrid' | 'teacher_override' — who performed the update.
   updatedBy     MasteryUpdateSource @default(RULE_BASED)
+  /// Algorithm version that produced this derived cache — recomputable from facts/events.
+  modelVersion  String              @default("concept-trajectory@1")
+  /// Marks row as algorithm output, not raw observation store.
+  isDerivedCache Boolean            @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1845,6 +1897,8 @@ model MasteryEvent {
   /// Score change caused by this attempt (+5, -6, etc.).
   delta         Float
   evidenceCount Int
+  modelVersion  String   @default("concept-trajectory@1")
+  observationPayload Json?
   createdAt     DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)

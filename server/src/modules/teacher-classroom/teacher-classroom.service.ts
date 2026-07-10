@@ -55,6 +55,9 @@ import {
 } from './worksheet-section-builder';
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
 import { CorrectorService } from '../assignment-grading/corrector.service';
+import { LearningCaptureOrchestrator } from '../memory/learning-capture.orchestrator';
+import { wrapAnswerCopyMetadata } from '../memory/memory-capture.util';
+import { versionedPayload } from '../memory/memory-payload.util';
 import { extractGradingError, sanitizeGradingErrorForStudent } from '../assignment-grading/grading-error.util';
 import { parseGradingProgress } from '../assignment-grading/grading-progress.util';
 import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
@@ -67,6 +70,12 @@ import {
 import { PublishWorksheetDto } from './dto/publish-worksheet.dto';
 import { defaultMarksForQuestionKind } from './worksheet-marks.util';
 import { isQuickGenerateWorksheet, suggestedMarksForPublish } from './worksheet-publish.util';
+import {
+  buildLearningReflection,
+  resolveTopic,
+  topicsMatch,
+  type PriorSubmissionSnapshot,
+} from './learning-reflection.builder';
 
 const MAX_QUICK_WORKSHEET_ITEMS = 50;
 
@@ -105,6 +114,7 @@ export class TeacherClassroomService {
     private readonly mathHelper?: MathHelperService,
     private readonly gradingQueue?: AssignmentGradingQueueService,
     private readonly corrector?: CorrectorService,
+    private readonly learningCapture?: LearningCaptureOrchestrator,
   ) {}
 
   async listClasses(userId: string) {
@@ -1448,6 +1458,110 @@ export class TeacherClassroomService {
     };
   }
 
+  async getStudentLearningReflection(userId: string, classId: string, assignmentId: string) {
+    const requester = await this.getRequester(userId);
+    if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
+    await this.assertStudentInClass(classId, userId);
+
+    const submission = await this.prisma.assignmentSubmission.findFirst({
+      where: { assignmentId, studentId: userId },
+      include: {
+        assignment: {
+          select: {
+            classId: true,
+            title: true,
+            totalMarks: true,
+            worksheetDraft: { select: { chapterLabel: true } },
+          },
+        },
+      },
+    });
+    if (!submission || submission.assignment.classId !== classId) {
+      throw new NotFoundException('Submission not found');
+    }
+    if (submission.gradingStatus !== AssignmentGradingStatus.COMPLETED) {
+      throw new NotFoundException('Learning reflection is available after grading completes');
+    }
+
+    const classRoom = await this.prisma.teacherClass.findUnique({
+      where: { id: classId },
+      select: { currentTopic: true },
+    });
+
+    const gradingSummary = submission.gradingSummary as GradingSummary | null;
+    const studentReport = submission.studentReport as StudentGradingReport | null;
+    const scoreEarned = submission.marksScored ?? gradingSummary?.scoreEarned ?? 0;
+    const scorePossible = submission.maxMarks
+      ?? submission.assignment.totalMarks
+      ?? gradingSummary?.scorePossible
+      ?? 0;
+
+    const topic = resolveTopic({
+      chapterLabel: submission.assignment.worksheetDraft?.chapterLabel,
+      currentTopic: classRoom?.currentTopic,
+      assignmentTitle: submission.assignment.title,
+    });
+
+    const currentChapterLabel = submission.assignment.worksheetDraft?.chapterLabel ?? null;
+
+    const priorSubmissions = await this.prisma.assignmentSubmission.findMany({
+      where: {
+        studentId: userId,
+        gradingStatus: AssignmentGradingStatus.COMPLETED,
+        assignment: { classId },
+        assignmentId: { not: assignmentId },
+      },
+      orderBy: [{ gradedAt: 'desc' }, { submittedAt: 'desc' }],
+      include: {
+        assignment: {
+          select: {
+            title: true,
+            worksheetDraft: { select: { chapterLabel: true } },
+          },
+        },
+      },
+      take: 20,
+    });
+
+    let priorSnapshot: PriorSubmissionSnapshot | null = null;
+    if (currentChapterLabel) {
+      const topicMatch = priorSubmissions.find((row) =>
+        topicsMatch(row.assignment.worksheetDraft?.chapterLabel, currentChapterLabel),
+      );
+      if (topicMatch) {
+        priorSnapshot = {
+          marksScored: topicMatch.marksScored,
+          maxMarks: topicMatch.maxMarks,
+          assignmentTitle: topicMatch.assignment.title,
+        };
+      }
+    }
+    if (!priorSnapshot && priorSubmissions.length > 0) {
+      const fallback = priorSubmissions[0];
+      priorSnapshot = {
+        marksScored: fallback.marksScored,
+        maxMarks: fallback.maxMarks,
+        assignmentTitle: fallback.assignment.title,
+      };
+    }
+
+    const studentStrengthFallback = studentReport?.items
+      ?.flatMap((item) => item.strengths ?? [])
+      .find((value) => value && value.length > 12)
+      ?? null;
+
+    return buildLearningReflection({
+      assignmentTitle: submission.assignment.title,
+      topic,
+      scoreEarned,
+      scorePossible,
+      gradingSummary,
+      studentStrengthFallback,
+      priorSubmission: priorSnapshot,
+      releasedToStudentAt: submission.releasedToStudentAt,
+    });
+  }
+
   async getTeacherSubmissionGradingResult(
     userId: string,
     classId: string,
@@ -2083,7 +2197,9 @@ export class TeacherClassroomService {
             mimeType: entry.file.mimetype,
             ocrText: null,
             textContent: answerText || null,
-            metadata: this.jsonValue({ uploadedFrom: 'student-classroom', pageNumber: entry.pageNumber }),
+            metadata: this.jsonValue(
+              wrapAnswerCopyMetadata({ uploadedFrom: 'student-classroom', pageNumber: entry.pageNumber }),
+            ),
           },
           select: { id: true },
         });
@@ -2100,20 +2216,39 @@ export class TeacherClassroomService {
       return { row, answerCopyId };
     });
 
-    const wrongNoteResult = await this.processAssignmentWrongNotes({
-      userId,
-      assignment,
-      file: savedFiles[0]?.file,
-      answerText,
-      answerCopyId: saved.answerCopyId,
-    });
+    const gradingWillRun =
+      !!(this.gradingQueue && assignment.gradingEnabled && assignment.gradingSetup && savedFiles.length);
 
-    if (
-      this.gradingQueue &&
-      assignment.gradingEnabled &&
-      assignment.gradingSetup &&
-      savedFiles.length
-    ) {
+    let wrongNoteResult = { savedWrongNote: false };
+    if (gradingWillRun) {
+      await this.learningCapture
+        ?.captureStudentLearningEvent({
+          userId,
+          source: 'homework',
+          eventType: 'homework.submitted',
+          entityType: 'assignment_submission',
+          entityId: saved.row.id,
+          idempotencyKey: `homework-submitted:${saved.row.id}`,
+          rawPayload: versionedPayload('learningEventPayload', {
+            assignmentId,
+            fileCount: savedFiles.length,
+            hasAnswerText: !!answerText,
+          }),
+        })
+        .catch((err) => {
+          this.logger.warn(`homework.submitted capture skipped: ${(err as Error).message}`);
+        });
+    } else {
+      wrongNoteResult = await this.processAssignmentWrongNotes({
+        userId,
+        assignment,
+        file: savedFiles[0]?.file,
+        answerText,
+        answerCopyId: saved.answerCopyId,
+      });
+    }
+
+    if (gradingWillRun) {
       this.gradingQueue.enqueueSubmissionGrading({
         submissionId: saved.row.id,
         assignmentId,

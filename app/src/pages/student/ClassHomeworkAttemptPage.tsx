@@ -1,7 +1,7 @@
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, FileUp, Trash2, X } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import MathText from '../../components/MathText';
@@ -28,6 +28,7 @@ function hasUnsavedWork(answerText: string, pages: PhotoPage[], pdfFile: File | 
 
 export default function ClassHomeworkAttemptPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const qc = useQueryClient();
   const { classId = '', assignmentId = '' } = useParams();
   const [answerText, setAnswerText] = useState('');
@@ -37,6 +38,8 @@ export default function ClassHomeworkAttemptPage() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showGradingModal, setShowGradingModal] = useState(false);
   const [gradingAwaiting, setGradingAwaiting] = useState(false);
+  const [showGradedCopy, setShowGradedCopy] = useState(false);
+  const shouldAutoReflectRef = useRef(false);
 
   const portal = useQuery({
     queryKey: ['student-class-portal', classId],
@@ -91,19 +94,41 @@ export default function ClassHomeworkAttemptPage() {
   }, [gradingInProgress]);
 
   useEffect(() => {
-    if (!showGradingModal) return undefined;
-    if (gradingFailed) return undefined;
-    if (gradingComplete && released) {
-      const timer = window.setTimeout(() => setShowGradingModal(false), 1800);
-      return () => window.clearTimeout(timer);
+    const params = new URLSearchParams(location.search);
+    const shouldExpandGraded = params.get('graded') === '1' || location.hash === '#student-graded-report';
+    if (shouldExpandGraded && gradingComplete) {
+      setShowGradedCopy(true);
     }
-    return undefined;
-  }, [gradingComplete, gradingFailed, released, showGradingModal]);
+  }, [gradingComplete, location.hash, location.search]);
 
   useEffect(() => {
-    if (!released) return;
-    document.getElementById('student-graded-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [released]);
+    if (gradingAwaiting || gradingInProgress) {
+      shouldAutoReflectRef.current = true;
+    }
+  }, [gradingAwaiting, gradingInProgress]);
+
+  useEffect(() => {
+    if (!gradingComplete || gradingFailed || !shouldAutoReflectRef.current) return;
+    if (location.pathname.endsWith('/reflection')) return;
+
+    shouldAutoReflectRef.current = false;
+    setShowGradingModal(false);
+    navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`, { replace: true });
+  }, [
+    assignmentId,
+    classId,
+    gradingComplete,
+    gradingFailed,
+    location.pathname,
+    navigate,
+  ]);
+
+  useEffect(() => {
+    if (!showGradedCopy || !gradingComplete) return;
+    window.requestAnimationFrame(() => {
+      document.getElementById('student-graded-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [gradingComplete, showGradedCopy]);
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -258,12 +283,26 @@ export default function ClassHomeworkAttemptPage() {
                   ? 'Your files were saved. See the grading status below for details.'
                   : gradingInProgress
                   ? 'Your answer sheet was received. AI grading is in progress.'
-                  : gradingComplete && !released
-                    ? 'Grading is complete. You can download your graded PDF below. Your teacher will release the full report soon.'
-                    : released
-                      ? 'Your graded report is ready below.'
-                      : 'Your answer sheet was received. Your teacher will release results after review.'}
+                  : gradingComplete
+                    ? 'Grading is complete. View your learning reflection or open your graded copy when you are ready.'
+                    : 'Your answer sheet was received. Your teacher will release results after review.'}
               </p>
+
+              {gradingComplete ? (
+                <div className="student-attempt-top-actions">
+                  <Button
+                    onClick={() => navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`)}
+                    type="button"
+                  >
+                    View Learning Reflection
+                  </Button>
+                  {!showGradedCopy ? (
+                    <Button onClick={() => setShowGradedCopy(true)} type="button" variant="outline">
+                      View graded copy
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
 
               {assignment.submission?.answerCopies?.length ? (
                 <div className="student-attempt-submission-files">
@@ -284,44 +323,36 @@ export default function ClassHomeworkAttemptPage() {
                 </div>
               ) : null}
 
-              {gradingComplete && !released && gradingResult.data?.report ? (
-                <div className="student-attempt-graded-report student-attempt-graded-report--download">
-                  <div className="student-attempt-graded-report__head">
-                    <h3>Graded PDF ready</h3>
-                    <DownloadGradingReportButton
-                      label="Download PDF"
-                      result={gradingResult.data}
-                      studentId={me.data?.id ?? 'student'}
-                      studentName={me.data?.name ?? 'Student'}
-                    />
-                  </div>
-                  <p className="student-grading-status">
-                    Your detailed report will appear here after your teacher releases it.
-                  </p>
-                </div>
-              ) : null}
-
-              {released ? (
-                <div className="student-attempt-graded-report" id="student-graded-report">
-                  <div className="student-attempt-graded-report__head">
-                    <h3>Graded report</h3>
-                    {gradingResult.data ? (
-                      <DownloadGradingReportButton
-                        label="Download PDF"
-                        result={gradingResult.data}
-                        studentId={me.data?.id ?? 'student'}
-                        studentName={me.data?.name ?? 'Student'}
+              {gradingComplete ? (
+                <div className="student-attempt-graded-copy-toggle">
+                  {showGradedCopy ? (
+                    <div className="student-attempt-graded-report" id="student-graded-report">
+                      <div className="student-attempt-graded-report__head">
+                        <h3>Graded copy</h3>
+                        {gradingResult.data?.report ? (
+                          <DownloadGradingReportButton
+                            label="Download PDF"
+                            result={gradingResult.data}
+                            studentId={me.data?.id ?? 'student'}
+                            studentName={me.data?.name ?? 'Student'}
+                          />
+                        ) : null}
+                      </div>
+                      {!released ? (
+                        <p className="student-grading-status">
+                          Your detailed per-question report will appear here after your teacher releases it.
+                        </p>
+                      ) : null}
+                      <StudentGradingReportPanel
+                        assignmentId={assignmentId}
+                        classId={classId}
+                        compact
+                        gradingError={assignment.submission?.gradingError}
+                        gradingStatus={assignment.submission?.gradingStatus}
+                        released={released}
                       />
-                    ) : null}
-                  </div>
-                  <StudentGradingReportPanel
-                    assignmentId={assignmentId}
-                    classId={classId}
-                    compact
-                    gradingError={assignment.submission?.gradingError}
-                    gradingStatus={assignment.submission?.gradingStatus}
-                    released
-                  />
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <StudentGradingReportPanel
@@ -471,9 +502,20 @@ export default function ClassHomeworkAttemptPage() {
         }
         gradingProgress={assignment?.submission?.gradingProgress ?? null}
         onContinueInBackground={() => {
+          if (gradingComplete) {
+            shouldAutoReflectRef.current = false;
+          }
           setShowGradingModal(false);
         }}
-        open={showGradingModal && (gradingAwaiting || gradingInProgress || gradingFailed || (gradingComplete && !released))}
+        onViewReflection={
+          gradingComplete
+            ? () => {
+                setShowGradingModal(false);
+                navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`);
+              }
+            : undefined
+        }
+        open={showGradingModal && (gradingAwaiting || gradingInProgress || gradingFailed || gradingComplete)}
         questionCount={assignment?.questions?.length ?? null}
         released={released}
       />

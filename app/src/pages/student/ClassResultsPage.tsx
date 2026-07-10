@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { ClassLayout } from '../../components/student/ClassLayout';
 import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
 import { AssignmentReportCard, ClassResultsEmpty } from '../../components/student/StudentGradingReportPanel';
@@ -45,6 +46,7 @@ function ReleasedReportActions({
 }
 
 export default function ClassResultsPage() {
+  const navigate = useNavigate();
   const { classId = '' } = useParams();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const portal = useQuery({
@@ -105,13 +107,22 @@ export default function ClassResultsPage() {
                     title={assignment.title}
                   />
                   {assignment.submission?.gradingStatus === 'COMPLETED' ? (
-                    <ReleasedReportActions
-                      assignmentId={assignment.id}
-                      classId={classId}
-                      gradingStatus={assignment.submission?.gradingStatus}
-                      studentId={me.data?.id ?? 'student'}
-                      studentName={me.data?.name ?? 'Student'}
-                    />
+                    <>
+                      <ReleasedReportActions
+                        assignmentId={assignment.id}
+                        classId={classId}
+                        gradingStatus={assignment.submission?.gradingStatus}
+                        studentId={me.data?.id ?? 'student'}
+                        studentName={me.data?.name ?? 'Student'}
+                      />
+                      <Button
+                        onClick={() => navigate(`/app/classes/${classId}/homework/${assignment.id}/reflection`)}
+                        type="button"
+                        variant="outline"
+                      >
+                        View Learning Reflection
+                      </Button>
+                    </>
                   ) : null}
                 </div>
               ))}

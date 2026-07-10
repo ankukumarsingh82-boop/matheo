@@ -530,6 +530,15 @@ export class StudentClassroomController {
   ) {
     return this.service.getStudentGradingResult(userId, classId, assignmentId);
   }
+
+  @Get(':classId/assignments/:assignmentId/my-learning-reflection')
+  getMyLearningReflection(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('assignmentId') assignmentId: string,
+  ) {
+    return this.service.getStudentLearningReflection(userId, classId, assignmentId);
+  }
 }
 
 function parsePageNumbers(raw?: string): number[] | undefined {

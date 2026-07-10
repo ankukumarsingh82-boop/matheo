@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { MasteryTrend, MasteryUpdateSource, Prisma } from '@prisma/client';
+import { MasteryTrend, MasteryUpdateSource, Prisma, SessionContext } from '@prisma/client';
+import { MASTERY_MODEL_VERSIONS } from '../../common/constants/memory-schema.constants';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /**
@@ -42,6 +43,8 @@ export interface MasteryUpdateInput {
   confidence?: number | null;         // 0~100
   hasActiveErrorPattern: boolean;     // ErrorPatternProfile.status=ACTIVE 존재 여부
   source: MasteryUpdateSource;
+  performanceRatio?: number | null;
+  context?: SessionContext;
 }
 
 @Injectable()
@@ -100,6 +103,15 @@ export class MasteryTrajectoryService {
     else if (sumDelta < -3) trend = MasteryTrend.DOWN;
 
     const evidenceCount = (existing?.evidenceCount ?? 0) + 1;
+    const modelVersion = MASTERY_MODEL_VERSIONS.conceptTrajectory;
+    const observationPayload = {
+      isCorrect: input.isCorrect,
+      performanceRatio: input.performanceRatio ?? (input.isCorrect ? 1 : 0),
+      context: input.context ?? SessionContext.STUDY,
+      hintUsed: input.hintUsed,
+      durationSec: input.durationSec,
+      difficultyLevel: input.difficultyLevel,
+    };
 
     await this.prisma.$transaction([
       // 1) MasteryTrajectory upsert.
@@ -115,6 +127,8 @@ export class MasteryTrajectoryService {
           evidenceCount,
           lastAttemptAt: new Date(),
           updatedBy: input.source,
+          modelVersion,
+          isDerivedCache: true,
         },
         create: {
           userId: input.userId,
@@ -129,6 +143,8 @@ export class MasteryTrajectoryService {
           evidenceCount,
           lastAttemptAt: new Date(),
           updatedBy: input.source,
+          modelVersion,
+          isDerivedCache: true,
         },
       }),
       // 2) MasteryEvent 시계열 1 row.
@@ -141,6 +157,8 @@ export class MasteryTrajectoryService {
           masteryScore: nextScore,
           delta,
           evidenceCount,
+          modelVersion,
+          observationPayload: observationPayload as Prisma.InputJsonValue,
         },
       }),
     ]);

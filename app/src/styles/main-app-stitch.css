@@ -4914,6 +4914,28 @@
   font-weight: 600;
 }
 
+.edvera-main-app .student-class-dashboard__classes-back {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(70, 72, 212, 0.12);
+  border-radius: 999px;
+  color: var(--app-text);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+}
+
+@media (min-width: 1024px) {
+  .edvera-main-app .student-class-dashboard__classes-back {
+    display: none;
+  }
+}
+
 /* Class Hub — join-only layout (single column) */
 .edvera-main-app .student-class-hub--join-only {
   grid-template-columns: minmax(0, 1fr);
