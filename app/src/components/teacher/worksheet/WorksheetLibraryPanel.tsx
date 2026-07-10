@@ -27,7 +27,7 @@ function WorksheetList({
   }
 
   return (
-    <div className="teacher-worksheet-draft-list">
+    <div className="teacher-worksheet-library-grid">
       {worksheets.map((worksheet) => (
         <article className="teacher-panel teacher-worksheet-draft-card" key={worksheet.id}>
           <div>
@@ -61,10 +61,9 @@ export default function WorksheetLibraryPanel({
   const published = worksheets.filter((worksheet) => isPublishedWorksheet(worksheet));
 
   return (
-    <aside className="teacher-panel teacher-stack teacher-worksheet-drafts-panel">
-      <div>
-        <div className="teacher-eyebrow">Your worksheets</div>
-        <h2>Drafts &amp; published</h2>
+    <section className="teacher-worksheet-library">
+      <div className="teacher-worksheet-library__head">
+        <h2>Your Worksheets</h2>
         <p className="teacher-muted">Generated and uploaded worksheets for this class.</p>
       </div>
 
@@ -72,8 +71,8 @@ export default function WorksheetLibraryPanel({
 
       {!isLoading ? (
         <>
-          <section className="teacher-stack">
-            <h3 className="teacher-section-title">Draft worksheets</h3>
+          <section className="teacher-worksheet-library__section">
+            <h3 className="teacher-section-title">Draft Worksheets</h3>
             <WorksheetList
               emptyLabel="No draft worksheets yet. Generate or upload one to get started."
               onOpen={onOpen}
@@ -81,8 +80,8 @@ export default function WorksheetLibraryPanel({
             />
           </section>
 
-          <section className="teacher-stack">
-            <h3 className="teacher-section-title">Published worksheets</h3>
+          <section className="teacher-worksheet-library__section">
+            <h3 className="teacher-section-title">Published Worksheets</h3>
             <WorksheetList
               emptyLabel="Nothing published yet. Open a draft and use Publish to class."
               onOpen={onOpen}
@@ -91,7 +90,7 @@ export default function WorksheetLibraryPanel({
           </section>
         </>
       ) : null}
-    </aside>
+    </section>
   );
 }
 

@@ -1045,11 +1045,17 @@
   gap: 12px;
 }
 
-.teacher-worksheet-main-grid {
+.teacher-worksheet-page-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.teacher-worksheet-create-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.75fr);
   gap: 12px;
-  align-items: start;
+  width: 100%;
 }
 
 .teacher-worksheet-launch {
@@ -1075,12 +1081,14 @@
 .teacher-worksheet-mode-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .teacher-worksheet-mode-card {
   display: grid;
   gap: 8px;
+  height: 100%;
+  min-height: 148px;
   text-align: left;
   padding: 18px;
   border-radius: 16px;
@@ -1158,10 +1166,30 @@
   gap: 10px;
 }
 
-.teacher-worksheet-drafts-panel {
-  position: sticky;
-  top: 98px;
-  max-height: calc(100vh - 128px);
+.teacher-worksheet-library {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+}
+
+.teacher-worksheet-library__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+
+.teacher-worksheet-library__head p {
+  margin: 0;
+}
+
+.teacher-worksheet-library__section {
+  display: grid;
+  gap: 12px;
+}
+
+.teacher-worksheet-library-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
 .teacher-worksheet-draft-list {
@@ -1177,7 +1205,11 @@
 }
 
 .teacher-worksheet-draft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 12px;
+  min-height: 132px;
 }
 
 .teacher-worksheet-draft-card .teacher-row {
@@ -1194,11 +1226,12 @@
 }
 
 .teacher-worksheet-empty-state {
-  min-height: 240px;
+  grid-column: 1 / -1;
+  min-height: 120px;
   display: grid;
   align-content: center;
-  justify-items: center;
-  text-align: center;
+  justify-items: start;
+  text-align: left;
   gap: 8px;
 }
 
@@ -1970,7 +2003,6 @@
   .teacher-two,
   .teacher-two-balanced,
   .teacher-three,
-  .teacher-worksheet-main-grid,
   .teacher-worksheet-hero,
   .teacher-split-grid,
   .teacher-class-hero__grid,
@@ -1979,15 +2011,14 @@
     grid-template-columns: 1fr;
   }
 
+  .teacher-worksheet-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
   .teacher-app .stitch-test-config-card__grid,
   .teacher-worksheet-config-grid.stitch-test-config-card__grid--chapter,
   .teacher-app .stitch-test-config-card__grid--chapter {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .teacher-worksheet-drafts-panel {
-    position: static;
-    max-height: none;
   }
 
   .teacher-search {

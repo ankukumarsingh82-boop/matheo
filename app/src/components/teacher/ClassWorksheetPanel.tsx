@@ -777,17 +777,9 @@ export default function ClassWorksheetPanel({
 
   return (
     <div className="teacher-stack teacher-worksheet-runtime">
-      <div className="teacher-worksheet-main-grid">
+      <div className="teacher-worksheet-page-layout">
         {view === 'launchpad' ? (
-        <section className="teacher-panel teacher-worksheet-launch">
-          <div className="teacher-worksheet-launch__head">
-            <div>
-              <div className="teacher-eyebrow">Create worksheets</div>
-              <h2>Choose how to create</h2>
-              <p className="teacher-muted">Pick a path — quick KB generation, classic builder, or upload your own file.</p>
-            </div>
-          </div>
-
+        <section className="teacher-worksheet-create-row">
           <div className="teacher-worksheet-mode-grid">
             <button className="teacher-worksheet-mode-card" onClick={() => setView('quick-topics')} type="button">
               <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--quick">
