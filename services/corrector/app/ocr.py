@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import logging
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 MAX_FILES = 10
 MAX_FILE_BYTES = 12 * 1024 * 1024
+OCR_MAX_ATTEMPTS = 5
+OCR_RETRY_BASE_DELAY_S = 2.0
+OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 _OCR_PROMPTS: dict[str, str] = {
     "default": OCR_PROMPT,
@@ -191,17 +195,71 @@ async def ocr_single_file(
     }
 
     timeout = httpx.Timeout(config["timeout_ms"] / 1000)
+    headers = {
+        "api-key": config["api_key"],
+        "Content-Type": "application/json",
+    }
+
+    last_error: Exception | None = None
     async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(
-            url,
-            headers={
-                "api-key": config["api_key"],
-                "Content-Type": "application/json",
-            },
-            json=body,
-        )
-        response.raise_for_status()
-        return _parse_ocr_response(response.json())
+        for attempt in range(1, OCR_MAX_ATTEMPTS + 1):
+            try:
+                response = await client.post(url, headers=headers, json=body)
+                if response.status_code in OCR_RETRYABLE_STATUS_CODES:
+                    retry_after = response.headers.get("retry-after")
+                    delay_s = (
+                        float(retry_after)
+                        if retry_after and retry_after.isdigit()
+                        else OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
+                    )
+                    logger.warning(
+                        "OCR rate-limited for %s (HTTP %s) — retry %s/%s in %.1fs",
+                        file.filename,
+                        response.status_code,
+                        attempt,
+                        OCR_MAX_ATTEMPTS,
+                        delay_s,
+                    )
+                    if attempt >= OCR_MAX_ATTEMPTS:
+                        response.raise_for_status()
+                    await asyncio.sleep(delay_s)
+                    continue
+
+                response.raise_for_status()
+                return _parse_ocr_response(response.json())
+            except httpx.HTTPStatusError as exc:
+                last_error = exc
+                status = exc.response.status_code
+                if status not in OCR_RETRYABLE_STATUS_CODES or attempt >= OCR_MAX_ATTEMPTS:
+                    raise
+                delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
+                logger.warning(
+                    "OCR HTTP error for %s (HTTP %s) — retry %s/%s in %.1fs",
+                    file.filename,
+                    status,
+                    attempt,
+                    OCR_MAX_ATTEMPTS,
+                    delay_s,
+                )
+                await asyncio.sleep(delay_s)
+            except httpx.RequestError as exc:
+                last_error = exc
+                if attempt >= OCR_MAX_ATTEMPTS:
+                    raise
+                delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
+                logger.warning(
+                    "OCR network error for %s — retry %s/%s in %.1fs: %s",
+                    file.filename,
+                    attempt,
+                    OCR_MAX_ATTEMPTS,
+                    delay_s,
+                    exc,
+                )
+                await asyncio.sleep(delay_s)
+
+    if last_error:
+        raise last_error
+    raise RuntimeError(f"OCR failed for {file.filename} after {OCR_MAX_ATTEMPTS} attempts")
 
 
 async def ocr_files(

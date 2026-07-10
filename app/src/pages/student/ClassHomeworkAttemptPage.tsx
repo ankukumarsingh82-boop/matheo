@@ -36,6 +36,7 @@ export default function ClassHomeworkAttemptPage() {
   const [fileError, setFileError] = useState('');
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showGradingModal, setShowGradingModal] = useState(false);
+  const [gradingAwaiting, setGradingAwaiting] = useState(false);
 
   const portal = useQuery({
     queryKey: ['student-class-portal', classId],
@@ -66,15 +67,22 @@ export default function ClassHomeworkAttemptPage() {
   });
 
   useEffect(() => {
-    if (!gradingInProgress && !gradingComplete && !released) return undefined;
+    if (!gradingInProgress && !gradingComplete && !released && !gradingAwaiting) return undefined;
+    const pollMs = gradingAwaiting || gradingInProgress ? 2000 : 5000;
     const timer = window.setInterval(() => {
       void portal.refetch();
       if (gradingComplete || released) {
         void qc.invalidateQueries({ queryKey: ['student-grading-result', classId, assignmentId] });
       }
-    }, 5000);
+    }, pollMs);
     return () => window.clearInterval(timer);
-  }, [assignmentId, classId, gradingComplete, gradingInProgress, portal, qc, released]);
+  }, [assignmentId, classId, gradingAwaiting, gradingComplete, gradingInProgress, portal, qc, released]);
+
+  useEffect(() => {
+    if (gradingInProgress || gradingFailed || gradingComplete) {
+      setGradingAwaiting(false);
+    }
+  }, [gradingComplete, gradingFailed, gradingInProgress]);
 
   useEffect(() => {
     if (gradingInProgress) {
@@ -116,9 +124,11 @@ export default function ClassHomeworkAttemptPage() {
       return submitStudentAssignment(classId, assignmentId, formData);
     },
     onSuccess: async () => {
+      setGradingAwaiting(true);
       setShowGradingModal(true);
       await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
+      void portal.refetch();
       document.getElementById('student-grading-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
@@ -454,9 +464,16 @@ export default function ClassHomeworkAttemptPage() {
 
       <StudentGradingProgressModal
         gradingError={assignment?.submission?.gradingError}
-        gradingStatus={assignment?.submission?.gradingStatus}
-        onContinueInBackground={() => setShowGradingModal(false)}
-        open={showGradingModal && (gradingInProgress || gradingFailed || (gradingComplete && !released))}
+        gradingStatus={
+          gradingAwaiting && !gradingInProgress && !gradingFailed && !gradingComplete
+            ? 'QUEUED'
+            : assignment?.submission?.gradingStatus
+        }
+        onContinueInBackground={() => {
+          setShowGradingModal(false);
+          setGradingAwaiting(false);
+        }}
+        open={showGradingModal && (gradingAwaiting || gradingInProgress || gradingFailed || (gradingComplete && !released))}
         questionCount={assignment?.questions?.length ?? null}
         released={released}
       />
