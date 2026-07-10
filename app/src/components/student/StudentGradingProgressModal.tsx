@@ -2,6 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+export type GradingProgressState = {
+  node: string;
+  label: string;
+  markedCount?: number;
+  totalCount?: number;
+  startedAt: string;
+};
+
 type GradingStage = {
   id: string;
   label: string;
@@ -25,30 +33,30 @@ function buildGradingStages(questionCount: number | null): GradingStage[] {
   ];
 }
 
-function stageIndexForStatus(
+const STAGE_ORDER = ['queue', 'receive', 'ocr', 'split', 'map', 'mark', 'report'];
+
+function stageIndexFromProgress(
+  gradingProgress: GradingProgressState | null | undefined,
   gradingStatus: string | null | undefined,
-  elapsedMs: number,
   stageCount: number,
 ): number {
   if (gradingStatus === 'FAILED') return stageCount - 1;
   if (gradingStatus === 'COMPLETED') return stageCount - 1;
 
-  const checkpoints = [2500, 7000, 14000, 22000, 30000, 38000];
-  let index = 0;
-  for (let i = 0; i < checkpoints.length; i += 1) {
-    if (elapsedMs >= checkpoints[i]) index = i + 1;
+  if (gradingProgress?.node) {
+    const index = STAGE_ORDER.indexOf(gradingProgress.node);
+    if (index >= 0) return Math.min(stageCount - 2, index);
   }
 
-  if (gradingStatus === 'PROCESSING') {
-    index = Math.max(index, 2);
-  }
-
-  return Math.min(stageCount - 2, index);
+  if (gradingStatus === 'PROCESSING') return 2;
+  if (gradingStatus === 'QUEUED') return 0;
+  return 0;
 }
 
 type StudentGradingProgressModalProps = {
   open: boolean;
   gradingStatus?: string | null;
+  gradingProgress?: GradingProgressState | null;
   released?: boolean;
   questionCount?: number | null;
   gradingError?: string | null;
@@ -58,33 +66,54 @@ type StudentGradingProgressModalProps = {
 export function StudentGradingProgressModal({
   open,
   gradingStatus,
+  gradingProgress,
   released = false,
   questionCount = null,
   gradingError,
   onContinueInBackground,
 }: StudentGradingProgressModalProps) {
   const stages = useMemo(() => buildGradingStages(questionCount), [questionCount]);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [localStartedAt, setLocalStartedAt] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (!open) {
-      setStartedAt(null);
-      return undefined;
+    if (!open) return undefined;
+    if (!gradingProgress?.startedAt && localStartedAt === null) {
+      setLocalStartedAt(Date.now());
     }
-    if (startedAt === null) setStartedAt(Date.now());
     const timer = window.setInterval(() => setTick((value) => value + 1), 800);
     return () => window.clearInterval(timer);
-  }, [open, startedAt]);
+  }, [gradingProgress?.startedAt, localStartedAt, open]);
 
-  const elapsedMs = startedAt ? Date.now() - startedAt : 0;
+  useEffect(() => {
+    if (!open) {
+      setLocalStartedAt(null);
+    }
+  }, [open]);
+
+  const startedAtMs = gradingProgress?.startedAt
+    ? Date.parse(gradingProgress.startedAt)
+    : localStartedAt;
+  const elapsedMs = startedAtMs ? Date.now() - startedAtMs : 0;
   void tick;
 
-  const activeIndex = stageIndexForStatus(gradingStatus, elapsedMs, stages.length);
+  const activeIndex = stageIndexFromProgress(gradingProgress, gradingStatus, stages.length);
   const failed = gradingStatus === 'FAILED';
   const done = gradingStatus === 'COMPLETED';
   const stuckInQueue = gradingStatus === 'QUEUED' && elapsedMs > 45_000;
-  const progressPercent = Math.min(100, Math.round(((activeIndex + (done ? 1 : 0.35)) / stages.length) * 100));
+  const activeLabel = gradingProgress?.label ?? stages[activeIndex]?.label ?? 'Starting…';
+  const progressPercent = done
+    ? 100
+    : Math.min(
+        95,
+        Math.round(
+          ((activeIndex + (gradingProgress?.markedCount && gradingProgress.totalCount
+            ? gradingProgress.markedCount / gradingProgress.totalCount
+            : 0.35)) /
+            stages.length) *
+            100,
+        ),
+      );
 
   if (!open) return null;
 
@@ -111,7 +140,7 @@ export function StudentGradingProgressModal({
                   ? 'Opening your results…'
                   : done
                     ? 'Your teacher will release the full report soon.'
-                    : stages[activeIndex]?.label ?? 'Starting…'}
+                    : activeLabel}
             </p>
           </div>
         </div>
@@ -125,6 +154,12 @@ export function StudentGradingProgressModal({
             const completed = failed ? index < activeIndex : done ? true : index < activeIndex;
             const active = !failed && !done && index === activeIndex;
             const pending = !completed && !active;
+            const label =
+              stage.id === 'mark' && gradingProgress?.totalCount
+                ? gradingProgress.markedCount
+                  ? `AI marking question ${gradingProgress.markedCount} of ${gradingProgress.totalCount}…`
+                  : `AI marking ${gradingProgress.totalCount} question${gradingProgress.totalCount === 1 ? '' : 's'}…`
+                : stage.label;
 
             return (
               <li
@@ -140,7 +175,7 @@ export function StudentGradingProgressModal({
                 <span className="student-grading-modal__step-icon" aria-hidden="true">
                   {completed ? <Check size={14} /> : active ? <Loader2 className="student-grading-modal__spin" size={14} /> : <span />}
                 </span>
-                <span>{stage.label}</span>
+                <span>{active && gradingProgress?.label ? activeLabel : label}</span>
               </li>
             );
           })}
@@ -150,7 +185,9 @@ export function StudentGradingProgressModal({
           <p className="student-grading-modal__hint">
             {stuckInQueue
               ? 'Grading is taking longer than usual to start. Your work is saved — we are still trying to connect to the grading service.'
-              : 'This usually takes about a minute. Please keep this page open while we grade your work.'}
+              : gradingProgress?.node === 'mark'
+                ? 'Marking each question with AI. This step usually takes the longest.'
+                : 'This usually takes a few minutes. You can continue in the background and check back anytime.'}
           </p>
         ) : null}
 

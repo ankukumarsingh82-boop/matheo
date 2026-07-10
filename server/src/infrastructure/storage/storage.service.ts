@@ -31,7 +31,7 @@ export class StorageService {
     this.driver = config.get<string>('storage.driver') ?? 'local';
     this.localDir = config.get<string>('storage.localDir') ?? './uploads';
     this.azureConnectionString = config.get<string>('storage.azure.connectionString') ?? '';
-    this.azureContainer = config.get<string>('storage.azure.container') ?? 'vedora-files';
+    this.azureContainer = config.get<string>('storage.azure.container') || 'vedora-files';
   }
 
   getDriver(): string {
@@ -94,7 +94,7 @@ export class StorageService {
     return {
       key,
       sizeBytes: buffer.byteLength,
-      url: client.url,
+      url: `/uploads/${key.replace(/\\/g, '/')}`,
     };
   }
 

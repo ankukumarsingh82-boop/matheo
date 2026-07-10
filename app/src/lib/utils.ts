@@ -22,6 +22,10 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 function resolveFileRequest(fileUrl: string): { url: string; filename: string; external: boolean } {
   const trimmed = fileUrl.trim();
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    const blobKey = extractBlobStorageKey(trimmed);
+    if (blobKey) {
+      return { url: `/files/${blobKey}`, filename: blobKey.split('/').pop() ?? 'download', external: false };
+    }
     const filename = trimmed.split('/').pop()?.split('?')[0] ?? 'download';
     return { url: trimmed, filename, external: true };
   }
@@ -35,6 +39,18 @@ function resolveFileRequest(fileUrl: string): { url: string; filename: string; e
     filename,
     external: false,
   };
+}
+
+function extractBlobStorageKey(fileUrl: string): string | null {
+  try {
+    const parsed = new URL(fileUrl);
+    if (!parsed.hostname.includes('.blob.core.windows.net')) return null;
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) return null;
+    return decodeURIComponent(parts.slice(1).join('/'));
+  } catch {
+    return null;
+  }
 }
 
 export async function openFileUrl(

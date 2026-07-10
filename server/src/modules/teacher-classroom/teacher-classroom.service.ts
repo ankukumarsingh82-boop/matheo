@@ -56,6 +56,7 @@ import {
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
 import { CorrectorService } from '../assignment-grading/corrector.service';
 import { extractGradingError, sanitizeGradingErrorForStudent } from '../assignment-grading/grading-error.util';
+import { parseGradingProgress } from '../assignment-grading/grading-progress.util';
 import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
 import {
   buildRichStudentReportFromGrades,
@@ -1957,6 +1958,7 @@ export class TeacherClassroomService {
             id: submission.id,
             status: submission.status,
             gradingStatus: submission.gradingStatus,
+            gradingProgress: parseGradingProgress(submission.gradingProgress),
             gradingError: sanitizeGradingErrorForStudent(extractGradingError(submission.gradingSummary)),
             answerText: submission.answerText,
             submittedAt: submission.submittedAt,

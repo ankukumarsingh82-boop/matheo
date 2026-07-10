@@ -364,7 +364,7 @@ jobs:
               MATH_OCR_AZURE_API_VERSION=preview \
               MATH_OCR_TIMEOUT_MS=600000 \
               CORRECTOR_TIMEOUT_MS=600000 \
-              MARKING_CONCURRENCY=2
+              MARKING_CONCURRENCY=3
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'

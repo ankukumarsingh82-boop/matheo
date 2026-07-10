@@ -570,6 +570,13 @@ export type StudentClassPortal = {
       id: string;
       status: string;
       gradingStatus?: string;
+      gradingProgress?: {
+        node: string;
+        label: string;
+        markedCount?: number;
+        totalCount?: number;
+        startedAt: string;
+      } | null;
       gradingError?: string | null;
       answerText: string | null;
       submittedAt: string | null;

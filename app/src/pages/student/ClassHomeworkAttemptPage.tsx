@@ -469,9 +469,9 @@ export default function ClassHomeworkAttemptPage() {
             ? 'QUEUED'
             : assignment?.submission?.gradingStatus
         }
+        gradingProgress={assignment?.submission?.gradingProgress ?? null}
         onContinueInBackground={() => {
           setShowGradingModal(false);
-          setGradingAwaiting(false);
         }}
         open={showGradingModal && (gradingAwaiting || gradingInProgress || gradingFailed || (gradingComplete && !released))}
         questionCount={assignment?.questions?.length ?? null}

@@ -1532,6 +1532,7 @@ model AssignmentSubmission {
   submittedAt  DateTime?
   gradedAt     DateTime?
   gradingStatus      AssignmentGradingStatus @default(NOT_SUBMITTED)
+  gradingProgress    Json?
   gradingSummary     Json?
   studentReport      Json?
   releasedToStudentAt DateTime?

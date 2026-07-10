@@ -654,7 +654,7 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AZURE_OPENAI_CHAT_DEPLOYMENT', value: 'gpt-5-mini' }
             { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
             { name: 'AZURE_OPENAI_API_VERSION', value: '2024-08-01-preview' }
-            { name: 'MARKING_CONCURRENCY', value: '2' }
+            { name: 'MARKING_CONCURRENCY', value: '3' }
             { name: 'PYTHONUNBUFFERED', value: '1' }
           ])
           probes: [

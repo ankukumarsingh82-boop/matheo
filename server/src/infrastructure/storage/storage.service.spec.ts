@@ -48,4 +48,12 @@ describe('StorageService', () => {
   it('resolves /uploads URLs to keys', () => {
     expect(storage.resolveKey('/uploads/student-submissions/test.pdf')).toBe('student-submissions/test.pdf');
   });
+
+  it('resolves azure blob URLs to keys', () => {
+    expect(
+      storage.resolveKey(
+        'https://mathemafilesprod01.blob.core.windows.net/vedora-files/student-submissions/class/a.pdf',
+      ),
+    ).toBe('student-submissions/class/a.pdf');
+  });
 });

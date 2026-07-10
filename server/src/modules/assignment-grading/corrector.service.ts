@@ -12,6 +12,14 @@ export type GradeSubmissionPayload = {
   studentId: string;
 };
 
+export type CorrectorStreamEvent = {
+  type?: string;
+  node?: string;
+  stage?: string;
+  message?: string;
+  data?: unknown;
+};
+
 export type CandidateMarkResult = {
   candidateId: string;
   candidateName: string;
@@ -64,12 +72,15 @@ export class CorrectorService {
     return res.json();
   }
 
-  async markCandidate(input: {
-    setup: CorrectorGradingSetup;
-    candidateId: string;
-    candidateName: string;
-    files: Array<{ filename: string; buffer: Buffer; mimeType: string }>;
-  }): Promise<CandidateMarkResult> {
+  async markCandidate(
+    input: {
+      setup: CorrectorGradingSetup;
+      candidateId: string;
+      candidateName: string;
+      files: Array<{ filename: string; buffer: Buffer; mimeType: string }>;
+    },
+    options?: { onEvent?: (event: CorrectorStreamEvent) => void | Promise<void> },
+  ): Promise<CandidateMarkResult> {
     const form = new FormData();
     form.set('setup', JSON.stringify(input.setup));
     form.set('candidates', JSON.stringify([{ candidateId: input.candidateId, candidateName: input.candidateName }]));
@@ -91,31 +102,58 @@ export class CorrectorService {
         body: form,
         signal: controller.signal,
       });
-      const text = await res.text();
+
       if (!res.ok) {
+        const text = await res.text();
         throw new Error(parseCorrectorErrorBody(text || res.statusText));
       }
 
-      const lines = text.trim().split('\n').filter(Boolean);
-      for (const line of lines.reverse()) {
-        const event = JSON.parse(line) as {
-          type?: string;
-          data?: CandidateMarkResult | { candidates?: CandidateMarkResult[] };
-          message?: string;
-        };
-        if (event.type === 'candidate_result' && event.data && 'candidateId' in event.data) {
-          return event.data as CandidateMarkResult;
+      if (!res.body) {
+        const text = await res.text();
+        return this.extractCandidateResult(text);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let result: CandidateMarkResult | null = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const event = JSON.parse(line) as CorrectorStreamEvent;
+          await options?.onEvent?.(event);
+
+          if (event.type === 'candidate_result' && event.data && this.isCandidateResult(event.data)) {
+            result = event.data;
+          } else if (event.type === 'batch_result' && event.data && this.isBatchResult(event.data)) {
+            result = event.data.candidates?.[0] ?? result;
+          } else if (event.type === 'error') {
+            throw new Error(event.message ?? 'Corrector failed');
+          }
         }
-        if (event.type === 'batch_result' && event.data && 'candidates' in event.data) {
-          const batch = event.data as { candidates?: CandidateMarkResult[] };
-          if (batch.candidates?.[0]) return batch.candidates[0];
-        }
-        if (event.type === 'error') {
+      }
+
+      if (buffer.trim()) {
+        const event = JSON.parse(buffer) as CorrectorStreamEvent;
+        await options?.onEvent?.(event);
+        if (event.type === 'candidate_result' && event.data && this.isCandidateResult(event.data)) {
+          result = event.data;
+        } else if (event.type === 'batch_result' && event.data && this.isBatchResult(event.data)) {
+          result = event.data.candidates?.[0] ?? result;
+        } else if (event.type === 'error') {
           throw new Error(event.message ?? 'Corrector failed');
         }
       }
 
-      throw new Error('No candidate result from corrector');
+      if (!result) throw new Error('No candidate result from corrector');
+      return result;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.logger.error(`Corrector mark-candidates failed: ${message}`);
@@ -123,5 +161,31 @@ export class CorrectorService {
     } finally {
       clearTimeout(timeout);
     }
+  }
+
+  private extractCandidateResult(text: string): CandidateMarkResult {
+    const lines = text.trim().split('\n').filter(Boolean);
+    for (const line of lines.reverse()) {
+      const event = JSON.parse(line) as CorrectorStreamEvent;
+      if (event.type === 'candidate_result' && event.data && this.isCandidateResult(event.data)) {
+        return event.data;
+      }
+      if (event.type === 'batch_result' && event.data && this.isBatchResult(event.data)) {
+        const batch = event.data.candidates?.[0];
+        if (batch) return batch;
+      }
+      if (event.type === 'error') {
+        throw new Error(event.message ?? 'Corrector failed');
+      }
+    }
+    throw new Error('No candidate result from corrector');
+  }
+
+  private isCandidateResult(data: unknown): data is CandidateMarkResult {
+    return Boolean(data && typeof data === 'object' && 'candidateId' in data && 'items' in data);
+  }
+
+  private isBatchResult(data: unknown): data is { candidates?: CandidateMarkResult[] } {
+    return Boolean(data && typeof data === 'object' && 'candidates' in data);
   }
 }

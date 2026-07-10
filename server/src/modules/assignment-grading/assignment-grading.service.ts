@@ -12,6 +12,12 @@ import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
+import {
+  completedGradingProgress,
+  gradingProgressFromCorrectorEvent,
+  initialGradingProgress,
+  type GradingProgressState,
+} from './grading-progress.util';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -46,11 +52,30 @@ export class AssignmentGradingService {
       return;
     }
     const { setup, questionNumberMap } = sanitizeGradingSetup(rawSetup);
+    const totalQuestions = setup.questions?.length ?? 0;
+    const progressSeed = initialGradingProgress();
 
     await this.prisma.assignmentSubmission.update({
       where: { id: submission.id },
-      data: { gradingStatus: AssignmentGradingStatus.PROCESSING },
+      data: {
+        gradingStatus: AssignmentGradingStatus.PROCESSING,
+        gradingProgress: progressSeed as unknown as Prisma.InputJsonValue,
+      },
     });
+
+    let latestProgress: GradingProgressState = progressSeed;
+    let lastProgressWrite = 0;
+
+    const persistProgress = async (next: GradingProgressState) => {
+      latestProgress = { ...next, startedAt: progressSeed.startedAt };
+      const now = Date.now();
+      if (now - lastProgressWrite < 1200) return;
+      lastProgressWrite = now;
+      await this.prisma.assignmentSubmission.update({
+        where: { id: submission.id },
+        data: { gradingProgress: latestProgress as unknown as Prisma.InputJsonValue },
+      });
+    };
 
     try {
       const files = await this.loadSubmissionFiles(submission.answerCopies);
@@ -58,12 +83,23 @@ export class AssignmentGradingService {
         throw new Error('No answer sheet files on submission');
       }
 
-      const result = await this.corrector.markCandidate({
-        setup,
-        candidateId: submission.studentId,
-        candidateName: submission.student.name ?? 'Student',
-        files,
-      });
+      const result = await this.corrector.markCandidate(
+        {
+          setup,
+          candidateId: submission.studentId,
+          candidateName: submission.student.name ?? 'Student',
+          files,
+        },
+        {
+          onEvent: async (event) => {
+            if (event.type !== 'stage' && event.type !== 'item_result' && event.type !== 'heartbeat') {
+              return;
+            }
+            const next = gradingProgressFromCorrectorEvent(latestProgress, event, totalQuestions);
+            await persistProgress(next);
+          },
+        },
+      );
 
       const questionByNumber = new Map(
         (submission.assignment.worksheetDraft?.questions ?? []).map((q) => [
@@ -128,6 +164,7 @@ export class AssignmentGradingService {
           where: { id: submission.id },
           data: {
             gradingStatus: AssignmentGradingStatus.COMPLETED,
+            gradingProgress: completedGradingProgress() as unknown as Prisma.InputJsonValue,
             marksScored: result.totalAwarded,
             maxMarks: result.totalPossible,
             gradingSummary: summary as unknown as Prisma.InputJsonValue,
@@ -148,6 +185,7 @@ export class AssignmentGradingService {
         where: { id: submission.id },
         data: {
           gradingStatus: AssignmentGradingStatus.FAILED,
+          gradingProgress: Prisma.JsonNull,
           gradingSummary: { gradingError: message } as unknown as Prisma.InputJsonValue,
         },
       });
