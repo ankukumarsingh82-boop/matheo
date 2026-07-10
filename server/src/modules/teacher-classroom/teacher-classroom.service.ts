@@ -1692,7 +1692,7 @@ export class TeacherClassroomService {
           answerCopies: submission.answerCopies.map((copy) => ({
             id: copy.id,
             kind: copy.kind,
-            fileUrl: copy.fileUrl,
+            fileUrl: this.toPublicFileUrl(copy.fileUrl),
             fileName: copy.fileName,
             mimeType: copy.mimeType,
             sizeBytes: null,
@@ -1945,7 +1945,7 @@ export class TeacherClassroomService {
           totalMarks: assignment.totalMarks,
           dueAt: assignment.dueAt,
           publishedAt: assignment.publishedAt,
-          fileUrl: assignment.fileUrl,
+          fileUrl: this.toPublicFileUrl(assignment.fileUrl),
           fileName: assignment.fileName,
           topic: assignment.worksheetDraft?.chapterLabel
             ?? assignment.worksheetDraft?.exerciseLabel
@@ -1969,7 +1969,7 @@ export class TeacherClassroomService {
             answerCopies: submission.answerCopies.map((copy) => ({
               id: copy.id,
               kind: copy.kind,
-              fileUrl: copy.fileUrl,
+              fileUrl: this.toPublicFileUrl(copy.fileUrl),
               fileName: copy.fileName,
               mimeType: copy.mimeType,
               sizeBytes: null,
@@ -2838,6 +2838,11 @@ export class TeacherClassroomService {
     return [worksheet.instructions ?? 'Complete the worksheet and submit your work.', ...questionLines].filter(Boolean).join('\n\n');
   }
 
+  private toPublicFileUrl(fileUrl: string | null | undefined): string | null {
+    if (!fileUrl) return null;
+    return this.storage?.publicPath(fileUrl) ?? fileUrl;
+  }
+
   private readUploadMetadata(metadata: unknown) {
     const upload =
       metadata && typeof metadata === 'object' && 'upload' in (metadata as Record<string, unknown>)
@@ -2845,7 +2850,7 @@ export class TeacherClassroomService {
         : null;
     const row = upload && typeof upload === 'object' ? (upload as Record<string, unknown>) : {};
     return {
-      fileUrl: typeof row.fileUrl === 'string' ? row.fileUrl : null,
+      fileUrl: this.toPublicFileUrl(typeof row.fileUrl === 'string' ? row.fileUrl : null),
       fileName: typeof row.fileName === 'string' ? row.fileName : null,
       mimeType: typeof row.mimeType === 'string' ? row.mimeType : null,
     };

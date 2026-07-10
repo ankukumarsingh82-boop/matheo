@@ -56,4 +56,12 @@ describe('StorageService', () => {
       ),
     ).toBe('student-submissions/class/a.pdf');
   });
+
+  it('returns stable public paths for blob URLs', () => {
+    expect(
+      storage.publicPath(
+        'https://mathemafilesprod01.blob.core.windows.net/vedora-files/teacher-classroom/c1/worksheets/u1/file.pdf',
+      ),
+    ).toBe('/uploads/teacher-classroom/c1/worksheets/u1/file.pdf');
+  });
 });

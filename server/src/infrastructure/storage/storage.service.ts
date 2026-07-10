@@ -64,6 +64,13 @@ export class StorageService {
     return trimmed.replace(/^\/+/, '');
   }
 
+  /** Stable app-relative path for clients; never expose raw Azure blob URLs. */
+  publicPath(fileUrlOrKey: string | null | undefined): string | null {
+    const key = this.resolveKey(fileUrlOrKey);
+    if (!key) return null;
+    return `/uploads/${key.replace(/\\/g, '/')}`;
+  }
+
   async save(buffer: Buffer, key: string, options: SaveOptions = {}): Promise<SaveResult> {
     if (this.driver === 'azure-blob' && this.azureConnectionString) {
       return this.saveToAzure(buffer, key, options);
