@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -16,6 +17,14 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
+MARKING_LLM_MAX_ATTEMPTS = 5
+MARKING_LLM_RETRY_BASE_DELAY_S = 2.0
+RATE_LIMIT_MARKERS = ("429", "rate limit", "too many requests", "too_many_requests")
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    message = str(exc).lower()
+    return any(marker in message for marker in RATE_LIMIT_MARKERS)
 
 
 class Settings(BaseSettings):
@@ -95,17 +104,28 @@ def _extract_json_text(content: str) -> str:
 
 
 async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
-    """Invoke chat LLM with structured output; retry once on parse failure."""
+    """Invoke chat LLM with structured output; retry on rate limits and parse failures."""
     llm = get_chat_llm()
     last_error: Exception | None = None
+    max_attempts = max(retries + 1, MARKING_LLM_MAX_ATTEMPTS)
 
-    for attempt in range(retries + 1):
+    for attempt in range(max_attempts):
         try:
             structured_llm = llm.with_structured_output(schema)
             result = await structured_llm.ainvoke([HumanMessage(content=prompt)])
             return schema.model_validate(result)
         except Exception as exc:
             last_error = exc
+            if _is_rate_limit_error(exc) and attempt < max_attempts - 1:
+                delay = MARKING_LLM_RETRY_BASE_DELAY_S * (2**attempt)
+                logger.warning(
+                    "Marking LLM rate limited (attempt %s/%s), retrying in %.1fs",
+                    attempt + 1,
+                    max_attempts,
+                    delay,
+                )
+                await asyncio.sleep(delay)
+                continue
             logger.warning("Structured output attempt %s failed: %s", attempt + 1, exc)
             try:
                 raw = await llm.ainvoke([HumanMessage(content=prompt)])
@@ -114,9 +134,19 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
                 return schema.model_validate(parsed)
             except Exception as fallback_exc:
                 last_error = fallback_exc
+                if _is_rate_limit_error(fallback_exc) and attempt < max_attempts - 1:
+                    delay = MARKING_LLM_RETRY_BASE_DELAY_S * (2**attempt)
+                    logger.warning(
+                        "Marking LLM rate limited on JSON fallback (attempt %s/%s), retrying in %.1fs",
+                        attempt + 1,
+                        max_attempts,
+                        delay,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
                 logger.warning("JSON fallback attempt %s failed: %s", attempt + 1, fallback_exc)
 
-    raise RuntimeError(f"Failed to get structured output after {retries + 1} attempts") from last_error
+    raise RuntimeError(f"Failed to get structured output after {max_attempts} attempts") from last_error
 
 
 def get_ocr_config() -> dict[str, str | int]:

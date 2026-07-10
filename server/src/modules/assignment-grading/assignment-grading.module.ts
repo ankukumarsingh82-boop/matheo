@@ -8,7 +8,8 @@ import { AssignmentGradingProcessor } from './assignment-grading.processor';
 import { AssignmentGradingService } from './assignment-grading.service';
 import { AssignmentGradingRecoveryService } from './assignment-grading-recovery.service';
 
-const useInlineGrading = process.env.REDIS_MOCK === 'true';
+const useInlineGrading =
+  process.env.INLINE_ASSIGNMENT_GRADING === 'true' || process.env.REDIS_MOCK === 'true';
 
 @Module({
   imports: [

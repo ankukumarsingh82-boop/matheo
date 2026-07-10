@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 from collections.abc import AsyncIterator, Sequence
 
 from app.ai_marking import mark_with_ai
@@ -28,7 +29,7 @@ from app.utils import prepare_answer_sheet_ocr_for_extraction, validate_question
 
 logger = logging.getLogger(__name__)
 
-MARKING_CONCURRENCY = 5
+MARKING_CONCURRENCY = max(1, int(os.getenv("MARKING_CONCURRENCY", "5")))
 
 
 def _emit(event) -> str:

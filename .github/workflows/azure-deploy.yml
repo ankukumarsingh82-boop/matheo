@@ -164,7 +164,7 @@ jobs:
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
-          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }}"
+          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }} INLINE_ASSIGNMENT_GRADING=true"
           if [ -n "$KB_DATABASE_URL" ]; then
             ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
           fi
@@ -363,7 +363,8 @@ jobs:
               MATH_OCR_DEPLOYMENT=gpt-5.4-mini \
               MATH_OCR_AZURE_API_VERSION=preview \
               MATH_OCR_TIMEOUT_MS=600000 \
-              CORRECTOR_TIMEOUT_MS=600000
+              CORRECTOR_TIMEOUT_MS=600000 \
+              MARKING_CONCURRENCY=2
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'

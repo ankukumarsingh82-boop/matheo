@@ -41,7 +41,7 @@ export class AssignmentGradingRecoveryService implements OnModuleInit {
             gradingSummary: Prisma.JsonNull,
           },
         });
-        await this.gradingQueue.enqueueSubmissionGrading({
+        this.gradingQueue.enqueueSubmissionGrading({
           submissionId: submission.id,
           assignmentId: submission.assignmentId,
           studentId: submission.studentId,
