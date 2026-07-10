@@ -33,7 +33,7 @@ export function initialGradingProgress(): GradingProgressState {
 
 export function gradingProgressFromCorrectorEvent(
   current: GradingProgressState,
-  event: { type?: string; node?: string; stage?: string; data?: { index?: number } },
+  event: { type?: string; node?: string; stage?: string; data?: unknown },
   totalQuestions: number,
 ): GradingProgressState {
   if (event.type === 'stage' && event.node) {
