@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Golden evaluation harness for worksheet question extraction."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from eval.metrics import body_similarity, count_accuracy  # noqa: E402
+from app.utils import prepare_question_paper_ocr_for_extraction  # noqa: E402
+
+GOLDEN_DIR = Path(__file__).parent / "golden"
+
+
+def evaluate_offline(case: dict) -> dict[str, float]:
+    ocr = case["ocr"]
+    prepared = prepare_question_paper_ocr_for_extraction(ocr)
+    scores: dict[str, float] = {}
+    scores["ocr_prepared_nonempty"] = 1.0 if prepared.strip() else 0.0
+    scores["ocr_no_file_wrapper"] = 1.0 if "File 1:" not in prepared else 0.0
+    return scores
+
+
+async def evaluate_llm(case: dict) -> dict[str, float]:
+    from app.question_extractor import extract_questions
+
+    result = await extract_questions(case["ocr"])
+    items = result.items
+    expected = case.get("expected_questions", [])
+    scores: dict[str, float] = {}
+
+    if expected:
+        first = expected[0]
+        min_count = first.get("min_count", len(expected))
+        max_count = first.get("max_count", len(expected))
+        scores["question_count"] = count_accuracy(len(items), min_count, max_count)
+
+    for index, spec in enumerate(expected):
+        if index >= len(items):
+            scores[f"item_{index}_present"] = 0.0
+            continue
+        item = items[index]
+        scores[f"item_{index}_present"] = 1.0
+        for fragment in spec.get("body_contains", []):
+            key = f"item_{index}_contains_{fragment[:12]}"
+            scores[key] = body_similarity(item.question, fragment)
+        if spec.get("requires_passage"):
+            scores[f"item_{index}_passage"] = 1.0 if item.passage else 0.0
+        if spec.get("question_type") == "mcq":
+            option_hits = item.question.count("\\qquad") + item.question.count("(A)")
+            scores[f"item_{index}_mcq_options"] = 1.0 if option_hits >= 2 else 0.5
+
+    if items:
+        preserved = sum(1 for item in items if item.originalQuestionNumber)
+        scores["original_number_preserved"] = preserved / len(items)
+
+    return scores
+
+
+async def run_case(path: Path, use_llm: bool) -> tuple[str, dict[str, float]]:
+    case = json.loads(path.read_text(encoding="utf-8"))
+    scores = evaluate_offline(case)
+    if use_llm:
+        try:
+            llm_scores = await evaluate_llm(case)
+            scores.update(llm_scores)
+        except Exception as exc:
+            scores["llm_error"] = 0.0
+            print(f"  LLM eval skipped/failed: {exc}", file=sys.stderr)
+    return case.get("name", path.stem), scores
+
+
+async def main() -> int:
+    cases = sorted(GOLDEN_DIR.glob("*.json"))
+    if not cases:
+        print("No golden cases found.", file=sys.stderr)
+        return 1
+
+    use_llm = bool(os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY"))
+    print(f"Running {len(cases)} golden case(s) — LLM eval: {'on' if use_llm else 'off (set AZURE_OPENAI_API_KEY)'}")
+
+    all_scores: list[float] = []
+    failed = False
+
+    for path in cases:
+        name, scores = await run_case(path, use_llm=use_llm)
+        avg = sum(scores.values()) / max(len(scores), 1)
+        all_scores.append(avg)
+        status = "PASS" if avg >= 0.75 else "FAIL"
+        if status == "FAIL":
+            failed = True
+        print(f"[{status}] {name}: avg={avg:.2f} ({', '.join(f'{k}={v:.2f}' for k, v in scores.items())})")
+
+    overall = sum(all_scores) / len(all_scores)
+    print(f"\nOverall score: {overall:.2f}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

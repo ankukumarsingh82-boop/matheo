@@ -6,6 +6,10 @@ export type ExtractedWorksheetQuestion = {
   answer?: string;
   marks?: number;
   questionNumber?: string;
+  originalQuestionNumber?: string;
+  passage?: string;
+  extractionConfidence?: number;
+  validationIssues?: string[];
 };
 
 export type WorksheetSectionMeta = {

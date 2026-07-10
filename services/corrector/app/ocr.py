@@ -9,6 +9,7 @@ import httpx
 from pydantic import ValidationError
 
 from app.llm import get_ocr_config
+from app.prompts import ANSWER_SHEET_OCR_PROMPT, OCR_PROMPT
 from app.schemas import OcrAggregate, OcrFileResult, OcrResult, UploadFileMeta
 from app.utils import dedupe_text
 
@@ -16,41 +17,6 @@ logger = logging.getLogger(__name__)
 
 MAX_FILES = 10
 MAX_FILE_BYTES = 12 * 1024 * 1024
-
-OCR_PROMPT = """Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result.
-Preserve all equations, symbols, line breaks, question labels, diagram captions, and all visible student work.
-Return only JSON with keys: text, latex, confidence.
-Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math.
-confidence must be a number from 0 to 1, or null if uncertain.
-
-Symbol rules (critical):
-- Greek letters must use LaTeX: π → \\(\\pi\\), θ → \\(\\theta\\), α → \\(\\alpha\\), β → \\(\\beta\\).
-- Never substitute a Latin letter for a Greek symbol (π is NOT "n" or bare "pi").
-- Preserve question numbers and sub-parts exactly (11, 11(a), Q3(ii), etc.).
-- Use \\frac{a}{b}, \\sqrt{x}, and matrix environments for fractions, roots, and matrices.
-- MCQ options: put each option in its own \\( ... \\) span separated by \\qquad; never wrap all options in one delimiter block.
-- Every \\text{...} must have balanced braces; never emit \\text{a} } with a stray closing brace.
-- Nested exponents: preserve superscripts (e.g. x^{n} inside e^{x^{n}}); never replace a superscript with a slash.
-- Logarithms: preserve log and ln exactly; never misread log as 1og or 10g.
-- Roots: always \\sqrt{expression}, never omit the radical when visible in the source.
-- Fractions: always \\frac{numerator}{denominator}; preserve numerator/denominator orientation."""
-
-ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths **student answer sheet** image or PDF into clean text and LaTeX.
-Focus on student handwriting, ticks, circles, underlines, and all visible working.
-Return only JSON with keys: text, latex, confidence.
-Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math.
-confidence must be a number from 0 to 1; use values below 0.8 when handwriting is ambiguous.
-
-Symbol rules (critical):
-- Greek letters: π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as digit 2 or letter n.
-- Distinguish digit 1 vs letter l, 0 vs O, and especially 2 vs π (curved pi symbol).
-- For MCQs: if an option is circled, ticked, or underlined, output a line like SELECTED: B (or the option letter).
-- Preserve question numbers exactly (11, 11(a), Q3(ii), etc.).
-- Use \\frac{a}{b}, \\sqrt{x} for fractions and roots.
-- Preserve all student working lines in order; do not omit intermediate steps.
-- Preserve leading minus signs (e.g. -3a, -tan t) and all superscripts (e.g. cos^{{2}} t, x^{{2}}) exactly as written.
-- Logarithms: preserve log and ln exactly (log x, ln y, log both sides). Never read log as 1og/10g and never drop lines like "taking log on both sides".
-- Nested exponents: preserve superscripts; never replace a superscript with a slash."""
 
 _OCR_PROMPTS: dict[str, str] = {
     "default": OCR_PROMPT,

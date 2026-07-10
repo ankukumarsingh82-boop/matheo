@@ -8,7 +8,14 @@ const kbQuickCanonical = {
 } as any;
 const quickPlanner = { planQuickWorksheet: jest.fn() } as any;
 const worksheetPdf = { buildWorksheetPdf: jest.fn() } as any;
-const worksheetExtract = { extractQuestionsFromUpload: jest.fn() } as any;
+const worksheetExtract = {
+  extractQuestionsFromUpload: jest.fn().mockResolvedValue({
+    questions: [],
+    setup: { questions: [], questionPaperOcr: { text: '' } },
+  }),
+  streamExtractFromCorrector: jest.fn(),
+  mapCorrectorSetupToExtractedQuestions: jest.fn(),
+} as any;
 const worksheetAiEdit = { suggestEdit: jest.fn() } as any;
 
 describe('TeacherClassroomService', () => {

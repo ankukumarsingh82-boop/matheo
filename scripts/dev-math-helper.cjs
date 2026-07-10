@@ -2,9 +2,17 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 
 const port = process.env.MATH_HELPER_PORT || '8020';
-const cwd = path.join(__dirname, '..', 'services', 'math-helper', 'app');
+const root = path.join(__dirname, '..', 'services', 'math-helper');
+const cwd = path.join(root, 'app');
+const venvPython =
+  process.platform === 'win32'
+    ? path.join(root, '.venv', 'Scripts', 'python.exe')
+    : path.join(root, '.venv', 'bin', 'python');
 const args = ['-m', 'uvicorn', 'main:app', '--reload', '--host', '0.0.0.0', '--port', String(port)];
-const candidates = process.platform === 'win32' ? ['python', 'py'] : ['python3', 'python'];
+const candidates =
+  process.platform === 'win32'
+    ? [venvPython, 'python', 'py']
+    : [venvPython, 'python3', 'python'];
 
 function run(index) {
   const cmd = candidates[index];

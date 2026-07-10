@@ -3,6 +3,7 @@ import type {
   WorksheetQuestionSnapshot,
   WorksheetSection,
 } from '../../../lib/worksheet/worksheet-document';
+import { displayQuestionContent } from '../../../lib/worksheet/worksheet-document';
 import { sectionTotalMarks } from '../../../lib/worksheet/section-builder';
 
 type WorksheetSectionBlockProps = {
@@ -16,6 +17,12 @@ type WorksheetSectionBlockProps = {
   onAiAccept: (questionIndex: number, suggested: WorksheetQuestionSnapshot) => void;
   onReorder: (from: number, to: number) => void;
 };
+
+function caseStudyParentNumber(originalQuestionNumber?: string): string | null {
+  if (!originalQuestionNumber) return null;
+  const match = originalQuestionNumber.match(/^(\d+)/);
+  return match ? match[1] : originalQuestionNumber;
+}
 
 export default function WorksheetSectionBlock({
   classId,
@@ -46,22 +53,47 @@ export default function WorksheetSectionBlock({
         {count} × {section.marksPerQuestion} = {total} marks
       </p>
       <div className="ws-section">
-        {section.questions.map((question, questionIndex) => (
-          <WorksheetQuestionCard
-            canMoveDown={questionIndex < section.questions.length - 1}
-            canMoveUp={questionIndex > 0}
-            classId={classId}
-            isEditing={isEditing}
-            item={question}
-            key={question.id}
-            number={startQuestionNumber + questionIndex}
-            onAiAccept={(suggested) => onAiAccept(questionIndex, suggested)}
-            onChange={(patch) => onQuestionChange(questionIndex, patch)}
-            onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
-            onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
-            worksheetId={worksheetId}
-          />
-        ))}
+        {section.questions.map((question, questionIndex) => {
+          const content = displayQuestionContent(question);
+          const previous =
+            questionIndex > 0 ? displayQuestionContent(section.questions[questionIndex - 1]) : null;
+          const showPassage =
+            !!content.meta.passage && content.meta.passage !== previous?.meta.passage;
+          const parentNumber = caseStudyParentNumber(content.meta.originalQuestionNumber);
+          const previousParent = previous
+            ? caseStudyParentNumber(previous.meta.originalQuestionNumber)
+            : null;
+          const showCaseStudyHeader =
+            !!content.meta.passage &&
+            !!parentNumber &&
+            parentNumber !== previousParent;
+
+          return (
+            <div
+              className={showCaseStudyHeader ? 'ws-case-study-group' : undefined}
+              key={question.id}
+            >
+              {showCaseStudyHeader ? (
+                <div className="ws-case-study-group__label">Case study — Question {parentNumber}</div>
+              ) : null}
+              <WorksheetQuestionCard
+                canMoveDown={questionIndex < section.questions.length - 1}
+                canMoveUp={questionIndex > 0}
+                classId={classId}
+                isEditing={isEditing}
+                item={question}
+                key={question.id}
+                number={startQuestionNumber + questionIndex}
+                onAiAccept={(suggested) => onAiAccept(questionIndex, suggested)}
+                onChange={(patch) => onQuestionChange(questionIndex, patch)}
+                onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
+                onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
+                showPassage={showPassage}
+                worksheetId={worksheetId}
+              />
+            </div>
+          );
+        })}
       </div>
     </section>
   );

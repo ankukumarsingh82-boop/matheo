@@ -33,10 +33,12 @@ class OcrAggregate(BaseModel):
 
 class ExtractedQuestion(BaseModel):
     questionNumber: str
+    originalQuestionNumber: Optional[str] = None
     questionLabel: str
     question: str
     passage: Optional[str] = None
     confidence: float
+    validationIssues: list[str] = Field(default_factory=list)
 
 
 class QuestionExtractResult(BaseModel):

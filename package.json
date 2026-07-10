@@ -10,9 +10,9 @@
   ],
   "scripts": {
     "dev": "node scripts/start-dev-stack.cjs",
-    "dev:stack": "cross-env MATH_HELPER_PORT=8020 MATH_HELPER_URL=http://127.0.0.1:8020 concurrently -k -n server,app,solve -c green,cyan,magenta \"npm -w server run start:dev\" \"npm -w app run dev\" \"npm run dev:math-helper\"",
+    "dev:stack": "cross-env MATH_HELPER_PORT=8020 MATH_HELPER_URL=http://127.0.0.1:8020 concurrently -n server,app,solve -c green,cyan,magenta \"npm -w server run start:dev\" \"npm -w app run dev\" \"npm run dev:math-helper\"",
     "dev:web": "node scripts/start-dev-stack.cjs web",
-    "dev:web:stack": "concurrently -k -n server,app -c green,cyan \"npm -w server run start:dev\" \"npm -w app run dev\"",
+    "dev:web:stack": "concurrently -n server,app -c green,cyan \"npm -w server run start:dev\" \"npm -w app run dev\"",
     "dev:server": "npm -w server run start:dev",
     "dev:app": "npm -w app run dev",
     "dev:math-helper": "node scripts/dev-math-helper.cjs",
@@ -30,11 +30,14 @@
     "db:seed": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server exec -- prisma db seed",
     "db:seed-student-dev": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server run db:seed-student-dev",
     "db:seed-dev": "npm run db:seed && npm -w server run db:seed-teacher-demo && npm run db:seed-student-dev",
+    "db:seed-local": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server run db:seed-local",
     "db:studio": "npm run sync:env && npm -w server exec -- prisma studio",
     "sync:env": "node scripts/sync-env.cjs",
     "postinstall": "node scripts/sync-env.cjs",
     "cap:sync": "npm -w app run cap:sync",
-    "cap:open": "npm -w app run cap:open"
+    "cap:open": "npm -w app run cap:open",
+    "eval:worksheet-extract": "cd services/corrector && python eval/run_eval.py",
+    "eval:worksheet-extract:e2e": "cd services/corrector && python eval/e2e_amit_sir_pdf.py"
   },
   "devDependencies": {
     "@nestjs/platform-express": "^11.1.24",

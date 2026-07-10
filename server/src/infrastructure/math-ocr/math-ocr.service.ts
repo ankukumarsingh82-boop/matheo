@@ -1,5 +1,6 @@
 import { BadRequestException, GatewayTimeoutException, HttpException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { WORKSHEET_OCR_PROMPT } from './worksheet-ocr.prompt';
 
 export type MathOcrResult = {
   text: string;
@@ -127,7 +128,12 @@ export class MathOcrService {
   }
 
   private prompt(): string {
-    return 'Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result. Preserve all equations, symbols, line breaks, question labels, diagrams captions, and student work. Return only JSON with keys: text, latex, confidence. Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math. confidence must be a number from 0 to 1, or null if uncertain.';
+    return `${WORKSHEET_OCR_PROMPT}
+
+Return only JSON with keys: text, latex, confidence.
+- text: full plain-text transcription with \\(...\\) inline math
+- latex: same content with LaTeX emphasis where helpful
+- confidence: number from 0 to 1, or null if uncertain`;
   }
 
   private model(): string {

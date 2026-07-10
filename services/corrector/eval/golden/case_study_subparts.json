@@ -1,0 +1,13 @@
+{
+  "name": "case_study_subparts",
+  "description": "Case study with passage and sub-parts",
+  "ocr": "23. A factory produces two types of gadgets. The daily profit depends on demand.\nBased on the above, answer the following:\n(i) Write the profit function.\n(ii) Find the maximum profit.",
+  "expected_questions": [
+    {
+      "min_count": 2,
+      "max_count": 2,
+      "requires_passage": true,
+      "body_contains": ["profit"]
+    }
+  ]
+}

@@ -11,6 +11,8 @@ import { AiModule } from '../../infrastructure/ai/ai.module';
 import { LLM_ANALYSIS_QUEUE } from './llm-analysis.queue';
 import { AdminGuard } from '../../common/guards/admin.guard';
 
+const useInlineAnalysis = process.env.REDIS_MOCK === 'true';
+
 /**
  * BullMQ 기반 LLM 분석 파이프라인.
  *   - 큐 'llm-analysis' 등록
@@ -21,16 +23,17 @@ import { AdminGuard } from '../../common/guards/admin.guard';
   imports: [
     MasteryModule,
     AiModule,
-    BullQueueModule,
-    BullModule.registerQueue({ name: LLM_ANALYSIS_QUEUE }),
+    ...(useInlineAnalysis
+      ? []
+      : [BullQueueModule, BullModule.registerQueue({ name: LLM_ANALYSIS_QUEUE })]),
   ],
   controllers: [LLMAnalysisAdminController],
   providers: [
     LLMAnalysisService,
     LLMAnalysisQueueService,
-    LLMAnalysisProcessor,
     LlmAnalysisListener,
     AdminGuard,
+    ...(useInlineAnalysis ? [] : [LLMAnalysisProcessor]),
   ],
   exports: [LLMAnalysisService, LLMAnalysisQueueService],
 })

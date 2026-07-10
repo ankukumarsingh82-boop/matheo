@@ -1,8 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { LLMJobStatus } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { LLMAnalysisService } from './llm-analysis.service';
 import {
   LLM_ANALYSIS_QUEUE,
   ANALYZE_ATTEMPT_JOB,
@@ -22,10 +23,12 @@ import {
 @Injectable()
 export class LLMAnalysisQueueService {
   private readonly logger = new Logger(LLMAnalysisQueueService.name);
+  private readonly inlineAnalysis = process.env.REDIS_MOCK === 'true';
 
   constructor(
-    @InjectQueue(LLM_ANALYSIS_QUEUE) private readonly queue: Queue,
+    @Optional() @InjectQueue(LLM_ANALYSIS_QUEUE) private readonly queue: Queue | null,
     private readonly prisma: PrismaService,
+    private readonly llm: LLMAnalysisService,
   ) {}
 
   /**
@@ -65,6 +68,16 @@ export class LLMAnalysisQueueService {
           },
         });
 
+    if (this.inlineAnalysis || !this.queue) {
+      setImmediate(() => {
+        void this.runInlineAnalysis(jobRow.id, input.attemptId).catch((error: Error) => {
+          this.logger.error(`Inline LLM analysis failed for attempt ${input.attemptId}: ${error.message}`);
+        });
+      });
+      this.logger.debug(`Scheduled inline LLM analysis for attempt ${input.attemptId}`);
+      return { jobRowId: jobRow.id, bullJobId: 'inline', reused: false };
+    }
+
     const bullJob = await this.queue.add(
       ANALYZE_ATTEMPT_JOB,
       { attemptId: input.attemptId, jobRowId: jobRow.id } as AnalyzeAttemptPayload,
@@ -84,8 +97,60 @@ export class LLMAnalysisQueueService {
     return { jobRowId: jobRow.id, bullJobId: String(bullJob.id), reused: false };
   }
 
+  private async runInlineAnalysis(jobRowId: string, attemptId: string): Promise<void> {
+    await this.prisma.lLMAnalysisJob.update({
+      where: { id: jobRowId },
+      data: {
+        status: LLMJobStatus.PROCESSING,
+        startedAt: new Date(),
+        lastChangedAt: new Date(),
+      },
+    });
+
+    try {
+      await this.llm.analyzeAttempt(attemptId);
+      const log = await this.prisma.lLMAnalysisLog.findFirst({
+        where: { attemptId },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, validationStatus: true },
+      });
+      const next: LLMJobStatus =
+        log?.validationStatus === 'NEEDS_REVIEW' ? LLMJobStatus.NEEDS_REVIEW : LLMJobStatus.COMPLETED;
+      await this.prisma.lLMAnalysisJob.update({
+        where: { id: jobRowId },
+        data: {
+          status: next,
+          resultLogId: log?.id ?? null,
+          lastChangedAt: new Date(),
+          lastError: null,
+        },
+      });
+    } catch (error) {
+      await this.prisma.lLMAnalysisJob.update({
+        where: { id: jobRowId },
+        data: {
+          status: LLMJobStatus.FAILED,
+          lastError: ((error as Error).message ?? 'inline analysis failed').slice(0, 1000),
+          lastChangedAt: new Date(),
+        },
+      });
+      throw error;
+    }
+  }
+
   /** 큐 상태 요약 — admin 운영 모니터링. */
   async getQueueStats() {
+    if (this.inlineAnalysis || !this.queue) {
+      return {
+        waiting: 0,
+        active: 0,
+        completed: 0,
+        failed: 0,
+        delayed: 0,
+        paused: 0,
+      };
+    }
+
     const counts = await this.queue.getJobCounts(
       'waiting', 'active', 'completed', 'failed', 'delayed', 'paused',
     );
@@ -119,11 +184,21 @@ export class LLMAnalysisQueueService {
     if (['PENDING', 'PROCESSING', 'RETRYING'].includes(row.status)) {
       throw new Error(`Cannot retry — current status=${row.status}`);
     }
-    // retryCount 유지 — admin 재처리는 별개 회수.
+
     await this.prisma.lLMAnalysisJob.update({
       where: { id: jobRowId },
       data: { status: LLMJobStatus.PENDING, lastError: null, lastChangedAt: new Date() },
     });
+
+    if (this.inlineAnalysis || !this.queue) {
+      setImmediate(() => {
+        void this.runInlineAnalysis(jobRowId, row.attemptId).catch((error: Error) => {
+          this.logger.error(`Inline LLM retry failed for job ${jobRowId}: ${error.message}`);
+        });
+      });
+      return { ok: true, bullJobId: 'inline' };
+    }
+
     const bullJob = await this.queue.add(
       ANALYZE_ATTEMPT_JOB,
       { attemptId: row.attemptId, jobRowId: row.id } as AnalyzeAttemptPayload,

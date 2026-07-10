@@ -1,0 +1,20 @@
+{
+  "name": "amit_sir_header_filter",
+  "ocr": "INNOVATION MATHEMATICS\nTest (Differentiation)\nMax Marks: 40\n\n1. Find the derivative of \\( \\sin \\pi x \\).\n\n2. Evaluate \\( \\log x \\) when \\( x = 10 \\).\n\n3. Choose the correct option:\n(A) \\( \\frac{1}{2} \\) \\qquad (B) \\( \\frac{1}{3} \\) \\qquad (C) \\( \\frac{1}{4} \\) \\qquad (D) \\( \\frac{1}{5} \\)",
+  "expected_questions": [
+    {
+      "min_count": 3,
+      "max_count": 3,
+      "body_contains": ["\\sin \\pi", "derivative"],
+      "question_type": "short"
+    },
+    {
+      "body_contains": ["\\log x"],
+      "question_type": "short"
+    },
+    {
+      "body_contains": ["\\qquad"],
+      "question_type": "mcq"
+    }
+  ]
+}

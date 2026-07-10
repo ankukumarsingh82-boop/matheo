@@ -669,6 +669,9 @@ export const generateClassWorksheet = (classId: string, body: {
 export const uploadClassWorksheet = (classId: string, body: FormData) =>
   post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/upload`, body, { isMultipart: true });
 
+export { uploadAndExtractWorksheet } from './corrector/extract-stream';
+export type { WorksheetExtractStreamEvent } from './corrector/extract-stream';
+
 export type KbLibraryBook = {
   documentId: string;
   title: string;

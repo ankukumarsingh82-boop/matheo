@@ -5,7 +5,43 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const HOST = '127.0.0.1';
-const PORT = 5432;
+
+function readDatabaseUrlFromEnv() {
+  const envPath = path.join(ROOT, '.env');
+  if (!fs.existsSync(envPath)) {
+    return null;
+  }
+
+  const match = fs.readFileSync(envPath, 'utf8').match(/^DATABASE_URL=(.+)$/m);
+  if (!match) {
+    return null;
+  }
+
+  return match[1].trim().replace(/^["']|["']$/g, '');
+}
+
+function resolveDatabaseConfig() {
+  const connectionString = readDatabaseUrlFromEnv();
+  if (!connectionString) {
+    return { host: HOST, port: 5432, user: 'mathema', database: 'mathema', password: 'mathema' };
+  }
+
+  try {
+    const url = new URL(connectionString);
+    return {
+      host: url.hostname || HOST,
+      port: url.port ? Number(url.port) : 5432,
+      user: decodeURIComponent(url.username || 'mathema'),
+      database: (url.pathname || '/mathema').replace(/^\//, '') || 'mathema',
+      password: decodeURIComponent(url.password || 'mathema'),
+    };
+  } catch {
+    return { host: HOST, port: 5432, user: 'mathema', database: 'mathema', password: 'mathema' };
+  }
+}
+
+const databaseConfig = resolveDatabaseConfig();
+const PORT = databaseConfig.port;
 const isWindows = process.platform === 'win32';
 const mode = process.argv[2] === 'web' ? 'web' : 'full';
 
@@ -170,12 +206,26 @@ function canQueryDatabase() {
     return false;
   }
 
-  const result = spawnSync(psql, ['-h', HOST, '-p', String(PORT), '-U', 'postgres', '-d', 'postgres', '-tAc', 'SELECT 1'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    stdio: 'pipe',
-    windowsHide: true,
-  });
+  const result = spawnSync(
+    psql,
+    [
+      '-h', databaseConfig.host,
+      '-p', String(databaseConfig.port),
+      '-U', databaseConfig.user,
+      '-d', databaseConfig.database,
+      '-tAc', 'SELECT 1',
+    ],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      windowsHide: true,
+      env: {
+        ...process.env,
+        PGPASSWORD: databaseConfig.password,
+      },
+    },
+  );
 
   return result.status === 0 && result.stdout.trim() === '1';
 }
@@ -198,7 +248,7 @@ function runNodeScript(scriptName) {
 
 async function ensureDatabase() {
   if (canQueryDatabase()) {
-    console.log(`[dev] postgres ready on ${HOST}:${PORT}`);
+    console.log(`[dev] postgres ready on ${databaseConfig.host}:${databaseConfig.port}`);
     return;
   }
 
@@ -219,7 +269,7 @@ async function ensureDatabase() {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
     if (canQueryDatabase()) {
-      console.log(`[dev] postgres ready on ${HOST}:${PORT}`);
+      console.log(`[dev] postgres ready on ${databaseConfig.host}:${databaseConfig.port}`);
       if (!exited) {
         killTree(infra.pid);
       }
@@ -237,7 +287,7 @@ async function ensureDatabase() {
     killTree(infra.pid);
   }
 
-  throw new Error(`Timed out waiting for postgres on ${HOST}:${PORT}`);
+  throw new Error(`Timed out waiting for postgres on ${databaseConfig.host}:${databaseConfig.port}`);
 }
 
 async function main() {

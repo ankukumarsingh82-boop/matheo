@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Sparkles, Trash2, Zap } from 'lucide-react';
 import MathText from '../MathText';
 import { Badge } from '../ui/badge';
@@ -12,7 +12,7 @@ import {
   fetchClassWorksheets,
   generateClassWorksheet,
   quickGenerateWorksheet,
-  uploadClassWorksheet,
+  uploadAndExtractWorksheet,
   type WorksheetDraft,
   type WorksheetQuestion,
 } from '../../lib/queries';
@@ -79,6 +79,7 @@ type PendingWorksheetDraft = {
   status: 'saving' | 'generating' | 'failed';
   retryKind: 'build' | 'upload' | 'generated' | 'custom';
   errorMessage?: string;
+  progressMessage?: string;
   uploadFile?: File | null;
   uploadTitle?: string;
   payload?: {
@@ -302,6 +303,7 @@ export default function ClassWorksheetPanel({
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [pendingDrafts, setPendingDrafts] = useState<PendingWorksheetDraft[]>([]);
+  const uploadProgressRef = useRef<string | undefined>(undefined);
   const initialQuick = loadQuickWizardState(quickWizardKey);
   const [quickTopics, setQuickTopics] = useState<QuickTopicsState>(() => {
     const base = initialQuick?.topics;
@@ -434,11 +436,21 @@ export default function ClassWorksheetPanel({
       if (nextTitle.trim()) formData.set('title', nextTitle.trim());
       formData.set('sourceKind', 'TEACHER_UPLOAD');
       if (gradeLevel) formData.set('gradeLevel', gradeLevel);
-      return uploadClassWorksheet(classId, formData);
+      return uploadAndExtractWorksheet(classId, formData, {
+        onProgress: (message) => {
+          setMessage(message);
+          updatePendingDraft(uploadProgressRef.current, (draft) => ({
+            ...draft,
+            progressMessage: message,
+            errorMessage: message,
+          }));
+        },
+      });
     },
     onMutate: (input) => {
       const nextFile = input?.file ?? uploadFile;
       const localId = createPendingDraftId('worksheet-upload');
+      uploadProgressRef.current = localId;
       addPendingDraft({
         localId,
         title: input?.title ?? (uploadTitle.trim() || nextFile?.name?.replace(/\.[^/.]+$/, '') || 'Uploaded worksheet'),
@@ -448,11 +460,13 @@ export default function ClassWorksheetPanel({
         retryKind: 'upload',
         uploadFile: nextFile,
         uploadTitle: input?.title ?? uploadTitle.trim(),
+        progressMessage: 'Uploading file…',
         errorMessage: 'Extracting questions from your file…',
       });
       return { localId };
     },
     onSuccess: async (worksheet, _variables, context) => {
+      uploadProgressRef.current = undefined;
       setUploadTitle('');
       setUploadFile(null);
       removePendingDraft(context?.localId);
@@ -472,6 +486,7 @@ export default function ClassWorksheetPanel({
       await invalidateWorksheets();
     },
     onError: (error: any, _variables, context) => {
+      uploadProgressRef.current = undefined;
       updatePendingDraft(context?.localId, (draft) => ({
         ...draft,
         status: 'failed',

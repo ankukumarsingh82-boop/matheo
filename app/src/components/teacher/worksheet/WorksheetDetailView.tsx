@@ -68,6 +68,10 @@ export default function WorksheetDetailView({
     | { sectionCount?: number; itemCount?: number; totalPoints?: number }
     | undefined;
   const isQuick = metadata.mode === 'quick';
+  const isUpload = metadata.mode === 'upload';
+  const questionPaperOcr = metadata.questionPaperOcr as
+    | { text?: string; confidence?: number | null }
+    | undefined;
 
   const save = useCallback(async () => {
     setSaving(true);
@@ -207,6 +211,13 @@ export default function WorksheetDetailView({
       </div>
 
       {error ? <div className="stitch-inline-note stitch-inline-note--warning">{error}</div> : null}
+
+      {isUpload && questionPaperOcr?.text ? (
+        <details className="stitch-inline-note">
+          <summary>View extracted OCR source text</summary>
+          <pre className="ws-ocr-preview">{questionPaperOcr.text.slice(0, 4000)}</pre>
+        </details>
+      ) : null}
 
       {isQuick && gapWarnings.length ? (
         <div className="ws-gap-report stitch-inline-note stitch-inline-note--warning">

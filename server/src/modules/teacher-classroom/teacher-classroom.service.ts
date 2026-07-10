@@ -46,7 +46,7 @@ import {
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
-import { WorksheetExtractService } from './worksheet-extract.service';
+import { WorksheetExtractService, type CorrectorQuestionSetupResult } from './worksheet-extract.service';
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
 import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import {
@@ -760,48 +760,35 @@ export class TeacherClassroomService {
     return [];
   }
 
-  async uploadWorksheet(
+  private async saveWorksheetUploadFile(
+    classId: string,
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<{ url: string; fileName: string; mimeType: string | null }> {
+    if (!this.storage) {
+      throw new ServiceUnavailableException('Worksheet upload storage is unavailable.');
+    }
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const blobKey = `teacher-classroom/${classId}/worksheets/${userId}/${Date.now()}-${safeName}`;
+    const stored = await this.storage.save(file.buffer, blobKey, { contentType: file.mimetype });
+    return {
+      url: stored.url,
+      fileName: file.originalname,
+      mimeType: file.mimetype,
+    };
+  }
+
+  private async createWorksheetDraftFromExtract(
+    classRoom: Awaited<ReturnType<TeacherClassroomService['getAccessibleClass']>>,
     userId: string,
     classId: string,
     dto: GenerateWorksheetDto,
-    file?: Express.Multer.File,
+    savedUpload: { url: string; fileName: string; mimeType: string | null } | null,
+    extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null,
+    extractionError: string | null,
+    setup: CorrectorQuestionSetupResult | null,
   ) {
-    const classRoom = await this.getAccessibleClass(userId, classId);
-    let savedUpload: { url: string; fileName: string; mimeType: string | null } | null = null;
-    if (file) {
-      if (!this.storage) {
-        throw new ServiceUnavailableException('Worksheet upload storage is unavailable.');
-      }
-      const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const blobKey = `teacher-classroom/${classId}/worksheets/${userId}/${Date.now()}-${safeName}`;
-      const stored = await this.storage.save(file.buffer, blobKey, { contentType: file.mimetype });
-      savedUpload = {
-        url: stored.url,
-        fileName: file.originalname,
-        mimeType: file.mimetype,
-      };
-    }
-
     const title = dto.title ?? savedUpload?.fileName ?? `${classRoom.name} worksheet`;
-
-    let extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null = null;
-    let extractionError: string | null = null;
-
-    if (file?.buffer?.length && file.mimetype) {
-      try {
-        const rawQuestions = await this.worksheetExtract.extractQuestionsFromUpload(
-          file.buffer,
-          file.mimetype,
-          savedUpload?.fileName ?? file.originalname ?? 'upload',
-          userId,
-        );
-        extractedQuestions = buildWorksheetSectionsFromExtracted(rawQuestions);
-      } catch (error) {
-        extractionError = error instanceof Error ? error.message : 'Extraction failed';
-        this.logger.warn(`Worksheet upload extraction failed: ${extractionError}`);
-      }
-    }
-
     const sections = extractedQuestions?.sections ?? [];
     const summary = extractedQuestions
       ? summarizeExtractedSections(sections, extractedQuestions.questions.length)
@@ -832,6 +819,11 @@ export class TeacherClassroomService {
               sectionId: question.sectionId,
               questionType: question.questionType,
               extracted: true,
+              extractionConfidence: question.extractionConfidence ?? null,
+              originalQuestionNumber:
+                question.originalQuestionNumber ?? question.questionNumber ?? null,
+              passage: question.passage ?? null,
+              validationIssues: question.validationIssues ?? null,
             }),
           };
         })
@@ -865,6 +857,8 @@ export class TeacherClassroomService {
           sections,
           summary,
           extractionError,
+          questionPaperOcr: setup?.questionPaperOcr ?? null,
+          extractionPipeline: setup ? 'amitsirwork-corrector-v1' : null,
         }),
         uploadedFileUrl: savedUpload?.url,
         uploadedFileName: savedUpload?.fileName,
@@ -878,6 +872,181 @@ export class TeacherClassroomService {
         },
       },
     });
+  }
+
+  async *streamWorksheetUploadExtract(
+    userId: string,
+    classId: string,
+    dto: GenerateWorksheetDto,
+    file?: Express.Multer.File,
+  ): AsyncGenerator<string> {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+
+    if (!file?.buffer?.length || !file.mimetype) {
+      yield `${JSON.stringify({ type: 'error', message: 'Upload file is required.' })}\n`;
+      return;
+    }
+
+    let savedUpload: { url: string; fileName: string; mimeType: string | null };
+    try {
+      savedUpload = await this.saveWorksheetUploadFile(classId, userId, file);
+    } catch (error) {
+      yield `${JSON.stringify({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Could not save upload.',
+      })}\n`;
+      return;
+    }
+
+    let draftCreated = false;
+    let extractionError: string | null = null;
+
+    try {
+      for await (const line of this.worksheetExtract.streamExtractFromCorrector(
+        file.buffer,
+        file.mimetype,
+        savedUpload.fileName,
+      )) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        let event: Record<string, unknown>;
+        try {
+          event = JSON.parse(trimmed) as Record<string, unknown>;
+        } catch {
+          yield line.endsWith('\n') ? line : `${line}\n`;
+          continue;
+        }
+
+        if (event.type === 'question_setup_result' && !draftCreated) {
+          draftCreated = true;
+          try {
+            const setup = event.data as CorrectorQuestionSetupResult;
+            const rawQuestions = this.worksheetExtract.mapCorrectorSetupToExtractedQuestions(setup);
+            const extractedQuestions = buildWorksheetSectionsFromExtracted(rawQuestions);
+            const worksheet = await this.createWorksheetDraftFromExtract(
+              classRoom,
+              userId,
+              classId,
+              dto,
+              savedUpload,
+              extractedQuestions,
+              null,
+              setup,
+            );
+            yield `${JSON.stringify({ type: 'worksheet_draft_result', data: worksheet })}\n`;
+          } catch (error) {
+            extractionError = error instanceof Error ? error.message : 'Extraction failed';
+            await this.createWorksheetDraftFromExtract(
+              classRoom,
+              userId,
+              classId,
+              dto,
+              savedUpload,
+              null,
+              extractionError,
+              null,
+            );
+            yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
+          }
+          continue;
+        }
+
+        if (event.type === 'error') {
+          extractionError = String(event.message ?? 'Extraction failed');
+          if (!draftCreated) {
+            draftCreated = true;
+            await this.createWorksheetDraftFromExtract(
+              classRoom,
+              userId,
+              classId,
+              dto,
+              savedUpload,
+              null,
+              extractionError,
+              null,
+            );
+          }
+        }
+
+        if (event.type !== 'question_setup_result') {
+          yield line.endsWith('\n') ? line : `${line}\n`;
+        }
+      }
+
+      if (!draftCreated) {
+        extractionError = extractionError ?? 'No extraction result received from corrector.';
+        await this.createWorksheetDraftFromExtract(
+          classRoom,
+          userId,
+          classId,
+          dto,
+          savedUpload,
+          null,
+          extractionError,
+          null,
+        );
+        yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Extraction failed';
+      if (!draftCreated) {
+        await this.createWorksheetDraftFromExtract(
+          classRoom,
+          userId,
+          classId,
+          dto,
+          savedUpload,
+          null,
+          message,
+          null,
+        );
+      }
+      yield `${JSON.stringify({ type: 'error', message })}\n`;
+    }
+  }
+
+  async uploadWorksheet(
+    userId: string,
+    classId: string,
+    dto: GenerateWorksheetDto,
+    file?: Express.Multer.File,
+  ) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    let savedUpload: { url: string; fileName: string; mimeType: string | null } | null = null;
+    if (file) {
+      savedUpload = await this.saveWorksheetUploadFile(classId, userId, file);
+    }
+
+    let extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null = null;
+    let extractionError: string | null = null;
+    let setup: CorrectorQuestionSetupResult | null = null;
+
+    if (file?.buffer?.length && file.mimetype) {
+      try {
+        const result = await this.worksheetExtract.extractQuestionsFromUpload(
+          file.buffer,
+          file.mimetype,
+          savedUpload?.fileName ?? file.originalname ?? 'upload',
+        );
+        setup = result.setup;
+        extractedQuestions = buildWorksheetSectionsFromExtracted(result.questions);
+      } catch (error) {
+        extractionError = error instanceof Error ? error.message : 'Extraction failed';
+        this.logger.warn(`Worksheet upload extraction failed: ${extractionError}`);
+      }
+    }
+
+    return this.createWorksheetDraftFromExtract(
+      classRoom,
+      userId,
+      classId,
+      dto,
+      savedUpload,
+      extractedQuestions,
+      extractionError,
+      setup,
+    );
   }
 
   async createAssignment(userId: string, classId: string, dto: CreateAssignmentDto) {

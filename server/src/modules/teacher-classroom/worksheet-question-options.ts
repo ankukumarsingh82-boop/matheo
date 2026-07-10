@@ -1,3 +1,8 @@
+import {
+  parseMcqBody,
+  stripMcqOptionsFromPrompt as stripMcqOptionsFromPromptShared,
+} from './mcq-body-parser';
+
 export type WorksheetQuestionOption = { key: string; text: string };
 
 function optionTextFromRow(row: Record<string, unknown>): string {
@@ -139,10 +144,13 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 }
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
+  const parsed = parseMcqBody(body);
+  if (parsed?.options.length) return parsed.options;
+
   const options: WorksheetQuestionOption[] = [];
   const patterns = [
-    /\(([A-D])\)\s*([^\n(]+)/g,
-    /(?:^|\n)\s*([A-D])[.)]\s*([^\n]+)/g,
+    /\(([A-Da-d])\)\s*([^\n(]+)/g,
+    /(?:^|\n)\s*([A-Da-d])[.)]\s*([^\n]+)/g,
   ];
 
   for (const pattern of patterns) {
@@ -159,15 +167,7 @@ export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption
 }
 
 function stripMcqOptionsFromPrompt(prompt: string, options: WorksheetQuestionOption[]): string {
-  let body = prompt.trim();
-  for (const option of options) {
-    const prefix = option.text.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (prefix.length > 5) {
-      body = body.replace(new RegExp(`\\(${option.key}\\)\\s*${prefix}`, 'i'), '');
-    }
-  }
-  const stripped = body.replace(/\s*\([A-D]\)[^\n]*/g, '').trim();
-  return stripped.length >= 20 ? stripped : prompt.trim();
+  return stripMcqOptionsFromPromptShared(prompt, options);
 }
 
 export function parseWorksheetQuestionOptions(
@@ -179,11 +179,15 @@ export function parseWorksheetQuestionOptions(
   const parsed = parseOptionsValue(options);
   if (parsed?.length) return parsed;
 
+  if (prompt?.trim()) {
+    const fromBody = extractMcqOptionsFromBody(prompt);
+    if (fromBody.length >= 2) return fromBody;
+  }
+
   const isMcq = isMcqQuestionType(questionType, kind);
   if (!isMcq || !prompt?.trim()) return undefined;
 
-  const extracted = extractMcqOptionsFromBody(prompt);
-  return extracted.length >= 2 ? extracted : undefined;
+  return undefined;
 }
 
 export function normalizeQuestionOptionsForStorage(
@@ -192,10 +196,18 @@ export function normalizeQuestionOptionsForStorage(
   questionType?: string | null,
   kind?: string | null,
 ): { prompt: string; options: { choices: WorksheetQuestionOption[] } | null } {
-  const isMcq = isMcqQuestionType(questionType, kind);
-  const parsed = parseWorksheetQuestionOptions(options, prompt, isMcq ? 'mcq' : questionType, kind);
+  const parsedFromBody = parseMcqBody(prompt);
+  const isMcq =
+    isMcqQuestionType(questionType, kind)
+    || Boolean(parsedFromBody?.options.length);
+  const parsed = parseWorksheetQuestionOptions(
+    options,
+    prompt,
+    isMcq ? 'mcq' : questionType,
+    kind,
+  ) ?? parsedFromBody?.options;
 
-  if (!isMcq || !parsed?.length) {
+  if (!parsed?.length || !isMcq) {
     return { prompt, options: null };
   }
 

@@ -1,5 +1,5 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
-import { parseWorksheetQuestionOptions } from './parse-question-options';
+import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
 import type {
   WorksheetDocument,
@@ -83,13 +83,31 @@ function questionToSnapshot(
   const questionType = resolveQuestionType(question, sectionType);
   const meta = (question.metadata ?? {}) as Record<string, unknown>;
   const rawQuestionType = String(meta.questionType ?? sectionType ?? question.kind ?? '');
-  const options = parseOptions(question.options, question.prompt, rawQuestionType, question.kind);
+  let options = parseOptions(question.options, question.prompt, rawQuestionType, question.kind);
+  let body = question.prompt;
+  let resolvedQuestionType = questionType;
+  const originalQuestionNumber =
+    typeof meta.originalQuestionNumber === 'string'
+      ? meta.originalQuestionNumber
+      : undefined;
+
+  const needsMcqReparse = !options?.length || /\\qquad/i.test(body);
+  if (needsMcqReparse) {
+    const parsedMcq = parseMcqBody(body);
+    if (parsedMcq?.options.length) {
+      options = parsedMcq.options;
+      body = parsedMcq.stem.trim() || body;
+      resolvedQuestionType = 'mcq';
+    }
+  }
+
+  body = stripLeadingQuestionNumber(body, originalQuestionNumber);
 
   return {
     id: question.id ?? `q-${question.position}`,
     source,
-    body: question.prompt,
-    questionType,
+    body,
+    questionType: resolvedQuestionType,
     options,
     correctOption: resolveCorrectOption(question.answer, options),
     answer: question.answer ?? undefined,
@@ -100,6 +118,13 @@ function questionToSnapshot(
       chapterNumber: typeof meta.chapterNumber === 'number' ? meta.chapterNumber : undefined,
       sourceBook: question.sourceLabel ?? undefined,
       questionNumber: meta.kbQuestionId ? String(meta.kbQuestionId) : undefined,
+      originalQuestionNumber,
+      extractionConfidence:
+        typeof meta.extractionConfidence === 'number' ? meta.extractionConfidence : undefined,
+      passage: typeof meta.passage === 'string' ? meta.passage : undefined,
+      validationIssues: Array.isArray(meta.validationIssues)
+        ? meta.validationIssues.map(String).filter(Boolean)
+        : undefined,
     },
   };
 }
@@ -166,13 +191,27 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
     ? buildSectionsFromMetadata(draft, sectionsMeta, source)
     : buildFallbackSections(draft, source);
 
+  const sortedSections =
+    metadata.mode === 'upload'
+      ? sections.map((section) => ({
+          ...section,
+          questions: [...section.questions].sort((a, b) => {
+            const aConf =
+              (a.editedContent ?? a.originalContent).meta.extractionConfidence ?? 1;
+            const bConf =
+              (b.editedContent ?? b.originalContent).meta.extractionConfidence ?? 1;
+            return aConf - bConf;
+          }),
+        }))
+      : sections;
+
   return {
     id: draft.id,
     title: resolveWorksheetDisplayTitle(draft),
     classLevel: formatClassLevel(draft.gradeLevel),
     subject: draft.subject,
     instructions: draft.instructions,
-    sections,
+    sections: sortedSections,
     createdAt: draft.publishedAt ?? new Date().toISOString(),
     updatedAt: draft.publishedAt ?? new Date().toISOString(),
   };
@@ -213,6 +252,10 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
         metadata: {
           sectionId: section.id,
           questionType: content.questionType,
+          extractionConfidence: content.meta.extractionConfidence,
+          originalQuestionNumber: content.meta.originalQuestionNumber,
+          passage: content.meta.passage,
+          validationIssues: content.meta.validationIssues,
         },
       });
       position += 1;

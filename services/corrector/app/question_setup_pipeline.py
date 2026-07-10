@@ -4,6 +4,7 @@ import json
 from collections.abc import AsyncIterator, Sequence
 
 from app.ocr import ocr_files
+from app.pdf_utils import split_pdf_into_pages
 from app.question_extractor import extract_questions
 from app.schemas import (
     ErrorEvent,
@@ -29,8 +30,12 @@ async def run_extract_questions_stream(
                 stage="OCR question paper…",
             )
         )
+        ocr_inputs: list[UploadFileMeta] = []
+        for upload in question_paper_files:
+            ocr_inputs.extend(split_pdf_into_pages(upload))
+
         async for item in heartbeat_while(
-            ocr_files(question_paper_files),
+            ocr_files(ocr_inputs),
             message="OCR question paper…",
         ):
             if isinstance(item, str):

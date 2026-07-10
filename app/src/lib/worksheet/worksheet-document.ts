@@ -12,6 +12,10 @@ export interface WorksheetQuestionMeta {
   chapterNumber?: number;
   sourceBook?: string;
   questionNumber?: string;
+  originalQuestionNumber?: string;
+  extractionConfidence?: number;
+  passage?: string;
+  validationIssues?: string[];
 }
 
 export interface WorksheetQuestionSnapshot {

@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import MathText from '../../MathText';
 import AiEditModal from './AiEditModal';
-import type {
-  WorksheetQuestionItem,
-  WorksheetQuestionSnapshot,
+import { parseMcqBody, stripLeadingQuestionNumber } from '../../../lib/worksheet/mcq-body-parser';
+import {
+  displayQuestionContent,
+  type WorksheetQuestionItem,
+  type WorksheetQuestionSnapshot,
 } from '../../../lib/worksheet/worksheet-document';
-import { displayQuestionContent } from '../../../lib/worksheet/worksheet-document';
 
 type WorksheetQuestionCardProps = {
   classId: string;
@@ -13,6 +14,7 @@ type WorksheetQuestionCardProps = {
   item: WorksheetQuestionItem;
   number: number;
   isEditing: boolean;
+  showPassage?: boolean;
   onChange: (patch: Partial<WorksheetQuestionSnapshot>) => void;
   onAiAccept: (suggested: WorksheetQuestionSnapshot) => void;
   onMoveUp: () => void;
@@ -27,6 +29,7 @@ export default function WorksheetQuestionCard({
   item,
   number,
   isEditing,
+  showPassage = true,
   onChange,
   onAiAccept,
   onMoveUp,
@@ -36,13 +39,43 @@ export default function WorksheetQuestionCard({
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
+  const { displayBody, displayOptions } = useMemo(() => {
+    const parsedFallback =
+      !content.options?.length || /\\qquad/i.test(content.body)
+        ? parseMcqBody(content.body)
+        : null;
+    return {
+      displayBody: stripLeadingQuestionNumber(
+        parsedFallback?.stem?.trim() || content.body,
+        content.meta.originalQuestionNumber,
+      ),
+      displayOptions: content.options?.length ? content.options : parsedFallback?.options,
+    };
+  }, [content.body, content.meta.originalQuestionNumber, content.options]);
+  const confidence = content.meta.extractionConfidence;
+  const validationIssues = content.meta.validationIssues ?? [];
+  const showLowConfidenceBadge =
+    typeof confidence === 'number' && confidence < 0.8;
+  const reviewTitle = [
+    typeof confidence === 'number' ? `Extraction confidence ${Math.round(confidence * 100)}%` : null,
+    validationIssues.length ? validationIssues.join('; ') : null,
+  ]
+    .filter(Boolean)
+    .join(' — ');
 
   return (
     <>
       <article className="ws-question-card">
+        {showPassage && content.meta.passage ? (
+          <p className="ws-question-card__passage">
+            <MathText text={content.meta.passage} />
+          </p>
+        ) : null}
         <div className="ws-question-card__head">
           <p className="ws-question-card__body">
-            {number}.{' '}
+            {content.meta.originalQuestionNumber
+              ? `${content.meta.originalQuestionNumber}. `
+              : `${number}. `}
             {isEditing ? (
               <textarea
                 rows={3}
@@ -51,7 +84,7 @@ export default function WorksheetQuestionCard({
               />
             ) : (
               <span style={{ fontWeight: 400 }}>
-                <MathText text={content.body} />
+                <MathText text={displayBody} />
               </span>
             )}
             <span className="ws-question-card__marks">[{item.marks}]</span>
@@ -68,9 +101,9 @@ export default function WorksheetQuestionCard({
           ) : null}
         </div>
 
-        {content.options && content.options.length > 0 ? (
+        {displayOptions && displayOptions.length > 0 ? (
           <ul className="ws-options">
-            {content.options.map((option, optionIndex) => (
+            {displayOptions.map((option, optionIndex) => (
               <li key={option.key}>
                 {isEditing ? (
                   <div className="ws-options__edit">
@@ -78,7 +111,7 @@ export default function WorksheetQuestionCard({
                     <input
                       value={option.text}
                       onChange={(event) => {
-                        const next = [...(content.options ?? [])];
+                        const next = [...(content.options ?? displayOptions ?? [])];
                         next[optionIndex] = { ...option, text: event.target.value };
                         onChange({ options: next });
                       }}
@@ -96,6 +129,14 @@ export default function WorksheetQuestionCard({
         ) : null}
 
         <div className="ws-question-card__meta">
+          {showLowConfidenceBadge || validationIssues.length ? (
+            <span
+              className="ws-question-card__confidence-badge"
+              title={reviewTitle || 'Review suggested — check extraction against source'}
+            >
+              Review suggested
+            </span>
+          ) : null}
           <button className="ws-ai-edit-btn" onClick={() => setAiOpen(true)} type="button">
             <span aria-hidden>✦</span> AI Edit
           </button>

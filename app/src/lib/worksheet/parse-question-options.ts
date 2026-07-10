@@ -1,4 +1,8 @@
 import type { WorksheetQuestionOption } from './worksheet-document';
+import {
+  parseMcqBody,
+  stripLeadingQuestionNumber,
+} from './mcq-body-parser';
 
 function optionTextFromRow(row: Record<string, unknown>): string {
   const optionField = row.option;
@@ -139,10 +143,13 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 }
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
+  const parsed = parseMcqBody(body);
+  if (parsed?.options.length) return parsed.options;
+
   const options: WorksheetQuestionOption[] = [];
   const patterns = [
-    /\(([A-D])\)\s*([^\n(]+)/g,
-    /(?:^|\n)\s*([A-D])[.)]\s*([^\n]+)/g,
+    /\(([A-Da-d])\)\s*([^\n(]+)/g,
+    /(?:^|\n)\s*([A-Da-d])[.)]\s*([^\n]+)/g,
   ];
 
   for (const pattern of patterns) {
@@ -167,9 +174,15 @@ export function parseWorksheetQuestionOptions(
   const parsed = parseOptionsValue(options);
   if (parsed?.length) return parsed;
 
+  if (prompt?.trim()) {
+    const fromBody = extractMcqOptionsFromBody(prompt);
+    if (fromBody.length >= 2) return fromBody;
+  }
+
   const isMcq = isMcqQuestionType(questionType, kind);
   if (!isMcq || !prompt?.trim()) return undefined;
 
-  const extracted = extractMcqOptionsFromBody(prompt);
-  return extracted.length >= 2 ? extracted : undefined;
+  return undefined;
 }
+
+export { stripLeadingQuestionNumber, parseMcqBody };

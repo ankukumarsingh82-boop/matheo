@@ -256,6 +256,32 @@ export class TeacherClassroomController {
     return this.service.uploadWorksheet(userId, classId, dto, file);
   }
 
+  @Post(':classId/worksheets/upload/extract-stream')
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
+  async uploadWorksheetExtractStream(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Res() res: Response,
+  ) {
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('Transfer-Encoding', 'chunked');
+
+    try {
+      for await (const line of this.service.streamWorksheetUploadExtract(userId, classId, dto, file)) {
+        res.write(line);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Upload extraction failed';
+      res.write(`${JSON.stringify({ type: 'error', message })}\n`);
+    } finally {
+      res.end();
+    }
+  }
+
   @Post(':classId/assignments')
   createAssignment(
     @CurrentUser('id') userId: string,

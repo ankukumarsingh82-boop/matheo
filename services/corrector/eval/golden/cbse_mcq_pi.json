@@ -1,0 +1,17 @@
+{
+  "name": "cbse_mcq_pi",
+  "description": "MCQ with pi symbol — checks OCR normalization and question count",
+  "ocr": "1. If \\(\\sin x = \\frac{1}{2}\\), then \\(x\\) equals\n(A) \\(\\frac{\\pi}{6}\\) \\qquad (B) \\(\\frac{\\pi}{4}\\) \\qquad (C) \\(\\frac{\\pi}{3}\\) \\qquad (D) \\(\\frac{\\pi}{2}\\)\n\n2. Evaluate \\(\\int_0^1 x^2\\,dx\\).",
+  "expected_questions": [
+    {
+      "min_count": 2,
+      "max_count": 2,
+      "body_contains": ["\\sin", "\\frac"],
+      "question_type": "mcq"
+    },
+    {
+      "body_contains": ["\\int"],
+      "question_type": "short_answer"
+    }
+  ]
+}

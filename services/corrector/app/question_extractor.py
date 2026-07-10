@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import json
+import os
+
 from app.case_study_passage import fill_case_study_passages
 from app.llm import structured
-from app.schemas import QuestionExtractResult
+from app.prompts import QUESTION_EXTRACT_PROMPT, VALIDATION_PROMPT
+from app.schemas import ExtractedQuestion, QuestionExtractResult
 from app.utils import (
     is_title_or_header_question,
     normalize_question_text,
@@ -10,54 +14,46 @@ from app.utils import (
     restructure_case_studies,
 )
 
-QUESTION_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths question paper into every distinct question.
+def _validation_enabled() -> bool:
+    return os.getenv("WORKSHEET_VALIDATE_EXTRACT", "").lower() in ("1", "true", "yes")
 
-LaTeX formatting rules:
-- Preserve mathematical notation using LaTeX where possible.
-- Use \\( ... \\) for inline math and \\[ ... \\] for display math.
-- Do not use raw $...$ or $$...$$ delimiters.
-- Use valid KaTeX-compatible syntax.
-- MCQ options: put each option in its own \\( ... \\) span separated by \\qquad; never wrap all options in one delimiter block.
-- Every \\text{{...}} must have balanced braces; never emit \\text{{a}} }} with a stray closing brace.
-- Keep JSON valid.
 
-Return JSON only:
-{{
-  "items": [
-    {{
-      "questionNumber": "1",
-      "questionLabel": "Q1",
-      "question": "full problem statement",
-      "passage": null,
-      "confidence": 0.9
-    }}
-  ]
-}}
+async def validate_extracted_questions(
+    question_paper_ocr: str,
+    items: list[ExtractedQuestion],
+) -> list[ExtractedQuestion]:
+    if not items:
+        return items
 
-Rules:
-- One item per distinct numbered/lettered question (1), 2), Q1, a), b), etc.).
-- Preserve reading order.
-- Copy question text verbatim from OCR; do not paraphrase or simplify math.
-- If OCR duplicates plain text and LaTeX, keep the LaTeX-delimited version only.
-- Greek symbols: use \\pi not bare n or pi (e.g. sin π → \\(\\sin\\pi\\), never sin n).
-- Nested exponents: preserve superscripts exactly (e.g. e^{{x^{{n}}}} not e^{{x/n}}).
-- Roots: use \\sqrt{{expression}} not a bare radicand when a radical is shown.
-- Fractions: use \\frac{{numerator}}{{denominator}}; preserve orientation.
-- Do not include answer lines or solution hints — questions only.
-- Do not merge unrelated sub-questions.
-- Do not include file names or "File 1" labels in question text.
-- Do NOT create items for exam headers: school name, address, mobile number, "m.m" / max marks, or test title blocks (e.g. "INNOVATION MATHEMATICS", "Test (Differentiation)").
-- The first item must be the first actual math question (usually numbered 1. on the paper).
+    extracted_json = json.dumps(
+        [item.model_dump() for item in items],
+        ensure_ascii=False,
+    )
+    prompt = VALIDATION_PROMPT.format(
+        question_paper_ocr=question_paper_ocr,
+        extracted_json=extracted_json,
+    )
+    result = await structured(prompt, QuestionExtractResult)
 
-Case Study / passage-based questions (when present):
-- The introductory passage is NOT a question. Do NOT create an item for the passage alone.
-- Put ALL text before the first sub-part in the "passage" field: scenario paragraph AND directive lines (e.g. "Based on the above, answer the following").
-- Each sub-part item must have only the sub-question in "question", not the passage.
-- Preserve sub-part labels exactly: (i), (ii), (a), (b), etc.
-- Never leave "passage" null when a case-study block exists in the OCR.
-
-OCR text:
-{question_paper_ocr}"""
+    validated_by_number = {
+        (item.originalQuestionNumber or item.questionNumber): item for item in result.items
+    }
+    merged: list[ExtractedQuestion] = []
+    for original in items:
+        key = original.originalQuestionNumber or original.questionNumber
+        updated = validated_by_number.get(key)
+        if updated is None:
+            merged.append(original)
+            continue
+        if not updated.originalQuestionNumber:
+            updated.originalQuestionNumber = key
+        if updated.confidence < 0.7:
+            updated.validationIssues = [
+                *updated.validationIssues,
+                "Low validation confidence — review against source",
+            ]
+        merged.append(updated)
+    return merged
 
 
 async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
@@ -78,7 +74,11 @@ async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
     result.items = [
         item for item in result.items if not is_title_or_header_question(item)
     ]
+    if _validation_enabled():
+        result.items = await validate_extracted_questions(cleaned_ocr, result.items)
     for index, item in enumerate(result.items, start=1):
+        if not item.originalQuestionNumber:
+            item.originalQuestionNumber = item.questionNumber
         number = str(index)
         item.questionNumber = number
         item.questionLabel = f"Q{number}"

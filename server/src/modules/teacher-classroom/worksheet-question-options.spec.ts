@@ -52,6 +52,17 @@ describe('parseWorksheetQuestionOptions', () => {
     ]);
   });
 
+  it('extracts lowercase qquad-separated mcq options even without mcq type', () => {
+    const body =
+      'If x = a cos t then dy/dx is a) -1 \\qquad b) -1/\\sqrt{3} \\qquad c) -\\sqrt{3} \\qquad d) 1';
+    expect(parseWorksheetQuestionOptions(null, body, 'short_answer')).toEqual([
+      { key: 'A', text: '-1' },
+      { key: 'B', text: '-1/\\sqrt{3}' },
+      { key: 'C', text: '-\\sqrt{3}' },
+      { key: 'D', text: '1' },
+    ]);
+  });
+
   it('treats MCQ kind as mcq for body extraction', () => {
     const body = 'Find x.\n(A) 1\n(B) 2\n(C) 3\n(D) 4';
     expect(parseWorksheetQuestionOptions(null, body, undefined, 'MCQ')).toHaveLength(4);
@@ -69,6 +80,15 @@ describe('normalizeQuestionOptionsForStorage', () => {
     expect(result.options).toEqual({
       choices: [{ key: 'A', text: 'One' }, { key: 'B', text: 'Two' }],
     });
+  });
+
+  it('detects mcq from qquad body and strips options from prompt', () => {
+    const prompt =
+      'If y = x then dy/dx is a) 1 \\qquad b) 0 \\qquad c) x^2 \\qquad d) 1';
+    const result = normalizeQuestionOptionsForStorage(null, prompt, 'short_answer', 'FREE_RESPONSE');
+    expect(result.options?.choices).toHaveLength(4);
+    expect(result.prompt).toBe('If y = x then dy/dx is');
+    expect(result.prompt).not.toContain('\\qquad');
   });
 });
 
