@@ -131,7 +131,7 @@ export default function TeacherClassPickerPage() {
               onClick={() => setCreateOpen(true)}
               type="button"
             >
-              <Plus size={22} />
+              <Plus size={28} />
               <span>Create new class</span>
             </button>
           </div>

@@ -509,7 +509,6 @@
   flex-wrap: wrap;
 }
 
-.teacher-class-grid,
 .teacher-assignment-grid,
 .teacher-roster-grid {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -3074,11 +3073,12 @@
 .teacher-class-grid,
 .teacher-hub-grid {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 .teacher-class-grid {
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  max-width: 880px;
 }
 
 .teacher-hub-grid {
@@ -3108,8 +3108,13 @@
   font-size: 1.1rem;
 }
 
+.teacher-class-card {
+  min-height: 200px;
+  padding: 28px;
+}
+
 .teacher-class-card__label {
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   font-weight: 700;
 }
 
