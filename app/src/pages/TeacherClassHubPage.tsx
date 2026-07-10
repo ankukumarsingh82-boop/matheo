@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, BookOpen, ClipboardCheck, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import ClassJoinCodePanel from '../components/teacher/ClassJoinCodePanel';
+import ClassHubHeader from '../components/teacher/ClassHubHeader';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchClassWorksheets, fetchTeacherClass } from '../lib/queries';
@@ -43,17 +43,13 @@ export default function TeacherClassHubPage() {
       title={identity?.className ?? 'Class'}
     >
       <div className="teacher-stack teacher-page-stack">
-        <header className="teacher-hub-hero">
-          <p className="teacher-picker-hero__eyebrow">{identity?.subjectLabel ?? 'Mathematics'}</p>
-          <h1>{identity?.className ?? 'Class workspace'}</h1>
-          <p className="teacher-muted">Choose what you want to do for this class.</p>
-        </header>
-
-        <ClassJoinCodePanel
+        <ClassHubHeader
           classId={classId}
+          className={identity?.className ?? 'Class'}
+          subjectLabel={identity?.subjectLabel ?? 'Mathematics'}
+          studentCount={classRoom.data?.studentCount ?? 0}
           joinCode={classRoom.data?.joinCode}
           joinCodeEnabled={classRoom.data?.joinCodeEnabled}
-          compact
         />
 
         <div className="teacher-hub-grid">
