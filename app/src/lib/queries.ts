@@ -889,6 +889,7 @@ export const publishWorksheetWithMarks = (
     marks: Array<{ worksheetQuestionId: string; maxMarks: number }>;
     autoReleaseGrades?: boolean;
     dueAt?: string;
+    note?: string;
   },
 ) => post<ClassAssignment>(`/teacher/classes/${classId}/worksheets/${worksheetId}/publish`, body);
 

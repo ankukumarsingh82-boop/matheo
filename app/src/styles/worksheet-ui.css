@@ -168,9 +168,39 @@
 }
 
 .ws-question-card__marks {
-  margin-left: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-left: 0.35rem;
+  color: #64748b;
+  font-weight: 500;
+  vertical-align: baseline;
+}
+
+.ws-question-card__marks-bracket {
   color: #94a3b8;
   font-weight: 400;
+}
+
+.ws-question-card__marks-input {
+  width: 3.25rem;
+  margin: 0 0.1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.15rem 0.25rem;
+  text-align: center;
+}
+
+.ws-question-card__marks-input:focus {
+  border-color: #94a3b8;
+  outline: 2px solid rgba(148, 163, 184, 0.35);
+  outline-offset: 1px;
 }
 
 .ws-question-card__reorder {

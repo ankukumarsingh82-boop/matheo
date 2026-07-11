@@ -73,7 +73,7 @@ export default function WorksheetDetailView({
     | { text?: string; confidence?: number | null }
     | undefined;
 
-  const save = useCallback(async () => {
+  const save = useCallback(async (options?: { openPublish?: boolean }) => {
     setSaving(true);
     setError(null);
     try {
@@ -94,6 +94,7 @@ export default function WorksheetDetailView({
       setDraft(nextDoc);
       setIsEditing(false);
       onSaved?.(updated);
+      if (options?.openPublish) setPublishOpen(true);
     } catch (saveError) {
       setError(apiErrorMessage(saveError));
     } finally {
@@ -333,13 +334,13 @@ export default function WorksheetDetailView({
         <div>
           <h3 className="ws-publish-section__title">Ready to publish?</h3>
           <p className="ws-publish-section__hint">
-            Students will receive this worksheet as a class assignment. You can confirm marks on the next step.
+            Students will receive this worksheet as a class assignment. Adjust marks above, then set a note, due date, and auto-release.
           </p>
         </div>
         <button
           className="teacher-button"
           disabled={saving || !worksheet.questions.length}
-          onClick={() => setPublishOpen(true)}
+          onClick={() => void save({ openPublish: true })}
           type="button"
         >
           <Send size={16} />

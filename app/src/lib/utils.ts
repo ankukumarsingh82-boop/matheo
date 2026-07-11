@@ -82,11 +82,11 @@ export async function openFileUrl(
         ? resp.headers['content-type']
         : 'application/octet-stream';
       blob = resp.data instanceof Blob
-        ? resp.data
+        ? (resp.data.type ? resp.data : new Blob([resp.data], { type: contentType }))
         : new Blob([resp.data], { type: contentType });
     }
 
-    if (options?.download || blob.type === 'application/pdf') {
+    if (options?.download) {
       triggerBlobDownload(blob, preferredName);
       return;
     }

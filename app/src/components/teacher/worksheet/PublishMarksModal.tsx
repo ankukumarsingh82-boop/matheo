@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
-import MathText from '../../MathText';
 import {
   fetchWorksheetPublishPrep,
   publishWorksheetWithMarks,
@@ -30,36 +29,35 @@ export default function PublishMarksModal({
     enabled: open && !!classId && !!worksheetId,
   });
 
-  const [marksById, setMarksById] = useState<Record<string, number>>({});
+  const [note, setNote] = useState('');
   const [autoReleaseGrades, setAutoReleaseGrades] = useState(true);
   const [dueAt, setDueAt] = useState('');
 
   useEffect(() => {
     if (!prep.data) return;
-    const next: Record<string, number> = {};
-    for (const question of prep.data.questions) {
-      next[question.id] = question.suggestedMarks;
-    }
-    setMarksById(next);
+    setNote('');
     setAutoReleaseGrades(true);
     setDueAt('');
   }, [prep.data]);
 
   const totalMarks = useMemo(
-    () => Object.values(marksById).reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0),
-    [marksById],
+    () => (prep.data?.questions ?? []).reduce((sum, question) => sum + question.suggestedMarks, 0),
+    [prep.data],
   );
 
   const publish = useMutation({
-    mutationFn: () =>
-      publishWorksheetWithMarks(classId, worksheetId, {
-        marks: Object.entries(marksById).map(([worksheetQuestionId, maxMarks]) => ({
-          worksheetQuestionId,
-          maxMarks,
+    mutationFn: () => {
+      if (!prep.data) throw new Error('Publish prep is not ready');
+      return publishWorksheetWithMarks(classId, worksheetId, {
+        marks: prep.data.questions.map((question) => ({
+          worksheetQuestionId: question.id,
+          maxMarks: question.suggestedMarks,
         })),
         autoReleaseGrades,
         dueAt: dueAt || undefined,
-      }),
+        note: note.trim() || undefined,
+      });
+    },
     onSuccess: () => {
       onPublished();
       onClose();
@@ -77,19 +75,19 @@ export default function PublishMarksModal({
       <div
         aria-labelledby="publish-marks-title"
         aria-modal="true"
-        className="teacher-modal teacher-modal--wide"
+        className="teacher-modal"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
       >
         <header className="teacher-modal__header">
           <div>
-            <h2 id="publish-marks-title">Confirm marks before publish</h2>
+            <h2 id="publish-marks-title">Publish to class</h2>
             <p className="teacher-muted">{data?.title ?? 'Loading worksheet…'}</p>
           </div>
           <button className="teacher-modal__close" onClick={onClose} type="button">×</button>
         </header>
 
-        {prep.isLoading ? <div className="teacher-modal__body">Loading questions…</div> : null}
+        {prep.isLoading ? <div className="teacher-modal__body">Loading worksheet…</div> : null}
         {prepError ? (
           <div className="teacher-modal__body teacher-error">
             Could not load publish prep: {prepError}
@@ -115,35 +113,17 @@ export default function PublishMarksModal({
               <span>{totalMarks} total marks</span>
             </div>
 
-            <div className="publish-marks-list">
-              {data.questions.map((question) => (
-                <article className="publish-marks-row" key={question.id}>
-                  <div className="publish-marks-row__copy">
-                    <strong>{`Q${question.position + 1}`}</strong>
-                    <div className="publish-marks-row__prompt">
-                      <MathText text={question.prompt} />
-                    </div>
-                  </div>
-                  <label className="publish-marks-row__marks">
-                    <span>Marks</span>
-                    <input
-                      min={0}
-                      onChange={(event) =>
-                        setMarksById((current) => ({
-                          ...current,
-                          [question.id]: Number(event.target.value),
-                        }))
-                      }
-                      step={0.5}
-                      type="number"
-                      value={marksById[question.id] ?? question.suggestedMarks}
-                    />
-                  </label>
-                </article>
-              ))}
-            </div>
+            <label className="publish-marks-note">
+              <span>Note for students (optional)</span>
+              <textarea
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="Add a short note students will see with this homework"
+                rows={3}
+                value={note}
+              />
+            </label>
 
-            <label className="publish-marks-toggle">
+            <label className="publish-marks-toggle publish-marks-toggle--row">
               <input
                 checked={autoReleaseGrades}
                 onChange={(event) => setAutoReleaseGrades(event.target.checked)}
