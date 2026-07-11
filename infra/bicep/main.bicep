@@ -53,8 +53,14 @@ param containerCpu string = '0.5'
 @description('Initial backend container memory.')
 param containerMemory string = '1.0Gi'
 
-@description('Min replicas — scale-to-zero=0, always-on=1.')
-param minReplicas int = 1
+@description('Min replicas — scale-to-zero=0 saves ~$13/mo per app; always-on=1.')
+param minReplicas int = 0
+
+@description('Application Insights sampling percentage (0-100). Lower = less Log Analytics cost.')
+param appInsightsSamplingPercentage int = 20
+
+@description('Log Analytics daily ingestion cap in GB (-1 = unlimited). 1 GB/day ≈ 30 GB/mo max.')
+param logAnalyticsDailyQuotaGb int = 1
 
 @description('Max replicas — auto-scale ceiling on HTTP concurrency.')
 param maxReplicas int = 5
@@ -146,6 +152,9 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   properties: {
     sku: { name: 'PerGB2018' }
     retentionInDays: 30
+    workspaceCapping: {
+      dailyQuotaGb: logAnalyticsDailyQuotaGb
+    }
   }
 }
 
@@ -156,6 +165,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   properties: {
     Application_Type: 'web'
     WorkspaceResourceId: logAnalytics.id
+    SamplingPercentage: appInsightsSamplingPercentage
   }
 }
 
@@ -674,7 +684,7 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
         }
       ]
       scale: {
-        minReplicas: 1
+        minReplicas: 0
         maxReplicas: 3
         rules: [
           {
