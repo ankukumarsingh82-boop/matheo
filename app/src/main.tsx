@@ -9,7 +9,24 @@ import { AuthProvider } from './context/AuthContext';
 import { I18nProvider } from './lib/i18n';
 import { initCapacitorBridge } from './native/capacitor-bridge';
 
-registerSW({ immediate: true });
+registerSW({
+  immediate: true,
+  onRegisteredSW(_swUrl, registration) {
+    if (!registration) return;
+
+    const checkForUpdates = () => {
+      void registration.update();
+    };
+
+    // Pick up deploys while the tab stays open
+    window.setInterval(checkForUpdates, 15 * 60 * 1000);
+
+    // Also check when the user returns to the tab
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdates();
+    });
+  },
+});
 
 // Sentry — VITE_SENTRY_DSN 미설정이면 no-op.
 const dsn = (import.meta as any).env?.VITE_SENTRY_DSN as string | undefined;
