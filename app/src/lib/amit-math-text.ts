@@ -5,6 +5,12 @@ export function normalizeMathDelimiters(text: string): string {
     .replace(/\\\\\)/g, '\\)')
     .replace(/\\\\\[/g, '\\[')
     .replace(/\\\\\]/g, '\\]')
+    // OCR exports sometimes preserve LaTeX alignment spacing outside an
+    // aligned environment. It is invalid there and renders literally.
+    .replace(/&\\[;,!]/g, ' ')
+    // Treat a remaining double slash as an OCR line break. Delimiter escapes
+    // were normalized above, so valid \( \) and \[ \] pairs are unaffected.
+    .replace(/\\\\(?![()[\]])/g, '\n')
 }
 
 export type MathSegmentKind = 'text' | 'math'

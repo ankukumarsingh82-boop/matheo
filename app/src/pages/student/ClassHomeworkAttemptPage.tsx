@@ -260,7 +260,9 @@ export default function ClassHomeworkAttemptPage() {
           <ArrowLeft size={16} />
           {gradedView && gradingComplete ? 'Back to reflection' : 'Exit attempt'}
         </button>
-        <Badge variant="outline">{assignment.title}</Badge>
+        <Badge className="student-attempt-shell__assignment-badge" variant="outline">
+          {assignment.title}
+        </Badge>
       </div>
 
       <div className="student-attempt-shell__body">

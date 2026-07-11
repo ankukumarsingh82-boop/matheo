@@ -91,7 +91,7 @@ function ResultCard({ item }: { item: ReportItem }) {
                   </span>
                 </div>
                 <p>
-                  <CorrectorMathText text={weakness.description} />
+                  <CorrectorMathText mode="inline" text={weakness.description} />
                 </p>
                 {weakness.evidence ? (
                   <p className="weakness-evidence">
