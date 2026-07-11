@@ -23,6 +23,10 @@ export class PublishWorksheetDto {
   @IsOptional()
   @IsDateString()
   dueAt?: string;
+
+  @IsOptional()
+  @IsString()
+  note?: string;
 }
 
 export class ReleaseGradingBulkDto {

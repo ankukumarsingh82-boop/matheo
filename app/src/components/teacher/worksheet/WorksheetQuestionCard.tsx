@@ -87,7 +87,22 @@ export default function WorksheetQuestionCard({
                 <MathText text={displayBody} />
               </span>
             )}
-            <span className="ws-question-card__marks">[{item.marks}]</span>
+            <label className="ws-question-card__marks" title="Marks for this question">
+              <span className="ws-question-card__marks-bracket">[</span>
+              <input
+                aria-label={`Marks for question ${number}`}
+                className="ws-question-card__marks-input"
+                min={0}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  onChange({ marks: Number.isFinite(next) ? next : 0 });
+                }}
+                step={0.5}
+                type="number"
+                value={item.marks}
+              />
+              <span className="ws-question-card__marks-bracket">]</span>
+            </label>
           </p>
           {isEditing ? (
             <div className="ws-question-card__reorder">
@@ -170,6 +185,7 @@ export function applyQuestionPatch(
   const base = item.editedContent ?? item.originalContent;
   return {
     ...item,
+    ...(typeof patch.marks === 'number' ? { marks: patch.marks } : null),
     editedContent: { ...base, ...patch },
   };
 }

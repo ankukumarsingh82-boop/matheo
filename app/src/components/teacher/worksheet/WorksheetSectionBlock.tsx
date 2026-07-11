@@ -37,6 +37,9 @@ export default function WorksheetSectionBlock({
 }: WorksheetSectionBlockProps) {
   const total = sectionTotalMarks(section);
   const count = section.questions.length;
+  const firstMarks = section.questions[0]?.marks;
+  const marksUniform =
+    count > 0 && section.questions.every((question) => question.marks === firstMarks);
 
   return (
     <section className="ws-section">
@@ -50,7 +53,9 @@ export default function WorksheetSectionBlock({
         <h3 className="ws-section__title">{section.label}</h3>
       )}
       <p className="ws-section__marks">
-        {count} × {section.marksPerQuestion} = {total} marks
+        {marksUniform
+          ? `${count} × ${firstMarks ?? section.marksPerQuestion} = ${total} marks`
+          : `${count} questions · ${total} marks`}
       </p>
       <div className="ws-section">
         {section.questions.map((question, questionIndex) => {

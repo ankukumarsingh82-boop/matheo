@@ -1137,7 +1137,7 @@ export class TeacherClassroomService {
       }
     }
 
-    const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet);
+    const instructions = this.buildAssignmentInstructionsFromWorksheet(worksheet, dto.note);
     const metadata = this.readUploadMetadata(worksheet.metadata);
     const students = await this.prisma.classEnrollment.findMany({
       where: { classId, status: ClassEnrollmentStatus.ACTIVE },
@@ -1192,7 +1192,7 @@ export class TeacherClassroomService {
         dueAt: this.parseOptionalDate(dto.dueAt),
         closedAt: null,
         gradingEnabled: true,
-        autoReleaseGrades: dto.autoReleaseGrades ?? false,
+        autoReleaseGrades: dto.autoReleaseGrades ?? true,
         gradingSetup: this.jsonValue(gradingSetup),
       } satisfies Prisma.ClassAssignmentUncheckedCreateInput;
 
@@ -2962,15 +2962,23 @@ export class TeacherClassroomService {
     return numbered.length > 1 ? numbered : [normalized];
   }
 
-  private buildAssignmentInstructionsFromWorksheet(worksheet: {
-    instructions: string | null;
-    questions: Array<{ position: number; prompt: string; marks: number | null }>;
-  }) {
+  private buildAssignmentInstructionsFromWorksheet(
+    worksheet: {
+      instructions: string | null;
+      questions: Array<{ position: number; prompt: string; marks: number | null }>;
+    },
+    note?: string | null,
+  ) {
     const questionLines = worksheet.questions.map((question, index) => {
       const marks = question.marks ? ` (${question.marks} marks)` : '';
       return `${index + 1}. ${question.prompt}${marks}`;
     });
-    return [worksheet.instructions ?? 'Complete the worksheet and submit your work.', ...questionLines].filter(Boolean).join('\n\n');
+    const trimmedNote = typeof note === 'string' ? note.trim() : '';
+    return [
+      trimmedNote || null,
+      worksheet.instructions ?? 'Complete the worksheet and submit your work.',
+      ...questionLines,
+    ].filter(Boolean).join('\n\n');
   }
 
   private toPublicFileUrl(fileUrl: string | null | undefined): string | null {

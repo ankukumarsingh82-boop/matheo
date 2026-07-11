@@ -3276,15 +3276,16 @@
 
 .teacher-modal {
   width: min(100%, 520px);
-}
-
-.teacher-modal--wide {
-  width: min(100%, 860px);
   max-height: min(90vh, 900px);
   overflow: auto;
   background: var(--p-surface, #fff);
   border-radius: 16px;
   border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+}
+
+.teacher-modal--wide {
+  width: min(100%, 860px);
 }
 
 .teacher-modal__header,
@@ -3347,11 +3348,29 @@
 }
 
 .publish-marks-toggle,
-.publish-marks-due {
+.publish-marks-due,
+.publish-marks-note {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 14px;
+}
+
+.publish-marks-note textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  line-height: 1.45;
+}
+
+.publish-marks-toggle--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
 }
 
 .grading-hub__hero {
