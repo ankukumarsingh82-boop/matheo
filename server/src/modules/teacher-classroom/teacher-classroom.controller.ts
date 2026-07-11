@@ -559,15 +559,37 @@ export class ServeFileController {
 
   @Get('*path')
   async serveFile(
-    @Param('path') filePath: string,
+    @Param('path') filePath: string | string[],
     @Res() res: Response,
   ) {
-    const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
+    const rawPath = Array.isArray(filePath) ? filePath.join('/') : String(filePath ?? '');
+    const safePath = rawPath.replace(/\.\./g, '').replace(/^\/+/, '');
     const stored = await this.storage.read(safePath);
-    if (stored.contentType) {
-      res.setHeader('Content-Type', stored.contentType);
+    const contentType = stored.contentType ?? contentTypeFromPath(safePath);
+    if (contentType) {
+      res.setHeader('Content-Type', contentType);
     }
     res.setHeader('Content-Length', stored.buffer.byteLength);
     return res.send(stored.buffer);
+  }
+}
+
+function contentTypeFromPath(filePath: string): string | undefined {
+  switch (path.extname(filePath).toLowerCase()) {
+    case '.pdf':
+      return 'application/pdf';
+    case '.png':
+      return 'image/png';
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg';
+    case '.gif':
+      return 'image/gif';
+    case '.webp':
+      return 'image/webp';
+    case '.heic':
+      return 'image/heic';
+    default:
+      return undefined;
   }
 }
