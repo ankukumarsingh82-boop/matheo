@@ -3300,6 +3300,26 @@
   padding: 0 20px 16px;
 }
 
+.teacher-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--teacher-border);
+  border-radius: 10px;
+  background: var(--teacher-surface, #fff);
+  color: var(--teacher-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.teacher-modal__close:hover {
+  color: var(--teacher-text);
+  border-color: var(--teacher-border-soft, #cbd5e1);
+}
+
 .publish-marks-summary {
   display: flex;
   justify-content: space-between;
@@ -3365,16 +3385,29 @@
   margin-top: 0;
 }
 
-.grading-hub__workspace {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.35fr);
-  gap: 18px;
-  align-items: start;
+.grading-hub__roster {
+  width: 100%;
+  min-width: 0;
 }
 
-.grading-hub__roster,
-.grading-hub__detail {
-  min-width: 0;
+.grading-hub__review-modal {
+  width: min(100%, 960px);
+  max-height: min(90vh, 920px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.grading-hub__review-modal-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  padding-bottom: 20px;
+}
+
+.grading-hub__review-modal .grading-hub__detail-head {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--teacher-border);
 }
 
 .grading-hub__section-head h2,
@@ -3409,9 +3442,10 @@
 }
 
 .grading-hub__row-status {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  justify-items: start;
+  align-items: center;
 }
 
 .grading-hub__detail-head {
@@ -3791,10 +3825,6 @@
 }
 
 @media (max-width: 1080px) {
-  .grading-hub__workspace {
-    grid-template-columns: 1fr;
-  }
-
   .grading-hub__hero {
     flex-direction: column;
   }
