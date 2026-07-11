@@ -881,6 +881,33 @@ async function seedClassArtifacts(
   await prisma.masteryTrajectory.createMany({ data: masteryRows, skipDuplicates: true });
   await prisma.errorPatternProfile.createMany({ data: errorRows, skipDuplicates: true });
   await prisma.attempt.createMany({ data: attemptRows, skipDuplicates: true });
+
+  const weeklyReportRows = students.slice(0, 8).map((student, studentIndex) => ({
+    id: `demo-weekly-${classRoomId}-${student.id}`,
+    userId: student.id,
+    isoWeek: '2026-W24',
+    weekStart: recentDate(7, 0),
+    weekEnd: recentDate(1, 0),
+    totalHours: 2.5 + studentIndex * 0.3,
+    problemsSolved: 12 + studentIndex * 2,
+    accuracyPct: 55 + (studentIndex % 6) * 5,
+    aiScore: 6 + (studentIndex % 4),
+    mentorMessage: `${student.name} is building consistency in ${classSeed.topic}.`,
+    tenantId,
+    teacherSummary:
+      studentIndex < 3
+        ? `${student.name} needs support on ${classSeed.topic}. Assignment scores are below class average and recurring calculation errors appear in recent work. Consider a short reteach session this week.`
+        : `${student.name} is progressing steadily in ${classSeed.topic} with room to strengthen weaker concepts.`,
+    topImprovedConcepts: concepts.slice(0, 1).map((c) => c.id),
+    weakConcepts: concepts.slice(1, 3).map((c) => c.id),
+    totalSessions: 2 + (studentIndex % 3),
+    totalAttempts: 8 + studentIndex,
+    averageStudyDurationSec: 900 + studentIndex * 60,
+    recommendedNextGoals: [`Review ${classSeed.topic} fundamentals`, 'Complete pending assignments'],
+  }));
+
+  await prisma.weeklyReport.deleteMany({ where: { userId: { in: classStudentIds }, isoWeek: '2026-W24' } });
+  await prisma.weeklyReport.createMany({ data: weeklyReportRows, skipDuplicates: true });
 }
 
 async function main() {

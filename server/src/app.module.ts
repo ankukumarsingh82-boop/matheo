@@ -54,6 +54,7 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { MathHelperModule } from './modules/math-helper/math-helper.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { TeacherClassroomModule } from './modules/teacher-classroom/teacher-classroom.module';
+import { TeacherAnalyticsModule } from './modules/teacher-analytics/teacher-analytics.module';
 import { AssignmentGradingModule } from './modules/assignment-grading/assignment-grading.module';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
 import { LearningEventsModule } from './modules/learning-events/learning-events.module';
@@ -116,6 +117,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     MathHelperModule,
     OnboardingModule,
     TeacherClassroomModule,
+    TeacherAnalyticsModule,
     AssignmentGradingModule,
     AssessmentsModule,
   ],

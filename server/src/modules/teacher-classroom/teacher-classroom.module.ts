@@ -12,18 +12,20 @@ import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner
 import { WorksheetPdfService } from './worksheet-pdf.service';
 import { WorksheetExtractService } from './worksheet-extract.service';
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
+import { TeacherAnalyticsService } from '../teacher-analytics/teacher-analytics.service';
 
 @Module({
   imports: [KbModule, MathOcrModule, MathHelperModule, AssignmentGradingModule, StorageModule, MemoryModule],
   controllers: [TeacherClassroomController, ClassJoinCodeController, StudentClassroomController, ServeFileController],
   providers: [
     TeacherClassroomService,
+    TeacherAnalyticsService,
     PostHomeworkRecommendationService,
     QuickWorksheetPlanner,
     WorksheetPdfService,
     WorksheetExtractService,
     WorksheetAiEditService,
   ],
-  exports: [TeacherClassroomService, PostHomeworkRecommendationService],
+  exports: [TeacherClassroomService, TeacherAnalyticsService, PostHomeworkRecommendationService],
 })
 export class TeacherClassroomModule {}

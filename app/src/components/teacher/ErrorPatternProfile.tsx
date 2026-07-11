@@ -1,8 +1,8 @@
 import { AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import type { TeacherStudentAnalytics } from '../../lib/queries';
+import type { ErrorPatternItem } from '../../lib/queries';
 
-export default function ErrorPatternProfile({ patterns }: { patterns: TeacherStudentAnalytics['errorPatternProfile'] }) {
+export default function ErrorPatternProfile({ patterns }: { patterns: ErrorPatternItem[] }) {
   if (!patterns.length) return <div className="teacher-empty">No active recurring error patterns.</div>;
   return (
     <div className="teacher-analytics-list">
@@ -12,8 +12,10 @@ export default function ErrorPatternProfile({ patterns }: { patterns: TeacherStu
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               <span className="teacher-feed-item__icon warning"><AlertTriangle size={16} /></span>
               <div style={{ minWidth: 0 }}>
-                <strong className="teacher-truncate">{pattern.errorCode}</strong>
-                <div className="teacher-muted teacher-truncate">{pattern.concept.name}</div>
+                <strong className="teacher-truncate">{pattern.concept.name}</strong>
+                <div className="teacher-muted teacher-truncate" title={pattern.errorCode}>
+                  {pattern.errorCode.replace(/_/g, ' ').toLowerCase()}
+                </div>
               </div>
             </div>
             <span className={`teacher-status-pill ${pattern.severity === 'high' ? 'warning' : pattern.severity === 'medium' ? 'muted' : 'success'}`}>

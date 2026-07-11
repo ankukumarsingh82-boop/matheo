@@ -7,7 +7,7 @@ export type RecentPublication = {
   publishedAt: string;
 };
 
-export function collectRecentPublications(worksheets: WorksheetDraft[], limit = 10): RecentPublication[] {
+export function collectRecentPublications(worksheets: WorksheetDraft[], limit?: number): RecentPublication[] {
   const items: RecentPublication[] = [];
   for (const worksheet of worksheets) {
     for (const publication of worksheet.publishedAssignments) {
@@ -20,9 +20,10 @@ export function collectRecentPublications(worksheets: WorksheetDraft[], limit = 
       });
     }
   }
-  return items
-    .sort((left, right) => new Date(right.publishedAt).getTime() - new Date(left.publishedAt).getTime())
-    .slice(0, limit);
+  const sorted = items.sort(
+    (left, right) => new Date(right.publishedAt).getTime() - new Date(left.publishedAt).getTime(),
+  );
+  return limit != null ? sorted.slice(0, limit) : sorted;
 }
 
 export function formatRelativeTime(value: string) {

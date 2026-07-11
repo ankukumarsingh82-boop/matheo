@@ -14,6 +14,7 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const MainAppPage = lazy(() => import('./pages/MainAppPage'));
 const TeacherClassPickerPage = lazy(() => import('./pages/TeacherClassPickerPage'));
 const TeacherClassHubPage = lazy(() => import('./pages/TeacherClassHubPage'));
+const TeacherClassAnalyticsPage = lazy(() => import('./pages/TeacherClassAnalyticsPage'));
 const TeacherClassStudentsPage = lazy(() => import('./pages/TeacherClassStudentsPage'));
 const TeacherClassWorksheetsPage = lazy(() => import('./pages/TeacherClassWorksheetsPage'));
 const TeacherAssignmentGradingPage = lazy(() => import('./pages/TeacherAssignmentGradingPage'));
@@ -80,6 +81,16 @@ export default function App() {
               <ProtectedRoute>
                 <TeacherRoute>
                   <TeacherClassHubPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId/analytics"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherClassAnalyticsPage />
                 </TeacherRoute>
               </ProtectedRoute>
             }

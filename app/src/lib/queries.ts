@@ -454,8 +454,98 @@ export type ClassAnnouncement = {
   expiresAt: string | null;
 };
 
+export type StudentStatus = 'AT_RISK' | 'NEEDS_SUPPORT' | 'ON_TRACK' | 'EXCELLING';
+export type TrendDirection = 'IMPROVING' | 'STABLE' | 'DECLINING';
+
+export type StudentAnalyticsSummary = {
+  studentStatus: StudentStatus;
+  statusReason: string;
+  assignmentAveragePct: number | null;
+  practiceAccuracyPct: number | null;
+  overallMasteryPct: number | null;
+  trend: TrendDirection;
+  lastActiveAt: string | null;
+  conceptsAtRisk: number;
+  pendingSubmissions: number;
+};
+
+export type ClassAnalyticsOverview = {
+  kpis: {
+    studentsNeedingAttention: number;
+    classAssignmentAveragePct: number | null;
+    syllabusProgressPct: number | null;
+    pendingSubmissions: number;
+  };
+  priorityStudents: Array<{
+    studentId: string;
+    name: string;
+    email: string;
+    studentStatus: StudentStatus;
+    statusReason: string;
+  }>;
+  classWeakConcepts: Array<{
+    conceptId: string;
+    code: string;
+    name: string;
+    averageMasteryPct: number;
+    studentsBelowThreshold: number;
+  }>;
+  recentAssignments: Array<{
+    assignmentId: string;
+    title: string;
+    submittedCount: number;
+    totalStudents: number;
+    classAveragePct: number | null;
+    dueAt: string | null;
+  }>;
+};
+
+export type StudentRosterRow = {
+  id: string;
+  name: string;
+  email: string;
+  gradeLevel: string | null;
+  summary: StudentAnalyticsSummary;
+};
+
+export type ErrorPatternItem = {
+  errorCode: string;
+  frequency: number;
+  recentFrequency: number;
+  severity: string;
+  llmSummary: string | null;
+  concept: { id: string; code: string; name: string };
+};
+
+export type ConceptRow = {
+  conceptId: string;
+  code: string;
+  name: string;
+  masteryScore: number;
+  trend: string;
+  evidenceCount: number;
+};
+
+export type RecommendedAction = {
+  priority: 1 | 2 | 3;
+  label: string;
+  reason: string;
+  actionType: 'RETEACH' | 'FOLLOW_UP' | 'REVIEW_GRADING' | 'ASSIGN_PRACTICE';
+  href?: string;
+};
+
 export type TeacherStudentAnalytics = {
   student: { id: string; name: string; email: string; gradeLevel: string | null };
+  summary: StudentAnalyticsSummary;
+  narrative: string;
+  dataFootnote: string;
+  recommendedActions: RecommendedAction[];
+  concepts: {
+    needsWork: ConceptRow[];
+    developing: ConceptRow[];
+    strong: ConceptRow[];
+  };
+  errorPatterns: ErrorPatternItem[];
   assignments: Array<{
     submissionId: string;
     assignmentId: string;
@@ -465,39 +555,37 @@ export type TeacherStudentAnalytics = {
     gradingStatus: string;
     submittedAt: string | null;
     gradedAt: string | null;
-    releasedToStudentAt: string | null;
     marksScored: number | null;
     maxMarks: number | null;
     gradingSummary: import('../types/grading').GradingSummary | null;
     hasFullReport: boolean;
-    answerCopies: Array<{
-      id: string;
-      kind: string;
-      fileUrl: string | null;
-      fileName: string | null;
-      mimeType?: string | null;
-      sizeBytes?: number | null;
-    }>;
   }>;
-  masteryAttempts: Array<{
+  assessments: Array<{
+    sessionId: string;
+    title: string;
+    assessmentType: string;
+    score: number;
+    maxScore: number;
+    accuracyPct: number;
+    gradedAt: string;
+  }>;
+  practiceAttempts: Array<{
     attemptId: string;
-    problemId: string;
     source: string;
     isCorrect: boolean;
     durationSec: number;
     errorCodes: string[];
-    stepByStepInput: unknown;
     createdAt: string;
   }>;
-  weakConcepts: Array<{ conceptId: string; code: string; name: string; masteryScore: number; trend: string; evidenceCount: number }>;
-  veryWeakConcepts: Array<{ conceptId: string; code: string; name: string; masteryScore: number; trend: string; evidenceCount: number }>;
-  errorPatternProfile: Array<{
-    errorCode: string;
-    frequency: number;
-    recentFrequency: number;
-    severity: string;
-    llmSummary: string | null;
-    concept: { id: string; code: string; name: string };
+};
+
+export type StudentTimeline = {
+  weeks: number;
+  points: Array<{
+    weekStart: string;
+    weekLabel: string;
+    assignmentScorePct: number | null;
+    practiceAccuracyPct: number | null;
   }>;
 };
 
@@ -994,8 +1082,14 @@ export const gradeClassSubmission = (classId: string, assignmentId: string, subm
   teacherNote?: string | null;
 }) =>
   patch<AssignmentSubmissionRow>(`/teacher/classes/${classId}/assignments/${assignmentId}/submissions/${submissionId}/grade`, body);
+export const fetchClassAnalyticsOverview = (classId: string) =>
+  get<ClassAnalyticsOverview>(`/teacher/classes/${classId}/analytics/overview`);
+export const fetchClassAnalyticsStudents = (classId: string) =>
+  get<StudentRosterRow[]>(`/teacher/classes/${classId}/analytics/students`);
 export const fetchTeacherStudentAnalytics = (classId: string, studentId: string) =>
   get<TeacherStudentAnalytics>(`/teacher/classes/${classId}/students/${studentId}/analytics`);
+export const fetchTeacherStudentTimeline = (classId: string, studentId: string, weeks = 8) =>
+  get<StudentTimeline>(`/teacher/classes/${classId}/students/${studentId}/analytics/timeline?weeks=${weeks}`);
 export const fetchClassAnnouncements = (classId: string) =>
   get<ClassAnnouncement[]>(`/teacher/classes/${classId}/announcements`);
 export const createClassAnnouncement = (classId: string, body: {

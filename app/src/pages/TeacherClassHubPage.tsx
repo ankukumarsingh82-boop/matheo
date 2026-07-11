@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, BookOpen, ClipboardCheck, Users } from 'lucide-react';
+import { BarChart3, BookOpen } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import ClassHubHeader from '../components/teacher/ClassHubHeader';
+import PublishedAssignmentsList from '../components/teacher/PublishedAssignmentsList';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchClassWorksheets, fetchTeacherClass } from '../lib/queries';
-import { collectRecentPublications, formatRelativeTime } from '../lib/teacherRecentPublications';
+import { collectRecentPublications } from '../lib/teacherRecentPublications';
 import { deriveClassIdentity } from '../lib/teacherClassroom';
 
 export default function TeacherClassHubPage() {
@@ -53,12 +54,12 @@ export default function TeacherClassHubPage() {
         />
 
         <div className="teacher-hub-grid">
-          <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/students`}>
+          <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/analytics`}>
             <span className="teacher-hub-card__icon">
-              <Users size={24} />
+              <BarChart3 size={24} />
             </span>
-            <strong>Student Analytics</strong>
-            <span className="teacher-muted">View enrolled students and open individual analytics.</span>
+            <strong>Class Analytics</strong>
+            <span className="teacher-muted">Class health, priority students, and weak concepts.</span>
           </Link>
 
           <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/worksheets`}>
@@ -80,35 +81,8 @@ export default function TeacherClassHubPage() {
 
           {worksheets.isLoading ? (
             <div className="teacher-empty">Loading recent publications…</div>
-          ) : recent.length ? (
-            <div className="teacher-recent-list">
-              {recent.map((item) => (
-                <article className="teacher-recent-row" key={`${item.worksheetId}-${item.assignmentId}`}>
-                  <div className="teacher-recent-row__copy">
-                    <strong className="teacher-truncate">{item.title}</strong>
-                    <span className="teacher-muted">{formatRelativeTime(item.publishedAt)}</span>
-                  </div>
-                  <div className="teacher-action-group">
-                    <Link
-                      className="teacher-action-chip"
-                      to={`/app/teacher/classes/${classId}/assignments/${item.assignmentId}/grading`}
-                    >
-                      <ClipboardCheck size={14} />
-                      Grading hub
-                    </Link>
-                    <Link
-                      className="teacher-action-chip"
-                      to={`/app/teacher/classes/${classId}/assignments/${item.assignmentId}/performance`}
-                    >
-                      <BarChart3 size={14} />
-                      Class performance
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
           ) : (
-            <div className="teacher-empty">No worksheets published yet. Publish one from Make and publish worksheet.</div>
+            <PublishedAssignmentsList classId={classId} items={recent} />
           )}
         </section>
       </div>

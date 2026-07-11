@@ -23,6 +23,7 @@ import * as path from 'node:path';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { StorageService } from '../../infrastructure/storage/storage.service';
+import { TeacherAnalyticsService } from '../teacher-analytics/teacher-analytics.service';
 import { TeacherClassroomService } from './teacher-classroom.service';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
@@ -53,7 +54,10 @@ const storage = diskStorage({
 export class TeacherClassroomController {
   private readonly logger = new Logger(TeacherClassroomController.name);
 
-  constructor(private readonly service: TeacherClassroomService) {}
+  constructor(
+    private readonly service: TeacherClassroomService,
+    private readonly analytics: TeacherAnalyticsService,
+  ) {}
 
   @Get()
   listClasses(@CurrentUser('id') userId: string) {
@@ -75,6 +79,36 @@ export class TeacherClassroomController {
   @Get(':classId')
   getClass(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
     return this.service.getClass(userId, classId);
+  }
+
+  @Get(':classId/analytics/overview')
+  getAnalyticsOverview(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
+    return this.analytics.getOverview(userId, classId);
+  }
+
+  @Get(':classId/analytics/students')
+  getAnalyticsStudentRoster(@CurrentUser('id') userId: string, @Param('classId') classId: string) {
+    return this.analytics.getStudentRoster(userId, classId);
+  }
+
+  @Get(':classId/students/:studentId/analytics/timeline')
+  getStudentAnalyticsTimeline(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('studentId') studentId: string,
+    @Query('weeks') weeks?: string,
+  ) {
+    const parsedWeeks = weeks ? Number.parseInt(weeks, 10) : 8;
+    return this.analytics.getStudentTimeline(userId, classId, studentId, parsedWeeks);
+  }
+
+  @Get(':classId/students/:studentId/analytics')
+  getStudentAnalyticsDetail(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('studentId') studentId: string,
+  ) {
+    return this.analytics.getStudentDetail(userId, classId, studentId);
   }
 
   @Get(':classId/students')
@@ -103,15 +137,6 @@ export class TeacherClassroomController {
     @Param('studentId') studentId: string,
   ) {
     return this.service.archiveStudent(userId, classId, studentId);
-  }
-
-  @Get(':classId/students/:studentId/analytics')
-  getStudentAnalytics(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Param('studentId') studentId: string,
-  ) {
-    return this.service.getStudentAnalytics(userId, classId, studentId);
   }
 
   @Get(':classId/knowledge')
