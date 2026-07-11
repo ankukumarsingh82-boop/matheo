@@ -45,7 +45,13 @@ export class StorageService {
 
   async readUrl(fileUrl: string, options: { fileName?: string | null; mimeType?: string | null } = {}): Promise<ReadResult> {
     if (fileUrl.startsWith('/uploads/')) {
-      return this.readLocalUrl(fileUrl, options);
+      try {
+        return await this.readLocalUrl(fileUrl, options);
+      } catch (error) {
+        if (this.driver !== 'azure-blob' || !this.azureConnectionString) throw error;
+        const safePath = fileUrl.slice('/uploads/'.length).replace(/\.\./g, '').replace(/^\/+/, '');
+        return this.readAzureKey(safePath, options);
+      }
     }
 
     const response = await fetch(fileUrl);
@@ -75,7 +81,25 @@ export class StorageService {
     return {
       key,
       sizeBytes: buffer.byteLength,
-      url: client.url,
+      url: `/uploads/${key.replace(/\\/g, '/')}`,
+    };
+  }
+
+  private async readAzureKey(key: string, options: { fileName?: string | null; mimeType?: string | null }): Promise<ReadResult> {
+    const normalizedKey = key.replace(/^\/+/, '');
+    const service = BlobServiceClient.fromConnectionString(this.azureConnectionString);
+    const container = service.getContainerClient(this.azureContainer);
+    const client = container.getBlockBlobClient(normalizedKey);
+    const [buffer, properties] = await Promise.all([
+      client.downloadToBuffer(),
+      client.getProperties(),
+    ]);
+
+    return {
+      buffer,
+      fileName: options.fileName ?? path.basename(normalizedKey),
+      mimeType: options.mimeType ?? properties.contentType ?? this.mimeTypeFromFileName(normalizedKey),
+      sizeBytes: buffer.byteLength,
     };
   }
 

@@ -29,7 +29,8 @@ import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { CreateWorksheetDto, GenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
 import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
-import { resolveLocalStorageRoots, resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
+import { resolvePrimaryLocalStorageRoot } from '../../common/utils/local-storage-path.util';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 
 const storage = diskStorage({
   destination: async (_req, _file, cb) => {
@@ -381,28 +382,22 @@ export class StudentClassroomController {
 @UseGuards(JwtAuthGuard)
 @Controller('files')
 export class ServeFileController {
+  constructor(private readonly storage: StorageService) {}
+
   @Get(':path(*)')
   async serveFile(
     @Param('path') filePath: string,
     @Res() res: Response,
   ) {
     const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
-    const uploadRoots = resolveLocalStorageRoots(process.env.STORAGE_LOCAL_DIR ?? './uploads');
-
-    for (const uploadRoot of uploadRoots) {
-      const fullPath = path.resolve(uploadRoot, safePath);
-      if (!fullPath.startsWith(uploadRoot)) {
-        continue;
-      }
-
-      try {
-        await fs.access(fullPath);
-        return res.sendFile(fullPath);
-      } catch {
-        continue;
-      }
+    try {
+      const file = await this.storage.readUrl(`/uploads/${safePath}`);
+      res.setHeader('Content-Type', file.mimeType);
+      res.setHeader('Content-Length', file.sizeBytes.toString());
+      res.setHeader('Content-Disposition', `inline; filename="${file.fileName.replace(/"/g, '')}"`);
+      return res.send(file.buffer);
+    } catch {
+      throw new NotFoundException('File not found');
     }
-
-    throw new NotFoundException('File not found');
   }
 }
