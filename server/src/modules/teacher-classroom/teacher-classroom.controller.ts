@@ -382,6 +382,8 @@ export class StudentClassroomController {
 @UseGuards(JwtAuthGuard)
 @Controller('files')
 export class ServeFileController {
+  private readonly logger = new Logger(ServeFileController.name);
+
   constructor(private readonly storage: StorageService) {}
 
   @Get(':path(*)')
@@ -396,7 +398,8 @@ export class ServeFileController {
       res.setHeader('Content-Length', file.sizeBytes.toString());
       res.setHeader('Content-Disposition', `inline; filename="${file.fileName.replace(/"/g, '')}"`);
       return res.send(file.buffer);
-    } catch {
+    } catch (error) {
+      this.logger.warn(`Could not serve stored file ${safePath}: ${(error as Error).message}`);
       throw new NotFoundException('File not found');
     }
   }

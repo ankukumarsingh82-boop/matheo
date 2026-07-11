@@ -12,6 +12,7 @@ import {
   gradeClassSubmission,
   publishClassAssignment,
 } from '../../lib/queries';
+import { openFileUrl } from '../../lib/utils';
 
 export default function ClassAssignmentPanel({ classId }: { classId: string }) {
   const qc = useQueryClient();
@@ -227,7 +228,7 @@ export default function ClassAssignmentPanel({ classId }: { classId: string }) {
                                   <strong className="teacher-truncate">{copy.fileName ?? copy.kind}</strong>
                                   <div className="teacher-muted teacher-wrap">{copy.ocrText ?? copy.textContent ?? 'Answer copy attached'}</div>
                                 </div>
-                                {copy.fileUrl ? <a className="teacher-action-chip" href={copy.fileUrl} target="_blank" rel="noreferrer">Open</a> : null}
+                                {copy.fileUrl ? <button className="teacher-action-chip" type="button" onClick={() => void openFileUrl(copy.fileUrl)}>Open</button> : null}
                               </div>
                             ))}
                           </div>

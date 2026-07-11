@@ -7,7 +7,7 @@
 # =============================================================
 
 # ----- stage 1: install deps (cached) -----
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /repo
 COPY package.json package-lock.json ./
 # Root postinstall is `node scripts/sync-env.cjs` — a dev-only helper that
@@ -18,7 +18,7 @@ COPY server/package.json ./server/
 RUN npm ci --workspace=mathema-backend --include-workspace-root=false --include=dev
 
 # ----- stage 2: build (TypeScript + Prisma client) -----
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /repo
 RUN apk add --no-cache openssl libssl3
 # npm workspaces hoist everything into /repo/node_modules; there is no
@@ -35,7 +35,7 @@ WORKDIR /repo
 RUN npm prune --omit=dev --workspace=mathema-backend --include-workspace-root=false
 
 # ----- stage 3: runtime -----
-FROM node:20-alpine
+FROM node:22-alpine
 LABEL org.opencontainers.image.title="edvera-backend"
 
 # Prisma's prebuilt engines link against OpenSSL at runtime. Alpine 3.17+ ships
