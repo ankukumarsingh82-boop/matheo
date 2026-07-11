@@ -10,20 +10,11 @@ import { GradeLevel } from '@prisma/client';
  *   Concept.code = chapterCode (예: "C11-CH01-SETS").
  *   prerequisiteConceptIds = chapter 의 prerequisiteCodes 를 그대로 사용.
  *
- *   이전에는 ConceptLesson 이 "콘텐츠(빅 아이디어/HOOK/CONCRETE/...)" 로 쓰였고,
- *   추천 엔진의 "개념 그래프" 는 없었다. 이제 Concept 가 그래프 역할,
- *   ConceptLesson 은 학습 콘텐츠로 분리된다.
- *
- *   ProblemConcept (N:M) 매핑은 후속 — 챕터별 Problem 컬렉션이 시드되면
- *   동일 chapter unit/subUnit 의 Problem 을 자동 link 한다.
- *
  * 정책:
  *   - upsert by code → 신규 챕터 자동 반영.
- *   - prerequisiteConceptIds 는 chapterCode 그대로 저장 — 실 id 로의
- *     resolution 은 service 가 수행 (code → id lookup).
- *   - production 에서도 안전 (콘텐츠는 시스템 자원).
- *
- *   ConceptLessonsBootstrap 이후 실행되어야 ConceptLesson.unitId 도 사용 가능.
+ *   - Concept count 가 NCERT 와 일치하면 chapter upsert 스킵 (cold-start DB 폭주 방지).
+ *   - ProblemConcept 는 link 가 없는 Problem 만 대상으로 채움.
+ *   - FORCE_CONCEPT_SYNC=1 이면 전체 재동기화.
  */
 @Injectable()
 export class ConceptsBootstrap implements OnModuleInit {
@@ -32,7 +23,6 @@ export class ConceptsBootstrap implements OnModuleInit {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit(): Promise<void> {
-    // 부팅 차단 회피 — 비동기.
     setImmediate(() => {
       this.sync().catch((err) => {
         this.logger.error(`Concept sync failed: ${(err as Error).message}`);
@@ -40,44 +30,54 @@ export class ConceptsBootstrap implements OnModuleInit {
     });
   }
 
-  /**
-   * 79 챕터 → Concept upsert + Problem↔Concept 자동 link (unit/subUnit 기반).
-   */
   private async sync(): Promise<void> {
-    // 1) 챕터 → Concept upsert. ConceptLesson 의 unitId 를 참고해 Concept.unitId 도 채움.
-    let upserted = 0;
-    for (const ch of NCERT_CHAPTERS) {
-      // ConceptLesson 에서 같은 chapterCode 가 매핑한 unitId 가 있으면 그걸 사용.
-      const lesson = await this.prisma.conceptLesson.findUnique({
-        where: { chapterCode: ch.chapterCode },
-        select: { unitId: true },
-      });
+    const force = process.env.FORCE_CONCEPT_SYNC === '1';
+    const conceptCount = await this.prisma.concept.count({
+      where: { code: { in: NCERT_CHAPTERS.map((ch) => ch.chapterCode) } },
+    });
+    const conceptsInSync = conceptCount >= NCERT_CHAPTERS.length;
 
-      await this.prisma.concept.upsert({
-        where: { code: ch.chapterCode },
-        update: {
-          name: ch.titleEn,
-          subject: 'math',
-          gradeLevel: ncertToGrade(ch.ncertClass),
-          prerequisiteConceptIds: ch.prerequisites ?? [],
-          unitId: lesson?.unitId ?? null,
-        },
-        create: {
-          code: ch.chapterCode,
-          name: ch.titleEn,
-          subject: 'math',
-          gradeLevel: ncertToGrade(ch.ncertClass),
-          prerequisiteConceptIds: ch.prerequisites ?? [],
-          relatedConceptIds: [],
-          unitId: lesson?.unitId ?? null,
-        },
-      });
-      upserted++;
+    if (!force && conceptsInSync) {
+      this.logger.log(
+        `Concepts already in sync (${conceptCount}/${NCERT_CHAPTERS.length}) — skipping chapter upserts. Set FORCE_CONCEPT_SYNC=1 to force.`,
+      );
+    } else {
+      let upserted = 0;
+      for (const ch of NCERT_CHAPTERS) {
+        const lesson = await this.prisma.conceptLesson.findUnique({
+          where: { chapterCode: ch.chapterCode },
+          select: { unitId: true },
+        });
+
+        await this.prisma.concept.upsert({
+          where: { code: ch.chapterCode },
+          update: {
+            name: ch.titleEn,
+            subject: 'math',
+            gradeLevel: ncertToGrade(ch.ncertClass),
+            prerequisiteConceptIds: ch.prerequisites ?? [],
+            unitId: lesson?.unitId ?? null,
+          },
+          create: {
+            code: ch.chapterCode,
+            name: ch.titleEn,
+            subject: 'math',
+            gradeLevel: ncertToGrade(ch.ncertClass),
+            prerequisiteConceptIds: ch.prerequisites ?? [],
+            relatedConceptIds: [],
+            unitId: lesson?.unitId ?? null,
+          },
+        });
+        upserted++;
+      }
+      this.logger.log(`Concepts synced: ${upserted}/${NCERT_CHAPTERS.length}`);
     }
-    this.logger.log(`Concepts synced: ${upserted}/${NCERT_CHAPTERS.length}`);
 
-    // 2) Problem ↔ Concept 자동 link — Problem.unitId 가 Concept.unitId 와 같으면 weight=1.0
-    //    (Problem 은 시드에서 unitId 만 채워져 있고 conceptId 가 없으므로, unit 기반 추정).
+    await this.linkUnlinkedProblems();
+  }
+
+  /** Link only problems that have zero ProblemConcept rows (cheap cold-start path). */
+  private async linkUnlinkedProblems(): Promise<void> {
     const concepts = await this.prisma.concept.findMany({
       where: { unitId: { not: null } },
       select: { id: true, unitId: true },
@@ -92,29 +92,35 @@ export class ConceptsBootstrap implements OnModuleInit {
 
     let linked = 0;
     for (const [unitId, conceptIds] of conceptsByUnit.entries()) {
-      const problemIds = (await this.prisma.problem.findMany({
-        where: { unitId }, select: { id: true },
-      })).map((p) => p.id);
-      if (problemIds.length === 0) continue;
+      const unlinkedProblems = await this.prisma.problem.findMany({
+        where: {
+          unitId,
+          concepts: { none: {} },
+        },
+        select: { id: true },
+      });
+      if (unlinkedProblems.length === 0) continue;
 
-      // 같은 unit 의 모든 Problem 을 그 unit 의 모든 Concept 에 link (단순 매핑 — Phase 1).
-      // Phase 2 에서 LLM 기반 conceptTags 자동 추출로 정교화 예정.
-      for (const pid of problemIds) {
+      for (const problem of unlinkedProblems) {
         for (const cid of conceptIds) {
           await this.prisma.problemConcept.upsert({
-            where: { problemId_conceptId: { problemId: pid, conceptId: cid } },
+            where: { problemId_conceptId: { problemId: problem.id, conceptId: cid } },
             update: {},
-            create: { problemId: pid, conceptId: cid, weight: 1.0 / conceptIds.length },
+            create: { problemId: problem.id, conceptId: cid, weight: 1.0 / conceptIds.length },
           });
           linked++;
         }
       }
     }
-    this.logger.log(`ProblemConcept links upserted: ${linked}`);
+
+    if (linked === 0) {
+      this.logger.log('ProblemConcept links: no unlinked problems — skip');
+    } else {
+      this.logger.log(`ProblemConcept links upserted for unlinked problems: ${linked}`);
+    }
   }
 }
 
-/** NcertClass → GradeLevel 매핑 (Class 7→CLASS_7 ... Class 12→CLASS_12). */
 function ncertToGrade(nc: string): GradeLevel {
   switch (nc) {
     case 'CLASS_7':  return GradeLevel.CLASS_7;

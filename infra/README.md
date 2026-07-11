@@ -117,10 +117,14 @@ az keyvault secret set --vault-name <kv-name> --name anthropic-api-key --value <
 ## 8) 비용 통제
 
 - Container Apps `minReplicas=0` 으로 야간 휴면 → cold start ~0.5–3s, idle 요금 절감
-- Application Insights 샘플링: `SamplingPercentage` / `APPINSIGHTS_SAMPLING_PCT=20` → AI 테이블 ingestion ~80% 감소
+- Application Insights 샘플링: `SamplingPercentage` / `APPINSIGHTS_SAMPLING_PCT=10` (기본) → AI 테이블 ingestion 절감
   - **주의:** AI 샘플링은 Container Apps **콘솔 로그**를 줄이지 않음. stdout/stderr 는 그대로 Log Analytics `ContainerAppConsoleLogs` 로 감
 - Log Analytics `workspaceCapping.dailyQuotaGb=1` → 일일 하드 캡 (Jul 8 의 Redis `MOVED` 스팸 재발 시 상한)
 - Backend 필수: Azure Managed Redis 사용 시 `REDIS_CLUSTER=true` (또는 `REDIS_URL` port `10000`). 미설정 시 standalone 클라이언트가 `MOVED` 루프 → 로그 폭주
+- Cold-start recovery caps (scale-to-zero 재시작 시 AOAI 폭주 방지):
+  - Assignment grading: recovers `QUEUED`, stale `PROCESSING` (>15m), and `FAILED` only while `gradingSummary.recoveryAttempts` < 2; concurrency `GRADING_RECOVERY_CONCURRENCY` (default 2)
+  - Offline math-helper: resets only stale `PROCESSING`; drains `QUEUED` with `OFFLINE_RECOVERY_CONCURRENCY` (default 3)
+  - Corrector: `OCR_MAX_ATTEMPTS` / `MARKING_LLM_MAX_ATTEMPTS` default 3; PDF page split capped at 10 before OCR
 - PostgreSQL: 야간 자동 정지 (Burstable B 계열만 지원 X — 향후 Stop on schedule 적용 시)
 
 ### Log Analytics ingestion 알림 (권장)

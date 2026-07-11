@@ -17,9 +17,9 @@ if (process.env.APPINSIGHTS_CONNECTION_STRING) {
     .setSendLiveMetrics(false)
     .setInternalLogging(false, false)
     .start();
-  // 샘플링 — 비용 통제 (production 20%)
+  // 샘플링 — 비용 통제 (production 10%)
   appInsights.defaultClient.config.samplingPercentage =
-    Number(process.env.APPINSIGHTS_SAMPLING_PCT ?? (isProd ? 20 : 100));
+    Number(process.env.APPINSIGHTS_SAMPLING_PCT ?? (isProd ? 10 : 100));
   appInsights.defaultClient.context.tags[appInsights.defaultClient.context.keys.cloudRole] = 'mathema-backend';
 }
 

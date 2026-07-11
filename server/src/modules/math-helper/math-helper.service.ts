@@ -403,17 +403,47 @@ export class MathHelperService implements OnModuleInit {
   }
 
   private async recoverOfflineRequests() {
+    const staleBefore = new Date(Date.now() - 15 * 60 * 1000);
     await this.prisma.offlineMathHelperRequest.updateMany({
-      where: { status: 'PROCESSING' },
+      where: {
+        status: 'PROCESSING',
+        OR: [{ startedAt: null }, { startedAt: { lt: staleBefore } }],
+      },
       data: { status: 'QUEUED' },
     });
 
     const queued = await this.prisma.offlineMathHelperRequest.findMany({
       where: { status: 'QUEUED' },
       select: { id: true },
+      orderBy: { createdAt: 'asc' },
     });
+    if (!queued.length) return;
 
-    queued.forEach((request) => this.startOfflineRequest(request.id));
+    const concurrency = Math.max(
+      1,
+      Number(process.env.OFFLINE_RECOVERY_CONCURRENCY ?? 3) || 3,
+    );
+    this.logger.log(
+      `Recovering ${queued.length} offline math-helper request(s) (concurrency=${concurrency})`,
+    );
+
+    let index = 0;
+    const runners = Array.from({ length: Math.min(concurrency, queued.length) }, async () => {
+      while (index < queued.length) {
+        const current = queued[index];
+        index += 1;
+        try {
+          await this.processOfflineRequest(current.id);
+        } catch (error) {
+          this.logger.error(
+            `Offline math-helper recovery failed for ${current.id}: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+          );
+        }
+      }
+    });
+    await Promise.all(runners);
   }
 
   private async processOfflineRequest(requestId: string) {

@@ -47,7 +47,9 @@ export class AuthAuditService {
       try {
         const key = `auth:audit:fail:${input.eventType}:${input.ipAddress}`;
         const count = await this.redis.incrWithTtl(key, AuthAuditService.FAILURE_WINDOW_SEC);
-        if (count >= AuthAuditService.FAILURE_ALERT_THRESHOLD) {
+        if (count === AuthAuditService.FAILURE_ALERT_THRESHOLD) {
+          // Log once when crossing the threshold — not on every subsequent failure
+          // (credential stuffing would otherwise flood Log Analytics).
           this.logger.warn(
             `auth failures threshold reached event=${input.eventType} ip=${input.ipAddress} count=${count}`,
           );

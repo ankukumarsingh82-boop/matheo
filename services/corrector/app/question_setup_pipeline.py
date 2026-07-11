@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator, Sequence
 
-from app.ocr import ocr_files
+from app.ocr import MAX_FILES, ocr_files
 from app.pdf_utils import split_pdf_into_pages
 from app.question_extractor import extract_questions
 from app.schemas import (
@@ -33,6 +33,12 @@ async def run_extract_questions_stream(
         ocr_inputs: list[UploadFileMeta] = []
         for upload in question_paper_files:
             ocr_inputs.extend(split_pdf_into_pages(upload))
+
+        if len(ocr_inputs) > MAX_FILES:
+            raise ValueError(
+                f"PDF has {len(ocr_inputs)} pages; maximum {MAX_FILES} pages allowed per upload. "
+                "Split the document or upload fewer pages."
+            )
 
         async for item in heartbeat_while(
             ocr_files(ocr_inputs),

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import json
 import logging
+import os
 from typing import Sequence
 
 import httpx
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 MAX_FILES = 10
 MAX_FILE_BYTES = 12 * 1024 * 1024
-OCR_MAX_ATTEMPTS = 5
+OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 

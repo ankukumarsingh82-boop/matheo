@@ -2,22 +2,38 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { AssignmentGradingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AssignmentGradingQueueService } from './assignment-grading-queue.service';
+import { AssignmentGradingService } from './assignment-grading.service';
+import { readGradingRecoveryAttempts } from './grading-recovery.util';
+
+const STALE_PROCESSING_MS = 15 * 60 * 1000;
+const MAX_RECOVERY_ATTEMPTS = 2;
+const DEFAULT_CONCURRENCY = 2;
+const RECOVERY_TAKE = 50;
 
 @Injectable()
 export class AssignmentGradingRecoveryService implements OnModuleInit {
   private readonly logger = new Logger(AssignmentGradingRecoveryService.name);
+  private readonly inlineGrading =
+    process.env.INLINE_ASSIGNMENT_GRADING === 'true' || process.env.REDIS_MOCK === 'true';
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly gradingQueue: AssignmentGradingQueueService,
+    private readonly grading: AssignmentGradingService,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    const stuck = await this.prisma.assignmentSubmission.findMany({
+    const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS);
+    const candidates = await this.prisma.assignmentSubmission.findMany({
       where: {
-        gradingStatus: {
-          in: [AssignmentGradingStatus.QUEUED, AssignmentGradingStatus.FAILED],
-        },
+        OR: [
+          { gradingStatus: AssignmentGradingStatus.QUEUED },
+          {
+            gradingStatus: AssignmentGradingStatus.PROCESSING,
+            updatedAt: { lt: staleBefore },
+          },
+          { gradingStatus: AssignmentGradingStatus.FAILED },
+        ],
         assignment: { gradingEnabled: true, gradingSetup: { not: Prisma.DbNull } },
         answerCopies: { some: {} },
       },
@@ -25,32 +41,81 @@ export class AssignmentGradingRecoveryService implements OnModuleInit {
         id: true,
         assignmentId: true,
         studentId: true,
+        gradingStatus: true,
+        gradingSummary: true,
       },
-      take: 50,
+      take: RECOVERY_TAKE,
+      orderBy: { updatedAt: 'asc' },
     });
 
-    if (!stuck.length) return;
+    const eligible = candidates.filter((row) => {
+      if (row.gradingStatus !== AssignmentGradingStatus.FAILED) return true;
+      return readGradingRecoveryAttempts(row.gradingSummary) < MAX_RECOVERY_ATTEMPTS;
+    });
 
-    this.logger.log(`Recovering ${stuck.length} queued/failed submission(s) for grading`);
-    for (const submission of stuck) {
+    if (!eligible.length) return;
+
+    const concurrency = Math.max(
+      1,
+      Number(process.env.GRADING_RECOVERY_CONCURRENCY ?? DEFAULT_CONCURRENCY) || DEFAULT_CONCURRENCY,
+    );
+    this.logger.log(
+      `Recovering ${eligible.length} submission(s) for grading (concurrency=${concurrency})`,
+    );
+
+    await this.runPool(eligible, concurrency, async (submission) => {
       try {
+        const priorAttempts = readGradingRecoveryAttempts(submission.gradingSummary);
+        const nextAttempts =
+          submission.gradingStatus === AssignmentGradingStatus.FAILED
+            ? priorAttempts + 1
+            : priorAttempts;
+
         await this.prisma.assignmentSubmission.update({
           where: { id: submission.id },
           data: {
             gradingStatus: AssignmentGradingStatus.QUEUED,
-            gradingSummary: Prisma.JsonNull,
+            gradingProgress: Prisma.JsonNull,
+            // Keep recoveryAttempts across retries; clear error text until the next failure.
+            gradingSummary:
+              nextAttempts > 0
+                ? ({ recoveryAttempts: nextAttempts } as unknown as Prisma.InputJsonValue)
+                : Prisma.JsonNull,
           },
         });
-        this.gradingQueue.enqueueSubmissionGrading({
+
+        const payload = {
           submissionId: submission.id,
           assignmentId: submission.assignmentId,
           studentId: submission.studentId,
-        });
+        };
+
+        if (this.inlineGrading) {
+          await this.grading.gradeSubmission(payload);
+        } else {
+          this.gradingQueue.enqueueSubmissionGrading(payload);
+        }
       } catch (error) {
         this.logger.warn(
           `Could not recover grading for ${submission.id}: ${(error as Error).message}`,
         );
       }
-    }
+    });
+  }
+
+  private async runPool<T>(
+    items: T[],
+    concurrency: number,
+    worker: (item: T) => Promise<void>,
+  ): Promise<void> {
+    let index = 0;
+    const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (index < items.length) {
+        const current = items[index];
+        index += 1;
+        await worker(current);
+      }
+    });
+    await Promise.all(runners);
   }
 }

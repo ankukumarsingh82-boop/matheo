@@ -20,6 +20,7 @@ import {
   initialGradingProgress,
   type GradingProgressState,
 } from './grading-progress.util';
+import { readGradingRecoveryAttempts } from './grading-recovery.util';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -211,12 +212,16 @@ export class AssignmentGradingService {
       const rawMessage = error instanceof Error ? error.message : String(error);
       const message = sanitizeGradingErrorForStudent(parseCorrectorErrorBody(rawMessage)) ?? rawMessage;
       this.logger.error(`Grading failed for ${submission.id}: ${rawMessage}`);
+      // Preserve recoveryAttempts so boot recovery can cap infinite AOAI retries.
+      const recoveryAttempts = readGradingRecoveryAttempts(submission.gradingSummary);
+      const failedSummary: Record<string, unknown> = { gradingError: message };
+      if (recoveryAttempts > 0) failedSummary.recoveryAttempts = recoveryAttempts;
       await this.prisma.assignmentSubmission.update({
         where: { id: submission.id },
         data: {
           gradingStatus: AssignmentGradingStatus.FAILED,
           gradingProgress: Prisma.JsonNull,
-          gradingSummary: { gradingError: message } as unknown as Prisma.InputJsonValue,
+          gradingSummary: failedSummary as unknown as Prisma.InputJsonValue,
         },
       });
       throw error;

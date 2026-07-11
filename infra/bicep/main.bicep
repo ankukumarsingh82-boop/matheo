@@ -57,7 +57,7 @@ param containerMemory string = '1.0Gi'
 param minReplicas int = 0
 
 @description('Application Insights sampling percentage (0-100). Lower = less Log Analytics cost.')
-param appInsightsSamplingPercentage int = 20
+param appInsightsSamplingPercentage int = 10
 
 @description('Log Analytics daily ingestion cap in GB (-1 = unlimited). 1 GB/day ≈ 30 GB/mo max.')
 param logAnalyticsDailyQuotaGb int = 1

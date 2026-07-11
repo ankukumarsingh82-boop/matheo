@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
-MARKING_LLM_MAX_ATTEMPTS = 5
+MARKING_LLM_MAX_ATTEMPTS = max(1, int(os.getenv("MARKING_LLM_MAX_ATTEMPTS", "3")))
 MARKING_LLM_RETRY_BASE_DELAY_S = 2.0
 RATE_LIMIT_MARKERS = ("429", "rate limit", "too many requests", "too_many_requests")
 
@@ -126,6 +126,10 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
                 )
                 await asyncio.sleep(delay)
                 continue
+            # Rate-limit on last attempt (or non-retryable): do not stack a JSON
+            # fallback invoke that would double-burn under 429 storms.
+            if _is_rate_limit_error(exc):
+                break
             logger.warning("Structured output attempt %s failed: %s", attempt + 1, exc)
             try:
                 raw = await llm.ainvoke([HumanMessage(content=prompt)])
@@ -144,6 +148,8 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
                     )
                     await asyncio.sleep(delay)
                     continue
+                if _is_rate_limit_error(fallback_exc):
+                    break
                 logger.warning("JSON fallback attempt %s failed: %s", attempt + 1, fallback_exc)
 
     raise RuntimeError(f"Failed to get structured output after {max_attempts} attempts") from last_error
