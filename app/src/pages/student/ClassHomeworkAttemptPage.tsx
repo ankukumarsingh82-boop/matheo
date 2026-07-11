@@ -62,6 +62,11 @@ export default function ClassHomeworkAttemptPage() {
     || assignment?.submission?.status === 'GRADED'
     || assignment?.submission?.status === 'RETURNED';
 
+  const gradedView = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('graded') === '1' || location.hash === '#student-graded-report';
+  }, [location.hash, location.search]);
+
   const gradingResult = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
@@ -94,12 +99,11 @@ export default function ClassHomeworkAttemptPage() {
   }, [gradingInProgress]);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const shouldExpandGraded = params.get('graded') === '1' || location.hash === '#student-graded-report';
+    const shouldExpandGraded = gradedView;
     if (shouldExpandGraded && gradingComplete) {
       setShowGradedCopy(true);
     }
-  }, [gradingComplete, location.hash, location.search]);
+  }, [gradedView, gradingComplete]);
 
   useEffect(() => {
     if (gradingAwaiting || gradingInProgress) {
@@ -110,6 +114,7 @@ export default function ClassHomeworkAttemptPage() {
   useEffect(() => {
     if (!gradingComplete || gradingFailed || !shouldAutoReflectRef.current) return;
     if (location.pathname.endsWith('/reflection')) return;
+    if (gradedView) return;
 
     shouldAutoReflectRef.current = false;
     setShowGradingModal(false);
@@ -120,6 +125,7 @@ export default function ClassHomeworkAttemptPage() {
     gradingComplete,
     gradingFailed,
     location.pathname,
+    gradedView,
     navigate,
   ]);
 
@@ -238,16 +244,27 @@ export default function ClassHomeworkAttemptPage() {
   }
 
   return (
-    <div className="student-attempt-shell">
+    <div className={['student-attempt-shell', gradedView && gradingComplete ? 'student-attempt-shell--graded-view' : ''].filter(Boolean).join(' ')}>
       <div className="student-attempt-shell__bar">
-        <button className="student-attempt-shell__exit" onClick={requestExit} type="button">
+        <button
+          className="student-attempt-shell__exit"
+          onClick={() => {
+            if (gradedView && gradingComplete) {
+              navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`);
+              return;
+            }
+            requestExit();
+          }}
+          type="button"
+        >
           <ArrowLeft size={16} />
-          Exit attempt
+          {gradedView && gradingComplete ? 'Back to reflection' : 'Exit attempt'}
         </button>
         <Badge variant="outline">{assignment.title}</Badge>
       </div>
 
       <div className="student-attempt-shell__body">
+        {!(gradedView && gradingComplete) ? (
         <section className="student-attempt-panel">
           <header className="student-attempt-panel__header">
             <h1><MathText text={assignment.title} /></h1>
@@ -273,10 +290,13 @@ export default function ClassHomeworkAttemptPage() {
             </p>
           ) : null}
         </section>
+        ) : null}
 
         <section className="student-attempt-submit" id="student-grading-status">
           {submitted ? (
             <>
+              {!(gradedView && gradingComplete) ? (
+                <>
               <h2>Submitted</h2>
               <p>
                 {gradingFailed
@@ -322,13 +342,20 @@ export default function ClassHomeworkAttemptPage() {
                   </ul>
                 </div>
               ) : null}
+                </>
+              ) : (
+                <header className="student-attempt-graded-view__header">
+                  <h1>Graded copy</h1>
+                  <p>Per-question feedback and marks for {assignment.title}</p>
+                </header>
+              )}
 
               {gradingComplete ? (
                 <div className="student-attempt-graded-copy-toggle">
-                  {showGradedCopy ? (
+                  {(showGradedCopy || gradedView) ? (
                     <div className="student-attempt-graded-report" id="student-graded-report">
                       <div className="student-attempt-graded-report__head">
-                        <h3>Graded copy</h3>
+                        {!(gradedView && gradingComplete) ? <h3>Graded copy</h3> : null}
                         {gradingResult.data?.report ? (
                           <DownloadGradingReportButton
                             label="Download PDF"
@@ -338,11 +365,6 @@ export default function ClassHomeworkAttemptPage() {
                           />
                         ) : null}
                       </div>
-                      {!released ? (
-                        <p className="student-grading-status">
-                          Your detailed per-question report will appear here after your teacher releases it.
-                        </p>
-                      ) : null}
                       <StudentGradingReportPanel
                         assignmentId={assignmentId}
                         classId={classId}
@@ -365,6 +387,8 @@ export default function ClassHomeworkAttemptPage() {
                 />
               )}
 
+              {!(gradedView && gradingComplete) ? (
+                <>
               <div className="student-attempt-submit__actions">
                 <Button onClick={() => navigate(`/app/classes/${classId}/homework`)} type="button" variant="outline">
                   Back to homework
@@ -420,6 +444,8 @@ export default function ClassHomeworkAttemptPage() {
                     {submit.isPending ? 'Uploading…' : 'Replace answer sheet'}
                   </Button>
                 </div>
+              ) : null}
+                </>
               ) : null}
             </>
           ) : (

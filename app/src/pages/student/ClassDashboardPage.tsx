@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, Bot, Calculator, ChevronLeft, ClipboardList, Library, LineChart } from 'lucide-react';
+import { ArrowRight, BarChart3, Bot, Calculator, ChevronLeft, ClipboardList, Library } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
@@ -46,13 +46,6 @@ export default function ClassDashboardPage() {
       ),
     },
     {
-      key: 'results',
-      title: 'Results',
-      subtitle: 'Your profile and assignment reports for this class.',
-      icon: LineChart,
-      segment: 'results',
-    },
-    {
       key: 'corrector',
       title: 'AI Corrector',
       subtitle: 'Upload written work for AI review.',
@@ -60,11 +53,11 @@ export default function ClassDashboardPage() {
       segment: 'corrector',
     },
     {
-      key: 'tests',
-      title: 'Tests',
-      subtitle: 'Practice papers and mock exams for this class.',
-      icon: BarChart3,
-      segment: 'mocks',
+      key: 'library',
+      title: 'Library',
+      subtitle: 'Notes, sheets, and references.',
+      icon: Library,
+      segment: 'notes',
     },
     {
       key: 'solver',
@@ -74,11 +67,11 @@ export default function ClassDashboardPage() {
       segment: 'solve',
     },
     {
-      key: 'library',
-      title: 'Library',
-      subtitle: 'Notes, sheets, and references.',
-      icon: Library,
-      segment: 'notes',
+      key: 'tests',
+      title: 'Tests',
+      subtitle: 'Practice papers and mock exams for this class.',
+      icon: BarChart3,
+      segment: 'mocks',
     },
   ];
 

@@ -5118,6 +5118,71 @@
   flex-wrap: wrap;
 }
 
+.edvera-main-app .student-attempt-shell--graded-view .student-attempt-shell__body {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.edvera-main-app .student-attempt-shell--graded-view .student-attempt-submit {
+  background: #fff;
+  border: 1px solid rgba(70, 72, 212, 0.1);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.edvera-main-app .student-attempt-graded-view__header {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.edvera-main-app .student-attempt-graded-view__header h1 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.edvera-main-app .student-attempt-graded-view__header p {
+  color: var(--app-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.edvera-main-app .student-grading-prerelease-note {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+@media (max-width: 640px) {
+  .edvera-main-app .corrector-report .result-card {
+    padding: 14px;
+  }
+
+  .edvera-main-app .corrector-report .result-card header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .edvera-main-app .corrector-report .result-card .marks {
+    white-space: normal;
+  }
+
+  .edvera-main-app .corrector-report .weakness-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .edvera-main-app .student-attempt-graded-report__head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .edvera-main-app .student-attempt-submission-files ul {
   display: grid;
   gap: 6px;

@@ -21,10 +21,12 @@ export function StudentGradingReportPanel({
   compact?: boolean;
   onReopenGradingProgress?: () => void;
 }) {
+  const canLoadResult = released || gradingStatus === 'COMPLETED';
+
   const result = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
-    enabled: released,
+    enabled: canLoadResult,
     retry: false,
   });
 
@@ -52,18 +54,10 @@ export function StudentGradingReportPanel({
     );
   }
 
-  if (!released) {
-    if (gradingStatus === 'COMPLETED') {
-      return (
-        <div className="student-grading-status">
-          Grading is complete. You can download your graded PDF above. Your teacher will release the full report soon.
-        </div>
-      );
-    }
-
+  if (!canLoadResult) {
     return (
       <div className="student-results-report-score student-results-report-score--pending">
-        Results will appear here after your teacher releases them.
+        Results will appear here after grading completes and your teacher releases them.
       </div>
     );
   }
@@ -86,11 +80,18 @@ export function StudentGradingReportPanel({
 
   if (result.data?.report) {
     return (
-      <StudentGradingReport
-        compact={compact}
-        report={result.data.report}
-        teacherNote={result.data.teacherNote}
-      />
+      <>
+        {!released ? (
+          <p className="student-grading-prerelease-note">
+            This is your graded copy from AI marking. Your teacher may still review before the official class release.
+          </p>
+        ) : null}
+        <StudentGradingReport
+          compact={compact}
+          report={result.data.report}
+          teacherNote={result.data.teacherNote}
+        />
+      </>
     );
   }
 

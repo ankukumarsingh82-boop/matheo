@@ -1,10 +1,10 @@
-import { BarChart3, Bot, ChevronLeft, CircleHelp, ClipboardList, Home, Library, LineChart, Settings } from 'lucide-react';
+import { BarChart3, Bot, Calculator, ChevronLeft, CircleHelp, ClipboardList, Home, Library, Settings } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 
-type ClassTabId = 'dashboard' | 'homework' | 'corrector' | 'tests' | 'results' | 'library';
+type ClassTabId = 'dashboard' | 'homework' | 'corrector' | 'tests' | 'library' | 'solver';
 
 const classTabs: Array<{
   id: ClassTabId;
@@ -16,8 +16,8 @@ const classTabs: Array<{
   { id: 'homework', label: 'Homework', segment: 'homework', icon: ClipboardList },
   { id: 'corrector', label: 'AI Corrector', segment: 'corrector', icon: Bot },
   { id: 'library', label: 'Library', segment: 'notes', icon: Library },
+  { id: 'solver', label: 'Solver', segment: 'solve', icon: Calculator },
   { id: 'tests', label: 'Tests', segment: 'mocks', icon: BarChart3 },
-  { id: 'results', label: 'Results', segment: 'results', icon: LineChart },
 ];
 
 function resolveActiveTab(pathname: string, classId: string): ClassTabId {
@@ -25,9 +25,8 @@ function resolveActiveTab(pathname: string, classId: string): ClassTabId {
   if (pathname.startsWith(`${base}/homework`)) return 'homework';
   if (pathname.startsWith(`${base}/corrector`)) return 'corrector';
   if (pathname.startsWith(`${base}/mocks`)) return 'tests';
-  if (pathname.startsWith(`${base}/results`)) return 'results';
   if (pathname.startsWith(`${base}/notes`)) return 'library';
-  if (pathname.startsWith(`${base}/solve`)) return 'dashboard';
+  if (pathname.startsWith(`${base}/solve`)) return 'solver';
   if (pathname === base || pathname.startsWith(`${base}/`)) return 'dashboard';
   return 'dashboard';
 }
