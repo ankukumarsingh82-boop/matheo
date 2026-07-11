@@ -1,9 +1,9 @@
-import { ArrowLeft, CircleHelp, Settings } from 'lucide-react';
+import { ArrowLeft, CircleHelp, Flame, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
-import { fetchMe } from '@/lib/queries';
-import { getInitials } from '@/lib/user-name';
+import { fetchMe, fetchStreak } from '@/lib/queries';
+import { getFirstName, getInitials } from '@/lib/user-name';
 
 const SUPPORT_EMAIL = 'support@edvera.app';
 
@@ -11,7 +11,14 @@ export function HubChrome() {
   const navigate = useNavigate();
   const location = useLocation();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+  const streak = useQuery({
+    queryKey: ['streak'],
+    queryFn: fetchStreak,
+    enabled: location.pathname === '/app',
+  });
   const initials = getInitials(me.data?.name);
+  const firstName = getFirstName(me.data?.name, 'friend');
+  const streakDays = streak.data?.days ?? 0;
   const showBack = location.pathname !== '/app';
 
   return (
@@ -23,18 +30,27 @@ export function HubChrome() {
             <span>Back to classes</span>
           </button>
         ) : (
-          <button className="student-hub-chrome__brand" onClick={() => navigate('/app')} type="button">
-            <img
-              alt=""
-              aria-hidden="true"
-              className="app-brand-logo"
-              height={28}
-              src={vedoraLogoUrl}
-              style={{ objectFit: 'cover' }}
-              width={34}
-            />
-            <span>Vedora</span>
-          </button>
+          <>
+            <button className="student-hub-chrome__brand" onClick={() => navigate('/app')} type="button">
+              <img
+                alt=""
+                aria-hidden="true"
+                className="app-brand-logo"
+                height={34}
+                src={vedoraLogoUrl}
+                style={{ objectFit: 'cover' }}
+                width={34}
+              />
+              <span>Vedora</span>
+            </button>
+            <div className="student-hub-chrome__welcome">
+              <span className="student-hub-chrome__welcome-text">{`Welcome back, ${firstName}`}</span>
+              <div className="student-hub-chrome__streak" aria-label={`${streakDays} day streak`}>
+                <Flame size={18} aria-hidden="true" />
+                <span>{streakDays}</span>
+              </div>
+            </div>
+          </>
         )}
       </div>
 
