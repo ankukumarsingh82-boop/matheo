@@ -1,7 +1,8 @@
 import { registerAs } from '@nestjs/config';
 
-// In production (Azure Container Apps + Azure Cache for Redis) the connection
-// is wired in as a single REDIS_URL secret (`rediss://:password@host:6380/0`).
+// In production (Azure Container Apps + Azure Managed Redis) the connection
+// is wired in as a single REDIS_URL secret (`rediss://:password@host:10000`).
+// Port 10000 (or REDIS_CLUSTER=true) enables the ioredis Cluster client.
 // For local dev we still support REDIS_HOST / REDIS_PORT / REDIS_PASSWORD.
 function fromUrl(raw: string) {
   const u = new URL(raw);

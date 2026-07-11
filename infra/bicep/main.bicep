@@ -457,6 +457,9 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'JWT_ACCESS_SECRET',   secretRef: 'jwt-access-secret' }
             { name: 'JWT_REFRESH_SECRET',  secretRef: 'jwt-refresh-secret' }
             { name: 'APPINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
+            // Azure Managed Redis is OSS-cluster; must match live Container App flag.
+            { name: 'REDIS_CLUSTER', value: 'true' }
+            { name: 'APPINSIGHTS_SAMPLING_PCT', value: string(appInsightsSamplingPercentage) }
           ], backendLlmEnv, [
             { name: 'AI_VISION_PROVIDER',  value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
             { name: 'AI_VISION_MODEL',     value: 'gpt-5.4-mini' }

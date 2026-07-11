@@ -1,14 +1,14 @@
-import { Injectable, OnModuleDestroy, Logger } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis, { Cluster } from 'ioredis';
-import { createRedisClient } from './redis-client.factory';
+import { createRedisClient, warnIfClusterModeMissing } from './redis-client.factory';
 
 @Injectable()
-export class RedisService implements OnModuleDestroy {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
   private readonly client: Redis | Cluster;
 
-  constructor(config: ConfigService) {
+  constructor(private readonly config: ConfigService) {
     if (process.env.REDIS_MOCK === 'true') {
       const RedisMock = require('ioredis-mock');
       const MockCtor = (RedisMock.default ?? RedisMock) as new () => Redis;
@@ -18,15 +18,15 @@ export class RedisService implements OnModuleDestroy {
       this.client = createRedisClient(config);
     }
     this.client.on('connect', () => this.logger.log('Redis connected'));
-    this.client.on('error', (e) => {
-      // Avoid log storms when Azure cluster slot refresh is flaky.
-      if (!String(e.message).includes('slots cache')) {
-        this.logger.error(e);
-      }
-    });
+    // Error logging is throttled inside createRedisClient — do not attach another
+    // handler here (avoids double-logging and Jul-8-style Log Analytics storms).
     void this.client.connect().catch((error) => {
       this.logger.warn(`Redis initial connect deferred: ${(error as Error).message}`);
     });
+  }
+
+  onModuleInit(): void {
+    warnIfClusterModeMissing(this.config);
   }
 
   private async safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {

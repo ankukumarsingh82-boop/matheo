@@ -116,6 +116,32 @@ az keyvault secret set --vault-name <kv-name> --name anthropic-api-key --value <
 
 ## 8) 비용 통제
 
-- Container Apps `minReplicas=0` 으로 야간 휴면 → ~$10/mo 절약 (cold start 0.5~2s)
-- Application Insights 샘플링: `samplingPercentage: 20` 으로 ingestion 80% 감소
+- Container Apps `minReplicas=0` 으로 야간 휴면 → cold start ~0.5–3s, idle 요금 절감
+- Application Insights 샘플링: `SamplingPercentage` / `APPINSIGHTS_SAMPLING_PCT=20` → AI 테이블 ingestion ~80% 감소
+  - **주의:** AI 샘플링은 Container Apps **콘솔 로그**를 줄이지 않음. stdout/stderr 는 그대로 Log Analytics `ContainerAppConsoleLogs` 로 감
+- Log Analytics `workspaceCapping.dailyQuotaGb=1` → 일일 하드 캡 (Jul 8 의 Redis `MOVED` 스팸 재발 시 상한)
+- Backend 필수: Azure Managed Redis 사용 시 `REDIS_CLUSTER=true` (또는 `REDIS_URL` port `10000`). 미설정 시 standalone 클라이언트가 `MOVED` 루프 → 로그 폭주
 - PostgreSQL: 야간 자동 정지 (Burstable B 계열만 지원 X — 향후 Stop on schedule 적용 시)
+
+### Log Analytics ingestion 알림 (권장)
+
+Portal 또는 CLI로 daily ingestion 급증을 감시하세요. 예:
+
+```bash
+# Workspace resource ID
+WS_ID=$(az monitor log-analytics workspace show -g matheo-prod -n mathema-logs --query id -o tsv)
+
+# Scheduled query alert: billable GB in last 24h > 0.5 (cap is 1 GB/day)
+az monitor scheduled-query create \
+  --name mathema-logs-ingestion-spike \
+  --resource-group matheo-prod \
+  --scopes "$WS_ID" \
+  --condition "count 'Placeholder' > 0" \
+  --condition-query "Usage | where TimeGenerated > ago(24h) | where IsBillable == true | summarize GB = sum(Quantity)/1024.0 | where GB > 0.5" \
+  --evaluation-frequency 1h \
+  --window-size 24h \
+  --severity-severity-group-name mathema-logs-ops \
+  --description "Log Analytics billable ingestion exceeded 0.5 GB in 24h (daily cap is 1 GB)"
+```
+
+Create an action group (`mathema-logs-ops`) with email/SMS first; adjust the `az monitor scheduled-query` flags to your CLI version if needed. Also watch `workspaceCapping.dataIngestionStatus` — `OverQuota` means the 1 GB/day cap tripped.

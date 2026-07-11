@@ -23,7 +23,21 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? { message: exception.code === 'LIMIT_FILE_SIZE' ? 'File is too large. Maximum size is 12MB.' : exception.message }
         : { message: 'Internal error' };
 
-    this.logger.error(`${req.method} ${req.url} → ${status}`, exception as any);
+    if (status >= 500) {
+      const stack = exception instanceof Error ? exception.stack : undefined;
+      this.logger.error(`${req.method} ${req.url} → ${status}`, stack);
+    } else {
+      const message =
+        exception instanceof HttpException
+          ? (typeof exception.getResponse() === 'string'
+              ? exception.getResponse()
+              : (exception.getResponse() as { message?: string | string[] }).message) ??
+            exception.message
+          : isMulter
+            ? exception.message
+            : 'client error';
+      this.logger.warn(`${req.method} ${req.url} → ${status}: ${Array.isArray(message) ? message.join(', ') : message}`);
+    }
     // 5xx 만 Sentry 로 — 4xx 는 클라이언트 잘못이므로 스팸 방지
     if (status >= 500 && process.env.SENTRY_DSN) {
       Sentry.withScope((scope) => {

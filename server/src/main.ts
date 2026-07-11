@@ -4,19 +4,22 @@ import * as appInsights from 'applicationinsights';
 // Application Insights — Azure 모니터링. import 보다 먼저 시작해야 자동 계측이 동작.
 // APPINSIGHTS_CONNECTION_STRING 미설정이면 no-op (안전).
 if (process.env.APPINSIGHTS_CONNECTION_STRING) {
+  const isProd = process.env.NODE_ENV === 'production';
   appInsights.setup(process.env.APPINSIGHTS_CONNECTION_STRING)
     .setAutoDependencyCorrelation(true)
     .setAutoCollectRequests(true)
     .setAutoCollectPerformance(true, true)
     .setAutoCollectExceptions(true)
     .setAutoCollectDependencies(true)
-    .setAutoCollectConsole(true, false)
+    // Production: console already ships to Log Analytics via Container Apps —
+    // do not duplicate into App Insights (Jul 8 cost spike was console volume).
+    .setAutoCollectConsole(!isProd, false)
     .setSendLiveMetrics(false)
     .setInternalLogging(false, false)
     .start();
   // 샘플링 — 비용 통제 (production 20%)
   appInsights.defaultClient.config.samplingPercentage =
-    Number(process.env.APPINSIGHTS_SAMPLING_PCT ?? (process.env.NODE_ENV === 'production' ? 20 : 100));
+    Number(process.env.APPINSIGHTS_SAMPLING_PCT ?? (isProd ? 20 : 100));
   appInsights.defaultClient.context.tags[appInsights.defaultClient.context.keys.cloudRole] = 'mathema-backend';
 }
 

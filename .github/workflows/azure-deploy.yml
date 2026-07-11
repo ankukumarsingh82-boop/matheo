@@ -164,7 +164,7 @@ jobs:
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
-          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }} INLINE_ASSIGNMENT_GRADING=true"
+          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }} INLINE_ASSIGNMENT_GRADING=true REDIS_CLUSTER=true APPINSIGHTS_SAMPLING_PCT=20"
           if [ -n "$KB_DATABASE_URL" ]; then
             ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
           fi
