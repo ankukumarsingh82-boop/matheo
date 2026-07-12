@@ -8,6 +8,26 @@
       "*.{css,js,mjs,svg,png,gif,jpg,jpeg,webp,ico,woff,woff2,ttf,otf,map,json,txt,xml}"
     ]
   },
+  "routes": [
+    {
+      "route": "/index.html",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      }
+    },
+    {
+      "route": "/sw.js",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      }
+    },
+    {
+      "route": "/manifest.webmanifest",
+      "headers": {
+        "Cache-Control": "no-cache, must-revalidate"
+      }
+    }
+  ],
   "mimeTypes": {
     ".json": "application/json"
   },

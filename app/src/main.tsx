@@ -11,6 +11,10 @@ import { initCapacitorBridge } from './native/capacitor-bridge';
 
 registerSW({
   immediate: true,
+  onNeedRefresh() {
+    // Force the new deploy onto the active tab — stale SW was hiding UI updates.
+    window.location.reload();
+  },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
 
@@ -24,6 +28,15 @@ registerSW({
     // Also check when the user returns to the tab
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForUpdates();
+    });
+
+    // If an updated worker is already waiting, activate it immediately.
+    if (registration.waiting) {
+      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      window.location.reload();
     });
   },
 });
