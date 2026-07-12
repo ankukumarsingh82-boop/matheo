@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Glyph } from '../components/onboarding/Glyph';
 import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
 import { getHomePathForRole, useAuth } from '../context/AuthContext';
+import { apiErrorMessage } from '../lib/api';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/auth.css';
@@ -29,7 +30,7 @@ export default function LoginPage() {
     try {
       await login(email, password);
     } catch (error: any) {
-      setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Login failed');
+      setErr(apiErrorMessage(error) || 'Login failed');
     } finally {
       setBusy(false);
     }

@@ -8,6 +8,9 @@ function isAuthEndpoint(url?: string): boolean {
   return /\/auth\/(login|register|refresh|google)/.test(url);
 }
 
+/** Auth login /users/me must not hang forever when the API is cold-starting. */
+export const AUTH_REQUEST_TIMEOUT_MS = 20_000;
+
 export const api = axios.create({
   baseURL: API_BASE,
   withCredentials: false,
@@ -163,12 +166,22 @@ api.interceptors.response.use(
 );
 
 // 백엔드는 { data, meta? } 로 감싸므로 unwrap 하는 helper
-export async function get<T>(url: string, params?: any): Promise<T> {
-  const r = await api.get(url, { params });
+export async function get<T>(
+  url: string,
+  params?: any,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const r = await api.get(url, { params, ...config });
   return r.data.data as T;
 }
-export async function post<T>(url: string, body?: any, _opts?: { isMultipart?: boolean }): Promise<T> {
-  const r = await api.post(url, body);
+export async function post<T>(
+  url: string,
+  body?: any,
+  _opts?: { isMultipart?: boolean; timeout?: number },
+): Promise<T> {
+  const r = await api.post(url, body, {
+    timeout: _opts?.timeout,
+  });
   return r.data.data as T;
 }
 export async function del<T>(url: string): Promise<T> {
@@ -287,6 +300,9 @@ export async function postStream<T>(
 export function apiErrorMessage(error: unknown): string {
   if (!axios.isAxiosError(error)) {
     return error instanceof Error ? error.message : 'Request failed';
+  }
+  if (error.code === 'ECONNABORTED' || /timeout/i.test(error.message)) {
+    return 'Server took too long to respond. Please try again in a moment.';
   }
   const data = error.response?.data;
   if (typeof data === 'string' && data.trim()) return data.trim();

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { post, tokens, get } from '../lib/api';
+import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS } from '../lib/api';
 import { setSessionExpiredHandler } from '../lib/auth-session';
 import type { Me } from '../lib/queries';
 import { track } from '../lib/analytics';
@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const establishSession = useCallback(async (accessToken: string, refreshToken: string) => {
     queryClient.clear();
     tokens.set(accessToken, refreshToken);
-    const me = await get<Me>('/users/me');
+    const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
     setUser(me);
     return me;
   }, [queryClient]);
@@ -137,14 +137,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [establishSession, clearSession]);
 
   const login = async (email: string, password: string) => {
-    const t = await post<{ accessToken: string; refreshToken: string }>('/auth/login', { email, password });
+    const t = await post<{ accessToken: string; refreshToken: string }>(
+      '/auth/login',
+      { email, password },
+      { timeout: AUTH_REQUEST_TIMEOUT_MS },
+    );
     const me = await establishSession(t.accessToken, t.refreshToken);
     track('auth.login', { method: 'password' });
     navigate(getHomePathForRole(me.role), { replace: true });
   };
 
   const loginWithGoogle = async (idToken: string): Promise<GoogleLoginResult> => {
-    const t = await post<GoogleAuthResponse>('/auth/google/id-token', { idToken });
+    const t = await post<GoogleAuthResponse>(
+      '/auth/google/id-token',
+      { idToken },
+      { timeout: AUTH_REQUEST_TIMEOUT_MS },
+    );
     const me = await establishSession(t.accessToken, t.refreshToken);
     track('auth.login', {
       method: 'google',
