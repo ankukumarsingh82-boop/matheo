@@ -1445,10 +1445,7 @@ export class TeacherClassroomService {
       };
     }
 
-    if (
-      submission.gradingStatus !== AssignmentGradingStatus.COMPLETED
-      && !submission.releasedToStudentAt
-    ) {
+    if (!submission.releasedToStudentAt) {
       return {
         assignmentTitle: submission.assignment.title,
         releasedAt: null,
@@ -1497,6 +1494,9 @@ export class TeacherClassroomService {
     }
     if (submission.gradingStatus !== AssignmentGradingStatus.COMPLETED) {
       throw new NotFoundException('Learning reflection is available after grading completes');
+    }
+    if (!submission.releasedToStudentAt) {
+      throw new NotFoundException('Learning reflection is available after your teacher releases results');
     }
 
     const classRoom = await this.prisma.teacherClass.findUnique({

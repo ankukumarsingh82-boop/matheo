@@ -13,18 +13,18 @@ function ReleasedReportActions({
   assignmentId,
   studentId,
   studentName,
-  gradingStatus,
+  released,
 }: {
   classId: string;
   assignmentId: string;
   studentId: string;
   studentName: string;
-  gradingStatus?: string | null;
+  released: boolean;
 }) {
   const result = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
-    enabled: gradingStatus === 'COMPLETED',
+    enabled: released,
     retry: false,
   });
 
@@ -38,9 +38,6 @@ function ReleasedReportActions({
         studentId={studentId}
         studentName={studentName}
       />
-      {!result.data.releasedAt ? (
-        <span className="student-results-report-actions__hint">Full report pending teacher release</span>
-      ) : null}
     </div>
   );
 }
@@ -81,7 +78,7 @@ export default function ClassResultsPage() {
         <section className="student-results-profile">
           <span className="student-class-hub__eyebrow">Student profile</span>
           <h2>{firstName}</h2>
-          <p>Download graded PDFs as soon as grading completes. Full reports appear after your teacher releases them.</p>
+          <p>Download graded PDFs after your teacher releases them. Learning reflections appear at the same time.</p>
         </section>
 
         <section className="student-results-reports">
@@ -94,24 +91,26 @@ export default function ClassResultsPage() {
             <ClassResultsEmpty />
           ) : (
             <div className="student-assignment-list">
-              {submissions.map((assignment) => (
+              {submissions.map((assignment) => {
+                const released = Boolean(assignment.submission?.releasedToStudentAt);
+                return (
                 <div className="student-results-report-card" key={assignment.id}>
                   <AssignmentReportCard
                     assignmentId={assignment.id}
                     classId={classId}
                     gradingError={assignment.submission?.gradingError}
                     gradingStatus={assignment.submission?.gradingStatus}
-                    released={Boolean(assignment.submission?.releasedToStudentAt)}
+                    released={released}
                     status={assignment.submission?.status ?? 'SUBMITTED'}
                     submittedAt={assignment.submission?.submittedAt ?? null}
                     title={assignment.title}
                   />
-                  {assignment.submission?.gradingStatus === 'COMPLETED' ? (
+                  {released ? (
                     <>
                       <ReleasedReportActions
                         assignmentId={assignment.id}
                         classId={classId}
-                        gradingStatus={assignment.submission?.gradingStatus}
+                        released={released}
                         studentId={me.data?.id ?? 'student'}
                         studentName={me.data?.name ?? 'Student'}
                       />
@@ -125,7 +124,8 @@ export default function ClassResultsPage() {
                     </>
                   ) : null}
                 </div>
-              ))}
+              );
+              })}
             </div>
           )}
         </section>

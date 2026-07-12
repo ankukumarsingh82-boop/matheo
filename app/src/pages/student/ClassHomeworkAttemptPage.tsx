@@ -72,7 +72,7 @@ export default function ClassHomeworkAttemptPage() {
   const gradingResult = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
     queryFn: () => fetchStudentGradingResult(classId, assignmentId),
-    enabled: gradingComplete || released,
+    enabled: released,
     retry: false,
   });
 
@@ -102,10 +102,10 @@ export default function ClassHomeworkAttemptPage() {
 
   useEffect(() => {
     const shouldExpandGraded = gradedView;
-    if (shouldExpandGraded && gradingComplete) {
+    if (shouldExpandGraded && released) {
       setShowGradedCopy(true);
     }
-  }, [gradedView, gradingComplete]);
+  }, [gradedView, released]);
 
   useEffect(() => {
     if (gradingAwaiting || gradingInProgress) {
@@ -114,7 +114,7 @@ export default function ClassHomeworkAttemptPage() {
   }, [gradingAwaiting, gradingInProgress]);
 
   useEffect(() => {
-    if (!gradingComplete || gradingFailed || !shouldAutoReflectRef.current) return;
+    if (!released || gradingFailed || !shouldAutoReflectRef.current) return;
     if (location.pathname.endsWith('/reflection')) return;
     if (gradedView) return;
 
@@ -124,7 +124,7 @@ export default function ClassHomeworkAttemptPage() {
   }, [
     assignmentId,
     classId,
-    gradingComplete,
+    released,
     gradingFailed,
     location.pathname,
     gradedView,
@@ -132,11 +132,11 @@ export default function ClassHomeworkAttemptPage() {
   ]);
 
   useEffect(() => {
-    if (!showGradedCopy || !gradingComplete) return;
+    if (!showGradedCopy || !released) return;
     window.requestAnimationFrame(() => {
       document.getElementById('student-graded-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  }, [gradingComplete, showGradedCopy]);
+  }, [released, showGradedCopy]);
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -247,12 +247,12 @@ export default function ClassHomeworkAttemptPage() {
   }
 
   return (
-    <div className={['student-attempt-shell', gradedView && gradingComplete ? 'student-attempt-shell--graded-view' : ''].filter(Boolean).join(' ')}>
+    <div className={['student-attempt-shell', gradedView && released ? 'student-attempt-shell--graded-view' : ''].filter(Boolean).join(' ')}>
       <div className="student-attempt-shell__bar">
         <button
           className="student-attempt-shell__exit"
           onClick={() => {
-            if (gradedView && gradingComplete) {
+            if (gradedView && released) {
               navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`);
               return;
             }
@@ -261,7 +261,7 @@ export default function ClassHomeworkAttemptPage() {
           type="button"
         >
           <ArrowLeft size={16} />
-          {gradedView && gradingComplete ? 'Back to reflection' : 'Exit attempt'}
+          {gradedView && released ? 'Back to reflection' : 'Exit attempt'}
         </button>
         <Badge className="student-attempt-shell__assignment-badge" variant="outline">
           {assignment.title}
@@ -269,7 +269,7 @@ export default function ClassHomeworkAttemptPage() {
       </div>
 
       <div className="student-attempt-shell__body">
-        {!(gradedView && gradingComplete) ? (
+        {!(gradedView && released) ? (
         <section className="student-attempt-panel">
           <header className="student-attempt-panel__header">
             <h1><MathText text={assignment.title} /></h1>
@@ -300,7 +300,7 @@ export default function ClassHomeworkAttemptPage() {
         <section className="student-attempt-submit" id="student-grading-status">
           {submitted ? (
             <>
-              {!(gradedView && gradingComplete) ? (
+              {!(gradedView && released) ? (
                 <>
               <h2>Submitted</h2>
               <p>
@@ -308,12 +308,14 @@ export default function ClassHomeworkAttemptPage() {
                   ? 'Your files were saved. See the grading status below for details.'
                   : gradingInProgress
                   ? 'Your answer sheet was received. AI grading is in progress.'
-                  : gradingComplete
+                  : released
                     ? 'Grading is complete. View your learning reflection or open your graded copy when you are ready.'
-                    : 'Your answer sheet was received. Your teacher will release results after review.'}
+                    : gradingComplete
+                      ? 'Your answer sheet was received. Your teacher will release your graded copy and learning reflection after review.'
+                      : 'Your answer sheet was received. Your teacher will release results after review.'}
               </p>
 
-              {gradingComplete ? (
+              {released ? (
                 <div className="student-attempt-top-actions">
                   <Button
                     onClick={() => navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`)}
@@ -355,12 +357,12 @@ export default function ClassHomeworkAttemptPage() {
                 </header>
               )}
 
-              {gradingComplete ? (
+              {released ? (
                 <div className="student-attempt-graded-copy-toggle">
                   {(showGradedCopy || gradedView) ? (
                     <div className="student-attempt-graded-report" id="student-graded-report">
                       <div className="student-attempt-graded-report__head">
-                        {!(gradedView && gradingComplete) ? <h3>Graded copy</h3> : null}
+                        {!(gradedView && released) ? <h3>Graded copy</h3> : null}
                         {gradingResult.data?.report ? (
                           <DownloadGradingReportButton
                             label="Download PDF"
@@ -388,11 +390,11 @@ export default function ClassHomeworkAttemptPage() {
                   gradingError={assignment.submission?.gradingError}
                   gradingStatus={assignment.submission?.gradingStatus}
                   onReopenGradingProgress={gradingInProgress ? () => setShowGradingModal(true) : undefined}
-                  released={false}
+                  released={released}
                 />
               )}
 
-              {!(gradedView && gradingComplete) ? (
+              {!(gradedView && released) ? (
                 <>
               <div className="student-attempt-submit__actions">
                 <Button onClick={() => navigate(`/app/classes/${classId}/homework`)} type="button" variant="outline">
@@ -533,13 +535,13 @@ export default function ClassHomeworkAttemptPage() {
         }
         gradingProgress={assignment?.submission?.gradingProgress ?? null}
         onContinueInBackground={() => {
-          if (gradingComplete) {
+          if (released) {
             shouldAutoReflectRef.current = false;
           }
           setShowGradingModal(false);
         }}
         onViewReflection={
-          gradingComplete
+          released
             ? () => {
                 setShowGradingModal(false);
                 navigate(`/app/classes/${classId}/homework/${assignmentId}/reflection`);

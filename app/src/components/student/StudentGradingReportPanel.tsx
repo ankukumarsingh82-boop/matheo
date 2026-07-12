@@ -21,7 +21,7 @@ export function StudentGradingReportPanel({
   compact?: boolean;
   onReopenGradingProgress?: () => void;
 }) {
-  const canLoadResult = released || gradingStatus === 'COMPLETED';
+  const canLoadResult = released;
 
   const result = useQuery({
     queryKey: ['student-grading-result', classId, assignmentId],
@@ -57,7 +57,9 @@ export function StudentGradingReportPanel({
   if (!canLoadResult) {
     return (
       <div className="student-results-report-score student-results-report-score--pending">
-        Results will appear here after grading completes and your teacher releases them.
+        {gradingStatus === 'COMPLETED'
+          ? 'Your graded copy and learning reflection will appear here after your teacher approves them.'
+          : 'Results will appear here after grading completes and your teacher releases them.'}
       </div>
     );
   }
@@ -80,18 +82,11 @@ export function StudentGradingReportPanel({
 
   if (result.data?.report) {
     return (
-      <>
-        {!released ? (
-          <p className="student-grading-prerelease-note">
-            This is your graded copy from AI marking. Your teacher may still review before the official class release.
-          </p>
-        ) : null}
-        <StudentGradingReport
-          compact={compact}
-          report={result.data.report}
-          teacherNote={result.data.teacherNote}
-        />
-      </>
+      <StudentGradingReport
+        compact={compact}
+        report={result.data.report}
+        teacherNote={result.data.teacherNote}
+      />
     );
   }
 

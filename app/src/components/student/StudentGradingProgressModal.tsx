@@ -136,9 +136,11 @@ export function StudentGradingProgressModal({
             <p className="student-grading-modal__subtitle">
               {failed
                 ? gradingError ?? 'Your submission was saved. Please contact your teacher or try again.'
-                : done
+                : done && released
                   ? 'Your learning reflection is ready — see how you grew and what to try next.'
-                  : activeLabel}
+                  : done
+                    ? 'Grading is done. Your teacher will release your graded copy and learning reflection after review.'
+                    : activeLabel}
             </p>
           </div>
         </div>
@@ -199,6 +201,14 @@ export function StudentGradingProgressModal({
                 Stay on this page
               </Button>
             ) : null}
+          </div>
+        ) : null}
+
+        {done && !released && onContinueInBackground ? (
+          <div className="student-grading-modal__actions">
+            <Button onClick={onContinueInBackground} type="button" variant="outline">
+              Stay on this page
+            </Button>
           </div>
         ) : null}
 
