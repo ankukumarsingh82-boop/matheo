@@ -13,6 +13,16 @@ function buildVersion() {
   return process.env.VITE_APP_VERSION ?? `${appPackage.version ?? '0.0.0'}+${timestamp}`;
 }
 
+function injectBuildVersionMeta() {
+  const version = buildVersion();
+  return {
+    name: 'inject-build-version-meta',
+    transformIndexHtml(html: string) {
+      return html.replaceAll('%VEDORA_BUILD_VERSION%', version);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, '');
 
@@ -22,9 +32,32 @@ export default defineConfig(({ mode }) => {
   },
   plugins: [
     react(),
+    injectBuildVersionMeta(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
+      workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+        // Always fetch fresh HTML so new deploys are not hidden behind precache.
+        globPatterns: ['**/*.{js,css,ico,svg,woff,woff2,ttf,webmanifest}'],
+        globIgnores: ['**/matheo-logo.png', '**/auth-study-photo.png'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        navigationPreload: true,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'vedora-pages',
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 },
+            },
+          },
+        ],
+      },
       manifest: {
         id: '/app',
         name: 'Vedora',

@@ -12,28 +12,40 @@ import { initCapacitorBridge } from './native/capacitor-bridge';
 registerSW({
   immediate: true,
   onNeedRefresh() {
-    // Force the new deploy onto the active tab — stale SW was hiding UI updates.
     window.location.reload();
   },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
 
-    const checkForUpdates = () => {
-      void registration.update();
+    const activateWaitingWorker = () => {
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
     };
 
-    // Pick up deploys while the tab stays open
-    window.setInterval(checkForUpdates, 15 * 60 * 1000);
+    const checkForUpdates = () => {
+      void registration.update().finally(activateWaitingWorker);
+    };
 
-    // Also check when the user returns to the tab
+    // Check on every load and while the tab stays open.
+    checkForUpdates();
+    window.setInterval(checkForUpdates, 5 * 60 * 1000);
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForUpdates();
     });
 
-    // If an updated worker is already waiting, activate it immediately.
-    if (registration.waiting) {
-      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
+    registration.addEventListener('updatefound', () => {
+      const installing = registration.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          activateWaitingWorker();
+        }
+      });
+    });
+
+    activateWaitingWorker();
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       window.location.reload();

@@ -199,6 +199,29 @@
         color: var(--sage-primary-fg);
       }
     </style>
+    <meta name="vedora-build-version" content="%VEDORA_BUILD_VERSION%" />
+    <script>
+      (function () {
+        var KEY = 'vedora-build-version';
+        var VERSION = '%VEDORA_BUILD_VERSION%';
+        if (!VERSION || !('serviceWorker' in navigator)) return;
+        try {
+          var stored = localStorage.getItem(KEY);
+          if (stored && stored !== VERSION) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+            }).finally(function () {
+              localStorage.setItem(KEY, VERSION);
+              window.location.reload();
+            });
+            return;
+          }
+          if (!stored) localStorage.setItem(KEY, VERSION);
+        } catch (error) {
+          /* ignore storage failures */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
