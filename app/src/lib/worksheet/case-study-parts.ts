@@ -46,6 +46,10 @@ export function parseCaseStudySubQuestions(
   raw: unknown,
   options?: { maxParts?: number },
 ): CaseStudySubPart[] {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const subParts = (raw as Record<string, unknown>).subParts;
+    if (Array.isArray(subParts)) raw = subParts;
+  }
   if (!Array.isArray(raw)) return [];
 
   const maxParts = options?.maxParts ?? Number.POSITIVE_INFINITY;

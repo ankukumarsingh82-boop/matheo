@@ -270,7 +270,7 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
         sourceLabel: content.meta.sourceBook ?? null,
         options: content.options?.length ? { choices: content.options } : null,
         solution: content.subParts?.length
-          ? content.subParts
+          ? { subParts: content.subParts }
           : content.solutionSteps?.length
             ? { steps: content.solutionSteps }
             : null,
