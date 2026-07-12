@@ -33,8 +33,5 @@
   },
   "globalHeaders": {
     "Cache-Control": "no-cache, must-revalidate"
-  },
-  "responseOverrides": {
-    "404": { "rewrite": "/index.html", "statusCode": 200 }
   }
 }

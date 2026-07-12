@@ -8,37 +8,19 @@ const appPackage = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.j
   version?: string;
 };
 
-function buildVersion() {
-  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-  return process.env.VITE_APP_VERSION ?? `${appPackage.version ?? '0.0.0'}+${timestamp}`;
-}
-
-function injectBuildVersionMeta() {
-  const version = buildVersion();
-  return {
-    name: 'inject-build-version-meta',
-    transformIndexHtml(html: string) {
-      return html.replaceAll('%VEDORA_BUILD_VERSION%', version);
-    },
-  };
-}
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, '');
 
   return {
   define: {
-    __APP_VERSION__: JSON.stringify(buildVersion()),
+    __APP_VERSION__: JSON.stringify(appPackage.version ?? '0.0.0'),
   },
   plugins: [
     react(),
-    injectBuildVersionMeta(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
       workbox: {
-        skipWaiting: true,
-        clientsClaim: true,
         cleanupOutdatedCaches: true,
         // Always fetch fresh HTML so new deploys are not hidden behind precache.
         globPatterns: ['**/*.{js,css,ico,svg,woff,woff2,ttf,webmanifest}'],

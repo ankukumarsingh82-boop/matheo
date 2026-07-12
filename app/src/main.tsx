@@ -9,46 +9,32 @@ import { AuthProvider } from './context/AuthContext';
 import { I18nProvider } from './lib/i18n';
 import { initCapacitorBridge } from './native/capacitor-bridge';
 
+// Recover from stale SW caches serving HTML for missing JS chunks (white screen).
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  const key = 'vedora-sw-recovery';
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, '1');
+  void navigator.serviceWorker?.getRegistrations().then((regs) =>
+    Promise.all(regs.map((reg) => reg.unregister())),
+  ).finally(() => {
+    window.location.reload();
+  });
+});
+
 registerSW({
   immediate: true,
-  onNeedRefresh() {
-    window.location.reload();
-  },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
 
-    const activateWaitingWorker = () => {
-      if (registration.waiting) {
-        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
-    };
-
     const checkForUpdates = () => {
-      void registration.update().finally(activateWaitingWorker);
+      void registration.update();
     };
 
-    // Check on every load and while the tab stays open.
-    checkForUpdates();
-    window.setInterval(checkForUpdates, 5 * 60 * 1000);
+    window.setInterval(checkForUpdates, 15 * 60 * 1000);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForUpdates();
-    });
-
-    registration.addEventListener('updatefound', () => {
-      const installing = registration.installing;
-      if (!installing) return;
-      installing.addEventListener('statechange', () => {
-        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-          activateWaitingWorker();
-        }
-      });
-    });
-
-    activateWaitingWorker();
-
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      window.location.reload();
     });
   },
 });
