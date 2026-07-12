@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { Bell, ChevronRight, CircleDot } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,9 +52,17 @@ type MetricPanelProps = {
 };
 
 export function AppScaffold({ children, footer, className }: AppScaffoldProps) {
+  const location = useLocation();
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const viewport = scrollAreaRef.current?.querySelector<HTMLElement>('.ui-scroll-area__viewport');
+    viewport?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, location.hash]);
+
   return (
     <div className={cn('app-screen app-shell', className)}>
-      <ScrollArea className="app-screen__scroll" scrollbars="vertical">
+      <ScrollArea ref={scrollAreaRef} className="app-screen__scroll" scrollbars="vertical">
         <div className="app-screen__content">{children}</div>
       </ScrollArea>
       {footer}

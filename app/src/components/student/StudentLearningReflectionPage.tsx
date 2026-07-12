@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Check, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Check, FileText } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import CorrectorMathText from '../CorrectorMathText';
@@ -70,10 +70,6 @@ export function StudentLearningReflectionPage() {
             <ArrowLeft size={14} />
             Back to homework list
           </button>
-          <Button onClick={() => navigate(gradedCopyHref)} type="button" variant="outline">
-            <TrendingUp size={16} />
-            View graded copy
-          </Button>
         </div>
 
         <header className="student-learning-reflection__header">
@@ -85,6 +81,23 @@ export function StudentLearningReflectionPage() {
           </p>
           <p className="student-learning-reflection__journey">Your learning journey for this assignment</p>
         </header>
+
+        <section aria-label="View graded copy" className="student-learning-reflection__graded-cta">
+          <div className="student-learning-reflection__graded-cta-copy">
+            <span className="student-learning-reflection__graded-cta-icon" aria-hidden="true">
+              <FileText size={22} strokeWidth={1.8} />
+            </span>
+            <div>
+              <p className="student-learning-reflection__graded-cta-title">View graded copy</p>
+              <p className="student-learning-reflection__graded-cta-subtitle">
+                See your marks, feedback, and question-by-question breakdown
+              </p>
+            </div>
+          </div>
+          <Button fullWidth onClick={() => navigate(gradedCopyHref)} size="lg" type="button">
+            Open graded copy
+          </Button>
+        </section>
 
         <section className="student-learning-reflection__section">
           <h2>Current Snapshot</h2>

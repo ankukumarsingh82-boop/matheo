@@ -186,16 +186,59 @@
 }
 
 .edvera-main-app .student-learning-reflection__toolbar {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  margin-bottom: 16px;
+  background: linear-gradient(180deg, #fff 78%, rgba(255, 255, 255, 0));
+  margin: -8px -20px 12px;
+  padding: 8px 20px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
 }
 
 .edvera-main-app .student-learning-reflection__back {
   margin-bottom: 0;
+}
+
+.edvera-main-app .student-learning-reflection__graded-cta {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 52%, #fed7aa 100%);
+  border: 1px solid #fdba74;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(234, 88, 12, 0.12);
+  margin-bottom: 18px;
+  padding: 18px;
+}
+
+.edvera-main-app .student-learning-reflection__graded-cta-copy {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.edvera-main-app .student-learning-reflection__graded-cta-icon {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #fdba74;
+  border-radius: 14px;
+  color: #c2410c;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.edvera-main-app .student-learning-reflection__graded-cta-title {
+  color: #9a3412;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.edvera-main-app .student-learning-reflection__graded-cta-subtitle {
+  color: #7c2d12;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
 }
 
 .edvera-main-app .student-attempt-top-actions {

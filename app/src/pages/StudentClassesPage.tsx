@@ -17,6 +17,7 @@ import {
   submitStudentAssignment,
   type StudentClassPortal,
 } from '../lib/queries';
+import { patchStudentClassPortalSubmission } from '../lib/student-portal-cache';
 import { deriveClassIdentity } from '../lib/teacherClassroom';
 import { openFileUrl } from '../lib/utils';
 
@@ -52,6 +53,8 @@ export default function StudentClassesPage() {
       return submitStudentAssignment(classId, assignmentId, formData);
     },
     onSuccess: async (result, variables) => {
+      await qc.cancelQueries({ queryKey: ['student-class-portal', variables.classId] });
+      patchStudentClassPortalSubmission(qc, variables.classId, variables.assignmentId, result.submission);
       setAnswerText((current) => ({ ...current, [variables.assignmentId]: '' }));
       setFiles((current) => ({ ...current, [variables.assignmentId]: null }));
       setFileErrors((current) => ({ ...current, [variables.assignmentId]: '' }));

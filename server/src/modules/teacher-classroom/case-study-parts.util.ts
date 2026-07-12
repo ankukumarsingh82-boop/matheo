@@ -1,0 +1,71 @@
+export type CaseStudySubPart = {
+  body: string;
+  questionNumber?: string;
+  marks?: number;
+};
+
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv'];
+
+/** Prefer 3–5 parts for one CBSE-style case study on a worksheet. */
+export const CASE_STUDY_MAX_SUBPARTS = 5;
+
+function subPartIndexLabel(index: number): string {
+  return ROMAN[index] ?? String(index + 1);
+}
+
+export function normalizeCaseStudyBody(raw: string): string {
+  let text = raw.trim();
+  if (!text) return '';
+
+  const textOnly = text.match(/^\\text\{([\s\S]*)\}$/);
+  if (textOnly) {
+    text = textOnly[1].replace(/\\([{}$])/g, '$1').trim();
+  }
+
+  if (/^\$[^$]+\$$/.test(text)) {
+    text = text.slice(1, -1).trim();
+    const innerText = text.match(/^\\text\{([\s\S]*)\}$/);
+    if (innerText) text = innerText[1].trim();
+  }
+
+  return text.replace(/\\([{}$])/g, '$1').trim();
+}
+
+export function normalizeCaseStudyLabel(raw: string | undefined, index: number): string {
+  if (!raw?.trim()) return `(${subPartIndexLabel(index)})`;
+  const match = raw.trim().match(/\(?([ivxlcdm]+)\)?$/i);
+  if (match) return `(${match[1].toLowerCase()})`;
+  return `(${subPartIndexLabel(index)})`;
+}
+
+export function parseCaseStudySubQuestions(
+  raw: unknown,
+  options?: { maxParts?: number },
+): CaseStudySubPart[] {
+  if (!Array.isArray(raw)) return [];
+
+  const maxParts = options?.maxParts ?? Number.POSITIVE_INFINITY;
+  const parts: CaseStudySubPart[] = [];
+
+  for (const [index, item] of raw.entries()) {
+    if (parts.length >= maxParts) break;
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+
+    const plainBody = typeof obj.body === 'string' ? obj.body.trim() : '';
+    const latexBody = typeof obj.latexBody === 'string' ? obj.latexBody.trim() : '';
+    const preferred = plainBody || latexBody;
+    const body = normalizeCaseStudyBody(preferred);
+    if (!body) continue;
+
+    const questionNumber = normalizeCaseStudyLabel(
+      typeof obj.questionNumber === 'string' ? obj.questionNumber : undefined,
+      parts.length,
+    );
+    const marks = typeof obj.marks === 'number' && Number.isFinite(obj.marks) ? obj.marks : undefined;
+
+    parts.push({ body, questionNumber, marks });
+  }
+
+  return parts;
+}

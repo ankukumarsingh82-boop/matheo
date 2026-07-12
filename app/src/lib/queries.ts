@@ -616,6 +616,64 @@ export type StudentClassSummary = {
   pendingAssignmentCount: number;
 };
 
+type StudentClassPortalAssignment = {
+  id: string;
+  title: string;
+  instructions: string;
+  kind: string;
+  status: string;
+  totalMarks: number | null;
+  dueAt: string | null;
+  publishedAt: string | null;
+  fileUrl: string | null;
+  fileName: string | null;
+  topic?: string | null;
+  chapterLabel?: string | null;
+  exerciseLabel?: string | null;
+  bookLabel?: string | null;
+  questions: Array<{
+    position: number;
+    kind: string;
+    prompt: string;
+    marks: number | null;
+    sourceLabel: string | null;
+    questionType: string | null;
+    sectionLabel: string | null;
+    options: Array<{ key: string; text: string }>;
+  }>;
+  submission: {
+    id: string;
+    status: string;
+    gradingStatus?: string;
+    gradingProgress?: {
+      node: string;
+      label: string;
+      markedCount?: number;
+      totalCount?: number;
+      startedAt: string;
+    } | null;
+    gradingError?: string | null;
+    answerText: string | null;
+    submittedAt: string | null;
+    marksScored: number | null;
+    maxMarks: number | null;
+    teacherNote: string | null;
+    releasedToStudentAt?: string | null;
+    answerCopies: Array<{
+      id: string;
+      kind: string;
+      fileUrl: string | null;
+      fileName: string | null;
+      mimeType?: string | null;
+      sizeBytes?: number | null;
+      ocrText: string | null;
+      textContent: string | null;
+    }>;
+  } | null;
+};
+
+export type StudentPortalSubmission = NonNullable<StudentClassPortalAssignment['submission']>;
+
 export type StudentClassPortal = {
   classRoom: {
     id: string;
@@ -629,61 +687,13 @@ export type StudentClassPortal = {
     teacher: { id: string; name: string };
   };
   announcements: ClassAnnouncement[];
-  assignments: Array<{
-    id: string;
-    title: string;
-    instructions: string;
-    kind: string;
-    status: string;
-    totalMarks: number | null;
-    dueAt: string | null;
-    publishedAt: string | null;
-    fileUrl: string | null;
-    fileName: string | null;
-    topic?: string | null;
-    chapterLabel?: string | null;
-    exerciseLabel?: string | null;
-    bookLabel?: string | null;
-    questions: Array<{
-      position: number;
-      kind: string;
-      prompt: string;
-      marks: number | null;
-      sourceLabel: string | null;
-      questionType: string | null;
-      sectionLabel: string | null;
-      options: Array<{ key: string; text: string }>;
-    }>;
-    submission: {
-      id: string;
-      status: string;
-      gradingStatus?: string;
-      gradingProgress?: {
-        node: string;
-        label: string;
-        markedCount?: number;
-        totalCount?: number;
-        startedAt: string;
-      } | null;
-      gradingError?: string | null;
-      answerText: string | null;
-      submittedAt: string | null;
-      marksScored: number | null;
-      maxMarks: number | null;
-      teacherNote: string | null;
-      releasedToStudentAt?: string | null;
-      answerCopies: Array<{
-        id: string;
-        kind: string;
-        fileUrl: string | null;
-        fileName: string | null;
-        mimeType?: string | null;
-        sizeBytes?: number | null;
-        ocrText: string | null;
-        textContent: string | null;
-      }>;
-    } | null;
-  }>;
+  assignments: StudentClassPortalAssignment[];
+};
+
+export type SubmitStudentAssignmentResult = {
+  submission: StudentPortalSubmission;
+  savedWrongNote?: boolean;
+  wrongNoteMessage?: string | null;
 };
 
 export const fetchTeacherClasses = () => get<TeacherClassRow[]>('/teacher/classes');
@@ -1112,7 +1122,7 @@ export const joinClassByCode = (joinCode: string) => post(`/classes/join-code/${
 export const fetchStudentClasses = () => get<StudentClassSummary[]>('/student/classes');
 export const fetchStudentClassPortal = (classId: string) => get<StudentClassPortal>(`/student/classes/${classId}`);
 export const submitStudentAssignment = (classId: string, assignmentId: string, body: FormData) =>
-  post<{ savedWrongNote?: boolean; wrongNoteMessage?: string | null }>(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
+  post<SubmitStudentAssignmentResult>(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
 
 // ===== 단건 조회 =====
 export type WrongNoteDetail = WrongNoteCard & { similar: Array<{ id: string; source: string; difficulty: string }> };

@@ -82,11 +82,11 @@ export default function WorksheetQuestionCard({
                 value={content.body}
                 onChange={(event) => onChange({ body: event.target.value })}
               />
-            ) : (
+            ) : content.body ? (
               <span style={{ fontWeight: 400 }}>
                 <MathText text={displayBody} />
               </span>
-            )}
+            ) : null}
             <label className="ws-question-card__marks" title="Marks for this question">
               <span className="ws-question-card__marks-bracket">[</span>
               <input
@@ -138,6 +138,21 @@ export default function WorksheetQuestionCard({
                     <MathText text={option.text} />
                   </>
                 )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {!isEditing && content.subParts && content.subParts.length > 0 ? (
+          <ul className="ws-case-study-parts">
+            {content.subParts.map((part, partIndex) => (
+              <li className="ws-case-study-parts__item" key={`${part.questionNumber ?? partIndex}-${partIndex}`}>
+                <span className="ws-case-study-parts__label">
+                  {part.questionNumber ?? `(${partIndex + 1})`}
+                </span>
+                <span className="ws-case-study-parts__body">
+                  <MathText text={part.body} />
+                </span>
               </li>
             ))}
           </ul>

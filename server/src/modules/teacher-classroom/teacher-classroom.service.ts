@@ -69,6 +69,7 @@ import {
 } from '../assignment-grading/grading-summary.builder';
 import { PublishWorksheetDto } from './dto/publish-worksheet.dto';
 import { defaultMarksForQuestionKind } from './worksheet-marks.util';
+import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts.util';
 import { isQuickGenerateWorksheet, suggestedMarksForPublish } from './worksheet-publish.util';
 import {
   buildLearningReflection,
@@ -596,7 +597,7 @@ export class TeacherClassroomService {
     const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;
     const chapterLabel = this.formatQuickChapterLabel(dto, chapterSelections);
     const questions = planned.sections.flatMap((section) =>
-      section.questions.map((question) => {
+      section.questions.flatMap((question) => {
         const kind = this.mapQuickQuestionKind(question.questionType as QuickSectionQuestionType);
         const normalized = normalizeQuestionOptionsForStorage(
           question.options,
@@ -604,15 +605,28 @@ export class TeacherClassroomService {
           question.questionType,
           kind,
         );
-        return {
+        const caseStudySubs = parseCaseStudySubQuestions(question.subQuestions, {
+          maxParts: CASE_STUDY_MAX_SUBPARTS,
+        });
+        const isCaseStudy = question.questionType === 'case_study' && caseStudySubs.length > 0;
+        const trimmedSubQuestions = isCaseStudy
+          ? caseStudySubs.map((part) => ({
+              body: part.body,
+              questionNumber: part.questionNumber,
+              marks: part.marks ?? null,
+              questionType: 'short_answer',
+            }))
+          : question.subQuestions;
+
+        return [{
           position: question.position,
           kind,
           questionRef: question.kbQuestionId,
-          prompt: normalized.prompt,
+          prompt: isCaseStudy ? question.prompt : normalized.prompt,
           answer: question.answer,
           marks: question.marks,
           options: this.jsonValue(normalized.options),
-          solution: this.jsonValue(question.subQuestions),
+          solution: this.jsonValue(trimmedSubQuestions),
           sourceLabel: dto.bookTitle ?? 'KB',
           metadata: this.jsonValue({
             mode: 'quick',
@@ -623,9 +637,11 @@ export class TeacherClassroomService {
             bloomLevel: question.bloomLevel,
             difficulty: question.difficulty,
             chapterNumber: question.chapterNumber,
+            passage: isCaseStudy ? question.prompt : undefined,
+            subQuestions: isCaseStudy ? trimmedSubQuestions : undefined,
             ...question.metadata,
           }),
-        };
+        }];
       }),
     );
 
@@ -2068,29 +2084,7 @@ export class TeacherClassroomService {
           exerciseLabel: assignment.worksheetDraft?.exerciseLabel ?? null,
           bookLabel: assignment.worksheetDraft?.bookLabel ?? null,
           questions,
-          submission: submission ? {
-            id: submission.id,
-            status: submission.status,
-            gradingStatus: submission.gradingStatus,
-            gradingProgress: parseGradingProgress(submission.gradingProgress),
-            gradingError: sanitizeGradingErrorForStudent(extractGradingError(submission.gradingSummary)),
-            answerText: submission.answerText,
-            submittedAt: submission.submittedAt,
-            marksScored: submission.releasedToStudentAt ? submission.marksScored : null,
-            maxMarks: submission.releasedToStudentAt ? submission.maxMarks : null,
-            teacherNote: submission.releasedToStudentAt ? submission.teacherNote : null,
-            releasedToStudentAt: submission.releasedToStudentAt,
-            answerCopies: submission.answerCopies.map((copy) => ({
-              id: copy.id,
-              kind: copy.kind,
-              fileUrl: this.toPublicFileUrl(copy.fileUrl),
-              fileName: copy.fileName,
-              mimeType: copy.mimeType,
-              sizeBytes: null,
-              ocrText: copy.ocrText,
-              textContent: copy.textContent,
-            })),
-          } : null,
+          submission: submission ? this.formatStudentPortalSubmission(submission) : null,
         };
       })),
     };
@@ -2257,11 +2251,58 @@ export class TeacherClassroomService {
     }
 
     return {
-      ...saved.row,
+      submission: this.formatStudentPortalSubmission(saved.row),
       savedWrongNote: wrongNoteResult.savedWrongNote,
       wrongNoteMessage: wrongNoteResult.savedWrongNote
         ? 'Wrong-note library updated from this submission.'
         : null,
+    };
+  }
+
+  private formatStudentPortalSubmission(submission: {
+    id: string;
+    status: AssignmentSubmissionStatus;
+    gradingStatus: AssignmentGradingStatus;
+    gradingProgress: Prisma.JsonValue;
+    gradingSummary: Prisma.JsonValue;
+    answerText: string | null;
+    submittedAt: Date | null;
+    marksScored: number | null;
+    maxMarks: number | null;
+    teacherNote: string | null;
+    releasedToStudentAt: Date | null;
+    answerCopies: Array<{
+      id: string;
+      kind: AnswerCopyKind;
+      fileUrl: string | null;
+      fileName: string | null;
+      mimeType: string | null;
+      ocrText: string | null;
+      textContent: string | null;
+    }>;
+  }) {
+    return {
+      id: submission.id,
+      status: submission.status,
+      gradingStatus: submission.gradingStatus,
+      gradingProgress: parseGradingProgress(submission.gradingProgress),
+      gradingError: sanitizeGradingErrorForStudent(extractGradingError(submission.gradingSummary)),
+      answerText: submission.answerText,
+      submittedAt: submission.submittedAt,
+      marksScored: submission.releasedToStudentAt ? submission.marksScored : null,
+      maxMarks: submission.releasedToStudentAt ? submission.maxMarks : null,
+      teacherNote: submission.releasedToStudentAt ? submission.teacherNote : null,
+      releasedToStudentAt: submission.releasedToStudentAt,
+      answerCopies: submission.answerCopies.map((copy) => ({
+        id: copy.id,
+        kind: copy.kind,
+        fileUrl: this.toPublicFileUrl(copy.fileUrl),
+        fileName: copy.fileName,
+        mimeType: copy.mimeType,
+        sizeBytes: null,
+        ocrText: copy.ocrText,
+        textContent: copy.textContent,
+      })),
     };
   }
 

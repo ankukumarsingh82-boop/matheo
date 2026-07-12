@@ -18,6 +18,12 @@ export interface WorksheetQuestionMeta {
   validationIssues?: string[];
 }
 
+export type CaseStudySubPart = {
+  body: string;
+  questionNumber?: string;
+  marks?: number;
+};
+
 export interface WorksheetQuestionSnapshot {
   id: string;
   source: WorksheetQuestionSource;
@@ -27,6 +33,7 @@ export interface WorksheetQuestionSnapshot {
   correctOption?: string;
   answer?: string;
   solutionSteps?: string[];
+  subParts?: CaseStudySubPart[];
   marks?: number;
   meta: WorksheetQuestionMeta;
 }

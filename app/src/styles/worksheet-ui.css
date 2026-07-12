@@ -283,6 +283,33 @@
   color: #64748b;
 }
 
+.ws-case-study-parts {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0 0 0 1.35rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ws-case-study-parts__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.35rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.ws-case-study-parts__label {
+  font-weight: 600;
+  color: #475569;
+  text-align: right;
+}
+
+.ws-case-study-parts__body {
+  min-width: 0;
+}
+
 .ws-ocr-preview {
   margin: 0.75rem 0 0;
   max-height: 240px;

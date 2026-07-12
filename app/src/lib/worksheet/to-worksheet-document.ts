@@ -1,4 +1,5 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
+import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
 import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
 import type {
@@ -103,6 +104,24 @@ function questionToSnapshot(
 
   body = stripLeadingQuestionNumber(body, originalQuestionNumber);
 
+  const subPartsFromSolution = parseCaseStudySubQuestions(question.solution, {
+    maxParts: CASE_STUDY_MAX_SUBPARTS,
+  });
+  const subPartsFromMeta = parseCaseStudySubQuestions(meta.subQuestions, {
+    maxParts: CASE_STUDY_MAX_SUBPARTS,
+  });
+  const subParts =
+    resolvedQuestionType === 'case_study'
+      ? subPartsFromSolution.length
+        ? subPartsFromSolution
+        : subPartsFromMeta
+      : [];
+
+  // Case study: keep the stem as the question body (CBSE style); avoid empty "23. [5]" row.
+  if (resolvedQuestionType === 'case_study' && subParts.length > 0 && !body.trim()) {
+    body = typeof meta.passage === 'string' ? meta.passage : question.prompt;
+  }
+
   return {
     id: question.id ?? `q-${question.position}`,
     source,
@@ -112,6 +131,7 @@ function questionToSnapshot(
     correctOption: resolveCorrectOption(question.answer, options),
     answer: question.answer ?? undefined,
     solutionSteps: parseSolutionSteps(question.solution),
+    subParts: subParts.length ? subParts : undefined,
     marks: question.marks ?? marksPerQuestion,
     meta: {
       documentId: meta.documentId ? String(meta.documentId) : undefined,
@@ -121,7 +141,8 @@ function questionToSnapshot(
       originalQuestionNumber,
       extractionConfidence:
         typeof meta.extractionConfidence === 'number' ? meta.extractionConfidence : undefined,
-      passage: typeof meta.passage === 'string' ? meta.passage : undefined,
+      // Don't duplicate stem as passage when body already holds it.
+      passage: undefined,
       validationIssues: Array.isArray(meta.validationIssues)
         ? meta.validationIssues.map(String).filter(Boolean)
         : undefined,
@@ -248,13 +269,18 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
         marks: item.marks,
         sourceLabel: content.meta.sourceBook ?? null,
         options: content.options?.length ? { choices: content.options } : null,
-        solution: content.solutionSteps?.length ? { steps: content.solutionSteps } : null,
+        solution: content.subParts?.length
+          ? content.subParts
+          : content.solutionSteps?.length
+            ? { steps: content.solutionSteps }
+            : null,
         metadata: {
           sectionId: section.id,
           questionType: content.questionType,
           extractionConfidence: content.meta.extractionConfidence,
           originalQuestionNumber: content.meta.originalQuestionNumber,
           passage: content.meta.passage,
+          subQuestions: content.subParts?.length ? content.subParts : undefined,
           validationIssues: content.meta.validationIssues,
         },
       });

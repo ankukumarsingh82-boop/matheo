@@ -10,6 +10,7 @@ import { StudentGradingReportPanel } from '../../components/student/StudentGradi
 import { StudentGradingProgressModal } from '../../components/student/StudentGradingProgressModal';
 import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
 import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult, submitStudentAssignment } from '../../lib/queries';
+import { patchStudentClassPortalSubmission } from '../../lib/student-portal-cache';
 import { openFileUrl } from '../../lib/utils';
 
 const MAX_UPLOAD_SIZE_BYTES = 16 * 1024 * 1024;
@@ -45,6 +46,7 @@ export default function ClassHomeworkAttemptPage() {
     queryKey: ['student-class-portal', classId],
     queryFn: () => fetchStudentClassPortal(classId),
     enabled: !!classId,
+    refetchOnMount: 'always',
   });
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
 
@@ -154,12 +156,13 @@ export default function ClassHomeworkAttemptPage() {
 
       return submitStudentAssignment(classId, assignmentId, formData);
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      await qc.cancelQueries({ queryKey: ['student-class-portal', classId] });
+      patchStudentClassPortalSubmission(qc, classId, assignmentId, result.submission);
       setGradingAwaiting(true);
       setShowGradingModal(true);
       await qc.invalidateQueries({ queryKey: ['student-class-portal', classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
-      void portal.refetch();
       document.getElementById('student-grading-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
