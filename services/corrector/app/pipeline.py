@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator, Sequence
 
 from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
-from app.answer_slicer import merge_sliced_answers, slice_answer_sheet
+from app.answer_slicer import answers_from_slices_when_ready, merge_sliced_answers, slice_answer_sheet
 from app.ocr import ocr_files
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
@@ -42,9 +42,69 @@ async def _extract_answers(
 ) -> tuple[list, dict[str, str]]:
     cleaned = prepare_answer_sheet_ocr_for_extraction(answer_sheet_ocr)
     slices = slice_answer_sheet(cleaned, questions)
+    slice_items = answers_from_slices_when_ready(slices, questions)
+    if slice_items is not None:
+        return merge_sliced_answers(slice_items, slices), slices
+
     answers_result = await extract_answers(cleaned, questions)
     merged = merge_sliced_answers(answers_result.items, slices)
     return merged, slices
+
+
+async def run_homework_ocr_stage(
+    answer_sheet_files: Sequence[UploadFileMeta],
+) -> str:
+    _, answer_sheet_ocr = await ocr_files(answer_sheet_files, document_type="answer_sheet")
+    return answer_sheet_ocr.text
+
+
+async def run_homework_extract_stage(
+    setup: QuestionOnlySetup,
+    ocr_text: str,
+) -> tuple[list, dict[str, str]]:
+    return await _extract_answers(ocr_text, setup.questions)
+
+
+async def run_homework_mark_stage(
+    setup: QuestionOnlySetup,
+    answers: list,
+    slices: dict[str, str],
+    candidate_id: str,
+    candidate_name: str,
+) -> AsyncIterator[str]:
+    matched_items = map_questions_to_answers(setup, answers, slices)
+
+    yield _emit(
+        StageEvent(
+            node="mark_answers",
+            stage=f"AI marking {len(matched_items)} question(s) for {candidate_name}…",
+        )
+    )
+
+    semaphore = asyncio.Semaphore(MARKING_CONCURRENCY)
+    tasks = [
+        asyncio.create_task(_mark_one(item, semaphore))
+        for item in matched_items
+    ]
+
+    final_items: list[FinalPerQuestionResult | None] = [None] * len(matched_items)
+    for completed in asyncio.as_completed(tasks):
+        result = await completed
+        final_items[result.index] = result
+        yield _emit(ItemResultEvent(data=result))
+
+    ordered_items = [item for item in final_items if item is not None]
+    total_awarded = sum(item.marking.awardedMarks for item in ordered_items)
+    total_possible = sum(item.marking.totalMarks for item in ordered_items)
+
+    candidate_result = CandidateMarkResult(
+        candidateId=candidate_id,
+        candidateName=candidate_name,
+        totalAwarded=total_awarded,
+        totalPossible=total_possible,
+        items=ordered_items,
+    )
+    yield _emit(CandidateResultEvent(data=candidate_result))
 
 
 def _to_item_result(item, marking) -> FinalPerQuestionResult:

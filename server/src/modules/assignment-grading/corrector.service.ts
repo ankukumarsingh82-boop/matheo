@@ -64,6 +64,12 @@ export class CorrectorService {
     return (this.config.get<string>('corrector.url') ?? 'http://127.0.0.1:8030').replace(/\/$/, '');
   }
 
+  private stageTimeoutMs(): number {
+    const configured = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const stageCap = this.config.get<number>('corrector.stageTimeoutMs') ?? 230_000;
+    return Math.min(configured, stageCap);
+  }
+
   async health(): Promise<unknown> {
     const res = await fetch(`${this.baseUrl()}/health`, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) {
@@ -81,25 +87,106 @@ export class CorrectorService {
     },
     options?: { onEvent?: (event: CorrectorStreamEvent) => void | Promise<void> },
   ): Promise<CandidateMarkResult> {
+    await options?.onEvent?.({
+      type: 'stage',
+      node: 'ocr_answer_sheet',
+      stage: `OCR answer sheet for ${input.candidateName}…`,
+    });
+
+    const ocrText = await this.postHomeworkOcr(input.files);
+
+    await options?.onEvent?.({
+      type: 'stage',
+      node: 'extract_answers',
+      stage: `Splitting answers for ${input.candidateName}…`,
+    });
+
+    const extracted = await this.postHomeworkExtract(input.setup, ocrText);
+
+    await options?.onEvent?.({
+      type: 'stage',
+      node: 'map_answers',
+      stage: `Mapping questions to answers for ${input.candidateName}…`,
+    });
+
+    return this.streamHomeworkMark(
+      {
+        setup: input.setup,
+        candidateId: input.candidateId,
+        candidateName: input.candidateName,
+        items: extracted.items,
+        slices: extracted.slices,
+      },
+      options,
+    );
+  }
+
+  private async postHomeworkOcr(
+    files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
+  ): Promise<string> {
     const form = new FormData();
-    form.set('setup', JSON.stringify(input.setup));
-    form.set('candidates', JSON.stringify([{ candidateId: input.candidateId, candidateName: input.candidateName }]));
-    for (const file of input.files) {
+    for (const file of files) {
       form.append(
-        `answerSheet_${input.candidateId}`,
+        'answerSheet',
         new Blob([file.buffer], { type: file.mimeType }),
         file.filename,
       );
     }
 
-    const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const payload = await this.postJson<{ text?: string; error?: string }>(
+      '/corrector/homework/ocr',
+      form,
+      { isMultipart: true },
+    );
+    if (!payload.text?.trim()) {
+      throw new Error(payload.error ?? 'OCR returned no text');
+    }
+    return payload.text;
+  }
+
+  private async postHomeworkExtract(
+    setup: CorrectorGradingSetup,
+    ocrText: string,
+  ): Promise<{ items: unknown[]; slices: Record<string, string> }> {
+    const payload = await this.postJson<{ items?: unknown[]; slices?: Record<string, string>; error?: string }>(
+      '/corrector/homework/extract',
+      JSON.stringify({ setup, ocrText }),
+      { contentType: 'application/json' },
+    );
+    if (!payload.items?.length) {
+      throw new Error(payload.error ?? 'Answer extraction returned no items');
+    }
+    return {
+      items: payload.items,
+      slices: payload.slices ?? {},
+    };
+  }
+
+  private async streamHomeworkMark(
+    input: {
+      setup: CorrectorGradingSetup;
+      candidateId: string;
+      candidateName: string;
+      items: unknown[];
+      slices: Record<string, string>;
+    },
+    options?: { onEvent?: (event: CorrectorStreamEvent) => void | Promise<void> },
+  ): Promise<CandidateMarkResult> {
+    const timeoutMs = this.stageTimeoutMs();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-      const res = await fetch(`${this.baseUrl()}/corrector/mark-candidates`, {
+      const res = await fetch(`${this.baseUrl()}/corrector/homework/mark`, {
         method: 'POST',
-        body: form,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          setup: input.setup,
+          candidateId: input.candidateId,
+          candidateName: input.candidateName,
+          items: input.items,
+          slices: input.slices,
+        }),
         signal: controller.signal,
       });
 
@@ -132,8 +219,6 @@ export class CorrectorService {
 
           if (event.type === 'candidate_result' && event.data && this.isCandidateResult(event.data)) {
             result = event.data;
-          } else if (event.type === 'batch_result' && event.data && this.isBatchResult(event.data)) {
-            result = event.data.candidates?.[0] ?? result;
           } else if (event.type === 'error') {
             throw new Error(event.message ?? 'Corrector failed');
           }
@@ -145,8 +230,6 @@ export class CorrectorService {
         await options?.onEvent?.(event);
         if (event.type === 'candidate_result' && event.data && this.isCandidateResult(event.data)) {
           result = event.data;
-        } else if (event.type === 'batch_result' && event.data && this.isBatchResult(event.data)) {
-          result = event.data.candidates?.[0] ?? result;
         } else if (event.type === 'error') {
           throw new Error(event.message ?? 'Corrector failed');
         }
@@ -156,8 +239,49 @@ export class CorrectorService {
       return result;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Corrector mark-candidates failed: ${message}`);
+      this.logger.error(`Corrector homework/mark failed: ${message}`);
       throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private async postJson<T>(
+    path: string,
+    body: string | FormData,
+    opts?: { contentType?: string; isMultipart?: boolean },
+  ): Promise<T> {
+    const timeoutMs = this.stageTimeoutMs();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const headers: Record<string, string> = {};
+      if (!opts?.isMultipart && opts?.contentType) {
+        headers['Content-Type'] = opts.contentType;
+      }
+
+      const res = await fetch(`${this.baseUrl()}${path}`, {
+        method: 'POST',
+        headers,
+        body,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      let payload: T;
+      try {
+        payload = JSON.parse(text) as T;
+      } catch {
+        throw new Error(parseCorrectorErrorBody(text || res.statusText));
+      }
+
+      if (!res.ok) {
+        const errorBody = payload as { error?: string };
+        throw new Error(parseCorrectorErrorBody(errorBody.error ?? text));
+      }
+
+      return payload;
     } finally {
       clearTimeout(timeout);
     }

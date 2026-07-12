@@ -13,9 +13,14 @@ from pydantic import ValidationError
 
 from app.auth import BasicAuthMiddleware
 from app.llm import settings
-from app.pipeline import run_mark_candidates_stream
+from app.pipeline import (
+    run_homework_extract_stage,
+    run_homework_mark_stage,
+    run_homework_ocr_stage,
+    run_mark_candidates_stream,
+)
 from app.question_setup_pipeline import run_extract_questions_stream
-from app.schemas import QuestionOnlySetup, UploadFileMeta
+from app.schemas import ExtractedStudentAnswer, QuestionOnlySetup, UploadFileMeta
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -149,6 +154,9 @@ async def info():
             "/api/info",
             "/corrector/extract-questions",
             "/corrector/mark-candidates",
+            "/corrector/homework/ocr",
+            "/corrector/homework/extract",
+            "/corrector/homework/mark",
         ],
     }
 
@@ -239,6 +247,107 @@ async def mark_candidates(request: Request):
 
     return StreamingResponse(
         stream_all(),
+        media_type="application/x-ndjson; charset=utf-8",
+        headers=_ndjson_headers(),
+    )
+
+
+@app.post("/corrector/homework/ocr")
+async def homework_ocr(answerSheet: list[UploadFile] = File(...)):
+    if not answerSheet:
+        return JSONResponse({"error": "answerSheet is required"}, status_code=400)
+
+    answer_files = await _read_upload_files(answerSheet)
+    timeout_seconds = settings.corrector_timeout_ms / 1000
+
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            text = await run_homework_ocr_stage(answer_files)
+        return {"text": text}
+    except TimeoutError:
+        return JSONResponse(
+            {"error": "OCR timed out. Try fewer or smaller images."},
+            status_code=504,
+        )
+    except Exception as exc:
+        logger.exception("homework OCR failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.post("/corrector/homework/extract")
+async def homework_extract(request: Request):
+    timeout_seconds = settings.corrector_timeout_ms / 1000
+    try:
+        body = await request.json()
+        setup = QuestionOnlySetup.model_validate(body["setup"])
+        ocr_text = str(body.get("ocrText") or "")
+        if not ocr_text.strip():
+            raise ValueError("ocrText is required")
+    except (ValidationError, json.JSONDecodeError, KeyError, ValueError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            answers, slices = await run_homework_extract_stage(setup, ocr_text)
+        return {
+            "items": [item.model_dump() for item in answers],
+            "slices": slices,
+        }
+    except TimeoutError:
+        return JSONResponse(
+            {"error": "Answer extraction timed out. Try fewer or smaller images."},
+            status_code=504,
+        )
+    except Exception as exc:
+        logger.exception("homework extract failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.post("/corrector/homework/mark")
+async def homework_mark(request: Request):
+    timeout_seconds = settings.corrector_timeout_ms / 1000
+    try:
+        body = await request.json()
+        setup = QuestionOnlySetup.model_validate(body["setup"])
+        candidate_id = str(body.get("candidateId") or "").strip()
+        candidate_name = str(body.get("candidateName") or "Student").strip()
+        items = [ExtractedStudentAnswer.model_validate(item) for item in body.get("items") or []]
+        slices = {str(key): str(value) for key, value in (body.get("slices") or {}).items()}
+        if not candidate_id:
+            raise ValueError("candidateId is required")
+    except (ValidationError, json.JSONDecodeError, KeyError, ValueError) as exc:
+        return _error_stream(str(exc))
+
+    async def stream_mark():
+        try:
+            yield json.dumps(
+                {
+                    "type": "stage",
+                    "node": "map_answers",
+                    "stage": f"Mapping questions to answers for {candidate_name}…",
+                },
+                ensure_ascii=False,
+            ) + "\n"
+
+            async with asyncio.timeout(timeout_seconds):
+                async for line in run_homework_mark_stage(
+                    setup,
+                    items,
+                    slices,
+                    candidate_id,
+                    candidate_name,
+                ):
+                    yield line
+        except TimeoutError:
+            yield (
+                '{"type":"error","message":"Marking timed out. Try again in a moment."}\n'
+            )
+        except Exception as exc:
+            logger.exception("homework mark failed")
+            yield json.dumps({"type": "error", "message": str(exc)}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(
+        stream_mark(),
         media_type="application/x-ndjson; charset=utf-8",
         headers=_ndjson_headers(),
     )

@@ -74,6 +74,38 @@ def _pick_work_source(llm_work: str, slice_work: str) -> str:
     return slice_work if len(slice_work) >= len(llm_work) else llm_work
 
 
+def answers_from_slices_when_ready(
+    slices: dict[str, str],
+    questions: list[ExtractedQuestion],
+) -> list[ExtractedStudentAnswer] | None:
+    """Build per-question answers from OCR slices when headers are clear enough to skip LLM split."""
+    if not questions:
+        return None
+    keys = [normalize_question_number(q.questionNumber) for q in questions]
+    covered = sum(1 for key in keys if slices.get(key, "").strip())
+    min_required = len(keys) if len(keys) <= 4 else max(2, int(len(keys) * 0.75))
+    if covered < min_required:
+        return None
+
+    items: list[ExtractedStudentAnswer] = []
+    for question in questions:
+        key = normalize_question_number(question.questionNumber)
+        slice_text = slices.get(key, "").strip()
+        items.append(
+            ExtractedStudentAnswer(
+                questionNumber=question.questionNumber,
+                questionLabel=question.questionLabel,
+                question=question.question,
+                studentWork=slice_text or None,
+                studentAnswer=None,
+                hasStudentWork=bool(slice_text),
+                confidence=0.78 if slice_text else 0.0,
+                llmStudentWork=None,
+            )
+        )
+    return items
+
+
 def merge_sliced_answers(
     llm_items: list[ExtractedStudentAnswer],
     slices: dict[str, str],

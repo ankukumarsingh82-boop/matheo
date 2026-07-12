@@ -88,7 +88,7 @@ export class AssignmentGradingService {
         throw new Error('No answer sheet files on submission');
       }
 
-      const result = await this.corrector.markCandidate(
+      const result = await this.runCorrectorWithRetry(
         {
           setup,
           candidateId: submission.studentId,
@@ -225,6 +225,38 @@ export class AssignmentGradingService {
         },
       });
       throw error;
+    }
+  }
+
+  private isTransientGradingError(error: unknown): boolean {
+    const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+    return (
+      message.includes('operation was aborted')
+      || message.includes('aborted')
+      || message.includes('timed out')
+      || message.includes('timeout')
+      || message.includes('fetch failed')
+      || message.includes('econnreset')
+      || message.includes('503')
+      || message.includes('504')
+    );
+  }
+
+  private async runCorrectorWithRetry(
+    input: Parameters<CorrectorService['markCandidate']>[0],
+    options: Parameters<CorrectorService['markCandidate']>[1],
+  ) {
+    try {
+      return await this.corrector.markCandidate(input, options);
+    } catch (error) {
+      if (!this.isTransientGradingError(error)) throw error;
+      this.logger.warn(
+        `Transient corrector failure for ${input.candidateId}, retrying once: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return this.corrector.markCandidate(input, options);
     }
   }
 

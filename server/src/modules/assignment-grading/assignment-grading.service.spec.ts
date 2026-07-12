@@ -4,6 +4,7 @@ import { AssignmentGradingService } from './assignment-grading.service';
 import { CorrectorService } from './corrector.service';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
+import { HomeworkCaptureService } from '../memory/homework-capture.service';
 
 describe('AssignmentGradingService', () => {
   it('sets releasedToStudentAt when autoReleaseGrades is true', async () => {
@@ -78,6 +79,7 @@ describe('AssignmentGradingService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: StorageService, useValue: storage },
         { provide: CorrectorService, useValue: corrector },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
       ],
     }).compile();
 

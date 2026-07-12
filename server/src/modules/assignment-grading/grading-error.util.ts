@@ -35,6 +35,15 @@ export function sanitizeGradingErrorForStudent(message: string | null | undefine
   if (lower.includes('deployment') && lower.includes('not found')) {
     return 'Grading AI is not configured correctly. Please contact your teacher.';
   }
+  if (
+    lower.includes('operation was aborted')
+    || lower.includes('aborted')
+    || lower.includes('timed out')
+    || lower.includes('timeout')
+    || lower.includes('504')
+  ) {
+    return 'Grading took too long and was interrupted. Your work is saved — please wait a minute and reopen this assignment, or ask your teacher to retry grading.';
+  }
 
   return cleaned.length > 180 ? `${cleaned.slice(0, 177)}…` : cleaned;
 }
