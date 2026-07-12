@@ -219,14 +219,14 @@ jobs:
             RUNNING=$(az containerapp revision list -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
               --query "[?properties.active].properties.runningState | [0]" -o tsv)
             echo "Corrector runningState=$RUNNING"
-            if [ "$RUNNING" = "Running" ]; then
-              echo "Corrector active revision is running"
+            if [ "$RUNNING" = "Running" ] || [ "$RUNNING" = "ScaledToZero" ]; then
+              echo "Corrector active revision is ready (state=$RUNNING)"
               exit 0
             fi
             echo "Attempt $i/12 — waiting 10s..."
             sleep 10
           done
-          echo "::error::Corrector active revision did not become running in time"
+          echo "::error::Corrector active revision did not become ready in time (last state=$RUNNING)"
           az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
@@ -385,14 +385,14 @@ jobs:
             RUNNING=$(az containerapp revision list -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
               --query "[?properties.active].properties.runningState | [0]" -o tsv)
             echo "Corrector runningState=$RUNNING"
-            if [ "$RUNNING" = "Running" ]; then
-              echo "Corrector active revision is running"
+            if [ "$RUNNING" = "Running" ] || [ "$RUNNING" = "ScaledToZero" ]; then
+              echo "Corrector active revision is ready (state=$RUNNING)"
               exit 0
             fi
             echo "Attempt $i/18 — waiting 10s..."
             sleep 10
           done
-          echo "::error::Corrector active revision did not become running in time"
+          echo "::error::Corrector active revision did not become ready in time (last state=$RUNNING)"
           az containerapp logs show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" --tail 40 || true
           exit 1
 
