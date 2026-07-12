@@ -56,6 +56,7 @@ import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { TeacherClassroomModule } from './modules/teacher-classroom/teacher-classroom.module';
 import { TeacherAnalyticsModule } from './modules/teacher-analytics/teacher-analytics.module';
 import { AssignmentGradingModule } from './modules/assignment-grading/assignment-grading.module';
+import { GradeAssistModule } from './modules/grade-assist/grade-assist.module';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
 import { LearningEventsModule } from './modules/learning-events/learning-events.module';
 import { EvidenceModule } from './modules/evidence/evidence.module';
@@ -119,6 +120,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     TeacherClassroomModule,
     TeacherAnalyticsModule,
     AssignmentGradingModule,
+    GradeAssistModule,
     AssessmentsModule,
   ],
 })

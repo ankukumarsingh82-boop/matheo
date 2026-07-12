@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, BookOpen } from 'lucide-react';
+import { BarChart3, BookOpen, Sparkles } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import ClassHubHeader from '../components/teacher/ClassHubHeader';
 import PublishedAssignmentsList from '../components/teacher/PublishedAssignmentsList';
@@ -68,6 +68,14 @@ export default function TeacherClassHubPage() {
             </span>
             <strong>Make and publish worksheet</strong>
             <span className="teacher-muted">Generate, edit, and publish worksheets directly to this class.</span>
+          </Link>
+
+          <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/grade-assist`}>
+            <span className="teacher-hub-card__icon">
+              <Sparkles size={24} />
+            </span>
+            <strong>Grade Assist</strong>
+            <span className="teacher-muted">Upload a question paper and grade answer sheets with AI.</span>
           </Link>
         </div>
 

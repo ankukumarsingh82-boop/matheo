@@ -18,6 +18,7 @@ const TeacherClassAnalyticsPage = lazy(() => import('./pages/TeacherClassAnalyti
 const TeacherClassStudentsPage = lazy(() => import('./pages/TeacherClassStudentsPage'));
 const TeacherClassWorksheetsPage = lazy(() => import('./pages/TeacherClassWorksheetsPage'));
 const TeacherAssignmentGradingPage = lazy(() => import('./pages/TeacherAssignmentGradingPage'));
+const TeacherGradeAssistPage = lazy(() => import('./pages/TeacherGradeAssistPage'));
 const TeacherAssignmentPerformancePage = lazy(() => import('./pages/TeacherAssignmentPerformancePage'));
 const TeacherStudentAnalyticsPage = lazy(() => import('./pages/TeacherStudentAnalyticsPage'));
 const TeacherSettingsPage = lazy(() => import('./pages/TeacherSettingsPage'));
@@ -71,6 +72,16 @@ export default function App() {
               <ProtectedRoute>
                 <TeacherRoute>
                   <TeacherSettingsPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId/grade-assist"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherGradeAssistPage />
                 </TeacherRoute>
               </ProtectedRoute>
             }

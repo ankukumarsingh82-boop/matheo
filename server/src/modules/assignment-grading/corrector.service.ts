@@ -78,6 +78,141 @@ export class CorrectorService {
     return res.json();
   }
 
+  async *streamExtractQuestions(
+    file: { buffer: Buffer; mimeType: string; filename: string },
+  ): AsyncGenerator<string> {
+    const form = new FormData();
+    form.append(
+      'questionPaper',
+      new Blob([file.buffer], { type: file.mimeType }),
+      file.filename || 'question-paper',
+    );
+    form.set('stream', 'true');
+
+    const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${this.baseUrl()}/corrector/extract-questions`, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        yield `${JSON.stringify({ type: 'error', message: parseCorrectorErrorBody(text || res.statusText) })}\n`;
+        return;
+      }
+
+      if (!res.body) {
+        yield `${JSON.stringify({ type: 'error', message: 'Corrector returned an empty stream.' })}\n`;
+        return;
+      }
+
+      yield* this.pipeNdjsonBody(res.body);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.name === 'AbortError'
+          ? 'Question extraction timed out. Try a smaller file or retry.'
+          : error instanceof Error
+            ? error.message
+            : 'Question extraction failed.';
+      this.logger.warn(`Corrector extract stream failed: ${message}`);
+      yield `${JSON.stringify({ type: 'error', message })}\n`;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async *streamMarkCandidatesBatch(input: {
+    setup: CorrectorGradingSetup;
+    candidates: Array<{
+      candidateId: string;
+      candidateName: string;
+      files: Array<{ filename: string; buffer: Buffer; mimeType: string }>;
+    }>;
+  }): AsyncGenerator<string> {
+    const form = new FormData();
+    form.set('setup', JSON.stringify(input.setup));
+    form.set(
+      'candidates',
+      JSON.stringify(
+        input.candidates.map((candidate) => ({
+          candidateId: candidate.candidateId,
+          candidateName: candidate.candidateName,
+        })),
+      ),
+    );
+
+    for (const candidate of input.candidates) {
+      for (const file of candidate.files) {
+        form.append(
+          `answerSheet_${candidate.candidateId}`,
+          new Blob([file.buffer], { type: file.mimeType }),
+          file.filename,
+        );
+      }
+    }
+
+    const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(`${this.baseUrl()}/corrector/mark-candidates`, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        yield `${JSON.stringify({ type: 'error', message: parseCorrectorErrorBody(text || res.statusText) })}\n`;
+        return;
+      }
+
+      if (!res.body) {
+        yield `${JSON.stringify({ type: 'error', message: 'Corrector returned an empty stream.' })}\n`;
+        return;
+      }
+
+      yield* this.pipeNdjsonBody(res.body);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.name === 'AbortError'
+          ? 'Marking timed out. Try fewer candidates or smaller images.'
+          : error instanceof Error
+            ? error.message
+            : 'Marking failed.';
+      this.logger.warn(`Corrector mark-candidates stream failed: ${message}`);
+      yield `${JSON.stringify({ type: 'error', message })}\n`;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private async *pipeNdjsonBody(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split('\n');
+      pending = lines.pop() ?? '';
+      for (const line of lines) {
+        if (line.trim()) yield `${line.trim()}\n`;
+      }
+    }
+
+    pending += decoder.decode();
+    if (pending.trim()) yield `${pending.trim()}\n`;
+  }
+
   async markCandidate(
     input: {
       setup: CorrectorGradingSetup;
