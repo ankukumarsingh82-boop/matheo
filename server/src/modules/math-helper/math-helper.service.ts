@@ -679,6 +679,23 @@ export class MathHelperService implements OnModuleInit {
     };
   }
 
+  async evaluateAndRecordWrongNoteAnswer(userId: string, dto: SolveMathHelperDto) {
+    const evaluated = await this.evaluateWrongNoteAnswer(userId, dto);
+    const savedWrongNote = await this.recordWrongSolveAttempt(
+      userId,
+      dto,
+      evaluated.response,
+      dto.classLevel,
+    );
+    return {
+      result: evaluated.response,
+      savedWrongNote,
+      message: savedWrongNote
+        ? "AI review complete. Wrong-note library updated from this submission."
+        : "AI review complete. No wrong note was needed.",
+    };
+  }
+
   async *evaluateWrongNoteAnswerStream(
     userId: string,
     dto: SolveMathHelperDto,

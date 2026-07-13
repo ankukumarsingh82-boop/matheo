@@ -278,9 +278,15 @@ describe('TeacherClassroomService', () => {
       mimeType: 'application/pdf',
       sizeBytes: 512,
     });
-    const ocrMarkWrongNote = jest.fn().mockResolvedValue({
-      savedWrongNote: false,
-      ocr: { text: 'answer ocr' },
+    const ocrMarkWrongNoteStream = jest.fn().mockImplementation(async function* () {
+      yield { type: 'stage', stage: 'OCR workflow: reading uploaded image/PDF content' };
+      yield {
+        type: 'result',
+        data: {
+          savedWrongNote: false,
+          ocr: { text: 'answer ocr' },
+        },
+      };
     });
     const updateAnswerCopy = jest.fn().mockResolvedValue({ id: 'copy-1' });
     const prisma = {
@@ -307,6 +313,7 @@ describe('TeacherClassroomService', () => {
         }),
       },
       studentAnswerCopy: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'copy-1', metadata: { uploadedFrom: 'student-classroom' } }),
         update: updateAnswerCopy,
       },
       $transaction: jest.fn().mockImplementation((callback) => callback({
@@ -329,7 +336,7 @@ describe('TeacherClassroomService', () => {
       prisma as any,
       undefined,
       { save, readUrl } as any,
-      { ocrMarkWrongNote } as any,
+      { ocrMarkWrongNoteStream } as any,
     );
 
     const result = await service.submitStudentAssignment('student-1', 'class-1', 'assignment-1', {
@@ -342,12 +349,12 @@ describe('TeacherClassroomService', () => {
     });
     await new Promise((resolve) => setImmediate(resolve));
 
-    expect(result.wrongNoteMessage).toBe('Submission saved. AI review is processing in the background.');
+    expect(result.wrongNoteMessage).toBe('Submission saved. AI is reviewing your work in the background.');
     expect(readUrl).toHaveBeenCalledWith('/uploads/teacher-classroom/class-1/worksheets/teacher-1/mixed2.pdf', {
       fileName: 'mixed2.pdf',
       mimeType: 'application/pdf',
     });
-    expect(ocrMarkWrongNote).toHaveBeenCalledWith(
+    expect(ocrMarkWrongNoteStream).toHaveBeenCalledWith(
       'student-1',
       expect.arrayContaining([
         expect.objectContaining({ originalname: 'mixed2.pdf', mimetype: 'application/pdf' }),
@@ -361,6 +368,99 @@ describe('TeacherClassroomService', () => {
     );
     expect(updateAnswerCopy).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'copy-1' },
+      data: expect.objectContaining({
+        metadata: expect.objectContaining({
+          aiReview: expect.objectContaining({ status: 'done' }),
+        }),
+      }),
+    }));
+  });
+
+  it('marks text-only submissions against worksheet question text', async () => {
+    const evaluateAndRecordWrongNoteAnswer = jest.fn().mockResolvedValue({
+      savedWrongNote: true,
+      message: 'AI review complete. Wrong-note library updated from this submission.',
+      result: { answer: 'x = 2' },
+    });
+    const updateAnswerCopy = jest.fn().mockResolvedValue({ id: 'copy-1' });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'student-1', role: 'STUDENT', tenantId: 'tenant-1', name: 'Student' }),
+      },
+      classEnrollment: {
+        findUnique: jest.fn().mockResolvedValue({ status: 'ACTIVE' }),
+      },
+      classAssignment: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'assignment-1',
+          title: 'Linear equations',
+          instructions: 'Solve the worksheet.',
+          totalMarks: 2,
+          fileUrl: null,
+          fileName: null,
+          mimeType: null,
+          classRoom: { gradeLevel: 'CLASS_10' },
+          worksheetDraft: {
+            title: 'Linear equations',
+            questions: [{ position: 1, prompt: 'Solve x + 3 = 5.', answer: 'x = 2', marks: 2, sourceLabel: 'Teacher' }],
+          },
+        }),
+      },
+      studentAnswerCopy: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'copy-1', metadata: { uploadedFrom: 'student-classroom' } }),
+        update: updateAnswerCopy,
+      },
+      $transaction: jest.fn().mockImplementation((callback) => callback({
+        assignmentSubmission: {
+          upsert: jest.fn().mockResolvedValue({ id: 'submission-1' }),
+          findUniqueOrThrow: jest.fn().mockResolvedValue({
+            id: 'submission-1',
+            status: 'SUBMITTED',
+            answerText: 'x = 3',
+            answerCopies: [{
+              id: 'copy-1',
+              kind: 'TEXT',
+              fileUrl: null,
+              fileName: null,
+              mimeType: null,
+              textContent: 'x = 3',
+              ocrText: null,
+              metadata: { aiReview: { status: 'processing', message: 'AI is reviewing your typed submission.', savedWrongNote: false, updatedAt: '2026-07-13T00:00:00.000Z' } },
+              createdAt: new Date('2026-07-13T00:00:00.000Z'),
+            }],
+            student: { id: 'student-1', name: 'Student', email: 'student@example.com', gradeLevel: 'CLASS_10' },
+          }),
+        },
+        studentAnswerCopy: {
+          create: jest.fn().mockResolvedValue({ id: 'copy-1' }),
+        },
+      })),
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      undefined,
+      undefined,
+      { evaluateAndRecordWrongNoteAnswer } as any,
+    );
+
+    const result = await service.submitStudentAssignment('student-1', 'class-1', 'assignment-1', {
+      answerText: 'x = 3',
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(result.aiReview).toEqual(expect.objectContaining({ status: 'processing' }));
+    expect(evaluateAndRecordWrongNoteAnswer).toHaveBeenCalledWith('student-1', expect.objectContaining({
+      classLevel: 10,
+      question: expect.stringContaining('Solve x + 3 = 5.'),
+      studentAnswer: 'x = 3',
+    }));
+    expect(updateAnswerCopy).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'copy-1' },
+      data: expect.objectContaining({
+        metadata: expect.objectContaining({
+          aiReview: expect.objectContaining({ status: 'done', savedWrongNote: true }),
+        }),
+      }),
     }));
   });
 });

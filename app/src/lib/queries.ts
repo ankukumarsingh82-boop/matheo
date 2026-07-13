@@ -554,6 +554,12 @@ export type StudentClassPortal = {
       marksScored: number | null;
       maxMarks: number | null;
       teacherNote: string | null;
+      aiReview?: {
+        status: 'processing' | 'done' | 'failed' | 'skipped';
+        message: string;
+        savedWrongNote: boolean;
+        updatedAt: string;
+      } | null;
       answerCopies: Array<{
         id: string;
         kind: string;
@@ -696,7 +702,11 @@ export const joinClassByCode = (joinCode: string) => post(`/classes/join-code/${
 export const fetchStudentClasses = () => get<StudentClassSummary[]>('/student/classes');
 export const fetchStudentClassPortal = (classId: string) => get<StudentClassPortal>(`/student/classes/${classId}`);
 export const submitStudentAssignment = (classId: string, assignmentId: string, body: FormData) =>
-  post<{ savedWrongNote?: boolean; wrongNoteMessage?: string | null }>(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
+  post<{
+    savedWrongNote?: boolean;
+    wrongNoteMessage?: string | null;
+    aiReview?: NonNullable<StudentClassPortal['assignments'][number]['submission']>['aiReview'];
+  }>(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
 
 // ===== 단건 조회 =====
 export type WrongNoteDetail = WrongNoteCard & { similar: Array<{ id: string; source: string; difficulty: string }> };

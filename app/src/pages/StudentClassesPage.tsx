@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChangeEvent, useMemo, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, FileUp, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,10 @@ function backendMessage(error: any) {
   return typeof message === 'string' && message.trim() ? message.trim() : 'Submission failed. Try again.';
 }
 
+function hasProcessingAiReview(data: StudentClassPortal | undefined) {
+  return data?.assignments.some((assignment) => assignment.submission?.aiReview?.status === 'processing') ?? false;
+}
+
 export default function StudentClassesPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -46,7 +50,15 @@ export default function StudentClassesPage() {
     queryKey: ['student-class-portal', selectedClass?.id],
     queryFn: () => fetchStudentClassPortal(selectedClass!.id),
     enabled: !!selectedClass?.id,
+    refetchInterval: (query) => hasProcessingAiReview(query.state.data as StudentClassPortal | undefined) ? 4000 : false,
   });
+
+  useEffect(() => {
+    const savedWrongNote = portal.data?.assignments.some((assignment) => assignment.submission?.aiReview?.savedWrongNote) ?? false;
+    if (!savedWrongNote) return;
+    void qc.invalidateQueries({ queryKey: ['wrong-notes'] });
+    void qc.invalidateQueries({ queryKey: ['wn-stats'] });
+  }, [portal.data, qc]);
 
   const submit = useMutation({
     mutationFn: ({ classId, assignmentId }: { classId: string; assignmentId: string }) => {
@@ -61,7 +73,7 @@ export default function StudentClassesPage() {
       setAnswerText((current) => ({ ...current, [variables.assignmentId]: '' }));
       setFiles((current) => ({ ...current, [variables.assignmentId]: null }));
       setFileErrors((current) => ({ ...current, [variables.assignmentId]: '' }));
-      setLibraryNotice(result.wrongNoteMessage ?? (result.savedWrongNote ? 'Wrong-note library updated from this submission.' : ''));
+      setLibraryNotice(result.wrongNoteMessage ?? result.aiReview?.message ?? (result.savedWrongNote ? 'Wrong-note library updated from this submission.' : ''));
       await qc.invalidateQueries({ queryKey: ['student-class-portal', variables.classId] });
       await qc.invalidateQueries({ queryKey: ['student-classes'] });
       if (result.savedWrongNote) {
@@ -352,6 +364,16 @@ function StudentClassDetail({
                       </Button>
                     </div>
                     {assignment.submission?.teacherNote ? <div className="student-note-banner"><MathText text={assignment.submission.teacherNote} /></div> : null}
+                    {assignment.submission?.aiReview ? (
+                      <div className="student-note-banner">
+                        <MathText text={assignment.submission.aiReview.message || aiReviewFallbackMessage(assignment.submission.aiReview.status)} />
+                      </div>
+                    ) : null}
+                    {assignment.submission?.aiReview?.savedWrongNote ? (
+                      <div className="student-note-banner">
+                        <MathText text="Wrong-note library updated from this submission." />
+                      </div>
+                    ) : null}
                     {fileErrors[assignment.id] ? (
                       <div className="student-assignment-card__error">{fileErrors[assignment.id]}</div>
                     ) : null}
@@ -371,4 +393,11 @@ function StudentClassDetail({
       </CardContent>
     </Card>
   );
+}
+
+function aiReviewFallbackMessage(status: NonNullable<NonNullable<StudentClassPortal['assignments'][number]['submission']>['aiReview']>['status']) {
+  if (status === 'processing') return 'AI is reviewing your worksheet and submitted work.';
+  if (status === 'done') return 'AI review complete.';
+  if (status === 'failed') return 'AI review could not finish.';
+  return 'AI review skipped.';
 }

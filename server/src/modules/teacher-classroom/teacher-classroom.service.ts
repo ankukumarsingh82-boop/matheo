@@ -41,6 +41,13 @@ type Requester = {
   name: string;
 };
 
+type AssignmentAiReview = {
+  status: 'processing' | 'done' | 'failed' | 'skipped';
+  message: string;
+  savedWrongNote: boolean;
+  updatedAt: string;
+};
+
 @Injectable()
 export class TeacherClassroomService {
   private readonly logger = new Logger(TeacherClassroomService.name);
@@ -53,6 +60,7 @@ export class TeacherClassroomService {
     textContent: true,
     ocrText: true,
     pageCount: true,
+    metadata: true,
     createdAt: true,
   } as const;
 
@@ -1084,6 +1092,7 @@ export class TeacherClassroomService {
               ocrText: copy.ocrText,
               textContent: copy.textContent,
             })),
+            aiReview: this.latestAiReview(submission.answerCopies),
           } : null,
         };
       }),
@@ -1169,7 +1178,25 @@ export class TeacherClassroomService {
             mimeType: file.mimetype,
             ocrText: null,
             textContent: answerText || null,
-            metadata: this.jsonValue({ uploadedFrom: 'student-classroom' }),
+            metadata: this.jsonValue({
+              uploadedFrom: 'student-classroom',
+              aiReview: this.aiReviewMetadata('processing', 'AI is reviewing your worksheet and submitted work.', false),
+            }),
+          },
+          select: { id: true },
+        });
+        answerCopyId = answerCopy.id;
+      } else if (answerText) {
+        const answerCopy = await tx.studentAnswerCopy.create({
+          data: {
+            submissionId: submission.id,
+            uploadedById: userId,
+            kind: AnswerCopyKind.TEXT,
+            textContent: answerText,
+            metadata: this.jsonValue({
+              uploadedFrom: 'student-classroom',
+              aiReview: this.aiReviewMetadata('processing', 'AI is reviewing your typed submission.', false),
+            }),
           },
           select: { id: true },
         });
@@ -1198,8 +1225,9 @@ export class TeacherClassroomService {
 
     return {
       ...saved.row,
+      aiReview: this.latestAiReview(saved.row.answerCopies),
       savedWrongNote: false,
-      wrongNoteMessage: 'Submission saved. AI review is processing in the background.',
+      wrongNoteMessage: 'Submission saved. AI is reviewing your work in the background.',
     };
   }
 
@@ -1227,21 +1255,34 @@ export class TeacherClassroomService {
     answerText: string;
     answerCopyId: string | null;
   }): Promise<{ savedWrongNote: boolean }> {
-    if (!this.mathHelper) return { savedWrongNote: false };
+    if (!this.mathHelper) {
+      await this.updateAnswerCopyAiReview(answerCopyId, 'skipped', 'AI review is unavailable right now.', false);
+      return { savedWrongNote: false };
+    }
 
     try {
+      await this.updateAnswerCopyAiReview(answerCopyId, 'processing', 'AI is reading the worksheet and your submitted work.', false);
       const classLevel = this.gradeLevelToNumber(assignment.classRoom.gradeLevel);
       const worksheetFile = await this.readAssignmentWorksheetFile(assignment);
       const question = worksheetFile ? '' : this.buildWrongNoteQuestionContext(assignment);
       const files = [worksheetFile, file].filter((item): item is Express.Multer.File => Boolean(item));
-      if (!files.length || (!question && !worksheetFile)) return { savedWrongNote: false };
+      if (!files.length && !question) {
+        await this.updateAnswerCopyAiReview(answerCopyId, 'skipped', 'AI review skipped because no worksheet question could be read.', false);
+        return { savedWrongNote: false };
+      }
       const result = files.length
-        ? await this.mathHelper.ocrMarkWrongNote(userId, files, {
+        ? await this.runAssignmentOcrWorkflow(userId, answerCopyId, files, {
             classLevel,
             question: question || undefined,
             studentAnswer: file ? undefined : answerText || undefined,
           })
-        : null;
+        : question && answerText
+          ? await this.mathHelper.evaluateAndRecordWrongNoteAnswer(userId, {
+              classLevel,
+              question,
+              studentAnswer: answerText,
+            })
+          : null;
 
       if (answerCopyId && result && 'ocr' in result) {
         const ocr = result.ocr ?? {};
@@ -1254,12 +1295,99 @@ export class TeacherClassroomService {
         }
       }
 
-      if (!result) return { savedWrongNote: false };
+      if (!result) {
+        await this.updateAnswerCopyAiReview(answerCopyId, 'skipped', 'AI review skipped because no submitted file was available.', false);
+        return { savedWrongNote: false };
+      }
+      await this.updateAnswerCopyAiReview(
+        answerCopyId,
+        'done',
+        result.message ?? (result.savedWrongNote ? 'AI review complete. Wrong-note library updated.' : 'AI review complete. No wrong note was needed.'),
+        result.savedWrongNote === true,
+      );
       return { savedWrongNote: result.savedWrongNote === true };
     } catch (error) {
       this.logger.warn(`Could not process assignment wrong notes: ${(error as Error).message}`);
+      await this.updateAnswerCopyAiReview(answerCopyId, 'failed', 'AI review could not finish. Please try submitting again if needed.', false);
       return { savedWrongNote: false };
     }
+  }
+
+  private async runAssignmentOcrWorkflow(
+    userId: string,
+    answerCopyId: string | null,
+    files: Express.Multer.File[],
+    dto: { classLevel?: number; question?: string; studentAnswer?: string },
+  ) {
+    let result: any = null;
+    for await (const event of this.mathHelper!.ocrMarkWrongNoteStream(userId, files, dto)) {
+      if (event?.type === 'stage' && typeof event.stage === 'string') {
+        await this.updateAnswerCopyAiReview(answerCopyId, 'processing', event.stage, false);
+      } else if (event?.type === 'item_result') {
+        const item = event.data as { savedWrongNote?: boolean; message?: string } | undefined;
+        if (item?.message) {
+          await this.updateAnswerCopyAiReview(answerCopyId, 'processing', item.message, item.savedWrongNote === true);
+        }
+      } else if (event?.type === 'result') {
+        result = event.data;
+      }
+    }
+    return result;
+  }
+
+  private async updateAnswerCopyAiReview(
+    answerCopyId: string | null,
+    status: AssignmentAiReview['status'],
+    message: string,
+    savedWrongNote: boolean,
+  ) {
+    if (!answerCopyId) return;
+    const current = await this.prisma.studentAnswerCopy.findUnique({
+      where: { id: answerCopyId },
+      select: { metadata: true },
+    });
+    if (!current) return;
+    await this.prisma.studentAnswerCopy.update({
+      where: { id: answerCopyId },
+      data: {
+        metadata: this.jsonValue({
+          ...this.objectOrEmpty(current.metadata),
+          aiReview: this.aiReviewMetadata(status, message, savedWrongNote),
+        }),
+      },
+    });
+  }
+
+  private aiReviewMetadata(
+    status: AssignmentAiReview['status'],
+    message: string,
+    savedWrongNote: boolean,
+  ): AssignmentAiReview {
+    return {
+      status,
+      message,
+      savedWrongNote,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  private latestAiReview(copies: Array<{ metadata: unknown; createdAt?: Date }>): AssignmentAiReview | null {
+    const reviews = copies
+      .map((copy) => this.readAiReview(copy.metadata))
+      .filter((review): review is AssignmentAiReview => Boolean(review));
+    return reviews.at(-1) ?? null;
+  }
+
+  private readAiReview(metadata: unknown): AssignmentAiReview | null {
+    const row = this.objectOrEmpty(this.objectOrEmpty(metadata).aiReview);
+    const status = row.status;
+    if (status !== 'processing' && status !== 'done' && status !== 'failed' && status !== 'skipped') return null;
+    return {
+      status,
+      message: typeof row.message === 'string' ? row.message : '',
+      savedWrongNote: row.savedWrongNote === true,
+      updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : new Date().toISOString(),
+    };
   }
 
   private buildWrongNoteQuestionContext(assignment: {
