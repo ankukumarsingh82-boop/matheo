@@ -386,11 +386,12 @@ export class ServeFileController {
 
   constructor(private readonly storage: StorageService) {}
 
-  @Get(':path(*)')
+  @Get('*path')
   async serveFile(
-    @Param('path') filePath: string,
+    @Param('path') pathParam: string | string[],
     @Res() res: Response,
   ) {
+    const filePath = Array.isArray(pathParam) ? pathParam.join('/') : pathParam;
     const safePath = filePath.replace(/\.\./g, '').replace(/^\/+/, '');
     try {
       const file = await this.storage.readUrl(`/uploads/${safePath}`);

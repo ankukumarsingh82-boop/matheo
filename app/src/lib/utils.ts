@@ -28,18 +28,19 @@ export async function openFileUrl(fileUrl: string | null | undefined): Promise<v
   }
 
   const win = window.open('', '_blank');
-  if (!win) {
-    window.location.assign(fileUrl);
-    return;
-  }
 
   try {
     const resp = await api.get(`/files/${relativePath}`, { responseType: 'blob' });
     const contentType = resp.headers['content-type'];
     const type = typeof contentType === 'string' ? contentType : undefined;
     const blob = resp.data instanceof Blob ? resp.data : new Blob([resp.data], { type });
-    win.location.href = URL.createObjectURL(blob);
+    const objectUrl = URL.createObjectURL(blob);
+    if (win) {
+      win.location.href = objectUrl;
+    } else {
+      window.location.assign(objectUrl);
+    }
   } catch {
-    win.close();
+    win?.close();
   }
 }
