@@ -84,6 +84,10 @@ npm run cap:open       # open Android Studio
 
 To run a monitored **10 k6 students + 1 human SPA** load test against the Azure deployment (same `/api/v1` APIs as the app), see **[scripts/loadtest/README.md](scripts/loadtest/README.md)**. Helpers: `npm run loadtest:seed|prefetch|snapshot|monitor`. Tooling only — does not change app runtime unless you execute those commands.
 
+### Safari shows an old UI (but Private Browsing is fine)
+
+That is almost always a **stale Service Worker / Cache Storage** on your normal Safari session (or Home Screen PWA), not a failed deploy. Clear website data for the Vedora origin (or unregister the service worker), delete any Home Screen icon, then reload. Friends and Private Browsing have no controlling SW, so they see the live Static Web App.
+
 ---
 
 ## Architecture

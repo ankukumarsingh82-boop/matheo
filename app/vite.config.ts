@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
       registerType: 'autoUpdate',
       injectRegister: false,
       workbox: {
+        // Required with injectRegister: false — otherwise new SW can sit in "waiting"
+        // and Safari keeps serving a stale precached shell (Private Browsing has no SW).
+        skipWaiting: true,
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
         // Always fetch fresh HTML so new deploys are not hidden behind precache.
         globPatterns: ['**/*.{js,css,ico,svg,woff,woff2,ttf,webmanifest}'],

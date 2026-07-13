@@ -9,6 +9,29 @@ import { AuthProvider } from './context/AuthContext';
 import { I18nProvider } from './lib/i18n';
 import { initCapacitorBridge } from './native/capacitor-bridge';
 
+/**
+ * Stale Safari UI: a controlling Service Worker can keep serving an old SPA shell
+ * while Private Browsing / friends see the live SWA deploy.
+ *
+ * Immediate workaround (no deploy needed):
+ * - Delete Home Screen icon if installed, then reopen in Safari
+ * - Safari → Settings → Privacy → Manage Website Data → remove this origin
+ * - Or Develop → Service Workers → Unregister, then hard reload
+ */
+
+const AUTH_PATH_PREFIXES = [
+  '/login',
+  '/onboarding',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+];
+
+function isAuthNavigationPath(pathname = window.location.pathname) {
+  return AUTH_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 // Recover from stale SW caches serving HTML for missing JS chunks (white screen).
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
@@ -27,15 +50,66 @@ registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
 
-    const checkForUpdates = () => {
-      void registration.update();
+    const activateWaitingWorker = () => {
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
     };
 
-    window.setInterval(checkForUpdates, 15 * 60 * 1000);
+    const checkForUpdates = () => {
+      void registration.update().finally(activateWaitingWorker);
+    };
+
+    // Pick up deploys on load and while the tab stays open.
+    checkForUpdates();
+    window.setInterval(checkForUpdates, 5 * 60 * 1000);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForUpdates();
     });
+
+    registration.addEventListener('updatefound', () => {
+      const installing = registration.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          activateWaitingWorker();
+        }
+      });
+    });
+
+    activateWaitingWorker();
+
+    const reloadOntoNewWorker = () => {
+      if (isAuthNavigationPath()) {
+        sessionStorage.setItem('vedora-sw-reload-when-safe', '1');
+        return;
+      }
+      const key = 'vedora-sw-controller-reload';
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      sessionStorage.removeItem('vedora-sw-reload-when-safe');
+      window.location.reload();
+    };
+
+    // Reload once onto the new worker — but never during auth navigation
+    // (previous unconditional reload raced login and white-screened the SPA).
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      reloadOntoNewWorker();
+    });
+
+    // If an update activated while on /login, apply it after leaving auth.
+    const applyDeferredReload = () => {
+      if (sessionStorage.getItem('vedora-sw-reload-when-safe') !== '1') return;
+      if (isAuthNavigationPath()) return;
+      reloadOntoNewWorker();
+    };
+    window.addEventListener('popstate', applyDeferredReload);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') applyDeferredReload();
+    });
+    // SPA navigations don't always fire popstate; poll lightly after auth.
+    window.setInterval(applyDeferredReload, 3_000);
   },
 });
 
