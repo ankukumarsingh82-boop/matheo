@@ -3,6 +3,7 @@ import renderMathInElement from 'katex/contrib/auto-render';
 import 'katex/dist/katex.min.css';
 import { prepareMathText } from '../lib/amit-math-text';
 import { validateAndRepairPreparedText } from '../lib/amit-math-validation';
+import { plainReportText } from '../reports/reportText';
 
 type CorrectorMathMode = 'inline' | 'block' | 'auto' | 'raw';
 
@@ -30,6 +31,13 @@ function useCorrectorMathRender(
     el.replaceChildren();
     el.textContent = prepared;
     renderMathInElement(el, RENDER_OPTIONS);
+    el.querySelectorAll('.katex-error').forEach((node) => {
+      const raw = node.textContent ?? '';
+      const fallback = document.createElement('span');
+      fallback.className = 'math-text__fallback';
+      fallback.textContent = plainReportText(raw) || raw;
+      node.replaceWith(fallback);
+    });
   }, [text, mode, containerRef]);
 }
 

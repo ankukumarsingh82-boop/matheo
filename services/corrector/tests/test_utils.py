@@ -11,6 +11,7 @@ from app.utils import (
     is_title_or_header_question,
     normalize_extraction,
     normalize_question_number,
+    normalize_question_text,
     validate_question_only_setup,
 )
 
@@ -88,3 +89,25 @@ def test_validate_question_only_setup_rejects_zero_marks():
         assert False, "should raise"
     except ValueError:
         pass
+
+
+def test_normalize_question_text_repairs_trailing_backslash_before_close():
+    raw = r"\(\frac{dy}{dx}=0\\)"
+    repaired, changed = normalize_question_text(raw)
+    assert changed is True
+    assert repaired.endswith(r"\)")
+    assert r"\\)" not in repaired
+
+
+def test_normalize_question_text_repairs_log_x_misread():
+    raw = r"\(\log \x-\log(a+bx)\)"
+    repaired, _ = normalize_question_text(raw)
+    assert r"\log \x" not in repaired
+    assert r"\log x" in repaired
+
+
+def test_normalize_question_text_closes_unclosed_inline_delimiter():
+    raw = r"\(\text{option (b) is correct.}"
+    repaired, changed = normalize_question_text(raw)
+    assert changed is True
+    assert repaired.endswith(r"\)")

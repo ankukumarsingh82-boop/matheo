@@ -31,6 +31,9 @@ Symbol rules (critical):
 - Preserve question numbers exactly (11, 11(a), Q3(ii), etc.).
 - Use \\frac{a}{b}, \\sqrt{x} for fractions and roots.
 - Preserve all student working lines in order; do not omit intermediate steps.
+- Never put \\\\ immediately before \\) or \\]; each \\(...\\) block must be valid KaTeX.
+- Use \\log x or \\ln x — never \\log \\x.
+- Plain English labels (S.B.S, D.B.S, proved) should use \\text{...} with balanced braces.
 - Preserve leading minus signs (e.g. -3a, -tan t) and all superscripts (e.g. cos^{{2}} t, x^{{2}}) exactly as written.
 - Logarithms: preserve log and ln exactly (log x, ln y, log both sides). Never read log as 1og/10g and never drop lines like "taking log on both sides".
 - Nested exponents: preserve superscripts; never replace a superscript with a slash."""

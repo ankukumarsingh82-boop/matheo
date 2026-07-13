@@ -1,11 +1,15 @@
 import katex from 'katex'
 import {
   extractPreparedMathSegments,
+  repairInvalidLatexCommands,
   repairMathSegment,
+  repairMathSegmentTrailingBackslashes,
   repairMcqOptionsLine,
   repairStrayTextBraces,
+  repairTrailingDelimiters,
   splitMathSegments,
 } from './amit-math-text'
+import { plainReportText } from '../reports/reportText'
 
 function tryRenderLatex(content: string, display: boolean): boolean {
   try {
@@ -22,6 +26,9 @@ function tryRenderLatex(content: string, display: boolean): boolean {
 
 function fallbackRepairChain(content: string): string {
   let result = content
+  result = repairTrailingDelimiters(result)
+  result = repairInvalidLatexCommands(result)
+  result = repairMathSegmentTrailingBackslashes(result)
   result = repairStrayTextBraces(result)
   result = repairMcqOptionsLine(result)
   result = repairMathSegment(result)
@@ -36,7 +43,7 @@ function splitForRetry(content: string): string[] {
   return parts.length >= 2 ? parts : [content]
 }
 
-function repairMathSegmentContent(content: string, display: boolean): string {
+function repairMathSegmentContent(content: string, display: boolean): string | null {
   let repaired = repairMathSegment(content)
   if (tryRenderLatex(repaired, display)) return repaired
 
@@ -45,11 +52,15 @@ function repairMathSegmentContent(content: string, display: boolean): string {
 
   const parts = splitForRetry(repaired)
   if (parts.length > 1) {
-    const renderedParts = parts.map((part) => repairMathSegmentContent(part, false))
-    return renderedParts.join(' \\qquad ')
+    const renderedParts = parts
+      .map((part) => repairMathSegmentContent(part, false))
+      .filter((part): part is string => Boolean(part))
+    if (renderedParts.length === parts.length) {
+      return renderedParts.join(' \\qquad ')
+    }
   }
 
-  return repaired
+  return null
 }
 
 /** Validate and repair prepared math text before KaTeX auto-render. */
@@ -68,6 +79,9 @@ export function validateAndRepairPreparedText(prepared: string): string {
           if (segment.kind === 'text') return segment.content
           const display = segment.display === 'display'
           const repaired = repairMathSegmentContent(segment.content, display)
+          if (!repaired) {
+            return plainReportText(segment.content) || segment.content
+          }
           const mcq = repairMcqOptionsLine(repaired)
           if (mcq.includes('\\(') && mcq !== `\\(${repaired}\\)`) {
             return mcq

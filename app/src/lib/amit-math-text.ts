@@ -1,16 +1,49 @@
+/** Remove LaTeX line breaks immediately before close delimiters (common LLM mistake). */
+export function repairTrailingDelimiters(text: string): string {
+  return text.replace(/\\+\)/g, '\\)').replace(/\\+\]/g, '\\]')
+}
+
+/** Fix invalid commands produced by OCR / extraction (e.g. \\log \\x). */
+export function repairInvalidLatexCommands(text: string): string {
+  return text
+    .replace(/\\log\s*\\x\b/gi, '\\log x')
+    .replace(/\\ln\s*\\x\b/gi, '\\ln x')
+    .replace(/\\log\s+([a-zA-Z])\b/g, '\\log $1')
+}
+
+/** Close unclosed \\( blocks at end of a line. */
+export function closeUnclosedInlineDelimiters(line: string): string {
+  const trimmed = line.trimEnd()
+  const openCount = (trimmed.match(/\\\(/g) ?? []).length
+  const closeCount = (trimmed.match(/\\\)/g) ?? []).length
+  if (openCount > closeCount) {
+    return trimmed + '\\)'.repeat(openCount - closeCount)
+  }
+  return line
+}
+
+/** Strip trailing backslashes from math segment content. */
+export function repairMathSegmentTrailingBackslashes(content: string): string {
+  return content.replace(/\\+$/g, '').trimEnd()
+}
+
 /** Normalize OCR / JSON escaped delimiters before rendering. */
 export function normalizeMathDelimiters(text: string): string {
-  return text
-    .replace(/\\\\\(/g, '\\(')
-    .replace(/\\\\\)/g, '\\)')
-    .replace(/\\\\\[/g, '\\[')
-    .replace(/\\\\\]/g, '\\]')
-    // OCR exports sometimes preserve LaTeX alignment spacing outside an
-    // aligned environment. It is invalid there and renders literally.
-    .replace(/&\\[;,!]/g, ' ')
-    // Treat a remaining double slash as an OCR line break. Delimiter escapes
-    // were normalized above, so valid \( \) and \[ \] pairs are unaffected.
-    .replace(/\\\\(?![()[\]])/g, '\n')
+  return repairInvalidLatexCommands(
+    repairTrailingDelimiters(
+      text
+        .replace(/\\\\\(/g, '\\(')
+        .replace(/\\\\\)/g, '\\)')
+        .replace(/\\\\\[/g, '\\[')
+        .replace(/\\\\\]/g, '\\]')
+        // OCR exports sometimes preserve LaTeX alignment spacing outside an
+        // aligned environment. It is invalid there and renders literally.
+        .replace(/&\\[;,!]/g, ' ')
+        // Treat a remaining double slash as an OCR line break. Delimiter escapes
+        // were normalized above, so valid \( \) and \[ \] pairs are unaffected.
+        .replace(/\\\\(?![()[\]])/g, '\n'),
+    ),
+  )
 }
 
 export type MathSegmentKind = 'text' | 'math'
@@ -307,7 +340,7 @@ export function repairMcqOptionsLine(line: string): string {
 /** Repairs inside an existing math segment (content without delimiters). */
 export function repairMathSegment(content: string): string {
   if (!content.trim()) return content
-  let result = content
+  let result = repairMathSegmentTrailingBackslashes(content)
   result = repairStrayTextBraces(result)
   result = repairMathSymbols(result)
   result = repairNestedExponents(result)
@@ -397,9 +430,10 @@ export function prepareMathText(
 
   return lines
     .map((line) => {
-      const wrapped = wrapBareMathInLine(line)
-      if (mode === 'block' && wrapped === line && isPureMathLine(line)) {
-        return `\\[${repairMathNotation(line.trim())}\\]`
+      const closed = closeUnclosedInlineDelimiters(line)
+      const wrapped = wrapBareMathInLine(closed)
+      if (mode === 'block' && wrapped === closed && isPureMathLine(closed)) {
+        return `\\[${repairMathNotation(closed.trim())}\\]`
       }
       return wrapped
     })

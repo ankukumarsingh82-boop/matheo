@@ -95,6 +95,12 @@
   overflow-x: auto;
 }
 
+.edvera-main-app .corrector-report .math-text__fallback {
+  color: inherit;
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
 .edvera-main-app .corrector-report .warning-banner {
   background: #fffbeb;
   border-radius: 8px;

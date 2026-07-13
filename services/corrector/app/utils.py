@@ -54,6 +54,10 @@ _MCQ_PAREN_LABEL_RE = re.compile(r"\([a-dA-D]\)")
 _BARE_TRIG_RE = re.compile(
     r"\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))", re.IGNORECASE
 )
+_LOG_X_RE = re.compile(r"\\log\s*\\x\b", re.IGNORECASE)
+_LN_X_RE = re.compile(r"\\ln\s*\\x\b", re.IGNORECASE)
+_TRAILING_BEFORE_CLOSE_RE = re.compile(r"\\+\)")
+_TRAILING_BEFORE_BRACKET_CLOSE_RE = re.compile(r"\\+\]")
 _DOLLAR_INLINE_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)")
 
 # Keep repair order aligned with corrector-ui/src/utils/mathText.ts
@@ -369,6 +373,38 @@ def _repair_bare_trig(text: str) -> tuple[str, bool]:
     return result, count > 0
 
 
+def _repair_trailing_delimiters(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result, count1 = _TRAILING_BEFORE_CLOSE_RE.subn(r"\\)", text)
+    result, count2 = _TRAILING_BEFORE_BRACKET_CLOSE_RE.subn(r"\\]", result)
+    return result, (count1 + count2) > 0
+
+
+def _repair_invalid_latex_commands(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    result, count1 = _LOG_X_RE.subn(r"\\log x", text)
+    result, count2 = _LN_X_RE.subn(r"\\ln x", result)
+    return result, (count1 + count2) > 0
+
+
+def _close_unclosed_inline_delimiters(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    lines = text.split("\n")
+    changed = False
+    repaired_lines: list[str] = []
+    for line in lines:
+        opens = line.count(r"\(")
+        closes = line.count(r"\)")
+        if opens > closes:
+            line = line + r"\)" * (opens - closes)
+            changed = True
+        repaired_lines.append(line)
+    return "\n".join(repaired_lines), changed
+
+
 def _repair_dollar_delimiters(text: str) -> tuple[str, bool]:
     if not text:
         return text, False
@@ -461,6 +497,8 @@ def _repair_math_notation(text: str) -> tuple[str, bool]:
     any_changed = False
     for repair_fn in (
         _repair_double_braces,
+        _repair_trailing_delimiters,
+        _repair_invalid_latex_commands,
         _repair_dollar_delimiters,
         _repair_stray_text_braces,
         _repair_mcq_options_line,
@@ -470,6 +508,7 @@ def _repair_math_notation(text: str) -> tuple[str, bool]:
         _repair_bare_fractions,
         _repair_bare_trig,
         _remove_extra_closing_braces,
+        _close_unclosed_inline_delimiters,
     ):
         result, changed = repair_fn(result)
         any_changed = any_changed or changed
