@@ -6,18 +6,6 @@ export type ConceptualWeakness = {
   remediation?: string;
 };
 
-export type MarkingStepResult = {
-  stepId: string;
-  order: number;
-  criterion: string;
-  maxMarks: number;
-  awardedMarks: number;
-  status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
-  evidenceQuote: string;
-  reason: string;
-  isSatisfied: boolean;
-};
-
 export type PerQuestionMarking = {
   questionNumber: string;
   awardedMarks: number | null;
@@ -32,10 +20,6 @@ export type PerQuestionMarking = {
   improvementFocus?: string;
   confidence?: number | null;
   needsReview?: boolean;
-  markingMode?: string;
-  stepResults?: MarkingStepResult[];
-  satisfiedSteps?: string[];
-  missingSteps?: string[];
 };
 
 export type GradingSummary = {
@@ -73,7 +57,7 @@ export type StudentGradingReport = {
   letterBand: string;
   verdict: string;
   improvementFocus: string;
-    items: Array<{
+  items: Array<{
     questionNumber: string;
     awardedMarks: number | null;
     maxMarks: number;
@@ -86,10 +70,6 @@ export type StudentGradingReport = {
     conceptualWeaknesses?: ConceptualWeakness[];
     confidence?: number | null;
     improvementFocus?: string;
-    markingMode?: string;
-    stepResults?: MarkingStepResult[];
-    satisfiedSteps?: string[];
-    missingSteps?: string[];
   }>;
 };
 
@@ -116,10 +96,6 @@ export function buildRichStudentReportFromGrades(
           strengths?: string[];
           conceptualWeaknesses?: ConceptualWeakness[];
           improvementFocus?: string;
-          markingMode?: string;
-          stepResults?: MarkingStepResult[];
-          satisfiedSteps?: string[];
-          missingSteps?: string[];
         };
         return {
           questionNumber: grade.questionNumber,
@@ -134,10 +110,6 @@ export function buildRichStudentReportFromGrades(
           conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
           improvementFocus: marking.improvementFocus,
           confidence: grade.confidence,
-          markingMode: marking.markingMode,
-          stepResults: marking.stepResults ?? [],
-          satisfiedSteps: marking.satisfiedSteps ?? [],
-          missingSteps: marking.missingSteps ?? [],
         };
       })
     : summary?.items ?? [];
@@ -230,13 +202,7 @@ export function buildGradingSummary(input: {
       questionNumber: item.questionNumber,
       awarded: item.awardedMarks ?? 0,
       max: item.maxMarks,
-      reason: truncate(
-        item.stepResults?.find((step) => step.awardedMarks < step.maxMarks)?.reason
-          || item.markingRationale
-          || item.overallFeedback
-          || 'Needs review',
-        80,
-      ),
+      reason: truncate(item.markingRationale || item.overallFeedback || 'Needs review', 80),
     }));
 
   const flags: string[] = [];
@@ -303,10 +269,6 @@ export function buildGradingSummary(input: {
       conceptualWeaknesses: item.conceptualWeaknesses ?? [],
       improvementFocus: item.improvementFocus,
       confidence: item.confidence ?? null,
-      markingMode: item.markingMode,
-      stepResults: item.stepResults ?? [],
-      satisfiedSteps: item.satisfiedSteps ?? [],
-      missingSteps: item.missingSteps ?? [],
     })),
   };
 

@@ -50,20 +50,6 @@ export type CandidateMarkResult = {
         remediation?: string;
       }>;
       improvementFocus?: string;
-      markingMode?: 'stepwise' | 'holistic' | 'evidence_ledger' | 'deterministic_mcq' | 'no_attempt';
-      stepResults?: Array<{
-        stepId: string;
-        order: number;
-        criterion: string;
-        maxMarks: number;
-        awardedMarks: number;
-        status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
-        evidenceQuote: string;
-        reason: string;
-        isSatisfied: boolean;
-      }>;
-      satisfiedSteps?: string[];
-      missingSteps?: string[];
     };
   }>;
 };
@@ -90,22 +76,6 @@ export class CorrectorService {
       throw new Error(`Corrector health check failed (${res.status})`);
     }
     return res.json();
-  }
-
-  async generateMarkingPlans(setup: CorrectorGradingSetup, opts?: { strict?: boolean }): Promise<CorrectorGradingSetup> {
-    const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
-    const payload = await this.postJson<{ markingPlans?: CorrectorGradingSetup['markingPlans']; error?: string }>(
-      '/corrector/generate-marking-plans',
-      JSON.stringify({
-        setup: { questions: setup.questions, marks: setup.marks },
-        strict: opts?.strict ?? false,
-      }),
-      { contentType: 'application/json', timeoutMs },
-    );
-    if (!payload.markingPlans?.length) {
-      throw new Error(payload.error ?? 'Marking plan generation returned no plans');
-    }
-    return { ...setup, markingPlans: payload.markingPlans };
   }
 
   async *streamExtractQuestions(
@@ -414,9 +384,9 @@ export class CorrectorService {
   private async postJson<T>(
     path: string,
     body: string | FormData,
-    opts?: { contentType?: string; isMultipart?: boolean; timeoutMs?: number },
+    opts?: { contentType?: string; isMultipart?: boolean },
   ): Promise<T> {
-    const timeoutMs = opts?.timeoutMs ?? this.stageTimeoutMs();
+    const timeoutMs = this.stageTimeoutMs();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 

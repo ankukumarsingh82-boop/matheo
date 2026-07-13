@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import hashlib
 import json
 import logging
 import os
@@ -28,14 +27,6 @@ _OCR_PROMPTS: dict[str, str] = {
     "default": OCR_PROMPT,
     "answer_sheet": ANSWER_SHEET_OCR_PROMPT,
 }
-
-_ocr_cache: dict[str, OcrFileResult] = {}
-_OCR_CACHE_ENABLED = os.getenv("OCR_CACHE_ENABLED", "false").lower() not in ("0", "false", "no")
-
-
-def _file_cache_key(file: UploadFileMeta, document_type: str) -> str:
-    digest = hashlib.sha256(file.data).hexdigest()
-    return f"{document_type}:{digest}"
 
 
 def _prompt_for_document_type(document_type: str) -> str:
@@ -181,20 +172,10 @@ def _prefer_ocr_text(text: str, latex: str | None) -> str:
     return text or latex or ""
 
 
-def clear_ocr_cache() -> None:
-    """Drop in-process OCR results (used when grading must run fully fresh)."""
-    _ocr_cache.clear()
-
-
 async def ocr_single_file(
     file: UploadFileMeta,
     document_type: str = "default",
 ) -> OcrFileResult:
-    cache_key = _file_cache_key(file, document_type)
-    if _OCR_CACHE_ENABLED and cache_key in _ocr_cache:
-        logger.info("OCR cache hit for %s", file.filename)
-        return _ocr_cache[cache_key]
-
     config = get_ocr_config()
     endpoint = config["endpoint"]
     api_version = config["api_version"]
@@ -246,10 +227,7 @@ async def ocr_single_file(
                     continue
 
                 response.raise_for_status()
-                parsed = _parse_ocr_response(response.json())
-                if _OCR_CACHE_ENABLED:
-                    _ocr_cache[cache_key] = parsed
-                return parsed
+                return _parse_ocr_response(response.json())
             except httpx.HTTPStatusError as exc:
                 last_error = exc
                 status = exc.response.status_code

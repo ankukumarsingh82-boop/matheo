@@ -1,5 +1,4 @@
 import CorrectorMathText from '../CorrectorMathText';
-import StepwiseMarkingPanel from '../grading/StepwiseMarkingPanel';
 import type { StudentGradingResult } from '../../lib/queries';
 
 type Report = NonNullable<StudentGradingResult['report']>;
@@ -36,10 +35,6 @@ function ResultCard({ item }: { item: ReportItem }) {
         <p className="banner">
           <CorrectorMathText mode="inline" text={item.feedback} />
         </p>
-      ) : null}
-
-      {item.stepResults?.length ? (
-        <StepwiseMarkingPanel steps={item.stepResults} />
       ) : null}
 
       {item.prompt ? (

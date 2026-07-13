@@ -6,7 +6,7 @@ export const MEMORY_SCHEMA_VERSIONS = {
   learningEventPayload: 'learning-event@1',
   conceptEvidenceMetadata: 'concept-evidence@1',
   attemptObservation: 'attempt-observation@1',
-  homeworkMarking: 'homework-marking@2',
+  homeworkMarking: 'homework-marking@1',
   correctorMarking: 'corrector-marking@1',
   studentAnswerCopyMetadata: 'answer-copy@1',
 } as const;

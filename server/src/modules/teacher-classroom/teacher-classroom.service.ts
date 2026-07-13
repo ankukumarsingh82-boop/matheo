@@ -1160,9 +1160,6 @@ export class TeacherClassroomService {
       select: { studentId: true },
     });
 
-    const gradingSetupBase = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
-    const gradingSetup = gradingSetupBase;
-
     const assignment = await this.prisma.$transaction(async (tx) => {
       for (const question of worksheet.questions) {
         const maxMarks = marksByQuestionId.get(question.id)!;
@@ -1187,7 +1184,7 @@ export class TeacherClassroomService {
         question.options = normalized.options;
       }
 
-      const gradingSetupForAssignment = gradingSetup;
+      const gradingSetup = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
       const totalMarks = worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0);
       const publishedAt = new Date();
       const assignmentData = {
@@ -1212,7 +1209,7 @@ export class TeacherClassroomService {
         closedAt: null,
         gradingEnabled: true,
         autoReleaseGrades: dto.autoReleaseGrades ?? true,
-        gradingSetup: this.jsonValue(gradingSetupForAssignment),
+        gradingSetup: this.jsonValue(gradingSetup),
       } satisfies Prisma.ClassAssignmentUncheckedCreateInput;
 
       const existingAssignment = await tx.classAssignment.findFirst({

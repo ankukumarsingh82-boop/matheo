@@ -26,18 +26,6 @@ export type GradingSummary = {
   autoRelease: boolean;
 };
 
-export type MarkingStepResult = {
-  stepId: string;
-  order: number;
-  criterion: string;
-  maxMarks: number;
-  awardedMarks: number;
-  status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
-  evidenceQuote: string;
-  reason: string;
-  isSatisfied: boolean;
-};
-
 export type TeacherGradingReportItem = {
   questionNumber: string;
   awardedMarks: number | null;
@@ -57,10 +45,6 @@ export type TeacherGradingReportItem = {
   }>;
   confidence?: number | null;
   improvementFocus?: string;
-  markingMode?: string;
-  stepResults?: MarkingStepResult[];
-  satisfiedSteps?: string[];
-  missingSteps?: string[];
 };
 
 const FLAG_LABELS: Record<string, string> = {
