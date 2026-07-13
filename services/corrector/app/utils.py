@@ -654,3 +654,11 @@ def validate_question_only_setup(setup: QuestionOnlySetup) -> None:
         key = normalize_question_number(mark.questionNumber)
         if key not in question_keys:
             raise ValueError(f"Unknown question number in marks: {mark.questionNumber}")
+
+
+def format_prompt_template(template: str, **fields: object) -> str:
+    """Substitute `{field}` placeholders without interpreting braces in values (LaTeX/OCR)."""
+    rendered = template
+    for key, value in fields.items():
+        rendered = rendered.replace("{" + key + "}", str(value if value is not None else ""))
+    return rendered

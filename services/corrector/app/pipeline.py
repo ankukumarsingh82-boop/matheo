@@ -9,7 +9,8 @@ from collections.abc import AsyncIterator, Sequence
 from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
 from app.answer_slicer import answers_from_slices_when_ready, merge_sliced_answers, slice_answer_sheet
-from app.ocr import ocr_files
+from app.marking_plan import clear_marking_plan_cache
+from app.ocr import clear_ocr_cache, ocr_files
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
     BatchMarkResult,
@@ -20,16 +21,30 @@ from app.schemas import (
     ExtractedSummary,
     FinalPerQuestionResult,
     ItemResultEvent,
+    QuestionMarkingPlan,
     QuestionOnlySetup,
     StageEvent,
     UploadFileMeta,
 )
 from app.stream_utils import heartbeat_while
-from app.utils import prepare_answer_sheet_ocr_for_extraction, validate_question_only_setup
+from app.utils import normalize_question_number, prepare_answer_sheet_ocr_for_extraction, validate_question_only_setup
 
 logger = logging.getLogger(__name__)
 
 MARKING_CONCURRENCY = max(1, int(os.getenv("MARKING_CONCURRENCY", "5")))
+
+
+def _prepare_fresh_grading_run() -> None:
+    """Ensure each grading run does not reuse in-process OCR or plan caches."""
+    clear_ocr_cache()
+    clear_marking_plan_cache()
+
+
+def _marking_plans_by_number(setup: QuestionOnlySetup) -> dict[str, QuestionMarkingPlan]:
+    plans: dict[str, QuestionMarkingPlan] = {}
+    for plan in setup.markingPlans:
+        plans[normalize_question_number(plan.questionNumber)] = plan
+    return plans
 
 
 def _emit(event) -> str:
@@ -54,6 +69,7 @@ async def _extract_answers(
 async def run_homework_ocr_stage(
     answer_sheet_files: Sequence[UploadFileMeta],
 ) -> str:
+    _prepare_fresh_grading_run()
     _, answer_sheet_ocr = await ocr_files(answer_sheet_files, document_type="answer_sheet")
     return answer_sheet_ocr.text
 
@@ -72,7 +88,9 @@ async def run_homework_mark_stage(
     candidate_id: str,
     candidate_name: str,
 ) -> AsyncIterator[str]:
+    _prepare_fresh_grading_run()
     matched_items = map_questions_to_answers(setup, answers, slices)
+    plans_by_number = _marking_plans_by_number(setup)
 
     yield _emit(
         StageEvent(
@@ -83,7 +101,7 @@ async def run_homework_mark_stage(
 
     semaphore = asyncio.Semaphore(MARKING_CONCURRENCY)
     tasks = [
-        asyncio.create_task(_mark_one(item, semaphore))
+        asyncio.create_task(_mark_one(item, semaphore, plans_by_number))
         for item in matched_items
     ]
 
@@ -127,9 +145,11 @@ def _to_item_result(item, marking) -> FinalPerQuestionResult:
 async def _mark_one(
     item,
     semaphore: asyncio.Semaphore,
+    plans_by_number: dict[str, QuestionMarkingPlan] | None = None,
 ) -> FinalPerQuestionResult:
     async with semaphore:
-        marking = await mark_with_ai(item)
+        plan = (plans_by_number or {}).get(normalize_question_number(item.questionNumber))
+        marking = await mark_with_ai(item, plan)
     return _to_item_result(item, marking)
 
 
@@ -140,6 +160,7 @@ async def run_candidate_marking_stream(
     candidate_name: str,
 ) -> AsyncIterator[str]:
     validate_question_only_setup(setup)
+    _prepare_fresh_grading_run()
 
     yield _emit(
         StageEvent(
@@ -178,6 +199,7 @@ async def run_candidate_marking_stream(
         )
     )
     matched_items = map_questions_to_answers(setup, answers, slices)
+    plans_by_number = _marking_plans_by_number(setup)
 
     yield _emit(
         StageEvent(
@@ -188,7 +210,7 @@ async def run_candidate_marking_stream(
 
     semaphore = asyncio.Semaphore(MARKING_CONCURRENCY)
     tasks = [
-        asyncio.create_task(_mark_one(item, semaphore))
+        asyncio.create_task(_mark_one(item, semaphore, plans_by_number))
         for item in matched_items
     ]
 

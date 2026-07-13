@@ -1,6 +1,9 @@
 import { WorksheetQuestionKind } from '@prisma/client';
 import {
+  attachMarkingPlanGenerationMeta,
+  buildDeterministicMarkingPlans,
   buildGradingSetupFromWorksheetQuestions,
+  detectQuestionMarkingType,
   isExamHeaderPrompt,
   questionNumberForWorksheetQuestion,
   sanitizeGradingSetup,
@@ -35,6 +38,42 @@ describe('grading-setup.mapper', () => {
     expect(setup.questions).toHaveLength(1);
     expect(setup.marks[0]).toEqual({ questionNumber: '1', maxMarks: 1 });
     expect(setup.questions[0].question).toBe('What is 2+2?');
+    expect(setup.markingPlans).toBeUndefined();
+    expect(setup.markingPlansStatus).toBe('not_required');
+  });
+
+  it('attaches pending generation metadata', () => {
+    const setup = attachMarkingPlanGenerationMeta({
+      questions: [{ questionNumber: '1', questionLabel: 'Q1', question: 'x', confidence: 1 }],
+      marks: [{ questionNumber: '1', maxMarks: 2 }],
+    });
+    expect(setup.markingPlansStatus).toBe('pending');
+    expect(setup.markingPlansSource).toBe('deterministic');
+  });
+
+  it('builds deterministic marking plans that sum to max marks', () => {
+    const setup = {
+      questions: [
+        { questionNumber: '1', questionLabel: 'Q1', question: 'Solve 2x=8', confidence: 1 },
+        {
+          questionNumber: '2',
+          questionLabel: 'Q2',
+          question: 'Pick prime: (a) 4 (b) 7 (c) 8 (d) 9',
+          confidence: 1,
+        },
+      ],
+      marks: [
+        { questionNumber: '1', maxMarks: 4 },
+        { questionNumber: '2', maxMarks: 1 },
+      ],
+    };
+    const plans = buildDeterministicMarkingPlans(setup);
+    expect(plans).toHaveLength(2);
+    expect(detectQuestionMarkingType(setup.questions[1].question, 1)).toBe('MCQ');
+    for (const plan of plans) {
+      const stepSum = plan.steps.reduce((sum, step) => sum + step.marks, 0);
+      expect(stepSum).toBeCloseTo(plan.maxMarks, 2);
+    }
   });
 
   it('detects exam header prompts', () => {

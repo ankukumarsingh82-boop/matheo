@@ -113,6 +113,10 @@ export default function PublishMarksModal({
               <span>{totalMarks} total marks</span>
             </div>
 
+            <p className="teacher-muted publish-marks-hint">
+              AI will grade each submission from the student&apos;s actual work and show evidence for every mark awarded or deducted.
+            </p>
+
             <label className="publish-marks-note">
               <span>Note for students (optional)</span>
               <textarea

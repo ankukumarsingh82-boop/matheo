@@ -73,6 +73,11 @@ def _resolved_azure_endpoint() -> str:
 
 
 _llm: AzureChatOpenAI | None = None
+_marking_llm: AzureChatOpenAI | None = None
+
+
+def _marking_deployment() -> str:
+    return os.getenv("MARKING_LLM_DEPLOYMENT", settings.azure_openai_deployment).strip()
 
 
 def _is_reasoning_model(deployment: str) -> bool:
@@ -95,6 +100,23 @@ def get_chat_llm() -> AzureChatOpenAI:
     return _llm
 
 
+def get_marking_llm() -> AzureChatOpenAI:
+    """Dedicated LLM for grading — prefers temperature=0 for consistency."""
+    global _marking_llm
+    if _marking_llm is None:
+        deployment = _marking_deployment()
+        kwargs: dict = {
+            "azure_deployment": deployment,
+            "api_version": settings.azure_openai_api_version,
+            "azure_endpoint": _resolved_azure_endpoint(),
+            "api_key": settings.azure_openai_api_key,
+        }
+        if not _is_reasoning_model(deployment):
+            kwargs["temperature"] = 0
+        _marking_llm = AzureChatOpenAI(**kwargs)
+    return _marking_llm
+
+
 def _extract_json_text(content: str) -> str:
     text = content.strip()
     fence_match = re.search(r"```(?:json)?\s*([\s\S]*?)```", text)
@@ -105,7 +127,20 @@ def _extract_json_text(content: str) -> str:
 
 async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
     """Invoke chat LLM with structured output; retry on rate limits and parse failures."""
-    llm = get_chat_llm()
+    return await _structured_with_llm(get_chat_llm(), prompt, schema, retries)
+
+
+async def structured_marking(prompt: str, schema: type[T], retries: int = 1) -> T:
+    """Structured output using the marking-tuned LLM (temperature=0 when supported)."""
+    return await _structured_with_llm(get_marking_llm(), prompt, schema, retries)
+
+
+async def _structured_with_llm(
+    llm: AzureChatOpenAI,
+    prompt: str,
+    schema: type[T],
+    retries: int = 1,
+) -> T:
     last_error: Exception | None = None
     max_attempts = max(retries + 1, MARKING_LLM_MAX_ATTEMPTS)
 

@@ -1023,6 +1023,18 @@ export type StudentGradingResult = {
       }>;
       confidence?: number | null;
       improvementFocus?: string;
+      markingMode?: string;
+      stepResults?: Array<{
+        stepId: string;
+        order: number;
+        criterion: string;
+        maxMarks: number;
+        awardedMarks: number;
+        status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+        evidenceQuote: string;
+        reason: string;
+        isSatisfied: boolean;
+      }>;
     }>;
   } | null;
 };

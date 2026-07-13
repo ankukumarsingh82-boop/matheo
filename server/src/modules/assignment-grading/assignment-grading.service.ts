@@ -7,9 +7,10 @@ import {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CorrectorService } from './corrector.service';
+import { AssignmentMarkingPlanService } from './assignment-marking-plan.service';
 import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport, buildRichStudentReportFromGrades } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
-import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grading-setup.mapper';
+import { questionNumberForWorksheetQuestion, sanitizeGradingSetup, setupForCorrectorGrading } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
 import { HomeworkCaptureService } from '../memory/homework-capture.service';
@@ -31,6 +32,7 @@ export class AssignmentGradingService {
     private readonly corrector: CorrectorService,
     private readonly storage: StorageService,
     private readonly homeworkCapture: HomeworkCaptureService,
+    private readonly markingPlanService: AssignmentMarkingPlanService,
   ) {}
 
   async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {
@@ -56,7 +58,13 @@ export class AssignmentGradingService {
       this.logger.warn(`Grading skipped for submission ${submission.id} — no setup`);
       return;
     }
-    const { setup, questionNumberMap } = sanitizeGradingSetup(rawSetup);
+    const readySetup = await this.markingPlanService.ensureReadyForGrading(
+      submission.assignment.id,
+      rawSetup,
+    );
+    const { setup, questionNumberMap } = sanitizeGradingSetup(
+      setupForCorrectorGrading(readySetup),
+    );
     const totalQuestions = setup.questions?.length ?? 0;
     const progressSeed = initialGradingProgress();
 
@@ -128,8 +136,13 @@ export class AssignmentGradingService {
           strengths: item.marking.strengths,
           conceptualWeaknesses: item.marking.conceptualWeaknesses,
           improvementFocus: item.marking.improvementFocus,
+          markingMode: item.marking.markingMode,
+          stepResults: item.marking.stepResults,
+          satisfiedSteps: item.marking.satisfiedSteps,
+          missingSteps: item.marking.missingSteps,
           confidence: item.extracted.extractionConfidence ?? null,
-          needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+          needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65
+            || (item.marking.stepResults?.some((step) => !step.evidenceQuote || step.evidenceQuote === '(none)') ?? false),
         };
       });
 
@@ -160,7 +173,8 @@ export class AssignmentGradingService {
               marking: wrapHomeworkMarking(item.marking as Record<string, unknown>) as unknown as Prisma.InputJsonValue,
               markingSchemaVersion: wrapHomeworkMarking({}).schemaVersion,
               confidence: item.extracted.extractionConfidence ?? null,
-              needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+              needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65
+                || (item.marking.stepResults?.some((step) => !step.evidenceQuote || step.evidenceQuote === '(none)') ?? false),
             },
           });
         }

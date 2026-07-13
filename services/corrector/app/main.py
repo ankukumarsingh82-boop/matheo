@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from app.auth import BasicAuthMiddleware
 from app.llm import settings
+from app.marking_plan import generate_marking_plans_for_setup
 from app.pipeline import (
     run_homework_extract_stage,
     run_homework_mark_stage,
@@ -157,6 +158,7 @@ async def info():
             "/corrector/homework/ocr",
             "/corrector/homework/extract",
             "/corrector/homework/mark",
+            "/corrector/generate-marking-plans",
         ],
     }
 
@@ -300,6 +302,36 @@ async def homework_extract(request: Request):
         )
     except Exception as exc:
         logger.exception("homework extract failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.post("/corrector/generate-marking-plans")
+async def generate_marking_plans_endpoint(request: Request):
+    timeout_seconds = settings.corrector_timeout_ms / 1000
+    try:
+        body = await request.json()
+        setup = QuestionOnlySetup.model_validate(body.get("setup") or body)
+        strict = bool(body.get("strict"))
+    except (ValidationError, json.JSONDecodeError, ValueError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    marks_by_number = {mark.questionNumber: mark.maxMarks for mark in setup.marks}
+    question_tuples = [
+        (question.questionNumber, question.question, marks_by_number.get(question.questionNumber, 1.0))
+        for question in setup.questions
+    ]
+
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            plans = await generate_marking_plans_for_setup(question_tuples, strict=strict)
+        return {"markingPlans": [plan.model_dump() for plan in plans]}
+    except TimeoutError:
+        return JSONResponse(
+            {"error": "Marking plan generation timed out."},
+            status_code=504,
+        )
+    except Exception as exc:
+        logger.exception("generate-marking-plans failed")
         return JSONResponse({"error": str(exc)}, status_code=500)
 
 

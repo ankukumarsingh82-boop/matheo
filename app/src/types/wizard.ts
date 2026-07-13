@@ -15,6 +15,20 @@ export interface AiMarkingResult {
   strengths: string[];
   conceptualWeaknesses: ConceptualWeakness[];
   improvementFocus: string;
+  markingMode?: 'stepwise' | 'holistic' | 'evidence_ledger' | 'deterministic_mcq' | 'no_attempt';
+  stepResults?: Array<{
+    stepId: string;
+    order: number;
+    criterion: string;
+    maxMarks: number;
+    awardedMarks: number;
+    status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+    evidenceQuote: string;
+    reason: string;
+    isSatisfied: boolean;
+  }>;
+  satisfiedSteps?: string[];
+  missingSteps?: string[];
 }
 
 export interface ItemResult {

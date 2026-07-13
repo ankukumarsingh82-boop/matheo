@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import CorrectorMathText from '../CorrectorMathText';
+import StepwiseMarkingPanel from './StepwiseMarkingPanel';
 import { severityClass, type TeacherGradingReportItem } from '../../types/grading';
 
 function TeacherQuestionCard({ item }: { item: TeacherGradingReportItem }) {
   const [expanded, setExpanded] = useState(false);
   const gapAreas = item.conceptualWeaknesses?.map((weakness) => weakness.area) ?? [];
   const lowConfidence = item.confidence != null && item.confidence < 0.8;
+  const hasStepResults = Boolean(item.stepResults?.length);
 
   return (
     <article className="teacher-question-card">
@@ -27,6 +29,10 @@ function TeacherQuestionCard({ item }: { item: TeacherGradingReportItem }) {
         <p className="teacher-question-card__flag">
           Low extraction confidence ({Math.round((item.confidence ?? 0) * 100)}%)
         </p>
+      ) : null}
+
+      {hasStepResults ? (
+        <StepwiseMarkingPanel steps={item.stepResults ?? []} />
       ) : null}
 
       {item.strengths?.length ? (

@@ -4,6 +4,7 @@ import { BullQueueModule } from '../../infrastructure/bull/bull-queue.module';
 import { StorageModule } from '../../infrastructure/storage/storage.module';
 import { MemoryModule } from '../memory/memory.module';
 import { CorrectorService, ASSIGNMENT_GRADING_QUEUE } from './corrector.service';
+import { AssignmentMarkingPlanService } from './assignment-marking-plan.service';
 import { AssignmentGradingQueueService } from './assignment-grading-queue.service';
 import { AssignmentGradingProcessor } from './assignment-grading.processor';
 import { AssignmentGradingService } from './assignment-grading.service';
@@ -22,11 +23,12 @@ const useInlineGrading =
   ],
   providers: [
     CorrectorService,
+    AssignmentMarkingPlanService,
     AssignmentGradingQueueService,
     AssignmentGradingService,
     AssignmentGradingRecoveryService,
     ...(useInlineGrading ? [] : [AssignmentGradingProcessor]),
   ],
-  exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService],
+  exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService, AssignmentMarkingPlanService],
 })
 export class AssignmentGradingModule {}

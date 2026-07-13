@@ -68,9 +68,26 @@ class QuestionMarks(BaseModel):
     maxMarks: float
 
 
+class MarkingPlanStep(BaseModel):
+    stepId: str
+    order: int
+    criterion: str
+    marks: float
+
+
+class QuestionMarkingPlan(BaseModel):
+    questionNumber: str
+    questionType: Literal["MCQ", "SHORT_ANSWER", "LONG_ANSWER", "NUMERIC"] = "LONG_ANSWER"
+    maxMarks: float
+    steps: list[MarkingPlanStep] = Field(default_factory=list)
+    modelSolution: Optional[str] = None
+    correctOption: Optional[str] = None
+
+
 class QuestionOnlySetup(BaseModel):
     questions: list[ExtractedQuestion]
     marks: list[QuestionMarks]
+    markingPlans: list[QuestionMarkingPlan] = Field(default_factory=list)
 
 
 class QuestionSetupResult(BaseModel):
@@ -89,6 +106,18 @@ class ConceptualWeakness(BaseModel):
     remediation: str
 
 
+class MarkingStepResult(BaseModel):
+    stepId: str
+    order: int
+    criterion: str
+    maxMarks: float
+    awardedMarks: float
+    status: Literal["AWARDED", "PARTIAL", "DEDUCTED", "NOT_ATTEMPTED"]
+    evidenceQuote: str = ""
+    reason: str = ""
+    isSatisfied: bool = False
+
+
 class AiMarkingResult(BaseModel):
     awardedMarks: float
     totalMarks: float
@@ -98,6 +127,12 @@ class AiMarkingResult(BaseModel):
     strengths: list[str] = Field(default_factory=list)
     conceptualWeaknesses: list[ConceptualWeakness] = Field(default_factory=list)
     improvementFocus: str = ""
+    markingMode: Literal[
+        "stepwise", "holistic", "evidence_ledger", "deterministic_mcq", "no_attempt"
+    ] = "evidence_ledger"
+    stepResults: list[MarkingStepResult] = Field(default_factory=list)
+    satisfiedSteps: list[str] = Field(default_factory=list)
+    missingSteps: list[str] = Field(default_factory=list)
 
 
 class MatchedQuestionAnswer(BaseModel):
