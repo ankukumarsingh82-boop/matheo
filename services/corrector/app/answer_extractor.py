@@ -15,7 +15,7 @@ LaTeX formatting rules:
 - Greek letters: π → \\(\\pi\\). Never substitute π with digit 2 or letter n.
 - Never put \\\\ immediately before \\) or \\]; each \\(...\\) block must contain valid KaTeX only.
 - Use \\log x or \\ln x — never \\log \\x or other invalid commands.
-- Plain labels (S.B.S, D.B.S, proved, option (b)) should use \\text{...} with balanced braces, or stay outside math delimiters.
+- Plain labels (S.B.S, D.B.S, proved, option (b)) should use \\text{{...}} with balanced braces, or stay outside math delimiters.
 - Do not use raw $...$ or $$...$$ delimiters.
 - Use valid KaTeX-compatible syntax.
 - Keep JSON valid.
