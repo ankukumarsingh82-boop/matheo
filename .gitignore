@@ -48,3 +48,5 @@ tmp-qa
 .mcp-repo-agent/
 artifacts/
 *.pdf
+# Allow committed classroom load-test fixture papers
+!scripts/loadtest/fixtures/*.pdf

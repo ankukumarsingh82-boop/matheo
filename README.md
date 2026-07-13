@@ -80,6 +80,10 @@ npm run cap:sync       # rebuild + sync to Android (Capacitor)
 npm run cap:open       # open Android Studio
 ```
 
+### Azure classroom load testing
+
+To run a monitored **10 k6 students + 1 human SPA** load test against the Azure deployment (same `/api/v1` APIs as the app), see **[scripts/loadtest/README.md](scripts/loadtest/README.md)**. Helpers: `npm run loadtest:seed|prefetch|snapshot|monitor`. Tooling only — does not change app runtime unless you execute those commands.
+
 ---
 
 ## Architecture

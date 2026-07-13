@@ -1,0 +1,4 @@
+tokens.json
+seed-manifest.json
+.env
+*.local.json
