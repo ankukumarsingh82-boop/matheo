@@ -9,7 +9,12 @@ import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CorrectorService } from './corrector.service';
 import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport, buildRichStudentReportFromGrades } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
-import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grading-setup.mapper';
+import {
+  isExamHeaderPrompt,
+  parseQuestionSolution,
+  questionNumberForWorksheetQuestion,
+  sanitizeGradingSetup,
+} from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
 import { HomeworkCaptureService } from '../memory/homework-capture.service';
@@ -32,6 +37,73 @@ export class AssignmentGradingService {
     private readonly storage: StorageService,
     private readonly homeworkCapture: HomeworkCaptureService,
   ) {}
+
+  /**
+   * Solve every unsolved worksheet question for an assignment once (per
+   * assignment, not per student). Runs at publish time; grading has a backfill
+   * for old assignments and failed jobs. Never overwrites a teacher-provided
+   * or knowledge-base solution — only questions with a null solution are solved.
+   */
+  async solveAssignmentQuestions(assignmentId: string): Promise<void> {
+    const assignment = await this.prisma.classAssignment.findUnique({
+      where: { id: assignmentId },
+      include: {
+        worksheetDraft: {
+          include: { questions: { orderBy: { position: 'asc' } } },
+        },
+      },
+    });
+    const questions = assignment?.worksheetDraft?.questions ?? [];
+    const unsolved = questions.filter(
+      (question) => question.solution == null && !isExamHeaderPrompt(question.prompt),
+    );
+    if (!unsolved.length) return;
+
+    const setup: CorrectorGradingSetup = {
+      questions: unsolved.map((question) => {
+        const questionNumber = questionNumberForWorksheetQuestion(question);
+        const metadata = (question.metadata ?? {}) as Record<string, unknown>;
+        return {
+          questionNumber,
+          questionLabel: `Q${questionNumber}`,
+          question: question.prompt,
+          passage: typeof metadata.passage === 'string' ? metadata.passage : null,
+          confidence: 1,
+        };
+      }),
+      marks: unsolved.map((question) => ({
+        questionNumber: questionNumberForWorksheetQuestion(question),
+        maxMarks: question.marks ?? 1,
+      })),
+    };
+
+    this.logger.log(
+      `Solving ${unsolved.length} question(s) for assignment ${assignmentId}`,
+    );
+    const solutions = await this.corrector.solveQuestions(setup);
+    const solutionByNumber = new Map(solutions.map((item) => [item.questionNumber, item]));
+
+    for (const question of unsolved) {
+      const solved = solutionByNumber.get(questionNumberForWorksheetQuestion(question));
+      if (!solved?.steps?.length) continue;
+      await this.prisma.worksheetQuestion.update({
+        where: { id: question.id },
+        data: {
+          solution: {
+            steps: solved.steps,
+            finalAnswer: solved.finalAnswer ?? null,
+            keyIdea: solved.keyIdea ?? null,
+          } as unknown as Prisma.InputJsonValue,
+          ...(question.answer?.trim() || !solved.finalAnswer
+            ? {}
+            : { answer: solved.finalAnswer }),
+        },
+      });
+    }
+    this.logger.log(
+      `Stored ${solutions.length}/${unsolved.length} solution(s) for assignment ${assignmentId}`,
+    );
+  }
 
   async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {
     const submission = await this.prisma.assignmentSubmission.findUnique({
@@ -88,6 +160,41 @@ export class AssignmentGradingService {
         throw new Error('No answer sheet files on submission');
       }
 
+      // Backfill model solutions for old assignments or failed publish-time
+      // solve jobs. If solving fails, marking proceeds without solutions and
+      // the report simply hides "see correct answer".
+      let worksheetQuestions = submission.assignment.worksheetDraft?.questions ?? [];
+      if (
+        worksheetQuestions.some(
+          (question) => question.solution == null && !isExamHeaderPrompt(question.prompt),
+        )
+      ) {
+        try {
+          await this.solveAssignmentQuestions(submission.assignment.id);
+          worksheetQuestions = await this.prisma.worksheetQuestion.findMany({
+            where: { worksheetDraftId: submission.assignment.worksheetDraft!.id },
+            orderBy: { position: 'asc' },
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          this.logger.warn(
+            `Solution backfill failed for assignment ${submission.assignment.id}; marking without model solutions: ${message}`,
+          );
+        }
+      }
+
+      const questionByNumber = new Map(
+        worksheetQuestions.map((q) => [questionNumberForWorksheetQuestion(q), q]),
+      );
+
+      // Inject stored model solutions into the setup so the marker uses them
+      // as the answer key instead of re-deriving the answer per student.
+      for (const question of setup.questions) {
+        const worksheetNumber = questionNumberMap.get(question.questionNumber) ?? question.questionNumber;
+        const solution = parseQuestionSolution(questionByNumber.get(worksheetNumber)?.solution);
+        if (solution) question.solution = solution;
+      }
+
       const result = await this.runCorrectorWithRetry(
         {
           setup,
@@ -106,16 +213,15 @@ export class AssignmentGradingService {
         },
       );
 
-      const questionByNumber = new Map(
-        (submission.assignment.worksheetDraft?.questions ?? []).map((q) => [
-          questionNumberForWorksheetQuestion(q),
-          q,
-        ]),
-      );
-      const hasAnswerKey = (submission.assignment.worksheetDraft?.questions ?? []).some((q) => q.answer);
+      const hasAnswerKey = worksheetQuestions.some((q) => q.answer || q.solution);
 
       const perQuestion: PerQuestionMarking[] = result.items.map((item) => {
         const worksheetNumber = questionNumberMap.get(item.questionNumber) ?? item.questionNumber;
+        // Snapshot the model solution so the report stays self-contained even
+        // if the worksheet is edited later.
+        const modelSolution = parseQuestionSolution(
+          questionByNumber.get(worksheetNumber)?.solution,
+        );
         return {
           questionNumber: worksheetNumber,
           awardedMarks: item.marking.awardedMarks,
@@ -128,6 +234,9 @@ export class AssignmentGradingService {
           strengths: item.marking.strengths,
           conceptualWeaknesses: item.marking.conceptualWeaknesses,
           improvementFocus: item.marking.improvementFocus,
+          firstErrorStep: item.marking.firstErrorStep ?? null,
+          solutionFocus: item.marking.solutionFocus ?? null,
+          modelSolution,
           confidence: item.extracted.extractionConfidence ?? null,
           needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
         };
@@ -142,11 +251,20 @@ export class AssignmentGradingService {
         hasAnswerKey,
       });
 
+      // Extract-stage telemetry rides along in gradingSummary for debugging
+      // (which path ran, slice coverage, grounding failures) — no schema change.
+      const summaryForStore = result.extractionTelemetry
+        ? { ...summary, extraction: result.extractionTelemetry }
+        : summary;
+
       await this.prisma.$transaction(async (tx) => {
         await tx.assignmentQuestionGrade.deleteMany({ where: { submissionId: submission.id } });
         for (const item of result.items) {
           const worksheetNumber = questionNumberMap.get(item.questionNumber) ?? item.questionNumber;
           const worksheetQuestion = questionByNumber.get(worksheetNumber);
+          // Snapshot the model solution into the marking JSON (no migration)
+          // so the student report can render it without re-reading worksheets.
+          const modelSolution = parseQuestionSolution(worksheetQuestion?.solution);
           await tx.assignmentQuestionGrade.create({
             data: {
               submissionId: submission.id,
@@ -159,6 +277,7 @@ export class AssignmentGradingService {
               studentWork: item.extracted.studentWork,
               marking: wrapHomeworkEvidenceEnvelope({
                 ...(item.marking as Record<string, unknown>),
+                modelSolution,
                 extractionConfidence: item.extracted.extractionConfidence ?? null,
                 hasStudentWork: item.extracted.hasStudentWork,
               }) as unknown as Prisma.InputJsonValue,
@@ -177,7 +296,7 @@ export class AssignmentGradingService {
             gradingProgress: completedGradingProgress() as unknown as Prisma.InputJsonValue,
             marksScored: result.totalAwarded,
             maxMarks: result.totalPossible,
-            gradingSummary: summary as unknown as Prisma.InputJsonValue,
+            gradingSummary: summaryForStore as unknown as Prisma.InputJsonValue,
             studentReport: studentReport as unknown as Prisma.InputJsonValue,
             gradedAt: new Date(),
             status: autoRelease ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED,

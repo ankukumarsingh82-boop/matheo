@@ -6,7 +6,9 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import {
   ASSIGNMENT_GRADING_QUEUE,
   GRADE_SUBMISSION_JOB,
+  SOLVE_ASSIGNMENT_JOB,
   type GradeSubmissionPayload,
+  type SolveAssignmentPayload,
 } from './corrector.service';
 import { AssignmentGradingService } from './assignment-grading.service';
 
@@ -106,5 +108,58 @@ export class AssignmentGradingQueueService {
       ),
     ]);
     this.logger.log(`Queued grading for submission ${payload.submissionId}`);
+  }
+
+  /**
+   * Schedule model-solution generation once per assignment after publish.
+   * Uses the same inline / BullMQ pattern as grading so publish stays fast.
+   */
+  enqueueAssignmentSolve(payload: SolveAssignmentPayload): void {
+    if (this.inlineGrading || !this.queue) {
+      setImmediate(() => {
+        void (async () => {
+          await this.acquireInlineSlot();
+          try {
+            await this.grading.solveAssignmentQuestions(payload.assignmentId);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            this.logger.error(
+              `Inline solve failed for assignment ${payload.assignmentId}: ${message}`,
+            );
+          } finally {
+            this.releaseInlineSlot();
+          }
+        })();
+      });
+      this.logger.log(`Scheduled inline solve for assignment ${payload.assignmentId}`);
+      return;
+    }
+
+    setImmediate(() => {
+      void this.enqueueSolveToBull(payload).catch((error: Error) => {
+        this.logger.error(
+          `Could not enqueue solve for assignment ${payload.assignmentId}: ${error.message}`,
+        );
+      });
+    });
+    this.logger.log(`Scheduling BullMQ solve for assignment ${payload.assignmentId}`);
+  }
+
+  private async enqueueSolveToBull(payload: SolveAssignmentPayload): Promise<void> {
+    if (!this.queue) return;
+
+    await Promise.race([
+      this.queue.add(SOLVE_ASSIGNMENT_JOB, payload, {
+        jobId: `solve-${payload.assignmentId}`,
+        attempts: 2,
+        backoff: { type: 'exponential', delay: 5000 },
+        removeOnComplete: 50,
+        removeOnFail: 100,
+      }),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Solve queue enqueue timed out')), 10_000),
+      ),
+    ]);
+    this.logger.log(`Queued solve for assignment ${payload.assignmentId}`);
   }
 }

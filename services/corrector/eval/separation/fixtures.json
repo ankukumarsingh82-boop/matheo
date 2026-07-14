@@ -1,0 +1,192 @@
+[
+  {
+    "name": "loadtest_seven_q",
+    "description": "Representative 7-question differentiation sheet (load-test solution-a style): all headers present, one MCQ, one question-echo.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "If y = sin x cos x then dy/dx at x = 0 is: (a) 0 (b) 2 (c) 1 (d) -1" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Differentiate y = x^2 sin x" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Differentiate u = log x" },
+      { "questionNumber": "4", "questionLabel": "Q4", "question": "Differentiate y = e^{3x}" },
+      { "questionNumber": "5", "questionLabel": "Q5", "question": "Find dy/dx when x = a cos t, y = a sin t" },
+      { "questionNumber": "6", "questionLabel": "Q6", "question": "Prove d/dx (tan x) = sec^2 x" },
+      { "questionNumber": "7", "questionLabel": "Q7", "question": "Differentiate y = sqrt(1 - x^2)" }
+    ],
+    "ocr": "INNOVATION MATHEMATICS Test (Differentiation) MM: 35\n\n1. SELECTED: C\n2. Given y = x^2 sin x\ndy/dx = 2x sin x + x^2 cos x\n3. Let u = log x\ndu/dx = 1/x\nAnswer: 1/x\n4. Differentiate y = e^{3x}\ndy/dx = 3 e^{3x}\n5. x = a cos t, y = a sin t\ndy/dx = -cot t\n6. d/dx (tan x) = sec^2 x\nproved\n7. y = sqrt(1 - x^2)\ndy/dx = -x / sqrt(1 - x^2)",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": null, "studentAnswer": "C", "hasStudentWork": false, "confidence": 0.9 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "Given y = x^2 sin x\ndy/dx = 2x sin x + x^2 cos x", "studentAnswer": "dy/dx = 2x sin x + x^2 cos x", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": "Let u = log x\ndu/dx = 1/x", "studentAnswer": "1/x", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "4", "questionLabel": "Q4", "studentWork": "dy/dx = 3 e^{3x}", "studentAnswer": "3 e^{3x}", "hasStudentWork": true, "confidence": 0.88 },
+      { "questionNumber": "5", "questionLabel": "Q5", "studentWork": "x = a cos t, y = a sin t\ndy/dx = -cot t", "studentAnswer": "-cot t", "hasStudentWork": true, "confidence": 0.88 },
+      { "questionNumber": "6", "questionLabel": "Q6", "studentWork": "d/dx (tan x) = sec^2 x\nproved", "studentAnswer": null, "hasStudentWork": true, "confidence": 0.85 },
+      { "questionNumber": "7", "questionLabel": "Q7", "studentWork": "y = sqrt(1 - x^2)\ndy/dx = -x / sqrt(1 - x^2)", "studentAnswer": "-x / sqrt(1 - x^2)", "hasStudentWork": true, "confidence": 0.88 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": "C", "must_contain": [], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["2x sin x", "x^2 cos x"], "must_not_contain": [] },
+      "3": { "attempted": true, "answer": null, "must_contain": ["1/x"], "must_not_contain": [] },
+      "4": { "attempted": true, "answer": null, "must_contain": ["3 e^{3x}"], "must_not_contain": ["Differentiate"] },
+      "5": { "attempted": true, "answer": null, "must_contain": ["-cot t"], "must_not_contain": [] },
+      "6": { "attempted": true, "answer": null, "must_contain": ["sec^2 x", "proved"], "must_not_contain": [] },
+      "7": { "attempted": true, "answer": null, "must_contain": ["-x / sqrt(1 - x^2)"], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "decimal_trap",
+    "description": "A work line starting with 3.14 must not become the header for question 3.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Area of a circle with r = 7" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Perimeter of the same circle" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Volume of a sphere with r = 7" }
+    ],
+    "ocr": "1. Area of circle r = 7\nA = pi r^2\n3.14 * 49 = 153.86 approx\nfinal A = 154 cm^2\n2. Perimeter = 2 pi r = 44 cm\n3. Volume of sphere = 4/3 pi r^3\n= 1437.33 cm^3",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "A = pi r^2\n3.14 * 49 = 153.86 approx\nfinal A = 154 cm^2", "studentAnswer": "154 cm^2", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "Perimeter = 2 pi r = 44 cm", "studentAnswer": "44 cm", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": "Volume of sphere = 4/3 pi r^3\n= 1437.33 cm^3", "studentAnswer": "1437.33 cm^3", "hasStudentWork": true, "confidence": 0.9 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["3.14 * 49", "154 cm^2"], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["44 cm"], "must_not_contain": ["1437.33"] },
+      "3": { "attempted": true, "answer": null, "must_contain": ["1437.33"], "must_not_contain": ["153.86"] }
+    }
+  },
+  {
+    "name": "reattempt",
+    "description": "Second attempt at Q2 written after Q3 must be preserved, not dropped or attached to Q3.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Sum of first 100 natural numbers" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Solve x^2 - 5x + 6 = 0" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Slope of y = 2x + 1" }
+    ],
+    "ocr": "1. sum = 5050\n2. First attempt: x = 3 only\n3. slope m = 2\n2. Second attempt: x^2 - 5x + 6 = 0\n(x-2)(x-3) = 0\nx = 2 or x = 3",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "sum = 5050", "studentAnswer": "5050", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "First attempt: x = 3 only\nSecond attempt: x^2 - 5x + 6 = 0\n(x-2)(x-3) = 0\nx = 2 or x = 3", "studentAnswer": "x = 2 or x = 3", "hasStudentWork": true, "confidence": 0.85 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": "slope m = 2", "studentAnswer": "2", "hasStudentWork": true, "confidence": 0.9 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["5050"], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["Second attempt", "x = 2 or x = 3"], "must_not_contain": [] },
+      "3": { "attempted": true, "answer": null, "must_contain": ["slope m = 2"], "must_not_contain": ["Second attempt"] }
+    }
+  },
+  {
+    "name": "missing_headers",
+    "description": "Unlabeled continuation work (Q3) plus an LLM omission (Q4) exercising the coverage retry.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Prove the identity" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Find the mean" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Find the median" },
+      { "questionNumber": "4", "questionLabel": "Q4", "question": "Find the mode" }
+    ],
+    "ocr": "1. LHS = RHS proved\n2. mean = 12.5\nmedian = 12 by ordering the data values and taking the middle one\n4. mode = 11",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "LHS = RHS proved", "studentAnswer": null, "hasStudentWork": true, "confidence": 0.85 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "mean = 12.5", "studentAnswer": "12.5", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": "median = 12 by ordering the data values and taking the middle one", "studentAnswer": "12", "hasStudentWork": true, "confidence": 0.75 }
+    ],
+    "llm_retry_items": [
+      { "questionNumber": "4", "questionLabel": "Q4", "studentWork": "mode = 11", "studentAnswer": "11", "hasStudentWork": true, "confidence": 0.85 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["LHS = RHS"], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["12.5"], "must_not_contain": ["median"] },
+      "3": { "attempted": true, "answer": null, "must_contain": ["median = 12"], "must_not_contain": [] },
+      "4": { "attempted": true, "answer": null, "must_contain": ["mode = 11"], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "mcq_selected",
+    "description": "SELECTED: B line must end up in studentAnswer, not stay buried in studentWork.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "MCQ: derivative of sin x is (a) -cos x (b) cos x (c) tan x (d) sec x" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Differentiate y = sin x from first principles" }
+    ],
+    "ocr": "1. SELECTED: B\n2. dy/dx = lim h->0 (sin(x+h) - sin x)/h\n= cos x",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": null, "studentAnswer": null, "hasStudentWork": false, "confidence": 0.7 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "dy/dx = lim h->0 (sin(x+h) - sin x)/h\n= cos x", "studentAnswer": "cos x", "hasStudentWork": true, "confidence": 0.9 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": "B", "must_contain": [], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["cos x"], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "hallucinated_blank",
+    "description": "LLM invents work for an unattempted question; the grounding guard must cap its confidence.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Solve x + 3 = 7" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Find the equation of the line with gradient 5 and intercept 2" }
+    ],
+    "ocr": "1. x + 3 = 7 so x = 4",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "x + 3 = 7 so x = 4", "studentAnswer": "x = 4", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "y = mx + c with gradient m = 5 and intercept c = 2, therefore the required line is y = 5x + 2", "studentAnswer": "y = 5x + 2", "hasStudentWork": true, "confidence": 0.85 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["x = 4"], "must_not_contain": [] },
+      "2": { "attempted": false, "answer": null, "must_contain": [], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "offset_numbering",
+    "description": "Student numbered answers 4..6 against a setup renumbered 1..3: the mapper must detect the consistent shift.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Sum of first 100 natural numbers" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Solve x^2 - 5x + 6 = 0" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Slope of y = 2x + 1" }
+    ],
+    "ocr": "4. sum = 5050\n5. x^2 - 5x + 6 = 0\n(x-2)(x-3) = 0\nx = 2 or x = 3\n6. slope m = 2",
+    "llm_items": [
+      { "questionNumber": "4", "questionLabel": "Q4", "studentWork": "sum = 5050", "studentAnswer": "5050", "hasStudentWork": true, "confidence": 0.85 },
+      { "questionNumber": "5", "questionLabel": "Q5", "studentWork": "x^2 - 5x + 6 = 0\n(x-2)(x-3) = 0\nx = 2 or x = 3", "studentAnswer": "x = 2 or x = 3", "hasStudentWork": true, "confidence": 0.85 },
+      { "questionNumber": "6", "questionLabel": "Q6", "studentWork": "slope m = 2", "studentAnswer": "2", "hasStudentWork": true, "confidence": 0.85 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["5050"], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["x = 2 or x = 3"], "must_not_contain": [] },
+      "3": { "attempted": true, "answer": null, "must_contain": ["slope m = 2"], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "parent_only_subparts",
+    "description": "All case-study work written under '3.' while the setup publishes 3(i)/3(ii): parent work must be shared with the subparts.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Find the mean" },
+      { "questionNumber": "3(i)", "questionLabel": "Q3(i)", "question": "Find the area of the triangle" },
+      { "questionNumber": "3(ii)", "questionLabel": "Q3(ii)", "question": "Find the perimeter of the triangle" }
+    ],
+    "ocr": "1. mean = 12.5\n3. for part one area = 6 sq cm\nfor part two perimeter = 12 cm",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "mean = 12.5", "studentAnswer": "12.5", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": "for part one area = 6 sq cm\nfor part two perimeter = 12 cm", "studentAnswer": null, "hasStudentWork": true, "confidence": 0.8 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["12.5"], "must_not_contain": [] },
+      "3(i)": { "attempted": true, "answer": null, "must_contain": ["area = 6"], "must_not_contain": [] },
+      "3(ii)": { "attempted": true, "answer": null, "must_contain": ["perimeter = 12"], "must_not_contain": [] }
+    }
+  },
+  {
+    "name": "blank_question",
+    "description": "Header written with no work under it: must not become a confident 'attempt'.",
+    "questions": [
+      { "questionNumber": "1", "questionLabel": "Q1", "question": "Find a" },
+      { "questionNumber": "2", "questionLabel": "Q2", "question": "Find b" },
+      { "questionNumber": "3", "questionLabel": "Q3", "question": "Find c" }
+    ],
+    "ocr": "1. a = 2\n2. b = 5\n3.",
+    "llm_items": [
+      { "questionNumber": "1", "questionLabel": "Q1", "studentWork": "a = 2", "studentAnswer": "2", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "2", "questionLabel": "Q2", "studentWork": "b = 5", "studentAnswer": "5", "hasStudentWork": true, "confidence": 0.9 },
+      { "questionNumber": "3", "questionLabel": "Q3", "studentWork": null, "studentAnswer": null, "hasStudentWork": false, "confidence": 0.9 }
+    ],
+    "golden": {
+      "1": { "attempted": true, "answer": null, "must_contain": ["a = 2"], "must_not_contain": [] },
+      "2": { "attempted": true, "answer": null, "must_contain": ["b = 5"], "must_not_contain": [] },
+      "3": { "attempted": false, "answer": null, "must_contain": [], "must_not_contain": [] }
+    }
+  }
+]

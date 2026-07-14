@@ -56,6 +56,11 @@ Known questions from question paper (may be empty):
 Supplied student answer override (may be empty):
 {student_answer_override}
 
+Scanner anchors — question headers detected by a simple regex scan of the OCR.
+They may be incomplete or wrong; verify them against the OCR text and correct them.
+Do NOT assume they are complete — questions may have work without a detected anchor:
+{slice_hints}
+
 Answer sheet OCR text:
 {answer_sheet_ocr}"""
 
@@ -64,15 +69,19 @@ async def extract_answers(
     answer_sheet_ocr: str,
     questions: list[ExtractedQuestion] | None = None,
     student_answer_override: str | None = None,
+    slice_hints: str | None = None,
 ) -> AnswerExtractResult:
+    # Exclude model solutions: the extractor must transcribe what the student
+    # wrote, never be primed with the correct answer.
     questions_json = json.dumps(
-        [q.model_dump() for q in (questions or [])],
+        [q.model_dump(exclude={"solution"}) for q in (questions or [])],
         ensure_ascii=False,
     )
     prompt = format_prompt_template(
         ANSWER_EXTRACT_PROMPT,
         questions_json=questions_json,
         student_answer_override=student_answer_override or "",
+        slice_hints=slice_hints or "(none)",
         answer_sheet_ocr=answer_sheet_ocr,
     )
     result = await structured(prompt, AnswerExtractResult)

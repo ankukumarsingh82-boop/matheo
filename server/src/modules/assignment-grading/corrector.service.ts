@@ -1,15 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { parseCorrectorErrorBody } from './grading-error.util';
-import type { CorrectorGradingSetup } from './grading-setup.mapper';
+import type { CorrectorGradingSetup, ModelSolution } from './grading-setup.mapper';
 
 export const ASSIGNMENT_GRADING_QUEUE = 'assignment-grading';
 export const GRADE_SUBMISSION_JOB = 'grade-submission';
+export const SOLVE_ASSIGNMENT_JOB = 'solve-assignment';
 
 export type GradeSubmissionPayload = {
   submissionId: string;
   assignmentId: string;
   studentId: string;
+};
+
+export type SolveAssignmentPayload = {
+  assignmentId: string;
 };
 
 export type CorrectorStreamEvent = {
@@ -20,11 +25,19 @@ export type CorrectorStreamEvent = {
   data?: unknown;
 };
 
+export type ExtractionTelemetry = {
+  extractionPath?: string;
+  sliceCoverage?: number;
+  groundingFailures?: number;
+};
+
 export type CandidateMarkResult = {
   candidateId: string;
   candidateName: string;
   totalAwarded: number;
   totalPossible: number;
+  /** Extract-stage debug telemetry, surfaced in gradingSummary for diagnosis. */
+  extractionTelemetry?: ExtractionTelemetry;
   items: Array<{
     index: number;
     questionNumber: string;
@@ -34,6 +47,8 @@ export type CandidateMarkResult = {
       studentAnswer?: string | null;
       hasStudentWork: boolean;
       extractionConfidence?: number | null;
+      /** How the mapper paired this question: number|label|variant|offset|content|parent|slice|none */
+      matchedBy?: string | null;
     };
     marking: {
       awardedMarks: number;
@@ -97,6 +112,10 @@ export type CandidateMarkResult = {
           promptVersion?: string | null;
         };
       } | null;
+      /** Short quote of the first wrong step in the student's work. */
+      firstErrorStep?: string | null;
+      /** Model-solution steps this student should read carefully, and why. */
+      solutionFocus?: { stepIds: string[]; note: string } | null;
     };
   }>;
 };
@@ -291,7 +310,7 @@ export class CorrectorService {
       stage: `Mapping questions to answers for ${input.candidateName}…`,
     });
 
-    return this.streamHomeworkMark(
+    const result = await this.streamHomeworkMark(
       {
         setup: input.setup,
         candidateId: input.candidateId,
@@ -301,6 +320,20 @@ export class CorrectorService {
       },
       options,
     );
+    return { ...result, extractionTelemetry: extracted.telemetry };
+  }
+
+  /** Solve every question in the setup once (per assignment, not per student). */
+  async solveQuestions(setup: CorrectorGradingSetup): Promise<ModelSolution[]> {
+    const payload = await this.postJson<{ items?: ModelSolution[]; error?: string }>(
+      '/corrector/homework/solve',
+      JSON.stringify({ setup }),
+      { contentType: 'application/json' },
+    );
+    if (payload.error) {
+      throw new Error(parseCorrectorErrorBody(payload.error));
+    }
+    return payload.items ?? [];
   }
 
   private async postHomeworkOcr(
@@ -329,8 +362,13 @@ export class CorrectorService {
   private async postHomeworkExtract(
     setup: CorrectorGradingSetup,
     ocrText: string,
-  ): Promise<{ items: unknown[]; slices: Record<string, string> }> {
-    const payload = await this.postJson<{ items?: unknown[]; slices?: Record<string, string>; error?: string }>(
+  ): Promise<{ items: unknown[]; slices: Record<string, string>; telemetry?: ExtractionTelemetry }> {
+    const payload = await this.postJson<{
+      items?: unknown[];
+      slices?: Record<string, string>;
+      telemetry?: ExtractionTelemetry;
+      error?: string;
+    }>(
       '/corrector/homework/extract',
       JSON.stringify({ setup, ocrText }),
       { contentType: 'application/json' },
@@ -341,6 +379,7 @@ export class CorrectorService {
     return {
       items: payload.items,
       slices: payload.slices ?? {},
+      telemetry: payload.telemetry,
     };
   }
 

@@ -18,25 +18,71 @@ Symbol rules (critical):
 - Roots: always \\sqrt{expression}, never omit the radical when visible in the source.
 - Fractions: always \\frac{numerator}{denominator}; preserve numerator/denominator orientation."""
 
-ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths **student answer sheet** image or PDF into clean text and LaTeX.
-Focus on student handwriting, ticks, circles, underlines, and all visible working.
-Return only JSON with keys: text, latex, confidence.
-Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math.
-confidence must be a number from 0 to 1; use values below 0.8 when handwriting is ambiguous.
+ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
+
+PRIMARY GOAL:
+Capture every visible student response, working step, calculation, final answer, diagram, and MCQ selection.
+Never invent student work that is not visible. Never omit student work that is visible.
+If handwriting is uncertain, include the best interpretation and lower confidence — do not drop it.
+
+Return ONLY valid JSON:
+{"text": "...", "latex": "...", "confidence": 0.0}
+
+Output:
+- text: clean human-readable transcription of all student work.
+- latex: the same content with math in LaTeX (do not put unique work in only one field).
+- confidence: number from 0 to 1 for overall extraction quality.
+- No markdown, no code fences, no explanations outside JSON.
+
+Math formatting:
+- Inline: \\( ... \\)  Display: \\[ ... \\]
+- Use \\frac{a}{b}, \\sqrt{x}; preserve superscripts/subscripts, brackets, operators, and leading minus signs.
+- Preserve intermediate calculations; never replace a superscript with a slash.
+- Never emit invalid KaTeX; never put \\\\ immediately before \\) or \\].
+- Plain labels (S.B.S, D.B.S, proved) use \\text{...} with balanced braces, or stay outside math.
+- Do not simplify, correct, evaluate, or complete any mathematical expression; transcribe exactly what was written. LaTeX only encodes symbols — it must not change the math.
 
 Symbol rules (critical):
-- Greek letters: π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as digit 2 or letter n.
-- Distinguish digit 1 vs letter l, 0 vs O, and especially 2 vs π (curved pi symbol).
-- For MCQs: if an option is circled, ticked, or underlined, output a line like SELECTED: B (or the option letter).
-- Preserve question numbers exactly (11, 11(a), Q3(ii), etc.).
-- Use \\frac{a}{b}, \\sqrt{x} for fractions and roots.
-- Preserve all student working lines in order; do not omit intermediate steps.
-- Never put \\\\ immediately before \\) or \\]; each \\(...\\) block must be valid KaTeX.
-- Use \\log x or \\ln x — never \\log \\x.
-- Plain English labels (S.B.S, D.B.S, proved) should use \\text{...} with balanced braces.
-- Preserve leading minus signs (e.g. -3a, -tan t) and all superscripts (e.g. cos^{{2}} t, x^{{2}}) exactly as written.
-- Logarithms: preserve log and ln exactly (log x, ln y, log both sides). Never read log as 1og/10g and never drop lines like "taking log on both sides".
-- Nested exponents: preserve superscripts; never replace a superscript with a slash."""
+- π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as 2 or n.
+- Distinguish 1 vs l, 0 vs O, 2 vs π, 5 vs S, 8 vs B.
+- Preserve log/ln exactly (log x, ln y, "taking log on both sides"). Never misread log as 1og, Iog, or 10g.
+- Use \\log x / \\ln x — never \\log \\x.
+
+Question numbers:
+- Preserve numbers/labels exactly as written (11, 11(a), Q3(ii), 5(b)(iii)).
+- Do not renumber. Do not invent question numbers that are not written.
+- If the student writes a question number, heading, subpart label, or answer identifier, preserve it exactly and keep it immediately before that block's work (visual order); do not relocate a label from elsewhere on the page.
+- If a question number/label is visible but no answer/work follows, still include that number/label alone.
+- For unlabeled continuation work, transcribe it in place without inventing a new number.
+
+MCQ:
+- If an option is clearly selected (tick, circle, underline, shading), output a line: SELECTED: A
+  (or the option letter). Do not invent a selection when none is visible.
+
+Student working:
+- Preserve every visible step, including side/margin/rough calculations related to solving.
+- Prefer the darker/final visible layer when text is overwritten; do not scramble both layers.
+- Transcribe in visual reading order; keep work near its question; do not reorder distant blocks.
+- Prefer completeness over neatness. If unsure whether a mark is work, include it with lower confidence.
+
+Crossed-out content:
+- Ignore clearly crossed out, cancelled, or struck-through work.
+- If replacement work exists beside crossed-out work, include only the replacement.
+
+Diagrams (graphs, figures, tables, plots, labelled shapes):
+Describe briefly in a block, for example:
+[DIAGRAM]
+Triangle ABC
+AB = 5 cm
+∠A = 60°
+[/DIAGRAM]
+
+Confidence:
+- Below 0.8 when handwriting is ambiguous.
+- Below 0.6 when substantial uncertainty exists.
+- Above 0.9 only when nearly all content is clearly legible.
+
+Return ONLY valid JSON."""
 
 QUESTION_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths question paper into every distinct question.
 
@@ -86,6 +132,38 @@ Case Study / passage-based questions (when present):
 
 OCR text:
 {question_paper_ocr}"""
+
+SOLVER_PROMPT = """You are an expert CBSE/NCERT mathematics teacher writing a model solution for one question.
+This solution will be shown to school students (age 13-15) after their homework is graded,
+and individual steps will be highlighted for students who made mistakes.
+
+Return JSON only:
+{{
+  "steps": [
+    {{"id": "s1", "text": "one clear step in simple English with LaTeX math"}},
+    {{"id": "s2", "text": "..."}}
+  ],
+  "finalAnswer": "the final answer, short",
+  "keyIdea": "the single most important idea of this question, one simple sentence"
+}}
+
+Step rules:
+- One logical action per step (apply a rule, substitute, simplify, conclude) so each step can be highlighted on its own.
+- Number ids s1, s2, s3 ... in order.
+- Aim for 3-8 steps; a 1-mark MCQ may need only 2 (reasoning + answer).
+- Show the working, not just the result: name the rule being used ("Using the product rule...").
+- For MCQs, end with the correct option letter in finalAnswer (e.g. "(b) \\(\\cos x\\)").
+
+Language rules (very important):
+- Very simple English. Short sentences. Everyday words.
+- No difficult terms; a 13-year-old must understand every sentence without a dictionary.
+- Math notation in LaTeX: inline \\( ... \\), display \\[ ... \\]. Valid KaTeX only.
+- Use \\frac{{a}}{{b}}, \\sqrt{{x}}, \\pi; never raw $...$ delimiters.
+
+The solution must be complete and correct: solve it fully, do not skip algebra a student could stumble on.
+
+Question ({question_number}, {max_marks} marks):
+{question}"""
 
 VALIDATION_PROMPT = """Given OCR text and extracted questions JSON, return corrected JSON.
 

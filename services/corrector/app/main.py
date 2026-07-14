@@ -21,6 +21,8 @@ from app.pipeline import (
 )
 from app.question_setup_pipeline import run_extract_questions_stream
 from app.schemas import ExtractedStudentAnswer, QuestionOnlySetup, UploadFileMeta
+from app.solver import solve_questions
+from app.utils import validate_question_only_setup
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -157,6 +159,7 @@ async def info():
             "/corrector/homework/ocr",
             "/corrector/homework/extract",
             "/corrector/homework/mark",
+            "/corrector/homework/solve",
         ],
     }
 
@@ -288,10 +291,11 @@ async def homework_extract(request: Request):
 
     try:
         async with asyncio.timeout(timeout_seconds):
-            answers, slices = await run_homework_extract_stage(setup, ocr_text)
+            answers, slices, telemetry = await run_homework_extract_stage(setup, ocr_text)
         return {
             "items": [item.model_dump() for item in answers],
             "slices": slices,
+            "telemetry": telemetry,
         }
     except TimeoutError:
         return JSONResponse(
@@ -300,6 +304,32 @@ async def homework_extract(request: Request):
         )
     except Exception as exc:
         logger.exception("homework extract failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.post("/corrector/homework/solve")
+async def homework_solve(request: Request):
+    """Solve every question in the setup once (per assignment, not per student)."""
+    timeout_seconds = settings.corrector_timeout_ms / 1000
+    try:
+        body = await request.json()
+        setup = QuestionOnlySetup.model_validate(body["setup"])
+        if not setup.questions:
+            raise ValueError("setup.questions must be non-empty")
+    except (ValidationError, json.JSONDecodeError, KeyError, ValueError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            solutions = await solve_questions(setup)
+        return {"items": [solution.model_dump() for solution in solutions]}
+    except TimeoutError:
+        return JSONResponse(
+            {"error": "Solving timed out. Try again in a moment."},
+            status_code=504,
+        )
+    except Exception as exc:
+        logger.exception("homework solve failed")
         return JSONResponse({"error": str(exc)}, status_code=500)
 
 
@@ -315,6 +345,9 @@ async def homework_mark(request: Request):
         slices = {str(key): str(value) for key, value in (body.get("slices") or {}).items()}
         if not candidate_id:
             raise ValueError("candidateId is required")
+        # Reject setups with missing/zero marks up front so questions can
+        # never be silently marked out of 0.
+        validate_question_only_setup(setup)
     except (ValidationError, json.JSONDecodeError, KeyError, ValueError) as exc:
         return _error_stream(str(exc))
 

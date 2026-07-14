@@ -28,10 +28,12 @@ def test_answer_extract_prompt_survives_ellipsis_and_latex_ocr():
         ANSWER_EXTRACT_PROMPT,
         questions_json='[{"questionNumber":"1"}]',
         student_answer_override="",
+        slice_hints="(none)",
         answer_sheet_ocr=r"4. \frac{dy}{dx}=\frac{1}{x} and empty {}",
     )
     assert r"\text{...}" in rendered
     assert r"\frac{dy}{dx}" in rendered
     assert '"items"' in rendered
     assert "{questions_json}" not in rendered
+    assert "{slice_hints}" not in rendered
     assert "{answer_sheet_ocr}" not in rendered

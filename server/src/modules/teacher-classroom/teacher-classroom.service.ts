@@ -1250,6 +1250,10 @@ export class TeacherClassroomService {
       return nextAssignment;
     });
 
+    // Pre-solve every question once (background) so marking can use a shared
+    // model solution and the student report can show "See correct answer".
+    this.gradingQueue?.enqueueAssignmentSolve({ assignmentId: assignment.id });
+
     return assignment;
   }
 

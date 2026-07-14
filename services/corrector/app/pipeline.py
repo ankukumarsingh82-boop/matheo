@@ -8,7 +8,8 @@ from collections.abc import AsyncIterator, Sequence
 
 from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
-from app.answer_slicer import answers_from_slices_when_ready, merge_sliced_answers, slice_answer_sheet
+from app.answer_slicer import build_slice_hints, slice_answer_sheet
+from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
 from app.ocr import ocr_files
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
@@ -25,7 +26,11 @@ from app.schemas import (
     UploadFileMeta,
 )
 from app.stream_utils import heartbeat_while
-from app.utils import prepare_answer_sheet_ocr_for_extraction, validate_question_only_setup
+from app.utils import (
+    normalize_question_number,
+    prepare_answer_sheet_ocr_for_extraction,
+    validate_question_only_setup,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -39,16 +44,31 @@ def _emit(event) -> str:
 async def _extract_answers(
     answer_sheet_ocr: str,
     questions: list,
-) -> tuple[list, dict[str, str]]:
+) -> tuple[list, dict[str, str], dict[str, object]]:
+    """Always-LLM extraction with slicer anchors and deterministic validators.
+
+    The regex slicer no longer short-circuits the LLM: its output is passed to
+    the extract prompt as anchors, then used for grounding fallback in the merge.
+    """
     cleaned = prepare_answer_sheet_ocr_for_extraction(answer_sheet_ocr)
     slices = slice_answer_sheet(cleaned, questions)
-    slice_items = answers_from_slices_when_ready(slices, questions)
-    if slice_items is not None:
-        return merge_sliced_answers(slice_items, slices), slices
 
-    answers_result = await extract_answers(cleaned, questions)
-    merged = merge_sliced_answers(answers_result.items, slices)
-    return merged, slices
+    answers_result = await extract_answers(
+        cleaned,
+        questions,
+        slice_hints=build_slice_hints(slices),
+    )
+    items, retried = await ensure_coverage(answers_result.items, cleaned, questions)
+    merged, grounding_failures = apply_grounding_and_merge(items, slices, cleaned, questions)
+
+    keys = [normalize_question_number(q.questionNumber) for q in questions]
+    covered = sum(1 for key in keys if slices.get(key, "").strip())
+    telemetry: dict[str, object] = {
+        "extractionPath": "llm_retry" if retried else "llm",
+        "sliceCoverage": round(covered / len(keys), 3) if keys else 0.0,
+        "groundingFailures": grounding_failures,
+    }
+    return merged, slices, telemetry
 
 
 async def run_homework_ocr_stage(
@@ -61,7 +81,7 @@ async def run_homework_ocr_stage(
 async def run_homework_extract_stage(
     setup: QuestionOnlySetup,
     ocr_text: str,
-) -> tuple[list, dict[str, str]]:
+) -> tuple[list, dict[str, str], dict[str, object]]:
     return await _extract_answers(ocr_text, setup.questions)
 
 
@@ -117,6 +137,7 @@ def _to_item_result(item, marking) -> FinalPerQuestionResult:
             studentAnswer=item.studentAnswer,
             hasStudentWork=item.hasStudentWork,
             extractionConfidence=item.extractionConfidence,
+            matchedBy=item.matchedBy,
         ),
         marking=marking,
         message=marking.overallFeedback,
@@ -169,7 +190,7 @@ async def run_candidate_marking_stream(
         if isinstance(heartbeat, str):
             yield heartbeat
         else:
-            answers, slices = heartbeat
+            answers, slices, _extract_telemetry = heartbeat
 
     yield _emit(
         StageEvent(

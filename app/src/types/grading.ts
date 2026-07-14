@@ -45,6 +45,13 @@ export type TeacherGradingReportItem = {
   }>;
   confidence?: number | null;
   improvementFocus?: string;
+  firstErrorStep?: string | null;
+  solutionFocus?: { stepIds: string[]; note: string } | null;
+  modelSolution?: {
+    steps: Array<{ id: string; text: string }>;
+    finalAnswer?: string | null;
+    keyIdea?: string | null;
+  } | null;
 };
 
 const FLAG_LABELS: Record<string, string> = {

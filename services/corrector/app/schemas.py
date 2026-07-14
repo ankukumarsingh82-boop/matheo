@@ -31,6 +31,27 @@ class OcrAggregate(BaseModel):
 # --- Questions & Answers ---
 
 
+class SolutionStep(BaseModel):
+    id: str
+    text: str
+
+
+class QuestionSolution(BaseModel):
+    """AI- or teacher-provided model solution for one question."""
+
+    steps: list[SolutionStep] = Field(default_factory=list)
+    finalAnswer: Optional[str] = None
+    keyIdea: Optional[str] = None
+
+
+class ModelSolution(QuestionSolution):
+    questionNumber: str
+
+
+class SolveResult(BaseModel):
+    items: list[ModelSolution]
+
+
 class ExtractedQuestion(BaseModel):
     questionNumber: str
     originalQuestionNumber: Optional[str] = None
@@ -39,6 +60,9 @@ class ExtractedQuestion(BaseModel):
     passage: Optional[str] = None
     confidence: float
     validationIssues: list[str] = Field(default_factory=list)
+    # Model solution injected by the caller (Nest) for marking; never produced
+    # by question extraction and excluded from extraction prompts.
+    solution: Optional[QuestionSolution] = None
 
 
 class QuestionExtractResult(BaseModel):
@@ -151,6 +175,13 @@ class HomeworkEvidenceBlock(BaseModel):
     provenance: EvidenceProvenance = Field(default_factory=EvidenceProvenance)
 
 
+class SolutionFocus(BaseModel):
+    """Which model-solution steps this student should read carefully, and why."""
+
+    stepIds: list[str] = Field(default_factory=list)
+    note: str = ""
+
+
 class AiMarkingResult(BaseModel):
     awardedMarks: float
     totalMarks: float
@@ -161,6 +192,8 @@ class AiMarkingResult(BaseModel):
     conceptualWeaknesses: list[ConceptualWeakness] = Field(default_factory=list)
     improvementFocus: str = ""
     evidence: Optional[HomeworkEvidenceBlock] = None
+    firstErrorStep: Optional[str] = None
+    solutionFocus: Optional[SolutionFocus] = None
 
 
 class MatchedQuestionAnswer(BaseModel):
@@ -176,6 +209,10 @@ class MatchedQuestionAnswer(BaseModel):
     extractionConfidence: Optional[float] = None
     ocrSliceText: Optional[str] = None
     noAttempt: bool = False
+    # How the mapper paired this question to student work:
+    # number | label | variant | offset | content | parent | slice | none
+    matchedBy: Optional[str] = None
+    solution: Optional[QuestionSolution] = None
 
 
 class ExtractedSummary(BaseModel):
@@ -183,6 +220,7 @@ class ExtractedSummary(BaseModel):
     studentAnswer: Optional[str] = None
     hasStudentWork: bool
     extractionConfidence: Optional[float] = None
+    matchedBy: Optional[str] = None
 
 
 class FinalPerQuestionResult(BaseModel):

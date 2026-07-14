@@ -1,9 +1,18 @@
+import type { QuestionSolution } from './grading-setup.mapper';
+
 export type ConceptualWeakness = {
   area: string;
   description: string;
   severity: 'minor' | 'moderate' | 'major';
   evidence?: string;
   remediation?: string;
+};
+
+export type SolutionFocus = {
+  /** Model-solution step ids the student should read carefully. */
+  stepIds: string[];
+  /** Personalized 1-2 sentence note: what to read and why. */
+  note: string;
 };
 
 export type PerQuestionMarking = {
@@ -18,6 +27,9 @@ export type PerQuestionMarking = {
   strengths?: string[];
   conceptualWeaknesses?: ConceptualWeakness[];
   improvementFocus?: string;
+  firstErrorStep?: string | null;
+  solutionFocus?: SolutionFocus | null;
+  modelSolution?: QuestionSolution | null;
   confidence?: number | null;
   needsReview?: boolean;
 };
@@ -70,6 +82,9 @@ export type StudentGradingReport = {
     conceptualWeaknesses?: ConceptualWeakness[];
     confidence?: number | null;
     improvementFocus?: string;
+    firstErrorStep?: string | null;
+    solutionFocus?: SolutionFocus | null;
+    modelSolution?: QuestionSolution | null;
   }>;
 };
 
@@ -96,6 +111,9 @@ export function buildRichStudentReportFromGrades(
           strengths?: string[];
           conceptualWeaknesses?: ConceptualWeakness[];
           improvementFocus?: string;
+          firstErrorStep?: string | null;
+          solutionFocus?: SolutionFocus | null;
+          modelSolution?: QuestionSolution | null;
         };
         return {
           questionNumber: grade.questionNumber,
@@ -109,6 +127,9 @@ export function buildRichStudentReportFromGrades(
           strengths: marking.strengths ?? [],
           conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
           improvementFocus: marking.improvementFocus,
+          firstErrorStep: marking.firstErrorStep ?? null,
+          solutionFocus: marking.solutionFocus ?? null,
+          modelSolution: marking.modelSolution ?? null,
           confidence: grade.confidence,
         };
       })
@@ -212,10 +233,10 @@ export function buildGradingSummary(input: {
   if (!input.hasAnswerKey) flags.push('NO_ANSWER_KEY');
 
   const verdict = scorePercent >= 75
-    ? 'Strong performance with manageable gaps.'
+    ? 'You did well on most questions. A few small things to fix.'
     : scorePercent >= 50
-      ? 'Mixed performance — some concepts secure, others need reinforcement.'
-      : 'Significant gaps — targeted remediation recommended.';
+      ? 'Good try. Some parts were right, and some topics need more practice.'
+      : 'This one was hard. Practice the topics below and try similar questions again.';
 
   const summary: GradingSummary = {
     studentName: input.studentName,
@@ -235,15 +256,15 @@ export function buildGradingSummary(input: {
       zeroCount,
       blankCount,
     },
-    strength: strengths[0] ?? 'Shows effort across attempted questions.',
+    strength: strengths[0] ?? 'Shows good effort on the questions attempted.',
     priorityGap: topWeakness
       ? `${topWeakness.area}: ${truncate(topWeakness.description, 100)}`
-      : 'No major conceptual gap flagged.',
+      : 'No big problem areas found.',
     weakConcepts,
     lostMarks,
     nextStep: topWeakness?.remediation
       ?? input.items.find((item) => item.improvementFocus)?.improvementFocus
-      ?? 'Review incorrect questions in the next class.',
+      ?? 'Go over the questions you got wrong before the next class.',
     flags,
     reviewStatus: 'PENDING',
     autoRelease: input.autoRelease,
@@ -268,6 +289,9 @@ export function buildGradingSummary(input: {
       strengths: item.strengths ?? [],
       conceptualWeaknesses: item.conceptualWeaknesses ?? [],
       improvementFocus: item.improvementFocus,
+      firstErrorStep: item.firstErrorStep ?? null,
+      solutionFocus: item.solutionFocus ?? null,
+      modelSolution: item.modelSolution ?? null,
       confidence: item.confidence ?? null,
     })),
   };

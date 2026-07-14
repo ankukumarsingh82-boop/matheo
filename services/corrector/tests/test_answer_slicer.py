@@ -1,11 +1,7 @@
-"""Tests for answer_slicer OCR-anchored extraction."""
+"""Tests for answer_slicer OCR-anchored slicing."""
 
-from app.answer_slicer import (
-    answers_from_slices_when_ready,
-    merge_sliced_answers,
-    slice_answer_sheet,
-)
-from app.schemas import ExtractedQuestion, ExtractedStudentAnswer
+from app.answer_slicer import build_slice_hints, slice_answer_sheet
+from app.schemas import ExtractedQuestion
 
 
 def _q(number: str, label: str | None = None) -> ExtractedQuestion:
@@ -26,20 +22,7 @@ Passage about triangles.
 
 3(ii) Perimeter = 12 cm
 """
-    questions = [
-        ExtractedQuestion(
-            questionNumber="3(i)",
-            questionLabel="Q3(i)",
-            question="Find area",
-            confidence=0.9,
-        ),
-        ExtractedQuestion(
-            questionNumber="3(ii)",
-            questionLabel="Q3(ii)",
-            question="Find perimeter",
-            confidence=0.9,
-        ),
-    ]
+    questions = [_q("3(i)", "Q3(i)"), _q("3(ii)", "Q3(ii)")]
     slices = slice_answer_sheet(ocr, questions)
     assert "3i" in slices
     assert "6" in slices["3i"]
@@ -47,46 +30,62 @@ Passage about triangles.
     assert "12" in slices["3ii"]
 
 
-def test_merge_sliced_answers_prefers_longer_work():
-    llm_items = [
-        ExtractedStudentAnswer(
-            questionNumber="3i",
-            questionLabel="Q3(i)",
-            studentWork="",
-            studentAnswer=None,
-            hasStudentWork=False,
-            confidence=0.4,
-        )
-    ]
-    slices = {"3i": "Q3(i)\nArea = 1/2 * 4 * 3 = 6 sq cm"}
-    merged = merge_sliced_answers(llm_items, slices)
-    assert len(merged) == 1
-    assert "6" in (merged[0].studentWork or "")
-    assert merged[0].hasStudentWork is True
+def test_slice_strips_header_token_from_chunk():
+    ocr = "1. x + 3 = 7\nx = 4\n2. y = 9"
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("2")])
+    assert slices["1"].startswith("x + 3 = 7")
+    assert slices["2"] == "y = 9"
 
 
-def test_answers_from_slices_requires_full_coverage():
-    """Partial header coverage must not skip LLM (avoids blank Qs at 0% confidence)."""
-    questions = [_q(str(i)) for i in range(1, 7)]
-    # 4 of 6 covered — previously met the 75% threshold and zeroed Q4/Q5.
-    partial = {
-        "1": "1. work for one",
-        "2": "2. work for two",
-        "3": "3. work for three",
-        "6": "6. work for six",
-    }
-    assert answers_from_slices_when_ready(partial, questions) is None
+def test_slice_decimal_is_not_a_header():
+    """A work line starting with 3.14 must not steal question 3's slice."""
+    ocr = (
+        "1. Area of circle r = 7\n"
+        "A = pi r^2\n"
+        "3.14 * 49 = 153.86\n"
+        "final A = 154 cm^2\n"
+        "2. Perimeter = 44 cm\n"
+        "3. Volume = 1437.33 cm^3"
+    )
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("2"), _q("3")])
+    assert "3.14" in slices["1"]
+    assert "154" in slices["1"]
+    assert "1437.33" in slices["3"]
+    assert "153.86" not in slices["3"]
 
 
-def test_answers_from_slices_when_fully_covered():
-    questions = [_q(str(i)) for i in range(1, 4)]
-    full = {
-        "1": "1. a",
-        "2": "2. b",
-        "3": "3. c",
-    }
-    items = answers_from_slices_when_ready(full, questions)
-    assert items is not None
-    assert len(items) == 3
-    assert all(item.hasStudentWork for item in items)
-    assert all((item.confidence or 0) > 0 for item in items)
+def test_slice_reattempt_chunks_are_concatenated():
+    """A second attempt at Q2 later in the sheet must be kept, not dropped."""
+    ocr = (
+        "1. sum = 5050\n"
+        "2. first attempt x = 3\n"
+        "3. slope m = 2\n"
+        "2. second attempt x = 2 or x = 3"
+    )
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("2"), _q("3")])
+    assert "first attempt" in slices["2"]
+    assert "second attempt" in slices["2"]
+    assert "second attempt" not in slices["3"]
+
+
+def test_slice_ignores_headers_beyond_published_range():
+    """Numbered artifacts (page markers, dates) above max question stay in place."""
+    ocr = "1. work for one\n12) continued working\n2. work for two"
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("2")])
+    assert set(slices) == {"1", "2"}
+    assert "continued working" in slices["1"]
+
+
+def test_slice_header_with_no_content_is_dropped():
+    ocr = "1. a = 2\n2. b = 5\n3."
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("2"), _q("3")])
+    assert "3" not in slices
+    assert slices["1"] == "a = 2"
+
+
+def test_build_slice_hints_formats_anchors():
+    hints = build_slice_hints({"2": "mean = 12.5\nmore lines", "1": "sum = 5050"})
+    lines = hints.splitlines()
+    assert lines[0] == "- Q1: sum = 5050"
+    assert lines[1] == "- Q2: mean = 12.5"
+    assert build_slice_hints({}) == "(none)"

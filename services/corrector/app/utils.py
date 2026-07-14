@@ -51,8 +51,10 @@ _BARE_FRAC_RE = re.compile(
 _STRAY_TEXT_BRACE_RE = re.compile(r"\\text\{([^{}]*)\}\s*\}")
 _MCQ_TEXT_LABEL_RE = re.compile(r"\\text\{[a-dA-D]\}")
 _MCQ_PAREN_LABEL_RE = re.compile(r"\([a-dA-D]\)")
+# The variable letter must not start a longer word, otherwise prose such as
+# "second attempt" is mangled into "\sec ond attempt".
 _BARE_TRIG_RE = re.compile(
-    r"\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))", re.IGNORECASE
+    r"\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z])(?![a-zA-Z]))", re.IGNORECASE
 )
 _LOG_X_RE = re.compile(r"\\log\s*\\x\b", re.IGNORECASE)
 _LN_X_RE = re.compile(r"\\ln\s*\\x\b", re.IGNORECASE)

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import CorrectorMathText from '../CorrectorMathText';
 import type { StudentGradingResult } from '../../lib/queries';
 
@@ -9,6 +10,62 @@ const SEVERITY_CLASS: Record<string, string> = {
   moderate: 'severity-moderate',
   major: 'severity-major',
 };
+
+function ModelSolutionSection({ item }: { item: ReportItem }) {
+  const [open, setOpen] = useState(false);
+  const solution = item.modelSolution;
+  if (!solution?.steps?.length) return null;
+
+  const focusIds = new Set(item.solutionFocus?.stepIds ?? []);
+  const focusNote = item.solutionFocus?.note?.trim() || null;
+
+  return (
+    <section className="model-solution">
+      <button
+        aria-expanded={open}
+        className="model-solution__toggle"
+        onClick={() => setOpen((value) => !value)}
+        type="button"
+      >
+        {open ? 'Hide correct answer' : 'See correct answer'}
+      </button>
+
+      {open ? (
+        <div className="model-solution__body">
+          {focusNote ? (
+            <p className="model-solution__focus-note">
+              <CorrectorMathText mode="inline" text={focusNote} />
+            </p>
+          ) : null}
+
+          <ol className="model-solution__steps">
+            {solution.steps.map((step) => {
+              const highlighted = focusIds.has(step.id);
+              return (
+                <li
+                  className={highlighted ? 'model-solution__step model-solution__step--focus' : 'model-solution__step'}
+                  key={step.id}
+                >
+                  {highlighted ? (
+                    <span className="model-solution__focus-label">Read carefully</span>
+                  ) : null}
+                  <CorrectorMathText mode="block" text={step.text} />
+                </li>
+              );
+            })}
+          </ol>
+
+          {solution.finalAnswer ? (
+            <p className="model-solution__final">
+              <strong>Final answer:</strong>{' '}
+              <CorrectorMathText mode="inline" text={solution.finalAnswer} />
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 function ResultCard({ item }: { item: ReportItem }) {
   const lowConfidence = item.confidence != null && item.confidence < 0.8;
@@ -80,7 +137,7 @@ function ResultCard({ item }: { item: ReportItem }) {
 
       {item.conceptualWeaknesses?.length ? (
         <section>
-          <h4>Conceptual weaknesses</h4>
+          <h4>What to improve</h4>
           <ul className="weakness-list">
             {item.conceptualWeaknesses.map((weakness, index) => (
               <li className="weakness-item" key={`${weakness.area}-${index}`}>
@@ -95,12 +152,12 @@ function ResultCard({ item }: { item: ReportItem }) {
                 </p>
                 {weakness.evidence ? (
                   <p className="weakness-evidence">
-                    <em>Evidence:</em> <CorrectorMathText mode="inline" text={weakness.evidence} />
+                    <em>From your work:</em> <CorrectorMathText mode="inline" text={weakness.evidence} />
                   </p>
                 ) : null}
                 {weakness.remediation ? (
                   <p className="weakness-remediation">
-                    <em>Remediation:</em> <CorrectorMathText mode="inline" text={weakness.remediation} />
+                    <em>Try this:</em> <CorrectorMathText mode="inline" text={weakness.remediation} />
                   </p>
                 ) : null}
               </li>
@@ -115,6 +172,8 @@ function ResultCard({ item }: { item: ReportItem }) {
           <CorrectorMathText text={item.improvementFocus} />
         </section>
       ) : null}
+
+      <ModelSolutionSection item={item} />
     </article>
   );
 }
