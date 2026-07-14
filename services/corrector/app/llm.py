@@ -12,6 +12,8 @@ from langchain_openai import AzureChatOpenAI
 from pydantic import AliasChoices, BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.trace import get_trace_label, write_trace
+
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
@@ -103,6 +105,17 @@ def _extract_json_text(content: str) -> str:
     return text
 
 
+def _dump_structured_trace(prompt: str, schema: type[T], result: T) -> None:
+    schema_name = getattr(schema, "__name__", "Structured")
+    label = get_trace_label() or schema_name
+    write_trace(
+        schema_name,
+        prompt=prompt,
+        response=result,
+        label=label,
+    )
+
+
 async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
     """Invoke chat LLM with structured output; retry on rate limits and parse failures."""
     llm = get_chat_llm()
@@ -113,7 +126,9 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
         try:
             structured_llm = llm.with_structured_output(schema)
             result = await structured_llm.ainvoke([HumanMessage(content=prompt)])
-            return schema.model_validate(result)
+            validated = schema.model_validate(result)
+            _dump_structured_trace(prompt, schema, validated)
+            return validated
         except Exception as exc:
             last_error = exc
             if _is_rate_limit_error(exc) and attempt < max_attempts - 1:
@@ -135,7 +150,9 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
                 raw = await llm.ainvoke([HumanMessage(content=prompt)])
                 content = raw.content if isinstance(raw.content, str) else str(raw.content)
                 parsed = json.loads(_extract_json_text(content))
-                return schema.model_validate(parsed)
+                validated = schema.model_validate(parsed)
+                _dump_structured_trace(prompt, schema, validated)
+                return validated
             except Exception as fallback_exc:
                 last_error = fallback_exc
                 if _is_rate_limit_error(fallback_exc) and attempt < max_attempts - 1:

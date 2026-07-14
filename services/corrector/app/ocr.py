@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from app.llm import get_ocr_config
 from app.prompts import ANSWER_SHEET_OCR_PROMPT, OCR_PROMPT
 from app.schemas import OcrAggregate, OcrFileResult, OcrResult, UploadFileMeta
+from app.trace import get_trace_label, write_trace
 from app.utils import dedupe_text
 
 logger = logging.getLogger(__name__)
@@ -227,7 +228,20 @@ async def ocr_single_file(
                     continue
 
                 response.raise_for_status()
-                return _parse_ocr_response(response.json())
+                result = _parse_ocr_response(response.json())
+                write_trace(
+                    "ocr",
+                    prompt=_prompt_for_document_type(document_type),
+                    response={
+                        "filename": file.filename,
+                        "documentType": document_type,
+                        "text": result.text,
+                        "latex": result.latex,
+                        "confidence": result.confidence,
+                    },
+                    label=get_trace_label() or f"ocr_{file.filename}",
+                )
+                return result
             except httpx.HTTPStatusError as exc:
                 last_error = exc
                 status = exc.response.status_code

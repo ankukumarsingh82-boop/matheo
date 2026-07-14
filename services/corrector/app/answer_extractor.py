@@ -4,6 +4,7 @@ import json
 
 from app.llm import structured
 from app.schemas import AnswerExtractResult, ExtractedQuestion
+from app.trace import get_trace_label, trace_label
 from app.utils import format_prompt_template, normalize_extraction
 
 ANSWER_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths answer sheet into per-question student work.
@@ -84,7 +85,8 @@ async def extract_answers(
         slice_hints=slice_hints or "(none)",
         answer_sheet_ocr=answer_sheet_ocr,
     )
-    result = await structured(prompt, AnswerExtractResult)
+    with trace_label(get_trace_label() or "extract"):
+        result = await structured(prompt, AnswerExtractResult)
 
     normalized_items = []
     for item in result.items:

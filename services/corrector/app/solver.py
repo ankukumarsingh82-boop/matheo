@@ -13,6 +13,7 @@ import os
 from app.llm import structured
 from app.prompts import SOLVER_PROMPT
 from app.schemas import ModelSolution, QuestionOnlySetup, QuestionSolution
+from app.trace import trace_label
 from app.utils import format_prompt_template, format_question_text, normalize_question_number
 
 logger = logging.getLogger(__name__)
@@ -42,7 +43,8 @@ async def _solve_one(
     )
     async with semaphore:
         try:
-            solution = await structured(prompt, QuestionSolution)
+            with trace_label(f"solve_q{question.questionNumber}"):
+                solution = await structured(prompt, QuestionSolution)
         except Exception:
             logger.exception("solver failed for question %s", question.questionNumber)
             return None

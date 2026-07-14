@@ -16,6 +16,7 @@ from app.schemas import (
     MatchedQuestionAnswer,
     QuestionSolution,
 )
+from app.trace import trace_label
 from app.utils import format_prompt_template
 
 EVIDENCE_PROMPT_VERSION = os.getenv("CORRECTOR_EVIDENCE_PROMPT_VERSION", "corrector-evidence@1")
@@ -314,7 +315,8 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
         evidence_model_version=EVIDENCE_MODEL_VERSION,
         evidence_prompt_version=EVIDENCE_PROMPT_VERSION,
     )
-    result = await structured(prompt, AiMarkingResult)
+    with trace_label(f"mark_q{item.questionNumber}"):
+        result = await structured(prompt, AiMarkingResult)
     result.awardedMarks = max(0.0, min(float(result.awardedMarks), item.maxMarks))
     result.totalMarks = item.maxMarks
     result = _ensure_evidence(result, item)
