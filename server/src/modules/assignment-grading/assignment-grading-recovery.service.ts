@@ -31,6 +31,11 @@ export class AssignmentGradingRecoveryService implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
+    if ((process.env.SKIP_GRADING_RECOVERY || '').toLowerCase() === 'true') {
+      this.logger.log('SKIP_GRADING_RECOVERY=true — boot recovery disabled');
+      return;
+    }
+
     const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS);
     const candidates = await this.prisma.assignmentSubmission.findMany({
       where: {
@@ -108,18 +113,9 @@ export class AssignmentGradingRecoveryService implements OnModuleInit {
         studentId: submission.studentId,
       };
 
-      if (this.inlineGrading) {
-        // Fire-and-forget so recovery concurrency slots are not held for full corrector RTTs.
-        setImmediate(() => {
-          void this.grading.gradeSubmission(payload).catch((error) => {
-            this.logger.warn(
-              `Inline recovery grading failed for ${submission.id}: ${(error as Error).message}`,
-            );
-          });
-        });
-      } else {
-        this.gradingQueue.enqueueSubmissionGrading(payload);
-      }
+      // Always go through the queue service so INLINE/REDIS_MOCK uses the
+      // shared concurrency semaphore (direct gradeSubmission bypassed the cap).
+      this.gradingQueue.enqueueSubmissionGrading(payload);
     } catch (error) {
       this.logger.warn(
         `Could not recover grading for ${submission.id}: ${(error as Error).message}`,

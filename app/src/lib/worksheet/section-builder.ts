@@ -5,28 +5,30 @@ import type {
   WorksheetSection,
 } from './worksheet-document';
 
+const DEFAULT_MARKS_PER_QUESTION = 5;
+
 const SECTION_CONFIG: Record<
   WorksheetQuestionType,
   { label: string; marksPerQuestion: number; order: number }
 > = {
   mcq: {
     label: 'Section A — Multiple Choice Questions',
-    marksPerQuestion: 1,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 0,
   },
   short_answer: {
     label: 'Section B — Short Answer Questions',
-    marksPerQuestion: 2,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 1,
   },
   long_answer: {
     label: 'Section C — Long Answer Questions',
-    marksPerQuestion: 3,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 2,
   },
   case_study: {
     label: 'Section C — Long Answer Questions',
-    marksPerQuestion: 3,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 2,
   },
 };

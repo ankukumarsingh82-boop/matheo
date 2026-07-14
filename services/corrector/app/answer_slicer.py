@@ -78,13 +78,19 @@ def answers_from_slices_when_ready(
     slices: dict[str, str],
     questions: list[ExtractedQuestion],
 ) -> list[ExtractedStudentAnswer] | None:
-    """Build per-question answers from OCR slices when headers are clear enough to skip LLM split."""
+    """Build per-question answers from OCR slices only when every question is covered.
+
+    Partial coverage used to skip the LLM splitter and mark missing questions as
+    "no attempt" with 0% confidence (e.g. Q4/Q5 blank while Q1–Q3/Q6 sliced).
+    Require full coverage before taking this fast path; otherwise fall through to
+    LLM extraction and merge with whatever slices we have.
+    """
     if not questions:
         return None
     keys = [normalize_question_number(q.questionNumber) for q in questions]
     covered = sum(1 for key in keys if slices.get(key, "").strip())
-    min_required = len(keys) if len(keys) <= 4 else max(2, int(len(keys) * 0.75))
-    if covered < min_required:
+    # Only skip LLM when every known question has a non-empty OCR header slice.
+    if covered < len(keys):
         return None
 
     items: list[ExtractedStudentAnswer] = []

@@ -634,6 +634,26 @@ def format_question_text(passage: str | None, question: str | None) -> str:
     return "\n\n".join(parts)
 
 
+def format_prompt_template(template: str, **fields: object) -> str:
+    """Substitute `{field}` placeholders without interpreting other braces (LaTeX/OCR).
+
+    Prefer this over str.format() for prompts that embed math/OCR text. Templates
+    that still use ``{{`` / ``}}`` for literal braces (str.format style) are
+    normalized to single braces before values are inserted, so OCR/LaTeX braces
+    in field values are preserved exactly.
+    """
+    tokens: dict[str, str] = {}
+    rendered = template
+    for key, value in fields.items():
+        token = f"__PROMPT_FIELD_{key}__"
+        tokens[token] = str(value if value is not None else "")
+        rendered = rendered.replace("{" + key + "}", token)
+    rendered = rendered.replace("{{", "{").replace("}}", "}")
+    for token, value in tokens.items():
+        rendered = rendered.replace(token, value)
+    return rendered
+
+
 def validate_question_only_setup(setup: QuestionOnlySetup) -> None:
     if not setup.questions:
         raise ValueError("At least one question is required")

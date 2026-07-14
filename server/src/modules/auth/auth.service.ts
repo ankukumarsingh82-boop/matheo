@@ -799,9 +799,13 @@ export class AuthService {
   }
 
   private refreshTokenFingerprint(ctx: AuthRequestContext) {
-    return createHash('sha256')
-      .update(`${ctx.deviceId?.trim() ?? ''}|${ctx.ua?.trim().toLowerCase() ?? ''}`)
-      .digest('hex');
+    // Prefer stable device id when present so login (Node prefetch) and refresh (k6/SPA)
+    // can share a session across different User-Agent strings.
+    const deviceId = ctx.deviceId?.trim() ?? '';
+    const material = deviceId
+      ? `device:${deviceId}`
+      : `ua:${ctx.ua?.trim().toLowerCase() ?? ''}`;
+    return createHash('sha256').update(material).digest('hex');
   }
 
   private googleProfileName(payload: any, email: string) {

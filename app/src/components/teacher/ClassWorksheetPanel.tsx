@@ -158,7 +158,7 @@ function assessmentQuestionToWorksheetQuestion(question: MathHelperAssessmentQue
     questionRef: question.questionId || null,
     prompt: question.body,
     answer: question.answer ?? null,
-    marks: question.questionType === 'MCQ' ? 1 : 2,
+    marks: 5,
     sourceLabel: question.source || question.chapterCode || null,
     options: question.options?.length ? { choices: question.options } : null,
     solution: question.solution ?? null,

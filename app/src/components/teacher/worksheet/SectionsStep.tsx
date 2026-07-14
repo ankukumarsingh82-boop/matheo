@@ -41,7 +41,7 @@ export default function SectionsStep({
         label: nextSectionLabel(sections, questionType),
         questionType,
         questionCount: 5,
-        marksPerQuestion: 1,
+        marksPerQuestion: 5,
       },
     ]);
   };
