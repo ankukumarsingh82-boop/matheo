@@ -36,7 +36,7 @@ export function GradeAssistStepMarks({ questions, onBack, onComplete }: GradeAss
         <div>
           <h2>Step 2 — Set max marks</h2>
           <p className="teacher-muted">
-            Defaults are 1 mark for MCQs and 5 for other questions. Adjust any row before grading.
+            Defaults are 5 marks per question. Adjust any row before grading.
           </p>
         </div>
         <strong>{totalMarks} total marks</strong>

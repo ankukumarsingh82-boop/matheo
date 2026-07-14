@@ -20,43 +20,45 @@ export type WorksheetSectionMeta = {
   sectionPoints: number;
 };
 
+const DEFAULT_MARKS_PER_QUESTION = 5;
+
 const SECTION_CONFIG: Record<
   string,
   { label: string; marksPerQuestion: number; order: number; matheoType: string }
 > = {
   mcq: {
     label: 'Section A — Multiple Choice Questions',
-    marksPerQuestion: 1,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 0,
     matheoType: 'mcq',
   },
   short_answer: {
     label: 'Section B — Short Answer Questions',
-    marksPerQuestion: 2,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 1,
     matheoType: 'short',
   },
   very_short: {
     label: 'Section B — Very Short Answer Questions',
-    marksPerQuestion: 1,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 1,
     matheoType: 'very_short',
   },
   long_answer: {
     label: 'Section C — Long Answer Questions',
-    marksPerQuestion: 3,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 2,
     matheoType: 'long',
   },
   long: {
     label: 'Section D — Long Answer Questions',
-    marksPerQuestion: 5,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 2,
     matheoType: 'long',
   },
   case_study: {
     label: 'Section C — Case Study Questions',
-    marksPerQuestion: 3,
+    marksPerQuestion: DEFAULT_MARKS_PER_QUESTION,
     order: 2,
     matheoType: 'case_study',
   },

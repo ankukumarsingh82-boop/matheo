@@ -6,6 +6,10 @@
  * This script spaces logins so you do not get 429s, then writes tokens.json
  * for k6 to consume (so the load test itself does not burn the login budget).
  *
+ * IMPORTANT: Each login sends X-Device-Id matching what k6 will use on refresh
+ * (`loadtest-k6-vu-N` / `loadtest-k6-teacher`). Refresh fingerprints include
+ * deviceId; mismatched device ids cause 401 refresh storms.
+ *
  * Usage:
  *   BASE_URL=https://<fqdn>/api/v1 LOADTEST_PASSWORD='...' node scripts/loadtest/prefetch-tokens.cjs
  */
@@ -23,14 +27,27 @@ function studentEmail(index) {
   return `loadtest.student.${String(index + 1).padStart(2, '0')}@vedora.load`;
 }
 
+function studentDeviceId(index) {
+  // k6 VU ids are 1-based and map to students[0].. via (vu-1) % length
+  return `loadtest-k6-vu-${index + 1}`;
+}
+
+function teacherDeviceId() {
+  return 'loadtest-k6-teacher';
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function login(email) {
+async function login(email, deviceId) {
   const res = await fetch(`${baseUrl}/auth/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Device-Id': deviceId,
+    },
     body: JSON.stringify({ email, password }),
   });
   const body = await res.json().catch(() => ({}));
@@ -44,6 +61,7 @@ async function login(email) {
   }
   return {
     email,
+    deviceId,
     accessToken: data.accessToken,
     refreshToken: data.refreshToken ?? null,
   };
@@ -56,16 +74,18 @@ async function main() {
   const students = [];
   for (let i = 0; i < studentCount; i += 1) {
     const email = studentEmail(i);
-    process.stdout.write(`  [${i + 1}/${studentCount}] ${email} ... `);
-    const row = await login(email);
+    const deviceId = studentDeviceId(i);
+    process.stdout.write(`  [${i + 1}/${studentCount}] ${email} (${deviceId}) ... `);
+    const row = await login(email, deviceId);
     students.push(row);
     console.log('ok');
     if (i < studentCount - 1) await sleep(gapMs);
   }
 
   await sleep(gapMs);
-  process.stdout.write(`  teacher ${teacherEmail} ... `);
-  const teacher = await login(teacherEmail);
+  const teacherDevice = teacherDeviceId();
+  process.stdout.write(`  teacher ${teacherEmail} (${teacherDevice}) ... `);
+  const teacher = await login(teacherEmail, teacherDevice);
   console.log('ok');
 
   const payload = {

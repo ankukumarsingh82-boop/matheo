@@ -15,12 +15,38 @@ export class AssignmentGradingQueueService {
   private readonly logger = new Logger(AssignmentGradingQueueService.name);
   private readonly inlineGrading =
     process.env.INLINE_ASSIGNMENT_GRADING === 'true' || process.env.REDIS_MOCK === 'true';
+  /** Cap parallel inline grading (REDIS_MOCK / INLINE) so AOAI is not slammed. */
+  private readonly inlineConcurrency = Math.max(
+    1,
+    Number(process.env.ASSIGNMENT_GRADING_CONCURRENCY ?? 1) || 1,
+  );
+  private inlineActive = 0;
+  private readonly inlineWaiters: Array<() => void> = [];
 
   constructor(
     @Optional() @InjectQueue(ASSIGNMENT_GRADING_QUEUE) private readonly queue: Queue | null,
     private readonly grading: AssignmentGradingService,
     private readonly prisma: PrismaService,
   ) {}
+
+  private async acquireInlineSlot(): Promise<void> {
+    if (this.inlineActive < this.inlineConcurrency) {
+      this.inlineActive += 1;
+      return;
+    }
+    await new Promise<void>((resolve) => {
+      this.inlineWaiters.push(() => {
+        this.inlineActive += 1;
+        resolve();
+      });
+    });
+  }
+
+  private releaseInlineSlot(): void {
+    this.inlineActive = Math.max(0, this.inlineActive - 1);
+    const next = this.inlineWaiters.shift();
+    if (next) next();
+  }
 
   /**
    * Schedule grading without blocking the student's submit HTTP response.
@@ -30,11 +56,21 @@ export class AssignmentGradingQueueService {
   enqueueSubmissionGrading(payload: GradeSubmissionPayload): void {
     if (this.inlineGrading || !this.queue) {
       setImmediate(() => {
-        void this.grading.gradeSubmission(payload).catch((error: Error) => {
-          this.logger.error(`Inline grading failed for ${payload.submissionId}: ${error.message}`);
-        });
+        void (async () => {
+          await this.acquireInlineSlot();
+          try {
+            await this.grading.gradeSubmission(payload);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            this.logger.error(`Inline grading failed for ${payload.submissionId}: ${message}`);
+          } finally {
+            this.releaseInlineSlot();
+          }
+        })();
       });
-      this.logger.log(`Scheduled inline grading for submission ${payload.submissionId}`);
+      this.logger.log(
+        `Scheduled inline grading for submission ${payload.submissionId} (cap=${this.inlineConcurrency})`,
+      );
       return;
     }
 

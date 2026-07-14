@@ -7,8 +7,8 @@ export function inferQuestionType(question: GradeAssistExtractedQuestion): strin
   return 'short_answer';
 }
 
-export function defaultMaxMarks(question: GradeAssistExtractedQuestion): number {
-  return inferQuestionType(question) === 'mcq' ? 1 : 5;
+export function defaultMaxMarks(_question: GradeAssistExtractedQuestion): number {
+  return 5;
 }
 
 export function buildDefaultMarks(questions: GradeAssistExtractedQuestion[]): GradeAssistMarkRow[] {

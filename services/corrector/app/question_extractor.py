@@ -8,6 +8,7 @@ from app.llm import structured
 from app.prompts import QUESTION_EXTRACT_PROMPT, VALIDATION_PROMPT
 from app.schemas import ExtractedQuestion, QuestionExtractResult
 from app.utils import (
+    format_prompt_template,
     is_title_or_header_question,
     normalize_question_text,
     prepare_question_paper_ocr_for_extraction,
@@ -29,7 +30,8 @@ async def validate_extracted_questions(
         [item.model_dump() for item in items],
         ensure_ascii=False,
     )
-    prompt = VALIDATION_PROMPT.format(
+    prompt = format_prompt_template(
+        VALIDATION_PROMPT,
         question_paper_ocr=question_paper_ocr,
         extracted_json=extracted_json,
     )
@@ -58,7 +60,10 @@ async def validate_extracted_questions(
 
 async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
     cleaned_ocr = prepare_question_paper_ocr_for_extraction(question_paper_ocr)
-    prompt = QUESTION_EXTRACT_PROMPT.format(question_paper_ocr=cleaned_ocr)
+    prompt = format_prompt_template(
+        QUESTION_EXTRACT_PROMPT,
+        question_paper_ocr=cleaned_ocr,
+    )
     result = await structured(prompt, QuestionExtractResult)
 
     for item in result.items:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from app.llm import structured
 from app.schemas import AiMarkingResult, MatchedQuestionAnswer
+from app.utils import format_prompt_template
 
 
 AI_MARKING_PROMPT = """You are an expert CBSE/NCERT mathematics examiner marking a student's answer.
@@ -78,7 +79,8 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
     if not student_work and item.ocrSliceText:
         student_work = item.ocrSliceText.strip()
 
-    prompt = AI_MARKING_PROMPT.format(
+    prompt = format_prompt_template(
+        AI_MARKING_PROMPT,
         max_marks=item.maxMarks,
         question_number=item.questionNumber,
         question=item.question,
