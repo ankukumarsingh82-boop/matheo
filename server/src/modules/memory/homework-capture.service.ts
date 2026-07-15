@@ -1,43 +1,46 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
-  ErrorCode,
   ErrorType,
   GradeLevel,
   Prisma,
   SessionContext,
 } from '@prisma/client';
+import {
+  EVIDENCE_PROMPT_VERSION,
+  EVIDENCE_SCHEMA_VERSION,
+  HOMEWORK_EVIDENCE_TYPES,
+} from '../../common/constants/evidence-dimensions.constants';
+import { MEMORY_SCHEMA_VERSIONS } from '../../common/constants/memory-schema.constants';
 import { ConceptResolverService } from '../../common/curriculum/concept-resolver.service';
-import { difficultyFromLevel } from '../assessments/assessment.util';
 import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
-import { MASTERY_MODEL_VERSIONS } from '../../common/constants/memory-schema.constants';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { difficultyFromLevel } from '../assessments/assessment.util';
+import { LearningCaptureOrchestrator } from './learning-capture.orchestrator';
+import {
+  ATTEMPT_OBSERVATION_SCHEMA,
+  homeworkEvidenceSignal,
+  wrapAnswerCopyMetadata,
+} from './memory-capture.util';
 import { versionedPayload } from './memory-payload.util';
 import {
-  homeworkEvidenceSignal,
-  inferHomeworkErrorCodes,
-  wrapHomeworkMarking,
-  wrapAnswerCopyMetadata,
-  ATTEMPT_OBSERVATION_SCHEMA,
-} from './memory-capture.util';
-import { LearningCaptureOrchestrator } from './learning-capture.orchestrator';
+  buildHomeworkEvidenceObservations,
+  deriveBehavioralFromSubmission,
+  mapMisconceptionsToErrorCodes,
+  wrapHomeworkEvidenceEnvelope,
+  type CorrectorEvidenceBlock,
+  type HomeworkMarkingWithEvidence,
+} from './homework-evidence.mapper';
 
 type GradedQuestionItem = {
   questionNumber: string;
   question: string;
-  marking: {
-    awardedMarks: number;
-    totalMarks: number;
-    markingRationale?: string | null;
-    overallFeedback?: string | null;
-    strengths?: string[] | null;
-    conceptualWeaknesses?: Array<{ area?: string; severity?: string }> | null;
-    improvementFocus?: string | null;
-  };
+  marking: HomeworkMarkingWithEvidence;
   extracted: {
     studentAnswer?: string | null;
     studentWork?: string | null;
     extractionConfidence?: number | null;
+    hasStudentWork?: boolean;
   };
 };
 
@@ -60,10 +63,14 @@ export class HomeworkCaptureService {
     chapterLabel?: string | null;
     gradeLevel?: GradeLevel | null;
     items: GradedQuestionItem[];
-    questionByNumber: Map<string, { id: string; prompt: string; answer: string | null; marks: number | null; metadata?: unknown }>;
+    questionByNumber: Map<
+      string,
+      { id: string; prompt: string; answer: string | null; marks: number | null; metadata?: unknown }
+    >;
     answerCopies?: Array<{ id: string; metadata?: unknown }>;
   }) {
     try {
+      // Cascade deletes StudentEvidenceObservation via Attempt relation.
       await this.prisma.attempt.deleteMany({
         where: { assignmentSubmissionId: input.submissionId },
       });
@@ -71,6 +78,19 @@ export class HomeworkCaptureService {
       const user = await this.prisma.user.findUnique({
         where: { id: input.studentId },
         select: { tenantId: true },
+      });
+
+      const submission = await this.prisma.assignmentSubmission.findUnique({
+        where: { id: input.submissionId },
+        select: {
+          id: true,
+          submittedAt: true,
+          firstSubmittedAt: true,
+          resubmitCount: true,
+          status: true,
+          reopenedAfterReturn: true,
+          assignment: { select: { dueAt: true } },
+        },
       });
 
       await this.orchestrator.captureStudentLearningEvent({
@@ -84,6 +104,7 @@ export class HomeworkCaptureService {
         rawPayload: versionedPayload('learningEventPayload', {
           assignmentTitle: input.assignmentTitle,
           questionCount: input.items.length,
+          evidenceSchemaVersion: EVIDENCE_SCHEMA_VERSION,
         }),
       });
 
@@ -93,11 +114,46 @@ export class HomeworkCaptureService {
 
         const maxMarks = item.marking.totalMarks || worksheetQuestion.marks || 1;
         const awardedMarks = item.marking.awardedMarks ?? 0;
-        const performanceRatio = maxMarks > 0 ? Math.max(0, Math.min(1, awardedMarks / maxMarks)) : 0;
+        const performanceRatio =
+          maxMarks > 0 ? Math.max(0, Math.min(1, awardedMarks / maxMarks)) : 0;
         const isCorrect = performanceRatio >= 0.85;
         const extractionConfidence = item.extracted.extractionConfidence ?? null;
-        const errorCodes = inferHomeworkErrorCodes(item.marking.conceptualWeaknesses ?? undefined);
+        const hasStudentWork =
+          item.extracted.hasStudentWork ??
+          !!(item.extracted.studentWork?.trim() || item.extracted.studentAnswer?.trim());
+
+        const errorCodes = mapMisconceptionsToErrorCodes(
+          item.marking.evidence?.misconceptions,
+          item.marking.conceptualWeaknesses,
+        );
+
         const conceptIds = await this.resolveConceptIds(input, worksheetQuestion, item);
+        const conceptLabel = conceptIds.length
+          ? (
+              await this.prisma.concept.findUnique({
+                where: { id: conceptIds[0] },
+                select: { name: true, code: true },
+              })
+            )?.name ?? null
+          : null;
+
+        const prior = await this.loadPriorHomeworkSignals({
+          userId: input.studentId,
+          conceptId: conceptIds[0] ?? null,
+          excludeSubmissionId: input.submissionId,
+        });
+
+        const behavioral = deriveBehavioralFromSubmission({
+          dueAt: submission?.assignment.dueAt ?? null,
+          submittedAt: submission?.submittedAt ?? null,
+          resubmitCount: submission?.resubmitCount ?? 0,
+          status: submission?.status ?? null,
+          reopenedAfterReturn: submission?.reopenedAfterReturn ?? false,
+          priorPerformanceRatio: prior.performanceRatio,
+          currentPerformanceRatio: performanceRatio,
+          priorErrorCodes: prior.errorCodes,
+          currentErrorCodes: errorCodes,
+        });
 
         const problemId = await this.materializeHomeworkProblem({
           userId: input.studentId,
@@ -109,36 +165,35 @@ export class HomeworkCaptureService {
           conceptIds,
         });
 
-        const observationPayload = wrapHomeworkMarking({
+        const observationRows = buildHomeworkEvidenceObservations({
+          marking: item.marking,
+          extractionConfidence,
+          performanceRatio,
+          hasStudentWork,
+          chapterLabel: input.chapterLabel,
+          conceptLabel,
+          behavioral,
+        });
+
+        const observationPayload = wrapHomeworkEvidenceEnvelope({
           questionNumber: item.questionNumber,
           awardedMarks,
           maxMarks,
+          finalAnswerCorrect: item.marking.finalAnswerCorrect ?? null,
           markingRationale: item.marking.markingRationale ?? null,
           overallFeedback: item.marking.overallFeedback ?? null,
           strengths: item.marking.strengths ?? [],
           conceptualWeaknesses: item.marking.conceptualWeaknesses ?? [],
           improvementFocus: item.marking.improvementFocus ?? null,
-          modelVersion: MASTERY_MODEL_VERSIONS.conceptTrajectory,
+          evidence: (item.marking.evidence ?? null) as CorrectorEvidenceBlock | null,
+          behavioral,
+          observations: observationRows,
+          extractionConfidence,
+          performanceRatio,
         });
 
-        const attempt = await this.prisma.attempt.upsert({
-          where: {
-            assignmentSubmissionId_worksheetQuestionId: {
-              assignmentSubmissionId: input.submissionId,
-              worksheetQuestionId: worksheetQuestion.id,
-            },
-          },
-          update: {
-            answer: item.extracted.studentWork ?? item.extracted.studentAnswer ?? '',
-            isCorrect,
-            performanceRatio,
-            extractionConfidence,
-            observationSchemaVersion: ATTEMPT_OBSERVATION_SCHEMA,
-            observationPayload: observationPayload as Prisma.InputJsonValue,
-            errorCodes,
-            durationSec: 0,
-          },
-          create: {
+        const attempt = await this.prisma.attempt.create({
+          data: {
             userId: input.studentId,
             problemId,
             tenantId: user?.tenantId ?? null,
@@ -164,9 +219,37 @@ export class HomeworkCaptureService {
           data: {
             attemptId: attempt.id,
             markingSchemaVersion: observationPayload.schemaVersion,
+            // Keep full marking + evidence envelope (not a lossy subset).
             marking: observationPayload as unknown as Prisma.InputJsonValue,
           },
         });
+
+        await this.prisma.studentEvidenceObservation.deleteMany({
+          where: { attemptId: attempt.id },
+        });
+        if (observationRows.length) {
+          await this.prisma.studentEvidenceObservation.createMany({
+            data: observationRows.map((row) => ({
+              userId: input.studentId,
+              attemptId: attempt.id,
+              submissionId: input.submissionId,
+              worksheetQuestionId: worksheetQuestion.id,
+              conceptId: conceptIds[0] ?? null,
+              family: row.family,
+              dimension: row.dimension,
+              value: row.value,
+              score: row.score ?? null,
+              confidence: row.confidence ?? 0.5,
+              evidenceRefs: row.evidenceRefs
+                ? (row.evidenceRefs as Prisma.InputJsonValue)
+                : undefined,
+              rawNote: row.rawNote ?? null,
+              schemaVersion: MEMORY_SCHEMA_VERSIONS.studentEvidenceObservation,
+              modelVersion: observationPayload.modelVersion as string,
+              promptVersion: EVIDENCE_PROMPT_VERSION,
+            })),
+          });
+        }
 
         if (!isCorrect && errorCodes.length) {
           await this.prisma.wrongNote.upsert({
@@ -193,17 +276,7 @@ export class HomeworkCaptureService {
           item.marking.markingRationale?.trim() ||
           `Homework Q${item.questionNumber}: ${Math.round(performanceRatio * 100)}% (${awardedMarks}/${maxMarks}).`;
 
-        const embeddings: Array<{ content: string; chunkType: string }> = [];
-        for (const weakness of item.marking.conceptualWeaknesses ?? []) {
-          const text = [weakness.area, weakness.severity].filter(Boolean).join(' — ');
-          if (text.length > 12) embeddings.push({ content: text, chunkType: 'homework_diagnosis' });
-        }
-        if (item.marking.improvementFocus && item.marking.improvementFocus.length > 12) {
-          embeddings.push({ content: item.marking.improvementFocus, chunkType: 'homework_diagnosis' });
-        }
-        for (const strength of item.marking.strengths ?? []) {
-          if (strength.length > 12) embeddings.push({ content: strength, chunkType: 'homework_strength' });
-        }
+        const embeddings = this.buildEmbeddings(item, observationRows);
 
         const { event } = await this.orchestrator.captureStudentLearningEvent({
           userId: input.studentId,
@@ -222,17 +295,19 @@ export class HomeworkCaptureService {
             extractionConfidence,
             awardedMarks,
             maxMarks,
+            evidenceSchemaVersion: EVIDENCE_SCHEMA_VERSION,
+            observationCount: observationRows.length,
           }),
           structured: {
             evidence: conceptIds.map((conceptId) => ({
               userId: input.studentId,
               conceptId,
-              evidenceType: 'homework_graded',
+              evidenceType: HOMEWORK_EVIDENCE_TYPES.homeworkGraded,
               signal: signal as 'supports_mastery' | 'supports_weakness' | 'neutral',
               summary,
               sourceEntityType: 'attempt',
               sourceEntityId: attempt.id,
-              metadata: observationPayload,
+              metadata: observationPayload as Record<string, unknown>,
             })),
             embedding: embeddings[0]
               ? {
@@ -244,6 +319,54 @@ export class HomeworkCaptureService {
           },
         });
 
+        // Dimension rollups for strongest weakness / strength dimensions.
+        const rollups = this.selectDimensionRollups(observationRows);
+        for (const rollup of rollups) {
+          for (const conceptId of conceptIds.slice(0, 1)) {
+            await this.orchestrator.captureStudentLearningEvent({
+              userId: input.studentId,
+              source: 'homework',
+              eventType: 'homework.evidence_extracted',
+              entityType: 'attempt',
+              entityId: attempt.id,
+              conceptId,
+              tenantId: user?.tenantId ?? null,
+              idempotencyKey: `homework-ev:${attempt.id}:${rollup.dimension}`,
+              rawPayload: versionedPayload('learningEventPayload', {
+                family: rollup.family,
+                dimension: rollup.dimension,
+                value: rollup.value,
+                confidence: rollup.confidence,
+                promptVersion: EVIDENCE_PROMPT_VERSION,
+              }),
+              structured: {
+                evidence: {
+                  userId: input.studentId,
+                  conceptId,
+                  evidenceType: HOMEWORK_EVIDENCE_TYPES.homeworkDimensionRollup,
+                  signal:
+                    rollup.value === 'incorrect' || rollup.value === 'low'
+                      ? 'supports_weakness'
+                      : rollup.value === 'correct' || rollup.value === 'high'
+                        ? 'supports_mastery'
+                        : 'neutral',
+                  summary: `${rollup.dimension}=${rollup.value}`,
+                  sourceEntityType: 'attempt',
+                  sourceEntityId: attempt.id,
+                  weight: 0.5,
+                  metadata: {
+                    family: rollup.family,
+                    dimension: rollup.dimension,
+                    value: rollup.value,
+                    confidence: rollup.confidence,
+                    rawNote: rollup.rawNote,
+                  },
+                },
+              },
+            });
+          }
+        }
+
         for (const extra of embeddings.slice(1)) {
           await this.orchestrator.captureStudentLearningEvent({
             userId: input.studentId,
@@ -254,7 +377,11 @@ export class HomeworkCaptureService {
             conceptId: conceptIds[0] ?? null,
             rawPayload: versionedPayload('learningEventPayload', { chunkType: extra.chunkType }),
             structured: {
-              embedding: { content: extra.content, chunkType: extra.chunkType, conceptId: conceptIds[0] ?? null },
+              embedding: {
+                content: extra.content,
+                chunkType: extra.chunkType,
+                conceptId: conceptIds[0] ?? null,
+              },
             },
             idempotencyKey: `homework-embed:${attempt.id}:${extra.chunkType}:${extra.content.slice(0, 32)}`,
           });
@@ -280,6 +407,75 @@ export class HomeworkCaptureService {
     } catch (err) {
       this.logger.error(`Homework capture failed for ${input.submissionId}: ${(err as Error).message}`);
     }
+  }
+
+  private buildEmbeddings(
+    item: GradedQuestionItem,
+    observationRows: Array<{ family: string; dimension: string; value: string; rawNote?: string | null }>,
+  ) {
+    const embeddings: Array<{ content: string; chunkType: string }> = [];
+    for (const weakness of item.marking.conceptualWeaknesses ?? []) {
+      const text = [weakness.area, weakness.description, weakness.severity].filter(Boolean).join(' — ');
+      if (text.length > 12) embeddings.push({ content: text, chunkType: 'homework_diagnosis' });
+    }
+    if (item.marking.improvementFocus && item.marking.improvementFocus.length > 12) {
+      embeddings.push({ content: item.marking.improvementFocus, chunkType: 'homework_diagnosis' });
+    }
+    for (const strength of item.marking.strengths ?? []) {
+      if (strength.length > 12) embeddings.push({ content: strength, chunkType: 'homework_strength' });
+    }
+    for (const row of observationRows.filter((r) => r.family === 'reasoning' && r.rawNote).slice(0, 2)) {
+      const text = `${row.dimension}: ${row.value} — ${row.rawNote}`;
+      if (text.length > 12) embeddings.push({ content: text, chunkType: 'homework_diagnosis' });
+    }
+    return embeddings;
+  }
+
+  private selectDimensionRollups(
+    rows: Array<{
+      family: string;
+      dimension: string;
+      value: string;
+      confidence?: number | null;
+      rawNote?: string | null;
+    }>,
+  ) {
+    const reasoning = rows.filter((r) => r.family === 'reasoning' && r.value !== 'unknown');
+    const weak = reasoning
+      .filter((r) => r.value === 'incorrect' || r.value === 'low' || r.value === 'partial')
+      .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
+      .slice(0, 2);
+    const strong = reasoning
+      .filter((r) => r.value === 'correct' || r.value === 'high')
+      .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
+      .slice(0, 1);
+    return [...weak, ...strong];
+  }
+
+  private async loadPriorHomeworkSignals(input: {
+    userId: string;
+    conceptId: string | null;
+    excludeSubmissionId: string;
+  }) {
+    if (!input.conceptId) {
+      return { performanceRatio: null as number | null, errorCodes: [] as string[] };
+    }
+    const prior = await this.prisma.attempt.findFirst({
+      where: {
+        userId: input.userId,
+        context: SessionContext.HOMEWORK,
+        assignmentSubmissionId: { not: input.excludeSubmissionId },
+        OR: [
+          { problem: { concepts: { some: { conceptId: input.conceptId } } } },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { performanceRatio: true, errorCodes: true },
+    });
+    return {
+      performanceRatio: prior?.performanceRatio ?? null,
+      errorCodes: (prior?.errorCodes ?? []).map(String),
+    };
   }
 
   private async resolveConceptIds(

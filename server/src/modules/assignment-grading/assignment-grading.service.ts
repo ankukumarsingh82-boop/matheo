@@ -13,7 +13,7 @@ import { questionNumberForWorksheetQuestion, sanitizeGradingSetup } from './grad
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
 import { HomeworkCaptureService } from '../memory/homework-capture.service';
-import { wrapHomeworkMarking } from '../memory/memory-capture.util';
+import { wrapHomeworkEvidenceEnvelope } from '../memory/homework-evidence.mapper';
 import {
   completedGradingProgress,
   gradingProgressFromCorrectorEvent,
@@ -157,8 +157,12 @@ export class AssignmentGradingService {
               awardedMarks: item.marking.awardedMarks,
               extractedAnswer: item.extracted.studentAnswer,
               studentWork: item.extracted.studentWork,
-              marking: wrapHomeworkMarking(item.marking as Record<string, unknown>) as unknown as Prisma.InputJsonValue,
-              markingSchemaVersion: wrapHomeworkMarking({}).schemaVersion,
+              marking: wrapHomeworkEvidenceEnvelope({
+                ...(item.marking as Record<string, unknown>),
+                extractionConfidence: item.extracted.extractionConfidence ?? null,
+                hasStudentWork: item.extracted.hasStudentWork,
+              }) as unknown as Prisma.InputJsonValue,
+              markingSchemaVersion: wrapHomeworkEvidenceEnvelope({}).schemaVersion,
               confidence: item.extracted.extractionConfidence ?? null,
               needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
             },
@@ -203,7 +207,10 @@ export class AssignmentGradingService {
           questionNumber: questionNumberMap.get(item.questionNumber) ?? item.questionNumber,
           question: item.question,
           marking: item.marking,
-          extracted: item.extracted,
+          extracted: {
+            ...item.extracted,
+            hasStudentWork: item.extracted.hasStudentWork,
+          },
         })),
         questionByNumber,
         answerCopies: submission.answerCopies.map((c) => ({ id: c.id, metadata: c.metadata })),

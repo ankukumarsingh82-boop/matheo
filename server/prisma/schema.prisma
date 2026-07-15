@@ -468,6 +468,7 @@ model User {
   studentPreferences      StudentPreference[]
   memorySummaries         MemorySummary[]
   studentMemoryChunks     StudentMemoryChunk[]
+  evidenceObservations    StudentEvidenceObservation[]
 
   @@index([examDate])
   @@index([deletedAt])
@@ -697,6 +698,7 @@ model Attempt {
   llmAnalysisLogs    LLMAnalysisLog[]
   answerCopies       StudentAnswerCopy[]
   questionGrades     AssignmentQuestionGrade[]
+  evidenceObservations StudentEvidenceObservation[]
 
   @@index([userId, createdAt])
   @@index([userId, problemId])
@@ -1579,6 +1581,12 @@ model AssignmentSubmission {
   releasedToStudentAt DateTime?
   reviewedById       String?
   reviewedAt         DateTime?
+  /// First time this student submitted this assignment (survives replace-sheet resubmits).
+  firstSubmittedAt DateTime?
+  /// Number of times the student replaced/resubmitted answer sheets after the first submit.
+  resubmitCount    Int                       @default(0)
+  /// True if at least one resubmit happened after a teacher RETURNED the work.
+  reopenedAfterReturn Boolean                @default(false)
   createdAt    DateTime                   @default(now())
   updatedAt    DateTime                   @updatedAt
 
@@ -1589,10 +1597,46 @@ model AssignmentSubmission {
   answerCopies StudentAnswerCopy[]
   questionGrades AssignmentQuestionGrade[]
   attempts       Attempt[]
+  evidenceObservations StudentEvidenceObservation[]
 
   @@unique([assignmentId, studentId])
   @@index([studentId, submittedAt])
   @@index([assignmentId, status])
+}
+
+/// Universal cognitive evidence: one row per dimension per attempt/question.
+/// Raw recompute envelope remains on Attempt.observationPayload (homework-evidence@2).
+model StudentEvidenceObservation {
+  id                  String   @id @default(uuid())
+  userId              String
+  attemptId           String
+  submissionId        String?
+  worksheetQuestionId String?
+  conceptId           String?
+  family              String
+  dimension           String
+  value               String
+  score               Float?
+  confidence          Float    @default(0.5)
+  evidenceRefs        Json?
+  rawNote             String?  @db.Text
+  schemaVersion       String   @default("evidence-observation@1")
+  modelVersion        String   @default("universal-cognition@1")
+  promptVersion       String?
+  sourceEventId       String?
+  createdAt           DateTime @default(now())
+
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempt           Attempt                @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  submission        AssignmentSubmission?  @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  worksheetQuestion WorksheetQuestion?     @relation(fields: [worksheetQuestionId], references: [id], onDelete: SetNull)
+  concept           Concept?               @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dimension, createdAt])
+  @@index([attemptId])
+  @@index([submissionId])
+  @@index([family, dimension])
+  @@index([conceptId, createdAt])
 }
 
 model StudentAnswerCopy {
@@ -1692,6 +1736,7 @@ model WorksheetQuestion {
   worksheetDraft WorksheetDraft @relation(fields: [worksheetDraftId], references: [id], onDelete: Cascade)
   assignmentGrades AssignmentQuestionGrade[]
   attempts           Attempt[]
+  evidenceObservations StudentEvidenceObservation[]
 
   @@unique([worksheetDraftId, position])
   @@index([worksheetDraftId, position])
@@ -1820,6 +1865,7 @@ model Concept {
   doubtThreads        DoubtThread[]
   learningEvents      LearningEvent[]
   memoryChunks        StudentMemoryChunk[]
+  evidenceObservations StudentEvidenceObservation[]
   relationshipsFrom   ConceptRelationship[] @relation("ConceptRelFrom")
   relationshipsTo     ConceptRelationship[] @relation("ConceptRelTo")
 

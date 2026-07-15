@@ -50,6 +50,53 @@ export type CandidateMarkResult = {
         remediation?: string;
       }>;
       improvementFocus?: string;
+      evidence?: {
+        process?: {
+          stepCount?: number | null;
+          missingSteps?: string[];
+          stepSequenceCorrect?: boolean | null;
+          isComplete?: boolean | null;
+          hasStudentWork?: boolean | null;
+        };
+        dimensions?: Array<{
+          dimension: string;
+          value: string;
+          confidence?: number | null;
+          evidence?: string | null;
+          score?: number | null;
+        }>;
+        misconceptions?: Array<{
+          errorCode?: string | null;
+          area?: string | null;
+          description?: string | null;
+          severity?: 'minor' | 'moderate' | 'major' | string | null;
+          evidence?: string | null;
+        }>;
+        cognitive?: {
+          bloomLevel?: string | null;
+          conceptualUnderstanding?: string | null;
+          proceduralUnderstanding?: string | null;
+          strategyUsed?: string | null;
+          errorRecovery?: string | null;
+        };
+        presentation?: {
+          neatnessScore?: number | null;
+          notationCorrect?: boolean | null;
+          stepSeparation?: string | null;
+          overallPresentationScore?: number | null;
+          confidence?: number | null;
+        };
+        confidences?: {
+          ocr?: number | null;
+          llm?: number | null;
+          overall?: number | null;
+        };
+        provenance?: {
+          extractedBy?: string | null;
+          extractionModelVersion?: string | null;
+          promptVersion?: string | null;
+        };
+      } | null;
     };
   }>;
 };

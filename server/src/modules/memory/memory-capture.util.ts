@@ -39,6 +39,9 @@ export function wrapHomeworkMarking<T extends Record<string, unknown>>(marking: 
   return versionedMetadata('homeworkMarking', marking);
 }
 
+/** Prefer for new homework writes — full evidence@2 envelope. */
+export { wrapHomeworkEvidenceEnvelope } from './homework-evidence.mapper';
+
 export function wrapAnswerCopyMetadata<T extends Record<string, unknown>>(data: T) {
   return versionedMetadata('studentAnswerCopyMetadata', data);
 }

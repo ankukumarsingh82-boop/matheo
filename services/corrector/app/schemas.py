@@ -89,6 +89,68 @@ class ConceptualWeakness(BaseModel):
     remediation: str
 
 
+class EvidenceProcess(BaseModel):
+    stepCount: Optional[int] = None
+    missingSteps: list[str] = Field(default_factory=list)
+    stepSequenceCorrect: Optional[bool] = None
+    isComplete: Optional[bool] = None
+    hasStudentWork: Optional[bool] = None
+
+
+class EvidenceDimension(BaseModel):
+    dimension: str
+    value: str
+    confidence: float = 0.5
+    evidence: Optional[str] = None
+    score: Optional[float] = None
+
+
+class EvidenceMisconception(BaseModel):
+    errorCode: Optional[str] = None
+    area: Optional[str] = None
+    description: Optional[str] = None
+    severity: Optional[Literal["minor", "moderate", "major"]] = None
+    evidence: Optional[str] = None
+
+
+class EvidenceCognitive(BaseModel):
+    bloomLevel: Optional[str] = None
+    conceptualUnderstanding: Optional[str] = None
+    proceduralUnderstanding: Optional[str] = None
+    strategyUsed: Optional[str] = None
+    errorRecovery: Optional[str] = None
+
+
+class EvidencePresentation(BaseModel):
+    neatnessScore: Optional[float] = None
+    notationCorrect: Optional[bool] = None
+    stepSeparation: Optional[str] = None
+    overallPresentationScore: Optional[float] = None
+    confidence: Optional[float] = None
+
+
+class EvidenceConfidences(BaseModel):
+    ocr: Optional[float] = None
+    llm: Optional[float] = None
+    overall: Optional[float] = None
+
+
+class EvidenceProvenance(BaseModel):
+    extractedBy: Optional[str] = "corrector"
+    extractionModelVersion: Optional[str] = "universal-cognition@1"
+    promptVersion: Optional[str] = "corrector-evidence@1"
+
+
+class HomeworkEvidenceBlock(BaseModel):
+    process: EvidenceProcess = Field(default_factory=EvidenceProcess)
+    dimensions: list[EvidenceDimension] = Field(default_factory=list)
+    misconceptions: list[EvidenceMisconception] = Field(default_factory=list)
+    cognitive: EvidenceCognitive = Field(default_factory=EvidenceCognitive)
+    presentation: EvidencePresentation = Field(default_factory=EvidencePresentation)
+    confidences: EvidenceConfidences = Field(default_factory=EvidenceConfidences)
+    provenance: EvidenceProvenance = Field(default_factory=EvidenceProvenance)
+
+
 class AiMarkingResult(BaseModel):
     awardedMarks: float
     totalMarks: float
@@ -98,6 +160,7 @@ class AiMarkingResult(BaseModel):
     strengths: list[str] = Field(default_factory=list)
     conceptualWeaknesses: list[ConceptualWeakness] = Field(default_factory=list)
     improvementFocus: str = ""
+    evidence: Optional[HomeworkEvidenceBlock] = None
 
 
 class MatchedQuestionAnswer(BaseModel):

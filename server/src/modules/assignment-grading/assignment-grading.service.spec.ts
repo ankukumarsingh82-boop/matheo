@@ -27,7 +27,8 @@ describe('AssignmentGradingService', () => {
             gradingEnabled: true,
             autoReleaseGrades: true,
             gradingSetup: { questions: [] },
-            worksheetDraft: { questions: [] },
+            classRoom: { gradeLevel: 'CLASS_8' },
+            worksheetDraft: { questions: [], chapterLabel: 'Linear Equations' },
           },
         }),
         update: updateMock,
@@ -58,6 +59,7 @@ describe('AssignmentGradingService', () => {
           extracted: {
             studentAnswer: '3',
             studentWork: 'x = 3',
+            hasStudentWork: true,
             extractionConfidence: 0.95,
           },
           marking: {
@@ -68,10 +70,18 @@ describe('AssignmentGradingService', () => {
             strengths: ['Clear steps'],
             conceptualWeaknesses: [],
             improvementFocus: 'Keep practicing',
+            evidence: {
+              process: { stepCount: 2, hasStudentWork: true, isComplete: true },
+              dimensions: [],
+              misconceptions: [],
+              confidences: { ocr: 0.95, llm: 0.9, overall: 0.9 },
+            },
           },
         }],
       }),
     } as unknown as CorrectorService;
+
+    const afterHomeworkGraded = jest.fn().mockResolvedValue(undefined);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -79,7 +89,7 @@ describe('AssignmentGradingService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: StorageService, useValue: storage },
         { provide: CorrectorService, useValue: corrector },
-        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded } },
       ],
     }).compile();
 
@@ -96,5 +106,21 @@ describe('AssignmentGradingService', () => {
     expect(finalUpdate.data.gradingStatus).toBe(AssignmentGradingStatus.COMPLETED);
     expect(finalUpdate.data.status).toBe(AssignmentSubmissionStatus.GRADED);
     expect(finalUpdate.data.releasedToStudentAt).toBeInstanceOf(Date);
+    expect(afterHomeworkGraded).toHaveBeenCalledWith(
+      expect.objectContaining({
+        submissionId: 'sub-1',
+        studentId: 'student-1',
+        items: expect.arrayContaining([
+          expect.objectContaining({
+            marking: expect.objectContaining({ evidence: expect.any(Object) }),
+          }),
+        ]),
+      }),
+    );
+
+    const gradeCreate = (prisma.assignmentQuestionGrade.create as jest.Mock).mock.calls[0]?.[0];
+    expect(gradeCreate.data.markingSchemaVersion).toBe('homework-evidence@2');
+    expect(gradeCreate.data.marking.schemaVersion).toBe('homework-evidence@2');
+    expect(gradeCreate.data.marking.evidence).toBeDefined();
   });
 });

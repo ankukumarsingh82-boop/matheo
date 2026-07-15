@@ -2145,6 +2145,26 @@ export class TeacherClassroomService {
     }
 
     const saved = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.assignmentSubmission.findUnique({
+        where: { assignmentId_studentId: { assignmentId, studentId: userId } },
+        select: {
+          id: true,
+          submittedAt: true,
+          firstSubmittedAt: true,
+          resubmitCount: true,
+          status: true,
+          reopenedAfterReturn: true,
+        },
+      });
+
+      const now = new Date();
+      const isResubmit = !!(existing?.submittedAt || existing?.firstSubmittedAt);
+      const firstSubmittedAt = existing?.firstSubmittedAt ?? existing?.submittedAt ?? now;
+      const resubmitCount = isResubmit ? (existing?.resubmitCount ?? 0) + 1 : 0;
+      const reopenedAfterReturn =
+        existing?.reopenedAfterReturn === true ||
+        (isResubmit && existing?.status === AssignmentSubmissionStatus.RETURNED);
+
       const submission = await tx.assignmentSubmission.upsert({
         where: { assignmentId_studentId: { assignmentId, studentId: userId } },
         create: {
@@ -2153,7 +2173,10 @@ export class TeacherClassroomService {
           status: AssignmentSubmissionStatus.SUBMITTED,
           answerText: answerText || null,
           maxMarks: assignment.totalMarks,
-          submittedAt: new Date(),
+          submittedAt: now,
+          firstSubmittedAt: now,
+          resubmitCount: 0,
+          reopenedAfterReturn: false,
           gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
             ? AssignmentGradingStatus.QUEUED
             : AssignmentGradingStatus.NOT_SUBMITTED,
@@ -2162,7 +2185,10 @@ export class TeacherClassroomService {
           status: AssignmentSubmissionStatus.SUBMITTED,
           answerText: answerText || undefined,
           maxMarks: assignment.totalMarks,
-          submittedAt: new Date(),
+          submittedAt: now,
+          firstSubmittedAt,
+          resubmitCount,
+          reopenedAfterReturn,
           gradedAt: null,
           marksScored: null,
           gradingSummary: Prisma.JsonNull,

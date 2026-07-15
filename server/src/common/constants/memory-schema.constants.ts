@@ -6,9 +6,13 @@ export const MEMORY_SCHEMA_VERSIONS = {
   learningEventPayload: 'learning-event@1',
   conceptEvidenceMetadata: 'concept-evidence@1',
   attemptObservation: 'attempt-observation@1',
+  /** @deprecated prefer homeworkEvidence for new writes */
   homeworkMarking: 'homework-marking@1',
+  /** Full universal evidence envelope on Attempt / AssignmentQuestionGrade */
+  homeworkEvidence: 'homework-evidence@2',
   correctorMarking: 'corrector-marking@1',
   studentAnswerCopyMetadata: 'answer-copy@1',
+  studentEvidenceObservation: 'evidence-observation@1',
 } as const;
 
 export type MemorySchemaKey = keyof typeof MEMORY_SCHEMA_VERSIONS;
