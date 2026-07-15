@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { ChevronDown, X } from 'lucide-react';
 import CorrectorMathText from '../CorrectorMathText';
 import type { StudentGradingResult } from '../../lib/queries';
 
@@ -11,56 +12,151 @@ const SEVERITY_CLASS: Record<string, string> = {
   major: 'severity-major',
 };
 
+function CollapsibleSection({
+  title,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <section className="report-collapse">
+      <button
+        aria-expanded={open}
+        className="report-collapse__toggle"
+        onClick={() => setOpen((value) => !value)}
+        type="button"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={
+            open
+              ? 'report-collapse__chevron report-collapse__chevron--open'
+              : 'report-collapse__chevron'
+          }
+          size={18}
+        />
+      </button>
+      {open ? <div className="report-collapse__body">{children}</div> : null}
+    </section>
+  );
+}
+
 function ModelSolutionSection({ item }: { item: ReportItem }) {
   const [open, setOpen] = useState(false);
+  const titleId = useId();
   const solution = item.modelSolution;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   if (!solution?.steps?.length) return null;
 
   const focusIds = new Set(item.solutionFocus?.stepIds ?? []);
   const focusNote = item.solutionFocus?.note?.trim() || null;
+  const firstError = item.firstErrorStep?.trim() || null;
 
   return (
     <section className="model-solution">
-      <button
-        aria-expanded={open}
-        className="model-solution__toggle"
-        onClick={() => setOpen((value) => !value)}
-        type="button"
-      >
-        {open ? 'Hide correct answer' : 'See correct answer'}
+      <button className="model-solution__toggle" onClick={() => setOpen(true)} type="button">
+        See solution
       </button>
 
       {open ? (
-        <div className="model-solution__body">
-          {focusNote ? (
-            <p className="model-solution__focus-note">
-              <CorrectorMathText mode="inline" text={focusNote} />
-            </p>
-          ) : null}
+        <div
+          aria-labelledby={titleId}
+          aria-modal="true"
+          className="model-solution-modal"
+          onClick={() => setOpen(false)}
+          role="dialog"
+        >
+          <div
+            className="model-solution-modal__panel"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="model-solution-modal__header">
+              <h3 id={titleId}>Solution — Question {item.questionNumber}</h3>
+              <button
+                aria-label="Close solution"
+                className="model-solution-modal__close"
+                onClick={() => setOpen(false)}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-          <ol className="model-solution__steps">
-            {solution.steps.map((step) => {
-              const highlighted = focusIds.has(step.id);
-              return (
-                <li
-                  className={highlighted ? 'model-solution__step model-solution__step--focus' : 'model-solution__step'}
-                  key={step.id}
-                >
-                  {highlighted ? (
-                    <span className="model-solution__focus-label">Read carefully</span>
-                  ) : null}
-                  <CorrectorMathText mode="block" text={step.text} />
-                </li>
-              );
-            })}
-          </ol>
+            <div className="model-solution-modal__body">
+              {firstError ? (
+                <p className="model-solution__first-error">
+                  <strong>Your first mistake:</strong>{' '}
+                  <CorrectorMathText mode="inline" text={firstError} />
+                </p>
+              ) : null}
 
-          {solution.finalAnswer ? (
-            <p className="model-solution__final">
-              <strong>Final answer:</strong>{' '}
-              <CorrectorMathText mode="inline" text={solution.finalAnswer} />
-            </p>
-          ) : null}
+              {focusNote ? (
+                <p className="model-solution__focus-note">
+                  <CorrectorMathText mode="inline" text={focusNote} />
+                </p>
+              ) : null}
+
+              <ol className="model-solution__steps">
+                {solution.steps.map((step) => {
+                  const highlighted = focusIds.has(step.id);
+                  return (
+                    <li
+                      className={
+                        highlighted
+                          ? 'model-solution__step model-solution__step--focus'
+                          : 'model-solution__step'
+                      }
+                      key={step.id}
+                    >
+                      {highlighted ? (
+                        <span className="model-solution__focus-label">Focus here</span>
+                      ) : null}
+                      <CorrectorMathText mode="block" text={step.text} />
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {solution.finalAnswer ? (
+                <p className="model-solution__final">
+                  <strong>Final answer:</strong>{' '}
+                  <CorrectorMathText mode="inline" text={solution.finalAnswer} />
+                </p>
+              ) : null}
+
+              {solution.keyIdea ? (
+                <p className="model-solution__final">
+                  <strong>Key idea:</strong>{' '}
+                  <CorrectorMathText mode="inline" text={solution.keyIdea} />
+                </p>
+              ) : null}
+            </div>
+
+            <div className="model-solution-modal__actions">
+              <button
+                className="model-solution__toggle"
+                onClick={() => setOpen(false)}
+                type="button"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
     </section>
@@ -109,22 +205,13 @@ function ResultCard({ item }: { item: ReportItem }) {
       ) : null}
 
       {studentWork ? (
-        <section>
-          <h4>Student work</h4>
+        <CollapsibleSection title="Student work">
           <CorrectorMathText mode="block" text={studentWork} />
-        </section>
-      ) : null}
-
-      {item.markingRationale ? (
-        <section>
-          <h4>Marking rationale</h4>
-          <CorrectorMathText text={item.markingRationale} />
-        </section>
+        </CollapsibleSection>
       ) : null}
 
       {item.strengths?.length ? (
-        <section>
-          <h4>Strengths</h4>
+        <CollapsibleSection title="Strengths">
           <ul>
             {item.strengths.map((strength) => (
               <li key={strength}>
@@ -132,7 +219,13 @@ function ResultCard({ item }: { item: ReportItem }) {
               </li>
             ))}
           </ul>
-        </section>
+        </CollapsibleSection>
+      ) : null}
+
+      {item.markingRationale ? (
+        <CollapsibleSection title="Marking rationale">
+          <CorrectorMathText text={item.markingRationale} />
+        </CollapsibleSection>
       ) : null}
 
       {item.conceptualWeaknesses?.length ? (
@@ -163,13 +256,6 @@ function ResultCard({ item }: { item: ReportItem }) {
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
-
-      {item.improvementFocus ? (
-        <section>
-          <h4>Improvement focus</h4>
-          <CorrectorMathText text={item.improvementFocus} />
         </section>
       ) : null}
 
@@ -204,12 +290,6 @@ export default function StudentGradingReport({
           <ResultCard item={item} key={item.questionNumber} />
         ))}
       </div>
-
-      {report.improvementFocus ? (
-        <p className="student-grading-report__focus">
-          <strong>Next step:</strong> <CorrectorMathText mode="inline" text={report.improvementFocus} />
-        </p>
-      ) : null}
 
       {teacherNote ? (
         <div className="student-note-banner">
