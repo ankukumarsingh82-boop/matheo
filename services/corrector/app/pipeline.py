@@ -10,6 +10,7 @@ from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
 from app.answer_slicer import build_slice_hints, slice_answer_sheet
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
+from app.fidelity_guard import apply_fidelity_guard
 from app.ocr import ocr_files
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
@@ -60,6 +61,7 @@ async def _extract_answers(
     )
     items, retried = await ensure_coverage(answers_result.items, cleaned, questions)
     merged, grounding_failures = apply_grounding_and_merge(items, slices, cleaned, questions)
+    merged, fidelity_telemetry = apply_fidelity_guard(merged, slices, cleaned, questions)
 
     keys = [normalize_question_number(q.questionNumber) for q in questions]
     covered = sum(1 for key in keys if slices.get(key, "").strip())
@@ -67,6 +69,7 @@ async def _extract_answers(
         "extractionPath": "llm_retry" if retried else "llm",
         "sliceCoverage": round(covered / len(keys), 3) if keys else 0.0,
         "groundingFailures": grounding_failures,
+        **fidelity_telemetry,
     }
     return merged, slices, telemetry
 

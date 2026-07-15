@@ -8,7 +8,17 @@ from app.trace import get_trace_label, trace_label
 from app.utils import format_prompt_template, normalize_extraction
 
 ANSWER_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths answer sheet into per-question student work.
-The OCR text has already been cleaned and math-repaired — preserve symbols such as \\pi; do not re-corrupt them.
+The OCR text has already been cleaned and math-repaired for symbols such as \\pi — do not re-corrupt them.
+
+FIDELITY (most important):
+- Transcribe the student's attempt as written in the OCR. Do not correct algebra, signs, variables, or unfinished steps.
+- Known questions are for pairing only — never as an answer key. Never rewrite student work to match the question paper.
+- Preserve genuine student mistakes (e.g. OCR shows a-bx consistently → keep a-bx even if the question has a+bx).
+- Allowed edits only:
+  (1) LaTeX formatting / delimiters;
+  (2) glyph/OCR ambiguity repairs when the OCR block is inconsistent OR the glyph is a handwriting misread of a symbol used elsewhere in that block (e.g. rare q that is clearly a).
+- Forbidden: flipping signs that appear consistently in OCR; inventing narrative not present in OCR ("Start with…", "So the student wrote…", "Hence…"); completing or "fixing" the student's math.
+- Prefer copying OCR math lines over paraphrasing. When unsure whether something is a student error vs OCR misread, prefer the OCR literal and lower confidence.
 
 LaTeX formatting rules:
 - Preserve mathematical notation using LaTeX where possible.
@@ -48,10 +58,10 @@ Rules:
 - Preserve logarithm steps verbatim (log, ln, "taking log on both sides") — never omit or corrupt them.
 - Do not copy the question into studentWork — only the student's attempt.
 - If only worked answers are visible with no question numbers, infer pairing from order and content.
-- OCR may duplicate plain text and LaTeX — keep the clearest version only.
+- OCR may duplicate plain text and LaTeX — keep the clearest LaTeX form of what the student wrote, without changing the math.
 - Set confidence below 0.8 when pairing or symbol reading is uncertain.
 
-Known questions from question paper (may be empty):
+Known questions from question paper (for pairing only — not an answer key; may be empty):
 {questions_json}
 
 Supplied student answer override (may be empty):

@@ -69,6 +69,17 @@ class QuestionExtractResult(BaseModel):
     items: list[ExtractedQuestion]
 
 
+class WorkEdit(BaseModel):
+    """A token-level edit between OCR and extracted student work."""
+
+    fromToken: str
+    toToken: str
+    reason: str
+    # True when an OCR→extract repair was accepted (handwriting / glyph fix).
+    # None/omitted for fidelity reverts (extract→OCR).
+    kept: Optional[bool] = None
+
+
 class ExtractedStudentAnswer(BaseModel):
     questionNumber: str
     questionLabel: str
@@ -78,6 +89,10 @@ class ExtractedStudentAnswer(BaseModel):
     hasStudentWork: bool
     confidence: float
     llmStudentWork: Optional[str] = None
+    # Extract→OCR reverts that preserve consistent student mistakes.
+    fidelityReverts: list[WorkEdit] = Field(default_factory=list)
+    # OCR glyph repairs kept from extract (inconsistent / confusable handwriting).
+    ocrRepairs: list[WorkEdit] = Field(default_factory=list)
 
 
 class AnswerExtractResult(BaseModel):

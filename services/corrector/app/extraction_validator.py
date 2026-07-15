@@ -57,8 +57,21 @@ def grounding_score(work: str | None, ocr_text: str | None) -> float:
     return len(grams & ocr_grams) / len(grams)
 
 
-def is_grounded(work: str | None, ocr_text: str | None) -> bool:
-    return grounding_score(work, ocr_text) >= GROUNDING_THRESHOLD
+def is_grounded(
+    work: str | None,
+    ocr_text: str | None,
+    slice_text: str | None = None,
+) -> bool:
+    """Require full-sheet grounding; when a usable per-question slice exists, also require slice grounding."""
+    if grounding_score(work, ocr_text) < GROUNDING_THRESHOLD:
+        return False
+    slice_work = (slice_text or "").strip()
+    if not slice_work:
+        return True
+    slice_normalized = _normalize_for_grounding(slice_work)
+    if len(_ngrams(slice_normalized)) < _MIN_NGRAMS_FOR_GUARD:
+        return True
+    return grounding_score(work, slice_work) >= GROUNDING_THRESHOLD
 
 
 async def _default_retry(
@@ -185,7 +198,7 @@ def apply_grounding_and_merge(
             updates["llmStudentWork"] = llm_work
 
         if llm_work:
-            if not is_grounded(llm_work, cleaned_ocr):
+            if not is_grounded(llm_work, cleaned_ocr, slice_work or None):
                 grounding_failures += 1
                 if slice_work:
                     updates["studentWork"] = slice_work

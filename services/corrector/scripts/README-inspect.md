@@ -68,8 +68,8 @@ The script sets `CORRECTOR_TRACE_DIR` to `{out}/llm` automatically.
 | `01-ocr.txt` | Full cleaned OCR |
 | `02-slices.json` | Per-question regex slices |
 | `02-slice-hints.txt` | Anchors passed into extract |
-| `03-extract-items.json` | LLM-separated student work |
-| `03-telemetry.json` | Path / coverage / grounding failures |
+| `03-extract-items.json` | LLM-separated student work (+ `fidelityReverts` / `ocrRepairs`) |
+| `03-telemetry.json` | Path / coverage / grounding / fidelity revert counts |
 | `04-mapped.json` | Final Q↔A pairs + `matchedBy` |
 | `05-item-results/q*.json` | Per-question marking |
 | `05-candidate-result.json` | Totals + all items |
@@ -80,8 +80,24 @@ The script sets `CORRECTOR_TRACE_DIR` to `{out}/llm` automatically.
 
 1. **OCR wrong** → `01-ocr.txt` and `llm/*_ocr_*`.
 2. **Wrong question boundaries** → `02-slices.json` vs `03-extract-items.json`.
-3. **Wrong pairing** → `04-mapped.json` (`matchedBy`: number/label/offset/content/…).
-4. **Unfair marks** → `05-item-results/` plus matching `llm/*_mark_q*_AiMarkingResult_*`.
+3. **Extract “fixed” student mistakes** → compare `01-ocr.txt` / `02-slices.json` with
+   `03-extract-items.json`. Check `fidelityReverts` (OCR form restored) and
+   `ocrRepairs` (handwriting glyph repairs kept, e.g. rare `q`→`a`).
+   Telemetry fields: `fidelityReverts`, `ocrRepairsKept`.
+4. **Wrong pairing** → `04-mapped.json` (`matchedBy`: number/label/offset/content/…).
+5. **Unfair marks** → `05-item-results/` plus matching `llm/*_mark_q*_AiMarkingResult_*`.
+
+### Fidelity semantics
+
+The extract stage must **transcribe** student work, not correct it toward the question paper.
+
+| Signal | Action |
+|--------|--------|
+| Same wrong token repeated in OCR (e.g. `a-bx` ×3) | Keep OCR form even if the question has `a+bx` |
+| Confusable / inconsistent glyphs (e.g. mostly `a`, rare `q`) | Allow repair toward the consistent reading |
+| Extract matches question but diverges from consistent OCR | Deterministic fidelity guard reverts the token |
+
+When marks look wrong, always check whether extract diverged from OCR before blaming the marker.
 
 ## Notes
 

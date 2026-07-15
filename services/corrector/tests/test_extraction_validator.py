@@ -99,13 +99,28 @@ def test_ensure_coverage_no_retry_when_complete():
 
 
 def test_merge_keeps_grounded_llm_work():
-    items = [_item("2", "dy/dx = 2x sin x + x^2 cos x", confidence=0.9)]
+    work = "dy/dx = 2x sin x + x^2 cos x"
+    items = [_item("2", work, confidence=0.9)]
+    # Slice must also contain the work when present (per-slice grounding).
     merged, failures = apply_grounding_and_merge(
-        items, {"2": "raw slice text that is much longer than the llm work"}, OCR, [_q("2")]
+        items, {"2": f"2. {work} (continued)"}, OCR, [_q("2")]
     )
     assert failures == 0
-    assert merged[0].studentWork == "dy/dx = 2x sin x + x^2 cos x"
+    assert merged[0].studentWork == work
     assert merged[0].confidence == 0.9
+
+
+def test_merge_fails_when_slice_grounding_fails():
+    """Full-sheet overlap is not enough if a focused slice contradicts the work."""
+    work = "dy/dx = 2x sin x + x^2 cos x"
+    items = [_item("2", work, confidence=0.9)]
+    bad_slice = "raw slice text that is much longer than the llm work and unrelated"
+    merged, failures = apply_grounding_and_merge(
+        items, {"2": bad_slice}, OCR, [_q("2")]
+    )
+    assert failures == 1
+    assert merged[0].studentWork == bad_slice
+    assert merged[0].confidence <= SLICE_REPLACEMENT_CONFIDENCE
 
 
 def test_merge_replaces_ungrounded_work_with_slice_and_caps_confidence():

@@ -31,6 +31,7 @@ if str(ROOT) not in sys.path:
 
 from app.answer_slicer import build_slice_hints, slice_answer_sheet  # noqa: E402
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage  # noqa: E402
+from app.fidelity_guard import apply_fidelity_guard  # noqa: E402
 from app.question_answer_mapper import map_questions_to_answers  # noqa: E402
 from app.schemas import (  # noqa: E402
     ExtractedQuestion,
@@ -347,6 +348,7 @@ def run_new_path(
         ensure_coverage(llm_items, ocr, questions, retry_fn=canned_retry)
     )
     merged, _failures = apply_grounding_and_merge(items, slices, ocr, questions)
+    merged, _fidelity = apply_fidelity_guard(merged, slices, ocr, questions)
     mapped = map_questions_to_answers(_setup(fixture), merged, slices)
     return merged, mapped
 
