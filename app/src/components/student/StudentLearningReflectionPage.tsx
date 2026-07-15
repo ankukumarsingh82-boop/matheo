@@ -2,20 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Check, FileText } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import CorrectorMathText from '../CorrectorMathText';
 import { ClassLayout } from './ClassLayout';
 import { fetchStudentLearningReflection } from '../../lib/queries';
 import '../../styles/student-learning-reflection.css';
-
-const NEXT_OPPORTUNITY_HABIT_LINE =
-  'Improving this one habit will make the biggest difference next time.';
-
-function growthTrendIcon(kind: string) {
-  if (kind === 'improving') return '📈';
-  if (kind === 'declining') return '📉';
-  if (kind === 'first') return '🌱';
-  return '➡️';
-}
 
 export function StudentLearningReflectionPage() {
   const navigate = useNavigate();
@@ -130,71 +119,6 @@ export function StudentLearningReflectionPage() {
             Understanding grows through practice. Every assignment helps your brain build stronger connections.
           </p>
         </section>
-
-        <section className="student-learning-reflection__section">
-          <h2>Your Growth</h2>
-          {data.growth.kind === 'first' ? (
-            <p className="student-learning-reflection__growth-message">{data.growth.message}</p>
-          ) : (
-            <>
-              <table className="student-learning-reflection__growth-table">
-                <thead>
-                  <tr>
-                    <th>Last Time</th>
-                    <th>Today</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      {data.growth.previousScore != null && data.growth.previousMaxMarks != null
-                        ? `${data.growth.previousScore}/${data.growth.previousMaxMarks}`
-                        : '—'}
-                    </td>
-                    <td>
-                      {data.scoreEarned}/{data.scorePossible}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <p
-                className={[
-                  'student-learning-reflection__growth-message',
-                  data.growth.kind === 'improving'
-                    ? 'student-learning-reflection__growth-message--improving'
-                    : data.growth.kind === 'declining'
-                      ? 'student-learning-reflection__growth-message--declining'
-                      : '',
-                ].filter(Boolean).join(' ')}
-              >
-                {growthTrendIcon(data.growth.kind)} {data.growth.message}
-              </p>
-            </>
-          )}
-        </section>
-
-        <section className="student-learning-reflection__section">
-          <h2>What You Did Well</h2>
-          <blockquote className="student-learning-reflection__quote">
-            <CorrectorMathText text={data.strength} />
-          </blockquote>
-        </section>
-
-        <section className="student-learning-reflection__section">
-          <h2>Your Next Opportunity</h2>
-          <p>Focus on:</p>
-          <p className="student-learning-reflection__next-focus">
-            <CorrectorMathText mode="inline" text={data.nextOpportunity} />
-          </p>
-          <p className="student-learning-reflection__next-habit">{NEXT_OPPORTUNITY_HABIT_LINE}</p>
-        </section>
-
-        <section className="student-learning-reflection__section student-learning-reflection__remember">
-          <h2>Remember</h2>
-          <blockquote className="student-learning-reflection__quote">{data.rememberQuote}</blockquote>
-        </section>
-
-        <footer className="student-learning-reflection__footer">{data.footerQuote}</footer>
       </div>
     </ClassLayout>
   );
