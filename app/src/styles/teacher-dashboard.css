@@ -2060,7 +2060,6 @@
     display: none;
   }
 
-  .teacher-topbar,
   .teacher-topbar-right,
   .teacher-page-head,
   .teacher-card-foot,
@@ -2076,8 +2075,9 @@
   }
 
   .teacher-user {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    justify-content: flex-end;
+    margin-left: auto;
   }
 
   .teacher-user > div {
