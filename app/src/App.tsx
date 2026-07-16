@@ -26,6 +26,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 // 메인 sage 앱
 const MainAppPage = lazy(() => import('./pages/MainAppPage'));
@@ -268,8 +269,8 @@ export default function App() {
             element={<LegacyJoinClassRedirect />}
           />
 
-          {/* Root + legacy paths → consolidate to /app */}
-          <Route path="/" element={<Navigate to="/app" replace />} />
+          {/* Public landing + legacy paths */}
+          <Route path="/" element={<LandingPage />} />
           <Route path="/student" element={<Navigate to="/app" replace />} />
           <Route path="/parent" element={<Navigate to="/app" replace />} />
           <Route path="/learn" element={<Navigate to="/app/learn" replace />} />
