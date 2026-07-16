@@ -8,10 +8,12 @@ from app.schemas import (
 )
 from app.utils import (
     dedupe_text,
+    ensure_top_level_question_coverage,
     is_title_or_header_question,
     normalize_extraction,
     normalize_question_number,
     normalize_question_text,
+    split_ocr_top_level_questions,
     validate_question_only_setup,
 )
 
@@ -111,3 +113,26 @@ def test_normalize_question_text_closes_unclosed_inline_delimiter():
     repaired, changed = normalize_question_text(raw)
     assert changed is True
     assert repaired.endswith(r"\)")
+
+
+def test_ensure_top_level_question_coverage_recovers_missing_q2():
+    ocr = (
+        "1. Find all the other angles inside the following rectangles.\n"
+        "(i) diagram one\n"
+        "2. Draw a quadrilateral whose diagonals have equal lengths of 8 cm\n"
+        "(i) 30° (ii) 40°\n"
+    )
+    assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["1", "2"]
+    items = [
+        ExtractedQuestion(
+            questionNumber="1",
+            originalQuestionNumber="1",
+            questionLabel="Q1",
+            question="Find all the other angles inside the following rectangles.",
+            confidence=0.9,
+        )
+    ]
+    merged = ensure_top_level_question_coverage(ocr, items)
+    assert len(merged) == 2
+    assert merged[1].originalQuestionNumber == "2"
+    assert "quadrilateral" in merged[1].question.lower()

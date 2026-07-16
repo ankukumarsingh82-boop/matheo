@@ -640,6 +640,14 @@ type StudentClassPortalAssignment = {
     questionType: string | null;
     sectionLabel: string | null;
     options: Array<{ key: string; text: string }>;
+    diagramSvg?: string | null;
+    diagramText?: string | null;
+    diagrams?: Array<{
+      label?: string | null;
+      diagramText: string;
+      diagramSvg?: string | null;
+      diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+    }>;
   }>;
   submission: {
     id: string;

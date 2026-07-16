@@ -256,6 +256,14 @@ export function mapStudentAssignmentQuestion(
   questionType: string | null;
   sectionLabel: string | null;
   options: WorksheetQuestionOption[];
+  diagramSvg: string | null;
+  diagramText: string | null;
+  diagrams: Array<{
+    label: string | null;
+    diagramText: string;
+    diagramSvg: string | null;
+    diagramVerifyStatus: 'matched' | 'failed' | 'skipped';
+  }>;
 } {
   const meta = (question.metadata ?? {}) as Record<string, unknown>;
   const { sectionLabels, sectionTypes } = resolveSectionLabels(worksheetMetadata);
@@ -278,6 +286,45 @@ export function mapStudentAssignmentQuestion(
     options.length && isMcqQuestionType(questionType, question.kind)
       ? stripMcqOptionsFromPrompt(question.prompt, options)
       : question.prompt;
+  const diagramSvg =
+    typeof meta.diagramSvg === 'string' && meta.diagramSvg.trim()
+      ? meta.diagramSvg
+      : null;
+  const diagramText =
+    typeof meta.diagramText === 'string' && meta.diagramText.trim()
+      ? meta.diagramText
+      : null;
+  type StudentDiagram = {
+    label: string | null;
+    diagramText: string;
+    diagramSvg: string | null;
+    diagramVerifyStatus: 'matched' | 'failed' | 'skipped';
+  };
+  const diagrams: StudentDiagram[] = [];
+  if (Array.isArray(meta.diagrams)) {
+    for (const raw of meta.diagrams) {
+      const diagram = (raw ?? {}) as Record<string, unknown>;
+      const text =
+        typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
+      if (!text) continue;
+      const status = diagram.diagramVerifyStatus;
+      diagrams.push({
+        label:
+          typeof diagram.label === 'string' && diagram.label.trim()
+            ? diagram.label.trim()
+            : null,
+        diagramText: text,
+        diagramSvg:
+          typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
+            ? diagram.diagramSvg
+            : null,
+        diagramVerifyStatus:
+          status === 'matched' || status === 'failed' || status === 'skipped'
+            ? status
+            : 'skipped',
+      });
+    }
+  }
 
   return {
     position: question.position,
@@ -288,6 +335,9 @@ export function mapStudentAssignmentQuestion(
     questionType,
     sectionLabel,
     options,
+    diagramSvg,
+    diagramText,
+    diagrams,
   };
 }
 

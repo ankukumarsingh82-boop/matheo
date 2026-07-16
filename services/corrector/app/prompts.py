@@ -1,7 +1,7 @@
 """Shared prompts aligned with AmitSirWork corrector-service."""
 
 OCR_PROMPT = """Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result.
-Preserve all equations, symbols, line breaks, question labels, diagram captions, and all visible student work.
+Preserve all equations, symbols, line breaks, question labels, and all visible student work.
 Return only JSON with keys: text, latex, confidence.
 Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math.
 confidence must be a number from 0 to 1, or null if uncertain.
@@ -16,7 +16,22 @@ Symbol rules (critical):
 - Nested exponents: preserve superscripts (e.g. x^{n} inside e^{x^{n}}); never replace a superscript with a slash.
 - Logarithms: preserve log and ln exactly; never misread log as 1og or 10g.
 - Roots: always \\sqrt{expression}, never omit the radical when visible in the source.
-- Fractions: always \\frac{numerator}{denominator}; preserve numerator/denominator orientation."""
+- Fractions: always \\frac{numerator}{denominator}; preserve numerator/denominator orientation.
+
+Diagrams (graphs, figures, tables, plots, labelled shapes — critical):
+- Do NOT skip figures. For every diagram, insert a structured block in reading order, for example:
+[DIAGRAM]
+Rectangle ABCD with diagonals AC and BD intersecting at O
+Vertices: A bottom-left, B bottom-right, C top-right, D top-left
+Equal-length ticks on AO, BO, CO, DO
+∠BAC = 30° marked at A between AB and diagonal AC
+Sub-part label: (i)
+[/DIAGRAM]
+- Include shape type, vertex/side labels, equal-length or parallel marks, marked angles with degree values, intersection points, and any (i)/(ii) labels under figures.
+- Keep one [DIAGRAM] block per distinct figure.
+- EVERY distinct figure must be tagged — including the second, third, … figure under (ii), (iii), etc.
+- If a figure appears under a sub-part label, wrap it even when the previous figure was already tagged.
+- Never leave a labelled geometry figure as plain prose outside [DIAGRAM]…[/DIAGRAM]."""
 
 ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
 
@@ -109,9 +124,10 @@ Return JSON only:
 }}
 
 Rules:
-- One item per distinct numbered/lettered question (1), 2), Q1, a), b), etc.).
-- Preserve reading order.
-- Copy question text verbatim from OCR; do not paraphrase or simplify math.
+- Extract EVERY numbered question on the paper (1., 2., Q1, …), including construction/"Draw a…" questions.
+- One item per distinct top-level numbered question when possible. Preserve reading order.
+- Copy question text verbatim from OCR; do not paraphrase, invent, or simplify math.
+- Never invent stems that are not in the OCR (e.g. do not write "Find the values of x" unless that text appears).
 - If OCR duplicates plain text and LaTeX, keep the LaTeX-delimited version only.
 - Greek symbols: use \\pi not bare n or pi (e.g. sin π → \\(\\sin\\pi\\), never sin n).
 - Nested exponents: preserve superscripts exactly (e.g. e^{{x^{{n}}}} not e^{{x/n}}).
@@ -123,12 +139,20 @@ Rules:
 - Do NOT create items for exam headers: school name, address, mobile number, "m.m" / max marks, or test title blocks (e.g. "INNOVATION MATHEMATICS", "Test (Differentiation)").
 - The first item must be the first actual math question (usually numbered 1. on the paper).
 
-Case Study / passage-based questions (when present):
+Geometry / diagram questions (critical):
+- Keep the FULL shared stem inside "question" (e.g. "Find all the other angles inside the following rectangles.").
+- Preserve every [DIAGRAM]…[/DIAGRAM] block from OCR inside the matching question text (do not drop figures).
+- When (i)/(ii) are diagram variants of the SAME stem, prefer ONE item whose "question" contains the stem plus both diagram blocks and sub-part labels — do NOT split into stemless sub-items and do NOT use case-study passage splitting for these.
+- When a numbered question has textual sub-parts only (e.g. Draw … at (i) 30° (ii) 40° …), keep them in that single question's text.
+
+Case Study / passage-based questions (when present — scenario paragraphs only):
+- Use passage splitting ONLY for true case-study scenario prose (multi-paragraph story then "Based on the above…").
 - The introductory passage is NOT a question. Do NOT create an item for the passage alone.
-- Put ALL text before the first sub-part in the "passage" field: scenario paragraph AND directive lines (e.g. "Based on the above, answer the following").
+- Put ALL text before the first sub-part in the "passage" field: scenario paragraph AND directive lines.
 - Each sub-part item must have only the sub-question in "question", not the passage.
 - Preserve sub-part labels exactly: (i), (ii), (a), (b), etc.
 - Never leave "passage" null when a case-study block exists in the OCR.
+- Do NOT treat a short geometry stem + diagrams as a case study.
 
 OCR text:
 {question_paper_ocr}"""
@@ -167,12 +191,18 @@ Question ({question_number}, {max_marks} marks):
 
 VALIDATION_PROMPT = """Given OCR text and extracted questions JSON, return corrected JSON.
 
+Coverage (critical):
+- List every top-level numbered question visible in the OCR (1., 2., Q1, …).
+- If a numbered question is missing from the extract, ADD it with verbatim OCR text (including [DIAGRAM] blocks and construction/"Draw a…" items).
+- Do NOT invent questions that are not in the OCR.
+
 For each item:
 - Verify question text appears in the OCR (allow LaTeX delimiter normalization).
+- Restore omitted stems when the OCR has a shared stem before diagram sub-parts.
+- Keep [DIAGRAM]…[/DIAGRAM] blocks inside the matching question.
 - Fix obvious LaTeX typos when the correct form is visible in OCR.
 - Mark items with hallucinated content as confidence=0.3 and add validationIssues entries.
-- Do NOT add questions not present in OCR.
-- Preserve originalQuestionNumber, passage, and sub-part labels.
+- Preserve originalQuestionNumber, passage, diagram text blocks, and sub-part labels.
 
 Return JSON only:
 {{
@@ -194,3 +224,37 @@ OCR text:
 
 Extracted questions:
 {extracted_json}"""
+
+DIAGRAM_SVG_PROMPT = """You generate clean educational SVG diagrams for school maths worksheets.
+
+Given a diagram description from a question paper, return JSON only:
+{{
+  "svg": "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 400 300\\">...</svg>"
+}}
+
+Rules:
+- Output a single self-contained SVG (no external CSS/fonts/images).
+- Black strokes on white background; school-worksheet style.
+- Include all labels, angle marks, equal-length ticks, and intersection points from the description.
+- Use text elements for vertex letters and degree labels.
+- Do not add titles or watermarks.
+- Do not invent geometry facts missing from the description.
+
+Diagram description:
+{diagram_text}"""
+
+DIAGRAM_VERIFY_PROMPT = """Compare the SOURCE question-paper page image with the CANDIDATE diagram.
+
+The candidate is either a rendered PNG of a generated SVG, or the SVG markup itself.
+
+Return JSON only:
+{{
+  "matches": true,
+  "reason": "short reason"
+}}
+
+matches=true only if the candidate shows the same figure type, labels, and marked measurements as the figure described for this question on the source page (allow minor style differences).
+matches=false if labels, angles, shape, or structure disagree, or if the wrong sub-part figure is shown.
+
+Question / diagram context:
+{diagram_text}"""

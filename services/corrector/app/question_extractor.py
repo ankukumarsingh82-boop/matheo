@@ -12,11 +12,14 @@ from app.utils import (
     is_title_or_header_question,
     normalize_question_text,
     prepare_question_paper_ocr_for_extraction,
+    ensure_top_level_question_coverage,
     restructure_case_studies,
 )
 
 def _validation_enabled() -> bool:
-    return os.getenv("WORKSHEET_VALIDATE_EXTRACT", "").lower() in ("1", "true", "yes")
+    """Coverage validation defaults ON; set WORKSHEET_VALIDATE_EXTRACT=0 to disable."""
+    raw = os.getenv("WORKSHEET_VALIDATE_EXTRACT", "1").strip().lower()
+    return raw not in ("0", "false", "no", "off")
 
 
 async def validate_extracted_questions(
@@ -37,25 +40,28 @@ async def validate_extracted_questions(
     )
     result = await structured(prompt, QuestionExtractResult)
 
-    validated_by_number = {
-        (item.originalQuestionNumber or item.questionNumber): item for item in result.items
-    }
-    merged: list[ExtractedQuestion] = []
-    for original in items:
-        key = original.originalQuestionNumber or original.questionNumber
-        updated = validated_by_number.get(key)
-        if updated is None:
-            merged.append(original)
-            continue
-        if not updated.originalQuestionNumber:
-            updated.originalQuestionNumber = key
-        if updated.confidence < 0.7:
-            updated.validationIssues = [
-                *updated.validationIssues,
-                "Low validation confidence — review against source",
-            ]
-        merged.append(updated)
-    return merged
+    # Prefer validator output when it returns a full corrected list (may add missing Qs).
+    if result.items:
+        merged: list[ExtractedQuestion] = []
+        seen: set[str] = set()
+        for updated in result.items:
+            key = updated.originalQuestionNumber or updated.questionNumber
+            if not updated.originalQuestionNumber:
+                updated.originalQuestionNumber = key
+            if updated.confidence < 0.7:
+                updated.validationIssues = [
+                    *updated.validationIssues,
+                    "Low validation confidence — review against source",
+                ]
+            merged.append(updated)
+            seen.add(key)
+        # Keep any original items the validator dropped without replacement.
+        for original in items:
+            key = original.originalQuestionNumber or original.questionNumber
+            if key not in seen:
+                merged.append(original)
+        return merged
+    return items
 
 
 async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
@@ -81,6 +87,7 @@ async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
     ]
     if _validation_enabled():
         result.items = await validate_extracted_questions(cleaned_ocr, result.items)
+    result.items = ensure_top_level_question_coverage(cleaned_ocr, result.items)
     for index, item in enumerate(result.items, start=1):
         if not item.originalQuestionNumber:
             item.originalQuestionNumber = item.questionNumber

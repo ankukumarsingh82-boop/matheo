@@ -1,0 +1,25 @@
+{
+  "name": "rectangles_geometry",
+  "description": "Geometry paper: rectangle angles with diagrams + construction question",
+  "ocr": "1. Find all the other angles inside the following rectangles.\n\n(i)\n[DIAGRAM]\nRectangle ABCD with diagonals AC and BD intersecting at O\nVertices: A bottom-left, B bottom-right, C top-right, D top-left\nEqual-length ticks on AO, BO, CO, DO\n∠BAC = 30° marked at A between AB and diagonal AC\n[/DIAGRAM]\n\n(ii)\nRectangle PQRS with diagonals QS and PR intersecting at O\nVertices: Q top-left, R top-right, S bottom-right, P bottom-left\nEqual-length ticks on QO, RO, PO, SO\nAngle at O facing QR marked 110°\n\n2. Draw a quadrilateral whose diagonals have equal lengths of 8 cm that bisect each other, and intersect at an angle of\n(i) 30°\n(ii) 40°\n(iii) 90°\n(iv) 140°",
+  "expected_questions": [
+    {
+      "min_count": 2,
+      "max_count": 3,
+      "body_contains": ["angles", "rectangles"],
+      "any_body_or_passage_contains": ["Find all the other angles"],
+      "diagram_part_count": 2
+    },
+    {
+      "body_contains": ["quadrilateral", "8 cm", "30"],
+      "any_body_or_passage_contains": ["Draw a quadrilateral"],
+      "diagram_part_count": 0
+    }
+  ],
+  "assert_offline": {
+    "has_diagram_blocks": true,
+    "has_q2_draw": true,
+    "has_q1_stem": true,
+    "q1_diagram_parts": 2
+  }
+}

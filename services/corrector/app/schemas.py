@@ -52,6 +52,15 @@ class SolveResult(BaseModel):
     items: list[ModelSolution]
 
 
+class QuestionDiagram(BaseModel):
+    """One figure attached to a question (e.g. sub-part (i) / (ii))."""
+
+    label: Optional[str] = None
+    diagramText: str
+    diagramSvg: Optional[str] = None
+    diagramVerifyStatus: Literal["matched", "failed", "skipped"] = "skipped"
+
+
 class ExtractedQuestion(BaseModel):
     questionNumber: str
     originalQuestionNumber: Optional[str] = None
@@ -60,6 +69,11 @@ class ExtractedQuestion(BaseModel):
     passage: Optional[str] = None
     confidence: float
     validationIssues: list[str] = Field(default_factory=list)
+    # Structured diagram description for grading; SVG is display-only.
+    diagramText: Optional[str] = None
+    diagramSvg: Optional[str] = None
+    diagramVerifyStatus: Optional[Literal["matched", "failed", "skipped"]] = None
+    diagrams: list[QuestionDiagram] = Field(default_factory=list)
     # Model solution injected by the caller (Nest) for marking; never produced
     # by question extraction and excluded from extraction prompts.
     solution: Optional[QuestionSolution] = None

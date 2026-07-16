@@ -63,10 +63,26 @@ export class AssignmentGradingService {
       questions: unsolved.map((question) => {
         const questionNumber = questionNumberForWorksheetQuestion(question);
         const metadata = (question.metadata ?? {}) as Record<string, unknown>;
+        const diagramTextFromParts = Array.isArray(metadata.diagrams)
+          ? metadata.diagrams
+              .map((raw) => {
+                const diagram = (raw ?? {}) as Record<string, unknown>;
+                return typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
+              })
+              .filter(Boolean)
+              .join('\n\n')
+          : '';
+        const diagramText =
+          diagramTextFromParts ||
+          (typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '');
+        const prompt = question.prompt.trim();
+        const questionBody = diagramText
+          ? `${prompt}${prompt ? '\n\n' : ''}${diagramText}`
+          : prompt;
         return {
           questionNumber,
           questionLabel: `Q${questionNumber}`,
-          question: question.prompt,
+          question: questionBody,
           passage: typeof metadata.passage === 'string' ? metadata.passage : null,
           confidence: 1,
         };

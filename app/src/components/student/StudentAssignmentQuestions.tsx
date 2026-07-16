@@ -1,4 +1,5 @@
 import MathText from '../MathText';
+import DiagramSvg from '../worksheet/DiagramSvg';
 import { parseWorksheetQuestionOptions } from '../../lib/worksheet/parse-question-options';
 
 export type StudentAssignmentQuestion = {
@@ -10,6 +11,14 @@ export type StudentAssignmentQuestion = {
   questionType: string | null;
   sectionLabel: string | null;
   options: Array<{ key: string; text: string }>;
+  diagramSvg?: string | null;
+  diagramText?: string | null;
+  diagrams?: Array<{
+    label?: string | null;
+    diagramText: string;
+    diagramSvg?: string | null;
+    diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  }>;
 };
 
 function resolveQuestionOptions(question: StudentAssignmentQuestion) {
@@ -75,12 +84,34 @@ export default function StudentAssignmentQuestions({
                   <span className="student-assignment-questions__marks">[{question.marks}]</span>
                 ) : null}
               </div>
+              {question.diagrams && question.diagrams.length > 0 ? (
+                <div className="ws-diagrams">
+                  {question.diagrams.map((diagram, index) => (
+                    <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
+                      {diagram.label ? (
+                        <p className="ws-diagrams__label">{diagram.label}</p>
+                      ) : null}
+                      {diagram.diagramSvg ? (
+                        <DiagramSvg
+                          className="ws-diagram ws-diagram--student"
+                          svg={diagram.diagramSvg}
+                        />
+                      ) : (
+                        <pre className="ws-diagram ws-diagram--text">{diagram.diagramText}</pre>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : question.diagramSvg ? (
+                <DiagramSvg className="ws-diagram ws-diagram--student" svg={question.diagramSvg} />
+              ) : question.diagramText ? (
+                <pre className="ws-diagram ws-diagram--text">{question.diagramText}</pre>
+              ) : null}
               {options.length > 0 ? (
                 <ul className="student-assignment-questions__options">
                   {options.map((option) => (
                     <li key={option.key}>
-                      <span className="student-assignment-questions__option-key">{option.key})</span>{' '}
-                      <MathText text={option.text} />
+                      <strong>{option.key}.</strong> <MathText text={option.text} />
                     </li>
                   ))}
                 </ul>
@@ -92,5 +123,3 @@ export default function StudentAssignmentQuestions({
     </div>
   );
 }
-
-export { assignmentIntro };

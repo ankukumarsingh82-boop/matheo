@@ -832,6 +832,13 @@ export class TeacherClassroomService {
             question.questionType,
             kind,
           );
+          const diagramsCount = question.diagrams?.length ?? 0;
+          this.logger.log(
+            `Worksheet extract Q${question.questionNumber ?? index + 1}: ` +
+              `diagrams=${diagramsCount} ` +
+              `diagramText=${question.diagramText ? 'yes' : 'no'} ` +
+              `verify=${question.diagramVerifyStatus ?? 'n/a'}`,
+          );
           return {
             position: index,
             kind,
@@ -851,6 +858,10 @@ export class TeacherClassroomService {
                 question.originalQuestionNumber ?? question.questionNumber ?? null,
               passage: question.passage ?? null,
               validationIssues: question.validationIssues ?? null,
+              diagramText: question.diagramText ?? null,
+              diagramSvg: question.diagramSvg ?? null,
+              diagramVerifyStatus: question.diagramVerifyStatus ?? null,
+              diagrams: question.diagrams?.length ? question.diagrams : null,
             }),
           };
         })
@@ -859,6 +870,25 @@ export class TeacherClassroomService {
           position: index,
           metadata: this.jsonValue(question.metadata),
         }));
+
+    const ocrText = setup?.questionPaperOcr?.text ?? '';
+    const ocrHasDiagram = /\[DIAGRAM\]/i.test(ocrText);
+    const mappedDiagramCount = extractedQuestions
+      ? extractedQuestions.questions.reduce(
+          (sum, q) => sum + (q.diagrams?.length ?? 0),
+          0,
+        )
+      : 0;
+    if (ocrHasDiagram && mappedDiagramCount === 0) {
+      this.logger.error(
+        `Worksheet extract diagram drop: OCR contains [DIAGRAM] but mapped questions have zero diagrams ` +
+          `(file=${savedUpload?.fileName ?? 'unknown'}, questions=${extractedQuestions?.questions.length ?? 0})`,
+      );
+    } else if (ocrHasDiagram) {
+      this.logger.log(
+        `Worksheet extract diagrams persisted: ocrHasDiagram=true mappedDiagrams=${mappedDiagramCount}`,
+      );
+    }
 
     return this.prisma.worksheetDraft.create({
       data: {
@@ -3079,7 +3109,26 @@ export class TeacherClassroomService {
   }
 
   private jsonValue(value: unknown) {
-    return value === undefined ? undefined : (value as Prisma.InputJsonValue);
+    if (value === undefined) return undefined;
+    return this.stripNullBytesForJson(value) as Prisma.InputJsonValue;
+  }
+
+  /** Postgres text/json rejects \\u0000; SVG/OCR payloads sometimes include them. */
+  private stripNullBytesForJson(value: unknown): unknown {
+    if (typeof value === 'string') {
+      return value.includes('\u0000') ? value.replace(/\u0000/g, '') : value;
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) => this.stripNullBytesForJson(item));
+    }
+    if (value && typeof value === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+        out[key] = this.stripNullBytesForJson(nested);
+      }
+      return out;
+    }
+    return value;
   }
 
   private stringOrFallback(value: unknown, fallback: string) {

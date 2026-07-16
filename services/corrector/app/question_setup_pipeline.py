@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator, Sequence
 
+from app.diagram_generator import enrich_questions_with_diagrams
 from app.ocr import MAX_FILES, ocr_files
 from app.pdf_utils import split_pdf_into_pages
 from app.question_extractor import extract_questions
@@ -64,8 +65,27 @@ async def run_extract_questions_stream(
             else:
                 questions_result = item
 
+        yield _emit(
+            StageEvent(
+                node="generate_diagrams",
+                stage="Generating diagrams from descriptions…",
+            )
+        )
+        async for item in heartbeat_while(
+            enrich_questions_with_diagrams(
+                questions_result.items,
+                ocr_inputs,
+                ocr_text=question_paper_ocr.text,
+            ),
+            message="Generating diagrams…",
+        ):
+            if isinstance(item, str):
+                yield item
+            else:
+                questions_with_diagrams = item
+
         result = QuestionSetupResult(
-            questions=questions_result.items,
+            questions=questions_with_diagrams,
             questionPaperOcr=question_paper_ocr,
         )
         yield _emit(QuestionSetupResultEvent(data=result))

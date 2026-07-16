@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import MathText from '../../MathText';
+import DiagramSvg from '../../worksheet/DiagramSvg';
 import AiEditModal from './AiEditModal';
 import { parseMcqBody, stripLeadingQuestionNumber } from '../../../lib/worksheet/mcq-body-parser';
 import {
@@ -115,6 +116,43 @@ export default function WorksheetQuestionCard({
             </div>
           ) : null}
         </div>
+
+        {content.meta.diagrams && content.meta.diagrams.length > 0 ? (
+          <div className="ws-diagrams">
+            {content.meta.diagrams.map((diagram, index) => (
+              <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
+                {diagram.label ? (
+                  <p className="ws-diagrams__label">{diagram.label}</p>
+                ) : null}
+                {diagram.diagramSvg ? (
+                  <DiagramSvg
+                    className="ws-diagram ws-diagram--card"
+                    svg={diagram.diagramSvg}
+                    title={
+                      diagram.diagramVerifyStatus === 'failed'
+                        ? 'Generated diagram may not match the source figure'
+                        : undefined
+                    }
+                  />
+                ) : (
+                  <pre className="ws-diagram ws-diagram--text">{diagram.diagramText}</pre>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : content.meta.diagramSvg ? (
+          <DiagramSvg
+            className="ws-diagram ws-diagram--card"
+            svg={content.meta.diagramSvg}
+            title={
+              content.meta.diagramVerifyStatus === 'failed'
+                ? 'Generated diagram may not match the source figure'
+                : undefined
+            }
+          />
+        ) : content.meta.diagramText ? (
+          <pre className="ws-diagram ws-diagram--text">{content.meta.diagramText}</pre>
+        ) : null}
 
         {displayOptions && displayOptions.length > 0 ? (
           <ul className="ws-options">

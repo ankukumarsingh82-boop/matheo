@@ -16,6 +16,15 @@ export interface WorksheetQuestionMeta {
   extractionConfidence?: number;
   passage?: string;
   validationIssues?: string[];
+  diagramText?: string;
+  diagramSvg?: string;
+  diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  diagrams?: Array<{
+    label?: string | null;
+    diagramText: string;
+    diagramSvg?: string | null;
+    diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  }>;
 }
 
 export type CaseStudySubPart = {

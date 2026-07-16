@@ -25,6 +25,28 @@ def evaluate_offline(case: dict) -> dict[str, float]:
     scores: dict[str, float] = {}
     scores["ocr_prepared_nonempty"] = 1.0 if prepared.strip() else 0.0
     scores["ocr_no_file_wrapper"] = 1.0 if "File 1:" not in prepared else 0.0
+    asserts = case.get("assert_offline") or {}
+    if asserts.get("has_diagram_blocks"):
+        scores["has_diagram_blocks"] = (
+            1.0 if "[DIAGRAM]" in prepared.upper() and "[/DIAGRAM]" in prepared.upper() else 0.0
+        )
+    if asserts.get("has_q2_draw"):
+        scores["has_q2_draw"] = (
+            1.0 if "draw a quadrilateral" in prepared.lower() else 0.0
+        )
+    if asserts.get("has_q1_stem"):
+        scores["has_q1_stem"] = (
+            1.0 if "find all the other angles" in prepared.lower() else 0.0
+        )
+    if asserts.get("q1_diagram_parts"):
+        from app.diagram_generator import collect_diagram_parts_from_text
+        from app.utils import split_ocr_top_level_questions
+
+        slices = dict(split_ocr_top_level_questions(prepared))
+        q1 = slices.get("1", "")
+        parts = collect_diagram_parts_from_text(q1)
+        expected = int(asserts["q1_diagram_parts"])
+        scores["q1_diagram_parts"] = 1.0 if len(parts) >= expected else len(parts) / max(expected, 1)
     return scores
 
 
@@ -48,9 +70,13 @@ async def evaluate_llm(case: dict) -> dict[str, float]:
             continue
         item = items[index]
         scores[f"item_{index}_present"] = 1.0
+        haystack = f"{item.question or ''}\n{item.passage or ''}"
         for fragment in spec.get("body_contains", []):
             key = f"item_{index}_contains_{fragment[:12]}"
             scores[key] = body_similarity(item.question, fragment)
+        for fragment in spec.get("any_body_or_passage_contains", []):
+            key = f"item_{index}_any_{fragment[:12]}"
+            scores[key] = 1.0 if fragment.lower() in haystack.lower() else body_similarity(haystack, fragment)
         if spec.get("requires_passage"):
             scores[f"item_{index}_passage"] = 1.0 if item.passage else 0.0
         if spec.get("question_type") == "mcq":
@@ -60,6 +86,17 @@ async def evaluate_llm(case: dict) -> dict[str, float]:
     if items:
         preserved = sum(1 for item in items if item.originalQuestionNumber)
         scores["original_number_preserved"] = preserved / len(items)
+        # Coverage for this fixture: stem + draw question somewhere in extract
+        joined = "\n".join(
+            f"{item.passage or ''}\n{item.question or ''}" for item in items
+        ).lower()
+        if case.get("name") == "rectangles_geometry":
+            scores["stem_present"] = (
+                1.0 if "find all the other angles" in joined else 0.0
+            )
+            scores["q2_present"] = (
+                1.0 if "draw a quadrilateral" in joined or "8 cm" in joined else 0.0
+            )
 
     return scores
 

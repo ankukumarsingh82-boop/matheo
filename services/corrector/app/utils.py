@@ -150,15 +150,85 @@ def prepare_question_paper_ocr_for_extraction(aggregate_text: str) -> str:
     return text
 
 
+_TOP_LEVEL_QUESTION_RE = re.compile(
+    r"^(?P<num>\d+)\.\s+(?P<body>.*?)(?=^\d+\.\s+|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def split_ocr_top_level_questions(ocr_text: str) -> list[tuple[str, str]]:
+    """Return [(number, body)] for top-level 'N. …' blocks in OCR."""
+    text = prepare_question_paper_ocr_for_extraction(ocr_text)
+    if not text.strip():
+        return []
+    return [
+        (match.group("num"), match.group("body").strip())
+        for match in _TOP_LEVEL_QUESTION_RE.finditer(text)
+        if match.group("body").strip()
+    ]
+
+
+def ensure_top_level_question_coverage(
+    ocr_text: str,
+    items: list[ExtractedQuestion],
+) -> list[ExtractedQuestion]:
+    """Append missing top-level numbered questions from OCR when the LLM under-extracted."""
+    slices = split_ocr_top_level_questions(ocr_text)
+    if not slices:
+        return items
+
+    present: set[str] = set()
+    for item in items:
+        for candidate in (
+            item.originalQuestionNumber,
+            item.questionNumber,
+            _parent_question_number(item.originalQuestionNumber or ""),
+            _parent_question_number(item.questionNumber or ""),
+        ):
+            if candidate:
+                present.add(_parent_question_number(str(candidate)))
+
+    merged = list(items)
+    for number, body in slices:
+        if number in present:
+            continue
+        merged.append(
+            ExtractedQuestion(
+                questionNumber=number,
+                originalQuestionNumber=number,
+                questionLabel=f"Q{number}",
+                question=body,
+                passage=None,
+                confidence=0.75,
+                validationIssues=["Recovered from OCR after missing in initial extract"],
+            )
+        )
+        present.add(number)
+
+    # Prefer OCR reading order by original/top-level number when possible.
+    def sort_key(item: ExtractedQuestion) -> tuple[int, str]:
+        raw = _parent_question_number(item.originalQuestionNumber or item.questionNumber or "")
+        try:
+            return (int(raw), raw)
+        except ValueError:
+            return (10_000, raw)
+
+    return sorted(merged, key=sort_key)
+
+
 def prepare_answer_sheet_ocr_for_extraction(aggregate_text: str) -> str:
     text = strip_file_wrappers(aggregate_text)
     text, _ = _repair_math_notation(text)
     return text
 
 
-def _parent_question_number(question_number: str) -> str:
+def parent_question_number(question_number: str) -> str:
     match = _PARENT_NUMBER_RE.match(question_number.strip())
     return match.group(1) if match else question_number.strip()
+
+
+def _parent_question_number(question_number: str) -> str:
+    return parent_question_number(question_number)
 
 
 def _has_subpart_label(question_number: str, question_label: str) -> bool:

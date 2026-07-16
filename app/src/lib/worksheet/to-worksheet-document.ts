@@ -141,10 +141,49 @@ function questionToSnapshot(
       originalQuestionNumber,
       extractionConfidence:
         typeof meta.extractionConfidence === 'number' ? meta.extractionConfidence : undefined,
-      // Don't duplicate stem as passage when body already holds it.
-      passage: undefined,
+      passage: typeof meta.passage === 'string' && meta.passage.trim() ? meta.passage : undefined,
       validationIssues: Array.isArray(meta.validationIssues)
         ? meta.validationIssues.map(String).filter(Boolean)
+        : undefined,
+      diagramText:
+        typeof meta.diagramText === 'string' && meta.diagramText.trim()
+          ? meta.diagramText
+          : undefined,
+      diagramSvg:
+        typeof meta.diagramSvg === 'string' && meta.diagramSvg.trim()
+          ? meta.diagramSvg
+          : undefined,
+      diagramVerifyStatus:
+        meta.diagramVerifyStatus === 'matched' ||
+        meta.diagramVerifyStatus === 'failed' ||
+        meta.diagramVerifyStatus === 'skipped'
+          ? meta.diagramVerifyStatus
+          : undefined,
+      diagrams: Array.isArray(meta.diagrams)
+        ? meta.diagrams
+            .map((raw) => {
+              const diagram = (raw ?? {}) as Record<string, unknown>;
+              const diagramText =
+                typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
+              if (!diagramText) return null;
+              const status = diagram.diagramVerifyStatus;
+              return {
+                label:
+                  typeof diagram.label === 'string' && diagram.label.trim()
+                    ? diagram.label.trim()
+                    : null,
+                diagramText,
+                diagramSvg:
+                  typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
+                    ? diagram.diagramSvg
+                    : null,
+                diagramVerifyStatus:
+                  status === 'matched' || status === 'failed' || status === 'skipped'
+                    ? status
+                    : ('skipped' as const),
+              };
+            })
+            .filter((diagram): diagram is NonNullable<typeof diagram> => diagram != null)
         : undefined,
     },
   };
@@ -212,19 +251,7 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
     ? buildSectionsFromMetadata(draft, sectionsMeta, source)
     : buildFallbackSections(draft, source);
 
-  const sortedSections =
-    metadata.mode === 'upload'
-      ? sections.map((section) => ({
-          ...section,
-          questions: [...section.questions].sort((a, b) => {
-            const aConf =
-              (a.editedContent ?? a.originalContent).meta.extractionConfidence ?? 1;
-            const bConf =
-              (b.editedContent ?? b.originalContent).meta.extractionConfidence ?? 1;
-            return aConf - bConf;
-          }),
-        }))
-      : sections;
+  const sortedSections = sections;
 
   return {
     id: draft.id,
@@ -282,6 +309,10 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
           passage: content.meta.passage,
           subQuestions: content.subParts?.length ? content.subParts : undefined,
           validationIssues: content.meta.validationIssues,
+          diagramText: content.meta.diagramText,
+          diagramSvg: content.meta.diagramSvg,
+          diagramVerifyStatus: content.meta.diagramVerifyStatus,
+          diagrams: content.meta.diagrams,
         },
       });
       position += 1;

@@ -268,6 +268,66 @@
   color: #475569;
 }
 
+.ws-diagram {
+  margin: 0.75rem 0 1rem;
+  max-width: 100%;
+}
+
+.ws-diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.ws-diagrams__item {
+  flex: 1 1 16rem;
+  min-width: 14rem;
+  max-width: 28rem;
+}
+
+.ws-diagrams__label {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.ws-diagram__svg {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.5rem;
+}
+
+.ws-diagram__svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 22rem;
+}
+
+.ws-diagram--text {
+  margin: 0.75rem 0 1rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  color: #475569;
+  overflow-x: auto;
+}
+
+.ws-diagrams__item .ws-diagram--text {
+  margin: 0;
+}
+
 .ws-case-study-group {
   margin-bottom: 1rem;
   padding-bottom: 0.25rem;

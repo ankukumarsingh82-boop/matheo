@@ -20,6 +20,15 @@ export type CorrectorExtractedQuestion = {
   confidence?: number;
   validationIssues?: string[];
   questionType?: string;
+  diagramText?: string | null;
+  diagramSvg?: string | null;
+  diagramVerifyStatus?: 'matched' | 'failed' | 'skipped' | null;
+  diagrams?: Array<{
+    label?: string | null;
+    diagramText?: string;
+    diagramSvg?: string | null;
+    diagramVerifyStatus?: 'matched' | 'failed' | 'skipped' | null;
+  }> | null;
 };
 
 export type CorrectorQuestionSetupResult = {
@@ -179,6 +188,19 @@ export class WorksheetExtractService {
             ? Math.min(1, Math.max(0, item.confidence))
             : undefined,
         validationIssues: item.validationIssues?.length ? [...item.validationIssues] : undefined,
+        diagramText: item.diagramText?.trim() || undefined,
+        diagramSvg: item.diagramSvg?.trim() || undefined,
+        diagramVerifyStatus: item.diagramVerifyStatus ?? undefined,
+        diagrams: Array.isArray(item.diagrams)
+          ? item.diagrams
+              .map((diagram) => ({
+                label: diagram.label?.trim() || null,
+                diagramText: (diagram.diagramText ?? '').trim(),
+                diagramSvg: diagram.diagramSvg?.trim() || null,
+                diagramVerifyStatus: diagram.diagramVerifyStatus ?? 'skipped',
+              }))
+              .filter((diagram) => diagram.diagramText.length > 0)
+          : undefined,
       };
     });
 

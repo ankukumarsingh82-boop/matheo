@@ -10,6 +10,15 @@ export type ExtractedWorksheetQuestion = {
   passage?: string;
   extractionConfidence?: number;
   validationIssues?: string[];
+  diagramText?: string;
+  diagramSvg?: string;
+  diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  diagrams?: Array<{
+    label?: string | null;
+    diagramText: string;
+    diagramSvg?: string | null;
+    diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  }>;
 };
 
 export type WorksheetSectionMeta = {

@@ -121,6 +121,9 @@ describe('mapStudentAssignmentQuestions', () => {
         questionType: 'mcq',
         sectionLabel: 'Section A',
         options: [{ key: 'A', text: '3' }, { key: 'B', text: '4' }],
+        diagramSvg: null,
+        diagramText: null,
+        diagrams: [],
       },
     ]);
   });
