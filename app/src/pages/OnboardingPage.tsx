@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
@@ -14,8 +14,8 @@ import '../styles/onboarding.css';
 
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
 
-type StepKey = 'welcome' | 'account' | 'role' | 'profile';
-type Role = 'STUDENT' | 'PARENT' | 'TEACHER';
+type StepKey = 'account' | 'role' | 'profile';
+type Role = 'STUDENT' | 'TEACHER';
 type GradeId = GradeLevel;
 type ExamPresetKey = 'cbse10' | 'cbse12' | 'jee' | 'neet' | 'custom';
 
@@ -98,8 +98,11 @@ function clearPendingDraft() {
 
 function mapSessionStep(step: string | null | undefined): StepKey {
   if (step === 'profile') return 'profile';
-  if (step === 'role') return 'role';
   return 'role';
+}
+
+function normalizeRole(value: unknown): Role {
+  return value === 'TEACHER' ? 'TEACHER' : 'STUDENT';
 }
 
 function normalizeLang(value: string | null | undefined): Lang {
@@ -120,7 +123,7 @@ export default function OnboardingPage() {
   const { user, ready, establishSession, loginWithGoogle } = useAuth();
   const { lang, setLang } = useT();
   const [booting, setBooting] = useState(true);
-  const [step, setStep] = useState<StepKey>('welcome');
+  const [step, setStep] = useState<StepKey>('role');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -145,13 +148,13 @@ export default function OnboardingPage() {
       setFlowLang(normalizeLang(pending.language ?? localStorage.getItem('mathema.lang') ?? lang));
       setEmail(pending.email ?? '');
       setName(pending.name ?? '');
-      setRole(pending.role ?? 'STUDENT');
+      setRole(normalizeRole(pending.role));
       setGrade(pending.grade ?? 'CLASS_11');
       setExamPreset(pending.examPreset ?? 'jee');
       setExamDate(pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date);
 
       if (!user) {
-        setStep('welcome');
+        setStep('role');
         setBooting(false);
         return;
       }
@@ -171,7 +174,7 @@ export default function OnboardingPage() {
       const mergedRecord = merged as Record<string, unknown>;
 
       setName(typeof mergedRecord.name === 'string' ? mergedRecord.name : (user.name ?? pending.name ?? ''));
-      setRole((mergedRecord.role as Role | undefined) ?? 'STUDENT');
+      setRole(normalizeRole(mergedRecord.role ?? pending.role ?? user.role));
       setGrade((mergedRecord.gradeLevel as GradeId | undefined) ?? pending.grade ?? 'CLASS_11');
       setExamDate(
         typeof mergedRecord.examDate === 'string'
@@ -179,7 +182,7 @@ export default function OnboardingPage() {
           : (pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date),
       );
       setFlowLang(normalizeLang((mergedRecord.language as string | undefined) ?? pending.language ?? localStorage.getItem('mathema.lang') ?? lang));
-      setStep(mapSessionStep(session?.currentStep));
+      setStep(params.get('resume') === '1' && pending.role ? 'profile' : mapSessionStep(session?.currentStep));
       setBooting(false);
     };
 
@@ -188,7 +191,7 @@ export default function OnboardingPage() {
     return () => {
       active = false;
     };
-  }, [lang, navigate, ready, user]);
+  }, [lang, navigate, params, ready, user]);
 
   useEffect(() => {
     if (booting || !ready) {
@@ -203,18 +206,7 @@ export default function OnboardingPage() {
   }, [booting, params, ready, step, user]);
 
   const copy = useMemo(() => {
-    const languageName = flowLang === 'hi' ? 'Hindi' : 'English';
     return {
-      welcomeEyebrow: flowLang === 'hi' ? 'शुरू करें' : 'Start',
-      welcomeTitle:
-        flowLang === 'hi'
-          ? 'अपना खाता बनाएं।'
-          : 'Create your account.',
-      welcomeBody:
-        flowLang === 'hi'
-          ? 'जारी रखने के लिए ईमेल या Google चुनें।'
-          : 'Choose email or Google to continue.',
-      languageCaption: `Interface language: ${languageName}`,
       roleTitle: flowLang === 'hi' ? 'आप Vedora का उपयोग किस तरह करेंगे?' : 'How will you use Vedora?',
       profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
       finish: flowLang === 'hi' ? 'Vedora खोलें' : 'Open Vedora',
@@ -293,7 +285,7 @@ export default function OnboardingPage() {
       email: normalizedEmail,
       password,
       name: fallbackName,
-      role: 'STUDENT',
+      role,
     });
     track('onboarding.account.created', { method: 'email' });
 
@@ -308,11 +300,11 @@ export default function OnboardingPage() {
 
   async function handleGoogleSignup(idToken: string) {
     const result = await loginWithGoogle(idToken);
+    persistDraft({ role, entryPoint: 'google' });
     if (result.isNewUser) {
       track('onboarding.account.created', { method: 'google' });
     }
     if (result.onboardingRequired) {
-      persistDraft({ entryPoint: 'google' });
       navigate('/onboarding?resume=1&from=google', { replace: true });
       return;
     }
@@ -338,24 +330,12 @@ export default function OnboardingPage() {
 
   return (
     <>
-      {(step === 'welcome' || step === 'account') ? (
-        <>
-          {step === 'welcome' && (
-            <WelcomeScreen
-              body={copy.welcomeBody}
-              eyebrow={copy.welcomeEyebrow}
-              languageCaption={copy.languageCaption}
-              onBack={goBackFromOnboardingStart}
-              onNext={() => setStep('account')}
-              title={copy.welcomeTitle}
-            />
-          )}
-          {step === 'account' && (
+      {step === 'account' ? (
             <AccountScreen
               confirmPassword={confirmPassword}
               email={email}
               flowLang={flowLang}
-              onBack={() => setStep('welcome')}
+              onBack={() => setStep('role')}
               onEmailChange={setEmail}
               onLangChange={setFlowLang}
               onPasswordChange={setPassword}
@@ -363,9 +343,8 @@ export default function OnboardingPage() {
               onGoogleSignIn={handleGoogleSignup}
               onSubmit={handleEmailSignup}
               password={password}
+              role={role}
             />
-          )}
-        </>
       ) : (
         <div className="mathema-app">
           <div className="mathema-viewport">
@@ -374,10 +353,14 @@ export default function OnboardingPage() {
             <RoleScreen
               role={role}
               onRoleChange={setRole}
-              onBack={user ? undefined : () => setStep('account')}
+              onBack={user ? undefined : goBackFromOnboardingStart}
               onNext={async () => {
                 track('onboarding.step.complete', { step: 'role', role });
                 persistDraft({ role });
+                if (!user) {
+                  setStep('account');
+                  return;
+                }
                 await persistSession({
                   currentStep: 'profile',
                   screensViewed: ['role', 'profile'],
@@ -447,62 +430,6 @@ export default function OnboardingPage() {
   );
 }
 
-function WelcomeScreen({
-  eyebrow,
-  title,
-  body,
-  languageCaption,
-  onBack,
-  onNext,
-}: {
-  eyebrow: string;
-  title: string;
-  body: string;
-  languageCaption: string;
-  onBack: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <div className="edvera-auth">
-      <div className="edvera-auth__shell edvera-auth__shell--entry">
-        <aside className="edvera-auth__hero">
-          <div className="edvera-auth__brand">
-            <Glyph.Logo accent="var(--auth-text)" />
-            <span className="edvera-auth__badge">NCERT 7-12</span>
-          </div>
-          <div className="edvera-auth__headline">
-            <span className="edvera-auth__eyebrow">Start</span>
-            <h2>{title}</h2>
-            <span className="edvera-auth__supporting">{languageCaption}</span>
-          </div>
-          <div className="edvera-auth__visual">
-            <AuthHeroArtwork alt="Sunlit mathematics study setup by a window" />
-          </div>
-        </aside>
-
-        <section className="edvera-auth__panel">
-          <AuthStepBackButton onBack={onBack} />
-          <div className="edvera-auth__panel-intro">
-            <span className="edvera-auth__eyebrow">{eyebrow}</span>
-            <h1>Create your account</h1>
-            <p>Continue with email or Google.</p>
-          </div>
-          <div className="edvera-auth__entry-card">
-            <span className="edvera-auth__step">Step 01</span>
-            <button className="edvera-auth__button" onClick={onNext}>
-              Continue
-              <Glyph.ChevronR />
-            </button>
-            <Link className="edvera-auth__subtle-link" to="/login">
-              I already have an account
-            </Link>
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-}
-
 function AccountScreen({
   email,
   password,
@@ -515,6 +442,7 @@ function AccountScreen({
   onLangChange,
   onSubmit,
   onGoogleSignIn,
+  role,
 }: {
   email: string;
   password: string;
@@ -527,6 +455,7 @@ function AccountScreen({
   onLangChange: (value: Lang) => void;
   onSubmit: () => Promise<void>;
   onGoogleSignIn: (idToken: string) => Promise<void>;
+  role: Role;
 }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -613,8 +542,8 @@ function AccountScreen({
             <span className="edvera-auth__badge">Google + Email</span>
           </div>
           <div className="edvera-auth__headline">
-            <span className="edvera-auth__eyebrow">Step 01</span>
-            <h2>Create your account</h2>
+            <span className="edvera-auth__eyebrow">Step 02</span>
+            <h2>{`Create your ${role === 'TEACHER' ? 'teacher' : 'student'} account`}</h2>
           </div>
           <div className="edvera-auth__visual">
             <AuthHeroArtwork alt="Open notebook and book on a warm study desk" />
@@ -624,8 +553,8 @@ function AccountScreen({
         <section className="edvera-auth__panel">
           <AuthStepBackButton onBack={onBack} />
           <div className="edvera-auth__panel-intro">
-            <span className="edvera-auth__eyebrow">Step 01 · Account</span>
-            <h1>Create your account</h1>
+            <span className="edvera-auth__eyebrow">Step 02 · Account</span>
+            <h1>{`Create your ${role === 'TEACHER' ? 'teacher' : 'student'} account`}</h1>
             <p>Enter your email and password, or use Google.</p>
           </div>
 
@@ -722,17 +651,16 @@ function RoleScreen({
 }) {
   const [busy, setBusy] = useState(false);
   const options: Array<{ id: Role; label: string; sub: string; Icon: any }> = [
-    { id: 'STUDENT', label: 'Student', sub: 'Learn, practice, and track progress.', Icon: Glyph.Person },
-    { id: 'PARENT', label: 'Parent', sub: 'Create the account now and link your child later in settings.', Icon: Glyph.Parent },
-    { id: 'TEACHER', label: 'Teacher', sub: 'Start solo now. Join an institute later from settings.', Icon: Glyph.Teacher },
+    { id: 'STUDENT', label: 'I am a student', sub: 'Learn, practice, and track progress.', Icon: Glyph.Person },
+    { id: 'TEACHER', label: 'I am a teacher', sub: 'Create classes, assign work, and support students.', Icon: Glyph.Teacher },
   ];
 
   return (
     <div className="screen">
-      <TopScaffold step={1} total={3} onBack={onBack} showBack={!!onBack} />
+      <TopScaffold step={0} total={3} onBack={onBack} showBack={!!onBack} />
       <div className="screen-body" style={{ gap: 24 }}>
         <div>
-          <span className="eyebrow">Step 02 · Role</span>
+          <span className="eyebrow">Step 01 · Role</span>
           <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
           <p className="subtitle">Choose the account type.</p>
         </div>
