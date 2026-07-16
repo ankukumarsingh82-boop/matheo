@@ -24,12 +24,13 @@ export class ConceptLessonsController {
     @CurrentUser('id') userId: string,
     @CurrentLang() lang: Lang,
     @Query('ncertClass') ncertClass?: string,
+    @Query('subject') subject?: string,
   ) {
     const cls =
       ncertClass && Object.values(NcertClass).includes(ncertClass as NcertClass)
         ? (ncertClass as NcertClass)
         : undefined;
-    return this.service.tree(userId, lang, cls);
+    return this.service.tree(userId, lang, cls, subject);
   }
 
   /** GET /concept-lessons/by-unit/:unitId — 한국 단원 unlock 게이팅용 */

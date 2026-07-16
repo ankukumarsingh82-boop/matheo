@@ -20,6 +20,20 @@ function localizeSub(name: string, lang: Lang): string {
 export class CurriculumService {
   constructor(private readonly repo: CurriculumRepository) {}
 
+  async subjects() {
+    const subjects = await this.repo.findVisibleSubjects();
+    return subjects.map((subject) => ({
+      id: subject.id,
+      slug: subject.slug,
+      name: subject.name,
+      description: subject.description,
+      color: subject.color,
+      order: subject.order,
+      chapterCount: subject._count.chapters,
+      available: subject._count.chapters > 0,
+    }));
+  }
+
   async tree(lang: Lang = 'ko', grade?: string) {
     const g = this.normalizeGrade(grade);
     const units = await this.repo.findUnitsWithSubUnits(g);

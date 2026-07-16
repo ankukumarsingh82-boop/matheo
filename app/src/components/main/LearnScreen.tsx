@@ -5,9 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { fetchConceptLessons, fetchMe, type ConceptLessonSummary, type NcertClass } from '../../lib/queries';
+import { fetchConceptLessons, fetchMe, type ConceptLessonSummary, type CurriculumSubject, type NcertClass } from '../../lib/queries';
 import { AppScaffold } from './AppScaffold';
 import { CurriculumModuleCard } from './curriculum/CurriculumModuleCard';
+import { SubjectSwitcher } from './SubjectSwitcher';
 import { TabBar } from './TabBar';
 
 const classLabels: Record<NcertClass, string> = {
@@ -92,7 +93,7 @@ function dedupeLessons(lessons: ConceptLessonSummary[]) {
   return Array.from(bySlot.values()).sort((a, b) => a.chapterNumber - b.chapterNumber);
 }
 
-export function LearnScreen() {
+export function LearnScreen({ subject }: { subject?: CurriculumSubject }) {
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const [ncertClass, setNcertClass] = useState<NcertClass>('CLASS_11');
@@ -105,8 +106,8 @@ export function LearnScreen() {
   }, [me.data?.gradeLevel]);
 
   const lessons = useQuery({
-    queryKey: ['lessons', ncertClass],
-    queryFn: () => fetchConceptLessons(ncertClass),
+    queryKey: ['lessons', subject?.slug ?? 'mathematics', ncertClass],
+    queryFn: () => fetchConceptLessons(ncertClass, subject?.slug ?? 'mathematics'),
   });
 
   const dedupedLessons = useMemo(() => dedupeLessons(lessons.data ?? []), [lessons.data]);
@@ -147,10 +148,15 @@ export function LearnScreen() {
   return (
     <AppScaffold className="stitch-shell--curriculum" footer={<TabBar />}>
       <div className="stitch-page stitch-curriculum-page">
+        {subject ? (
+          <div className="subject-mobile-switcher">
+            <SubjectSwitcher />
+          </div>
+        ) : null}
         <header className="stitch-page-header stitch-curriculum-header">
           <div className="stitch-curriculum-header__copy">
             <h1>
-              {classLabels[ncertClass]} <span className="stitch-italic">Mathematics</span>
+              {classLabels[ncertClass]} <span className="stitch-italic">{subject?.name ?? 'Mathematics'}</span>
             </h1>
             <p>Track recovery, review, and pace.</p>
           </div>

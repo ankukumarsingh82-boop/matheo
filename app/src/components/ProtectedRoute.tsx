@@ -27,7 +27,14 @@ export default function ProtectedRoute({ children }: { children: JSX.Element }) 
   if (session.data && !session.data.completedAt && session.data.currentStep !== 'done') {
     return <Navigate to="/onboarding?resume=1" replace />;
   }
+  // Teachers who land on student routes get redirected to the teacher workspace
+  const isTeacherRole = user.role === 'TEACHER' || user.role === 'ADMIN';
+  const isStudentRoute = !location.pathname.startsWith('/app/teacher');
+  if (isTeacherRole && isStudentRoute) {
+    return <Navigate to="/app/teacher" replace />;
+  }
   return children;
+
 }
 
 function FullPageMessage({ text }: { text: string }) {

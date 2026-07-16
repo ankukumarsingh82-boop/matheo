@@ -128,6 +128,12 @@ export async function rebuildClass12Mastery(
     return report;
   }
 
+  const mathematics = await prisma.subject.upsert({
+    where: { slug: 'mathematics' },
+    update: { name: 'Mathematics', color: '#2563eb', order: 1, isVisible: true },
+    create: { slug: 'mathematics', name: 'Mathematics', color: '#2563eb', order: 1 },
+  });
+
   const { class12Chapters, lessonIds, deletableProblemIds, unlinkProblemIds } = inspection;
 
   await prisma.$transaction(async (tx) => {
@@ -208,6 +214,7 @@ export async function rebuildClass12Mastery(
         estimatedMin: chapter.estimatedMin,
         cognitiveLoad: chapter.cognitiveLoad,
         prerequisiteCodes: chapter.prerequisites,
+        subjectId: mathematics.id,
         unitId,
         subUnitId: null,
       },
@@ -224,6 +231,7 @@ export async function rebuildClass12Mastery(
         estimatedMin: chapter.estimatedMin,
         cognitiveLoad: chapter.cognitiveLoad,
         prerequisiteCodes: chapter.prerequisites,
+        subjectId: mathematics.id,
         unitId,
         subUnitId: null,
       },

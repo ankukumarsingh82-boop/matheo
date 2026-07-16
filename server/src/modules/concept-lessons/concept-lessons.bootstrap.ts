@@ -67,6 +67,11 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
    * 누락된 챕터: 새로 시드.  존재하는 챕터: lesson 메타 upsert + step 재시드.
    */
   async sync(): Promise<void> {
+    const mathematics = await this.prisma.subject.upsert({
+      where: { slug: 'mathematics' },
+      update: { name: 'Mathematics', color: '#2563eb', order: 1, isVisible: true },
+      create: { slug: 'mathematics', name: 'Mathematics', color: '#2563eb', order: 1 },
+    });
     // Unit 매핑 (lesson.unit 연결) — DB 에서 직접 조회.
     const units = await this.prisma.unit.findMany({ select: { id: true, name: true } });
     const unitByName: Record<string, string> = Object.fromEntries(
@@ -143,6 +148,7 @@ export class ConceptLessonsBootstrap implements OnModuleInit {
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
+        subjectId: mathematics.id,
         unitId,
       };
       const lesson = await this.prisma.conceptLesson.upsert({

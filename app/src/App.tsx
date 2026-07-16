@@ -1,9 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import Lenis from 'lenis';
+
 import ProtectedRoute from './components/ProtectedRoute';
 import TeacherRoute from './components/TeacherRoute';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
+import './styles/main-app-clean-ui.css';
+
 
 /**
  * Vedora — Sage 통합 앱 라우팅 (인도 PoC).
@@ -50,8 +54,61 @@ function PageFallback() {
 }
 
 export default function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    let lenis: Lenis | null = null;
+    let rafId: number;
+
+    const setupLenis = () => {
+      // Find Radix ScrollArea viewport
+      const scrollContainer = document.querySelector('[data-radix-scroll-area-viewport]');
+
+      if (scrollContainer) {
+        lenis = new Lenis({
+          wrapper: scrollContainer,
+          content: (scrollContainer.firstElementChild as HTMLElement) || scrollContainer,
+          duration: 1.0,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Apple-like easeOutExpo
+          infinite: false,
+          smoothWheel: true,
+        });
+      } else {
+        // Fallback to default document/window scrolling (e.g. Teacher workspace)
+        lenis = new Lenis({
+          duration: 1.0,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Apple-like easeOutExpo
+          infinite: false,
+          smoothWheel: true,
+        });
+      }
+
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    };
+
+    // Wait a tick for DOM tree and route layouts to render completely
+    const timer = setTimeout(setupLenis, 250);
+
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(rafId);
+      if (lenis) {
+        lenis.destroy();
+      }
+    };
+  }, [location.pathname]); // Re-initialize or check on route changes
+
+
+
+
   return (
+
     <>
+
       <PageViewTracker />
       <Suspense fallback={<PageFallback />}>
         <Routes>

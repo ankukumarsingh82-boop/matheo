@@ -6,8 +6,11 @@ import * as Sentry from '@sentry/react';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { SubjectProvider } from './context/SubjectContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider } from './lib/i18n';
 import { initCapacitorBridge } from './native/capacitor-bridge';
+
 
 registerSW({ immediate: true });
 
@@ -65,14 +68,18 @@ window.addEventListener('keydown', (e) => {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <I18nProvider>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </I18nProvider>
+    <ThemeProvider>
+      <I18nProvider>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <AuthProvider>
+              <SubjectProvider>
+                <App />
+              </SubjectProvider>
+            </AuthProvider>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </I18nProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

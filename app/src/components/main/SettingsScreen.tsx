@@ -6,9 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { del, downloadExport, get, patch, post } from '../../lib/api';
+import { del, downloadExport, patch, post } from '../../lib/api';
 import { type ConsentStatus, fetchConsents } from '../../lib/consents';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme, type ThemePreference } from '../../context/ThemeContext';
 import { fetchMe, type GradeLevel, type Me, type StudyGoal } from '../../lib/queries';
 import {
   AppScaffold,
@@ -62,6 +63,7 @@ function extractErrorMessage(error: unknown) {
 export function SettingsScreen() {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const consents = useQuery({
@@ -273,6 +275,31 @@ export function SettingsScreen() {
         </div>
 
         <div className="app-panel-stack">
+          <Card>
+            <CardContent className="app-panel-stack">
+              <SectionHeading meta="display" title="Appearance" />
+              <div className="app-setting-row">
+                <div className="app-setting-row__body">
+                  <div className="app-setting-row__title">Theme</div>
+                  <div className="app-setting-row__description">Use a light theme, dark theme, or follow this device.</div>
+                </div>
+                <div className="app-theme-options" aria-label="Theme preference">
+                  {(['light', 'system', 'dark'] as ThemePreference[]).map((option) => (
+                    <button
+                      aria-pressed={theme === option}
+                      className={`app-theme-option${theme === option ? ' app-theme-option--active' : ''}`}
+                      key={option}
+                      onClick={() => setTheme(option)}
+                      type="button"
+                    >
+                      {option[0].toUpperCase() + option.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="app-mentor-card">
             <div className="app-mentor-card__eyebrow">Privacy</div>
             <div className="app-mentor-card__quote">Manage exports, consent choices, and account removal from one place.</div>

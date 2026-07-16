@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { Bell, ChevronRight, CircleDot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

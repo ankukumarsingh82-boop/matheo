@@ -81,9 +81,12 @@ export class ConceptLessonsService {
   constructor(private readonly prisma: PrismaService) {}
 
   // ---------- LIST ----------
-  async tree(userId: string, lang: Lang, ncertClass?: NcertClass) {
+  async tree(userId: string, lang: Lang, ncertClass?: NcertClass, subjectSlug?: string) {
     const lessons = await this.prisma.conceptLesson.findMany({
-      where: ncertClass ? { ncertClass } : undefined,
+      where: {
+        ...(ncertClass ? { ncertClass } : {}),
+        ...(subjectSlug ? { subject: { slug: subjectSlug, isVisible: true } } : {}),
+      },
       orderBy: [{ ncertClass: 'asc' }, { chapterNumber: 'asc' }],
       include: {
         unit: { select: { id: true, name: true } },

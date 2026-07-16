@@ -6,6 +6,14 @@ import { GradeLevel } from '../../common/enums/unit.enum';
 export class CurriculumRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  findVisibleSubjects() {
+    return this.prisma.subject.findMany({
+      where: { isVisible: true },
+      orderBy: [{ order: 'asc' }, { name: 'asc' }],
+      include: { _count: { select: { chapters: true } } },
+    });
+  }
+
   findUnitsWithSubUnits(grade?: GradeLevel | null) {
     return this.prisma.unit.findMany({
       where: grade ? ({ gradeLevels: { has: grade } } as any) : undefined,

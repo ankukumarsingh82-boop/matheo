@@ -9,6 +9,11 @@ import { CurrentLang, Lang } from '../../common/i18n/current-lang.decorator';
 export class CurriculumController {
   constructor(private readonly service: CurriculumService) {}
 
+  @Get('subjects')
+  subjects() {
+    return this.service.subjects();
+  }
+
   @Get()
   tree(@CurrentLang() lang: Lang, @Query('grade') grade?: string) {
     return this.service.tree(lang, grade);

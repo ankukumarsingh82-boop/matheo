@@ -779,6 +779,19 @@ export const fetchCurriculum = (grade?: string) =>
 export const fetchUnitsForUser = (grade?: string) =>
   get<Unit[]>('/curriculum/units', grade ? { grade } : undefined);
 
+export type CurriculumSubject = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  color: string;
+  order: number;
+  chapterCount: number;
+  available: boolean;
+};
+
+export const fetchSubjects = () => get<CurriculumSubject[]>('/curriculum/subjects');
+
 // ===== Concept Lessons (사전 개념학습) =====
 export type ConceptStepKind =
   | 'HOOK' | 'CONCRETE' | 'PICTORIAL' | 'ABSTRACT'
@@ -832,8 +845,11 @@ export type ConceptLessonDetail = ConceptLessonSummary & {
   } | null;
 };
 
-export const fetchConceptLessons = (ncertClass?: NcertClass) =>
-  get<ConceptLessonSummary[]>('/concept-lessons', ncertClass ? { ncertClass } : undefined);
+export const fetchConceptLessons = (ncertClass?: NcertClass, subject?: string) =>
+  get<ConceptLessonSummary[]>('/concept-lessons', {
+    ...(ncertClass ? { ncertClass } : {}),
+    ...(subject ? { subject } : {}),
+  });
 
 export const fetchConceptLessonsForUnit = (unitId: string) =>
   get<ConceptLessonSummary[]>(`/concept-lessons/by-unit/${unitId}`);

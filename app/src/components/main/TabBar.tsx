@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
+import { SubjectSwitcher } from './SubjectSwitcher';
 
 type TabId = 'home' | 'classes' | 'learn' | 'solve' | 'corrector' | 'notes' | 'mocks';
 type TabBarVariant = 'studio' | 'dashboard';
@@ -164,6 +165,13 @@ export function TabBar({
             })}
           </div>
 
+          {/* Subject switcher — student only */}
+          {me.data?.role === 'STUDENT' && (
+            <div className="stitch-classic-rail__switcher">
+              <SubjectSwitcher />
+            </div>
+          )}
+
           <div className="stitch-classic-rail__cta-wrap">
             <Button className="stitch-classic-rail__cta" onClick={() => navigate('/app/solve')} variant="default">
               <Plus size={16} />
@@ -257,6 +265,13 @@ export function TabBar({
             );
           })}
         </div>
+
+        {/* Subject switcher — student only */}
+        {me.data?.role === 'STUDENT' && (
+          <div className="stitch-rail__switcher">
+            <SubjectSwitcher />
+          </div>
+        )}
 
         <div className="stitch-rail__footer">
           <button

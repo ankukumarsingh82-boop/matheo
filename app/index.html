@@ -201,6 +201,20 @@
     </style>
   </head>
   <body>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('vedora.theme');
+          const preference = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+          const dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

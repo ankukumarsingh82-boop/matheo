@@ -43,7 +43,12 @@ async function main() {
   try {
     console.log('📚 Seeding concept lessons only...');
     const units = await upsertUnits();
-    await seedConceptLessons(prisma, units);
+    const mathematics = await prisma.subject.upsert({
+      where: { slug: 'mathematics' },
+      update: { name: 'Mathematics', color: '#2563eb', order: 1, isVisible: true },
+      create: { slug: 'mathematics', name: 'Mathematics', color: '#2563eb', order: 1 },
+    });
+    await seedConceptLessons(prisma, units, mathematics.id);
     console.log('✅ CONCEPT_SEED_COMPLETE');
   } finally {
     clearInterval(heartbeat);

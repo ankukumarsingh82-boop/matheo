@@ -465,6 +465,21 @@ model Consent {
 
 // ---------- CURRICULUM ----------
 
+model Subject {
+  id          String          @id @default(uuid())
+  slug        String          @unique
+  name        String
+  description String?         @db.Text
+  color       String          @default("#2563eb")
+  order       Int             @default(0)
+  isVisible   Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  chapters    ConceptLesson[]
+
+  @@index([isVisible, order])
+}
+
 model Unit {
   id             String            @id @default(uuid())
   name           String            @unique // Calculus II
@@ -977,6 +992,7 @@ model AdminAccessLog {
 
 model ConceptLesson {
   id                String     @id @default(uuid())
+  subjectId         String
   /// NCERT class (India is first launch). The Korean grade is mapped secondarily via Unit.gradeLevels (through unitId).
   ncertClass        NcertClass
   /// NCERT chapter number (1~N within the class)
@@ -1004,6 +1020,7 @@ model ConceptLesson {
   updatedAt         DateTime   @updatedAt
 
   steps    ConceptStep[]
+  subject  Subject           @relation(fields: [subjectId], references: [id])
   unit     Unit?             @relation(fields: [unitId], references: [id])
   subUnit  SubUnit?          @relation(fields: [subUnitId], references: [id])
   progress ConceptProgress[]
@@ -1011,6 +1028,7 @@ model ConceptLesson {
   drafts   ContentDraft[]
 
   @@index([ncertClass, chapterNumber])
+  @@index([subjectId, ncertClass, chapterNumber])
   @@index([unitId])
 }
 

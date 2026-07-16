@@ -24,6 +24,25 @@ async function main() {
   }
   console.log('🌱 Seeding...');
 
+  const subjects = await Promise.all([
+    prisma.subject.upsert({
+      where: { slug: 'mathematics' },
+      update: { name: 'Mathematics', description: 'NCERT mathematics lessons and practice.', color: '#2563eb', order: 1, isVisible: true },
+      create: { slug: 'mathematics', name: 'Mathematics', description: 'NCERT mathematics lessons and practice.', color: '#2563eb', order: 1 },
+    }),
+    prisma.subject.upsert({
+      where: { slug: 'physics' },
+      update: { name: 'Physics', description: 'Physics lessons and practice.', color: '#7c3aed', order: 2, isVisible: true },
+      create: { slug: 'physics', name: 'Physics', description: 'Physics lessons and practice.', color: '#7c3aed', order: 2 },
+    }),
+    prisma.subject.upsert({
+      where: { slug: 'chemistry' },
+      update: { name: 'Chemistry', description: 'Chemistry lessons and practice.', color: '#059669', order: 3, isVisible: true },
+      create: { slug: 'chemistry', name: 'Chemistry', description: 'Chemistry lessons and practice.', color: '#059669', order: 3 },
+    }),
+  ]);
+  const mathematics = subjects[0];
+
   // ===== Unit + SubUnit (with per-grade mapping) =====
   const units: Record<string, { id: string; subs: Record<string, string> }> = {};
   for (let i = 0; i < UNIT_NAMES.length; i++) {
@@ -64,6 +83,21 @@ async function main() {
       examDate,
       targetGrade: 1,
       gradeLevel: 'CLASS_11',
+      country: 'IN' as any,
+    },
+  });
+
+  const teacherUser = await prisma.user.upsert({
+    where: { email: 'teacher1@edvera.com' },
+    update: { name: 'Dr. Sarah Connor', role: 'TEACHER' } as any,
+    create: {
+      email: 'teacher1@edvera.com',
+      passwordHash: await bcrypt.hash('password1234', 10),
+      name: 'Dr. Sarah Connor',
+      role: 'TEACHER',
+      examDate,
+      targetGrade: 1,
+      gradeLevel: 'CLASS_12',
       country: 'IN' as any,
     },
   });
@@ -282,7 +316,7 @@ async function main() {
 
   // ===== Concept Lessons — preparatory concept lessons per NCERT 7~12 grade and chapter =====
   console.log('📚 Seeding NCERT concept lessons (Class 7~12)...');
-  await seedConceptLessons(prisma, units);
+  await seedConceptLessons(prisma, units, mathematics.id);
 
   // Link legacy sample problems (Class 8/11) to chapters by source title match.
   await backfillProblemLessons(prisma);

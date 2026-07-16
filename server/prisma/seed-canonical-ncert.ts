@@ -110,6 +110,11 @@ async function main() {
   const curriculum = readJson<CurriculumFile>('curriculum.ncert-math-7-12.json');
   const concepts = readJson<ConceptsFile>('concepts.ncert-math-7-12.json');
   const problems = readJson<ProblemsFile>('problems.ncert-math-7-12.json');
+  const mathematics = await prisma.subject.upsert({
+    where: { slug: 'mathematics' },
+    update: { name: 'Mathematics', color: '#2563eb', order: 1, isVisible: true },
+    create: { slug: 'mathematics', name: 'Mathematics', color: '#2563eb', order: 1 },
+  });
 
   const chapterToUnit = new Map<string, string>();
   const chapterToLesson = new Map<string, string>();
@@ -151,6 +156,7 @@ async function main() {
           estimatedMin: Math.max(1, Math.round((chapter.estimatedMinutes ?? 60) / 15)),
           cognitiveLoad: Math.max(0, Math.min(3, chapter.difficultyLevel ?? 1)),
           prerequisiteCodes: chapter.prerequisiteChapterCodes ?? [],
+          subjectId: mathematics.id,
           unitId: unit.id,
         },
         create: {
@@ -165,6 +171,7 @@ async function main() {
           estimatedMin: Math.max(1, Math.round((chapter.estimatedMinutes ?? 60) / 15)),
           cognitiveLoad: Math.max(0, Math.min(3, chapter.difficultyLevel ?? 1)),
           prerequisiteCodes: chapter.prerequisiteChapterCodes ?? [],
+          subjectId: mathematics.id,
           unitId: unit.id,
         },
         select: { id: true },

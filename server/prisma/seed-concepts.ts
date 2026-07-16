@@ -37,6 +37,7 @@ const NCERT_EXCERPTS: Record<
 export async function seedConceptLessons(
   prisma: PrismaClient,
   unitByName: Record<string, { id: string; subs: Record<string, string> }>,
+  subjectId: string,
 ): Promise<void> {
   let lessons = 0;
   let steps = 0;
@@ -61,6 +62,7 @@ export async function seedConceptLessons(
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
+        subjectId,
         unitId, subUnitId,
       },
       create: {
@@ -72,6 +74,7 @@ export async function seedConceptLessons(
         estimatedMin: ch.estimatedMin,
         cognitiveLoad: ch.cognitiveLoad,
         prerequisiteCodes: ch.prerequisites,
+        subjectId,
         unitId, subUnitId,
       },
     });
