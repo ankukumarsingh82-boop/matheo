@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/users/me', (route) => route.fulfill({ json: { data: teacher } }));
   await page.route('**/api/v1/onboarding/session', (route) => route.fulfill({ json: { data: null } }));
   await page.route('**/api/v1/teacher/classes', (route) => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/analytics/events', (route) => route.fulfill({ json: { data: { accepted: true } } }));
 });
 
 test('desktop workspace starts after the fixed sidebar', async ({ page }) => {
