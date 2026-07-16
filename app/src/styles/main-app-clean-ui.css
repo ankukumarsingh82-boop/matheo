@@ -253,21 +253,21 @@ html[data-theme='dark'] .dashboard-announcements__modal ::-moz-selection {
 
 /* --- AUTHENTICATION INTERFACE OVERRIDES --- */
 .edvera-auth {
-  --auth-bg: #fafafa;
+  --auth-bg: #fbf9f6;
   --auth-surface: #ffffff;
   --auth-surface-strong: #ffffff;
-  --auth-border: #e4e4e7;
-  --auth-border-strong: #d4d4d8;
-  --auth-text: #09090b;
-  --auth-text-soft: #27272a;
-  --auth-text-muted: #71717a;
-  --auth-accent: #2563eb;
-  --auth-accent-deep: #1d4ed8;
-  --auth-accent-soft: rgba(37, 99, 235, 0.05);
+  --auth-border: rgba(26, 36, 54, 0.1);
+  --auth-border-strong: rgba(125, 91, 69, 0.18);
+  --auth-text: #0f172a;
+  --auth-text-soft: #475569;
+  --auth-text-muted: #64748b;
+  --auth-accent: #7d5b45;
+  --auth-accent-deep: #634636;
+  --auth-accent-soft: #f3ebe4;
   --auth-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --auth-display: 'Outfit', 'Inter', system-ui, sans-serif;
   --auth-body: 'Inter', system-ui, -apple-system, sans-serif;
-  background: #fafafa !important;
+  background: #fbf9f6 !important;
 }
 
 .edvera-auth,
@@ -303,10 +303,10 @@ html[data-theme='dark'] .dashboard-announcements__modal ::-moz-selection {
 }
 
 .edvera-auth__link-button {
-  background-color: #2563eb !important;
-  color: #ffffff !important;
-  border-radius: 8px !important;
-  font-weight: 500 !important;
+  background-color: transparent !important;
+  color: var(--auth-accent) !important;
+  border-radius: 0 !important;
+  font-weight: 600 !important;
 }
 
 .edvera-auth__subtle-link {
@@ -314,7 +314,7 @@ html[data-theme='dark'] .dashboard-announcements__modal ::-moz-selection {
 }
 
 .edvera-auth__form button[type="submit"] {
-  background-color: #2563eb !important;
+  background-color: var(--auth-accent) !important;
   color: #ffffff !important;
   border-radius: 8px !important;
 }

@@ -2,7 +2,7 @@
 
 .edvera-auth {
   --auth-bg: #fbf9f6;
-  --auth-surface: rgba(255, 255, 255, 0.88);
+  --auth-surface: #ffffff;
   --auth-surface-strong: #ffffff;
   --auth-border: rgba(26, 36, 54, 0.1);
   --auth-border-strong: rgba(125, 91, 69, 0.18);
@@ -30,6 +30,18 @@
   box-sizing: border-box;
 }
 
+.edvera-auth ::selection,
+.mathema-app ::selection {
+  background: rgba(125, 91, 69, 0.26);
+  color: #0f172a;
+}
+
+.edvera-auth ::-moz-selection,
+.mathema-app ::-moz-selection {
+  background: rgba(125, 91, 69, 0.26);
+  color: #0f172a;
+}
+
 .edvera-auth--center {
   align-items: center;
   display: flex;
@@ -48,7 +60,6 @@
 
 .edvera-auth__hero,
 .edvera-auth__panel {
-  backdrop-filter: blur(24px);
   background: var(--auth-surface);
   border: 1px solid var(--auth-border);
   border-radius: 28px;
@@ -232,7 +243,7 @@
 
 .edvera-auth__field input,
 .edvera-auth__field select {
-  background: rgba(255, 255, 255, 0.86);
+  background: #ffffff;
   border: 1px solid var(--auth-border);
   border-radius: 14px;
   color: var(--auth-text);
@@ -294,6 +305,10 @@
   color: var(--auth-accent);
   min-height: auto;
   padding: 0;
+}
+
+.edvera-auth__link-button:hover {
+  color: var(--auth-accent-deep);
 }
 
 .edvera-auth__subtle-link {
@@ -367,6 +382,106 @@
   padding: 24px;
 }
 
+.edvera-onboarding .edvera-auth__shell {
+  max-width: 1180px;
+}
+
+.edvera-onboarding__panel {
+  justify-content: center;
+}
+
+.edvera-onboarding__progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+
+.edvera-onboarding__progress span {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--auth-border);
+}
+
+.edvera-onboarding__progress span.is-active {
+  background: var(--auth-accent);
+}
+
+.edvera-onboarding__body,
+.edvera-onboarding__profile-fields,
+.edvera-onboarding__role-options {
+  display: grid;
+  gap: 14px;
+}
+
+.edvera-onboarding__role-options .option-card {
+  align-items: center;
+  min-height: 88px;
+  padding: 16px;
+}
+
+.edvera-onboarding__option-icon {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--p-border);
+  border-radius: 14px;
+  background: var(--p-surface-2);
+  color: var(--p-ink-2);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.edvera-onboarding__option-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.edvera-onboarding .option-card.selected .edvera-onboarding__option-icon {
+  border-color: var(--p-primary);
+  background: var(--p-surface);
+  color: var(--p-primary);
+}
+
+.edvera-onboarding__option-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.edvera-onboarding__option-copy strong {
+  color: var(--p-ink);
+  font-size: 16px;
+}
+
+.edvera-onboarding__option-copy > span {
+  color: var(--p-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.edvera-onboarding__primary {
+  margin-top: 4px;
+}
+
+.edvera-onboarding .grade-pill {
+  color: inherit;
+  font-family: inherit;
+}
+
+@media (min-width: 1024px) {
+  .edvera-onboarding--step-3 .edvera-auth__shell {
+    align-items: start;
+  }
+
+  .edvera-onboarding--step-3 .edvera-auth__hero {
+    position: sticky;
+    top: 28px;
+    min-height: calc(100vh - 56px);
+  }
+}
+
 .edvera-auth__step {
   color: var(--auth-text-muted);
   font-size: 11px;
@@ -405,6 +520,14 @@
 
   .edvera-auth__visual-art {
     min-height: 240px;
+  }
+
+  .edvera-onboarding .edvera-auth__hero {
+    gap: 18px;
+  }
+
+  .edvera-onboarding .edvera-auth__visual {
+    display: none;
   }
 }
 
@@ -475,5 +598,15 @@
   .edvera-auth__footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .edvera-onboarding .edvera-auth__footer--center {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .edvera-onboarding__role-options .option-card {
+    min-height: 80px;
+    padding: 14px;
   }
 }

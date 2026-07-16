@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { get, patch, post, tokens } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -331,100 +331,91 @@ export default function OnboardingPage() {
   return (
     <>
       {step === 'account' ? (
-            <AccountScreen
-              confirmPassword={confirmPassword}
-              email={email}
-              flowLang={flowLang}
-              onBack={() => setStep('role')}
-              onEmailChange={setEmail}
-              onLangChange={setFlowLang}
-              onPasswordChange={setPassword}
-              onConfirmPasswordChange={setConfirmPassword}
-              onGoogleSignIn={handleGoogleSignup}
-              onSubmit={handleEmailSignup}
-              password={password}
-              role={role}
-            />
+        <AccountScreen
+          confirmPassword={confirmPassword}
+          email={email}
+          flowLang={flowLang}
+          onBack={() => setStep('role')}
+          onEmailChange={setEmail}
+          onLangChange={setFlowLang}
+          onPasswordChange={setPassword}
+          onConfirmPasswordChange={setConfirmPassword}
+          onGoogleSignIn={handleGoogleSignup}
+          onSubmit={handleEmailSignup}
+          password={password}
+          role={role}
+        />
+      ) : step === 'role' ? (
+        <RoleScreen
+          role={role}
+          onRoleChange={setRole}
+          onBack={user ? undefined : goBackFromOnboardingStart}
+          onNext={async () => {
+            track('onboarding.step.complete', { step: 'role', role });
+            persistDraft({ role });
+            if (!user) {
+              setStep('account');
+              return;
+            }
+            await persistSession({
+              currentStep: 'profile',
+              screensViewed: ['role', 'profile'],
+              draft: { role, language: flowLang },
+            });
+            setStep('profile');
+          }}
+          title={copy.roleTitle}
+        />
       ) : (
-        <div className="mathema-app">
-          <div className="mathema-viewport">
-            <div className="mathema-phone">
-              {step === 'role' && (
-            <RoleScreen
-              role={role}
-              onRoleChange={setRole}
-              onBack={user ? undefined : goBackFromOnboardingStart}
-              onNext={async () => {
-                track('onboarding.step.complete', { step: 'role', role });
-                persistDraft({ role });
-                if (!user) {
-                  setStep('account');
-                  return;
-                }
-                await persistSession({
-                  currentStep: 'profile',
-                  screensViewed: ['role', 'profile'],
-                  draft: { role, language: flowLang },
-                });
-                setStep('profile');
-              }}
-              title={copy.roleTitle}
-            />
-          )}
-          {step === 'profile' && (
-            <ProfileScreen
-              examDate={examDate}
-              examPreset={examPreset}
-              flowLang={flowLang}
-              grade={grade}
-              name={name}
-              onBack={() => setStep('role')}
-              onExamDateChange={setExamDate}
-              onExamPresetChange={(preset) => {
-                setExamPreset(preset);
-                if (preset !== 'custom') {
-                  setExamDate(EXAM_PRESETS[preset].date);
-                }
-              }}
-              onFinish={async () => {
-                const access = tokens.get();
-                const refresh = tokens.getRefresh();
-                persistDraft({
-                  name,
-                  role,
-                  grade,
-                  examDate,
-                  examPreset,
-                  language: flowLang,
-                });
-                await completeOnboarding();
-                track('onboarding.complete', {
-                  role,
-                  language: flowLang,
-                  gradeLevel: role === 'STUDENT' ? grade : null,
-                });
-                clearPendingDraft();
-                if (flowLang !== lang) {
-                  setLang(flowLang);
-                } else {
-                  localStorage.setItem('mathema.lang', flowLang);
-                }
-                if (access && refresh) {
-                  await establishSession(access, refresh);
-                }
-                navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
-              }}
-              onGradeChange={setGrade}
-              onLangChange={setFlowLang}
-              onNameChange={setName}
-              role={role}
-              title={copy.profileTitle}
-              finishLabel={copy.finish}
-            />
-          )}
-            </div>
-          </div>
-        </div>
+        <ProfileScreen
+          examDate={examDate}
+          examPreset={examPreset}
+          flowLang={flowLang}
+          grade={grade}
+          name={name}
+          onBack={() => setStep('role')}
+          onExamDateChange={setExamDate}
+          onExamPresetChange={(preset) => {
+            setExamPreset(preset);
+            if (preset !== 'custom') {
+              setExamDate(EXAM_PRESETS[preset].date);
+            }
+          }}
+          onFinish={async () => {
+            const access = tokens.get();
+            const refresh = tokens.getRefresh();
+            persistDraft({
+              name,
+              role,
+              grade,
+              examDate,
+              examPreset,
+              language: flowLang,
+            });
+            await completeOnboarding();
+            track('onboarding.complete', {
+              role,
+              language: flowLang,
+              gradeLevel: role === 'STUDENT' ? grade : null,
+            });
+            clearPendingDraft();
+            if (flowLang !== lang) {
+              setLang(flowLang);
+            } else {
+              localStorage.setItem('mathema.lang', flowLang);
+            }
+            if (access && refresh) {
+              await establishSession(access, refresh);
+            }
+            navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
+          }}
+          onGradeChange={setGrade}
+          onLangChange={setFlowLang}
+          onNameChange={setName}
+          role={role}
+          title={copy.profileTitle}
+          finishLabel={copy.finish}
+        />
       )}
     </>
   );
@@ -534,7 +525,7 @@ function AccountScreen({
   const strengthTone = password.length >= 12 ? '#5A8A45' : password.length >= 8 ? '#B07C2A' : '#C25E2E';
 
   return (
-    <div className="edvera-auth">
+    <div className="edvera-auth mathema-app edvera-onboarding edvera-onboarding--step-2">
       <div className="edvera-auth__shell edvera-auth__shell--entry">
         <aside className="edvera-auth__hero">
           <div className="edvera-auth__brand">
@@ -552,6 +543,7 @@ function AccountScreen({
 
         <section className="edvera-auth__panel">
           <AuthStepBackButton onBack={onBack} />
+          <OnboardingProgress step={1} />
           <div className="edvera-auth__panel-intro">
             <span className="edvera-auth__eyebrow">Step 02 · Account</span>
             <h1>{`Create your ${role === 'TEACHER' ? 'teacher' : 'student'} account`}</h1>
@@ -656,69 +648,113 @@ function RoleScreen({
   ];
 
   return (
-    <div className="screen">
-      <TopScaffold step={0} total={3} onBack={onBack} showBack={!!onBack} />
-      <div className="screen-body" style={{ gap: 24 }}>
-        <div>
-          <span className="eyebrow">Step 01 · Role</span>
-          <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">Choose the account type.</p>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {options.map((option) => {
-            const selected = role === option.id;
-            const Icon = option.Icon;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                className={`option-card ${selected ? 'selected' : ''}`}
-                disabled={busy}
-                onClick={() => onRoleChange(option.id)}
-              >
-                <div style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 12,
-                  background: selected ? 'var(--p-surface)' : 'var(--p-surface-2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: selected ? 'var(--p-primary)' : 'var(--p-ink-2)',
-                  flexShrink: 0,
-                  border: selected ? '1.5px solid var(--p-primary)' : '1px solid var(--p-border)',
-                }}>
-                  <div style={{ width: 24, height: 24 }}><Icon accent="currentColor" /></div>
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, fontWeight: 600 }}>{option.label}</div>
-                  <div style={{ fontSize: 13, color: 'var(--p-muted)', marginTop: 2 }}>{option.sub}</div>
-                </div>
-                <div className="check" style={{ width: 22, height: 22 }}>
-                  {selected && <Glyph.Check accent="#fff" size={14} />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <OnboardingFrame
+      description="Choose the workspace that fits how you teach or learn."
+      eyebrow="Step 01 · Role"
+      heroTitle="A workspace shaped around you."
+      onBack={onBack}
+      step={0}
+      title={title}
+    >
+      <div className="edvera-onboarding__role-options">
+        {options.map((option) => {
+          const selected = role === option.id;
+          const Icon = option.Icon;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              className={`option-card ${selected ? 'selected' : ''}`}
+              disabled={busy}
+              onClick={() => onRoleChange(option.id)}
+            >
+              <span className="edvera-onboarding__option-icon">
+                <Icon accent="currentColor" />
+              </span>
+              <span className="edvera-onboarding__option-copy">
+                <strong>{option.label}</strong>
+                <span>{option.sub}</span>
+              </span>
+              <span className="check">
+                {selected && <Glyph.Check accent="#fff" size={14} />}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <div className="screen-foot">
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await onNext();
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Saving…' : 'Continue'}
-          <Glyph.ChevronR />
-        </button>
+      <button
+        className="btn edvera-onboarding__primary"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await onNext();
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'Saving…' : 'Continue'}
+        <Glyph.ChevronR />
+      </button>
+    </OnboardingFrame>
+  );
+}
+
+function OnboardingFrame({
+  children,
+  description,
+  eyebrow,
+  heroTitle,
+  onBack,
+  step,
+  title,
+}: {
+  children: ReactNode;
+  description: string;
+  eyebrow: string;
+  heroTitle: string;
+  onBack?: () => void;
+  step: number;
+  title: string;
+}) {
+  return (
+    <div className={`edvera-auth mathema-app edvera-onboarding edvera-onboarding--step-${step + 1}`}>
+      <div className="edvera-auth__shell edvera-auth__shell--entry">
+        <aside className="edvera-auth__hero">
+          <div className="edvera-auth__brand">
+            <Glyph.Logo accent="var(--auth-text)" />
+            <span className="edvera-auth__badge">Guided setup</span>
+          </div>
+          <div className="edvera-auth__headline">
+            <span className="edvera-auth__eyebrow">{`Step 0${step + 1} of 03`}</span>
+            <h2>{heroTitle}</h2>
+          </div>
+          <div className="edvera-auth__visual">
+            <AuthHeroArtwork alt="Open notebook and mathematics notes on a warm study desk" />
+          </div>
+        </aside>
+        <section className="edvera-auth__panel edvera-onboarding__panel">
+          {onBack ? <AuthStepBackButton onBack={onBack} /> : <div className="edvera-auth__nav" />}
+          <OnboardingProgress step={step} />
+          <div className="edvera-auth__panel-intro">
+            <span className="edvera-auth__eyebrow">{eyebrow}</span>
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </div>
+          <div className="edvera-auth__body edvera-onboarding__body">{children}</div>
+        </section>
       </div>
+    </div>
+  );
+}
+
+function OnboardingProgress({ step }: { step: number }) {
+  return (
+    <div className="edvera-onboarding__progress" aria-label={`Step ${step + 1} of 3`}>
+      {[0, 1, 2].map((index) => (
+        <span className={index <= step ? 'is-active' : ''} key={index} />
+      ))}
     </div>
   );
 }
@@ -761,15 +797,15 @@ function ProfileScreen({
   const dDay = daysUntil(examDate);
 
   return (
-    <div className="screen">
-      <TopScaffold step={2} total={3} onBack={onBack} />
-      <div className="screen-body" style={{ gap: 22 }}>
-        <div>
-          <span className="eyebrow">Step 03 · Basics</span>
-          <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">Add the basics to continue.</p>
-        </div>
-
+    <OnboardingFrame
+      description="Add the essentials now. You can adjust them later in settings."
+      eyebrow="Step 03 · Basics"
+      heroTitle="A few details, then Vedora is yours."
+      onBack={onBack}
+      step={2}
+      title={title}
+    >
+      <div className="edvera-onboarding__profile-fields">
         <div className="field">
           <label>Your name</label>
           <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Your full name" />
@@ -783,10 +819,10 @@ function ProfileScreen({
               <label>Class</label>
               <div className="grade-grid">
                 {GRADE_OPTIONS.map((option) => (
-                  <div key={option.id} className={`grade-pill ${grade === option.id ? 'selected' : ''}`} onClick={() => onGradeChange(option.id)}>
+                  <button key={option.id} type="button" className={`grade-pill ${grade === option.id ? 'selected' : ''}`} onClick={() => onGradeChange(option.id)}>
                     <span className="num">{option.label.replace('Class ', '')}</span>
                     <span className="lbl">CLASS</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -829,35 +865,33 @@ function ProfileScreen({
 
         {err && <div style={{ color: 'var(--p-danger)', fontSize: 13 }}>{err}</div>}
       </div>
-      <div className="screen-foot">
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            if (!name.trim()) {
-              setErr('Please enter your name.');
-              return;
-            }
-            if (role === 'STUDENT' && !examDate) {
-              setErr('Please choose your exam date.');
-              return;
-            }
-            setErr(null);
-            setBusy(true);
-            try {
-              await onFinish();
-            } catch (error: any) {
-              setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Could not finish onboarding.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Saving…' : finishLabel}
-          <Glyph.ChevronR />
-        </button>
-      </div>
-    </div>
+      <button
+        className="btn edvera-onboarding__primary"
+        disabled={busy}
+        onClick={async () => {
+          if (!name.trim()) {
+            setErr('Please enter your name.');
+            return;
+          }
+          if (role === 'STUDENT' && !examDate) {
+            setErr('Please choose your exam date.');
+            return;
+          }
+          setErr(null);
+          setBusy(true);
+          try {
+            await onFinish();
+          } catch (error: any) {
+            setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Could not finish onboarding.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'Saving…' : finishLabel}
+        <Glyph.ChevronR />
+      </button>
+    </OnboardingFrame>
   );
 }
 
@@ -893,37 +927,5 @@ function LanguagePicker({ value, onChange }: { value: Lang; onChange: (value: La
         })}
       </div>
     </div>
-  );
-}
-
-function TopScaffold({
-  step,
-  total,
-  onBack,
-  showBack = true,
-}: {
-  step: number;
-  total: number;
-  onBack?: () => void;
-  showBack?: boolean;
-}) {
-  return (
-    <>
-      <div className="steps" style={{ marginTop: 8 }}>
-        {Array.from({ length: total }).map((_, index) => (
-          <div key={index} className={`dot ${index === step ? 'active' : index < step ? 'done' : ''}`} />
-        ))}
-      </div>
-      <div className="top-bar">
-        {showBack ? (
-          <button className="back" onClick={onBack} aria-label="Back">
-            <Glyph.ArrowL />
-          </button>
-        ) : (
-          <div style={{ width: 36, height: 36 }} />
-        )}
-        <div />
-      </div>
-    </>
   );
 }
