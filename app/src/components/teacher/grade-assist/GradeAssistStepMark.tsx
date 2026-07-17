@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Camera, FileUp, Loader2, Plus, Trash2, Users } from 'lucide-react';
+import { Camera, FileUp, Loader2, Plus, Trash2, Users, Images } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { markGradeAssistCandidates } from '../../../lib/corrector/grade-assist-stream';
@@ -211,23 +211,43 @@ export function GradeAssistStepMark({
                 <FileUp size={14} />
                 Upload PDF
                 <input
-                  accept=".pdf,.png,.jpg,.jpeg,.webp"
+                  accept=".pdf,application/pdf"
                   disabled={busy}
                   hidden
-                  onChange={(event) => addFiles(candidate.id, event.target.files)}
+                  onChange={(event) => {
+                    addFiles(candidate.id, event.target.files);
+                    event.target.value = '';
+                  }}
                   type="file"
                 />
               </label>
               <label className="teacher-upload-chip">
                 <Camera size={14} />
-                Add photos
+                Take photo
                 <input
                   accept="image/*"
                   capture="environment"
                   disabled={busy}
                   hidden
+                  onChange={(event) => {
+                    addFiles(candidate.id, event.target.files);
+                    event.target.value = '';
+                  }}
+                  type="file"
+                />
+              </label>
+              <label className="teacher-upload-chip">
+                <Images size={14} />
+                Choose photos
+                <input
+                  accept="image/*"
+                  disabled={busy}
+                  hidden
                   multiple
-                  onChange={(event) => addFiles(candidate.id, event.target.files)}
+                  onChange={(event) => {
+                    addFiles(candidate.id, event.target.files);
+                    event.target.value = '';
+                  }}
                   type="file"
                 />
               </label>
@@ -236,7 +256,7 @@ export function GradeAssistStepMark({
             {candidate.files.length ? (
               <ul className="teacher-grade-assist-candidate__files">
                 {candidate.files.map((file, fileIndex) => (
-                  <li key={`${file.name}-${fileIndex}`}>
+                  <li key={`${file.name}-${file.size}-${fileIndex}`}>
                     <span>{file.name}</span>
                     <button
                       aria-label="Remove file"
@@ -249,7 +269,11 @@ export function GradeAssistStepMark({
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <p className="teacher-muted">
+                Take photos one by one, or choose multiple photos from your gallery.
+              </p>
+            )}
           </article>
         ))}
       </div>

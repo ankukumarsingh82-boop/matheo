@@ -31,7 +31,7 @@ export default function ClassKpiCards({ kpis }: { kpis: ClassAnalyticsOverview['
         <article className="teacher-summary-card" key={card.label}>
           <div className="teacher-summary-card__label">{card.label}</div>
           <div className="teacher-summary-card__value">{card.value}</div>
-          <div className="teacher-muted" style={{ fontSize: 12 }}>{card.hint}</div>
+          <div className="teacher-summary-card__hint">{card.hint}</div>
         </article>
       ))}
     </div>

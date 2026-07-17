@@ -914,17 +914,36 @@ export default function ClassWorksheetPanel({
               </label>
               <label className="teacher-form-field">
                 <span>Photo or PDF</span>
-                <input
-                  accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
-                  capture="environment"
-                  onChange={onFileChange}
-                  type="file"
-                />
+                <div className="teacher-grade-assist-candidate__uploads">
+                  <label className="teacher-upload-chip">
+                    <FileUp size={14} />
+                    Choose file
+                    <input
+                      accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
+                      hidden
+                      onChange={onFileChange}
+                      type="file"
+                    />
+                  </label>
+                  <label className="teacher-upload-chip">
+                    <Camera size={14} />
+                    Take photo
+                    <input
+                      accept="image/*"
+                      capture="environment"
+                      hidden
+                      onChange={onFileChange}
+                      type="file"
+                    />
+                  </label>
+                </div>
               </label>
               {uploadFile ? (
                 <span className="teacher-chip subtle">{uploadFile.name}</span>
               ) : (
-                <p className="teacher-muted">On mobile, this can open your camera. On desktop, choose a PDF or image file.</p>
+                <p className="teacher-muted">
+                  Choose a PDF or image from your gallery, or take a photo. For multi-page answer sheets, use Grade Assist.
+                </p>
               )}
               <button className="teacher-button" disabled={uploadWorksheet.isPending || !uploadFile} type="submit">
                 <FileUp size={16} />

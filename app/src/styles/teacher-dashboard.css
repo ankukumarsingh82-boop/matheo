@@ -324,12 +324,16 @@
   font-size: clamp(28px, 2.5vw, 40px);
   line-height: 1.04;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .teacher-page-head p {
   margin: 6px 0 0;
   font-size: 13px;
   max-width: 640px;
+  overflow-wrap: anywhere;
 }
 
 .teacher-muted {
@@ -908,6 +912,8 @@
   border-radius: 16px;
   background: var(--teacher-surface);
   min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .teacher-table {
@@ -1644,6 +1650,11 @@
   border-radius: inherit;
   height: 100%;
   width: 100%;
+}
+
+.teacher-scroll-frame--table .ui-scroll-area__viewport > div {
+  min-width: max-content;
+  display: block !important;
 }
 
 .teacher-scroll-frame--auto .teacher-scroll-panel .ui-scroll-area__viewport {
@@ -2471,24 +2482,31 @@
 }
 
 .teacher-summary-grid {
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 .teacher-summary-grid--compact {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
 }
 
 .teacher-summary-card {
   gap: 8px;
   padding: 14px 15px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(243, 235, 228, 0.3));
+  min-width: 0;
 }
 
 .teacher-summary-card__value {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.teacher-summary-card__hint {
+  color: var(--teacher-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .teacher-feed-item {
@@ -3044,6 +3062,11 @@
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .teacher-minimal-header__back,
@@ -3179,7 +3202,7 @@
 }
 
 .teacher-class-grid {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   max-width: 880px;
 }
 
@@ -3389,6 +3412,9 @@
   margin: 6px 0 8px;
   font-size: clamp(1.35rem, 2vw, 1.8rem);
   line-height: 1.15;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .grading-hub__hero-actions,
@@ -3444,6 +3470,9 @@
 
 .grading-hub__table-wrap {
   margin-top: 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .grading-hub__table tbody tr {
@@ -3889,6 +3918,59 @@
   .teacher-analytics-action-card {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .teacher-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-summary-grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-class-grid {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+
+  .teacher-class-card,
+  .teacher-class-card--create {
+    min-height: 120px;
+    width: 100%;
+  }
+
+  .teacher-action-group {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-action-group .teacher-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .teacher-page-head h1 {
+    font-size: clamp(1.35rem, 6vw, 1.85rem);
+  }
+
+  .teacher-table,
+  .teacher-table--compact {
+    min-width: 520px;
+  }
+
+  .teacher-analytics-chart {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-summary-grid,
+  .teacher-summary-grid--compact {
+    grid-template-columns: 1fr;
   }
 }
 

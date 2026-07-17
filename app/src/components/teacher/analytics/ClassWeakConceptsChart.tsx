@@ -28,14 +28,14 @@ export default function ClassWeakConceptsChart({
   return (
     <div className="teacher-analytics-chart" style={{ height: 220 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} layout="vertical" margin={{ left: 8, right: 16, top: 8, bottom: 8 }}>
+        <BarChart data={chartData} layout="vertical" margin={{ left: 4, right: 12, top: 8, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--teacher-border)" horizontal={false} />
-          <XAxis type="number" domain={[0, 100]} tick={{ fill: 'var(--teacher-muted)', fontSize: 12 }} />
+          <XAxis type="number" domain={[0, 100]} tick={{ fill: 'var(--teacher-muted)', fontSize: 11 }} />
           <YAxis
             type="category"
             dataKey="name"
-            width={100}
-            tick={{ fill: 'var(--teacher-muted)', fontSize: 12 }}
+            width={88}
+            tick={{ fill: 'var(--teacher-muted)', fontSize: 11 }}
           />
           <Tooltip
             contentStyle={{

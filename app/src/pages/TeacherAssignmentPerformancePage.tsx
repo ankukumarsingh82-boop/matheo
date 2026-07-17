@@ -1,10 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
-import TeacherScrollFrame from '../components/teacher/TeacherScrollFrame';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchAssignmentSubmissions, fetchClassAssignments, fetchTeacherClass } from '../lib/queries';
 import { deriveClassIdentity } from '../lib/teacherClassroom';
+
+function formatSubmissionStatus(status: string): string {
+  switch (status) {
+    case 'NOT_STARTED':
+      return 'Not started';
+    case 'SUBMITTED':
+      return 'Submitted';
+    case 'GRADED':
+      return 'Graded';
+    case 'RETURNED':
+      return 'Returned';
+    default:
+      return status.replaceAll('_', ' ').toLowerCase();
+  }
+}
 
 export default function TeacherAssignmentPerformancePage() {
   const { classId = '', assignmentId = '' } = useParams();
@@ -89,7 +103,7 @@ export default function TeacherAssignmentPerformancePage() {
           {submissions.isLoading ? (
             <div className="teacher-empty">Loading submissions…</div>
           ) : rows.length ? (
-            <TeacherScrollFrame auto={rows.length <= 8} scrollbars="both" tone="table">
+            <div className="teacher-table-wrap">
               <table className="teacher-table teacher-roster-table">
                 <thead>
                   <tr>
@@ -110,7 +124,7 @@ export default function TeacherAssignmentPerformancePage() {
                       </td>
                       <td>
                         <span className={`teacher-status-pill ${row.status === 'GRADED' || row.status === 'SUBMITTED' ? 'success' : 'muted'}`}>
-                          {row.status}
+                          {formatSubmissionStatus(row.status)}
                         </span>
                       </td>
                       <td>
@@ -122,7 +136,7 @@ export default function TeacherAssignmentPerformancePage() {
                   ))}
                 </tbody>
               </table>
-            </TeacherScrollFrame>
+            </div>
           ) : (
             <div className="teacher-empty">No submissions yet.</div>
           )}
