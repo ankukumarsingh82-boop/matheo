@@ -333,6 +333,13 @@
   background: #f8fafc;
 }
 
+.edvera-main-app .corrector-report .model-solution__unavailable {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+
 .edvera-main-app .corrector-report .model-solution-modal {
   align-items: center;
   background: rgba(15, 23, 42, 0.45);

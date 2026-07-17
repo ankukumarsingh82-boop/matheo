@@ -2,6 +2,8 @@ import { WorksheetQuestionKind } from '@prisma/client';
 import {
   buildGradingSetupFromWorksheetQuestions,
   isExamHeaderPrompt,
+  normalizeModelSolution,
+  parseQuestionSolution,
   questionNumberForWorksheetQuestion,
   sanitizeGradingSetup,
   filterExamHeaderQuestions,
@@ -44,6 +46,31 @@ describe('grading-setup.mapper', () => {
       ),
     ).toBe(true);
     expect(isExamHeaderPrompt('If x = a cos^3 t, find dy/dx')).toBe(false);
+  });
+
+  it('synthesizes minimal steps from finalAnswer when steps are empty', () => {
+    expect(
+      parseQuestionSolution({
+        steps: [],
+        finalAnswer: '(c) 4',
+        keyIdea: null,
+      }),
+    ).toEqual({
+      steps: [{ id: 'answer', text: '(c) 4' }],
+      finalAnswer: '(c) 4',
+      keyIdea: null,
+    });
+    expect(
+      normalizeModelSolution({
+        steps: [],
+        finalAnswer: '42',
+        keyIdea: 'Use Pythagoras',
+      }),
+    ).toEqual({
+      steps: [{ id: 'answer', text: '42' }],
+      finalAnswer: '42',
+      keyIdea: 'Use Pythagoras',
+    });
   });
 
   it('filters headers and renumbers gradable questions', () => {

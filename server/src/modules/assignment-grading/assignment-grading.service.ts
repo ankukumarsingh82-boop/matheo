@@ -7,10 +7,11 @@ import {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { CorrectorService } from './corrector.service';
-import { buildGradingSummary, type PerQuestionMarking, type StudentGradingReport, buildRichStudentReportFromGrades } from './grading-summary.builder';
+import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import {
   isExamHeaderPrompt,
+  normalizeModelSolution,
   parseQuestionSolution,
   questionNumberForWorksheetQuestion,
   sanitizeGradingSetup,
@@ -99,25 +100,37 @@ export class AssignmentGradingService {
     const solutions = await this.corrector.solveQuestions(setup);
     const solutionByNumber = new Map(solutions.map((item) => [item.questionNumber, item]));
 
+    let stored = 0;
+    let incomplete = 0;
     for (const question of unsolved) {
       const solved = solutionByNumber.get(questionNumberForWorksheetQuestion(question));
-      if (!solved?.steps?.length) continue;
+      const normalized = solved ? normalizeModelSolution(solved) : null;
+      if (!normalized) {
+        incomplete += 1;
+        this.logger.warn(
+          `Incomplete solution for Q${questionNumberForWorksheetQuestion(question)} on assignment ${assignmentId}` +
+            (solved ? ' (normalize produced no usable steps)' : ' (missing from Corrector)'),
+        );
+        continue;
+      }
+      stored += 1;
       await this.prisma.worksheetQuestion.update({
         where: { id: question.id },
         data: {
           solution: {
-            steps: solved.steps,
-            finalAnswer: solved.finalAnswer ?? null,
-            keyIdea: solved.keyIdea ?? null,
+            steps: normalized.steps,
+            finalAnswer: normalized.finalAnswer ?? null,
+            keyIdea: normalized.keyIdea ?? null,
           } as unknown as Prisma.InputJsonValue,
-          ...(question.answer?.trim() || !solved.finalAnswer
+          ...(question.answer?.trim() || !normalized.finalAnswer
             ? {}
-            : { answer: solved.finalAnswer }),
+            : { answer: normalized.finalAnswer }),
         },
       });
     }
     this.logger.log(
-      `Stored ${solutions.length}/${unsolved.length} solution(s) for assignment ${assignmentId}`,
+      `Stored ${stored}/${unsolved.length} solution(s) for assignment ${assignmentId}` +
+        (incomplete ? ` (${incomplete} incomplete/skipped)` : ''),
     );
   }
 
@@ -178,7 +191,7 @@ export class AssignmentGradingService {
 
       // Backfill model solutions for old assignments or failed publish-time
       // solve jobs. If solving fails, marking proceeds without solutions and
-      // the report simply hides "see correct answer".
+      // the report shows "Solution unavailable" instead of hiding the control.
       let worksheetQuestions = submission.assignment.worksheetDraft?.questions ?? [];
       if (
         worksheetQuestions.some(
@@ -258,6 +271,13 @@ export class AssignmentGradingService {
         };
       });
 
+      const missingSolutions = perQuestion.filter((item) => !item.modelSolution?.steps?.length);
+      if (missingSolutions.length) {
+        this.logger.warn(
+          `Grading completed for submission ${submission.id} with ${missingSolutions.length}/${perQuestion.length} missing modelSolution(s): Q${missingSolutions.map((item) => item.questionNumber).join(', Q')}`,
+        );
+      }
+
       const { summary, studentReport } = buildGradingSummary({
         studentName: submission.student.name ?? 'Student',
         assignmentTitle: submission.assignment.title,
@@ -265,6 +285,7 @@ export class AssignmentGradingService {
         autoRelease: submission.assignment.autoReleaseGrades,
         items: perQuestion,
         hasAnswerKey,
+        solutionsIncomplete: missingSolutions.length > 0,
       });
 
       // Extract-stage telemetry rides along in gradingSummary for debugging

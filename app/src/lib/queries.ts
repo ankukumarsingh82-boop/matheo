@@ -1012,6 +1012,7 @@ export type StudentGradingResult = {
     letterBand: string;
     verdict: string;
     improvementFocus: string;
+    solutionsIncomplete?: boolean;
     items: Array<{
       questionNumber: string;
       awardedMarks: number | null;

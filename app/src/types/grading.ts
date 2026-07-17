@@ -59,6 +59,7 @@ const FLAG_LABELS: Record<string, string> = {
   INCOMPLETE_SUBMISSION: 'Incomplete submission',
   NEEDS_MANUAL_REVIEW: 'Needs manual review',
   NO_ANSWER_KEY: 'No answer key',
+  SOLUTIONS_INCOMPLETE: 'Solutions incomplete',
 };
 
 export function formatGradingFlag(flag: string): string {

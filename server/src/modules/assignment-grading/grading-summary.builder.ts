@@ -60,6 +60,8 @@ export type GradingSummary = {
   flags: string[];
   reviewStatus: 'PENDING' | 'APPROVED';
   autoRelease: boolean;
+  /** True when one or more graded questions lack a model solution snapshot. */
+  solutionsIncomplete?: boolean;
 };
 
 export type StudentGradingReport = {
@@ -69,6 +71,7 @@ export type StudentGradingReport = {
   letterBand: string;
   verdict: string;
   improvementFocus: string;
+  solutionsIncomplete?: boolean;
   items: Array<{
     questionNumber: string;
     awardedMarks: number | null;
@@ -151,6 +154,9 @@ export function buildRichStudentReportFromGrades(
     letterBand: summary?.letterBand ?? letterBand(scorePercent),
     verdict: summary?.verdict ?? 'Your graded report is ready.',
     improvementFocus: summary?.improvementFocus ?? 'Review the questions below with your teacher.',
+    solutionsIncomplete:
+      summary?.solutionsIncomplete ??
+      items.some((item) => !item.modelSolution?.steps?.length),
     items,
   };
 }
@@ -176,6 +182,7 @@ export function buildGradingSummary(input: {
   autoRelease: boolean;
   items: PerQuestionMarking[];
   hasAnswerKey: boolean;
+  solutionsIncomplete?: boolean;
 }): { summary: GradingSummary; studentReport: StudentGradingReport } {
   const gradedAt = new Date();
   const scorePossible = input.items.reduce((sum, item) => sum + item.maxMarks, 0);
@@ -231,6 +238,10 @@ export function buildGradingSummary(input: {
   if (blankCount > 0) flags.push('INCOMPLETE_SUBMISSION');
   if (input.items.some((item) => item.needsReview)) flags.push('NEEDS_MANUAL_REVIEW');
   if (!input.hasAnswerKey) flags.push('NO_ANSWER_KEY');
+  const solutionsIncomplete =
+    input.solutionsIncomplete ??
+    input.items.some((item) => !item.modelSolution?.steps?.length);
+  if (solutionsIncomplete) flags.push('SOLUTIONS_INCOMPLETE');
 
   const verdict = scorePercent >= 75
     ? 'You did well on most questions. A few small things to fix.'
@@ -268,6 +279,7 @@ export function buildGradingSummary(input: {
     flags,
     reviewStatus: 'PENDING',
     autoRelease: input.autoRelease,
+    solutionsIncomplete,
   };
 
   const studentReport: StudentGradingReport = {
@@ -277,6 +289,7 @@ export function buildGradingSummary(input: {
     letterBand: summary.letterBand,
     verdict: summary.verdict,
     improvementFocus: summary.nextStep,
+    solutionsIncomplete,
     items: input.items.map((item) => ({
       questionNumber: item.questionNumber,
       awardedMarks: item.awardedMarks,

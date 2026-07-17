@@ -19,24 +19,57 @@ export type QuestionSolution = {
 
 export type ModelSolution = QuestionSolution & { questionNumber: string };
 
-/** Parse a WorksheetQuestion.solution Json column into a typed solution, or null. */
+/**
+ * Parse a WorksheetQuestion.solution Json column into a typed solution, or null.
+ * When the Corrector returns a finalAnswer (or keyIdea) but empty steps — common
+ * for MCQs — synthesize a minimal 1-step solution so "See solution" can still open.
+ */
 export function parseQuestionSolution(value: unknown): QuestionSolution | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  if (!Array.isArray(record.steps)) return null;
+  const finalAnswer = typeof record.finalAnswer === 'string' ? record.finalAnswer : null;
+  const keyIdea = typeof record.keyIdea === 'string' ? record.keyIdea : null;
+
   const steps: SolutionStep[] = [];
-  for (const raw of record.steps) {
-    if (!raw || typeof raw !== 'object') return null;
-    const step = raw as Record<string, unknown>;
-    if (typeof step.id !== 'string' || typeof step.text !== 'string') return null;
-    steps.push({ id: step.id, text: step.text });
+  if (Array.isArray(record.steps)) {
+    for (const raw of record.steps) {
+      if (!raw || typeof raw !== 'object') return null;
+      const step = raw as Record<string, unknown>;
+      if (typeof step.id !== 'string' || typeof step.text !== 'string') return null;
+      const text = step.text.trim();
+      if (!text) continue;
+      steps.push({ id: step.id, text });
+    }
   }
-  if (!steps.length) return null;
+
+  if (!steps.length) {
+    const answerText = finalAnswer?.trim() || '';
+    const ideaText = keyIdea?.trim() || '';
+    if (answerText) {
+      steps.push({ id: 'answer', text: answerText });
+    } else if (ideaText) {
+      steps.push({ id: 'key-idea', text: ideaText });
+    } else {
+      return null;
+    }
+  }
+
   return {
     steps,
-    finalAnswer: typeof record.finalAnswer === 'string' ? record.finalAnswer : null,
-    keyIdea: typeof record.keyIdea === 'string' ? record.keyIdea : null,
+    finalAnswer,
+    keyIdea,
   };
+}
+
+/** Normalize a Corrector solve payload before persisting (same rules as parse). */
+export function normalizeModelSolution(
+  solved: Pick<ModelSolution, 'steps' | 'finalAnswer' | 'keyIdea'>,
+): QuestionSolution | null {
+  return parseQuestionSolution({
+    steps: solved.steps ?? [],
+    finalAnswer: solved.finalAnswer ?? null,
+    keyIdea: solved.keyIdea ?? null,
+  });
 }
 
 export type CorrectorExtractedQuestion = {

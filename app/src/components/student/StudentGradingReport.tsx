@@ -61,7 +61,15 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  if (!solution?.steps?.length) return null;
+  if (!solution || !solution.steps.length) {
+    return (
+      <section className="model-solution">
+        <p className="model-solution__unavailable" role="status">
+          Solution unavailable for this question
+        </p>
+      </section>
+    );
+  }
 
   const focusIds = new Set(item.solutionFocus?.stepIds ?? []);
   const focusNote = item.solutionFocus?.note?.trim() || null;
