@@ -189,15 +189,16 @@ function ResultCard({ item }: { item: ReportItem }) {
       ) : null}
 
       {item.strengths?.length ? (
-        <CollapsibleSection title="Strengths">
-          <ul>
+        <section>
+          <h4>Strengths</h4>
+          <ul className="strength-list">
             {item.strengths.map((strength) => (
-              <li key={strength}>
+              <li className="strength-item" key={strength}>
                 <CorrectorMathText text={strength} />
               </li>
             ))}
           </ul>
-        </CollapsibleSection>
+        </section>
       ) : null}
 
       {item.markingRationale ? (
