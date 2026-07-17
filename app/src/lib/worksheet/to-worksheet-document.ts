@@ -167,6 +167,10 @@ function questionToSnapshot(
                 typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
               if (!diagramText) return null;
               const status = diagram.diagramVerifyStatus;
+              const diagramVerifyStatus: 'matched' | 'failed' | 'skipped' =
+                status === 'matched' || status === 'failed' || status === 'skipped'
+                  ? status
+                  : 'skipped';
               return {
                 label:
                   typeof diagram.label === 'string' && diagram.label.trim()
@@ -177,10 +181,7 @@ function questionToSnapshot(
                   typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
                     ? diagram.diagramSvg
                     : null,
-                diagramVerifyStatus:
-                  status === 'matched' || status === 'failed' || status === 'skipped'
-                    ? status
-                    : ('skipped' as const),
+                diagramVerifyStatus,
               };
             })
             .filter((diagram): diagram is NonNullable<typeof diagram> => diagram != null)
