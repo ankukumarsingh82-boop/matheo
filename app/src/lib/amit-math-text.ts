@@ -22,23 +22,62 @@ export function closeUnclosedInlineDelimiters(line: string): string {
   return line
 }
 
+/** Remove excess \\) / \\] when close count exceeds open count. */
+export function stripExcessClosingDelimiters(line: string): string {
+  let result = line
+  for (const [open, close] of [
+    ['\\(', '\\)'],
+    ['\\[', '\\]'],
+  ] as const) {
+    let openCount = (result.split(open).length - 1)
+    let closeCount = (result.split(close).length - 1)
+    while (closeCount > openCount) {
+      const idx = result.lastIndexOf(close)
+      if (idx === -1) break
+      result = result.slice(0, idx) + result.slice(idx + close.length)
+      closeCount -= 1
+    }
+  }
+  return result
+}
+
+/** Balance inline/display delimiters: add missing closes, strip extras. */
+export function balanceMathDelimiters(line: string): string {
+  return stripExcessClosingDelimiters(closeUnclosedInlineDelimiters(line))
+}
+
 /** Strip trailing backslashes from math segment content. */
 export function repairMathSegmentTrailingBackslashes(content: string): string {
   return content.replace(/\\+$/g, '').trimEnd()
 }
 
+/**
+ * Convert calculus shorthand (\\dy/dx, dy/dx, dx/dt) into \\frac{d·}{d·}
+ * before double-backslash → newline normalization.
+ */
+export function repairDerivativeShorthands(text: string): string {
+  return text
+    .replace(/\\{1,2}d([a-zA-Z])\s*\/\s*d([a-zA-Z])/g, '\\frac{d$1}{d$2}')
+    .replace(/\bd([a-zA-Z])\s*\/\s*d([a-zA-Z])\b/g, '\\frac{d$1}{d$2}')
+}
+
 /** Normalize OCR / JSON escaped delimiters before rendering. */
 export function normalizeMathDelimiters(text: string): string {
+  const withDelimiters = text
+    .replace(/\\\\\(/g, '\\(')
+    .replace(/\\\\\)/g, '\\)')
+    .replace(/\\\\\[/g, '\\[')
+    .replace(/\\\\\]/g, '\\]')
+    // OCR exports sometimes preserve LaTeX alignment spacing outside an
+    // aligned environment. It is invalid there and renders literally.
+    .replace(/&\\[;,!]/g, ' ')
+
+  // Repair \\dy/dx before turning remaining \\ into newlines.
+  const withDerivatives = repairDerivativeShorthands(withDelimiters)
+
   return repairInvalidLatexCommands(
     repairTrailingDelimiters(
-      text
-        .replace(/\\\\\(/g, '\\(')
-        .replace(/\\\\\)/g, '\\)')
-        .replace(/\\\\\[/g, '\\[')
-        .replace(/\\\\\]/g, '\\]')
-        // OCR exports sometimes preserve LaTeX alignment spacing outside an
-        // aligned environment. It is invalid there and renders literally.
-        .replace(/&\\[;,!]/g, ' ')
+      withDerivatives
         // Treat a remaining double slash as an OCR line break. Delimiter escapes
         // were normalized above, so valid \( \) and \[ \] pairs are unaffected.
         .replace(/\\\\(?![()[\]])/g, '\n'),
@@ -55,33 +94,34 @@ export interface MathSegment {
   display?: MathSegmentDisplay
 }
 
-const LATEX_COMMAND_RE =
-  /\\frac\{[^{}]+\}\{[^{}]+\}|\\sqrt\{[^{}]+\}|\\[a-zA-Z]+(?:\{[^{}]*\})*/g
+/** Contiguous math span that starts at a LaTeX command (optional short coeff / assignment). */
+const LATEX_CMD_FOR_WRAP_RE =
+  /\\frac\{(?:[^{}]|\{[^{}]*\})+\}\{(?:[^{}]|\{[^{}]*\})+\}|\\sqrt\{(?:[^{}]|\{[^{}]*\})+\}|\\[a-zA-Z]+(?:\^[a-zA-Z0-9{}]+)?(?:\{[^{}]*\})*[a-zA-Z]?/g
 
 /** Equation with =, including leading factors like (x-2)(x-3)=0 */
 const EQUATION_RE =
-  /(\([^)]+\)(?:\s*\([^)]+\))*\s*=\s*[0-9a-zA-Z^_{}()+\-*/.\s]+|[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*(?:\s*[-+*/]\s*[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*)+\s*=\s*[0-9a-zA-Z^_{}()+\-*/.\s]+)/g
+  /(\([^)]+\)(?:\s*\([^)]+\))*\s*=\s*[0-9a-zA-Z^_{}()+\-*/.\\]+(?:\s*[-+*/]\s*[0-9a-zA-Z^_{}()+\-*/.\\]+)*|[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*(?:\s*[-+*/]\s*[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*)+\s*=\s*[0-9a-zA-Z^_{}()+\-*/.\\]+(?:\s*[-+*/]\s*[0-9a-zA-Z^_{}()+\-*/.\\]+)*)/g
 
-/** Simple assignment e.g. y = x^2 or y = 4 */
+/** Simple assignment e.g. y = x^2 or y = 4 (stop at sentence punctuation). */
 const ASSIGNMENT_RE =
-  /\b([a-zA-Z][a-zA-Z0-9]*)\s*=\s*([0-9a-zA-Z^_{}()+\-*/.\\]+(?:\s*[\+\-\*/^]\s*[0-9a-zA-Z^_{}()+\-*/.\\]+)*)/g
+  /\b([a-zA-Z][a-zA-Z0-9]*)\s*=\s*([0-9a-zA-Z^_{}()+\-*/\\]+(?:\s*[\+\-\*/^]\s*[0-9a-zA-Z^_{}()+\-*/\\]+)*)/g
 
 /** Simple power expression without = e.g. x^2 or t^2 + 1 */
 const POWER_EXPR_RE =
-  /\b([a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)+(?:\s*[-+*/]\s*[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*)*)\b/g
+  /(?<!\\)\b([a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)+(?:\s*[-+*/]\s*[a-zA-Z0-9]+(?:\^[a-zA-Z0-9{}]+|_[a-zA-Z0-9{}]+)*)*)\b/g
 
 const NESTED_EXP_RE = /([a-zA-Z0-9]+)\^\(([^)]+)\)/g
 const SQRT_PAREN_RE = /sqrt\s*\(\s*([^)]+)\s*\)/gi
 const SQRT_UNICODE_RE = /√\s*\(?\s*([^)\s;,]+)\s*\)?/g
 const BARE_FRAC_RE =
-  /((?:\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?|[0-9]+(?:\^[0-9{}]+)?)(?:\+(?:\\?[a-zA-Z]+|[0-9]+))*)\s*\/\s*((?:\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?|[0-9]+(?:\^[0-9{}]+)?)(?:\+(?:\\?[a-zA-Z]+|[0-9]+))*)/g
-const BARE_TRIG_RE = /\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))/gi
+  /((?:[0-9]*\\[a-zA-Z]+(?:\{[^}]*\})?|[0-9]+(?:\^[0-9{}]+)?|\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?)(?:\+(?:[0-9]*\\[a-zA-Z]+|[0-9]+|\\?[a-zA-Z]+))*)\s*\/\s*((?:[0-9]*\\[a-zA-Z]+(?:\{[^}]*\})?|[0-9]+(?:\^[0-9{}]+)?|\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?)(?:\+(?:[0-9]*\\[a-zA-Z]+|[0-9]+|\\?[a-zA-Z]+))*)/g
+const BARE_TRIG_RE = /(?<!\\)\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))/gi
 const STRAY_TEXT_BRACE_RE = /\\text\{([^{}]*)\}\s*\}/g
 const MCQ_TEXT_LABEL_RE = /\\text\{[a-dA-D]\}/
 const MCQ_PAREN_LABEL_RE = /\([a-dA-D]\)/gi
 const DOLLAR_INLINE_RE = /(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g
-const TRIG_N_RE = /\b(sin|cos|tan|cot|sec|cosec|csc)\s+n\b/gi
-const TRIG_PI_WORD_RE = /\b(sin|cos|tan|cot|sec|cosec|csc)\s+pi\b/gi
+const TRIG_N_RE = /(?<!\\)\b(sin|cos|tan|cot|sec|cosec|csc)\s+n\b/gi
+const TRIG_PI_WORD_RE = /(?<!\\)\b(sin|cos|tan|cot|sec|cosec|csc)\s+pi\b/gi
 const LOG_MISREAD_RE = /\b(?:1og|10g|l0g)\b/gi
 
 const DELIMITER_PATTERNS: Array<{
@@ -229,19 +269,31 @@ function repairSqrtNotation(line: string): string {
     .replace(SQRT_UNICODE_RE, (_match, inner: string) => `\\sqrt{${inner.trim()}}`)
 }
 
+/** Skip word/word slashes like "chain/power"; require math-ish tokens (Python parity). */
+function looksLikeMathFracPart(part: string): boolean {
+  return /[\\^0-9]/.test(part)
+}
+
 function repairBareFractions(line: string): string {
-  if (line.includes('\\frac')) return line
+  // Do not early-return when \\frac already exists — still convert remaining
+  // bare ratios like 3\\pi/4 on the same line as \\frac{dy}{dx}.
   let result = line.replace(
     /\(([^)]+)\)\s*\/\s*([a-zA-Z0-9\\^_{}\s]+)/g,
-    (_match, num: string, den: string) => `\\frac{(${num})}{${den.trim()}}`,
+    (match, num: string, den: string) => {
+      if (num.includes('\\frac') || den.includes('\\frac')) return match
+      if (!looksLikeMathFracPart(num) && !looksLikeMathFracPart(den)) return match
+      return `\\frac{(${num})}{${den.trim()}}`
+    },
   )
-  return result.replace(BARE_FRAC_RE, (_match, num: string, den: string) => {
+  return result.replace(BARE_FRAC_RE, (match, num: string, den: string) => {
+    if (num.includes('\\frac') || den.includes('\\frac')) return match
+    if (!looksLikeMathFracPart(`${num}${den}`)) return match
     return `\\frac{${num.trim()}}{${den.trim()}}`
   })
 }
 
 function repairBareTrig(line: string): string {
-  return line.replace(BARE_TRIG_RE, (_match, fn: string, group: string, letter: string) => {
+  return line.replace(BARE_TRIG_RE, (match, fn: string, group: string, letter: string) => {
     if (group === '(') return `\\${fn.toLowerCase()}(`
     return `\\${fn.toLowerCase()} ${letter}`
   })
@@ -341,6 +393,7 @@ export function repairMcqOptionsLine(line: string): string {
 export function repairMathSegment(content: string): string {
   if (!content.trim()) return content
   let result = repairMathSegmentTrailingBackslashes(content)
+  result = repairDerivativeShorthands(result)
   result = repairStrayTextBraces(result)
   result = repairMathSymbols(result)
   result = repairNestedExponents(result)
@@ -356,6 +409,7 @@ export function repairMathSegment(content: string): string {
 export function repairMathNotation(line: string): string {
   if (!line.trim()) return line
   let result = normalizeDollarDelimiters(line)
+  result = repairDerivativeShorthands(result)
   result = repairStrayTextBraces(result)
   result = repairMcqOptionsLine(result)
   result = repairMathSymbols(result)
@@ -368,24 +422,187 @@ export function repairMathNotation(line: string): string {
   return result
 }
 
+/**
+ * Wrap contiguous plain-text spans that still contain LaTeX commands
+ * as a single math block (avoids \(\\cos\)^{3} style splits).
+ * Expands around each command through math tokens only — never into English words.
+ */
+function wrapBareCommandsInPlainText(text: string): string {
+  if (!/\\[a-zA-Z]/.test(text)) return text
+
+  const intervals: Array<[number, number]> = []
+  const cmdRe = new RegExp(LATEX_CMD_FOR_WRAP_RE.source, 'g')
+  let match: RegExpExecArray | null
+  while ((match = cmdRe.exec(text)) !== null) {
+    let start = match.index
+    let end = match.index + match[0].length
+
+    // Expand left through operators, digits, spaces, and a single-letter coeff
+    // only when preceded by = / operator / start (not the tail of an English word).
+    while (start > 0) {
+      const prev = text[start - 1]
+      if (/[0-9+\-*=().,]/.test(prev)) {
+        start -= 1
+        continue
+      }
+      if (prev === ' ') {
+        start -= 1
+        continue
+      }
+      if (/[a-zA-Z]/.test(prev)) {
+        const before = text[start - 2]
+        if (
+          start >= 1 &&
+          (start === 1 || before === undefined || /[=\s(+\-*,0-9]/.test(before ?? ''))
+        ) {
+          // single-letter coeff like a\cos or (= a\cos)
+          let letterStart = start - 1
+          while (letterStart > 0 && /[a-zA-Z]/.test(text[letterStart - 1])) {
+            letterStart -= 1
+          }
+          // Only absorb one letter (coeff), not a whole word
+          if (start - letterStart === 1) {
+            start = letterStart
+            continue
+          }
+        }
+      }
+      break
+    }
+
+    // Trim leading spaces absorbed while expanding
+    while (start < end && text[start] === ' ') start += 1
+
+    // Expand right through operators, digits, spaces, single-letter vars
+    while (end < text.length) {
+      const next = text[end]
+      if (/[0-9+\-*=()]/.test(next)) {
+        end += 1
+        continue
+      }
+      if (/[.,;:]/.test(next)) {
+        // Keep punctuation only when more math follows immediately
+        if (end + 1 < text.length && /[0-9\\a-zA-Z)]/.test(text[end + 1])) {
+          end += 1
+          continue
+        }
+        break
+      }
+      if (next === ' ') {
+        const rest = text.slice(end + 1)
+        // space + single-letter variable (e.g. "\cos^{3} t")
+        if (/^[a-zA-Z](?![a-zA-Z])/.test(rest)) {
+          end += 2
+          continue
+        }
+        if (/^(\\|[0-9]|[+\-*=()])/.test(rest)) {
+          end += 1
+          continue
+        }
+        break
+      }
+      if (/[a-zA-Z]/.test(next)) {
+        if (end + 1 < text.length && /[a-zA-Z]/.test(text[end + 1])) break
+        end += 1
+        continue
+      }
+      break
+    }
+
+    intervals.push([start, end])
+  }
+
+  if (intervals.length === 0) return text
+
+  // Merge overlapping/adjacent intervals
+  intervals.sort((a, b) => a[0] - b[0])
+  const merged: Array<[number, number]> = [intervals[0]]
+  for (let i = 1; i < intervals.length; i += 1) {
+    const prev = merged[merged.length - 1]
+    const cur = intervals[i]
+    if (cur[0] <= prev[1] + 1) {
+      prev[1] = Math.max(prev[1], cur[1])
+    } else {
+      merged.push(cur)
+    }
+  }
+
+  // Also merge intervals separated only by operators/spaces (e.g. = ·)
+  const tightlyMerged: Array<[number, number]> = [merged[0]]
+  for (let i = 1; i < merged.length; i += 1) {
+    const prev = tightlyMerged[tightlyMerged.length - 1]
+    const cur = merged[i]
+    const gap = text.slice(prev[1], cur[0])
+    if (/^[\s+\-*=().,]*$/.test(gap)) {
+      prev[1] = cur[1]
+    } else {
+      tightlyMerged.push(cur)
+    }
+  }
+
+  let result = ''
+  let cursor = 0
+  for (const [start, end] of tightlyMerged) {
+    result += text.slice(cursor, start)
+    if (alreadyWrapped(text, start, end)) {
+      result += text.slice(start, end)
+    } else {
+      const raw = text.slice(start, end)
+      const core = raw.trim()
+      const leading = raw.match(/^\s*/)?.[0] ?? ''
+      const trailing = raw.match(/\s*$/)?.[0] ?? ''
+      result += core ? `${leading}\\(${core}\\)${trailing}` : raw
+    }
+    cursor = end
+  }
+  result += text.slice(cursor)
+  return result
+}
+
+function mapTextSegments(line: string, fn: (text: string) => string): string {
+  return splitMathSegments(line)
+    .map((segment) => {
+      if (segment.kind === 'math') {
+        return segment.display === 'display'
+          ? `\\[${segment.content}\\]`
+          : `\\(${segment.content}\\)`
+      }
+      return fn(segment.content)
+    })
+    .join('')
+}
+
+function wrapBareProseChunk(text: string): string {
+  if (!text.trim()) return text
+  if (isMostlyMathLine(text)) {
+    return `\\(${text.trim()}\\)`
+  }
+
+  // Wrap latex-bearing spans first so POWER/ASSIGN cannot split inside \sin^{2}t.
+  let result = wrapBareCommandsInPlainText(text)
+  result = mapTextSegments(result, (plain) => {
+    let chunk = wrapSegment(plain, ASSIGNMENT_RE)
+    chunk = mapTextSegments(chunk, (inner) => {
+      let next = wrapSegment(inner, EQUATION_RE)
+      next = mapTextSegments(next, (leaf) =>
+        wrapSegment(leaf, POWER_EXPR_RE, { skipPowerAfterEquals: true }),
+      )
+      return next
+    })
+    return chunk
+  })
+  return result
+}
+
+function wrapProseMath(repaired: string): string {
+  return mapTextSegments(repaired, wrapBareProseChunk)
+}
+
 function wrapBareMathInTextSegment(text: string): string {
   if (!text.trim()) return text
 
   const repaired = repairMathNotation(text)
-
-  if (/\\\(|\\\[/.test(repaired)) {
-    return repaired
-  }
-
-  if (isMostlyMathLine(repaired)) {
-    return `\\(${repaired.trim()}\\)`
-  }
-
-  let result = wrapSegment(repaired, ASSIGNMENT_RE)
-  result = wrapSegment(result, EQUATION_RE)
-  result = wrapSegment(result, LATEX_COMMAND_RE)
-  result = wrapSegment(result, POWER_EXPR_RE, { skipPowerAfterEquals: true })
-  return result
+  return wrapProseMath(repaired)
 }
 
 function segmentToDelimitedString(segment: MathSegment): string {
@@ -430,12 +647,13 @@ export function prepareMathText(
 
   return lines
     .map((line) => {
-      const closed = closeUnclosedInlineDelimiters(line)
+      const closed = balanceMathDelimiters(line)
       const wrapped = wrapBareMathInLine(closed)
-      if (mode === 'block' && wrapped === closed && isPureMathLine(closed)) {
+      const balanced = balanceMathDelimiters(wrapped)
+      if (mode === 'block' && balanced === closed && isPureMathLine(closed)) {
         return `\\[${repairMathNotation(closed.trim())}\\]`
       }
-      return wrapped
+      return balanced
     })
     .join('\n')
 }

@@ -181,8 +181,10 @@ Step rules (required):
 Language rules (very important):
 - Very simple English. Short sentences. Everyday words.
 - No difficult terms; a 13-year-old must understand every sentence without a dictionary.
-- Math notation in LaTeX: inline \\( ... \\), display \\[ ... \\]. Valid KaTeX only.
+- Math notation in LaTeX: ALWAYS wrap math in inline \\( ... \\) or display \\[ ... \\]. Valid KaTeX only.
 - Use \\frac{{a}}{{b}}, \\sqrt{{x}}, \\pi; never raw $...$ delimiters.
+- Derivatives: write \\(\\frac{{dy}}{{dx}}\\), never \\\\dy/dx, \\dy/dx, or bare dy/dx as TeX.
+- Do not put "/" between English words (write "chain rule" or "power rule", never "chain/power").
 
 The solution must be complete and correct: solve it fully, do not skip algebra a student could stumble on.
 

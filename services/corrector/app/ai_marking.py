@@ -57,8 +57,6 @@ Return JSON only matching this schema:
     }}
   ],
   "improvementFocus": "<single priority for improvement>",
-  "firstErrorStep": <"short quote of the first wrong step in the student's work" or null>,
-  "solutionFocus": <{{"stepIds": ["s2"], "note": "<1-2 sentences: what to read carefully and why>"}} or null>,
   "evidence": {{
     "process": {{
       "stepCount": <integer or null if unknown>,
@@ -133,10 +131,6 @@ Conceptual review (always do this, even for error-tainted steps):
 Using the model solution (when provided below):
 - Treat it as the answer key: judge correctness against it instead of re-deriving the answer.
 - If the student used a different but valid method that reaches the correct answer, award full marks.
-- Set solutionFocus to the model-solution step id(s) that cover the exact concept the student got wrong,
-  with a short note telling the student what to read carefully in those steps and why.
-- Set solutionFocus to null when the answer is fully correct, no attempt was made,
-  or no model solution was provided.
 
 Evidence rules:
 - Award partial credit when the method is partially correct but incomplete or has calculation errors.
@@ -155,10 +149,9 @@ Other rules:
 - totalMarks must equal {max_marks}.
 - Use empty strengths list when nothing was done correctly.
 - Use empty conceptualWeaknesses when the answer is fully correct or no attempt was made.
-- Set firstErrorStep to a short quote of the first wrong step, or null when there is no error.
 
 Language rules for every student-facing field (overallFeedback, strengths, conceptualWeaknesses
-descriptions and remediation, improvementFocus, solutionFocus.note):
+descriptions and remediation, improvementFocus):
 - Very simple English. Short sentences. Everyday words.
 - No difficult terms (never write things like "remediation" or "conceptual lacunae" in the text itself).
 - Write so a 13-15 year old understands every sentence without help.
@@ -217,9 +210,9 @@ def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | No
 
 
 def render_solution_for_prompt(solution: QuestionSolution | None) -> str:
-    """Render the model solution as numbered steps so the marker can cite step ids."""
+    """Render the model solution as numbered steps so the marker can use it as the answer key."""
     if solution is None or not solution.steps:
-        return "(none provided — derive the correct answer yourself, and leave solutionFocus null)"
+        return "(none provided — derive the correct answer yourself)"
     lines = [f"{step.id}. {step.text}" for step in solution.steps]
     if solution.finalAnswer and solution.finalAnswer.strip():
         lines.append(f"Final answer: {solution.finalAnswer.strip()}")
@@ -238,8 +231,6 @@ def _no_attempt_result(item: MatchedQuestionAnswer) -> AiMarkingResult:
         strengths=[],
         conceptualWeaknesses=[],
         improvementFocus="Try every question, and show your working.",
-        firstErrorStep=None,
-        solutionFocus=None,
         evidence=_empty_evidence(has_student_work=False, extraction_confidence=item.extractionConfidence),
     )
 
@@ -275,19 +266,6 @@ def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> Ai
     return result
 
 
-def _normalize_solution_focus(result: AiMarkingResult, item: MatchedQuestionAnswer) -> AiMarkingResult:
-    if item.solution is None or not item.solution.steps:
-        result.solutionFocus = None
-    elif result.solutionFocus is not None:
-        valid_ids = {step.id for step in item.solution.steps}
-        result.solutionFocus.stepIds = [
-            step_id for step_id in result.solutionFocus.stepIds if step_id in valid_ids
-        ]
-        if not result.solutionFocus.stepIds and not result.solutionFocus.note.strip():
-            result.solutionFocus = None
-    return result
-
-
 async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
     # noAttempt is a mapper-computed flag, not a gate: as long as any work,
     # answer, or raw OCR slice exists, let the marker see it.
@@ -319,5 +297,4 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
         result = await structured(prompt, AiMarkingResult)
     result.awardedMarks = max(0.0, min(float(result.awardedMarks), item.maxMarks))
     result.totalMarks = item.maxMarks
-    result = _ensure_evidence(result, item)
-    return _normalize_solution_focus(result, item)
+    return _ensure_evidence(result, item)

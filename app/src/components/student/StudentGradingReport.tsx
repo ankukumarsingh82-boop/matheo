@@ -71,14 +71,10 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
     );
   }
 
-  const focusIds = new Set(item.solutionFocus?.stepIds ?? []);
-  const focusNote = item.solutionFocus?.note?.trim() || null;
-  const firstError = item.firstErrorStep?.trim() || null;
-
   return (
     <section className="model-solution">
       <button className="model-solution__toggle" onClick={() => setOpen(true)} type="button">
-        See solution
+        Solution
       </button>
 
       {open ? (
@@ -106,38 +102,12 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
             </div>
 
             <div className="model-solution-modal__body">
-              {firstError ? (
-                <p className="model-solution__first-error">
-                  <strong>Your first mistake:</strong>{' '}
-                  <CorrectorMathText mode="inline" text={firstError} />
-                </p>
-              ) : null}
-
-              {focusNote ? (
-                <p className="model-solution__focus-note">
-                  <CorrectorMathText mode="inline" text={focusNote} />
-                </p>
-              ) : null}
-
               <ol className="model-solution__steps">
-                {solution.steps.map((step) => {
-                  const highlighted = focusIds.has(step.id);
-                  return (
-                    <li
-                      className={
-                        highlighted
-                          ? 'model-solution__step model-solution__step--focus'
-                          : 'model-solution__step'
-                      }
-                      key={step.id}
-                    >
-                      {highlighted ? (
-                        <span className="model-solution__focus-label">Focus here</span>
-                      ) : null}
-                      <CorrectorMathText mode="block" text={step.text} />
-                    </li>
-                  );
-                })}
+                {solution.steps.map((step) => (
+                  <li className="model-solution__step" key={step.id}>
+                    <CorrectorMathText mode="block" text={step.text} />
+                  </li>
+                ))}
               </ol>
 
               {solution.finalAnswer ? (

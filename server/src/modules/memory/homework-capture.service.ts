@@ -36,6 +36,8 @@ type GradedQuestionItem = {
   questionNumber: string;
   question: string;
   marking: HomeworkMarkingWithEvidence;
+  /** Snapshotted worksheet model solution — must survive marking overwrite. */
+  modelSolution?: unknown;
   extracted: {
     studentAnswer?: string | null;
     studentWork?: string | null;
@@ -192,6 +194,29 @@ export class HomeworkCaptureService {
           performanceRatio,
         });
 
+        const existingGrade = await this.prisma.assignmentQuestionGrade.findFirst({
+          where: {
+            submissionId: input.submissionId,
+            questionNumber: item.questionNumber,
+          },
+          select: { marking: true },
+        });
+        const existingMarking =
+          existingGrade?.marking &&
+          typeof existingGrade.marking === 'object' &&
+          !Array.isArray(existingGrade.marking)
+            ? (existingGrade.marking as Record<string, unknown>)
+            : {};
+        const modelSolution =
+          item.modelSolution ??
+          existingMarking.modelSolution ??
+          null;
+        const markingForStore = {
+          ...existingMarking,
+          ...observationPayload,
+          modelSolution,
+        };
+
         const attempt = await this.prisma.attempt.create({
           data: {
             userId: input.studentId,
@@ -219,8 +244,9 @@ export class HomeworkCaptureService {
           data: {
             attemptId: attempt.id,
             markingSchemaVersion: observationPayload.schemaVersion,
-            // Keep full marking + evidence envelope (not a lossy subset).
-            marking: observationPayload as unknown as Prisma.InputJsonValue,
+            // Merge observation envelope into existing marking so modelSolution
+            // (and other grade-time fields) are not wiped.
+            marking: markingForStore as unknown as Prisma.InputJsonValue,
           },
         });
 

@@ -407,28 +407,6 @@
   padding: 12px 18px 16px;
 }
 
-.edvera-main-app .corrector-report .model-solution__first-error {
-  background: #fef2f2;
-  border-left: 3px solid #ef4444;
-  border-radius: 0 8px 8px 0;
-  color: #991b1b;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-}
-
-.edvera-main-app .corrector-report .model-solution__focus-note {
-  background: #fff7ed;
-  border-left: 3px solid #ea580c;
-  border-radius: 0 8px 8px 0;
-  color: #9a3412;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-}
-
 .edvera-main-app .corrector-report .model-solution__steps {
   list-style: none;
   margin: 0;
@@ -440,28 +418,6 @@
   border-radius: 8px;
   margin-bottom: 8px;
   padding: 10px 12px;
-}
-
-.edvera-main-app .corrector-report .model-solution__step--focus {
-  background: #fff7ed;
-  border-color: #fdba74;
-  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.12);
-  font-weight: 700;
-}
-
-.edvera-main-app .corrector-report .model-solution__step--focus .math-content,
-.edvera-main-app .corrector-report .model-solution__step--focus .katex {
-  font-weight: 700;
-}
-
-.edvera-main-app .corrector-report .model-solution__focus-label {
-  color: #c2410c;
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-  text-transform: uppercase;
 }
 
 .edvera-main-app .corrector-report .model-solution__final {

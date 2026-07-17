@@ -8,13 +8,6 @@ export type ConceptualWeakness = {
   remediation?: string;
 };
 
-export type SolutionFocus = {
-  /** Model-solution step ids the student should read carefully. */
-  stepIds: string[];
-  /** Personalized 1-2 sentence note: what to read and why. */
-  note: string;
-};
-
 export type PerQuestionMarking = {
   questionNumber: string;
   awardedMarks: number | null;
@@ -27,8 +20,6 @@ export type PerQuestionMarking = {
   strengths?: string[];
   conceptualWeaknesses?: ConceptualWeakness[];
   improvementFocus?: string;
-  firstErrorStep?: string | null;
-  solutionFocus?: SolutionFocus | null;
   modelSolution?: QuestionSolution | null;
   confidence?: number | null;
   needsReview?: boolean;
@@ -85,8 +76,6 @@ export type StudentGradingReport = {
     conceptualWeaknesses?: ConceptualWeakness[];
     confidence?: number | null;
     improvementFocus?: string;
-    firstErrorStep?: string | null;
-    solutionFocus?: SolutionFocus | null;
     modelSolution?: QuestionSolution | null;
   }>;
 };
@@ -106,6 +95,10 @@ export function buildRichStudentReportFromGrades(
 ): StudentGradingReport | null {
   if (!grades.length && !summary) return summary;
 
+  const summaryByNumber = new Map(
+    (summary?.items ?? []).map((item) => [item.questionNumber, item]),
+  );
+
   const items = grades.length
     ? grades.map((grade) => {
         const marking = (grade.marking ?? {}) as {
@@ -114,10 +107,10 @@ export function buildRichStudentReportFromGrades(
           strengths?: string[];
           conceptualWeaknesses?: ConceptualWeakness[];
           improvementFocus?: string;
-          firstErrorStep?: string | null;
-          solutionFocus?: SolutionFocus | null;
           modelSolution?: QuestionSolution | null;
         };
+        const summaryItem = summaryByNumber.get(grade.questionNumber);
+        const modelSolution = marking.modelSolution ?? summaryItem?.modelSolution ?? null;
         return {
           questionNumber: grade.questionNumber,
           awardedMarks: grade.awardedMarks,
@@ -130,9 +123,7 @@ export function buildRichStudentReportFromGrades(
           strengths: marking.strengths ?? [],
           conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
           improvementFocus: marking.improvementFocus,
-          firstErrorStep: marking.firstErrorStep ?? null,
-          solutionFocus: marking.solutionFocus ?? null,
-          modelSolution: marking.modelSolution ?? null,
+          modelSolution,
           confidence: grade.confidence,
         };
       })
@@ -302,8 +293,6 @@ export function buildGradingSummary(input: {
       strengths: item.strengths ?? [],
       conceptualWeaknesses: item.conceptualWeaknesses ?? [],
       improvementFocus: item.improvementFocus,
-      firstErrorStep: item.firstErrorStep ?? null,
-      solutionFocus: item.solutionFocus ?? null,
       modelSolution: item.modelSolution ?? null,
       confidence: item.confidence ?? null,
     })),

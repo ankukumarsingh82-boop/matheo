@@ -204,13 +204,6 @@ class HomeworkEvidenceBlock(BaseModel):
     provenance: EvidenceProvenance = Field(default_factory=EvidenceProvenance)
 
 
-class SolutionFocus(BaseModel):
-    """Which model-solution steps this student should read carefully, and why."""
-
-    stepIds: list[str] = Field(default_factory=list)
-    note: str = ""
-
-
 class AiMarkingResult(BaseModel):
     awardedMarks: float
     totalMarks: float
@@ -221,8 +214,6 @@ class AiMarkingResult(BaseModel):
     conceptualWeaknesses: list[ConceptualWeakness] = Field(default_factory=list)
     improvementFocus: str = ""
     evidence: Optional[HomeworkEvidenceBlock] = None
-    firstErrorStep: Optional[str] = None
-    solutionFocus: Optional[SolutionFocus] = None
 
 
 class MatchedQuestionAnswer(BaseModel):

@@ -333,8 +333,6 @@ export class AssignmentGradingService {
           strengths: item.marking.strengths,
           conceptualWeaknesses: item.marking.conceptualWeaknesses,
           improvementFocus: item.marking.improvementFocus,
-          firstErrorStep: item.marking.firstErrorStep ?? null,
-          solutionFocus: item.marking.solutionFocus ?? null,
           modelSolution,
           confidence: item.extracted.extractionConfidence ?? null,
           needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
@@ -429,15 +427,19 @@ export class AssignmentGradingService {
         chapterLabel:
           (submission.assignment.worksheetDraft as { chapterLabel?: string } | null)?.chapterLabel ?? null,
         gradeLevel: submission.assignment.classRoom?.gradeLevel ?? null,
-        items: result.items.map((item) => ({
-          questionNumber: questionNumberMap.get(item.questionNumber) ?? item.questionNumber,
-          question: item.question,
-          marking: item.marking,
-          extracted: {
-            ...item.extracted,
-            hasStudentWork: item.extracted.hasStudentWork,
-          },
-        })),
+        items: result.items.map((item) => {
+          const worksheetNumber = questionNumberMap.get(item.questionNumber) ?? item.questionNumber;
+          return {
+            questionNumber: worksheetNumber,
+            question: item.question,
+            marking: item.marking,
+            modelSolution: parseQuestionSolution(questionByNumber.get(worksheetNumber)?.solution),
+            extracted: {
+              ...item.extracted,
+              hasStudentWork: item.extracted.hasStudentWork,
+            },
+          };
+        }),
         questionByNumber,
         answerCopies: submission.answerCopies.map((c) => ({ id: c.id, metadata: c.metadata })),
       });

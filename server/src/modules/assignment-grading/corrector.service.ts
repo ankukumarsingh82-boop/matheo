@@ -112,10 +112,6 @@ export type CandidateMarkResult = {
           promptVersion?: string | null;
         };
       } | null;
-      /** Short quote of the first wrong step in the student's work. */
-      firstErrorStep?: string | null;
-      /** Model-solution steps this student should read carefully, and why. */
-      solutionFocus?: { stepIds: string[]; note: string } | null;
     };
   }>;
 };

@@ -113,6 +113,7 @@ describe('AssignmentGradingService', () => {
         items: expect.arrayContaining([
           expect.objectContaining({
             marking: expect.objectContaining({ evidence: expect.any(Object) }),
+            modelSolution: null,
           }),
         ]),
       }),

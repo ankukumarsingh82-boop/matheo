@@ -1032,8 +1032,6 @@ export type StudentGradingResult = {
       }>;
       confidence?: number | null;
       improvementFocus?: string;
-      firstErrorStep?: string | null;
-      solutionFocus?: { stepIds: string[]; note: string } | null;
       modelSolution?: {
         steps: Array<{ id: string; text: string }>;
         finalAnswer?: string | null;
