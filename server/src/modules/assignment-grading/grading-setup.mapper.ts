@@ -155,7 +155,7 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
 
   if (gradableIndices.length === setup.questions.length) {
     return {
-      setup,
+      setup: { questions: setup.questions, marks: setup.marks },
       questionNumberMap: new Map(
         setup.questions.map((question) => [question.questionNumber, question.questionNumber]),
       ),

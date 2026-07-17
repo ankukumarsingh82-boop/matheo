@@ -46,6 +46,39 @@ export class AssignmentGradingService {
    * or knowledge-base solution — only questions with a null solution are solved.
    */
   async solveAssignmentQuestions(assignmentId: string): Promise<void> {
+    await this.patchSolutionsStatus(assignmentId, { status: 'pending' });
+    try {
+      let incomplete = await this.runSolvePass(assignmentId);
+      if (incomplete > 0) {
+        this.logger.warn(
+          `Retrying solve for ${incomplete} remaining question(s) on assignment ${assignmentId}`,
+        );
+        incomplete = await this.runSolvePass(assignmentId);
+      }
+      if (incomplete > 0) {
+        await this.patchSolutionsStatus(assignmentId, {
+          status: 'failed',
+          error: `${incomplete} question(s) still missing solutions after retry`,
+        });
+      } else {
+        await this.patchSolutionsStatus(assignmentId, { status: 'ready' });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await this.patchSolutionsStatus(assignmentId, {
+        status: 'failed',
+        error: message,
+      }).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  /** Mark solutions as pending when the publish-time solve job is scheduled. */
+  async markSolutionsPending(assignmentId: string): Promise<void> {
+    await this.patchSolutionsStatus(assignmentId, { status: 'pending' });
+  }
+
+  private async runSolvePass(assignmentId: string): Promise<number> {
     const assignment = await this.prisma.classAssignment.findUnique({
       where: { id: assignmentId },
       include: {
@@ -58,7 +91,7 @@ export class AssignmentGradingService {
     const unsolved = questions.filter(
       (question) => question.solution == null && !isExamHeaderPrompt(question.prompt),
     );
-    if (!unsolved.length) return;
+    if (!unsolved.length) return 0;
 
     const setup: CorrectorGradingSetup = {
       questions: unsolved.map((question) => {
@@ -132,6 +165,43 @@ export class AssignmentGradingService {
       `Stored ${stored}/${unsolved.length} solution(s) for assignment ${assignmentId}` +
         (incomplete ? ` (${incomplete} incomplete/skipped)` : ''),
     );
+    return incomplete;
+  }
+
+  private async patchSolutionsStatus(
+    assignmentId: string,
+    update: { status: 'pending' | 'ready' | 'failed'; error?: string | null },
+  ): Promise<void> {
+    const assignment = await this.prisma.classAssignment.findUnique({
+      where: { id: assignmentId },
+      select: { gradingSetup: true },
+    });
+    if (!assignment) return;
+
+    const setup =
+      assignment.gradingSetup &&
+      typeof assignment.gradingSetup === 'object' &&
+      !Array.isArray(assignment.gradingSetup)
+        ? { ...(assignment.gradingSetup as Record<string, unknown>) }
+        : {};
+
+    const next: Record<string, unknown> = {
+      ...setup,
+      solutionsStatus: update.status,
+    };
+    if (update.status === 'ready') {
+      next.solutionsStoredAt = new Date().toISOString();
+      next.solutionsError = null;
+    } else if (update.status === 'failed') {
+      next.solutionsError = update.error ?? 'Solve failed';
+    } else {
+      next.solutionsError = null;
+    }
+
+    await this.prisma.classAssignment.update({
+      where: { id: assignmentId },
+      data: { gradingSetup: next as Prisma.InputJsonValue },
+    });
   }
 
   async gradeSubmission(payload: GradeSubmissionPayload): Promise<void> {

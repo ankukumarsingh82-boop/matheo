@@ -136,6 +136,10 @@ export class CorrectorService {
     return Math.min(configured, stageCap);
   }
 
+  private solveTimeoutMs(): number {
+    return this.config.get<number>('corrector.solveTimeoutMs') ?? 720_000;
+  }
+
   async health(): Promise<unknown> {
     const res = await fetch(`${this.baseUrl()}/health`, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) {
@@ -328,7 +332,7 @@ export class CorrectorService {
     const payload = await this.postJson<{ items?: ModelSolution[]; error?: string }>(
       '/corrector/homework/solve',
       JSON.stringify({ setup }),
-      { contentType: 'application/json' },
+      { contentType: 'application/json', timeoutMs: this.solveTimeoutMs() },
     );
     if (payload.error) {
       throw new Error(parseCorrectorErrorBody(payload.error));
@@ -470,9 +474,9 @@ export class CorrectorService {
   private async postJson<T>(
     path: string,
     body: string | FormData,
-    opts?: { contentType?: string; isMultipart?: boolean },
+    opts?: { contentType?: string; isMultipart?: boolean; timeoutMs?: number },
   ): Promise<T> {
-    const timeoutMs = this.stageTimeoutMs();
+    const timeoutMs = opts?.timeoutMs ?? this.stageTimeoutMs();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 

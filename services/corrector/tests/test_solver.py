@@ -1,7 +1,19 @@
-"""Tests for the homework solver prompt and schemas."""
+"""Tests for the homework solver prompt, salvage, and schemas."""
+
+import asyncio
+from unittest.mock import AsyncMock, patch
 
 from app.prompts import SOLVER_PROMPT
-from app.schemas import ModelSolution, QuestionSolution, SolutionStep, SolveResult
+from app.schemas import (
+    ExtractedQuestion,
+    ModelSolution,
+    QuestionMarks,
+    QuestionOnlySetup,
+    QuestionSolution,
+    SolutionStep,
+    SolveResult,
+)
+from app.solver import coerce_question_solution, synthesize_steps_from_answer, solve_questions
 from app.utils import format_prompt_template
 
 
@@ -17,6 +29,7 @@ def test_solver_prompt_format_substitutes_fields():
     assert r"\(\sin x\)" in rendered
     assert '"id": "s1"' in rendered
     assert "13-year-old" in rendered
+    assert "MUST be a non-empty array" in rendered
     assert "{question}" not in rendered
     assert "{question_number}" not in rendered
 
@@ -36,3 +49,75 @@ def test_model_solution_schema_round_trip():
     assert restored.items[0].questionNumber == "1"
     assert restored.items[0].steps[0].id == "s1"
     assert QuestionSolution.model_validate(restored.items[0].model_dump(exclude={"questionNumber"}))
+
+
+def test_synthesize_steps_from_final_answer():
+    steps = synthesize_steps_from_answer(
+        QuestionSolution(steps=[], finalAnswer="(c) 1", keyIdea=None)
+    )
+    assert steps is not None
+    assert len(steps) == 1
+    assert steps[0].text == "(c) 1"
+
+
+def test_coerce_synthesizes_when_steps_empty():
+    coerced = coerce_question_solution(
+        QuestionSolution(steps=[], finalAnswer="42", keyIdea="Use Pythagoras")
+    )
+    assert coerced is not None
+    assert len(coerced.steps) == 2
+    assert coerced.finalAnswer == "42"
+
+
+def test_coerce_returns_none_when_totally_empty():
+    assert coerce_question_solution(QuestionSolution(steps=[], finalAnswer=None, keyIdea=None)) is None
+
+
+def test_coerce_keeps_existing_steps():
+    coerced = coerce_question_solution(
+        QuestionSolution(
+            steps=[SolutionStep(id="s1", text="Work it out.")],
+            finalAnswer="1",
+            keyIdea=None,
+        )
+    )
+    assert coerced is not None
+    assert coerced.steps[0].text == "Work it out."
+
+
+def _minimal_setup() -> QuestionOnlySetup:
+    return QuestionOnlySetup(
+        questions=[
+            ExtractedQuestion(
+                questionNumber="1",
+                questionLabel="Q1",
+                question="What is 2+2?",
+                confidence=1,
+            )
+        ],
+        marks=[QuestionMarks(questionNumber="1", maxMarks=1)],
+    )
+
+
+def test_solve_questions_salvages_empty_steps_with_final_answer():
+    with patch(
+        "app.solver.structured",
+        new_callable=AsyncMock,
+        return_value=QuestionSolution(steps=[], finalAnswer="4", keyIdea=None),
+    ):
+        items = asyncio.run(solve_questions(_minimal_setup()))
+    assert len(items) == 1
+    assert items[0].questionNumber == "1"
+    assert items[0].steps
+    assert items[0].steps[0].text == "4"
+
+
+def test_solve_questions_retries_then_omits_totally_empty():
+    with patch(
+        "app.solver.structured",
+        new_callable=AsyncMock,
+        return_value=QuestionSolution(steps=[], finalAnswer=None, keyIdea=None),
+    ) as mock_structured:
+        items = asyncio.run(solve_questions(_minimal_setup()))
+    assert items == []
+    assert mock_structured.await_count == 2

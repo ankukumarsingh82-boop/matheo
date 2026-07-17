@@ -123,4 +123,67 @@ describe('AssignmentGradingService', () => {
     expect(gradeCreate.data.marking.schemaVersion).toBe('homework-evidence@2');
     expect(gradeCreate.data.marking.evidence).toBeDefined();
   });
+
+  it('retries incomplete solve and marks solutionsStatus ready', async () => {
+    const question = {
+      id: 'wq1',
+      position: 0,
+      prompt: 'Solve x + 2 = 5',
+      answer: null,
+      marks: 1,
+      metadata: null,
+      solution: null as unknown,
+    };
+    const assignmentUpdate = jest.fn().mockResolvedValue({});
+    const questionUpdate = jest.fn().mockImplementation(async ({ data }: { data: { solution: unknown } }) => {
+      question.solution = data.solution;
+      return {};
+    });
+
+    const prisma = {
+      classAssignment: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingSetup?: boolean } }) => {
+          if (args?.select?.gradingSetup) {
+            return { gradingSetup: { questions: [], marks: [], solutionsStatus: 'pending' } };
+          }
+          return { worksheetDraft: { questions: [question] } };
+        }),
+        update: assignmentUpdate,
+      },
+      worksheetQuestion: {
+        update: questionUpdate,
+      },
+    } as unknown as PrismaService;
+
+    const solveQuestions = jest
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          questionNumber: '1',
+          steps: [{ id: 's1', text: 'Subtract 2.' }, { id: 's2', text: 'x = 3' }],
+          finalAnswer: '3',
+          keyIdea: 'Isolate x',
+        },
+      ]);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: StorageService, useValue: {} },
+        { provide: CorrectorService, useValue: { solveQuestions } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(AssignmentGradingService);
+    await service.solveAssignmentQuestions('a1');
+
+    expect(solveQuestions).toHaveBeenCalledTimes(2);
+    expect(questionUpdate).toHaveBeenCalled();
+    const readyUpdate = assignmentUpdate.mock.calls.at(-1)?.[0];
+    expect(readyUpdate.data.gradingSetup.solutionsStatus).toBe('ready');
+    expect(readyUpdate.data.gradingSetup.solutionsStoredAt).toBeTruthy();
+  });
 });

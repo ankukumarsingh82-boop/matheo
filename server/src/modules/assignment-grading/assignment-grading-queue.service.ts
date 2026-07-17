@@ -115,6 +115,12 @@ export class AssignmentGradingQueueService {
    * Uses the same inline / BullMQ pattern as grading so publish stays fast.
    */
   enqueueAssignmentSolve(payload: SolveAssignmentPayload): void {
+    void this.grading.markSolutionsPending(payload.assignmentId).catch((error: Error) => {
+      this.logger.warn(
+        `Could not mark solutions pending for ${payload.assignmentId}: ${error.message}`,
+      );
+    });
+
     if (this.inlineGrading || !this.queue) {
       setImmediate(() => {
         void (async () => {

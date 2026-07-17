@@ -158,8 +158,7 @@ OCR text:
 {question_paper_ocr}"""
 
 SOLVER_PROMPT = """You are an expert CBSE/NCERT mathematics teacher writing a model solution for one question.
-This solution will be shown to school students (age 13-15) after their homework is graded,
-and individual steps will be highlighted for students who made mistakes.
+This solution will be shown to school students (age 13-15) after their homework is graded.
 
 Return JSON only:
 {{
@@ -171,12 +170,13 @@ Return JSON only:
   "keyIdea": "the single most important idea of this question, one simple sentence"
 }}
 
-Step rules:
-- One logical action per step (apply a rule, substitute, simplify, conclude) so each step can be highlighted on its own.
+Step rules (required):
+- "steps" MUST be a non-empty array. Never return an answer-only response.
+- One logical action per step (apply a rule, substitute, simplify, conclude).
 - Number ids s1, s2, s3 ... in order.
-- Aim for 3-8 steps; a 1-mark MCQ may need only 2 (reasoning + answer).
+- Aim for 3-8 steps; a 1-mark MCQ needs at least 2 (short reasoning + correct option).
 - Show the working, not just the result: name the rule being used ("Using the product rule...").
-- For MCQs, end with the correct option letter in finalAnswer (e.g. "(b) \\(\\cos x\\)").
+- For MCQs, put the correct option letter in finalAnswer (e.g. "(b) \\(\\cos x\\)") AND explain why in the steps.
 
 Language rules (very important):
 - Very simple English. Short sentences. Everyday words.
