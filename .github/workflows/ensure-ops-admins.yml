@@ -1,0 +1,33 @@
+# One-shot: upsert Pilot review admin accounts in Azure Postgres.
+name: Ensure ops admins
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ensure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install deps
+        run: npm ci --omit=dev
+        working-directory: server
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+        working-directory: server
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Upsert ops admins
+        run: npx ts-node --transpile-only prisma/ensure-ops-admins.ts
+        working-directory: server
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
