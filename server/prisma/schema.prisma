@@ -1578,6 +1578,8 @@ model AssignmentSubmission {
   gradingProgress    Json?
   gradingSummary     Json?
   studentReport      Json?
+  /// HITL audit artifacts: rawAnswerSheetOcr, markingPrompts — never expose to teachers/students.
+  gradingArtifacts   Json?
   releasedToStudentAt DateTime?
   reviewedById       String?
   reviewedAt         DateTime?

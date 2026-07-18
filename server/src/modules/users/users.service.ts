@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { UsersRepository } from './users.repository';
 import { daysUntil } from '../../common/utils/date.util';
@@ -6,7 +7,10 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly repo: UsersRepository) {}
+  constructor(
+    private readonly repo: UsersRepository,
+    private readonly config: ConfigService,
+  ) {}
 
   create(data: any) { return this.repo.create(data); }
   findByEmail(email: string) { return this.repo.findByEmail(email); }
@@ -55,7 +59,17 @@ export class UsersService {
     const u = await this.repo.findById(id);
     if (!u) return null;
     const { passwordHash, ...rest } = u;
-    return { ...rest, dDay: daysUntil(u.examDate) };
+    return {
+      ...rest,
+      dDay: daysUntil(u.examDate),
+      adminConsoleAccess: this.isAdminAllowlisted(rest.email),
+    };
+  }
+
+  private isAdminAllowlisted(email: string): boolean {
+    const raw = this.config.get<string>('ADMIN_EMAILS') ?? 'ankukumarsingh82@gmail.com';
+    const allow = new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+    return allow.has(email.toLowerCase());
   }
 
   async changePassword(id: string, current: string, next: string) {

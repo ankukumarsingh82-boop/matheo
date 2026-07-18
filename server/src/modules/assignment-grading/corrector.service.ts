@@ -38,6 +38,8 @@ export type CandidateMarkResult = {
   totalPossible: number;
   /** Extract-stage debug telemetry, surfaced in gradingSummary for diagnosis. */
   extractionTelemetry?: ExtractionTelemetry;
+  /** Full-sheet raw OCR captured before extract/mark (HITL). */
+  rawAnswerSheetOcr?: string;
   items: Array<{
     index: number;
     questionNumber: string;
@@ -50,6 +52,8 @@ export type CandidateMarkResult = {
       /** How the mapper paired this question: number|label|variant|offset|content|parent|slice|none */
       matchedBy?: string | null;
     };
+    /** Fully rendered marking prompt for HITL review — never store on teacher-facing marking. */
+    renderedPrompt?: string | null;
     marking: {
       awardedMarks: number;
       totalMarks: number;
@@ -286,7 +290,10 @@ export class CorrectorService {
       candidateName: string;
       files: Array<{ filename: string; buffer: Buffer; mimeType: string }>;
     },
-    options?: { onEvent?: (event: CorrectorStreamEvent) => void | Promise<void> },
+    options?: {
+      onEvent?: (event: CorrectorStreamEvent) => void | Promise<void>;
+      onOcrCaptured?: (ocrText: string) => void | Promise<void>;
+    },
   ): Promise<CandidateMarkResult> {
     await options?.onEvent?.({
       type: 'stage',
@@ -295,6 +302,7 @@ export class CorrectorService {
     });
 
     const ocrText = await this.postHomeworkOcr(input.files);
+    await options?.onOcrCaptured?.(ocrText);
 
     await options?.onEvent?.({
       type: 'stage',
@@ -320,7 +328,11 @@ export class CorrectorService {
       },
       options,
     );
-    return { ...result, extractionTelemetry: extracted.telemetry };
+    return {
+      ...result,
+      extractionTelemetry: extracted.telemetry,
+      rawAnswerSheetOcr: ocrText,
+    };
   }
 
   /** Solve every question in the setup once (per assignment, not per student). */

@@ -27,6 +27,7 @@ import {
   type GradingProgressState,
 } from './grading-progress.util';
 import { readGradingRecoveryAttempts } from './grading-recovery.util';
+import { mergeGradingArtifacts, type GradingArtifacts } from './grading-artifacts';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -309,6 +310,12 @@ export class AssignmentGradingService {
             const next = gradingProgressFromCorrectorEvent(latestProgress, event, totalQuestions);
             await persistProgress(next);
           },
+          onOcrCaptured: async (ocrText) => {
+            await this.persistGradingArtifactsPatch(submission.id, {
+              rawAnswerSheetOcr: ocrText,
+              ocrCapturedAt: new Date().toISOString(),
+            });
+          },
         },
       );
 
@@ -394,6 +401,36 @@ export class AssignmentGradingService {
         }
 
         const autoRelease = submission.assignment.autoReleaseGrades;
+        const existingArtifacts = await tx.assignmentSubmission.findUnique({
+          where: { id: submission.id },
+          select: { gradingArtifacts: true },
+        });
+        const markingPrompts = result.items
+          .filter((item) => typeof item.renderedPrompt === 'string' && item.renderedPrompt.trim())
+          .map((item) => ({
+            questionNumber: questionNumberMap.get(item.questionNumber) ?? item.questionNumber,
+            prompt: item.renderedPrompt as string,
+          }));
+        if (result.items.length > 0 && markingPrompts.length === 0) {
+          this.logger.warn(
+            `renderedPrompt missing on ${result.items.length}/${result.items.length} mark items for submission ${submission.id} — restart corrector if prompts are expected`,
+          );
+        } else if (markingPrompts.length < result.items.length) {
+          this.logger.warn(
+            `renderedPrompt missing on ${result.items.length - markingPrompts.length}/${result.items.length} mark items for submission ${submission.id}`,
+          );
+        }
+        const gradingArtifacts = mergeGradingArtifacts(existingArtifacts?.gradingArtifacts, {
+          markingPrompts,
+          promptsCapturedAt: new Date().toISOString(),
+          ...(result.rawAnswerSheetOcr
+            ? {
+                rawAnswerSheetOcr: result.rawAnswerSheetOcr,
+                ocrCapturedAt: new Date().toISOString(),
+              }
+            : {}),
+        });
+
         await tx.assignmentSubmission.update({
           where: { id: submission.id },
           data: {
@@ -403,6 +440,7 @@ export class AssignmentGradingService {
             maxMarks: result.totalPossible,
             gradingSummary: summaryForStore as unknown as Prisma.InputJsonValue,
             studentReport: studentReport as unknown as Prisma.InputJsonValue,
+            gradingArtifacts: gradingArtifacts as unknown as Prisma.InputJsonValue,
             gradedAt: new Date(),
             status: autoRelease ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED,
             releasedToStudentAt: autoRelease ? new Date() : null,
@@ -461,6 +499,21 @@ export class AssignmentGradingService {
       });
       throw error;
     }
+  }
+
+  private async persistGradingArtifactsPatch(
+    submissionId: string,
+    patch: Partial<GradingArtifacts>,
+  ): Promise<void> {
+    const current = await this.prisma.assignmentSubmission.findUnique({
+      where: { id: submissionId },
+      select: { gradingArtifacts: true },
+    });
+    const next = mergeGradingArtifacts(current?.gradingArtifacts, patch);
+    await this.prisma.assignmentSubmission.update({
+      where: { id: submissionId },
+      data: { gradingArtifacts: next as unknown as Prisma.InputJsonValue },
+    });
   }
 
   private isTransientGradingError(error: unknown): boolean {

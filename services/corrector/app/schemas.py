@@ -251,6 +251,8 @@ class FinalPerQuestionResult(BaseModel):
     marking: AiMarkingResult
     message: str = ""
     ocrSliceFallback: Optional[str] = None
+    # Full rendered marking prompt for HITL review (not part of LLM output).
+    renderedPrompt: Optional[str] = None
 
 
 class CandidateRef(BaseModel):

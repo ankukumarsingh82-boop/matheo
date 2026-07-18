@@ -2,6 +2,13 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminDraftEditorScreen } from '../components/admin/AdminDraftEditorScreen';
 import { AdminDraftListScreen } from '../components/admin/AdminDraftListScreen';
 import { AdminIngestScreen } from '../components/admin/AdminIngestScreen';
+import { AdminConsoleGate } from '../components/admin/AdminConsoleGate';
+import { AdminReviewTeachersScreen } from '../components/admin/review/AdminReviewTeachersScreen';
+import { AdminReviewClassesScreen } from '../components/admin/review/AdminReviewClassesScreen';
+import { AdminReviewWorksheetsScreen } from '../components/admin/review/AdminReviewWorksheetsScreen';
+import { AdminReviewWorksheetDetailScreen } from '../components/admin/review/AdminReviewWorksheetDetailScreen';
+import { AdminReviewStudentsScreen } from '../components/admin/review/AdminReviewStudentsScreen';
+import { AdminReviewSubmissionScreen } from '../components/admin/review/AdminReviewSubmissionScreen';
 import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
 import { AssessmentPlayScreen } from '../components/main/AssessmentPlayScreen';
@@ -160,6 +167,54 @@ export default function MainAppPage() {
               <Route path="admin/ingest" element={<AdminIngestScreen />} />
               <Route path="admin/drafts" element={<AdminDraftListScreen />} />
               <Route path="admin/drafts/:id" element={<AdminDraftEditorScreen />} />
+              <Route
+                path="admin/review"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewTeachersScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/review/teachers/:teacherId/classes"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewClassesScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/review/classes/:classId/worksheets"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewWorksheetsScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/review/worksheets/:worksheetId"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewWorksheetDetailScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/review/worksheets/:worksheetId/students"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewStudentsScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/review/submissions/:submissionId"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminReviewSubmissionScreen />
+                  </AdminConsoleGate>
+                )}
+              />
               <Route path="teacher" element={<Navigate to="/app/teacher" replace />} />
               <Route path="teacher/*" element={<Navigate to="/app/teacher" replace />} />
               <Route path="join-class/:joinCode" element={<JoinClassPage />} />

@@ -38,9 +38,12 @@ const DEMO_PASSWORD = (import.meta as any).env?.VITE_DEMO_PASSWORD ?? 'password1
 
 const APP_HOME = '/app';
 const TEACHER_HOME = '/app/teacher';
+const ADMIN_HOME = '/app/admin/review';
 
 export function getHomePathForRole(role?: Me['role']) {
-  return role === 'TEACHER' || role === 'ADMIN' ? TEACHER_HOME : APP_HOME;
+  if (role === 'ADMIN') return ADMIN_HOME;
+  if (role === 'TEACHER') return TEACHER_HOME;
+  return APP_HOME;
 }
 
 function getJwtExpiryMs(token: string): number | null {

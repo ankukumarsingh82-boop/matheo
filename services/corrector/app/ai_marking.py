@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from typing import NamedTuple
 
 from app.llm import structured
 from app.schemas import (
@@ -18,6 +19,11 @@ from app.schemas import (
 )
 from app.trace import trace_label
 from app.utils import format_prompt_template
+
+
+class MarkWithPrompt(NamedTuple):
+    result: AiMarkingResult
+    rendered_prompt: str | None
 
 EVIDENCE_PROMPT_VERSION = os.getenv("CORRECTOR_EVIDENCE_PROMPT_VERSION", "corrector-evidence@1")
 EVIDENCE_MODEL_VERSION = os.getenv("CORRECTOR_EVIDENCE_MODEL_VERSION", "universal-cognition@1")
@@ -266,7 +272,7 @@ def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> Ai
     return result
 
 
-async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
+async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
     # noAttempt is a mapper-computed flag, not a gate: as long as any work,
     # answer, or raw OCR slice exists, let the marker see it.
     if (
@@ -274,7 +280,7 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
         and not (item.studentAnswer and item.studentAnswer.strip())
         and not (item.ocrSliceText and item.ocrSliceText.strip())
     ):
-        return _no_attempt_result(item)
+        return MarkWithPrompt(result=_no_attempt_result(item), rendered_prompt=None)
 
     student_work = (item.studentWork or "").strip()
     if not student_work and item.ocrSliceText:
@@ -297,4 +303,4 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> AiMarkingResult:
         result = await structured(prompt, AiMarkingResult)
     result.awardedMarks = max(0.0, min(float(result.awardedMarks), item.maxMarks))
     result.totalMarks = item.maxMarks
-    return _ensure_evidence(result, item)
+    return MarkWithPrompt(result=_ensure_evidence(result, item), rendered_prompt=prompt)

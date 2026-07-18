@@ -23,10 +23,11 @@ def test_mark_with_ai_no_attempt():
         maxMarks=3,
         noAttempt=True,
     )
-    result = asyncio.run(mark_with_ai(item))
-    assert result.awardedMarks == 0
-    assert result.totalMarks == 3
-    assert "could not find any work" in result.overallFeedback.lower()
+    marked = asyncio.run(mark_with_ai(item))
+    assert marked.result.awardedMarks == 0
+    assert marked.result.totalMarks == 3
+    assert "could not find any work" in marked.result.overallFeedback.lower()
+    assert marked.rendered_prompt is None
 
 
 def test_mark_with_ai_caps_awarded_marks():
@@ -52,8 +53,11 @@ def test_mark_with_ai_caps_awarded_marks():
     )
     with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
-        result = asyncio.run(mark_with_ai(item))
-    assert result.awardedMarks == 3
+        marked = asyncio.run(mark_with_ai(item))
+    assert marked.result.awardedMarks == 3
+    assert marked.rendered_prompt is not None
+    assert "x = 2" in marked.rendered_prompt
+    assert "Solve x^2 = 4" in marked.rendered_prompt
 
 
 def test_mark_with_ai_returns_weaknesses():
@@ -87,9 +91,11 @@ def test_mark_with_ai_returns_weaknesses():
     )
     with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
-        result = asyncio.run(mark_with_ai(item))
-    assert len(result.conceptualWeaknesses) == 1
-    assert result.conceptualWeaknesses[0].area == "factorisation"
+        marked = asyncio.run(mark_with_ai(item))
+    assert len(marked.result.conceptualWeaknesses) == 1
+    assert marked.result.conceptualWeaknesses[0].area == "factorisation"
+    assert marked.rendered_prompt is not None
+    assert "(x+2)(x-3)" in marked.rendered_prompt
 
 
 def test_render_solution_for_prompt():

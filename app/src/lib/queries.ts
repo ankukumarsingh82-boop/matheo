@@ -113,6 +113,8 @@ export type Me = {
   studyGoal?: StudyGoal | null;
   role?: UserRole;
   tenantId?: string | null;
+  /** True when email is in ADMIN_EMAILS (admin console / HITL review). */
+  adminConsoleAccess?: boolean;
 };
 
 // fetchers

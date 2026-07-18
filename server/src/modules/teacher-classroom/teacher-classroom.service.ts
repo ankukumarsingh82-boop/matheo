@@ -2227,6 +2227,7 @@ export class TeacherClassroomService {
           marksScored: null,
           gradingSummary: Prisma.JsonNull,
           studentReport: Prisma.JsonNull,
+          gradingArtifacts: Prisma.JsonNull,
           releasedToStudentAt: null,
           gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
             ? AssignmentGradingStatus.QUEUED

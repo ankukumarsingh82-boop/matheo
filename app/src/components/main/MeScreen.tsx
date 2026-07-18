@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Download, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { BarChart3, ClipboardList, Download, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -96,13 +96,23 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
                   <div className="app-shortcut-card__description">Privacy, data controls, and account details.</div>
                 </button>
 
-                {me.data?.role === 'ADMIN' ? (
+                {me.data?.role === 'ADMIN' || me.data?.adminConsoleAccess ? (
                   <button className="app-shortcut-card" onClick={() => navigate('/app/admin/ingest')} type="button">
                     <div className="app-shortcut-card__icon">
                       <ShieldCheck size={18} />
                     </div>
                     <div className="app-shortcut-card__title">Content ingestion</div>
                     <div className="app-shortcut-card__description">Review drafts and publish lessons.</div>
+                  </button>
+                ) : null}
+
+                {me.data?.adminConsoleAccess ? (
+                  <button className="app-shortcut-card" onClick={() => navigate('/app/admin/review')} type="button">
+                    <div className="app-shortcut-card__icon">
+                      <ClipboardList size={18} />
+                    </div>
+                    <div className="app-shortcut-card__title">Pilot review</div>
+                    <div className="app-shortcut-card__description">Monitor worksheets, OCR, and grading artifacts.</div>
                   </button>
                 ) : null}
               </div>

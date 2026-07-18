@@ -43,6 +43,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { HealthModule } from './modules/health/health.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AdminReviewModule } from './modules/admin-review/admin-review.module';
 import { PushModule } from './modules/push/push.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { LlmAnalysisModule } from './modules/llm-analysis/llm-analysis.module';
@@ -107,6 +108,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     HealthModule,
     AnalyticsModule,
     AdminModule,
+    AdminReviewModule,
     PushModule,
     PrivacyModule,
     ...llmAnalysisImports,

@@ -37,7 +37,10 @@ npm run dev
 ```
 
 Open <http://localhost:5173> and sign in at `/login` (email + password).
-After `npm run db:seed`, use `ankukumarsingh82@gmail.com` / `password1234` (dev only).
+After `npm run db:seed`, ops admins (dev only):
+- `ankukumarsingh82@gmail.com` / `password1234` → lands on `/app/admin/review`
+- `prakhar6217@gmail.com` / `password1234` → same
+Both must also be listed in `ADMIN_EMAILS`.
 Demo auto-login is **off** by default (`VITE_ENABLE_DEMO_AUTO_LOGIN=false`).
 
 ---
@@ -205,7 +208,7 @@ Postgres in one command:
 cd server
 docker compose up -d                              # postgres + redis
 npx prisma migrate deploy
-npm run db:seed                                    # creates dev user (ankukumarsingh82@gmail.com)
+npm run db:seed                                    # creates ops admins (ankukumarsingh82 + prakhar6217)
 
 # .env must contain at minimum:
 #   AI_LLM_PROVIDER=azure-openai
@@ -213,7 +216,7 @@ npm run db:seed                                    # creates dev user (ankukumar
 #   AZURE_OPENAI_INSTANCE=<resource-name>
 #   AZURE_OPENAI_DEPLOYMENT=gpt-5.4-mini
 #   LLM_DRAFT_CONCURRENCY=5     (optional — defaults to 5)
-#   ADMIN_EMAILS=ankukumarsingh82@gmail.com
+#   ADMIN_EMAILS=ankukumarsingh82@gmail.com,prakhar6217@gmail.com
 
 npm run import:ncert                               # creates 6 JSON_BULK jobs, sequential
 # or, to import AND publish to Problem table in one command:

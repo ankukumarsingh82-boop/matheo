@@ -11,7 +11,11 @@ describe('AssignmentGradingService', () => {
     const updateMock = jest.fn().mockResolvedValue({});
     const prisma = {
       assignmentSubmission: {
-        findUnique: jest.fn().mockResolvedValue({
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingArtifacts?: boolean } }) => {
+          if (args?.select?.gradingArtifacts) {
+            return { gradingArtifacts: null };
+          }
+          return {
           id: 'sub-1',
           studentId: 'student-1',
           submittedAt: new Date('2026-07-08T10:00:00Z'),
@@ -30,6 +34,7 @@ describe('AssignmentGradingService', () => {
             classRoom: { gradeLevel: 'CLASS_8' },
             worksheetDraft: { questions: [], chapterLabel: 'Linear Equations' },
           },
+          };
         }),
         update: updateMock,
       },

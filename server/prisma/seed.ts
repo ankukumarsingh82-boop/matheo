@@ -13,7 +13,7 @@ type MockExamTypeValue = 'HAKPYEONG' | 'MOPYEONG' | 'SUNEUNG' | 'RECOMMENDED' | 
 
 /**
  * PoC seed — NCERT Class 7~12 units + English sample problems for Class 8~11.
- * Seed user: Arjun Sharma (ankukumarsingh82@gmail.com / password1234) — Class 11 / JEE prep.
+ * Ops admins (ADMIN role + ADMIN_EMAILS): ankukumarsingh82@gmail.com, prakhar6217@gmail.com / password1234.
  */
 async function main() {
   // Guard: includes demo users and demo wrong-notes, so never run in production.
@@ -23,6 +23,53 @@ async function main() {
     process.exit(1);
   }
   console.log('🌱 Seeding...');
+
+  const adminPasswordHash = await bcrypt.hash('password1234', 10);
+  const examDate = new Date();
+  examDate.setDate(examDate.getDate() + 150);
+
+  // ===== Ops admin accounts (Pilot review + content ingest) =====
+  const user = await prisma.user.upsert({
+    where: { email: 'ankukumarsingh82@gmail.com' },
+    update: {
+      role: 'ADMIN',
+      name: 'Anku Admin',
+      passwordHash: adminPasswordHash,
+      gradeLevel: null,
+      country: 'IN',
+    } as any,
+    create: {
+      email: 'ankukumarsingh82@gmail.com',
+      passwordHash: adminPasswordHash,
+      name: 'Anku Admin',
+      role: 'ADMIN',
+      examDate,
+      targetGrade: 1,
+      gradeLevel: null,
+      country: 'IN' as any,
+    } as any,
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'prakhar6217@gmail.com' },
+    update: {
+      role: 'ADMIN',
+      name: 'Prakhar Admin',
+      passwordHash: adminPasswordHash,
+      gradeLevel: null,
+      country: 'IN',
+    } as any,
+    create: {
+      email: 'prakhar6217@gmail.com',
+      passwordHash: adminPasswordHash,
+      name: 'Prakhar Admin',
+      role: 'ADMIN',
+      examDate,
+      targetGrade: 1,
+      gradeLevel: null,
+      country: 'IN' as any,
+    } as any,
+  });
 
   // ===== Unit + SubUnit (with per-grade mapping) =====
   const units: Record<string, { id: string; subs: Record<string, string> }> = {};
@@ -47,28 +94,7 @@ async function main() {
     units[name] = { id: unit.id, subs };
   }
 
-  // ===== Demo user — PoC persona: Class 11 (JEE prep) =====
-  // Seed user is a Class 11 student (CLASS_11 = NCERT Class 11), preparing for JEE Main
-  // (January or April session). examDate ≈ 150 days out (close to the April session).
-  // targetGrade=1 means "top rank band". mastery / wrongNote / mockExam are all seeded
-  // consistently in a Class 11 context.
-  const examDate = new Date();
-  examDate.setDate(examDate.getDate() + 150);
-  const user = await prisma.user.upsert({
-    where: { email: 'ankukumarsingh82@gmail.com' },
-    update: { gradeLevel: 'CLASS_11', country: 'IN', name: 'Arjun Sharma' } as any,
-    create: {
-      email: 'ankukumarsingh82@gmail.com',
-      passwordHash: await bcrypt.hash('password1234', 10),
-      name: 'Arjun Sharma',
-      examDate,
-      targetGrade: 1,
-      gradeLevel: 'CLASS_11',
-      country: 'IN' as any,
-    },
-  });
-
-  // ===== Sample Problems =====
+  // ===== Sample Problems (attached to primary admin for demo history) =====
   await prisma.attempt.deleteMany({ where: { userId: user.id } });
   await prisma.wrongNote.deleteMany({ where: { userId: user.id } });
 

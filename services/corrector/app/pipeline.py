@@ -130,7 +130,7 @@ async def run_homework_mark_stage(
     yield _emit(CandidateResultEvent(data=candidate_result))
 
 
-def _to_item_result(item, marking) -> FinalPerQuestionResult:
+def _to_item_result(item, marking, rendered_prompt: str | None = None) -> FinalPerQuestionResult:
     return FinalPerQuestionResult(
         index=item.index,
         questionNumber=item.questionNumber,
@@ -145,6 +145,7 @@ def _to_item_result(item, marking) -> FinalPerQuestionResult:
         marking=marking,
         message=marking.overallFeedback,
         ocrSliceFallback=item.ocrSliceText,
+        renderedPrompt=rendered_prompt,
     )
 
 
@@ -153,8 +154,8 @@ async def _mark_one(
     semaphore: asyncio.Semaphore,
 ) -> FinalPerQuestionResult:
     async with semaphore:
-        marking = await mark_with_ai(item)
-    return _to_item_result(item, marking)
+        marked = await mark_with_ai(item)
+    return _to_item_result(item, marked.result, marked.rendered_prompt)
 
 
 async def run_candidate_marking_stream(
