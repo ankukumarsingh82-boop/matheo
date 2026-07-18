@@ -27,7 +27,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Upsert ops admins
-        run: npx ts-node --transpile-only prisma/ensure-ops-admins.ts
+        run: node prisma/ensure-ops-admins.cjs
         working-directory: server
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
