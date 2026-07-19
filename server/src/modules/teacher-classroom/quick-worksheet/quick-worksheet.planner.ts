@@ -3,6 +3,7 @@ import { KbQuestionRepository } from '../../kb/kb-question.repository';
 import { allocateChaptersToSlots } from './chapter-allocator';
 import {
   difficultyBandsForProfile,
+  kbQuestionTypesForSection,
   mapSectionTypeToKbType,
   marksFilterForSectionType,
   pickTargetDifficulty,
@@ -11,7 +12,7 @@ import {
 import { allocateConceptsToSlots } from './concept-allocator';
 import { canUseCandidate, markCandidateUsed } from './constraints';
 import { orderQuestionsByBloom } from './ordering';
-import { expandSectionsToSlots, summarizeSections } from './section-expander';
+import { expandSectionsToSlots } from './section-expander';
 import type {
   PlannerContext,
   PlannerSlot,
@@ -20,6 +21,7 @@ import type {
   QuickWorksheetQuestion,
   QuickWorksheetRequest,
 } from './types';
+import { buildHardExcludeByKbType } from './usage-policy';
 import { validateQuickWorksheet } from './validator';
 
 @Injectable()
@@ -29,13 +31,33 @@ export class QuickWorksheetPlanner {
   async planQuickWorksheet(
     request: QuickWorksheetRequest,
     recentUsageIds: string[] = [],
+    /** Lifetime distinct question IDs used by this teacher (for 80% hard rule). */
+    teacherLifetimeUsedIds: string[] = [],
   ): Promise<QuickGeneratedWorksheet> {
+    const poolIdsByKbType = new Map<string, string[]>();
+    for (const section of request.sections) {
+      const kbType = mapSectionTypeToKbType(section.questionType);
+      if (poolIdsByKbType.has(kbType)) continue;
+      const aliases = kbQuestionTypesForSection(section.questionType);
+      const poolIds = await this.kbRepo.fetchQuestionIdsForSelections(
+        request.chapterSelections,
+        aliases,
+      );
+      poolIdsByKbType.set(kbType, poolIds);
+    }
+
+    const hardExcludeByKbType = buildHardExcludeByKbType({
+      poolIdsByKbType,
+      teacherUsedIds: teacherLifetimeUsedIds,
+    });
+
     const context: PlannerContext = {
       request,
       usedQuestionIds: new Set(),
       usedDuplicateClusters: new Set(),
       reasoningGraphCounts: new Map(),
       recentUsageIds: new Set(recentUsageIds),
+      hardExcludeByKbType,
     };
 
     const baseSlots = expandSectionsToSlots(request);
@@ -49,7 +71,7 @@ export class QuickWorksheetPlanner {
 
     for (const section of request.sections) {
       const sectionSlots = chapterSlots.filter((slot) => slot.sectionId === section.id);
-      const kbType = mapSectionTypeToKbType(section.questionType);
+      const kbTypes = kbQuestionTypesForSection(section.questionType);
       const blueprints = await Promise.all(
         [...new Set(sectionSlots.map((slot) => `${slot.documentId}:${slot.chapterNumber}`))].map(
           (key) => {
@@ -65,7 +87,7 @@ export class QuickWorksheetPlanner {
         })),
         allStats,
         blueprints.flat(),
-        kbType,
+        kbTypes,
       );
 
       const sectionQuestions: QuickWorksheetQuestion[] = [];
@@ -145,7 +167,7 @@ export class QuickWorksheetPlanner {
       request.bookTitle?.trim() ||
       `Class ${request.classLevel} ${request.subject} Worksheet`;
 
-    const result: QuickGeneratedWorksheet = {
+    return {
       mode: 'quick',
       title,
       classLevel: request.classLevel,
@@ -160,8 +182,6 @@ export class QuickWorksheetPlanner {
       })),
       validation: validateQuickWorksheet(request, { sections: flattenedSections, summary }),
     };
-
-    return result;
   }
 
   private async fillSlot(
@@ -170,9 +190,12 @@ export class QuickWorksheetPlanner {
     request: QuickWorksheetRequest,
     relaxed = false,
   ): Promise<QuickWorksheetQuestion | null> {
-    const kbType = mapSectionTypeToKbType(slot.sectionQuestionType);
+    const kbTypes = kbQuestionTypesForSection(slot.sectionQuestionType);
+    const kbType = kbTypes[0];
     const marksFilter = marksFilterForSectionType(slot.sectionQuestionType);
     const bands = difficultyBandsForProfile(request.difficulty);
+    const hardExclude = context.hardExcludeByKbType.get(kbType) ?? new Set<string>();
+    const excludeIds = [...new Set([...context.usedQuestionIds, ...hardExclude])];
 
     const candidates = await this.kbRepo.fetchCandidatesForSlot({
       ...(relaxed
@@ -183,9 +206,10 @@ export class QuickWorksheetPlanner {
           }),
       concept: relaxed ? undefined : slot.concept || undefined,
       questionType: kbType,
+      questionTypes: kbTypes,
       difficultyBands: bands,
       ...marksFilter,
-      excludeIds: [...context.usedQuestionIds],
+      excludeIds,
       limit: 50,
     });
 

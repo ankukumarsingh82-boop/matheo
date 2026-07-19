@@ -83,5 +83,11 @@ export type PlannerContext = {
   usedQuestionIds: Set<string>;
   usedDuplicateClusters: Set<number>;
   reasoningGraphCounts: Map<string, number>;
+  /** Soft anti-repeat (recent) — ranking penalty only. */
   recentUsageIds: Set<string>;
+  /**
+   * Hard anti-repeat per primary KB type while teacher has used <80% of that type's pool.
+   * Keyed by primary KB type from mapSectionTypeToKbType.
+   */
+  hardExcludeByKbType: Map<string, Set<string>>;
 };

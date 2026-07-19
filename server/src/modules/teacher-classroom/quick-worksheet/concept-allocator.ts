@@ -5,8 +5,11 @@ export function allocateConceptsToSlots(
   slots: PlannerSlot[],
   stats: KbChapterQuestionStat[],
   blueprints: KbConceptBlueprint[],
-  questionType: string,
+  questionType: string | string[],
 ): PlannerSlot[] {
+  const allowedTypes = new Set(
+    (Array.isArray(questionType) ? questionType : [questionType]).filter(Boolean),
+  );
   const slotsByChapter = new Map<string, PlannerSlot[]>();
   for (const slot of slots) {
     const key = `${slot.documentId}:${slot.chapterNumber}`;
@@ -22,7 +25,7 @@ export function allocateConceptsToSlots(
       (stat) =>
         stat.documentId === documentId &&
         stat.chapterNumber === Number(chapterNumber) &&
-        stat.questionType === questionType,
+        allowedTypes.has(stat.questionType),
     );
     const concepts = buildConceptWeights(chapterStats, blueprints);
     const conceptQueue = buildConceptQueue(concepts, chapterSlots.length);

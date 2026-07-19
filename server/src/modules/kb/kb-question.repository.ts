@@ -230,6 +230,34 @@ export class KbQuestionRepository {
     }
   }
 
+  /**
+   * Active question IDs in the selected chapters for the given KB question type(s).
+   * Used for per-teacher 80% anti-repeat pools.
+   */
+  async fetchQuestionIdsForSelections(
+    selections: Array<{ documentId: string; chapterNumber: number }>,
+    questionTypes: string[],
+  ): Promise<string[]> {
+    this.assertEnabled();
+    if (!selections.length || !questionTypes.length) return [];
+    const documentIds = selections.map((item) => item.documentId);
+    const chapterNumbers = selections.map((item) => item.chapterNumber);
+    const rows = await this.kbDb.query<{ id: string }>(
+      `
+      SELECT q.id::text AS id
+      FROM questions q
+      WHERE (q.document_id, q.chapter_number) IN (
+        SELECT document_id::uuid, chapter_number
+        FROM unnest($1::text[], $2::int[]) AS pairs(document_id, chapter_number)
+      )
+        AND q.question_type = ANY($3::text[])
+        AND ${ACTIVE_QUESTION_FILTER}
+      `,
+      [documentIds, chapterNumbers, questionTypes],
+    );
+    return rows.map((row) => row.id);
+  }
+
   async fetchRecentUsageQuestionIds(teacherId: string, days = 30): Promise<string[]> {
     void teacherId;
     void days;
@@ -278,7 +306,11 @@ export class KbQuestionRepository {
       throw new ServiceUnavailableException('KB slot query requires chapter selections');
     }
 
-    filters.push(`q.question_type = ${addParam(query.questionType)}`);
+    filters.push(
+      `q.question_type = ANY(${addParam(
+        query.questionTypes?.length ? query.questionTypes : [query.questionType],
+      )}::text[])`,
+    );
     filters.push(
       `(q.difficulty IS NULL OR UPPER(q.difficulty) = ANY(${addParam(query.difficultyBands)}::text[]))`,
     );
@@ -300,7 +332,8 @@ export class KbQuestionRepository {
     if (query.minTimeSec !== undefined) {
       filters.push(`(q.expected_time_sec IS NULL OR q.expected_time_sec >= ${addParam(query.minTimeSec)})`);
     }
-    if (query.questionType === 'mcq') {
+    const effectiveTypes = query.questionTypes?.length ? query.questionTypes : [query.questionType];
+    if (effectiveTypes.includes('mcq')) {
       filters.push(`(q.options IS NOT NULL AND q.options::text NOT IN ('null', '[]', '{}'))`);
     }
 

@@ -27,6 +27,7 @@ export const DEFAULT_QUICK_SECTIONS: QuickWorksheetSection[] = [
   { id: 'section-b', label: 'Section B: Very Short Answer', questionType: 'very_short', questionCount: 5, marksPerQuestion: 1 },
   { id: 'section-c', label: 'Section C: Short Answer', questionType: 'short', questionCount: 5, marksPerQuestion: 2 },
   { id: 'section-d', label: 'Section D: Long Answer', questionType: 'long', questionCount: 2, marksPerQuestion: 5 },
+  { id: 'section-e', label: 'Section E: Case Study', questionType: 'case_study', questionCount: 1, marksPerQuestion: 5 },
 ];
 
 export function summarizeQuickSections(sections: QuickWorksheetSection[]) {

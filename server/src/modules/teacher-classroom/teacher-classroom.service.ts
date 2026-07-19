@@ -571,13 +571,20 @@ export class TeacherClassroomService {
       throw new BadRequestException('Select at least one chapter.');
     }
 
-    const recentUsage = await this.prisma.worksheetQuestionUsage.findMany({
-      where: {
-        teacherId: userId,
-        usedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-      },
-      select: { questionId: true },
-    });
+    const [recentUsage, lifetimeUsage] = await Promise.all([
+      this.prisma.worksheetQuestionUsage.findMany({
+        where: {
+          teacherId: userId,
+          usedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+        },
+        select: { questionId: true },
+      }),
+      this.prisma.worksheetQuestionUsage.findMany({
+        where: { teacherId: userId },
+        distinct: ['questionId'],
+        select: { questionId: true },
+      }),
+    ]);
 
     const planned = await this.quickPlanner.planQuickWorksheet(
       {
@@ -592,6 +599,7 @@ export class TeacherClassroomService {
         bookTitle: dto.bookTitle,
       },
       recentUsage.map((row) => row.questionId),
+      lifetimeUsage.map((row) => row.questionId),
     );
 
     const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;

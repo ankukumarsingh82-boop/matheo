@@ -74,7 +74,10 @@ export type KbSlotQuery = {
   chapterNumbers?: number[];
   chapterSelections?: KbChapterSelection[];
   concept?: string;
+  /** Primary type (kept for callers); prefer questionTypes when set. */
   questionType: string;
+  /** When set, matches any of these KB question_type values. */
+  questionTypes?: string[];
   difficultyBands: string[];
   marksMin?: number;
   marksMax?: number;

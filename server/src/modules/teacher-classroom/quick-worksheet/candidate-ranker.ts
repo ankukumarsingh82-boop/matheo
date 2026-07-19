@@ -30,18 +30,24 @@ export function pickTargetDifficulty(difficulty: QuickDifficulty, slotIndex: num
 }
 
 export function mapSectionTypeToKbType(sectionType: string): string {
+  return kbQuestionTypesForSection(sectionType)[0] ?? 'short_answer';
+}
+
+/** KB type tags accepted for a Quick Generate section (primary first). */
+export function kbQuestionTypesForSection(sectionType: string): string[] {
   switch (sectionType) {
     case 'mcq':
-      return 'mcq';
+      return ['mcq'];
     case 'very_short':
     case 'short':
-      return 'short_answer';
+      return ['short_answer'];
     case 'long':
-      return 'long_answer';
+      return ['long_answer'];
     case 'case_study':
-      return 'case_study';
+      // Accept common KB aliases so case-based items are not dropped by exact tag mismatch.
+      return ['case_study', 'case_based', 'source_based', 'passage'];
     default:
-      return 'short_answer';
+      return ['short_answer'];
   }
 }
 
