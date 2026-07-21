@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, LibraryBig, ListChecks, Pencil, Plus, Sparkles, Trash2, Zap } from 'lucide-react';
+import { BookOpenCheck, Camera, Check, ChevronDown, Clock3, FileUp, Images, LibraryBig, ListChecks, Pencil, Plus, Sparkles, Trash2, X, Zap } from 'lucide-react';
 import MathText from '../MathText';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -80,7 +80,7 @@ type PendingWorksheetDraft = {
   retryKind: 'build' | 'upload' | 'generated' | 'custom';
   errorMessage?: string;
   progressMessage?: string;
-  uploadFile?: File | null;
+  uploadFiles?: File[];
   uploadTitle?: string;
   payload?: {
     title?: string;
@@ -94,6 +94,14 @@ type PendingWorksheetDraft = {
     questions?: WorksheetQuestion[];
   };
 };
+
+type WorksheetUploadPage = {
+  id: string;
+  file: File;
+  previewUrl: string | null;
+};
+
+const MAX_WORKSHEET_UPLOAD_PAGES = 20;
 
 function backendMessage(error: any) {
   if (typeof error?.response?.data === 'string' && error.response.data.trim()) return error.response.data.trim();
@@ -301,7 +309,11 @@ export default function ClassWorksheetPanel({
   const [pastedText, setPastedText] = useState('');
   const [title, setTitle] = useState('');
   const [uploadTitle, setUploadTitle] = useState('');
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPdf, setUploadPdf] = useState<File | null>(null);
+  const [uploadPages, setUploadPages] = useState<WorksheetUploadPage[]>([]);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const retakePageIdRef = useRef<string | null>(null);
+  const retakeInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingDrafts, setPendingDrafts] = useState<PendingWorksheetDraft[]>([]);
   const uploadProgressRef = useRef<string | undefined>(undefined);
   const initialQuick = loadQuickWizardState(quickWizardKey);
@@ -428,11 +440,15 @@ export default function ClassWorksheetPanel({
   });
 
   const uploadWorksheet = useMutation({
-    mutationFn: (input?: { file: File | null; title?: string }) => {
+    mutationFn: (input?: { files?: File[]; title?: string }) => {
       const formData = new FormData();
-      const nextFile = input?.file ?? uploadFile;
+      const nextFiles = input?.files?.length
+        ? input.files
+        : uploadPdf
+          ? [uploadPdf]
+          : uploadPages.map((page) => page.file);
       const nextTitle = input?.title ?? uploadTitle.trim();
-      if (nextFile) formData.set('file', nextFile);
+      nextFiles.forEach((file) => formData.append('files', file));
       if (nextTitle.trim()) formData.set('title', nextTitle.trim());
       formData.set('sourceKind', 'TEACHER_UPLOAD');
       if (gradeLevel) formData.set('gradeLevel', gradeLevel);
@@ -448,19 +464,23 @@ export default function ClassWorksheetPanel({
       });
     },
     onMutate: (input) => {
-      const nextFile = input?.file ?? uploadFile;
+      const nextFiles = input?.files?.length
+        ? input.files
+        : uploadPdf
+          ? [uploadPdf]
+          : uploadPages.map((page) => page.file);
       const localId = createPendingDraftId('worksheet-upload');
       uploadProgressRef.current = localId;
       addPendingDraft({
         localId,
-        title: input?.title ?? (uploadTitle.trim() || nextFile?.name?.replace(/\.[^/.]+$/, '') || 'Uploaded worksheet'),
+        title: input?.title ?? (uploadTitle.trim() || nextFiles[0]?.name?.replace(/\.[^/.]+$/, '') || 'Uploaded worksheet'),
         sourceKind: 'TEACHER_UPLOAD',
         questionCount: 0,
         status: 'saving',
         retryKind: 'upload',
-        uploadFile: nextFile,
+        uploadFiles: nextFiles,
         uploadTitle: input?.title ?? uploadTitle.trim(),
-        progressMessage: 'Uploading file…',
+        progressMessage: nextFiles.length > 1 ? `Uploading ${nextFiles.length} pages…` : 'Uploading file…',
         errorMessage: 'Extracting questions from your file…',
       });
       return { localId };
@@ -468,7 +488,14 @@ export default function ClassWorksheetPanel({
     onSuccess: async (worksheet, _variables, context) => {
       uploadProgressRef.current = undefined;
       setUploadTitle('');
-      setUploadFile(null);
+      setUploadPdf(null);
+      setUploadPages((current) => {
+        current.forEach((page) => {
+          if (page.previewUrl) URL.revokeObjectURL(page.previewUrl);
+        });
+        return [];
+      });
+      setUploadError(null);
       removePendingDraft(context?.localId);
       const metadata = (worksheet.metadata ?? {}) as Record<string, unknown>;
       if (metadata.extractionError) {
@@ -730,15 +757,116 @@ export default function ClassWorksheetPanel({
 
   const submitUpload = (event: FormEvent) => {
     event.preventDefault();
-    if (!uploadFile) {
-      setMessage('Choose a PDF or image before uploading a worksheet.');
+    const files = uploadPdf ? [uploadPdf] : uploadPages.map((page) => page.file);
+    if (!files.length) {
+      setMessage('Choose a PDF or add photos before uploading a worksheet.');
       return;
     }
-    uploadWorksheet.mutate(undefined);
+    uploadWorksheet.mutate({ files });
   };
 
-  const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setUploadFile(event.target.files?.[0] ?? null);
+  const validateUploadFile = (file: File) => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isImage = file.type.startsWith('image/');
+    if (!isPdf && !isImage) return 'Upload a PDF or image (JPG, PNG, WEBP).';
+    if (file.size > 24 * 1024 * 1024) return 'Each file must be 24 MB or smaller.';
+    return '';
+  };
+
+  const onPdfChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    if (!file) return;
+    const error = validateUploadFile(file);
+    if (error) {
+      setUploadError(error);
+      return;
+    }
+    setUploadError(null);
+    setUploadPdf(file);
+    setUploadPages((current) => {
+      current.forEach((page) => {
+        if (page.previewUrl) URL.revokeObjectURL(page.previewUrl);
+      });
+      return [];
+    });
+  };
+
+  const addUploadPhotos = (selected: File[]) => {
+    if (!selected.length) return;
+    for (const file of selected) {
+      const error = validateUploadFile(file);
+      if (error) {
+        setUploadError(error);
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        setUploadError('Choose photos for multi-page upload. Use Upload PDF for a single PDF.');
+        return;
+      }
+    }
+
+    setUploadPages((current) => {
+      const remaining = MAX_WORKSHEET_UPLOAD_PAGES - current.length;
+      if (remaining <= 0) {
+        setUploadError(`You can add up to ${MAX_WORKSHEET_UPLOAD_PAGES} photos.`);
+        return current;
+      }
+      if (selected.length > remaining) {
+        setUploadError(`Only ${remaining} more photo${remaining === 1 ? '' : 's'} can be added.`);
+      } else {
+        setUploadError(null);
+      }
+      const nextPages = selected.slice(0, remaining).map((file) => ({
+        id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      return [...current, ...nextPages];
+    });
+    setUploadPdf(null);
+  };
+
+  const onPhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    addUploadPhotos(selected);
+  };
+
+  const removeUploadPage = (id: string) => {
+    setUploadPages((current) => {
+      const target = current.find((page) => page.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return current.filter((page) => page.id !== id);
+    });
+  };
+
+  const startRetakePage = (id: string) => {
+    retakePageIdRef.current = id;
+    retakeInputRef.current?.click();
+  };
+
+  const onRetakeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    const pageId = retakePageIdRef.current;
+    event.target.value = '';
+    retakePageIdRef.current = null;
+    if (!file || !pageId) return;
+    const error = validateUploadFile(file);
+    if (error || !file.type.startsWith('image/')) {
+      setUploadError(error || 'Retake must be a photo.');
+      return;
+    }
+    setUploadError(null);
+    setUploadPages((current) => current.map((page) => {
+      if (page.id !== pageId) return page;
+      if (page.previewUrl) URL.revokeObjectURL(page.previewUrl);
+      return {
+        ...page,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      };
+    }));
   };
 
   const deletePaper = () => {
@@ -760,7 +888,7 @@ export default function ClassWorksheetPanel({
       return;
     }
     if (draft.retryKind === 'upload') {
-      uploadWorksheet.mutate({ file: draft.uploadFile ?? null, title: draft.uploadTitle });
+      uploadWorksheet.mutate({ files: draft.uploadFiles ?? [], title: draft.uploadTitle });
       removePendingDraft(draft.localId);
       return;
     }
@@ -802,7 +930,7 @@ export default function ClassWorksheetPanel({
                 <Camera size={22} />
               </span>
               <strong>Upload worksheet</strong>
-              <span className="teacher-muted">Take a photo or upload a PDF of an existing worksheet.</span>
+              <span className="teacher-muted">Upload one PDF, or take multiple photos of each page.</span>
             </button>
           </div>
           {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
@@ -901,7 +1029,7 @@ export default function ClassWorksheetPanel({
 
         {view === 'upload' ? (
         <WorksheetSubviewShell
-          description="Upload a PDF or take a photo of a worksheet you already have."
+          description="Upload one PDF, or take photos of each page. Retake any unclear page before extracting."
           eyebrow="Self upload"
           onBack={() => setView('launchpad')}
           title="Upload worksheet"
@@ -917,11 +1045,11 @@ export default function ClassWorksheetPanel({
                 <div className="teacher-grade-assist-candidate__uploads">
                   <label className="teacher-upload-chip">
                     <FileUp size={14} />
-                    Choose file
+                    Upload PDF
                     <input
-                      accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
+                      accept="application/pdf,.pdf"
                       hidden
-                      onChange={onFileChange}
+                      onChange={onPdfChange}
                       type="file"
                     />
                   </label>
@@ -932,20 +1060,78 @@ export default function ClassWorksheetPanel({
                       accept="image/*"
                       capture="environment"
                       hidden
-                      onChange={onFileChange}
+                      onChange={onPhotoChange}
+                      type="file"
+                    />
+                  </label>
+                  <label className="teacher-upload-chip">
+                    <Images size={14} />
+                    Choose photos
+                    <input
+                      accept="image/*"
+                      hidden
+                      multiple
+                      onChange={onPhotoChange}
                       type="file"
                     />
                   </label>
                 </div>
               </label>
-              {uploadFile ? (
-                <span className="teacher-chip subtle">{uploadFile.name}</span>
-              ) : (
+              <input
+                accept="image/*"
+                capture="environment"
+                hidden
+                onChange={onRetakeChange}
+                ref={retakeInputRef}
+                type="file"
+              />
+              {uploadPdf ? (
+                <ul className="teacher-grade-assist-candidate__files">
+                  <li>
+                    <span>{uploadPdf.name}</span>
+                    <button
+                      aria-label="Remove PDF"
+                      onClick={() => setUploadPdf(null)}
+                      type="button"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </li>
+                </ul>
+              ) : null}
+              {uploadPages.length ? (
+                <ul className="teacher-grade-assist-candidate__files teacher-worksheet-upload-pages">
+                  {uploadPages.map((page, index) => (
+                    <li key={page.id}>
+                      <div className="teacher-worksheet-upload-page">
+                        {page.previewUrl ? (
+                          <img alt={`Page ${index + 1}`} src={page.previewUrl} />
+                        ) : null}
+                        <span>{`Page ${index + 1}`}</span>
+                      </div>
+                      <div className="teacher-inline-actions">
+                        <button onClick={() => startRetakePage(page.id)} type="button">
+                          Retake
+                        </button>
+                        <button aria-label={`Remove page ${index + 1}`} onClick={() => removeUploadPage(page.id)} type="button">
+                          <X size={12} />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {!uploadPdf && !uploadPages.length ? (
                 <p className="teacher-muted">
-                  Choose a PDF or image from your gallery, or take a photo. For multi-page answer sheets, use Grade Assist.
+                  Upload one PDF, or take / choose multiple photos — one per page. Retake any page that is unclear.
                 </p>
-              )}
-              <button className="teacher-button" disabled={uploadWorksheet.isPending || !uploadFile} type="submit">
+              ) : null}
+              {uploadError ? <p className="teacher-error">{uploadError}</p> : null}
+              <button
+                className="teacher-button"
+                disabled={uploadWorksheet.isPending || (!uploadPdf && !uploadPages.length)}
+                type="submit"
+              >
                 <FileUp size={16} />
                 {uploadWorksheet.isPending ? 'Extracting questions…' : 'Upload & extract'}
               </button>

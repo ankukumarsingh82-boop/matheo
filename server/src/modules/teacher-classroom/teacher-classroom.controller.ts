@@ -16,7 +16,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor, AnyFilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage, memoryStorage } from 'multer';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
@@ -271,23 +271,26 @@ export class TeacherClassroomController {
   }
 
   @Post(':classId/worksheets/upload')
-  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
+  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
   uploadWorksheet(
     @CurrentUser('id') userId: string,
     @Param('classId') classId: string,
     @Body() dto: GenerateWorksheetDto,
-    @UploadedFile() file?: Express.Multer.File,
+    @UploadedFiles() uploads?: Express.Multer.File[],
   ) {
-    return this.service.uploadWorksheet(userId, classId, dto, file);
+    const files = (uploads ?? []).filter(
+      (file) => file.fieldname === 'files' || file.fieldname === 'file',
+    );
+    return this.service.uploadWorksheet(userId, classId, dto, files);
   }
 
   @Post(':classId/worksheets/upload/extract-stream')
-  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
+  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
   async uploadWorksheetExtractStream(
     @CurrentUser('id') userId: string,
     @Param('classId') classId: string,
     @Body() dto: GenerateWorksheetDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() uploads: Express.Multer.File[],
     @Res() res: Response,
   ) {
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
@@ -295,8 +298,12 @@ export class TeacherClassroomController {
     res.setHeader('Connection', 'keep-alive');
     res.setHeader('Transfer-Encoding', 'chunked');
 
+    const files = (uploads ?? []).filter(
+      (file) => file.fieldname === 'files' || file.fieldname === 'file',
+    );
+
     try {
-      for await (const line of this.service.streamWorksheetUploadExtract(userId, classId, dto, file)) {
+      for await (const line of this.service.streamWorksheetUploadExtract(userId, classId, dto, files)) {
         res.write(line);
       }
     } catch (error) {

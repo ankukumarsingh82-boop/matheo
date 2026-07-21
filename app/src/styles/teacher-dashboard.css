@@ -4270,6 +4270,25 @@
   font-size: 13px;
 }
 
+.teacher-worksheet-upload-pages li {
+  align-items: flex-start;
+}
+
+.teacher-worksheet-upload-page {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.teacher-worksheet-upload-page img {
+  width: 56px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #e2e8f0;
+}
+
 .teacher-inline-actions {
   display: flex;
   flex-wrap: wrap;

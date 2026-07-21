@@ -331,11 +331,13 @@ describe('TeacherClassroomService', () => {
       'teacher-1',
       'class-1',
       { title: 'Uploaded worksheet', sourceKind: 'TEACHER_UPLOAD' } as any,
-      {
-        buffer: Buffer.from('pdf'),
-        originalname: 'worksheet.pdf',
-        mimetype: 'application/pdf',
-      } as Express.Multer.File,
+      [
+        {
+          buffer: Buffer.from('pdf'),
+          originalname: 'worksheet.pdf',
+          mimetype: 'application/pdf',
+        } as Express.Multer.File,
+      ],
     );
 
     expect(save).toHaveBeenCalledWith(

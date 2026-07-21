@@ -1,6 +1,6 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Camera, FileUp, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Camera, FileUp, Images, Trash2, X } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +41,8 @@ export default function ClassHomeworkAttemptPage() {
   const [gradingAwaiting, setGradingAwaiting] = useState(false);
   const [showGradedCopy, setShowGradedCopy] = useState(false);
   const shouldAutoReflectRef = useRef(false);
+  const retakePageIdRef = useRef<string | null>(null);
+  const retakeInputRef = useRef<HTMLInputElement | null>(null);
 
   const portal = useQuery({
     queryKey: ['student-class-portal', classId],
@@ -183,6 +185,12 @@ export default function ClassHomeworkAttemptPage() {
     event.target.value = '';
     if (!file) return;
 
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setFileError('Upload one PDF only. For multi-page work, take photos of each page.');
+      return;
+    }
+
     const error = validateFile(file);
     if (error) {
       setFileError(error);
@@ -191,7 +199,12 @@ export default function ClassHomeworkAttemptPage() {
 
     setFileError('');
     setPdfFile(file);
-    setPages([]);
+    setPages((current) => {
+      current.forEach((page) => {
+        if (page.previewUrl) URL.revokeObjectURL(page.previewUrl);
+      });
+      return [];
+    });
   };
 
   const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -201,6 +214,10 @@ export default function ClassHomeworkAttemptPage() {
 
     const nextPages: PhotoPage[] = [];
     for (const file of selected) {
+      if (!file.type.startsWith('image/') && !file.name.match(/\.(png|jpe?g|webp)$/i)) {
+        setFileError('Choose photos for multi-page upload. Use Upload PDF for a single PDF.');
+        return;
+      }
       const error = validateFile(file);
       if (error) {
         setFileError(error);
@@ -219,7 +236,45 @@ export default function ClassHomeworkAttemptPage() {
   };
 
   const removePage = (id: string) => {
-    setPages((current) => current.filter((page) => page.id !== id));
+    setPages((current) => {
+      const target = current.find((page) => page.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return current.filter((page) => page.id !== id);
+    });
+  };
+
+  const startRetakePage = (id: string) => {
+    retakePageIdRef.current = id;
+    retakeInputRef.current?.click();
+  };
+
+  const handleRetakeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    const pageId = retakePageIdRef.current;
+    event.target.value = '';
+    retakePageIdRef.current = null;
+    if (!file || !pageId) return;
+
+    if (!file.type.startsWith('image/')) {
+      setFileError('Retake must be a photo.');
+      return;
+    }
+    const error = validateFile(file);
+    if (error) {
+      setFileError(error);
+      return;
+    }
+
+    setFileError('');
+    setPages((current) => current.map((page) => {
+      if (page.id !== pageId) return page;
+      if (page.previewUrl) URL.revokeObjectURL(page.previewUrl);
+      return {
+        ...page,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      };
+    }));
   };
 
   const requestExit = () => {
@@ -410,7 +465,7 @@ export default function ClassHomeworkAttemptPage() {
               {!gradingInProgress ? (
                 <div className="student-attempt-resubmit">
                   <h3>Replace answer sheet</h3>
-                  <p>Upload your PDF or photos again to re-run AI grading with your latest file.</p>
+                  <p>Upload one PDF, or take multiple photos — one per page. Retake any unclear page before submitting.</p>
 
                   <textarea
                     className="student-assignment-card__textarea"
@@ -422,25 +477,59 @@ export default function ClassHomeworkAttemptPage() {
                   <div className="student-attempt-submit__modes">
                     <label className="student-upload-row">
                       <span className="student-upload-chip"><FileUp size={14} /> Upload PDF</span>
-                      <input accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handlePdfChange} type="file" />
+                      <input accept=".pdf,application/pdf" onChange={handlePdfChange} type="file" />
                     </label>
 
                     <label className="student-upload-row">
-                      <span className="student-upload-chip"><Camera size={14} /> Add photo pages</span>
+                      <span className="student-upload-chip"><Camera size={14} /> Take photo</span>
                       <input
                         accept="image/*"
                         capture="environment"
-                        multiple
                         onChange={handlePhotoChange}
                         type="file"
                       />
                     </label>
+
+                    <label className="student-upload-row">
+                      <span className="student-upload-chip"><Images size={14} /> Choose photos</span>
+                      <input accept="image/*" multiple onChange={handlePhotoChange} type="file" />
+                    </label>
                   </div>
+
+                  <input
+                    accept="image/*"
+                    capture="environment"
+                    hidden
+                    onChange={handleRetakeChange}
+                    ref={retakeInputRef}
+                    type="file"
+                  />
 
                   {pdfFile ? (
                     <div className="student-attempt-file-row">
                       <Badge variant="outline">{pdfFile.name}</Badge>
                       <button onClick={() => setPdfFile(null)} type="button"><Trash2 size={14} /></button>
+                    </div>
+                  ) : null}
+
+                  {pages.length ? (
+                    <div className="student-attempt-pages">
+                      {pages.map((page, index) => (
+                        <div className="student-attempt-page" key={page.id}>
+                          <div className="student-attempt-page__head">
+                            <strong>{`Page ${index + 1}`}</strong>
+                            <div className="student-attempt-page__actions">
+                              <button onClick={() => startRetakePage(page.id)} type="button">Retake</button>
+                              <button onClick={() => removePage(page.id)} type="button"><X size={14} /></button>
+                            </div>
+                          </div>
+                          {page.previewUrl ? (
+                            <img alt={`Page ${index + 1}`} className="student-attempt-page__preview" src={page.previewUrl} />
+                          ) : (
+                            <div className="student-attempt-page__filename">{page.file.name}</div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   ) : null}
 
@@ -458,7 +547,7 @@ export default function ClassHomeworkAttemptPage() {
           ) : (
             <>
           <h2>Upload your answer sheet</h2>
-          <p>Upload one PDF or add photos for each page of your written work.</p>
+          <p>Upload one PDF, or take multiple photos — one per page. Retake any unclear page before submitting.</p>
 
           <textarea
             className="student-assignment-card__textarea"
@@ -470,25 +559,33 @@ export default function ClassHomeworkAttemptPage() {
           <div className="student-attempt-submit__modes">
             <label className="student-upload-row">
               <span className="student-upload-chip"><FileUp size={14} /> Upload PDF</span>
-              <input accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handlePdfChange} type="file" />
+              <input accept=".pdf,application/pdf" onChange={handlePdfChange} type="file" />
             </label>
 
             <label className="student-upload-row">
-              <span className="student-upload-chip"><Camera size={14} /> Add photo pages</span>
+              <span className="student-upload-chip"><Camera size={14} /> Take photo</span>
               <input
                 accept="image/*"
                 capture="environment"
-                multiple
                 onChange={handlePhotoChange}
                 type="file"
               />
             </label>
 
             <label className="student-upload-row">
-              <span className="student-upload-chip"><Camera size={14} /> Choose from gallery</span>
+              <span className="student-upload-chip"><Images size={14} /> Choose photos</span>
               <input accept="image/*" multiple onChange={handlePhotoChange} type="file" />
             </label>
           </div>
+
+          <input
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={handleRetakeChange}
+            ref={retakeInputRef}
+            type="file"
+          />
 
           {pdfFile ? (
             <div className="student-attempt-file-row">
@@ -503,7 +600,10 @@ export default function ClassHomeworkAttemptPage() {
                 <div className="student-attempt-page" key={page.id}>
                   <div className="student-attempt-page__head">
                     <strong>{`Page ${index + 1}`}</strong>
-                    <button onClick={() => removePage(page.id)} type="button"><X size={14} /></button>
+                    <div className="student-attempt-page__actions">
+                      <button onClick={() => startRetakePage(page.id)} type="button">Retake</button>
+                      <button onClick={() => removePage(page.id)} type="button"><X size={14} /></button>
+                    </div>
                   </div>
                   {page.previewUrl ? (
                     <img alt={`Page ${index + 1}`} className="student-attempt-page__preview" src={page.previewUrl} />

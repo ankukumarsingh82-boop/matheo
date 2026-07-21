@@ -822,8 +822,15 @@ export class TeacherClassroomService {
     extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null,
     extractionError: string | null,
     setup: CorrectorQuestionSetupResult | null,
+    savedUploads: Array<{ url: string; fileName: string; mimeType: string | null }> = [],
   ) {
-    const title = dto.title ?? savedUpload?.fileName ?? `${classRoom.name} worksheet`;
+    const uploads = savedUploads.length
+      ? savedUploads
+      : savedUpload
+        ? [savedUpload]
+        : [];
+    const primaryUpload = uploads[0] ?? savedUpload;
+    const title = dto.title ?? primaryUpload?.fileName ?? `${classRoom.name} worksheet`;
     const sections = extractedQuestions?.sections ?? [];
     const summary = extractedQuestions
       ? summarizeExtractedSections(sections, extractedQuestions.questions.length)
@@ -856,7 +863,7 @@ export class TeacherClassroomService {
             marks: question.marks ?? null,
             options: this.jsonValue(normalized.options),
             solution: Prisma.JsonNull,
-            sourceLabel: savedUpload?.fileName ?? null,
+            sourceLabel: primaryUpload?.fileName ?? null,
             metadata: this.jsonValue({
               sectionId: question.sectionId,
               questionType: question.questionType,
@@ -890,7 +897,7 @@ export class TeacherClassroomService {
     if (ocrHasDiagram && mappedDiagramCount === 0) {
       this.logger.error(
         `Worksheet extract diagram drop: OCR contains [DIAGRAM] but mapped questions have zero diagrams ` +
-          `(file=${savedUpload?.fileName ?? 'unknown'}, questions=${extractedQuestions?.questions.length ?? 0})`,
+          `(file=${primaryUpload?.fileName ?? 'unknown'}, questions=${extractedQuestions?.questions.length ?? 0})`,
       );
     } else if (ocrHasDiagram) {
       this.logger.log(
@@ -915,9 +922,14 @@ export class TeacherClassroomService {
         metadata: this.jsonValue({
           mode: 'upload',
           upload: {
-            fileUrl: savedUpload?.url ?? null,
-            fileName: savedUpload?.fileName ?? null,
-            mimeType: savedUpload?.mimeType ?? null,
+            fileUrl: primaryUpload?.url ?? null,
+            fileName: primaryUpload?.fileName ?? null,
+            mimeType: primaryUpload?.mimeType ?? null,
+            files: uploads.map((file) => ({
+              fileUrl: file.url,
+              fileName: file.fileName,
+              mimeType: file.mimeType,
+            })),
           },
           sections,
           summary,
@@ -925,8 +937,8 @@ export class TeacherClassroomService {
           questionPaperOcr: setup?.questionPaperOcr ?? null,
           extractionPipeline: setup ? 'amitsirwork-corrector-v1' : null,
         }),
-        uploadedFileUrl: savedUpload?.url,
-        uploadedFileName: savedUpload?.fileName,
+        uploadedFileUrl: primaryUpload?.url,
+        uploadedFileName: primaryUpload?.fileName,
         questions: questionRows.length ? { create: questionRows } : undefined,
       },
       include: {
@@ -943,18 +955,22 @@ export class TeacherClassroomService {
     userId: string,
     classId: string,
     dto: GenerateWorksheetDto,
-    file?: Express.Multer.File,
+    files: Express.Multer.File[] = [],
   ): AsyncGenerator<string> {
     const classRoom = await this.getAccessibleClass(userId, classId);
+    const uploads = files.filter((file) => file?.buffer?.length && file.mimetype);
 
-    if (!file?.buffer?.length || !file.mimetype) {
+    if (!uploads.length) {
       yield `${JSON.stringify({ type: 'error', message: 'Upload file is required.' })}\n`;
       return;
     }
 
-    let savedUpload: { url: string; fileName: string; mimeType: string | null };
+    let savedUploads: Array<{ url: string; fileName: string; mimeType: string | null }>;
     try {
-      savedUpload = await this.saveWorksheetUploadFile(classId, userId, file);
+      savedUploads = [];
+      for (const file of uploads) {
+        savedUploads.push(await this.saveWorksheetUploadFile(classId, userId, file));
+      }
     } catch (error) {
       yield `${JSON.stringify({
         type: 'error',
@@ -963,14 +979,17 @@ export class TeacherClassroomService {
       return;
     }
 
+    const savedUpload = savedUploads[0];
     let draftCreated = false;
     let extractionError: string | null = null;
 
     try {
-      for await (const line of this.worksheetExtract.streamExtractFromCorrector(
-        file.buffer,
-        file.mimetype,
-        savedUpload.fileName,
+      for await (const line of this.worksheetExtract.streamExtractFromCorrectorFiles(
+        uploads.map((file, index) => ({
+          buffer: file.buffer,
+          mimeType: file.mimetype,
+          fileName: savedUploads[index]?.fileName ?? file.originalname ?? `upload-${index + 1}`,
+        })),
       )) {
         const trimmed = line.trim();
         if (!trimmed) continue;
@@ -998,6 +1017,7 @@ export class TeacherClassroomService {
               extractedQuestions,
               null,
               setup,
+              savedUploads,
             );
             yield `${JSON.stringify({ type: 'worksheet_draft_result', data: worksheet })}\n`;
           } catch (error) {
@@ -1011,6 +1031,7 @@ export class TeacherClassroomService {
               null,
               extractionError,
               null,
+              savedUploads,
             );
             yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
           }
@@ -1030,6 +1051,7 @@ export class TeacherClassroomService {
               null,
               extractionError,
               null,
+              savedUploads,
             );
           }
         }
@@ -1050,6 +1072,7 @@ export class TeacherClassroomService {
           null,
           extractionError,
           null,
+          savedUploads,
         );
         yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
       }
@@ -1065,6 +1088,7 @@ export class TeacherClassroomService {
           null,
           message,
           null,
+          savedUploads,
         );
       }
       yield `${JSON.stringify({ type: 'error', message })}\n`;
@@ -1075,24 +1099,30 @@ export class TeacherClassroomService {
     userId: string,
     classId: string,
     dto: GenerateWorksheetDto,
-    file?: Express.Multer.File,
+    files: Express.Multer.File[] = [],
   ) {
     const classRoom = await this.getAccessibleClass(userId, classId);
-    let savedUpload: { url: string; fileName: string; mimeType: string | null } | null = null;
-    if (file) {
-      savedUpload = await this.saveWorksheetUploadFile(classId, userId, file);
+    const uploads = files.filter((file) => file?.buffer?.length && file.mimetype);
+    let savedUploads: Array<{ url: string; fileName: string; mimeType: string | null }> = [];
+    if (uploads.length) {
+      for (const file of uploads) {
+        savedUploads.push(await this.saveWorksheetUploadFile(classId, userId, file));
+      }
     }
+    const savedUpload = savedUploads[0] ?? null;
 
     let extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null = null;
     let extractionError: string | null = null;
     let setup: CorrectorQuestionSetupResult | null = null;
 
-    if (file?.buffer?.length && file.mimetype) {
+    if (uploads.length) {
       try {
-        const result = await this.worksheetExtract.extractQuestionsFromUpload(
-          file.buffer,
-          file.mimetype,
-          savedUpload?.fileName ?? file.originalname ?? 'upload',
+        const result = await this.worksheetExtract.extractQuestionsFromUploads(
+          uploads.map((file, index) => ({
+            buffer: file.buffer,
+            mimeType: file.mimetype,
+            fileName: savedUploads[index]?.fileName ?? file.originalname ?? `upload-${index + 1}`,
+          })),
         );
         setup = result.setup;
         extractedQuestions = buildWorksheetSectionsFromExtracted(result.questions);
@@ -1111,6 +1141,7 @@ export class TeacherClassroomService {
       extractedQuestions,
       extractionError,
       setup,
+      savedUploads,
     );
   }
 

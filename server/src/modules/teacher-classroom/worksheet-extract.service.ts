@@ -53,10 +53,18 @@ export class WorksheetExtractService {
     mimeType: string,
     fileName: string,
   ): Promise<{ questions: ExtractedWorksheetQuestion[]; setup: CorrectorQuestionSetupResult }> {
-    this.assertUploadFile(buffer, mimeType, fileName);
+    return this.extractQuestionsFromUploads([{ buffer, mimeType, fileName }]);
+  }
+
+  async extractQuestionsFromUploads(
+    files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>,
+  ): Promise<{ questions: ExtractedWorksheetQuestion[]; setup: CorrectorQuestionSetupResult }> {
+    if (!files.length) {
+      throw new Error('Upload file is required.');
+    }
 
     let setup: CorrectorQuestionSetupResult | null = null;
-    for await (const line of this.streamExtractFromCorrector(buffer, mimeType, fileName)) {
+    for await (const line of this.streamExtractFromCorrectorFiles(files)) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
@@ -90,19 +98,34 @@ export class WorksheetExtractService {
     mimeType: string,
     fileName: string,
   ): AsyncGenerator<string> {
-    this.assertUploadFile(buffer, mimeType, fileName);
+    yield* this.streamExtractFromCorrectorFiles([{ buffer, mimeType, fileName }]);
+  }
+
+  async *streamExtractFromCorrectorFiles(
+    files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>,
+  ): AsyncGenerator<string> {
+    try {
+      this.assertUploadFiles(files);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Upload file is required.';
+      yield `${JSON.stringify({ type: 'error', message })}\n`;
+      return;
+    }
 
     const form = new FormData();
-    form.append(
-      'questionPaper',
-      new Blob([buffer], { type: mimeType }),
-      fileName || 'upload',
-    );
+    for (const file of files) {
+      form.append(
+        'questionPaper',
+        new Blob([file.buffer], { type: file.mimeType }),
+        file.fileName || 'upload',
+      );
+    }
     form.set('stream', 'true');
 
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const label = files.map((file) => file.fileName).join(', ');
 
     try {
       const res = await fetch(`${this.correctorBaseUrl()}/corrector/extract-questions`, {
@@ -149,11 +172,11 @@ export class WorksheetExtractService {
     } catch (error) {
       const message =
         error instanceof Error && error.name === 'AbortError'
-          ? 'Question extraction timed out. Try a smaller file or retry.'
+          ? 'Question extraction timed out. Try fewer or smaller images.'
           : error instanceof Error
             ? error.message
             : 'Question extraction failed.';
-      this.logger.warn(`Corrector stream failed for ${fileName}: ${message}`);
+      this.logger.warn(`Corrector stream failed for ${label}: ${message}`);
       yield `${JSON.stringify({ type: 'error', message })}\n`;
     } finally {
       clearTimeout(timeout);
@@ -207,15 +230,39 @@ export class WorksheetExtractService {
     return filterExamHeaderQuestions(mapped).slice(0, MAX_QUESTIONS);
   }
 
+  private assertUploadFiles(files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>): void {
+    if (!files.length) {
+      throw new Error('Upload file is required.');
+    }
+    if (files.length > 20) {
+      throw new Error('Too many files. Upload up to 20 images.');
+    }
+
+    const pdfCount = files.filter((file) => this.isPdfUpload(file.mimeType, file.fileName)).length;
+    if (pdfCount > 1) {
+      throw new Error('Upload only one PDF. For multi-page worksheets, take a photo of each page instead.');
+    }
+    if (pdfCount === 1 && files.length > 1) {
+      throw new Error('Upload either one PDF or multiple photos — not both.');
+    }
+
+    for (const file of files) {
+      this.assertUploadFile(file.buffer, file.mimeType, file.fileName);
+    }
+  }
+
   private assertUploadFile(buffer: Buffer, mimeType: string, fileName: string): void {
     if (buffer.length > MAX_BYTES) {
       throw new Error(`File too large. Maximum size is ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`);
     }
 
-    const isPdf = mimeType === PDF_MIME || fileName.toLowerCase().endsWith('.pdf');
-    if (!IMAGE_MIMES.has(mimeType) && !isPdf) {
+    if (!IMAGE_MIMES.has(mimeType) && !this.isPdfUpload(mimeType, fileName)) {
       throw new Error('Unsupported file type. Upload a PDF or image (JPG, PNG, WEBP).');
     }
+  }
+
+  private isPdfUpload(mimeType: string, fileName: string): boolean {
+    return mimeType === PDF_MIME || fileName.toLowerCase().endsWith('.pdf');
   }
 
   private correctorBaseUrl(): string {

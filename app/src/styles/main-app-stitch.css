@@ -5076,6 +5076,20 @@
   justify-content: space-between;
 }
 
+.edvera-main-app .student-attempt-page__actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.edvera-main-app .student-attempt-page__actions button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+}
+
 .edvera-main-app .student-attempt-page__preview {
   border-radius: 12px;
   max-height: 220px;
