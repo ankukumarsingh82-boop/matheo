@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException, ConflictExcepti
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { ConsentKind, Prisma } from '@prisma/client';
-import { randomBytes, createHash, randomUUID } from 'crypto';
+import { randomBytes, createHash, randomUUID, randomInt, timingSafeEqual } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
 import type { StringValue } from 'ms';
@@ -17,6 +17,9 @@ import { AuthAuditService } from './auth-audit.service';
 
 const RESET_TOKEN_TTL_MIN = 30;
 const VERIFY_TOKEN_TTL_HOURS = 24;
+const OTP_TTL_MIN = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_FAIL_NAMESPACE = 'auth:otp:fail:';
 const REFRESH_REVOKE_NAMESPACE = 'jwt:refresh:revoked:';
 const REFRESH_FINGERPRINT_NAMESPACE = 'jwt:refresh:fingerprint:';
 const MIN_AUTH_RESPONSE_MS = 500;
@@ -66,7 +69,52 @@ export class AuthService {
 
     try {
       const exists = await this.users.findByEmail(email);
-      if (exists) throw new ConflictException('email already used');
+      if (exists?.deletedAt) {
+        throw new ConflictException('email already used');
+      }
+      if (exists && exists.emailVerifiedAt) {
+        throw new ConflictException('email already used');
+      }
+
+      // Unverified account retry: refresh password + resend OTP (enumeration-safer than conflict).
+      if (exists && !exists.emailVerifiedAt) {
+        const passwordHash = await bcrypt.hash(dto.password, 10);
+        await this.prisma.user.update({
+          where: { id: exists.id },
+          data: {
+            passwordHash,
+            name: dto.name.trim() || exists.name,
+          },
+        });
+        await this.prisma.onboardingSession.upsert({
+          where: { userId: exists.id },
+          update: {
+            entryPoint: 'email',
+            currentStep: 'verify',
+            screensViewed: ['account', 'verify'],
+            draft: { email },
+            completedAt: null,
+          },
+          create: {
+            userId: exists.id,
+            entryPoint: 'email',
+            currentStep: 'verify',
+            screensViewed: ['account', 'verify'],
+            draft: { email },
+          },
+        });
+        await this.issueEmailOtp(exists.id, email);
+        await this.audit.record({
+          userId: exists.id,
+          email,
+          eventType: 'auth.register',
+          success: true,
+          ipAddress: ctx.ip,
+          userAgent: ctx.ua,
+          metadata: { role: exists.role, emailVerificationRequired: true, resumed: true },
+        });
+        return { ok: true, email, emailVerificationRequired: true };
+      }
 
       const role = dto.role ?? 'STUDENT';
       let childOfUserId: string | null = null;
@@ -100,7 +148,6 @@ export class AuthService {
       const gradeLevel = isStudent ? dto.gradeLevel : undefined;
       const studyGoal = isStudent ? dto.studyGoal : undefined;
       const passwordHash = await bcrypt.hash(dto.password, 10);
-      const emailVerifiedAt = new Date();
 
       const user = await this.users.create({
         email,
@@ -109,7 +156,7 @@ export class AuthService {
         role,
         examDate,
         targetGrade,
-        emailVerifiedAt,
+        emailVerifiedAt: null,
         ...(gradeLevel ? { gradeLevel } : {}),
         ...(studyGoal ? { studyGoal } : {}),
         ...(childOfUserId ? { childOfUserId } : {}),
@@ -125,19 +172,21 @@ export class AuthService {
         where: { userId: user.id },
         update: {
           entryPoint: 'email',
-          currentStep: 'role',
-          screensViewed: ['account', 'role'],
+          currentStep: 'verify',
+          screensViewed: ['account', 'verify'],
           draft: { email },
           completedAt: null,
         },
         create: {
           userId: user.id,
           entryPoint: 'email',
-          currentStep: 'role',
-          screensViewed: ['account', 'role'],
+          currentStep: 'verify',
+          screensViewed: ['account', 'verify'],
           draft: { email },
         },
       });
+
+      await this.issueEmailOtp(user.id, email);
 
       await this.audit.record({
         userId: user.id,
@@ -146,14 +195,13 @@ export class AuthService {
         success: true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
-        metadata: { role, emailVerificationRequired: false },
+        metadata: { role, emailVerificationRequired: true },
       });
 
       return {
         ok: true,
         email,
-        emailVerificationRequired: false,
-        ...await this.issueTokens(user.id, ctx),
+        emailVerificationRequired: true,
       };
     } catch (error) {
       await this.audit.record({
@@ -188,6 +236,22 @@ export class AuthService {
           userAgent: ctx.ua,
         });
         throw new UnauthorizedException('invalid credentials');
+      }
+
+      if (!user.emailVerifiedAt) {
+        await this.audit.record({
+          userId: user.id,
+          email,
+          eventType: 'auth.login',
+          success: false,
+          failureReason: 'EMAIL_NOT_VERIFIED',
+          ipAddress: ctx.ip,
+          userAgent: ctx.ua,
+        });
+        throw new UnauthorizedException({
+          message: 'EMAIL_NOT_VERIFIED',
+          code: 'EMAIL_NOT_VERIFIED',
+        });
       }
 
       await this.audit.record({
@@ -623,7 +687,7 @@ export class AuthService {
         });
 
         if (user && !user.deletedAt && !user.emailVerifiedAt) {
-          await this.issueVerificationToken(user.id, user.email);
+          await this.issueEmailOtp(user.id, user.email);
         }
 
         await this.audit.record({
@@ -645,6 +709,147 @@ export class AuthService {
           ipAddress: ctx.ip,
           userAgent: ctx.ua,
         });
+        throw error;
+      }
+    });
+  }
+
+  async verifyEmailOtp(emailInput: string, codeInput: string, ctx: AuthRequestContext = {}) {
+    const email = this.normalizeEmail(emailInput);
+    const code = String(codeInput ?? '').trim();
+
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      try {
+        if (!/^\d{6}$/.test(code)) {
+          throw new BadRequestException('invalid or expired code');
+        }
+
+        const user = await this.prisma.user.findUnique({
+          where: { email },
+          select: { id: true, email: true, deletedAt: true, emailVerifiedAt: true },
+        });
+
+        if (!user || user.deletedAt) {
+          throw new BadRequestException('invalid or expired code');
+        }
+
+        if (user.emailVerifiedAt) {
+          return {
+            ok: true,
+            email: user.email,
+            ...await this.issueTokens(user.id, ctx),
+          };
+        }
+
+        const failKey = `${OTP_FAIL_NAMESPACE}${user.id}`;
+        const fails = Number((await this.redis.get(failKey)) ?? '0');
+        if (fails >= OTP_MAX_ATTEMPTS) {
+          throw new BadRequestException('too many attempts — request a new code');
+        }
+
+        const now = new Date();
+        const codeHash = createHash('sha256').update(code).digest('hex');
+
+        const result = await this.prisma.$transaction(
+          async (tx) => {
+            const rec = await tx.emailVerificationToken.findFirst({
+              where: {
+                userId: user.id,
+                usedAt: null,
+                expiresAt: { gte: now },
+              },
+              orderBy: { createdAt: 'desc' },
+              select: { id: true, tokenHash: true },
+            });
+            if (!rec || !this.hashesEqual(rec.tokenHash, codeHash)) {
+              return null;
+            }
+
+            const consumed = await tx.emailVerificationToken.updateMany({
+              where: {
+                id: rec.id,
+                usedAt: null,
+                expiresAt: { gte: now },
+              },
+              data: { usedAt: now },
+            });
+            if (consumed.count !== 1) {
+              return null;
+            }
+
+            await tx.user.update({
+              where: { id: user.id },
+              data: { emailVerifiedAt: now },
+            });
+            await tx.onboardingSession.upsert({
+              where: { userId: user.id },
+              update: {
+                entryPoint: 'email',
+                currentStep: 'role',
+                screensViewed: ['account', 'verify', 'role'],
+                completedAt: null,
+              },
+              create: {
+                userId: user.id,
+                entryPoint: 'email',
+                currentStep: 'role',
+                screensViewed: ['account', 'verify', 'role'],
+              },
+            });
+            await tx.emailVerificationToken.updateMany({
+              where: { userId: user.id, usedAt: null },
+              data: { usedAt: now },
+            });
+
+            return { userId: user.id, email: user.email };
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+
+        if (!result) {
+          const nextFails = await this.redis.incrWithTtl(failKey, OTP_TTL_MIN * 60);
+          await this.audit.record({
+            userId: user.id,
+            email,
+            eventType: 'auth.verify-email-otp',
+            success: false,
+            failureReason: nextFails >= OTP_MAX_ATTEMPTS ? 'too many attempts' : 'invalid or expired code',
+            ipAddress: ctx.ip,
+            userAgent: ctx.ua,
+          });
+          if (nextFails >= OTP_MAX_ATTEMPTS) {
+            throw new BadRequestException('too many attempts — request a new code');
+          }
+          throw new BadRequestException('invalid or expired code');
+        }
+
+        await this.redis.del(failKey);
+
+        await this.audit.record({
+          userId: result.userId,
+          email: result.email,
+          eventType: 'auth.verify-email-otp',
+          success: true,
+          ipAddress: ctx.ip,
+          userAgent: ctx.ua,
+        });
+
+        return {
+          ok: true,
+          email: result.email,
+          ...await this.issueTokens(result.userId, ctx),
+        };
+      } catch (error) {
+        if (!(error instanceof BadRequestException)) {
+          await this.audit.record({
+            email,
+            eventType: 'auth.verify-email-otp',
+            success: false,
+            failureReason: this.errorMessage(error),
+            ipAddress: ctx.ip,
+            userAgent: ctx.ua,
+          });
+        }
         throw error;
       }
     });
@@ -745,6 +950,26 @@ export class AuthService {
     }
   }
 
+  private async issueEmailOtp(userId: string, email: string) {
+    const raw = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const tokenHash = createHash('sha256').update(raw).digest('hex');
+    const expiresAt = new Date(Date.now() + OTP_TTL_MIN * 60 * 1000);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.emailVerificationToken.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      await tx.emailVerificationToken.create({
+        data: { userId, email, tokenHash, expiresAt },
+      });
+    });
+
+    await this.redis.del(`${OTP_FAIL_NAMESPACE}${userId}`);
+    await this.mail.sendEmailOtp(email, raw, OTP_TTL_MIN);
+  }
+
+  /** Legacy long-token issuer kept for POST /auth/verify-email link flow. */
   private async issueVerificationToken(userId: string, email: string) {
     const raw = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(raw).digest('hex');
@@ -761,6 +986,13 @@ export class AuthService {
     });
 
     await this.mail.sendEmailVerification(email, raw);
+  }
+
+  private hashesEqual(a: string, b: string): boolean {
+    const left = Buffer.from(a);
+    const right = Buffer.from(b);
+    if (left.length !== right.length) return false;
+    return timingSafeEqual(left, right);
   }
 
   private async issueTokens(userId: string, ctx: AuthRequestContext = {}): Promise<IssuedTokens> {

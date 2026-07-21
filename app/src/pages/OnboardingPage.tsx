@@ -14,7 +14,7 @@ import '../styles/onboarding.css';
 
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
 
-type StepKey = 'welcome' | 'account' | 'role' | 'profile';
+type StepKey = 'welcome' | 'account' | 'verify' | 'role' | 'profile';
 type Role = 'STUDENT' | 'PARENT' | 'TEACHER';
 type GradeId = GradeLevel;
 type ExamPresetKey = 'cbse10' | 'cbse12' | 'jee' | 'neet' | 'custom';
@@ -35,6 +35,7 @@ type PendingOnboardingDraft = {
   examPreset?: ExamPresetKey;
   language?: Lang;
   entryPoint?: string;
+  awaitingVerification?: boolean;
 };
 
 function apiErrorMessage(error: any, fallback: string) {
@@ -98,8 +99,16 @@ function clearPendingDraft() {
 
 function mapSessionStep(step: string | null | undefined): StepKey {
   if (step === 'profile') return 'profile';
+  if (step === 'verify') return 'verify';
   if (step === 'role') return 'role';
   return 'role';
+}
+
+function maskEmail(value: string) {
+  const [local, domain] = value.split('@');
+  if (!local || !domain) return value;
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}${'•'.repeat(Math.max(1, local.length - visible.length))}@${domain}`;
 }
 
 function normalizeLang(value: string | null | undefined): Lang {
@@ -151,7 +160,12 @@ export default function OnboardingPage() {
       setExamDate(pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date);
 
       if (!user) {
-        setStep('welcome');
+        if (pending.awaitingVerification && pending.email) {
+          setEmail(pending.email);
+          setStep('verify');
+        } else {
+          setStep('welcome');
+        }
         setBooting(false);
         return;
       }
@@ -289,7 +303,7 @@ export default function OnboardingPage() {
     }
 
     const fallbackName = normalizedEmail.split('@')[0]?.slice(0, 40) || 'Student';
-    const result = await post<{ accessToken: string; refreshToken: string }>('/auth/register', {
+    const result = await post<{ ok: boolean; email: string; emailVerificationRequired?: boolean }>('/auth/register', {
       email: normalizedEmail,
       password,
       name: fallbackName,
@@ -300,10 +314,39 @@ export default function OnboardingPage() {
     persistDraft({
       email: normalizedEmail,
       entryPoint: 'email',
+      awaitingVerification: true,
     });
 
+    if (result.emailVerificationRequired) {
+      setPassword('');
+      setConfirmPassword('');
+      setStep('verify');
+      return;
+    }
+
+    throw new Error('Could not start email verification.');
+  }
+
+  async function handleVerifyOtp(code: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const result = await post<{ accessToken: string; refreshToken: string }>('/auth/verify-email-otp', {
+      email: normalizedEmail,
+      code,
+    });
+    track('onboarding.email.verified', { method: 'otp' });
+    persistDraft({
+      email: normalizedEmail,
+      entryPoint: 'email',
+      awaitingVerification: false,
+    });
     await establishSession(result.accessToken, result.refreshToken);
     navigate('/onboarding?resume=1', { replace: true });
+  }
+
+  async function handleResendOtp() {
+    const normalizedEmail = email.trim().toLowerCase();
+    await post('/auth/resend-verification', { email: normalizedEmail });
+    track('onboarding.email.otp_resent');
   }
 
   async function handleGoogleSignup(idToken: string) {
@@ -312,7 +355,7 @@ export default function OnboardingPage() {
       track('onboarding.account.created', { method: 'google' });
     }
     if (result.onboardingRequired) {
-      persistDraft({ entryPoint: 'google' });
+      persistDraft({ entryPoint: 'google', awaitingVerification: false });
       navigate('/onboarding?resume=1&from=google', { replace: true });
       return;
     }
@@ -338,7 +381,7 @@ export default function OnboardingPage() {
 
   return (
     <>
-      {(step === 'welcome' || step === 'account') ? (
+      {(step === 'welcome' || step === 'account' || step === 'verify') ? (
         <>
           {step === 'welcome' && (
             <WelcomeScreen
@@ -363,6 +406,20 @@ export default function OnboardingPage() {
               onGoogleSignIn={handleGoogleSignup}
               onSubmit={handleEmailSignup}
               password={password}
+            />
+          )}
+          {step === 'verify' && (
+            <VerifyEmailScreen
+              email={email}
+              flowLang={flowLang}
+              onBack={() => {
+                persistDraft({ awaitingVerification: false });
+                setPassword('');
+                setConfirmPassword('');
+                setStep('account');
+              }}
+              onResend={handleResendOtp}
+              onVerify={handleVerifyOtp}
             />
           )}
         </>
@@ -496,6 +553,146 @@ function WelcomeScreen({
             <Link className="edvera-auth__subtle-link" to="/login">
               I already have an account
             </Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function VerifyEmailScreen({
+  email,
+  flowLang,
+  onBack,
+  onVerify,
+  onResend,
+}: {
+  email: string;
+  flowLang: Lang;
+  onBack: () => void;
+  onVerify: (code: string) => Promise<void>;
+  onResend: () => Promise<void>;
+}) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  const title = flowLang === 'hi' ? 'ईमेल सत्यापित करें' : 'Verify your email';
+  const body =
+    flowLang === 'hi'
+      ? `हमने ${maskEmail(email)} पर 6 अंकों का कोड भेजा है।`
+      : `Enter the 6-digit code we sent to ${maskEmail(email)}.`;
+
+  return (
+    <div className="edvera-auth">
+      <div className="edvera-auth__shell edvera-auth__shell--entry">
+        <aside className="edvera-auth__hero">
+          <div className="edvera-auth__brand">
+            <Glyph.Logo accent="var(--auth-text)" />
+            <span className="edvera-auth__badge">Email verify</span>
+          </div>
+          <div className="edvera-auth__headline">
+            <span className="edvera-auth__eyebrow">Step 01</span>
+            <h2>{title}</h2>
+          </div>
+          <div className="edvera-auth__visual">
+            <AuthHeroArtwork alt="Open notebook and book on a warm study desk" />
+          </div>
+        </aside>
+
+        <section className="edvera-auth__panel">
+          <AuthStepBackButton onBack={onBack} />
+          <div className="edvera-auth__panel-intro">
+            <span className="edvera-auth__eyebrow">Step 01 · Verify</span>
+            <h1>{title}</h1>
+            <p>{body}</p>
+          </div>
+
+          <div className="edvera-auth__body">
+            <div className="edvera-auth__form">
+              <div className="edvera-auth__field">
+                <label>{flowLang === 'hi' ? 'सत्यापन कोड' : 'Verification code'}</label>
+                <input
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  maxLength={6}
+                  pattern="[0-9]*"
+                  placeholder="123456"
+                  type="text"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+                <span className="edvera-auth__supporting">
+                  {flowLang === 'hi' ? 'कोड 10 मिनट में समाप्त होता है।' : 'Code expires in 10 minutes.'}
+                </span>
+              </div>
+            </div>
+
+            {err ? <div className="edvera-auth__error">{err}</div> : null}
+            {info ? <div className="edvera-auth__supporting">{info}</div> : null}
+
+            <button
+              className="edvera-auth__button"
+              disabled={busy || code.length !== 6}
+              onClick={async () => {
+                setErr(null);
+                setInfo(null);
+                setBusy(true);
+                try {
+                  await onVerify(code);
+                } catch (error: any) {
+                  setErr(apiErrorMessage(error, flowLang === 'hi' ? 'सत्यापन विफल' : 'Verification failed'));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              type="button"
+            >
+              {busy ? (flowLang === 'hi' ? 'जाँच हो रही है…' : 'Verifying…') : flowLang === 'hi' ? 'कोड सत्यापित करें' : 'Verify code'}
+              <Glyph.ChevronR />
+            </button>
+
+            <div className="edvera-auth__footer edvera-auth__footer--center">
+              <button
+                className="edvera-auth__link-button"
+                disabled={resending || cooldown > 0}
+                onClick={async () => {
+                  setErr(null);
+                  setInfo(null);
+                  setResending(true);
+                  try {
+                    await onResend();
+                    setCooldown(45);
+                    setInfo(flowLang === 'hi' ? 'नया कोड भेज दिया गया।' : 'A new code was sent.');
+                  } catch (error: any) {
+                    setErr(apiErrorMessage(error, flowLang === 'hi' ? 'दोबारा भेजने में विफल' : 'Could not resend code'));
+                  } finally {
+                    setResending(false);
+                  }
+                }}
+                type="button"
+              >
+                {cooldown > 0
+                  ? flowLang === 'hi'
+                    ? `दोबारा भेजें (${cooldown}s)`
+                    : `Resend code (${cooldown}s)`
+                  : flowLang === 'hi'
+                    ? 'कोड दोबारा भेजें'
+                    : 'Resend code'}
+              </button>
+              <button className="edvera-auth__subtle-link" onClick={onBack} type="button">
+                {flowLang === 'hi' ? 'ईमेल बदलें' : 'Change email'}
+              </button>
+            </div>
           </div>
         </section>
       </div>

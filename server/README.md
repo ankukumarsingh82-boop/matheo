@@ -72,7 +72,7 @@ follows the standard NestJS pattern (`*.module.ts`, `*.controller.ts`,
 | `redis`      | Redis client (cache, rate limit, BullMQ broker)                          |
 | `ai`         | LLM / Vision / Embedding facade with caching, retry, circuit breaker     |
 | `storage`    | Local-disk or S3 file storage (uploaded PDFs, exports)                   |
-| `mail`       | SMTP / SendGrid wrapper, no-op stub when unconfigured                    |
+| `mail`       | Azure Communication Services Email (preferred) or SMTP; stub when unconfigured |
 
 ---
 

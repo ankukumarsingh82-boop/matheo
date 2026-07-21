@@ -5,7 +5,7 @@ const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? '/api/v1';
 
 function isAuthEndpoint(url?: string): boolean {
   if (!url) return false;
-  return /\/auth\/(login|register|refresh|google)/.test(url);
+  return /\/auth\/(login|register|refresh|google|verify-email-otp|resend-verification)/.test(url);
 }
 
 /** Auth login /users/me must not hang forever when the API is cold-starting. */

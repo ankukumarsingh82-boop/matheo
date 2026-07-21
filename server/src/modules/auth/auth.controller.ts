@@ -7,6 +7,7 @@ import { GoogleSignInDto } from './dto/google-signin.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { Public } from '../../common/decorators/public.decorator';
 
@@ -71,6 +72,12 @@ export class AuthController {
   @Public() @Post('verify-email')
   verifyEmail(@Body() dto: VerifyEmailDto, @Req() req: any) {
     return this.service.verifyEmail(dto.token, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 10 } })
+  @Public() @Post('verify-email-otp')
+  verifyEmailOtp(@Body() dto: VerifyEmailOtpDto, @Req() req: any) {
+    return this.service.verifyEmailOtp(dto.email, dto.code, requestContext(req));
   }
 
   @Throttle({ auth: { ttl: 60_000, limit: 3 } })

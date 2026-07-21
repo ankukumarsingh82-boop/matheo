@@ -3,11 +3,23 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Glyph } from '../components/onboarding/Glyph';
 import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
 import { getHomePathForRole, useAuth } from '../context/AuthContext';
-import { apiErrorMessage } from '../lib/api';
+import { apiErrorMessage, post } from '../lib/api';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/auth.css';
 import '../styles/onboarding.css';
+
+const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
+
+function isEmailNotVerified(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const response = (error as { response?: { data?: { error?: { message?: unknown; code?: unknown } } } }).response;
+  const payload = response?.data?.error;
+  const message = payload?.message;
+  const code = payload?.code;
+  const text = Array.isArray(message) ? message.join(' ') : String(message ?? '');
+  return code === 'EMAIL_NOT_VERIFIED' || text.includes('EMAIL_NOT_VERIFIED');
+}
 
 export default function LoginPage() {
   const { user, ready, login, loginWithGoogle } = useAuth();
@@ -15,6 +27,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [busy, setBusy] = useState(false);
   const [googleClientId, setGoogleClientId] = useState(getStaticGoogleClientId());
   const gsiRef = useRef<HTMLDivElement | null>(null);
@@ -23,14 +36,42 @@ export default function LoginPage() {
     if (ready && user) navigate(getHomePathForRole(user.role), { replace: true });
   }, [ready, user, navigate]);
 
+  const continueToVerify = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      sessionStorage.setItem(
+        PENDING_ONBOARDING_KEY,
+        JSON.stringify({
+          email: normalizedEmail,
+          entryPoint: 'email',
+          awaitingVerification: true,
+        }),
+      );
+    } catch {
+      // ignore storage failures
+    }
+    try {
+      await post('/auth/resend-verification', { email: normalizedEmail });
+    } catch {
+      // still allow entering a previously sent code
+    }
+    navigate('/onboarding', { replace: true });
+  };
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setErr(null);
+    setNeedsVerify(false);
     setBusy(true);
     try {
       await login(email, password);
     } catch (error: any) {
-      setErr(apiErrorMessage(error) || 'Login failed');
+      if (isEmailNotVerified(error)) {
+        setNeedsVerify(true);
+        setErr('Verify your email before signing in.');
+      } else {
+        setErr(apiErrorMessage(error) || 'Login failed');
+      }
     } finally {
       setBusy(false);
     }
@@ -71,6 +112,7 @@ export default function LoginPage() {
         client_id: googleClientId,
         callback: async (resp: { credential: string }) => {
           setErr(null);
+          setNeedsVerify(false);
           setBusy(true);
           try {
             const result = await loginWithGoogle(resp.credential);
@@ -136,7 +178,10 @@ export default function LoginPage() {
           placeholder="you@example.com"
           type="email"
           value={email}
-          onChange={setEmail}
+          onChange={(value) => {
+            setEmail(value);
+            setNeedsVerify(false);
+          }}
         />
         <AuthField
           autoComplete="current-password"
@@ -149,10 +194,17 @@ export default function LoginPage() {
 
         {err ? <div className="edvera-auth__error">{err}</div> : null}
 
-        <button className="edvera-auth__button" disabled={busy} type="submit">
-          {busy ? 'Signing in…' : 'Sign in'}
-          <Glyph.ChevronR />
-        </button>
+        {needsVerify ? (
+          <button className="edvera-auth__button" disabled={busy || !email.trim()} onClick={() => void continueToVerify()} type="button">
+            Enter verification code
+            <Glyph.ChevronR />
+          </button>
+        ) : (
+          <button className="edvera-auth__button" disabled={busy} type="submit">
+            {busy ? 'Signing in…' : 'Sign in'}
+            <Glyph.ChevronR />
+          </button>
+        )}
       </form>
 
       {googleClientId ? (

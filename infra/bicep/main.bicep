@@ -415,7 +415,12 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: 4000
         transport: 'auto'
         corsPolicy: {
-          allowedOrigins: [ 'https://*.azurestaticapps.net', 'http://localhost:5173' ]
+          allowedOrigins: [
+            'https://www.vedoraai.tech'
+            'https://vedoraai.tech'
+            'https://*.azurestaticapps.net'
+            'http://localhost:5173'
+          ]
           allowedMethods: [ 'GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS' ]
           allowedHeaders: [ '*' ]
           allowCredentials: true
@@ -475,11 +480,10 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AZURE_STORAGE_CONNECTION_STRING', secretRef: 'azure-storage-connection-string' }
             { name: 'AZURE_STORAGE_CONTAINER', value: storageContainerName }
             { name: 'LLM_DRAFT_CONCURRENCY', value: '5' }
-            // SPA origins for the backend's CORS allowlist. Both point at the
-            // SWA's default hostname for now; if you ever split admin into its
-            // own SWA, change ADMIN_ORIGIN to that hostname.
-            { name: 'WEB_ORIGIN',          value: 'https://${swa.properties.defaultHostname}' }
-            { name: 'ADMIN_ORIGIN',        value: 'https://${swa.properties.defaultHostname}' }
+            // SPA origins for Nest CORS allowlist (exact match of WEB_ORIGIN + ADMIN_ORIGIN).
+            // Custom domain primary is www; defaultHostname kept only as fallback in older deploys.
+            { name: 'WEB_ORIGIN',          value: 'https://www.vedoraai.tech' }
+            { name: 'ADMIN_ORIGIN',        value: 'https://www.vedoraai.tech' }
             // Math-helper Python sidecar (internal ingress, same Container Apps Environment).
             // https:// 필수 — http 로 가면 ACA ingress 가 301 redirect 하고 Node fetch 가
             // redirect 시 POST→GET 으로 메서드 변환해 Python /solve 가 405 반환. ACA 내부
