@@ -164,15 +164,27 @@ jobs:
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
         run: |
-          ENV_VARS="GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID} MATH_HELPER_URL=${{ steps.math_helper.outputs.url }} CORRECTOR_URL=${{ steps.corrector.outputs.url }} CORRECTOR_TIMEOUT_MS=600000 CORRECTOR_STAGE_TIMEOUT_MS=230000 INLINE_ASSIGNMENT_GRADING=true REDIS_CLUSTER=true APPINSIGHTS_SAMPLING_PCT=10"
+          # Pass each KEY=VALUE as its own argv — a single quoted string makes
+          # Azure CLI mis-parse pairs (GOOGLE_CLIENT_ID was ending up as the
+          # KB database URL, which broke Google Sign-In and leaked via /auth/google/config).
+          SET_ENV_ARGS=(
+            "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}"
+            "MATH_HELPER_URL=${{ steps.math_helper.outputs.url }}"
+            "CORRECTOR_URL=${{ steps.corrector.outputs.url }}"
+            "CORRECTOR_TIMEOUT_MS=600000"
+            "CORRECTOR_STAGE_TIMEOUT_MS=230000"
+            "INLINE_ASSIGNMENT_GRADING=true"
+            "REDIS_CLUSTER=true"
+            "APPINSIGHTS_SAMPLING_PCT=10"
+          )
           if [ -n "$KB_DATABASE_URL" ]; then
-            ENV_VARS="${ENV_VARS} KB_DATABASE_URL=secretref:kb-database-url"
+            SET_ENV_ARGS+=("KB_DATABASE_URL=secretref:kb-database-url")
           fi
           az containerapp update \
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
-            --set-env-vars "$ENV_VARS"
+            --set-env-vars "${SET_ENV_ARGS[@]}"
 
       - name: Apply database migrations
         env:

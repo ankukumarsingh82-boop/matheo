@@ -60,8 +60,13 @@ export class AuthService {
   }
 
   getGoogleClientId() {
-    const cid = this.config.get<string>('GOOGLE_CLIENT_ID');
-    return cid && cid !== 'api입력칸' ? cid : '';
+    const cid = (this.config.get<string>('GOOGLE_CLIENT_ID') ?? '').trim();
+    if (!cid || cid === 'api입력칸') return '';
+    // Reject misconfigured values (e.g. a database URL accidentally set as GOOGLE_CLIENT_ID).
+    if (!/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(cid)) {
+      return '';
+    }
+    return cid;
   }
 
   async register(dto: RegisterDto, ctx: AuthRequestContext = {}) {
@@ -414,12 +419,17 @@ export class AuthService {
 
     let payload: any;
     try {
+      const audience = this.getGoogleClientId();
+      if (!audience) {
+        throw new UnauthorizedException('Google sign-in not configured (GOOGLE_CLIENT_ID missing)');
+      }
       const ticket = await this.googleClient.verifyIdToken({
         idToken,
-        audience: this.config.get<string>('GOOGLE_CLIENT_ID')!,
+        audience,
       });
       payload = ticket.getPayload();
-    } catch {
+    } catch (error) {
+      if (error instanceof UnauthorizedException) throw error;
       await this.audit.record({
         eventType: 'auth.google',
         success: false,
