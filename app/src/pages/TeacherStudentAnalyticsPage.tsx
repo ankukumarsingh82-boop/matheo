@@ -54,7 +54,7 @@ export default function TeacherStudentAnalyticsPage() {
           <div className="teacher-stack">
             <StudentAtAGlance data={data} />
 
-            <div className="teacher-command-grid">
+            <div className="teacher-command-grid teacher-command-grid--equal">
               <AnalyticsSection title="Concept mastery">
                 <div className="teacher-empty">upcoming</div>
               </AnalyticsSection>

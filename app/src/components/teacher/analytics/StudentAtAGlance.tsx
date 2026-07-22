@@ -2,9 +2,14 @@ import type { TeacherStudentAnalytics } from '../../../lib/queries';
 import { formatPct } from './StudentStatusBadge';
 
 export default function StudentAtAGlance({ data }: { data: TeacherStudentAnalytics }) {
+  const submittedWork = data.assignments.filter(
+    (a) => a.status === 'SUBMITTED' || a.status === 'GRADED',
+  ).length;
+
   const stats = [
     { label: 'Assignment avg', value: formatPct(data.summary.assignmentAveragePct) },
     { label: 'Pending work', value: String(data.summary.pendingSubmissions) },
+    { label: 'Submitted work', value: String(submittedWork) },
   ];
 
   return (
