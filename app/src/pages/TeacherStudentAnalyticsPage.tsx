@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import AnalyticsSection from '../components/teacher/analytics/AnalyticsSection';
 import ConceptMasterySpectrum from '../components/teacher/analytics/ConceptMasterySpectrum';
 import PerformanceTimelineChart from '../components/teacher/analytics/PerformanceTimelineChart';
-import RecommendedActions from '../components/teacher/analytics/RecommendedActions';
 import StudentAtAGlance from '../components/teacher/analytics/StudentAtAGlance';
 import WorkHistoryTabs from '../components/teacher/analytics/WorkHistoryTabs';
 import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
@@ -43,7 +42,7 @@ export default function TeacherStudentAnalyticsPage() {
         <div className="teacher-page-head">
           <div>
             <h1>{data?.student.name ?? 'Student Analytics'}</h1>
-            <p className="teacher-muted">Individual performance and recommended next steps.</p>
+            <p className="teacher-muted">Individual performance for this class.</p>
           </div>
           {classId ? (
             <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}/students`}>
@@ -57,13 +56,6 @@ export default function TeacherStudentAnalyticsPage() {
         ) : (
           <div className="teacher-stack">
             <StudentAtAGlance data={data} />
-
-            <AnalyticsSection
-              description="Up to three suggested interventions based on current data."
-              title="What to do next"
-            >
-              <RecommendedActions actions={data.recommendedActions} />
-            </AnalyticsSection>
 
             <AnalyticsSection
               description="Assignment scores and practice accuracy over time."

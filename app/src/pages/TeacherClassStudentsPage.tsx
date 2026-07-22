@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import ClassJoinCodePanel from '../components/teacher/ClassJoinCodePanel';
 import StudentRosterTable from '../components/teacher/analytics/StudentRosterTable';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
@@ -55,12 +54,6 @@ export default function TeacherClassStudentsPage() {
             </Link>
           </div>
         </div>
-        <ClassJoinCodePanel
-          classId={classId}
-          joinCode={classRoom.data?.joinCode}
-          joinCodeEnabled={classRoom.data?.joinCodeEnabled}
-          compact
-        />
         {roster.isLoading ? (
           <div className="teacher-empty teacher-panel">Loading student analytics…</div>
         ) : (

@@ -3256,6 +3256,34 @@
   color: var(--teacher-primary);
 }
 
+.teacher-analytics-hub {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+.teacher-analytics-hub__card {
+  min-height: 168px;
+  padding: 28px;
+  gap: 10px;
+}
+
+.teacher-analytics-hub__card .teacher-hub-card__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.teacher-analytics-hub__card strong {
+  font-size: 1.35rem;
+}
+
+@media (min-width: 720px) {
+  .teacher-analytics-hub {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .teacher-recent-list {
   display: flex;
   flex-direction: column;

@@ -4,8 +4,6 @@ import StudentStatusBadge, { formatPct } from './StudentStatusBadge';
 export default function StudentAtAGlance({ data }: { data: TeacherStudentAnalytics }) {
   const stats = [
     { label: 'Assignment avg', value: formatPct(data.summary.assignmentAveragePct) },
-    { label: 'Practice accuracy', value: formatPct(data.summary.practiceAccuracyPct) },
-    { label: 'Concepts at risk', value: String(data.summary.conceptsAtRisk) },
     { label: 'Pending work', value: String(data.summary.pendingSubmissions) },
   ];
 

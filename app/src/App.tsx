@@ -15,6 +15,7 @@ const MainAppPage = lazy(() => import('./pages/MainAppPage'));
 const TeacherClassPickerPage = lazy(() => import('./pages/TeacherClassPickerPage'));
 const TeacherClassHubPage = lazy(() => import('./pages/TeacherClassHubPage'));
 const TeacherClassAnalyticsPage = lazy(() => import('./pages/TeacherClassAnalyticsPage'));
+const TeacherClassPublishedAssignmentsPage = lazy(() => import('./pages/TeacherClassPublishedAssignmentsPage'));
 const TeacherClassStudentsPage = lazy(() => import('./pages/TeacherClassStudentsPage'));
 const TeacherClassWorksheetsPage = lazy(() => import('./pages/TeacherClassWorksheetsPage'));
 const TeacherAssignmentGradingPage = lazy(() => import('./pages/TeacherAssignmentGradingPage'));
@@ -102,6 +103,16 @@ export default function App() {
               <ProtectedRoute>
                 <TeacherRoute>
                   <TeacherClassAnalyticsPage />
+                </TeacherRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/teacher/classes/:classId/published-assignments"
+            element={
+              <ProtectedRoute>
+                <TeacherRoute>
+                  <TeacherClassPublishedAssignmentsPage />
                 </TeacherRoute>
               </ProtectedRoute>
             }

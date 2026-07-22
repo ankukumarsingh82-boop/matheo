@@ -59,7 +59,7 @@ export default function TeacherClassHubPage() {
               <BarChart3 size={24} />
             </span>
             <strong>Class Analytics</strong>
-            <span className="teacher-muted">Class health, priority students, and weak concepts.</span>
+            <span className="teacher-muted">Student roster and published assignment performance.</span>
           </Link>
 
           <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/worksheets`}>
