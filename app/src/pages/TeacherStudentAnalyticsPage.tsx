@@ -1,11 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import AnalyticsSection from '../components/teacher/analytics/AnalyticsSection';
-import ConceptMasterySpectrum from '../components/teacher/analytics/ConceptMasterySpectrum';
-import PerformanceTimelineChart from '../components/teacher/analytics/PerformanceTimelineChart';
 import StudentAtAGlance from '../components/teacher/analytics/StudentAtAGlance';
 import WorkHistoryTabs from '../components/teacher/analytics/WorkHistoryTabs';
-import ErrorPatternProfile from '../components/teacher/ErrorPatternProfile';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchTeacherStudentAnalytics } from '../lib/queries';
@@ -57,33 +54,17 @@ export default function TeacherStudentAnalyticsPage() {
           <div className="teacher-stack">
             <StudentAtAGlance data={data} />
 
-            <AnalyticsSection
-              description="Assignment scores and practice accuracy over time."
-              title="Performance timeline"
-            >
-              <PerformanceTimelineChart classId={classId} studentId={studentId} />
-            </AnalyticsSection>
-
             <div className="teacher-command-grid">
-              <AnalyticsSection
-                description="Concept mastery grouped by performance band."
-                title="Concept mastery"
-              >
-                <ConceptMasterySpectrum concepts={data.concepts} />
+              <AnalyticsSection title="Concept mastery">
+                <div className="teacher-empty">upcoming</div>
               </AnalyticsSection>
 
-              <AnalyticsSection
-                description="Recurring mistakes sorted by severity."
-                title="Common mistakes"
-              >
-                <ErrorPatternProfile patterns={data.errorPatterns} />
+              <AnalyticsSection title="Common mistakes">
+                <div className="teacher-empty">upcoming</div>
               </AnalyticsSection>
             </div>
 
-            <AnalyticsSection
-              description="Assignments, assessments, and practice in separate tabs."
-              title="Work history"
-            >
+            <AnalyticsSection title="Work history">
               <WorkHistoryTabs classId={classId} data={data} />
             </AnalyticsSection>
           </div>
