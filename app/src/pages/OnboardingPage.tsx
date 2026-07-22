@@ -6,7 +6,6 @@ import { track } from '../lib/analytics';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import type { Lang } from '../lib/i18n';
-import type { GradeLevel } from '../lib/queries';
 import { AuthHeroArtwork } from '../components/auth/AuthFrame';
 import { Glyph } from '../components/onboarding/Glyph';
 import '../styles/auth.css';
@@ -16,8 +15,6 @@ const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
 
 type StepKey = 'welcome' | 'account' | 'verify' | 'role' | 'profile';
 type Role = 'STUDENT' | 'PARENT' | 'TEACHER';
-type GradeId = GradeLevel;
-type ExamPresetKey = 'cbse10' | 'cbse12' | 'jee' | 'neet' | 'custom';
 
 type OnboardingSession = {
   currentStep: string;
@@ -30,9 +27,6 @@ type PendingOnboardingDraft = {
   email?: string;
   role?: Role;
   name?: string;
-  grade?: GradeId;
-  examDate?: string;
-  examPreset?: ExamPresetKey;
   language?: Lang;
   entryPoint?: string;
   awaitingVerification?: boolean;
@@ -46,29 +40,6 @@ function isMissingOnboardingRoute(error: any) {
   const url = String(error?.config?.url ?? '');
   return error?.response?.status === 404 && url.includes('/onboarding/');
 }
-
-function isLegacyTargetUpdateFailure(error: any) {
-  const url = String(error?.config?.url ?? '');
-  const status = Number(error?.response?.status ?? 0);
-  return url.includes('/users/me/target') && (status === 404 || status >= 500);
-}
-
-const GRADE_OPTIONS: Array<{ id: GradeId; label: string }> = [
-  { id: 'CLASS_7', label: 'Class 7' },
-  { id: 'CLASS_8', label: 'Class 8' },
-  { id: 'CLASS_9', label: 'Class 9' },
-  { id: 'CLASS_10', label: 'Class 10' },
-  { id: 'CLASS_11', label: 'Class 11' },
-  { id: 'CLASS_12', label: 'Class 12' },
-];
-
-const EXAM_PRESETS: Record<ExamPresetKey, { label: string; date: string }> = {
-  cbse10: { label: 'CBSE Class 10 Board', date: '2027-02-14' },
-  cbse12: { label: 'CBSE Class 12 Board', date: '2027-03-15' },
-  jee: { label: 'JEE Main', date: '2027-05-10' },
-  neet: { label: 'NEET', date: '2027-04-20' },
-  custom: { label: 'Custom date', date: '2027-02-14' },
-};
 
 function loadPendingDraft(): PendingOnboardingDraft {
   try {
@@ -113,14 +84,6 @@ function maskEmail(value: string) {
 
 const DEFAULT_ONBOARDING_LANG: Lang = 'en';
 
-function daysUntil(date: string) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(date);
-  target.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.ceil((target.getTime() - today.getTime()) / 86400000));
-}
-
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -132,9 +95,6 @@ export default function OnboardingPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState<Role>('STUDENT');
   const [name, setName] = useState('');
-  const [grade, setGrade] = useState<GradeId>('CLASS_11');
-  const [examPreset, setExamPreset] = useState<ExamPresetKey>('jee');
-  const [examDate, setExamDate] = useState(EXAM_PRESETS.jee.date);
   const flowLang = DEFAULT_ONBOARDING_LANG;
 
   useEffect(() => {
@@ -151,9 +111,6 @@ export default function OnboardingPage() {
       setEmail(pending.email ?? '');
       setName(pending.name ?? '');
       setRole(pending.role ?? 'STUDENT');
-      setGrade(pending.grade ?? 'CLASS_11');
-      setExamPreset(pending.examPreset ?? 'jee');
-      setExamDate(pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date);
 
       if (!user) {
         if (pending.awaitingVerification && pending.email) {
@@ -182,12 +139,6 @@ export default function OnboardingPage() {
 
       setName(typeof mergedRecord.name === 'string' ? mergedRecord.name : (user.name ?? pending.name ?? ''));
       setRole((mergedRecord.role as Role | undefined) ?? 'STUDENT');
-      setGrade((mergedRecord.gradeLevel as GradeId | undefined) ?? pending.grade ?? 'CLASS_11');
-      setExamDate(
-        typeof mergedRecord.examDate === 'string'
-          ? mergedRecord.examDate.slice(0, 10)
-          : (pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date),
-      );
       setStep(mapSessionStep(session?.currentStep));
       setBooting(false);
     };
@@ -252,7 +203,6 @@ export default function OnboardingPage() {
       await post('/onboarding/complete', {
         name: name.trim(),
         role,
-        ...(role === 'STUDENT' ? { gradeLevel: grade, examDate } : {}),
         language: flowLang,
       });
       return;
@@ -264,18 +214,7 @@ export default function OnboardingPage() {
 
     await patch('/users/me', {
       name: name.trim(),
-      ...(role === 'STUDENT' ? { gradeLevel: grade } : {}),
     });
-
-    if (role === 'STUDENT') {
-      try {
-        await patch('/users/me/target', { examDate });
-      } catch (error) {
-        if (!isLegacyTargetUpdateFailure(error)) {
-          throw error;
-        }
-      }
-    }
   }
 
   async function handleEmailSignup() {
@@ -431,34 +370,20 @@ export default function OnboardingPage() {
           )}
           {step === 'profile' && (
             <ProfileScreen
-              examDate={examDate}
-              examPreset={examPreset}
-              grade={grade}
               name={name}
               onBack={() => setStep('role')}
-              onExamDateChange={setExamDate}
-              onExamPresetChange={(preset) => {
-                setExamPreset(preset);
-                if (preset !== 'custom') {
-                  setExamDate(EXAM_PRESETS[preset].date);
-                }
-              }}
               onFinish={async () => {
                 const access = tokens.get();
                 const refresh = tokens.getRefresh();
                 persistDraft({
                   name,
                   role,
-                  grade,
-                  examDate,
-                  examPreset,
                   language: flowLang,
                 });
                 await completeOnboarding();
                 track('onboarding.complete', {
                   role,
                   language: flowLang,
-                  gradeLevel: role === 'STUDENT' ? grade : null,
                 });
                 clearPendingDraft();
                 localStorage.setItem('mathema.lang', flowLang);
@@ -467,9 +392,7 @@ export default function OnboardingPage() {
                 }
                 navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
               }}
-              onGradeChange={setGrade}
               onNameChange={setName}
-              role={role}
               title={copy.profileTitle}
               finishLabel={copy.finish}
             />
@@ -950,37 +873,22 @@ function RoleScreen({
 }
 
 function ProfileScreen({
-  role,
   title,
   name,
-  grade,
-  examPreset,
-  examDate,
   onNameChange,
-  onGradeChange,
-  onExamPresetChange,
-  onExamDateChange,
   onBack,
   onFinish,
   finishLabel,
 }: {
-  role: Role;
   title: string;
   name: string;
-  grade: GradeId;
-  examPreset: ExamPresetKey;
-  examDate: string;
   onNameChange: (value: string) => void;
-  onGradeChange: (value: GradeId) => void;
-  onExamPresetChange: (value: ExamPresetKey) => void;
-  onExamDateChange: (value: string) => void;
   onBack: () => void;
   onFinish: () => Promise<void>;
   finishLabel: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const dDay = daysUntil(examDate);
 
   return (
     <div className="screen">
@@ -989,63 +897,13 @@ function ProfileScreen({
         <div>
           <span className="eyebrow">Step 03 · Basics</span>
           <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">Add the basics to continue.</p>
+          <p className="subtitle">Add your name to continue.</p>
         </div>
 
         <div className="field">
           <label>Your name</label>
           <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Your full name" />
         </div>
-
-        {role === 'STUDENT' && (
-          <>
-            <div className="field">
-              <label>Class</label>
-              <div className="grade-grid">
-                {GRADE_OPTIONS.map((option) => (
-                  <div key={option.id} className={`grade-pill ${grade === option.id ? 'selected' : ''}`} onClick={() => onGradeChange(option.id)}>
-                    <span className="num">{option.label.replace('Class ', '')}</span>
-                    <span className="lbl">CLASS</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="field">
-              <label>Target exam</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {Object.entries(EXAM_PRESETS).map(([key, preset]) => {
-                  const selected = examPreset === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`option-card ${selected ? 'selected' : ''}`}
-                      onClick={() => onExamPresetChange(key as ExamPresetKey)}
-                      style={{ textAlign: 'left' }}
-                    >
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--p-ink)' }}>{preset.label}</div>
-                        <div style={{ fontSize: 12.5, color: 'var(--p-muted)', marginTop: 2 }}>
-                          {key === 'custom' ? 'Pick your own exam date.' : preset.date}
-                        </div>
-                      </div>
-                      <div className="check">
-                        {selected && <Glyph.Check accent="#fff" size={13} />}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="field">
-              <label>{examPreset === 'custom' ? 'Custom exam date' : 'Exam date'}</label>
-              <input type="date" value={examDate} onChange={(e) => onExamDateChange(e.target.value)} />
-              <span className="caption" style={{ marginTop: 6 }}>{`D-${dDay} until your exam`}</span>
-            </div>
-          </>
-        )}
 
         {err && <div style={{ color: 'var(--p-danger)', fontSize: 13 }}>{err}</div>}
       </div>
@@ -1056,10 +914,6 @@ function ProfileScreen({
           onClick={async () => {
             if (!name.trim()) {
               setErr('Please enter your name.');
-              return;
-            }
-            if (role === 'STUDENT' && !examDate) {
-              setErr('Please choose your exam date.');
               return;
             }
             setErr(null);
