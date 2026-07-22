@@ -35,7 +35,7 @@ env:
   MATH_HELPER_APP: mathema-math-helper
   CORRECTOR_APP: mathema-corrector
   SWA_NAME: mathema-swa
-  GOOGLE_CLIENT_ID: 1053298985028-i8hjuh60d66c2vqoejdfq0otq7gg1bc5.apps.googleusercontent.com
+  GOOGLE_CLIENT_ID: 190590324491-0v9102fme16fjj9a9qrisg8rdtm105ek.apps.googleusercontent.com
 
 jobs:
   changes:
