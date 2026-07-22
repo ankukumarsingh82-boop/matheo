@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { track } from '../lib/analytics';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
-import { useT, Lang } from '../lib/i18n';
+import type { Lang } from '../lib/i18n';
 import type { GradeLevel } from '../lib/queries';
 import { AuthHeroArtwork } from '../components/auth/AuthFrame';
 import { Glyph } from '../components/onboarding/Glyph';
@@ -111,9 +111,7 @@ function maskEmail(value: string) {
   return `${visible}${'•'.repeat(Math.max(1, local.length - visible.length))}@${domain}`;
 }
 
-function normalizeLang(value: string | null | undefined): Lang {
-  return value === 'hi' ? value : 'en';
-}
+const DEFAULT_ONBOARDING_LANG: Lang = 'en';
 
 function daysUntil(date: string) {
   const today = new Date();
@@ -127,7 +125,6 @@ export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { user, ready, establishSession, loginWithGoogle } = useAuth();
-  const { lang, setLang } = useT();
   const [booting, setBooting] = useState(true);
   const [step, setStep] = useState<StepKey>('welcome');
   const [email, setEmail] = useState('');
@@ -138,7 +135,7 @@ export default function OnboardingPage() {
   const [grade, setGrade] = useState<GradeId>('CLASS_11');
   const [examPreset, setExamPreset] = useState<ExamPresetKey>('jee');
   const [examDate, setExamDate] = useState(EXAM_PRESETS.jee.date);
-  const [flowLang, setFlowLang] = useState<Lang>(lang);
+  const flowLang = DEFAULT_ONBOARDING_LANG;
 
   useEffect(() => {
     let active = true;
@@ -151,7 +148,6 @@ export default function OnboardingPage() {
         return;
       }
 
-      setFlowLang(normalizeLang(pending.language ?? localStorage.getItem('mathema.lang') ?? lang));
       setEmail(pending.email ?? '');
       setName(pending.name ?? '');
       setRole(pending.role ?? 'STUDENT');
@@ -192,7 +188,6 @@ export default function OnboardingPage() {
           ? mergedRecord.examDate.slice(0, 10)
           : (pending.examDate ?? EXAM_PRESETS[pending.examPreset ?? 'jee'].date),
       );
-      setFlowLang(normalizeLang((mergedRecord.language as string | undefined) ?? pending.language ?? localStorage.getItem('mathema.lang') ?? lang));
       setStep(mapSessionStep(session?.currentStep));
       setBooting(false);
     };
@@ -202,7 +197,7 @@ export default function OnboardingPage() {
     return () => {
       active = false;
     };
-  }, [lang, navigate, ready, user]);
+  }, [navigate, ready, user]);
 
   useEffect(() => {
     if (booting || !ready) {
@@ -216,24 +211,17 @@ export default function OnboardingPage() {
     });
   }, [booting, params, ready, step, user]);
 
-  const copy = useMemo(() => {
-    const languageName = flowLang === 'hi' ? 'Hindi' : 'English';
-    return {
-      welcomeEyebrow: flowLang === 'hi' ? 'शुरू करें' : 'Start',
-      welcomeTitle:
-        flowLang === 'hi'
-          ? 'अपना खाता बनाएं।'
-          : 'Create your account.',
-      welcomeBody:
-        flowLang === 'hi'
-          ? 'जारी रखने के लिए ईमेल या Google चुनें।'
-          : 'Choose email or Google to continue.',
-      languageCaption: `Interface language: ${languageName}`,
-      roleTitle: flowLang === 'hi' ? 'आप Vedora का उपयोग किस तरह करेंगे?' : 'How will you use Vedora?',
-      profileTitle: flowLang === 'hi' ? 'मूल प्रोफ़ाइल पूरा करें' : 'Finish the basics',
-      finish: flowLang === 'hi' ? 'Vedora खोलें' : 'Open Vedora',
-    };
-  }, [flowLang]);
+  const copy = useMemo(
+    () => ({
+      welcomeEyebrow: 'Start',
+      welcomeTitle: 'Create your account.',
+      welcomeBody: 'Choose email or Google to continue.',
+      roleTitle: 'How will you use Vedora?',
+      profileTitle: 'Finish the basics',
+      finish: 'Open Vedora',
+    }),
+    [],
+  );
 
   function persistDraft(partial: PendingOnboardingDraft) {
     const next = {
@@ -387,7 +375,6 @@ export default function OnboardingPage() {
             <WelcomeScreen
               body={copy.welcomeBody}
               eyebrow={copy.welcomeEyebrow}
-              languageCaption={copy.languageCaption}
               onBack={goBackFromOnboardingStart}
               onNext={() => setStep('account')}
               title={copy.welcomeTitle}
@@ -397,10 +384,8 @@ export default function OnboardingPage() {
             <AccountScreen
               confirmPassword={confirmPassword}
               email={email}
-              flowLang={flowLang}
               onBack={() => setStep('welcome')}
               onEmailChange={setEmail}
-              onLangChange={setFlowLang}
               onPasswordChange={setPassword}
               onConfirmPasswordChange={setConfirmPassword}
               onGoogleSignIn={handleGoogleSignup}
@@ -411,7 +396,6 @@ export default function OnboardingPage() {
           {step === 'verify' && (
             <VerifyEmailScreen
               email={email}
-              flowLang={flowLang}
               onBack={() => {
                 persistDraft({ awaitingVerification: false });
                 setPassword('');
@@ -449,7 +433,6 @@ export default function OnboardingPage() {
             <ProfileScreen
               examDate={examDate}
               examPreset={examPreset}
-              flowLang={flowLang}
               grade={grade}
               name={name}
               onBack={() => setStep('role')}
@@ -478,18 +461,13 @@ export default function OnboardingPage() {
                   gradeLevel: role === 'STUDENT' ? grade : null,
                 });
                 clearPendingDraft();
-                if (flowLang !== lang) {
-                  setLang(flowLang);
-                } else {
-                  localStorage.setItem('mathema.lang', flowLang);
-                }
+                localStorage.setItem('mathema.lang', flowLang);
                 if (access && refresh) {
                   await establishSession(access, refresh);
                 }
                 navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
               }}
               onGradeChange={setGrade}
-              onLangChange={setFlowLang}
               onNameChange={setName}
               role={role}
               title={copy.profileTitle}
@@ -508,14 +486,12 @@ function WelcomeScreen({
   eyebrow,
   title,
   body,
-  languageCaption,
   onBack,
   onNext,
 }: {
   eyebrow: string;
   title: string;
   body: string;
-  languageCaption: string;
   onBack: () => void;
   onNext: () => void;
 }) {
@@ -530,7 +506,7 @@ function WelcomeScreen({
           <div className="edvera-auth__headline">
             <span className="edvera-auth__eyebrow">Start</span>
             <h2>{title}</h2>
-            <span className="edvera-auth__supporting">{languageCaption}</span>
+            <span className="edvera-auth__supporting">{body}</span>
           </div>
           <div className="edvera-auth__visual">
             <AuthHeroArtwork alt="Sunlit mathematics study setup by a window" />
@@ -562,13 +538,11 @@ function WelcomeScreen({
 
 function VerifyEmailScreen({
   email,
-  flowLang,
   onBack,
   onVerify,
   onResend,
 }: {
   email: string;
-  flowLang: Lang;
   onBack: () => void;
   onVerify: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
@@ -586,11 +560,8 @@ function VerifyEmailScreen({
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const title = flowLang === 'hi' ? 'ईमेल सत्यापित करें' : 'Verify your email';
-  const body =
-    flowLang === 'hi'
-      ? `हमने ${maskEmail(email)} पर 6 अंकों का कोड भेजा है।`
-      : `Enter the 6-digit code we sent to ${maskEmail(email)}.`;
+  const title = 'Verify your email';
+  const body = `Enter the 6-digit code we sent to ${maskEmail(email)}.`;
 
   return (
     <div className="edvera-auth">
@@ -620,7 +591,7 @@ function VerifyEmailScreen({
           <div className="edvera-auth__body">
             <div className="edvera-auth__form">
               <div className="edvera-auth__field">
-                <label>{flowLang === 'hi' ? 'सत्यापन कोड' : 'Verification code'}</label>
+                <label>Verification code</label>
                 <input
                   autoComplete="one-time-code"
                   inputMode="numeric"
@@ -631,9 +602,7 @@ function VerifyEmailScreen({
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 />
-                <span className="edvera-auth__supporting">
-                  {flowLang === 'hi' ? 'कोड 10 मिनट में समाप्त होता है।' : 'Code expires in 10 minutes.'}
-                </span>
+                <span className="edvera-auth__supporting">Code expires in 10 minutes.</span>
               </div>
             </div>
 
@@ -650,14 +619,14 @@ function VerifyEmailScreen({
                 try {
                   await onVerify(code);
                 } catch (error: any) {
-                  setErr(apiErrorMessage(error, flowLang === 'hi' ? 'सत्यापन विफल' : 'Verification failed'));
+                  setErr(apiErrorMessage(error, 'Verification failed'));
                 } finally {
                   setBusy(false);
                 }
               }}
               type="button"
             >
-              {busy ? (flowLang === 'hi' ? 'जाँच हो रही है…' : 'Verifying…') : flowLang === 'hi' ? 'कोड सत्यापित करें' : 'Verify code'}
+              {busy ? 'Verifying…' : 'Verify code'}
               <Glyph.ChevronR />
             </button>
 
@@ -672,25 +641,19 @@ function VerifyEmailScreen({
                   try {
                     await onResend();
                     setCooldown(45);
-                    setInfo(flowLang === 'hi' ? 'नया कोड भेज दिया गया।' : 'A new code was sent.');
+                    setInfo('A new code was sent.');
                   } catch (error: any) {
-                    setErr(apiErrorMessage(error, flowLang === 'hi' ? 'दोबारा भेजने में विफल' : 'Could not resend code'));
+                    setErr(apiErrorMessage(error, 'Could not resend code'));
                   } finally {
                     setResending(false);
                   }
                 }}
                 type="button"
               >
-                {cooldown > 0
-                  ? flowLang === 'hi'
-                    ? `दोबारा भेजें (${cooldown}s)`
-                    : `Resend code (${cooldown}s)`
-                  : flowLang === 'hi'
-                    ? 'कोड दोबारा भेजें'
-                    : 'Resend code'}
+                {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
               </button>
               <button className="edvera-auth__subtle-link" onClick={onBack} type="button">
-                {flowLang === 'hi' ? 'ईमेल बदलें' : 'Change email'}
+                Change email
               </button>
             </div>
           </div>
@@ -704,24 +667,20 @@ function AccountScreen({
   email,
   password,
   confirmPassword,
-  flowLang,
   onBack,
   onEmailChange,
   onPasswordChange,
   onConfirmPasswordChange,
-  onLangChange,
   onSubmit,
   onGoogleSignIn,
 }: {
   email: string;
   password: string;
   confirmPassword: string;
-  flowLang: Lang;
   onBack: () => void;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onConfirmPasswordChange: (value: string) => void;
-  onLangChange: (value: Lang) => void;
   onSubmit: () => Promise<void>;
   onGoogleSignIn: (idToken: string) => Promise<void>;
 }) {
@@ -827,8 +786,6 @@ function AccountScreen({
           </div>
 
           <div className="edvera-auth__body">
-            <LanguagePicker value={flowLang} onChange={onLangChange} />
-
             <div className="edvera-auth__form">
               <div className="edvera-auth__field">
                 <label>Email</label>
@@ -999,12 +956,10 @@ function ProfileScreen({
   grade,
   examPreset,
   examDate,
-  flowLang,
   onNameChange,
   onGradeChange,
   onExamPresetChange,
   onExamDateChange,
-  onLangChange,
   onBack,
   onFinish,
   finishLabel,
@@ -1015,12 +970,10 @@ function ProfileScreen({
   grade: GradeId;
   examPreset: ExamPresetKey;
   examDate: string;
-  flowLang: Lang;
   onNameChange: (value: string) => void;
   onGradeChange: (value: GradeId) => void;
   onExamPresetChange: (value: ExamPresetKey) => void;
   onExamDateChange: (value: string) => void;
-  onLangChange: (value: Lang) => void;
   onBack: () => void;
   onFinish: () => Promise<void>;
   finishLabel: string;
@@ -1043,8 +996,6 @@ function ProfileScreen({
           <label>Your name</label>
           <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Your full name" />
         </div>
-
-        <LanguagePicker value={flowLang} onChange={onLangChange} />
 
         {role === 'STUDENT' && (
           <>
@@ -1125,41 +1076,6 @@ function ProfileScreen({
           {busy ? 'Saving…' : finishLabel}
           <Glyph.ChevronR />
         </button>
-      </div>
-    </div>
-  );
-}
-
-function LanguagePicker({ value, onChange }: { value: Lang; onChange: (value: Lang) => void }) {
-  const options: Array<{ value: Lang; label: string; caption: string }> = [
-    { value: 'en', label: 'English', caption: 'Default for NCERT content' },
-    { value: 'hi', label: 'Hindi', caption: 'Useful for Hindi-first learners' },
-  ];
-
-  return (
-    <div className="field">
-      <label>Language</label>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {options.map((option) => {
-          const selected = value === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              className={`option-card ${selected ? 'selected' : ''}`}
-              onClick={() => onChange(option.value)}
-              style={{ textAlign: 'left' }}
-            >
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--p-ink)' }}>{option.label}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--p-muted)', marginTop: 2 }}>{option.caption}</div>
-              </div>
-              <div className="check">
-                {selected && <Glyph.Check accent="#fff" size={13} />}
-              </div>
-            </button>
-          );
-        })}
       </div>
     </div>
   );
