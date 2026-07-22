@@ -1087,14 +1087,14 @@
 .teacher-worksheet-mode-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .teacher-worksheet-mode-card {
   display: grid;
   gap: 8px;
   height: 100%;
-  min-height: 148px;
+  min-height: 160px;
   text-align: left;
   padding: 18px;
   border-radius: 16px;
@@ -1126,11 +1126,6 @@
 .teacher-worksheet-mode-card__icon--quick {
   background: #fff7ed;
   color: #ea580c;
-}
-
-.teacher-worksheet-mode-card__icon--legacy {
-  background: #eff6ff;
-  color: #2563eb;
 }
 
 .teacher-worksheet-mode-card__icon--upload {

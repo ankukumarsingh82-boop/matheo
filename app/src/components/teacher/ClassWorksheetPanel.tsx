@@ -917,14 +917,6 @@ export default function ClassWorksheetPanel({
               <span className="teacher-muted">Topics → sections wizard from curated KB questions.</span>
             </button>
 
-            <button className="teacher-worksheet-mode-card" onClick={() => setView('legacy')} type="button">
-              <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--legacy">
-                <Sparkles size={22} />
-              </span>
-              <strong>Generate, build, or upload</strong>
-              <span className="teacher-muted">Chapter-wise test, worksheet builder, and custom paper.</span>
-            </button>
-
             <button className="teacher-worksheet-mode-card" onClick={() => setView('upload')} type="button">
               <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--upload">
                 <Camera size={22} />
