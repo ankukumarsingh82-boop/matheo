@@ -1,5 +1,7 @@
 """Shared prompts aligned with AmitSirWork corrector-service."""
 
+from app.fidelity_policy import FIDELITY_POLICY_PROMPT
+
 OCR_PROMPT = """Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result.
 Preserve all equations, symbols, line breaks, question labels, and all visible student work.
 Return only JSON with keys: text, latex, confidence.
@@ -39,6 +41,8 @@ PRIMARY GOAL:
 Capture every visible student response, working step, calculation, final answer, diagram, and MCQ selection.
 Never invent student work that is not visible. Never omit student work that is visible.
 If handwriting is uncertain, include the best interpretation and lower confidence — do not drop it.
+
+""" + FIDELITY_POLICY_PROMPT + """
 
 Return ONLY valid JSON:
 {"text": "...", "latex": "...", "confidence": 0.0}
@@ -109,15 +113,21 @@ If handwriting is uncertain, include the best interpretation and lower confidenc
 Known question stems (decoder prior only — NOT an answer key):
 {questions_json}
 
+""" + FIDELITY_POLICY_PROMPT + """
+
 STEM-GROUNDING RULES (critical — never correct the student):
 - Stems are a symbol/layout prior for READING only. No model solution is provided. Do not invent one.
-- ALLOWED: use stems to disambiguate glyphs on lines that RESTATE the problem ("Given", "If …", "To show", "show that", copied question text).
-- ALLOWED: prefer stem symbol inventory (sin^-1 vs cos, a^u, variable t vs x) when handwriting on a Given/restatement line is ambiguous AND the rest of that block is consistent with those symbols.
+- ALLOWED: use stems only to resolve CHANNEL (lookalike) ambiguity on the SAME restatement line
+  ("Given", "If …", "To show", "show that", copied question text).
+- ALLOWED: prefer stem symbol inventory for lookalike glyphs on that restatement line when the
+  handwriting on THAT line is ambiguous (e.g. q vs a). Do NOT use later working lines to decide
+  what the Given line said.
 - FORBIDDEN: never correct, fix, or rewrite working steps to match the stem or any implied correct method.
-- FORBIDDEN: never change signs, variables, exponents, or algebra in WORKING steps (e.g. if the student wrote a-bx throughout while the stem has a+bx, keep a-bx).
+- FORBIDDEN: never change content operators, signs, variables, or algebra in any line to match later
+  lines, the stem, or a majority form (e.g. keep a+bx on an early line even if later lines use a-bx).
 - FORBIDDEN: never inject missing steps, complete unfinished work, or align a final answer to a key.
-- Working steps = literal transcription of what was written. LaTeX only encodes symbols — it must not change the math.
-- If stem and working conflict, keep the student's working version.
+- Working steps = literal transcription of what was written, line by line. LaTeX only encodes symbols.
+- Transcribe each line as written. Mid-solution content changes are student errors — keep both forms.
 
 Return ONLY valid JSON:
 {{"text": "...", "latex": "...", "confidence": 0.0}}

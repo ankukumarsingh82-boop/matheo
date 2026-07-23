@@ -11,7 +11,10 @@ def test_stem_grounded_prompt_has_anti_correction_rules():
     assert "NOT an answer key" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "never correct" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT.lower()
     assert "{questions_json}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
-    assert "Working steps = literal transcription" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "CHANNEL vs CONTENT" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "literal transcription" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "If stem and working conflict, keep the student's working version" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "rest of that block is consistent" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
 
 
 def test_question_stems_for_ocr_strips_solutions():

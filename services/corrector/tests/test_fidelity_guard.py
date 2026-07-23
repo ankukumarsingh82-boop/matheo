@@ -1,7 +1,13 @@
-"""Tests for OCR fidelity guard: preserve student mistakes, allow glyph repairs."""
+"""Tests for OCR fidelity guard: channel repairs only; preserve content mistakes."""
 
 from app.answer_extractor import ANSWER_EXTRACT_PROMPT
-from app.fidelity_guard import apply_fidelity_guard, apply_fidelity_to_work
+from app.fidelity_guard import (
+    apply_fidelity_guard,
+    apply_fidelity_to_work,
+    family_has_mixed_oppositional_signs,
+)
+from app.fidelity_policy import FIDELITY_POLICY_PROMPT
+from app.prompts import ANSWER_SHEET_OCR_PROMPT, STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
 from app.schemas import ExtractedQuestion, ExtractedStudentAnswer
 
 
@@ -26,14 +32,53 @@ def _item(number: str, work: str, confidence: float = 0.9) -> ExtractedStudentAn
 
 
 def test_prompt_contains_fidelity_rules():
+    assert "CHANNEL vs CONTENT" in ANSWER_EXTRACT_PROMPT
     assert "Transcribe the student's attempt as written" in ANSWER_EXTRACT_PROMPT
     assert "never as an answer key" in ANSWER_EXTRACT_PROMPT
-    assert "Preserve genuine student mistakes" in ANSWER_EXTRACT_PROMPT
+    assert "mid-solution transitions" in ANSWER_EXTRACT_PROMPT.lower() or "a+bx then later a-bx" in ANSWER_EXTRACT_PROMPT
     assert "prefer the OCR literal" in ANSWER_EXTRACT_PROMPT
+    # Old majority / homogenize framing must be gone.
+    assert "OCR shows a-bx consistently → keep a-bx" not in ANSWER_EXTRACT_PROMPT
 
 
-def test_q4_consistent_abx_mistake_is_reverted():
-    """OCR repeats a-bx; extract 'fixed' to a+bx to match the question → revert."""
+def test_shared_policy_in_ocr_prompts():
+    assert "CHANNEL vs CONTENT" in FIDELITY_POLICY_PROMPT
+    assert FIDELITY_POLICY_PROMPT in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert FIDELITY_POLICY_PROMPT in ANSWER_SHEET_OCR_PROMPT
+    assert FIDELITY_POLICY_PROMPT in ANSWER_EXTRACT_PROMPT
+    assert "lookalike" in FIDELITY_POLICY_PROMPT.lower()
+    assert "oppositional" in FIDELITY_POLICY_PROMPT.lower() or "+ vs" in FIDELITY_POLICY_PROMPT
+    assert "majority" in FIDELITY_POLICY_PROMPT.lower()
+    assert "If stem and working conflict, keep the student's working version" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "rest of that block is consistent" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+
+
+def test_mixed_oppositional_forms_not_homogenized():
+    """OCR has a+bx then a-bx; extract already mixed → leave both forms."""
+    ocr = """
+    y = x log(x/(a+bx))
+    y = x [log x - log(a-bx)]
+    dy/dx = x * d/dx[log x - log(a-bx)] + (log x - log(a-bx))
+    """
+    extract = """
+    y = x log(x/(a+bx))
+    y = x [log x - log(a-bx)]
+    dy/dx = x * d/dx[log x - log(a-bx)] + (log x - log(a-bx))
+    """
+    question = r"If y = x\log(x/(a+bx)) then prove the identity"
+    assert family_has_mixed_oppositional_signs(ocr)
+    new_work, reverts, repairs, _ = apply_fidelity_to_work(extract, ocr, question)
+    compact = new_work.replace(" ", "")
+    assert "a+bx" in compact
+    assert "a-bx" in compact
+    # Must not homogenize to all a-bx or all a+bx.
+    assert compact.count("a+bx") >= 1
+    assert compact.count("a-bx") >= 1
+    assert not any(r.fromToken == "a+bx" and r.toToken == "a-bx" for r in reverts)
+
+
+def test_extract_question_aligned_signs_restored_linewise():
+    """Extract homogenized to a+bx; mixed OCR restores per line (keep + then -)."""
     ocr = """
     y = x log(x/(a+bx))
     y = x [log x - log(a-bx)]
@@ -49,13 +94,17 @@ def test_q4_consistent_abx_mistake_is_reverted():
     question = r"If y = x\log(x/(a+bx)) then prove the identity"
     new_work, reverts, repairs, _ = apply_fidelity_to_work(extract, ocr, question)
     compact = new_work.replace(" ", "")
+    assert "a+bx" in compact
     assert "a-bx" in compact
-    assert compact.count("a-bx") >= compact.count("a+bx")
-    assert any(r.fromToken == "a+bx" and r.toToken == "a-bx" for r in reverts)
-    assert not repairs or all(r.kept for r in repairs)
+    # Must NOT force the whole block to a-bx (old majority behavior).
+    assert not (
+        "a+bx" not in compact and compact.count("a-bx") >= 2
+    )
+    # First given-style form should still allow a+bx somewhere.
+    assert compact.count("a+bx") >= 1
 
 
-def test_q4_guard_on_merged_item():
+def test_q4_guard_on_merged_item_preserves_mixed_signs():
     question = (
         r"If \(y = x\log\!\left(\frac{x}{a+bx}\right)\) then prove "
         r"\(x^3\frac{d^2y}{dx^2} = \left(x\frac{dy}{dx} - y\right)^2\)"
@@ -80,11 +129,34 @@ def test_q4_guard_on_merged_item():
     merged, telemetry = apply_fidelity_guard(
         items, {"4": ocr_slice}, ocr_slice, questions
     )
-    assert telemetry["fidelityReverts"] >= 1
     work = (merged[0].studentWork or "").replace(" ", "")
+    assert "a+bx" in work
     assert "a-bx" in work
-    assert merged[0].fidelityReverts
-    assert any(e.toToken == "a-bx" for e in merged[0].fidelityReverts)
+    # Old test expected homogenize to a-bx; that must not happen.
+    assert not any(
+        e.fromToken == "a+bx" and e.toToken == "a-bx" and "consistent_ocr" in (e.reason or "")
+        for e in merged[0].fidelityReverts
+    )
+
+
+def test_uniform_ocr_content_mistake_restored_from_question_bias():
+    """OCR only has a-bx; extract fixed all to a+bx to match question → restore a-bx."""
+    ocr = """
+    y = x log(x/(a-bx))
+    y = x [log x - log(a-bx)]
+    dy/dx = 1 - x*(-b)/(a-bx) + (log x - log(a-bx))
+    """
+    extract = """
+    y = x log(x/(a+bx))
+    y = x [log x - log(a+bx)]
+    dy/dx = 1 - x*b/(a+bx) + (log x - log(a+bx))
+    """
+    question = r"If y = x\log(x/(a+bx)) then prove"
+    new_work, reverts, repairs, _ = apply_fidelity_to_work(extract, ocr, question)
+    compact = new_work.replace(" ", "")
+    assert "a-bx" in compact
+    assert "a+bx" not in compact
+    assert any(r.fromToken == "a+bx" and r.toToken == "a-bx" for r in reverts)
 
 
 def test_q2_inconsistent_q_glyph_is_repaired_when_extract_keeps_q():
@@ -141,7 +213,6 @@ def test_q2_guard_keeps_repaired_a():
     work = merged[0].studentWork or ""
     assert "q" not in work
     assert "a" in work
-    # Should not revert the handwriting repair back to q.
     assert not any(e.toToken == "q" for e in merged[0].fidelityReverts)
     assert telemetry["fidelityReverts"] == 0 or not any(
         e.toToken == "q" for e in merged[0].fidelityReverts

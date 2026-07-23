@@ -1,9 +1,9 @@
-"""Fidelity guard: preserve consistent student mistakes; allow OCR glyph repairs.
+"""Fidelity guard: channel repairs only; never homogenize content mistakes.
 
-After LLM extract, surgical edits that align student work with the question paper
-(e.g. a-bx → a+bx) are reverted when OCR repeats the divergent form. Isolated
-confusable glyphs (q vs a) that extract repaired are kept when OCR is inconsistent
-or the repair matches question variables without contradicting repeated OCR.
+Channel (lookalike) glyph repairs (q vs a, etc.) are allowed.
+Oppositional content forms (+/− in a±bx, mid-solution transitions) are preserved
+line-locally. Extract that "fixes" content toward the question paper is restored
+from OCR per line — never by majority vote across the whole block.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ _SIGNED_ATOM_PLAIN = re.compile(
     re.IGNORECASE,
 )
 
-# Visually confusable single-letter pairs (handwriting / OCR).
+# Visually confusable single-letter pairs (handwriting / OCR) — CHANNEL only.
 _CONFUSABLE_PAIRS: tuple[tuple[str, str], ...] = (
     ("q", "a"),
     ("a", "q"),
@@ -100,12 +100,27 @@ def _count_signed_atoms(text: str) -> Counter[str]:
     if counts:
         return counts
 
-    # Fallback without spaces (some OCR is delimiter-dense).
     compact = spaced.replace(" ", "")
     for match in _SIGNED_ATOM_BX.finditer(compact):
         key = _atom_key(match.group(1), match.group(2), match.group(3), True)
         counts[key] += 1
     return counts
+
+
+def _family_forms(counts: Counter[str], family: str) -> set[str]:
+    return {atom for atom in counts if _atom_family(atom) == family}
+
+
+def family_has_mixed_oppositional_signs(text: str) -> bool:
+    """True when any sign family appears with both + and − forms (content transition)."""
+    counts = _count_signed_atoms(text)
+    families: dict[str, set[str]] = {}
+    for atom in counts:
+        families.setdefault(_atom_family(atom), set()).add(atom)
+    for forms in families.values():
+        if len(forms) >= 2:
+            return True
+    return False
 
 
 def _count_var_letters(text: str) -> Counter[str]:
@@ -161,48 +176,185 @@ def _replace_letter_token(text: str, from_letter: str, to_letter: str) -> str:
     return pattern.sub(_sub, text)
 
 
-def _decide_signed_atom(
-    ocr_counts: Counter[str],
-    extract_counts: Counter[str],
-    question_counts: Counter[str],
-    extract_atom: str,
-) -> tuple[str, str] | None:
-    """Return (from_extract, to_ocr) if extract should be reverted, else None."""
-    ocr_flip = _flip_sign_atom(extract_atom)
-    if ocr_flip is None:
-        return None
-    family = _atom_family(extract_atom)
-    # Prefer the OCR-dominant member of this sign family.
-    family_ocr = {
-        atom: count
-        for atom, count in ocr_counts.items()
-        if _atom_family(atom) == family
-    }
-    if not family_ocr:
-        return None
+def _blank_family_atoms(text: str, family: str) -> str:
+    """Replace signed atoms of a family with a neutral placeholder for matching."""
+    spaced = _normalize_compact(text)
+    for atom in list(_count_signed_atoms(spaced)):
+        if _atom_family(atom) != family:
+            continue
+        m = re.match(r"^([a-z])([+-])([a-z])(x)?$", atom)
+        if not m:
+            continue
+        base, _sign, second, has_x = m.groups()
+        if has_x:
+            pattern = re.compile(
+                rf"(?<![a-zA-Z]){re.escape(base)}\s*[+-]\s*{re.escape(second)}\s*[xX](?![a-zA-Z])",
+                re.IGNORECASE,
+            )
+            spaced = pattern.sub("ATOM", spaced)
+        else:
+            pattern = re.compile(
+                rf"(?<![a-zA-Z]){re.escape(base)}\s*[+-]\s*{re.escape(second)}(?![a-zxX])",
+                re.IGNORECASE,
+            )
+            spaced = pattern.sub("ATOM", spaced)
+    return re.sub(r"\s+", " ", spaced).strip()
 
-    ocr_dominant, ocr_dom_count = max(family_ocr.items(), key=lambda kv: kv[1])
-    extract_count = extract_counts.get(extract_atom, 0)
-    question_has_extract = question_counts.get(extract_atom, 0) > 0
-    question_has_ocr = question_counts.get(ocr_dominant, 0) > 0
 
-    if extract_atom == ocr_dominant:
-        return None  # already matches OCR
+def _line_fingerprint(text: str, family: str) -> str:
+    """Normalize a line with family signed atoms blanked for matching."""
+    return _blank_family_atoms(text, family)
 
-    # Consistent student mistake: OCR repeats the divergent form.
-    if ocr_dom_count >= _MIN_CONSISTENT_COUNT and extract_count > 0:
-        return extract_atom, ocr_dominant
 
-    # Question-alignment bias: extract matches question, OCR does not.
-    if (
-        question_has_extract
-        and not question_has_ocr
-        and ocr_dom_count >= 1
-        and extract_atom != ocr_dominant
-    ):
-        return extract_atom, ocr_dominant
+def _best_ocr_line(
+    extract_line: str,
+    ocr_lines: list[str],
+    family: str,
+    *,
+    require_forms: set[str] | None = None,
+) -> tuple[str, int]:
+    """Pick the OCR line that best matches extract_line aside from the sign family.
 
-    return None
+    Returns (line, score). Score is token overlap; 0 means no usable match.
+    """
+    if not ocr_lines:
+        return "", 0
+    target = _line_fingerprint(extract_line, family)
+    if not target:
+        return "", 0
+    best = ""
+    best_score = 0
+    target_tokens = set(target.split())
+    for oline in ocr_lines:
+        o_atoms = _family_forms(_count_signed_atoms(oline), family)
+        if not o_atoms:
+            continue
+        if require_forms is not None and not (o_atoms & require_forms):
+            continue
+        fp = _line_fingerprint(oline, family)
+        o_tokens = set(fp.split())
+        score = len(target_tokens & o_tokens)
+        if score > best_score:
+            best_score = score
+            best = oline
+    return best, best_score
+
+
+def _restore_content_signs_linewise(
+    extract: str,
+    ocr: str,
+    question: str,
+) -> tuple[str, list[WorkEdit]]:
+    """Restore oppositional signed atoms from OCR line-locally; never majority-homogenize.
+
+    - Mixed OCR forms: restore each extract line toward its best-matched OCR form,
+      but never erase a form that OCR still has on a better/equal same-form match.
+    - Uniform OCR form with extract flipped to question: restore toward OCR.
+    """
+    ocr_counts = _count_signed_atoms(ocr)
+    extract_counts = _count_signed_atoms(extract)
+    question_counts = _count_signed_atoms(question)
+    if not extract_counts:
+        return extract, []
+
+    families = {_atom_family(atom) for atom in extract_counts}
+    ocr_lines = ocr.splitlines()
+    extract_lines = extract.splitlines()
+    reverts: list[WorkEdit] = []
+    new_lines = list(extract_lines)
+
+    for family in families:
+        ocr_forms = _family_forms(ocr_counts, family)
+        if not ocr_forms:
+            continue
+        question_forms = _family_forms(question_counts, family)
+        mixed_ocr = len(ocr_forms) >= 2
+
+        for idx, eline in enumerate(new_lines):
+            e_forms = _family_forms(_count_signed_atoms(eline), family)
+            if not e_forms:
+                continue
+
+            if mixed_ocr:
+                overall_line, overall_score = _best_ocr_line(eline, ocr_lines, family)
+                o_forms = (
+                    _family_forms(_count_signed_atoms(overall_line), family)
+                    if overall_line
+                    else set()
+                )
+                if len(o_forms) != 1 or overall_score <= 0:
+                    continue
+                o_atom = next(iter(o_forms))
+                for e_atom in list(e_forms):
+                    if e_atom == o_atom or _flip_sign_atom(e_atom) != o_atom:
+                        continue
+                    # If OCR also has e_atom, only flip when opposite line matches better.
+                    if e_atom in ocr_forms:
+                        _same_line, same_score = _best_ocr_line(
+                            eline, ocr_lines, family, require_forms={e_atom}
+                        )
+                        if same_score >= overall_score:
+                            continue
+                        # Merged extract lines (correct clause + later wrong clause glued
+                        # together) often match both OCR forms competitively — leave
+                        # them alone rather than wiping the OCR-supported early form.
+                        _flip_line, flip_score = _best_ocr_line(
+                            eline, ocr_lines, family, require_forms={o_atom}
+                        )
+                        e_count = _count_signed_atoms(eline).get(e_atom, 0)
+                        if (
+                            e_count >= 2
+                            and same_score > 0
+                            and flip_score > 0
+                            and abs(same_score - flip_score) <= 1
+                        ):
+                            continue
+                    replaced = _replace_signed_atom(new_lines[idx], e_atom, o_atom)
+                    if replaced != new_lines[idx]:
+                        new_lines[idx] = replaced
+                        reverts.append(
+                            WorkEdit(
+                                fromToken=e_atom,
+                                toToken=o_atom,
+                                reason="line_local_ocr_content",
+                            )
+                        )
+                continue
+
+            o_atom = next(iter(ocr_forms))
+            matched_line, score = _best_ocr_line(eline, ocr_lines, family)
+            target = o_atom
+            if matched_line and score > 0:
+                matched_forms = _family_forms(_count_signed_atoms(matched_line), family)
+                if len(matched_forms) == 1:
+                    target = next(iter(matched_forms))
+            for e_atom in list(e_forms):
+                if e_atom == target or _flip_sign_atom(e_atom) != target:
+                    continue
+                if e_atom in question_forms or target == o_atom:
+                    replaced = _replace_signed_atom(new_lines[idx], e_atom, target)
+                    if replaced != new_lines[idx]:
+                        new_lines[idx] = replaced
+                        reverts.append(
+                            WorkEdit(
+                                fromToken=e_atom,
+                                toToken=target,
+                                reason="line_local_ocr_content",
+                            )
+                        )
+
+        extract_counts = _count_signed_atoms("\n".join(new_lines))
+
+    seen: set[tuple[str, str]] = set()
+    unique: list[WorkEdit] = []
+    for edit in reverts:
+        key = (edit.fromToken, edit.toToken)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(edit)
+
+    return "\n".join(new_lines), unique
 
 
 def _confusable_preferred_letter(
@@ -217,7 +369,6 @@ def _confusable_preferred_letter(
     q_left = question_letters.get(left, 0) > 0
     q_right = question_letters.get(right, 0) > 0
 
-    # Question names the intended parameter when OCR is mixed / rare misread.
     if q_left and not q_right:
         preferred, other = left, right
         ocr_pref, ocr_other = ocr_left, ocr_right
@@ -227,18 +378,12 @@ def _confusable_preferred_letter(
     else:
         return None
 
-    # Mixed glyphs → teacher reads the question / dominant preferred letter.
     if ocr_other > 0 and ocr_pref > 0:
         return preferred
-    # OCR only has preferred (extract may still have leftover other).
     if ocr_pref > 0 and ocr_other == 0:
         return preferred
-    # OCR never successfully read the preferred glyph (e.g. a→9) but still has
-    # the confusable other (q) — trust the question parameter name.
     if ocr_other > 0 and ocr_pref == 0:
         return preferred
-    # Extract may still carry the misread even when OCR slice counts missed it
-    # (narrow slice / formatting); caller requires `other` in extract work.
     return preferred
 
 
@@ -249,19 +394,15 @@ def _decide_confusable_pair(
     extract_letters: Counter[str],
     question_letters: Counter[str],
 ) -> tuple[str, str, str] | None:
-    """Return (from, to, action) for 'apply_repair', 'keep_repair', or 'revert'."""
+    """Return (from, to, action) for 'apply_repair' or 'revert'."""
     preferred = _confusable_preferred_letter(left, right, ocr_letters, question_letters)
     other = right if preferred == left else left if preferred == right else None
 
     if preferred and other:
-        # Extract still has OCR misread glyph → repair toward preferred.
-        # Only act when `other` appears in THIS work (avoids mega-slice false hits).
         if extract_letters.get(other, 0) > 0:
             return other, preferred, "apply_repair"
         return None
 
-    # No preferred from question+OCR heuristic: if extract matches question but
-    # OCR consistently used the other letter, revert question-alignment bias.
     for cand, partner in ((left, right), (right, left)):
         if (
             extract_letters.get(cand, 0) > 0
@@ -298,55 +439,21 @@ def apply_fidelity_to_work(
     repairs: list[WorkEdit] = []
     lower_confidence = False
 
-    # Sign-atom families: revert extract when OCR consistently disagrees.
-    seen_families: set[str] = set()
-    for extract_atom, _count in list(extract_atoms.items()):
-        family = _atom_family(extract_atom)
-        if family in seen_families:
-            continue
-        seen_families.add(family)
-        decision = _decide_signed_atom(
-            ocr_atoms, extract_atoms, question_atoms, extract_atom
-        )
-        if decision is None:
-            # Mixed OCR signs within the family → keep extract, note as repair if
-            # extract matches question and differs from a rare OCR form.
-            flip = _flip_sign_atom(extract_atom)
-            if (
-                flip
-                and ocr_atoms.get(flip, 0) > 0
-                and ocr_atoms.get(extract_atom, 0) > 0
-                and question_atoms.get(extract_atom, 0) > 0
-            ):
-                repairs.append(
-                    WorkEdit(
-                        fromToken=flip,
-                        toToken=extract_atom,
-                        reason="inconsistent_glyph",
-                        kept=True,
-                    )
-                )
-            continue
-        from_tok, to_tok = decision
-        new_work = _replace_signed_atom(work, from_tok, to_tok)
-        if new_work != work:
-            work = new_work
-            reverts.append(
-                WorkEdit(
-                    fromToken=from_tok,
-                    toToken=to_tok,
-                    reason="consistent_ocr_vs_question",
-                )
-            )
+    # Content protection: line-local restore from OCR (no majority homogenize).
+    restored, content_reverts = _restore_content_signs_linewise(
+        work, ocr_slice, question_text
+    )
+    if restored != work:
+        work = restored
+        reverts.extend(content_reverts)
 
-    # Confusable single letters (q/a, etc.) — unique unordered pairs.
+    # Channel repairs: confusable single letters (q/a, etc.).
     seen_pairs: set[tuple[str, str]] = set()
     for left, right in _CONFUSABLE_PAIRS:
         pair = tuple(sorted((left, right)))
         if pair in seen_pairs:
             continue
         seen_pairs.add(pair)
-        # Refresh extract letter counts after prior edits.
         extract_letters = _count_var_letters(work)
         decision = _decide_confusable_pair(
             left, right, ocr_letters, extract_letters, question_letters
@@ -367,7 +474,6 @@ def apply_fidelity_to_work(
                     )
                 )
             continue
-        # revert
         new_work = _replace_letter_token(work, from_tok, to_tok)
         if new_work != work:
             work = new_work
@@ -380,7 +486,7 @@ def apply_fidelity_to_work(
             )
 
     if not reverts and not repairs:
-        # Detect question-aligned edits we couldn't surgically revert: lower confidence.
+        # Extract question-aligned content we could not restore surgically.
         for extract_atom, count in extract_atoms.items():
             flip = _flip_sign_atom(extract_atom)
             if not flip:

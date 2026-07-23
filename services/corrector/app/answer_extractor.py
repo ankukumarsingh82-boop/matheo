@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+from app.fidelity_policy import FIDELITY_POLICY_PROMPT
 from app.llm import structured
 from app.schemas import AnswerExtractResult, ExtractedQuestion
 from app.trace import get_trace_label, trace_label
@@ -10,15 +11,21 @@ from app.utils import format_prompt_template, normalize_extraction
 ANSWER_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths answer sheet into per-question student work.
 The OCR text has already been cleaned and math-repaired for symbols such as \\pi — do not re-corrupt them.
 
+""" + FIDELITY_POLICY_PROMPT + """
+
 FIDELITY (most important):
-- Transcribe the student's attempt as written in the OCR. Do not correct algebra, signs, variables, or unfinished steps.
+- Transcribe the student's attempt as written in the OCR, line by line. Do not correct content algebra,
+  operators, signs, variables, or unfinished steps.
 - Known questions are for pairing only — never as an answer key. Never rewrite student work to match the question paper.
-- Preserve genuine student mistakes (e.g. OCR shows a-bx consistently → keep a-bx even if the question has a+bx).
+- Preserve genuine CONTENT mistakes and mid-solution transitions (e.g. OCR has a+bx then later a-bx → keep both;
+  never homogenize to one form because it appears more often).
 - Allowed edits only:
   (1) LaTeX formatting / delimiters;
-  (2) glyph/OCR ambiguity repairs when the OCR block is inconsistent OR the glyph is a handwriting misread of a symbol used elsewhere in that block (e.g. rare q that is clearly a).
-- Forbidden: flipping signs that appear consistently in OCR; inventing narrative not present in OCR ("Start with…", "So the student wrote…", "Hence…"); completing or "fixing" the student's math.
-- Prefer copying OCR math lines over paraphrasing. When unsure whether something is a student error vs OCR misread, prefer the OCR literal and lower confidence.
+  (2) CHANNEL (lookalike) glyph repairs (e.g. rare q that is clearly a; 1og → log).
+- Forbidden: flipping content signs/operators; using token frequency to pick a form; inventing narrative not
+  present in OCR ("Start with…", "So the student wrote…", "Hence…"); completing or "fixing" the student's math.
+- Prefer copying OCR math lines over paraphrasing. When unsure whether something is a student content error
+  vs OCR channel misread, prefer the OCR literal and lower confidence.
 
 LaTeX formatting rules:
 - Preserve mathematical notation using LaTeX where possible.

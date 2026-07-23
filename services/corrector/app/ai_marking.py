@@ -4,18 +4,23 @@ import os
 from typing import NamedTuple
 
 from app.llm import structured
+from app.method_align import (
+    align_method,
+    render_criteria_for_prompt,
+)
 from app.schemas import (
     AiMarkingResult,
     EvidenceCognitive,
     EvidenceConfidences,
     EvidenceDimension,
-    EvidenceMisconception,
     EvidencePresentation,
     EvidenceProcess,
     EvidenceProvenance,
     HomeworkEvidenceBlock,
+    MarkingCriterion,
     MarkingStepResult,
     MatchedQuestionAnswer,
+    MethodAlignmentResult,
     QuestionSolution,
 )
 from app.trace import trace_label
@@ -43,7 +48,10 @@ REASONING_DIMENSIONS = [
 
 AI_MARKING_PROMPT = """You are an expert CBSE/NCERT mathematics examiner marking a student's answer.
 
-Given the question, maximum marks, the model solution (when provided), and the student's work/answer,
+A method-alignment step has already classified the student's method and frozen the mark criteria below.
+You MUST evaluate ONLY those fixed criteria. Do not invent, rename, re-order, or re-split criteria.
+
+Given the question, the method-aligned reference solution (when provided), the frozen criteria, and the student's work,
 award marks, provide structured feedback, and extract UNIVERSAL cognitive evidence.
 
 Return JSON only matching this schema:
@@ -66,10 +74,10 @@ Return JSON only matching this schema:
   "improvementFocus": "<single priority for improvement>",
   "stepResults": [
     {{
-      "stepId": "<stable id e.g. s1>",
-      "order": <1-based integer>,
-      "criterion": "<what this mark is for>",
-      "maxMarks": <number>,
+      "stepId": "<MUST match a frozen criterion stepId e.g. s1>",
+      "order": <MUST match the frozen criterion order>,
+      "criterion": "<MUST match the frozen criterion label exactly>",
+      "maxMarks": <MUST match the frozen criterion maxMarks>,
       "awardedMarks": <number 0 to maxMarks for this step>,
       "status": "AWARDED|PARTIAL|DEDUCTED|NOT_ATTEMPTED",
       "evidenceQuote": "<exact quote from student work, or (none) if no attempt for this criterion>",
@@ -109,7 +117,7 @@ Return JSON only matching this schema:
       "bloomLevel": "REMEMBER|UNDERSTAND|APPLY|ANALYZE|EVALUATE|CREATE|unknown",
       "conceptualUnderstanding": "high|medium|low|unknown",
       "proceduralUnderstanding": "high|medium|low|unknown",
-      "strategyUsed": "<short strategy label or unknown>",
+      "strategyUsed": "{strategy_used}",
       "errorRecovery": "none|attempted|successful|unknown"
     }},
     "presentation": {{
@@ -132,13 +140,21 @@ Return JSON only matching this schema:
   }}
 }}
 
+Fixed criteria (evaluate ONLY these — do not invent new ones):
+{fixed_criteria}
+
 Evidence-ledger marking (required for consistent marks):
-- Split the available marks into 1–N criteria in stepResults. The sum of stepResults[].maxMarks MUST equal {max_marks}.
-- Prefer criteria from the model solution steps when provided; otherwise use clear mark-bearing parts of the question.
+- Return exactly one stepResults entry per frozen criterion above, using the same stepId, order, criterion, and maxMarks.
 - For each criterion decide AWARDED / PARTIAL / DEDUCTED / NOT_ATTEMPTED and set awardedMarks accordingly.
 - Every non-zero award MUST include an evidenceQuote copied from the student's work. Use "(none)" only when there is no attempt for that criterion.
 - awardedMarks for the question MUST equal the sum of stepResults[].awardedMarks (within 0.01). Do not invent a different score in prose.
 - markingRationale and overallFeedback must stay consistent with the step decisions.
+- Do NOT invent criteria from any official preferred method the student did not use.
+
+Method context:
+- Detected method: {method_label} ({method_id})
+- Method can reach correct answer: {can_reach}
+- Validity note: {validity_reason}
 
 Marking rules — error propagation (very important):
 - Find each wrong step in the student's work (e.g. differentiating sin x as -cos x).
@@ -158,9 +174,10 @@ Conceptual review (always do this, even for error-tainted steps):
 - Distinguish arithmetic slips from conceptual errors; only report conceptual weaknesses for
   misunderstandings of concepts, methods, or reasoning.
 
-Using the model solution (when provided below):
-- Treat it as the answer key: judge correctness against it instead of re-deriving the answer.
-- If the student used a different but valid method that reaches the correct answer, award full marks.
+Using the method-aligned reference solution (when provided below):
+- Treat it as the answer key for THIS student's method: judge correctness against it.
+- If the alignment marked the method as unable to reach the correct answer, give only limited method credit
+  as reflected in the thin frozen criteria — do not invent a full rival-method rubric.
 
 Evidence rules:
 - Award partial credit when the method is partially correct but incomplete or has calculation errors.
@@ -170,6 +187,7 @@ Evidence rules:
 - Do NOT invent wall-clock time, hints, calculator usage, or stroke-level erasures.
 - Map misconceptions to closed errorCode values when possible.
 - If no student attempt is visible, set awardedMarks to 0 and evidence.process.hasStudentWork to false.
+- Set evidence.cognitive.strategyUsed to exactly: {strategy_used}
 
 Other rules:
 - For MCQs, check the selected option against the correct answer.
@@ -190,8 +208,8 @@ descriptions and remediation, improvementFocus):
 Question ({question_number}, max {max_marks} marks):
 {question}
 
-Model solution (answer key):
-{solution}
+Method-aligned reference solution (for this student's method):
+{aligned_solution}
 
 Student work:
 {student_work}
@@ -240,9 +258,9 @@ def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | No
 
 
 def render_solution_for_prompt(solution: QuestionSolution | None) -> str:
-    """Render the model solution as numbered steps so the marker can use it as the answer key."""
+    """Render a solution as numbered steps for the marking prompt."""
     if solution is None or not solution.steps:
-        return "(none provided — derive the correct answer yourself)"
+        return "(none provided — thin / invalid-method rubric; judge only against the frozen criteria)"
     lines = [f"{step.id}. {step.text}" for step in solution.steps]
     if solution.finalAnswer and solution.finalAnswer.strip():
         lines.append(f"Final answer: {solution.finalAnswer.strip()}")
@@ -365,6 +383,56 @@ def _clamp_step_results(result: AiMarkingResult, max_marks: float) -> AiMarkingR
     return result
 
 
+def _apply_fixed_plan(
+    result: AiMarkingResult,
+    plan: list[MarkingCriterion],
+    max_marks: float,
+) -> AiMarkingResult:
+    """Re-assert Phase-1 criterion ids/labels/maxMarks; map awards by stepId then order."""
+    if not plan:
+        return _clamp_step_results(result, max_marks)
+
+    by_id = {
+        (step.stepId or "").strip(): step
+        for step in result.stepResults
+        if (step.stepId or "").strip()
+    }
+    unused = [
+        step
+        for step in result.stepResults
+        if (step.stepId or "").strip() not in {c.stepId for c in plan}
+    ]
+    unused_by_order = {step.order: step for step in unused}
+
+    mapped: list[MarkingStepResult] = []
+    for criterion in plan:
+        source = by_id.get(criterion.stepId)
+        if source is None:
+            source = unused_by_order.pop(criterion.order, None)
+        if source is None and unused:
+            source = unused.pop(0)
+        awarded = float(source.awardedMarks) if source is not None else 0.0
+        evidence = (source.evidenceQuote if source is not None else "(none)") or "(none)"
+        reason = (source.reason if source is not None else "No matching award for this criterion.") or ""
+        status = source.status if source is not None else "NOT_ATTEMPTED"
+        mapped.append(
+            MarkingStepResult(
+                stepId=criterion.stepId,
+                order=criterion.order,
+                criterion=criterion.criterion,
+                maxMarks=float(criterion.maxMarks),
+                awardedMarks=awarded,
+                status=status,
+                evidenceQuote=evidence,
+                reason=reason,
+                isSatisfied=False,
+            )
+        )
+
+    result.stepResults = mapped
+    return _clamp_step_results(result, max_marks)
+
+
 def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> AiMarkingResult:
     if result.evidence is None:
         result.evidence = _empty_evidence(
@@ -396,6 +464,15 @@ def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> Ai
     return result
 
 
+def _stamp_strategy(result: AiMarkingResult, alignment: MethodAlignmentResult) -> AiMarkingResult:
+    if result.evidence is None:
+        result.evidence = _empty_evidence(has_student_work=True, extraction_confidence=None)
+    if result.evidence.cognitive is None:
+        result.evidence.cognitive = EvidenceCognitive()
+    result.evidence.cognitive.strategyUsed = alignment.methodLabel or alignment.methodId or "unknown"
+    return result
+
+
 async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
     # noAttempt is a mapper-computed flag, not a gate: as long as any work,
     # answer, or raw OCR slice exists, let the marker see it.
@@ -409,21 +486,49 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
     student_work = (item.studentWork or "").strip()
     if not student_work and item.ocrSliceText:
         student_work = item.ocrSliceText.strip()
+    student_answer = (item.studentAnswer or "").strip() or "(none extracted)"
 
-    prompt = format_prompt_template(
+    aligned = await align_method(
+        question_number=item.questionNumber,
+        question=item.question,
+        max_marks=float(item.maxMarks),
+        student_work=student_work or "(none extracted)",
+        student_answer=student_answer,
+        official_solution=item.solution,
+    )
+    alignment = aligned.result
+
+    mark_prompt = format_prompt_template(
         AI_MARKING_PROMPT,
         max_marks=item.maxMarks,
         question_number=item.questionNumber,
         question=item.question,
-        solution=render_solution_for_prompt(item.solution),
+        aligned_solution=render_solution_for_prompt(
+            alignment.alignedSolution if alignment.canReachCorrectAnswer else None
+        ),
+        fixed_criteria=render_criteria_for_prompt(alignment.criteria),
+        method_id=alignment.methodId,
+        method_label=alignment.methodLabel,
+        can_reach="yes" if alignment.canReachCorrectAnswer else "no",
+        validity_reason=alignment.validityReason or "(none)",
+        strategy_used=alignment.methodLabel or alignment.methodId or "unknown",
         student_work=student_work or "(none extracted)",
-        student_answer=(item.studentAnswer or "").strip() or "(none extracted)",
+        student_answer=student_answer,
         ocr_slice=(item.ocrSliceText or "").strip() or "(none)",
         extraction_confidence=item.extractionConfidence if item.extractionConfidence is not None else 0.5,
         evidence_model_version=EVIDENCE_MODEL_VERSION,
         evidence_prompt_version=EVIDENCE_PROMPT_VERSION,
     )
     with trace_label(f"mark_q{item.questionNumber}"):
-        result = await structured(prompt, AiMarkingResult)
-    result = _clamp_step_results(result, float(item.maxMarks))
-    return MarkWithPrompt(result=_ensure_evidence(result, item), rendered_prompt=prompt)
+        result = await structured(mark_prompt, AiMarkingResult)
+    result = _apply_fixed_plan(result, alignment.criteria, float(item.maxMarks))
+    result = _ensure_evidence(result, item)
+    result = _stamp_strategy(result, alignment)
+
+    combined_prompt = (
+        "=== METHOD ALIGNMENT PROMPT ===\n"
+        f"{aligned.rendered_prompt}\n\n"
+        "=== MARKING PROMPT ===\n"
+        f"{mark_prompt}"
+    )
+    return MarkWithPrompt(result=result, rendered_prompt=combined_prompt)

@@ -142,6 +142,26 @@ class ConceptualWeakness(BaseModel):
     remediation: str
 
 
+class MarkingCriterion(BaseModel):
+    """One frozen mark-bearing criterion from method alignment (Phase 1)."""
+
+    stepId: str
+    order: int
+    criterion: str
+    maxMarks: float
+
+
+class MethodAlignmentResult(BaseModel):
+    """Classify student method, check reachability, build method-aligned rubric."""
+
+    methodId: str = "unknown"
+    methodLabel: str = "unknown"
+    canReachCorrectAnswer: bool = False
+    validityReason: str = ""
+    alignedSolution: QuestionSolution = Field(default_factory=QuestionSolution)
+    criteria: list[MarkingCriterion] = Field(default_factory=list)
+
+
 class MarkingStepResult(BaseModel):
     stepId: str
     order: int
