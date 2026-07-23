@@ -256,16 +256,39 @@ async def mark_candidates(request: Request):
 
 
 @app.post("/corrector/homework/ocr")
-async def homework_ocr(answerSheet: list[UploadFile] = File(...)):
+async def homework_ocr(
+    answerSheet: list[UploadFile] = File(...),
+    setup: str | None = Form(None),
+    questions: str | None = Form(None),
+):
     if not answerSheet:
         return JSONResponse({"error": "answerSheet is required"}, status_code=400)
 
     answer_files = await _read_upload_files(answerSheet)
     timeout_seconds = settings.corrector_timeout_ms / 1000
+    stem_questions = None
+    try:
+        if setup and setup.strip():
+            raw_setup = json.loads(setup)
+            if isinstance(raw_setup, dict):
+                stem_questions = raw_setup.get("questions") or []
+            elif isinstance(raw_setup, list):
+                stem_questions = raw_setup
+            else:
+                raise ValueError("setup must be an object with questions or a questions array")
+            if not isinstance(stem_questions, list):
+                raise ValueError("setup.questions must be a JSON array")
+        elif questions and questions.strip():
+            raw = json.loads(questions)
+            if not isinstance(raw, list):
+                raise ValueError("questions must be a JSON array")
+            stem_questions = raw
+    except (json.JSONDecodeError, ValueError, TypeError) as exc:
+        return JSONResponse({"error": f"Invalid setup/questions: {exc}"}, status_code=400)
 
     try:
         async with asyncio.timeout(timeout_seconds):
-            text = await run_homework_ocr_stage(answer_files)
+            text = await run_homework_ocr_stage(answer_files, questions=stem_questions)
         return {"text": text}
     except TimeoutError:
         return JSONResponse(

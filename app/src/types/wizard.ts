@@ -6,6 +6,18 @@ export interface ConceptualWeakness {
   remediation: string;
 }
 
+export interface MarkingStepResult {
+  stepId: string;
+  order: number;
+  criterion: string;
+  maxMarks: number;
+  awardedMarks: number;
+  status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+  evidenceQuote?: string;
+  reason?: string;
+  isSatisfied?: boolean;
+}
+
 export interface AiMarkingResult {
   awardedMarks: number;
   totalMarks: number;
@@ -15,6 +27,9 @@ export interface AiMarkingResult {
   strengths: string[];
   conceptualWeaknesses: ConceptualWeakness[];
   improvementFocus: string;
+  stepResults?: MarkingStepResult[];
+  satisfiedSteps?: string[];
+  missingSteps?: string[];
 }
 
 export interface ItemResult {

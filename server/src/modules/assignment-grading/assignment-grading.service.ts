@@ -343,6 +343,9 @@ export class AssignmentGradingService {
           modelSolution,
           confidence: item.extracted.extractionConfidence ?? null,
           needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
+          stepResults: item.marking.stepResults ?? [],
+          satisfiedSteps: item.marking.satisfiedSteps ?? [],
+          missingSteps: item.marking.missingSteps ?? [],
         };
       });
 

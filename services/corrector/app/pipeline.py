@@ -11,7 +11,7 @@ from app.answer_extractor import extract_answers
 from app.answer_slicer import build_slice_hints, slice_answer_sheet
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
 from app.fidelity_guard import apply_fidelity_guard
-from app.ocr import ocr_files
+from app.ocr import ocr_files, question_stems_for_ocr
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
     BatchMarkResult,
@@ -19,6 +19,7 @@ from app.schemas import (
     CandidateMarkResult,
     CandidateResultEvent,
     ErrorEvent,
+    ExtractedQuestion,
     ExtractedSummary,
     FinalPerQuestionResult,
     ItemResultEvent,
@@ -76,8 +77,14 @@ async def _extract_answers(
 
 async def run_homework_ocr_stage(
     answer_sheet_files: Sequence[UploadFileMeta],
+    questions: Sequence[ExtractedQuestion | dict] | None = None,
 ) -> str:
-    _, answer_sheet_ocr = await ocr_files(answer_sheet_files, document_type="answer_sheet")
+    stems = question_stems_for_ocr(questions)
+    _, answer_sheet_ocr = await ocr_files(
+        answer_sheet_files,
+        document_type="answer_sheet",
+        question_stems=stems,
+    )
     return answer_sheet_ocr.text
 
 
@@ -172,8 +179,13 @@ async def run_candidate_marking_stream(
             stage=f"OCR answer sheet for {candidate_name}…",
         )
     )
+    stems = question_stems_for_ocr(setup.questions)
     async for heartbeat in heartbeat_while(
-        ocr_files(answer_sheet_files, document_type="answer_sheet"),
+        ocr_files(
+            answer_sheet_files,
+            document_type="answer_sheet",
+            question_stems=stems,
+        ),
         message=f"OCR answer sheet for {candidate_name}…",
     ):
         if isinstance(heartbeat, str):

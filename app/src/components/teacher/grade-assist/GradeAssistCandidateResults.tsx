@@ -19,6 +19,9 @@ function toReportItems(result: CandidateMarkResult): TeacherGradingReportItem[] 
     conceptualWeaknesses: item.marking.conceptualWeaknesses,
     improvementFocus: item.marking.improvementFocus,
     confidence: item.extracted.extractionConfidence ?? null,
+    stepResults: item.marking.stepResults ?? [],
+    satisfiedSteps: item.marking.satisfiedSteps ?? [],
+    missingSteps: item.marking.missingSteps ?? [],
   }));
 }
 

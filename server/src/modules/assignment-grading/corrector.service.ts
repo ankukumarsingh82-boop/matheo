@@ -69,6 +69,19 @@ export type CandidateMarkResult = {
         remediation?: string;
       }>;
       improvementFocus?: string;
+      stepResults?: Array<{
+        stepId: string;
+        order: number;
+        criterion: string;
+        maxMarks: number;
+        awardedMarks: number;
+        status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+        evidenceQuote?: string;
+        reason?: string;
+        isSatisfied?: boolean;
+      }>;
+      satisfiedSteps?: string[];
+      missingSteps?: string[];
       evidence?: {
         process?: {
           stepCount?: number | null;
@@ -301,7 +314,7 @@ export class CorrectorService {
       stage: `OCR answer sheet for ${input.candidateName}…`,
     });
 
-    const ocrText = await this.postHomeworkOcr(input.files);
+    const ocrText = await this.postHomeworkOcr(input.files, input.setup);
     await options?.onOcrCaptured?.(ocrText);
 
     await options?.onEvent?.({
@@ -350,6 +363,7 @@ export class CorrectorService {
 
   private async postHomeworkOcr(
     files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
+    setup: CorrectorGradingSetup,
   ): Promise<string> {
     const form = new FormData();
     for (const file of files) {
@@ -359,6 +373,17 @@ export class CorrectorService {
         file.filename,
       );
     }
+    // Stems only — strip solutions so OCR never sees an answer key.
+    const ocrSetup = {
+      questions: (setup.questions ?? []).map((q) => ({
+        questionNumber: q.questionNumber,
+        questionLabel: q.questionLabel,
+        question: q.question,
+        ...(q.passage != null ? { passage: q.passage } : {}),
+      })),
+      marks: setup.marks ?? [],
+    };
+    form.append('setup', JSON.stringify(ocrSetup));
 
     const payload = await this.postJson<{ text?: string; error?: string }>(
       '/corrector/homework/ocr',

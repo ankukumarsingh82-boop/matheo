@@ -14,6 +14,7 @@ from app.schemas import (
     EvidenceProcess,
     EvidenceProvenance,
     HomeworkEvidenceBlock,
+    MarkingStepResult,
     MatchedQuestionAnswer,
     QuestionSolution,
 )
@@ -47,11 +48,11 @@ award marks, provide structured feedback, and extract UNIVERSAL cognitive eviden
 
 Return JSON only matching this schema:
 {{
-  "awardedMarks": <number from 0 to maxMarks>,
+  "awardedMarks": <number from 0 to maxMarks — MUST equal the sum of stepResults[].awardedMarks>,
   "totalMarks": <maxMarks>,
   "finalAnswerCorrect": <true|false|null>,
   "overallFeedback": "<brief summary for the student>",
-  "markingRationale": "<why this score was awarded>",
+  "markingRationale": "<why this score was awarded — must match the step decisions>",
   "strengths": ["<what the student did well>"],
   "conceptualWeaknesses": [
     {{
@@ -63,6 +64,21 @@ Return JSON only matching this schema:
     }}
   ],
   "improvementFocus": "<single priority for improvement>",
+  "stepResults": [
+    {{
+      "stepId": "<stable id e.g. s1>",
+      "order": <1-based integer>,
+      "criterion": "<what this mark is for>",
+      "maxMarks": <number>,
+      "awardedMarks": <number 0 to maxMarks for this step>,
+      "status": "AWARDED|PARTIAL|DEDUCTED|NOT_ATTEMPTED",
+      "evidenceQuote": "<exact quote from student work, or (none) if no attempt for this criterion>",
+      "reason": "<short reason for the award>",
+      "isSatisfied": <true if awardedMarks equals maxMarks for this step>
+    }}
+  ],
+  "satisfiedSteps": ["<criterion labels fully awarded>"],
+  "missingSteps": ["<criterion labels with zero award>"],
   "evidence": {{
     "process": {{
       "stepCount": <integer or null if unknown>,
@@ -115,6 +131,14 @@ Return JSON only matching this schema:
     }}
   }}
 }}
+
+Evidence-ledger marking (required for consistent marks):
+- Split the available marks into 1–N criteria in stepResults. The sum of stepResults[].maxMarks MUST equal {max_marks}.
+- Prefer criteria from the model solution steps when provided; otherwise use clear mark-bearing parts of the question.
+- For each criterion decide AWARDED / PARTIAL / DEDUCTED / NOT_ATTEMPTED and set awardedMarks accordingly.
+- Every non-zero award MUST include an evidenceQuote copied from the student's work. Use "(none)" only when there is no attempt for that criterion.
+- awardedMarks for the question MUST equal the sum of stepResults[].awardedMarks (within 0.01). Do not invent a different score in prose.
+- markingRationale and overallFeedback must stay consistent with the step decisions.
 
 Marking rules — error propagation (very important):
 - Find each wrong step in the student's work (e.g. differentiating sin x as -cos x).
@@ -228,6 +252,17 @@ def render_solution_for_prompt(solution: QuestionSolution | None) -> str:
 
 
 def _no_attempt_result(item: MatchedQuestionAnswer) -> AiMarkingResult:
+    step = MarkingStepResult(
+        stepId="s1",
+        order=1,
+        criterion="Question attempt",
+        maxMarks=float(item.maxMarks),
+        awardedMarks=0.0,
+        status="NOT_ATTEMPTED",
+        evidenceQuote="(none)",
+        reason="No visible work or final answer for this question.",
+        isSatisfied=False,
+    )
     return AiMarkingResult(
         awardedMarks=0.0,
         totalMarks=item.maxMarks,
@@ -238,7 +273,96 @@ def _no_attempt_result(item: MatchedQuestionAnswer) -> AiMarkingResult:
         conceptualWeaknesses=[],
         improvementFocus="Try every question, and show your working.",
         evidence=_empty_evidence(has_student_work=False, extraction_confidence=item.extractionConfidence),
+        stepResults=[step],
+        satisfiedSteps=[],
+        missingSteps=[step.criterion],
     )
+
+
+def _clamp_step_results(result: AiMarkingResult, max_marks: float) -> AiMarkingResult:
+    """Make step awards consistent and set awardedMarks from the ledger sum."""
+    if not result.stepResults:
+        result.awardedMarks = max(0.0, min(float(result.awardedMarks), max_marks))
+        result.totalMarks = max_marks
+        return result
+
+    clamped: list[MarkingStepResult] = []
+    for index, step in enumerate(result.stepResults, start=1):
+        step_max = max(0.0, float(step.maxMarks))
+        step_awarded = max(0.0, min(float(step.awardedMarks), step_max))
+        status = step.status
+        if step_awarded <= 0 and status not in {"NOT_ATTEMPTED", "DEDUCTED"}:
+            status = "NOT_ATTEMPTED" if (step.evidenceQuote or "").strip() in {"", "(none)"} else "DEDUCTED"
+        elif step_awarded >= step_max - 1e-9 and step_max > 0:
+            status = "AWARDED"
+            step_awarded = step_max
+        elif step_awarded > 0:
+            status = "PARTIAL"
+        clamped.append(
+            MarkingStepResult(
+                stepId=step.stepId or f"s{index}",
+                order=step.order or index,
+                criterion=step.criterion,
+                maxMarks=step_max,
+                awardedMarks=step_awarded,
+                status=status,
+                evidenceQuote=(step.evidenceQuote or "(none)").strip() or "(none)",
+                reason=step.reason or "",
+                isSatisfied=step_awarded >= step_max - 1e-9 and step_max > 0,
+            )
+        )
+
+    step_max_sum = sum(step.maxMarks for step in clamped)
+    if step_max_sum > 0 and abs(step_max_sum - max_marks) > 0.01:
+        scale = max_marks / step_max_sum
+        scaled: list[MarkingStepResult] = []
+        for step in clamped:
+            new_max = round(step.maxMarks * scale, 2)
+            new_awarded = round(min(step.awardedMarks * scale, new_max), 2)
+            scaled.append(
+                MarkingStepResult(
+                    stepId=step.stepId,
+                    order=step.order,
+                    criterion=step.criterion,
+                    maxMarks=new_max,
+                    awardedMarks=new_awarded,
+                    status=step.status,
+                    evidenceQuote=step.evidenceQuote,
+                    reason=step.reason,
+                    isSatisfied=new_awarded >= new_max - 1e-9 and new_max > 0,
+                )
+            )
+        clamped = scaled
+
+    awarded = round(sum(step.awardedMarks for step in clamped), 2)
+    awarded = max(0.0, min(awarded, max_marks))
+    # Fix tiny float drift on the last step if needed.
+    drift = round(awarded - sum(step.awardedMarks for step in clamped), 2)
+    if clamped and abs(drift) >= 0.01:
+        last = clamped[-1]
+        adjusted = max(0.0, min(last.awardedMarks + drift, last.maxMarks))
+        clamped[-1] = MarkingStepResult(
+            stepId=last.stepId,
+            order=last.order,
+            criterion=last.criterion,
+            maxMarks=last.maxMarks,
+            awardedMarks=adjusted,
+            status=last.status,
+            evidenceQuote=last.evidenceQuote,
+            reason=last.reason,
+            isSatisfied=adjusted >= last.maxMarks - 1e-9 and last.maxMarks > 0,
+        )
+        awarded = round(sum(step.awardedMarks for step in clamped), 2)
+        awarded = max(0.0, min(awarded, max_marks))
+
+    result.stepResults = clamped
+    result.awardedMarks = awarded
+    result.totalMarks = max_marks
+    result.satisfiedSteps = [step.criterion for step in clamped if step.isSatisfied]
+    result.missingSteps = [
+        step.criterion for step in clamped if not step.isSatisfied and step.awardedMarks <= 0
+    ]
+    return result
 
 
 def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> AiMarkingResult:
@@ -301,6 +425,5 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
     )
     with trace_label(f"mark_q{item.questionNumber}"):
         result = await structured(prompt, AiMarkingResult)
-    result.awardedMarks = max(0.0, min(float(result.awardedMarks), item.maxMarks))
-    result.totalMarks = item.maxMarks
+    result = _clamp_step_results(result, float(item.maxMarks))
     return MarkWithPrompt(result=_ensure_evidence(result, item), rendered_prompt=prompt)

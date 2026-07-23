@@ -8,6 +8,18 @@ export type ConceptualWeakness = {
   remediation?: string;
 };
 
+export type MarkingStepResult = {
+  stepId: string;
+  order: number;
+  criterion: string;
+  maxMarks: number;
+  awardedMarks: number;
+  status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+  evidenceQuote?: string;
+  reason?: string;
+  isSatisfied?: boolean;
+};
+
 export type PerQuestionMarking = {
   questionNumber: string;
   awardedMarks: number | null;
@@ -23,6 +35,9 @@ export type PerQuestionMarking = {
   modelSolution?: QuestionSolution | null;
   confidence?: number | null;
   needsReview?: boolean;
+  stepResults?: MarkingStepResult[];
+  satisfiedSteps?: string[];
+  missingSteps?: string[];
 };
 
 export type GradingSummary = {
@@ -77,6 +92,9 @@ export type StudentGradingReport = {
     confidence?: number | null;
     improvementFocus?: string;
     modelSolution?: QuestionSolution | null;
+    stepResults?: MarkingStepResult[];
+    satisfiedSteps?: string[];
+    missingSteps?: string[];
   }>;
 };
 
@@ -108,6 +126,9 @@ export function buildRichStudentReportFromGrades(
           conceptualWeaknesses?: ConceptualWeakness[];
           improvementFocus?: string;
           modelSolution?: QuestionSolution | null;
+          stepResults?: MarkingStepResult[];
+          satisfiedSteps?: string[];
+          missingSteps?: string[];
         };
         const summaryItem = summaryByNumber.get(grade.questionNumber);
         const modelSolution = marking.modelSolution ?? summaryItem?.modelSolution ?? null;
@@ -125,6 +146,9 @@ export function buildRichStudentReportFromGrades(
           improvementFocus: marking.improvementFocus,
           modelSolution,
           confidence: grade.confidence,
+          stepResults: marking.stepResults ?? summaryItem?.stepResults ?? [],
+          satisfiedSteps: marking.satisfiedSteps ?? summaryItem?.satisfiedSteps ?? [],
+          missingSteps: marking.missingSteps ?? summaryItem?.missingSteps ?? [],
         };
       })
     : summary?.items ?? [];
@@ -295,6 +319,9 @@ export function buildGradingSummary(input: {
       improvementFocus: item.improvementFocus,
       modelSolution: item.modelSolution ?? null,
       confidence: item.confidence ?? null,
+      stepResults: item.stepResults ?? [],
+      satisfiedSteps: item.satisfiedSteps ?? [],
+      missingSteps: item.missingSteps ?? [],
     })),
   };
 

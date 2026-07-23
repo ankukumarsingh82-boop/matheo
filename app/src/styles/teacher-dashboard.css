@@ -3899,6 +3899,81 @@
   color: var(--teacher-muted);
 }
 
+.marking-steps {
+  margin-top: 10px;
+}
+
+.marking-steps h5 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teacher-muted);
+}
+
+.marking-steps__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.marking-step {
+  border: 1px solid var(--teacher-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.marking-step--awarded {
+  border-left: 3px solid #22c55e;
+}
+
+.marking-step--partial {
+  border-left: 3px solid #f59e0b;
+}
+
+.marking-step--deducted,
+.marking-step--missing {
+  border-left: 3px solid #ef4444;
+}
+
+.marking-step__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.marking-step__criterion {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.marking-step__marks {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.marking-step__status {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--teacher-muted);
+}
+
+.marking-step__evidence,
+.marking-step__reason {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.marking-step__evidence {
+  font-style: italic;
+}
+
 @media (max-width: 1080px) {
   .grading-hub__hero {
     flex-direction: column;

@@ -1039,6 +1039,19 @@ export type StudentGradingResult = {
         finalAnswer?: string | null;
         keyIdea?: string | null;
       } | null;
+      stepResults?: Array<{
+        stepId: string;
+        order: number;
+        criterion: string;
+        maxMarks: number;
+        awardedMarks: number;
+        status: 'AWARDED' | 'PARTIAL' | 'DEDUCTED' | 'NOT_ATTEMPTED';
+        evidenceQuote?: string;
+        reason?: string;
+        isSatisfied?: boolean;
+      }>;
+      satisfiedSteps?: string[];
+      missingSteps?: string[];
     }>;
   } | null;
 };

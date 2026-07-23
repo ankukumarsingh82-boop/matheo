@@ -142,6 +142,18 @@ class ConceptualWeakness(BaseModel):
     remediation: str
 
 
+class MarkingStepResult(BaseModel):
+    stepId: str
+    order: int
+    criterion: str
+    maxMarks: float
+    awardedMarks: float
+    status: Literal["AWARDED", "PARTIAL", "DEDUCTED", "NOT_ATTEMPTED"]
+    evidenceQuote: str = ""
+    reason: str = ""
+    isSatisfied: bool = False
+
+
 class EvidenceProcess(BaseModel):
     stepCount: Optional[int] = None
     missingSteps: list[str] = Field(default_factory=list)
@@ -214,6 +226,9 @@ class AiMarkingResult(BaseModel):
     conceptualWeaknesses: list[ConceptualWeakness] = Field(default_factory=list)
     improvementFocus: str = ""
     evidence: Optional[HomeworkEvidenceBlock] = None
+    stepResults: list[MarkingStepResult] = Field(default_factory=list)
+    satisfiedSteps: list[str] = Field(default_factory=list)
+    missingSteps: list[str] = Field(default_factory=list)
 
 
 class MatchedQuestionAnswer(BaseModel):

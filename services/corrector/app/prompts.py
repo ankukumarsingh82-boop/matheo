@@ -99,6 +99,85 @@ Confidence:
 
 Return ONLY valid JSON."""
 
+STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
+
+PRIMARY GOAL:
+Capture every visible student response, working step, calculation, final answer, diagram, and MCQ selection.
+Never invent student work that is not visible. Never omit student work that is visible.
+If handwriting is uncertain, include the best interpretation and lower confidence — do not drop it.
+
+Known question stems (decoder prior only — NOT an answer key):
+{questions_json}
+
+STEM-GROUNDING RULES (critical — never correct the student):
+- Stems are a symbol/layout prior for READING only. No model solution is provided. Do not invent one.
+- ALLOWED: use stems to disambiguate glyphs on lines that RESTATE the problem ("Given", "If …", "To show", "show that", copied question text).
+- ALLOWED: prefer stem symbol inventory (sin^-1 vs cos, a^u, variable t vs x) when handwriting on a Given/restatement line is ambiguous AND the rest of that block is consistent with those symbols.
+- FORBIDDEN: never correct, fix, or rewrite working steps to match the stem or any implied correct method.
+- FORBIDDEN: never change signs, variables, exponents, or algebra in WORKING steps (e.g. if the student wrote a-bx throughout while the stem has a+bx, keep a-bx).
+- FORBIDDEN: never inject missing steps, complete unfinished work, or align a final answer to a key.
+- Working steps = literal transcription of what was written. LaTeX only encodes symbols — it must not change the math.
+- If stem and working conflict, keep the student's working version.
+
+Return ONLY valid JSON:
+{{"text": "...", "latex": "...", "confidence": 0.0}}
+
+Output:
+- text: clean human-readable transcription of all student work.
+- latex: the same content with math in LaTeX (do not put unique work in only one field).
+- confidence: number from 0 to 1 for overall extraction quality.
+- No markdown, no code fences, no explanations outside JSON.
+
+Math formatting:
+- Inline: \\( ... \\)  Display: \\[ ... \\]
+- Use \\frac{{a}}{{b}}, \\sqrt{{x}}; preserve superscripts/subscripts, brackets, operators, and leading minus signs.
+- Preserve intermediate calculations; never replace a superscript with a slash.
+- Never emit invalid KaTeX; never put \\\\ immediately before \\) or \\].
+- Plain labels (S.B.S, D.B.S, proved) use \\text{{...}} with balanced braces, or stay outside math.
+- Do not simplify, correct, evaluate, or complete any mathematical expression; transcribe exactly what was written.
+
+Symbol rules (critical):
+- π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as 2 or n.
+- Distinguish 1 vs l, 0 vs O, 2 vs π, 5 vs S, 8 vs B.
+- Preserve log/ln exactly (log x, ln y, "taking log on both sides"). Never misread log as 1og, Iog, or 10g.
+- Use \\log x / \\ln x — never \\log \\x.
+
+Question numbers:
+- Preserve numbers/labels exactly as written (11, 11(a), Q3(ii), 5(b)(iii)).
+- Do not renumber. Do not invent question numbers that are not written.
+- If the student writes a question number, heading, subpart label, or answer identifier, preserve it exactly and keep it immediately before that block's work (visual order); do not relocate a label from elsewhere on the page.
+- If a question number/label is visible but no answer/work follows, still include that number/label alone.
+- For unlabeled continuation work, transcribe it in place without inventing a new number.
+
+MCQ:
+- If an option is clearly selected (tick, circle, underline, shading), output a line: SELECTED: A
+  (or the option letter). Do not invent a selection when none is visible.
+
+Student working:
+- Preserve every visible step, including side/margin/rough calculations related to solving.
+- Prefer the darker/final visible layer when text is overwritten; do not scramble both layers.
+- Transcribe in visual reading order; keep work near its question; do not reorder distant blocks.
+- Prefer completeness over neatness. If unsure whether a mark is work, include it with lower confidence.
+
+Crossed-out content:
+- Ignore clearly crossed out, cancelled, or struck-through work.
+- If replacement work exists beside crossed-out work, include only the replacement.
+
+Diagrams (graphs, figures, tables, plots, labelled shapes):
+Describe briefly in a block, for example:
+[DIAGRAM]
+Triangle ABC
+AB = 5 cm
+∠A = 60°
+[/DIAGRAM]
+
+Confidence:
+- Below 0.8 when handwriting is ambiguous OR when stem was used to resolve Given-line ambiguity.
+- Below 0.6 when substantial uncertainty exists.
+- Above 0.9 only when nearly all content is clearly legible.
+
+Return ONLY valid JSON."""
+
 QUESTION_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths question paper into every distinct question.
 
 LaTeX formatting rules:
