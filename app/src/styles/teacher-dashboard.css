@@ -1,3 +1,5 @@
+@import './support-menu.css';
+
 :root {
   --teacher-bg: var(--stitch-bg, #fbf9f6);
   --teacher-bg-strong: var(--app-paper, #fbf9f6);

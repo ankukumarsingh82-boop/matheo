@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogOut, Settings } from 'lucide-react';
+import { SupportMenu } from '../support/SupportMenu';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/teacher-dashboard.css';
 
@@ -46,6 +47,10 @@ export default function TeacherShell({
         </div>
         <div className="teacher-minimal-header__title">{title}</div>
         <div className="teacher-minimal-header__actions">
+          <SupportMenu
+            iconSize={18}
+            triggerClassName="teacher-minimal-header__icon-button"
+          />
           {showSettings ? (
             <Link className="teacher-minimal-header__icon-button" to="/app/teacher/settings" aria-label="Settings">
               <Settings size={18} />

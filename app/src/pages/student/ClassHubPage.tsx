@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { HubLayout } from '../../components/student/HubLayout';
+import { SupportCallStrip } from '../../components/support/SupportCallStrip';
 import { fetchStudentClasses } from '../../lib/queries';
 import { buildTeacherClassName } from '../../lib/teacherClassroom';
 
@@ -102,6 +103,7 @@ export default function ClassHubPage() {
   return (
     <HubLayout className="student-hub-page">
       <div className="stitch-page stitch-dashboard-page student-class-hub-page">
+        <SupportCallStrip />
         {classes.isLoading ? (
           <div className="student-class-hub-page__loading" aria-busy="true" aria-label="Loading your classes">
             <div className="student-class-hub-page__skeleton" />

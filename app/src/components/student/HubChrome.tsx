@@ -1,11 +1,10 @@
-import { ArrowLeft, CircleHelp, Flame, Settings } from 'lucide-react';
+import { ArrowLeft, Flame, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { SupportMenu } from '@/components/support/SupportMenu';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe, fetchStreak } from '@/lib/queries';
 import { getFirstName, getInitials } from '@/lib/user-name';
-
-const SUPPORT_EMAIL = 'support@edvera.app';
 
 export function HubChrome() {
   const navigate = useNavigate();
@@ -63,16 +62,7 @@ export function HubChrome() {
         >
           <Settings size={20} />
         </button>
-        <button
-          aria-label="Support"
-          className="student-hub-chrome__icon"
-          onClick={() => {
-            window.location.href = `mailto:${SUPPORT_EMAIL}`;
-          }}
-          type="button"
-        >
-          <CircleHelp size={20} />
-        </button>
+        <SupportMenu triggerClassName="student-hub-chrome__icon" iconSize={20} />
         <button
           aria-label="Open profile"
           className="student-hub-chrome__avatar"

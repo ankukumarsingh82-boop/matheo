@@ -1,8 +1,7 @@
-import { BarChart3, Bot, Calculator, ChevronLeft, CircleHelp, ClipboardList, Home, Library, Settings } from 'lucide-react';
+import { BarChart3, Bot, Calculator, ChevronLeft, ClipboardList, Home, Library, Settings } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { SupportMenu } from '@/components/support/SupportMenu';
 import { cn } from '@/lib/utils';
-
-const SUPPORT_EMAIL = 'support@edvera.app';
 
 type ClassTabId = 'dashboard' | 'homework' | 'corrector' | 'tests' | 'library' | 'solver';
 
@@ -85,16 +84,13 @@ export function ClassSidebar() {
             <Settings size={18} />
             <span>Settings</span>
           </button>
-          <button
-            className="stitch-classic-rail__utility"
-            onClick={() => {
-              window.location.href = `mailto:${SUPPORT_EMAIL}`;
-            }}
-            type="button"
-          >
-            <CircleHelp size={18} />
-            <span>Support</span>
-          </button>
+          <SupportMenu
+            align="start"
+            iconSize={18}
+            label="Support"
+            placement="up"
+            triggerClassName="stitch-classic-rail__utility"
+          />
         </div>
       </aside>
 

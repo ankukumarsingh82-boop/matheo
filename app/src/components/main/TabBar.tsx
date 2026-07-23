@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Bot, Calculator, CircleHelp, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
+import { BarChart3, Bot, Calculator, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { SupportMenu } from '@/components/support/SupportMenu';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
@@ -23,8 +24,6 @@ const baseTabs: Array<{
   { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
   { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
 ];
-
-const SUPPORT_EMAIL = 'support@edvera.app';
 
 function hasStoredGeneratedAssessment() {
   if (typeof window === 'undefined') return false;
@@ -124,16 +123,11 @@ export function TabBar({
             >
               <BellIcon />
             </button>
-            <button
-              aria-label="Help"
-              className="stitch-classic-topbar__icon stitch-classic-topbar__icon--desktop"
-              onClick={() => {
-                window.location.href = `mailto:${SUPPORT_EMAIL}`;
-              }}
-              type="button"
-            >
-              <CircleHelp size={20} />
-            </button>
+            <SupportMenu
+              ariaLabel="Help"
+              iconSize={20}
+              triggerClassName="stitch-classic-topbar__icon stitch-classic-topbar__icon--desktop"
+            />
             <button
               aria-label="Open profile"
               className="stitch-classic-topbar__avatar stitch-classic-topbar__icon--desktop"
@@ -183,16 +177,13 @@ export function TabBar({
               <Settings size={18} />
               <span>Settings</span>
             </button>
-            <button
-              className="stitch-classic-rail__utility"
-              onClick={() => {
-                window.location.href = `mailto:${SUPPORT_EMAIL}`;
-              }}
-              type="button"
-            >
-              <CircleHelp size={18} />
-              <span>Support</span>
-            </button>
+            <SupportMenu
+              align="start"
+              iconSize={18}
+              label="Support"
+              placement="up"
+              triggerClassName="stitch-classic-rail__utility"
+            />
           </div>
         </aside>
 
@@ -270,16 +261,13 @@ export function TabBar({
             <Settings size={16} />
             <span>Settings</span>
           </button>
-          <button
-            className="stitch-rail__utility"
-            onClick={() => {
-              window.location.href = `mailto:${SUPPORT_EMAIL}`;
-            }}
-            type="button"
-          >
-            <CircleHelp size={16} />
-            <span>Support</span>
-          </button>
+          <SupportMenu
+            align="start"
+            iconSize={16}
+            label="Support"
+            placement="up"
+            triggerClassName="stitch-rail__utility"
+          />
         </div>
       </aside>
 

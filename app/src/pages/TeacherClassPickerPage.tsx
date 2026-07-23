@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
+import { SupportCallStrip } from '../components/support/SupportCallStrip';
 import { useAuth } from '../context/AuthContext';
 import { createTeacherClass, fetchTeacherClasses } from '../lib/queries';
 import { buildTeacherClassName, deriveClassIdentity, formatGradeLabel } from '../lib/teacherClassroom';
@@ -70,6 +71,8 @@ export default function TeacherClassPickerPage() {
               : 'Select a class to view student analytics or publish worksheets.'}
           </p>
         </header>
+
+        <SupportCallStrip />
 
         {forceCreate ? (
           <section className="teacher-panel teacher-stack teacher-create-card">
