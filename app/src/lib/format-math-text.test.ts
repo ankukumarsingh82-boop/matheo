@@ -74,7 +74,13 @@ describe('tokenizeMathSegments — nested \\(', () => {
     const src =
       String.raw`\(If \(x < 7\), then\) \qquad \(\( (a) -x < -7\)\)`
     const tokens = tokenizeMathSegments(src)
-    assert.ok(tokens.some((t) => t.startsWith('\\(') && t.includes('x < 7')), tokens)
-    assert.ok(tokens.some((t) => /\\qquad/.test(t) && !t.startsWith('\\(')), tokens)
+    assert.ok(
+      tokens.some((t) => t.startsWith('\\(') && t.includes('x < 7')),
+      `expected nested math token, got ${JSON.stringify(tokens)}`,
+    )
+    assert.ok(
+      tokens.some((t) => /\\qquad/.test(t) && !t.startsWith('\\(')),
+      `expected bare \\qquad token, got ${JSON.stringify(tokens)}`,
+    )
   })
 })
