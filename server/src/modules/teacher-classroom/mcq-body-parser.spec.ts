@@ -1,5 +1,8 @@
 import {
+  ASSERTION_REASON_OPTIONS,
+  applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
+  isAssertionReasonBody,
   isMcqBody,
   parseMcqBody,
   sanitizeMcqFragment,
@@ -174,5 +177,52 @@ describe('mcq-body-parser', () => {
       { key: 'C', text: 'third' },
       { key: 'D', text: 'fourth' },
     ]);
+  });
+
+  it('hardcodes A–D for classic Assertion (A) + Reason (R)', () => {
+    const body =
+      'Assertion (A): For any positive real number x, x + 1/x ≥ 2.\nReason (R): AM ≥ GM.\n(a) Both Assertion (A) and Reason (R) are true, and Reason (R) is the correct explanation of Assertion (A).\n(b) Both Assertion (A) and Reason (R) are true, but Reason (R) is NOT the correct explanation of Assertion (A).';
+    const parsed = parseMcqBody(body);
+    expect(isAssertionReasonBody(body)).toBe(true);
+    expect(parsed?.options).toEqual(ASSERTION_REASON_OPTIONS);
+    expect(parsed!.stem).toContain('Assertion (A)');
+    expect(parsed!.stem).toContain('Reason (R)');
+    expect(parsed!.stem).not.toMatch(/Both Assertion/);
+  });
+
+  it('detects Statement-1 (A) / Statement-2 (R) and hardcodes options', () => {
+    const body =
+      'Statement-1 (A): If a, b are positive real numbers, then a/b + b/a ≥ 2.\nStatement-2 (R): The sum of a positive real number and its reciprocal is always ≥ 2.';
+    const parsed = applyAssertionReasonOptions(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.options).toHaveLength(4);
+    expect(parsed!.options).toEqual(ASSERTION_REASON_OPTIONS);
+    expect(parsed!.stem).toMatch(/Statement-1 \(A\)/i);
+    expect(parsed!.stem).toMatch(/Statement-2 \(R\)/i);
+  });
+
+  it('detects swapped Statement-1 (R) / Statement-2 (A)', () => {
+    const body =
+      'Statement-1 (R): AM ≥ GM.\nStatement-2 (A): For any positive real x, x + 1/x ≥ 2.';
+    expect(isAssertionReasonBody(body)).toBe(true);
+    expect(parseMcqBody(body)?.options).toEqual(ASSERTION_REASON_OPTIONS);
+  });
+
+  it('strips ASSERTION-REASON rubric preamble and keeps statements only', () => {
+    const body =
+      'ASSERTION-REASON BASED MCQs \\qquad (a) Statement – 1 is true, Statement – 2 is true; Statement – 2 is a correct explanation for Statement – 1. \\qquad (b) Statement – 1 is true, Statement – 2 is true; Statement – 2 is not a correct explanation for Statement – 1. \\qquad 21. Statement-1 (A): For any positive real number x, x + 1/x ≥ 2. Statement-2 (R): AM ≥ GM.';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.options).toEqual(ASSERTION_REASON_OPTIONS);
+    expect(parsed!.stem).toMatch(/Statement-1 \(A\)/i);
+    expect(parsed!.stem).toMatch(/Statement-2 \(R\)/i);
+    expect(parsed!.stem).not.toMatch(/ASSERTION-REASON BASED/i);
+    expect(parsed!.stem).not.toMatch(/correct explanation for Statement/i);
+  });
+
+  it('does not treat ordinary MCQ as assertion-reason', () => {
+    const body = 'Pick one (a) 1 \\qquad (b) 0 \\qquad (c) x^2 \\qquad (d) 1';
+    expect(isAssertionReasonBody(body)).toBe(false);
+    expect(parseMcqBody(body)?.options?.[0]).toEqual({ key: 'A', text: '1' });
   });
 });

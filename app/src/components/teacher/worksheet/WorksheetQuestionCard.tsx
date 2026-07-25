@@ -4,6 +4,8 @@ import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
 import AiEditModal from './AiEditModal';
 import {
+  applyAssertionReasonOptions,
+  isAssertionReasonBody,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
@@ -129,6 +131,20 @@ export default function WorksheetQuestionCard({
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { displayBody, displayOptions } = useMemo(() => {
     const stored = content.options ?? [];
+    const assertionReason = applyAssertionReasonOptions(content.body);
+    if (assertionReason) {
+      return {
+        displayBody: stripLeadingQuestionNumber(
+          assertionReason.stem,
+          content.meta.originalQuestionNumber,
+        ),
+        displayOptions: assertionReason.options.map((option) => ({
+          key: option.key,
+          text: option.text,
+        })),
+      };
+    }
+
     const bodyHasQquad = /\\qquad/i.test(content.body);
     const storedDamaged =
       stored.length > 0 &&
@@ -371,12 +387,20 @@ export default function WorksheetQuestionCard({
     'i',
   ).test(displayBody);
 
+  const passage = content.meta.passage?.trim() ?? '';
+  const hideAssertionReasonPassage =
+    Boolean(passage) &&
+    (isAssertionReasonBody(content.body) || isAssertionReasonBody(passage)) &&
+    /ASSERTION[\s\-]*REASON\s+BASED|Both Assertion|Statement\s*[–\-]?\s*1\s+is\s+true|correct\s+explanation/i.test(
+      passage,
+    );
+
   return (
     <>
       <article className="ws-question-card">
-        {showPassage && content.meta.passage ? (
+        {showPassage && passage && !hideAssertionReasonPassage ? (
           <p className="ws-question-card__passage">
-            <MathText text={content.meta.passage} />
+            <MathText text={passage} />
           </p>
         ) : null}
         <div className="ws-question-card__head">

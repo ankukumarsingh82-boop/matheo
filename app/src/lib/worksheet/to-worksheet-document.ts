@@ -2,6 +2,7 @@ import type { WorksheetDraft, WorksheetQuestion } from '../queries';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
 import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
 import {
+  applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
@@ -98,33 +99,40 @@ function questionToSnapshot(
       ? meta.originalQuestionNumber
       : undefined;
 
-  const needsMcqReparse = !options?.length || /\\qquad/i.test(body);
-  if (needsMcqReparse) {
-    const parsedMcq = parseMcqBody(body);
-    if (
-      (parsedMcq?.options.length ?? 0) >= 2 &&
-      !mcqOptionsLookTruncated(parsedMcq!.options)
-    ) {
-      options = parsedMcq!.options;
-      body = parsedMcq!.stem.trim() || body;
-      resolvedQuestionType = 'mcq';
-    } else {
-      const fromBody = parseWorksheetQuestionOptions(null, body, 'mcq', question.kind);
-      const boundary = fromBody?.length
-        ? fromBody
-        : extractMcqOptionsByLabelBoundaries(body);
-      if (mcqBoundaryOptionsAreReliable(boundary, body)) {
-        options = boundary;
-        body = stripMcqOptionsFromPrompt(body, boundary);
-        if (/\\qquad/i.test(body)) {
-          const cut = body.search(/\\qquad/i);
-          body = cut >= 0 ? body.slice(0, cut).trim() : body;
-        }
-        resolvedQuestionType = 'mcq';
-      }
-    }
-  } else if (options && options.length >= 2) {
+  const assertionReason = applyAssertionReasonOptions(body);
+  if (assertionReason) {
+    options = assertionReason.options;
+    body = assertionReason.stem.trim() || body;
     resolvedQuestionType = 'mcq';
+  } else {
+    const needsMcqReparse = !options?.length || /\\qquad/i.test(body);
+    if (needsMcqReparse) {
+      const parsedMcq = parseMcqBody(body);
+      if (
+        (parsedMcq?.options.length ?? 0) >= 2 &&
+        !mcqOptionsLookTruncated(parsedMcq!.options)
+      ) {
+        options = parsedMcq!.options;
+        body = parsedMcq!.stem.trim() || body;
+        resolvedQuestionType = 'mcq';
+      } else {
+        const fromBody = parseWorksheetQuestionOptions(null, body, 'mcq', question.kind);
+        const boundary = fromBody?.length
+          ? fromBody
+          : extractMcqOptionsByLabelBoundaries(body);
+        if (mcqBoundaryOptionsAreReliable(boundary, body)) {
+          options = boundary;
+          body = stripMcqOptionsFromPrompt(body, boundary);
+          if (/\\qquad/i.test(body)) {
+            const cut = body.search(/\\qquad/i);
+            body = cut >= 0 ? body.slice(0, cut).trim() : body;
+          }
+          resolvedQuestionType = 'mcq';
+        }
+      }
+    } else if (options && options.length >= 2) {
+      resolvedQuestionType = 'mcq';
+    }
   }
 
   body = stripLeadingQuestionNumber(body, originalQuestionNumber);

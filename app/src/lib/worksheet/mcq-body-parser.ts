@@ -379,6 +379,9 @@ function parseLabeledMcqBody(content: string): McqParseResult | null {
 export function parseMcqBody(body: string): McqParseResult | null {
   if (!body?.trim()) return null;
 
+  const assertionReason = applyAssertionReasonOptions(body);
+  if (assertionReason) return assertionReason;
+
   const content = unwrapOuterInlineMathIfSingle(body.trim());
   return parseLabeledMcqBody(content) ?? parseUnlabeledQqquadMcq(content);
 }
@@ -462,40 +465,95 @@ export const ASSERTION_REASON_OPTIONS: McqOption[] = [
   },
 ];
 
+const STATEMENT_NUM_RE = /Statement\s*[–\-]?\s*[12]/i;
+const ASSERTION_MARKER_RE = /Assertion\s*\(\s*A\s*\)/i;
+const REASON_MARKER_RE = /Reason\s*\(\s*R\s*\)/i;
+const HAS_A_MARKER_RE = /\(\s*A\s*\)/;
+const HAS_R_MARKER_RE = /\(\s*R\s*\)/;
+const AR_RUBRIC_LINE_RE =
+  /(?:Both\s+Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is\s+true|correct\s+explanation|ASSERTION[\s\-]*REASON\s+BASED)/i;
+
 export function isAssertionReasonBody(body: string): boolean {
   if (!body?.trim()) return false;
-  return /Assertion\s*\(\s*A\s*\)/i.test(body) && /Reason\s*\(\s*R\s*\)/i.test(body);
+  const text = body;
+
+  const classic = ASSERTION_MARKER_RE.test(text) && REASON_MARKER_RE.test(text);
+  if (classic) return true;
+
+  // Statement-1 / Statement-2 with both (A) and (R) — covers swapped labels.
+  if (STATEMENT_NUM_RE.test(text) && HAS_A_MARKER_RE.test(text) && HAS_R_MARKER_RE.test(text)) {
+    return true;
+  }
+
+  // Assertion/Reason language with A and R markers even if wording varies.
+  const hasAssertionWord = /\bAssertion\b/i.test(text);
+  const hasReasonWord = /\bReason\b/i.test(text);
+  if (hasAssertionWord && hasReasonWord && HAS_A_MARKER_RE.test(text) && HAS_R_MARKER_RE.test(text)) {
+    return true;
+  }
+
+  return false;
+}
+
+function looksLikeAssertionReasonRubricFragment(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  if (/^ASSERTION[\s\-]*REASON\s+BASED/i.test(trimmed)) return true;
+  if (AR_RUBRIC_LINE_RE.test(trimmed) && !/Statement\s*[–\-]?\s*[12]\s*\(/i.test(trimmed)) {
+    // Rubric option prose, not the actual Statement-1 (A): … stem.
+    if (/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})/i.test(trimmed)) return true;
+    if (/^(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is)/i.test(trimmed)) {
+      return true;
+    }
+  }
+  return /^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Statement\s*[–\-]?\s*1\s+is|Assertion\s*\(\s*A\s*\)\s+is)/i.test(
+    trimmed,
+  );
 }
 
 export function stripAssertionReasonChoiceLines(body: string): string {
-  const lines = body.split(/\n/);
+  let text = body.replace(/\\qquad+/gi, '\n').replace(/\r\n/g, '\n');
+
+  const lines = text.split(/\n/);
   const kept: string[] = [];
   for (const line of lines) {
     const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (/^ASSERTION[\s\-]*REASON\s+BASED/i.test(trimmed)) continue;
+    if (looksLikeAssertionReasonRubricFragment(trimmed)) continue;
+
     if (/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+/i.test(trimmed)) {
       const withoutLabel = trimmed
         .replace(/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s*/i, '')
         .trim();
-      if (/^(?:Assertion|Reason)\b/i.test(withoutLabel)) {
-        kept.push(line);
+      // Keep labeled Assertion/Reason/Statement lines; drop rubric choices.
+      if (
+        /^(?:Assertion|Reason|Statement)\b/i.test(withoutLabel) &&
+        !/is\s+true|is\s+false|correct\s+explanation/i.test(withoutLabel)
+      ) {
+        kept.push(withoutLabel);
       }
       continue;
     }
-    kept.push(line);
+
+    kept.push(trimmed);
   }
 
   let stem = kept.join('\n').trim();
   stem = stem.replace(
-    /\s+(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is)[\s\S]*$/i,
+    /\s+(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is)[\s\S]*$/i,
     '',
   );
-  return stem.trim();
+  stem = stem.replace(/\s*ASSERTION[\s\-]*REASON\s+BASED[\s\S]*?(?=(?:Statement|Assertion|Reason|\d+[.)]\s)|$)/gi, ' ');
+  return stem.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export function applyAssertionReasonOptions(body: string): McqParseResult | null {
   if (!isAssertionReasonBody(body)) return null;
+  const stem = stripAssertionReasonChoiceLines(body);
+  if (!stem) return null;
   return {
-    stem: stripAssertionReasonChoiceLines(body),
+    stem,
     options: ASSERTION_REASON_OPTIONS.map((option) => ({ ...option })),
   };
 }

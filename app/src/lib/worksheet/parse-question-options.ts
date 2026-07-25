@@ -1,5 +1,6 @@
 import type { WorksheetQuestionOption } from './worksheet-document';
 import {
+  applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
@@ -146,6 +147,9 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 }
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
+  const assertionReason = applyAssertionReasonOptions(body);
+  if (assertionReason) return assertionReason.options;
+
   const parsed = parseMcqBody(body);
   if ((parsed?.options.length ?? 0) >= 2 && !mcqOptionsLookTruncated(parsed!.options)) {
     return parsed!.options;

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
-import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt } from './mcq-body-parser';
+import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions } from './mcq-body-parser';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -233,7 +233,8 @@ export class WorksheetExtractService {
       const rawBody = (item.question ?? '').trim();
       const originalQuestionNumber =
         item.originalQuestionNumber ?? item.questionNumber ?? String(index + 1);
-      const parsedMcq = parseMcqBody(rawBody);
+      const assertionReason = applyAssertionReasonOptions(rawBody);
+      const parsedMcq = assertionReason ?? parseMcqBody(rawBody);
       const boundaryOptions =
         parsedMcq?.options?.length && parsedMcq.options.length >= 2
           ? parsedMcq.options
@@ -242,11 +243,13 @@ export class WorksheetExtractService {
       const questionType = options
         ? 'mcq'
         : (item.questionType ?? this.inferQuestionType(rawBody));
-      const stem = parsedMcq?.stem?.trim()
-        ? parsedMcq.stem
-        : options
-          ? stripMcqOptionsFromPrompt(rawBody, options)
-          : rawBody;
+      const stem = assertionReason?.stem?.trim()
+        ? assertionReason.stem
+        : parsedMcq?.stem?.trim()
+          ? parsedMcq.stem
+          : options
+            ? stripMcqOptionsFromPrompt(rawBody, options)
+            : rawBody;
       const body = stripLeadingQuestionNumber(stem, originalQuestionNumber);
 
       return {
