@@ -1,7 +1,12 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
 import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
-import { extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt } from './mcq-body-parser';
+import {
+  extractMcqOptionsByLabelBoundaries,
+  mcqBoundaryOptionsAreReliable,
+  mcqOptionsLookTruncated,
+  stripMcqOptionsFromPrompt,
+} from './mcq-body-parser';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
 import type {
   WorksheetDocument,
@@ -96,16 +101,19 @@ function questionToSnapshot(
   const needsMcqReparse = !options?.length || /\\qquad/i.test(body);
   if (needsMcqReparse) {
     const parsedMcq = parseMcqBody(body);
-    if (parsedMcq?.options.length) {
-      options = parsedMcq.options;
-      body = parsedMcq.stem.trim() || body;
+    if (
+      (parsedMcq?.options.length ?? 0) >= 2 &&
+      !mcqOptionsLookTruncated(parsedMcq!.options)
+    ) {
+      options = parsedMcq!.options;
+      body = parsedMcq!.stem.trim() || body;
       resolvedQuestionType = 'mcq';
     } else {
       const fromBody = parseWorksheetQuestionOptions(null, body, 'mcq', question.kind);
       const boundary = fromBody?.length
         ? fromBody
         : extractMcqOptionsByLabelBoundaries(body);
-      if (boundary && boundary.length >= 2) {
+      if (mcqBoundaryOptionsAreReliable(boundary, body)) {
         options = boundary;
         body = stripMcqOptionsFromPrompt(body, boundary);
         if (/\\qquad/i.test(body)) {

@@ -1,5 +1,6 @@
 import {
   extractMcqOptionsByLabelBoundaries,
+  mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
   sanitizeMcqFragment,
@@ -148,9 +149,12 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
   const parsed = parseMcqBody(body);
-  if (parsed?.options.length) return parsed.options;
+  if ((parsed?.options.length ?? 0) >= 2 && !mcqOptionsLookTruncated(parsed!.options)) {
+    return parsed!.options;
+  }
 
-  return extractMcqOptionsByLabelBoundaries(body);
+  const boundary = extractMcqOptionsByLabelBoundaries(body);
+  return mcqBoundaryOptionsAreReliable(boundary, body) ? boundary : [];
 }
 
 function stripMcqOptionsFromPrompt(prompt: string, options: WorksheetQuestionOption[]): string {
@@ -216,21 +220,31 @@ export function normalizeQuestionOptionsForStorage(
   kind?: string | null,
 ): { prompt: string; options: { choices: WorksheetQuestionOption[] } | null } {
   const parsedFromBody = parseMcqBody(prompt);
-  const bodyOptions =
-    parsedFromBody?.options?.length
-      ? parsedFromBody.options
-      : extractMcqOptionsByLabelBoundaries(prompt);
-  const isMcq =
-    isMcqQuestionType(questionType, kind)
-    || bodyOptions.length >= 2;
+  const strongParsed =
+    (parsedFromBody?.options?.length ?? 0) >= 2 &&
+    !mcqOptionsLookTruncated(parsedFromBody!.options)
+      ? parsedFromBody!.options
+      : [];
+  const boundaryOptions = extractMcqOptionsByLabelBoundaries(prompt);
+  const reliableBoundary = mcqBoundaryOptionsAreReliable(boundaryOptions, prompt)
+    ? boundaryOptions
+    : [];
+  const bodyOptions = strongParsed.length ? strongParsed : reliableBoundary;
+  const declaredMcq = isMcqQuestionType(questionType, kind);
+  const isMcq = declaredMcq || bodyOptions.length >= 2;
   const parsed = parseWorksheetQuestionOptions(
     options,
     prompt,
     isMcq ? 'mcq' : questionType,
     kind,
-  ) ?? bodyOptions;
+  ) ?? (bodyOptions.length ? bodyOptions : undefined);
 
   if (!parsed?.length || !isMcq) {
+    return { prompt, options: null };
+  }
+
+  // When MCQ was inferred only from body text, require strong parse or reliable boundary.
+  if (!declaredMcq && !strongParsed.length && !mcqBoundaryOptionsAreReliable(parsed, prompt)) {
     return { prompt, options: null };
   }
 

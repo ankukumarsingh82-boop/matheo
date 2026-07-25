@@ -1,6 +1,7 @@
 import type { WorksheetQuestionOption } from './worksheet-document';
 import {
   extractMcqOptionsByLabelBoundaries,
+  mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
   sanitizeMcqFragment,
@@ -146,9 +147,12 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
   const parsed = parseMcqBody(body);
-  if (parsed?.options.length) return parsed.options;
+  if ((parsed?.options.length ?? 0) >= 2 && !mcqOptionsLookTruncated(parsed!.options)) {
+    return parsed!.options;
+  }
 
-  return extractMcqOptionsByLabelBoundaries(body);
+  const boundary = extractMcqOptionsByLabelBoundaries(body);
+  return mcqBoundaryOptionsAreReliable(boundary, body) ? boundary : [];
 }
 
 export function parseWorksheetQuestionOptions(

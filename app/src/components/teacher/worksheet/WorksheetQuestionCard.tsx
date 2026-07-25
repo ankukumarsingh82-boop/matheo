@@ -4,6 +4,7 @@ import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
 import AiEditModal from './AiEditModal';
 import {
+  mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
   sanitizeMcqFragment,
@@ -155,7 +156,7 @@ export default function WorksheetQuestionCard({
       options = stored;
     } else if (parsedFallback?.options?.length) {
       options = parsedFallback.options;
-    } else if (boundaryFallback.length >= 2) {
+    } else if (mcqBoundaryOptionsAreReliable(boundaryFallback, content.body)) {
       options = boundaryFallback;
     } else if (stored.length) {
       options = stored;

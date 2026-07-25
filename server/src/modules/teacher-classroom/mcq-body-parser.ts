@@ -5,10 +5,95 @@ export type McqParseResult = {
   options: McqOption[];
 };
 
-const MCQ_TEXT_LABEL_RE = /\\text\{[a-dA-D]\}/;
-const MCQ_PAREN_LABEL_RE = /\([a-dA-D]\)/gi;
-const MCQ_BARE_LABEL_RE = /\b[a-dA-D]\)/g;
 const STRAY_TEXT_BRACE_RE = /\\text\{([a-dA-D])\}\s*\}/g;
+
+export type AnchoredMcqLabel = {
+  key: string;
+  labelStart: number;
+  textStart: number;
+};
+
+/**
+ * True when `index` starts a real choice label, not algebra/interval debris
+ * like `(x-a)` or `(−∞, a)`.
+ */
+export function isAnchoredMcqLabelIndex(body: string, index: number): boolean {
+  if (index <= 0) return true;
+  const beforeWindow = body.slice(Math.max(0, index - 10), index);
+  // Corrector often wraps choices as \(A) … \) or \((B) … \).
+  if (/\\qquad\s*$/i.test(beforeWindow) || /\\\(\s*$/.test(beforeWindow)) return true;
+  const prev = body[index - 1];
+  if (!/\s/.test(prev)) return false;
+  // Reject interval tails: ", a)" / ", (a)"
+  let i = index - 1;
+  while (i >= 0 && /\s/.test(body[i]!)) i -= 1;
+  if (i >= 0 && body[i] === ',') return false;
+  return true;
+}
+
+/** Collect A–D choice labels that are whitespace / qqquad / start anchored. */
+export function findAnchoredMcqLabels(body: string): AnchoredMcqLabel[] {
+  if (!body) return [];
+  const found: AnchoredMcqLabel[] = [];
+  const seenStarts = new Set<number>();
+
+  const push = (keyRaw: string, labelStart: number, textStart: number) => {
+    const key = keyRaw.toUpperCase();
+    if (!/^[A-D]$/.test(key)) return;
+    if (!isAnchoredMcqLabelIndex(body, labelStart)) return;
+    if (seenStarts.has(labelStart)) return;
+    seenStarts.add(labelStart);
+    found.push({ key, labelStart, textStart });
+  };
+
+  let match: RegExpExecArray | null;
+  const parenRe = /\(([A-Da-d])\)\s*/g;
+  while ((match = parenRe.exec(body)) !== null) {
+    push(match[1], match.index, match.index + match[0].length);
+  }
+
+  const textRe = /\\text\{([A-Da-d])\}\s*/g;
+  while ((match = textRe.exec(body)) !== null) {
+    push(match[1], match.index, match.index + match[0].length);
+  }
+
+  const bareRe = /([A-Da-d])[.)]\s*/g;
+  while ((match = bareRe.exec(body)) !== null) {
+    // Skip the letter inside a real `(a)` form (already counted).
+    // Keep `\(A)` where '(' is an inline-math delimiter.
+    if (match.index > 0 && body[match.index - 1] === '(') {
+      const isMathOpen = match.index >= 2 && body[match.index - 2] === '\\';
+      if (!isMathOpen) continue;
+    }
+    push(match[1], match.index, match.index + match[0].length);
+  }
+
+  found.sort((a, b) => a.labelStart - b.labelStart);
+  return found;
+}
+
+export function bodyHasAnchoredMcqLabels(body: string, min = 2): boolean {
+  return findAnchoredMcqLabels(body).length >= min;
+}
+
+/** Prove/show/verify stems without real MCQ structure should never promote to MCQ. */
+export function bodyLooksLikeNonMcqProveStem(body: string): boolean {
+  if (!/\b(?:prove|show|verify)\s+that\b/i.test(body)) return false;
+  if (/\\qquad/i.test(body)) return false;
+  if (bodyHasAnchoredMcqLabels(body, 2)) return false;
+  return true;
+}
+
+/** Boundary / fallback options safe to treat as real MCQ choices. */
+export function mcqBoundaryOptionsAreReliable(
+  options: McqOption[] | null | undefined,
+  body?: string,
+): boolean {
+  if (!options || options.length < 2) return false;
+  if (mcqOptionsLookTruncated(options)) return false;
+  if (body && bodyLooksLikeNonMcqProveStem(body)) return false;
+  return true;
+}
 
 function repairStrayTextBraces(text: string): string {
   return text.replace(STRAY_TEXT_BRACE_RE, (_match, inner: string) => `\\text{${inner}}`);
@@ -76,11 +161,7 @@ function sanitizeMcqOption(option: McqOption): McqOption {
 }
 
 function looksLikeMcqRow(content: string): boolean {
-  if (MCQ_TEXT_LABEL_RE.test(content)) return true;
-  const parenLabels = content.match(MCQ_PAREN_LABEL_RE) ?? [];
-  if (parenLabels.length >= 2) return true;
-  const bareLabels = content.match(MCQ_BARE_LABEL_RE) ?? [];
-  return bareLabels.length >= 2;
+  return bodyHasAnchoredMcqLabels(content, 2);
 }
 
 function splitMcqParts(content: string): string[] | null {
@@ -364,49 +445,27 @@ export function stripMcqOptionsFromPrompt(
 }
 
 /** Split on (a)/(b)/(c)/(d) (or A./A)) boundaries so nested intervals like (-7, 11) stay intact. */
+/** Split on anchored (a)/(b)/(c)/(d) (or A./A)) boundaries; ignores algebra like (x-a). */
 export function extractMcqOptionsByLabelBoundaries(body: string): McqOption[] {
   if (!body?.trim()) return [];
 
-  const collect = (labelRe: RegExp): McqOption[] => {
-    const matches: Array<{ key: string; labelStart: number; textStart: number }> = [];
-    const re = new RegExp(labelRe.source, labelRe.flags.includes('g') ? labelRe.flags : `${labelRe.flags}g`);
-    let match: RegExpExecArray | null;
-    while ((match = re.exec(body)) !== null) {
-      const key = String(match[1] ?? '').toUpperCase();
-      if (!/^[A-D]$/.test(key)) continue;
-      matches.push({
-        key,
-        labelStart: match.index,
-        textStart: match.index + match[0].length,
-      });
-    }
-    if (matches.length < 2) return [];
+  const matches = findAnchoredMcqLabels(body);
+  if (matches.length < 2) return [];
 
-    const options: McqOption[] = [];
-    for (let index = 0; index < matches.length; index += 1) {
-      const end = index + 1 < matches.length ? matches[index + 1].labelStart : body.length;
-      const text = sanitizeMcqFragment(
-        body.slice(matches[index].textStart, end).replace(/\s+/g, ' '),
-      ).slice(0, 500);
-      if (!text) continue;
-      if (options.some((option) => option.key === matches[index].key)) continue;
-      options.push({ key: matches[index].key, text });
-    }
-    return options.slice(0, 4);
-  };
-
-  const paren = collect(/\(([A-Da-d])\)\s*/g);
-  if (paren.length >= 2) {
-    return paren.map((option) => ({
-      ...option,
-      text: sanitizeMcqFragment(option.text.replace(/\\qquad.*/i, '').trim()),
-    }));
+  const options: McqOption[] = [];
+  for (let index = 0; index < matches.length; index += 1) {
+    const end = index + 1 < matches.length ? matches[index + 1].labelStart : body.length;
+    const text = sanitizeMcqFragment(
+      body.slice(matches[index].textStart, end).replace(/\s+/g, ' '),
+    ).slice(0, 500);
+    if (!text) continue;
+    if (options.some((option) => option.key === matches[index].key)) continue;
+    options.push({
+      key: matches[index].key,
+      text: sanitizeMcqFragment(text.replace(/\\qquad.*/i, '').trim()),
+    });
   }
-
-  const lineStart = collect(/(?:^|\n)\s*([A-Da-d])[.)]\s*/g);
-  if (lineStart.length >= 2) return lineStart;
-
-  return collect(/\b([A-Da-d])[.)]\s*/g);
+  return options.slice(0, 4);
 }
 
 export function optionTextLooksTruncated(text: string): boolean {
@@ -414,9 +473,14 @@ export function optionTextLooksTruncated(text: string): boolean {
   if (!trimmed) return true;
   if (/[∈∉⊂⊆⊃⊇=<>≤≥+\-*/^\\]\s*$/.test(trimmed)) return true;
 
+  // Half-open intervals like (-7, 11] / [-7, 11) are valid set notation.
+  const forBalance = trimmed
+    .replace(/\([^()[\]]*\]/g, 'OK')
+    .replace(/\[[^()[\]]*\)/g, 'OK');
+
   let paren = 0;
   let bracket = 0;
-  for (const ch of trimmed) {
+  for (const ch of forBalance) {
     if (ch === '(') paren += 1;
     else if (ch === ')') paren -= 1;
     else if (ch === '[') bracket += 1;

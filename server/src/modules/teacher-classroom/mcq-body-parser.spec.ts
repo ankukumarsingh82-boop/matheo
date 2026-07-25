@@ -1,9 +1,9 @@
 import {
+  extractMcqOptionsByLabelBoundaries,
   isMcqBody,
   parseMcqBody,
   sanitizeMcqFragment,
   stripLeadingQuestionNumber,
-  stripMcqOptionsFromPrompt,
 } from './mcq-body-parser';
 
 describe('mcq-body-parser', () => {
@@ -143,6 +143,36 @@ describe('mcq-body-parser', () => {
       { key: 'B', text: '-x \\le -7' },
       { key: 'C', text: '-x > -7' },
       { key: 'D', text: '-x \\ge -7' },
+    ]);
+  });
+
+  it('does not treat algebra (x-a)/(y-b) prove stems as MCQ (Q6 regression)', () => {
+    const body =
+      'If \\((x-a)^{2}+(y-b)^{2}=c^{2}\\) then prove that \\(\\displaystyle\\frac{[1+(dy/dx)^{2}]^{3/2}}{d^{2}y/dx^{2}}\\) is constant & independent of a & b';
+    expect(parseMcqBody(body)).toBeNull();
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
+    expect(isMcqBody(body)).toBe(false);
+  });
+
+  it('parses unlabeled interval MCQ without treating , a) as labels (Q5 regression)', () => {
+    const body =
+      'If x and a are real numbers such that a > 0 and |x| > a, then \\qquad x \\in (-\\infty, a) \\qquad x \\in [-\\infty, a) \\qquad x \\in (-a, a) \\qquad x \\in (-\\infty, -a) \\cup (a, \\infty)';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toMatch(/then/i);
+    expect(parsed!.options).toHaveLength(4);
+    expect(parsed!.options.map((option) => option.key)).toEqual(['A', 'B', 'C', 'D']);
+    expect(parsed!.options[0].text).toContain('\\in');
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
+  });
+
+  it('still extracts newline bare A)/B) choice labels', () => {
+    const body = 'Choose:\nA) first\nB) second\nC) third\nD) fourth';
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([
+      { key: 'A', text: 'first' },
+      { key: 'B', text: 'second' },
+      { key: 'C', text: 'third' },
+      { key: 'D', text: 'fourth' },
     ]);
   });
 });
