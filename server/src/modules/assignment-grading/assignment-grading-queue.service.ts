@@ -18,9 +18,9 @@ export class AssignmentGradingQueueService {
   private readonly inlineGrading =
     process.env.INLINE_ASSIGNMENT_GRADING === 'true' || process.env.REDIS_MOCK === 'true';
   /** Cap parallel inline grading (REDIS_MOCK / INLINE) so AOAI is not slammed. */
-  private readonly inlineConcurrency = Math.max(
-    1,
-    Number(process.env.ASSIGNMENT_GRADING_CONCURRENCY ?? 1) || 1,
+  private readonly inlineConcurrency = Math.min(
+    5,
+    Math.max(1, Number(process.env.ASSIGNMENT_GRADING_CONCURRENCY ?? 2) || 2),
   );
   private inlineActive = 0;
   private readonly inlineWaiters: Array<() => void> = [];

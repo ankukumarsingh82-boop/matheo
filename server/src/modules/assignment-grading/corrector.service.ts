@@ -150,7 +150,8 @@ export class CorrectorService {
 
   private stageTimeoutMs(): number {
     const configured = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
-    const stageCap = this.config.get<number>('corrector.stageTimeoutMs') ?? 230_000;
+    // Default stage cap must cover batched extract (4× LLM) + OCR under Azure lag.
+    const stageCap = this.config.get<number>('corrector.stageTimeoutMs') ?? 600_000;
     return Math.min(configured, stageCap);
   }
 
@@ -428,6 +429,18 @@ export class CorrectorService {
     setup: CorrectorGradingSetup,
     ocrText: string,
   ): Promise<{ items: unknown[]; slices: Record<string, string>; telemetry?: ExtractionTelemetry }> {
+    // Pairing-only payload — never ship base64 diagram refs / solutions to extract.
+    // Large multimodal setups have OOMed Nest while waiting on this stage.
+    const extractSetup = {
+      questions: (setup.questions ?? []).map((q) => ({
+        questionNumber: q.questionNumber,
+        questionLabel: q.questionLabel,
+        question: q.question,
+        confidence: q.confidence,
+        ...(q.passage != null ? { passage: q.passage } : {}),
+      })),
+      marks: setup.marks ?? [],
+    };
     const payload = await this.postJson<{
       items?: unknown[];
       slices?: Record<string, string>;
@@ -435,7 +448,7 @@ export class CorrectorService {
       error?: string;
     }>(
       '/corrector/homework/extract',
-      JSON.stringify({ setup, ocrText }),
+      JSON.stringify({ setup: extractSetup, ocrText }),
       { contentType: 'application/json' },
     );
     if (!payload.items?.length) {

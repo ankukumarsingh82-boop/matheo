@@ -2,6 +2,7 @@ import type { WorksheetQuestionOption } from './worksheet-document';
 import {
   applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
+  latexFragmentLooksDamaged,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
@@ -207,7 +208,9 @@ export function parseWorksheetQuestionOptions(
 function optionsLookDelimiterDamaged(options: WorksheetQuestionOption[]): boolean {
   return options.some((option) => {
     const text = option.text.trim();
-    return /^\\[\s(]/.test(text) || /\\[()]/.test(text);
+    if (/^\\[\s(]/.test(text) || /\\[()]/.test(text)) return true;
+    // Leading `}` / unbalanced braces make KaTeX reject the whole option.
+    return latexFragmentLooksDamaged(text);
   });
 }
 

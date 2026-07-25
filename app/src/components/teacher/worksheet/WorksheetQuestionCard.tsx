@@ -6,10 +6,12 @@ import AiEditModal from './AiEditModal';
 import {
   applyAssertionReasonOptions,
   isAssertionReasonBody,
+  latexFragmentLooksDamaged,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
   sanitizeMcqFragment,
+  sanitizeMcqStem,
   stripLeadingQuestionNumber,
   stripMcqOptionsFromPrompt,
 } from '../../../lib/worksheet/mcq-body-parser';
@@ -149,7 +151,13 @@ export default function WorksheetQuestionCard({
     const storedDamaged =
       stored.length > 0 &&
       (mcqOptionsLookTruncated(stored) ||
-        stored.some((option) => /^\\[\s(]/.test(option.text.trim()) || /\\[()]/.test(option.text)));
+        stored.some(
+          (option) =>
+            /^\\[\s(]/.test(option.text.trim()) ||
+            /\\[()]/.test(option.text) ||
+            // Legacy rows stored as `} -x \le -7` must be re-derived from body.
+            latexFragmentLooksDamaged(option.text),
+        ));
 
     const parsedFallback =
       !stored.length || bodyHasQquad || storedDamaged
@@ -203,12 +211,12 @@ export default function WorksheetQuestionCard({
           bodyCandidate = content.body.slice(0, cut).trim() || bodyCandidate;
         }
       }
-      bodyCandidate = sanitizeMcqFragment(bodyCandidate);
+      bodyCandidate = sanitizeMcqStem(bodyCandidate);
     }
 
     return {
       displayBody: stripLeadingQuestionNumber(
-        bodyCandidate,
+        sanitizeMcqStem(bodyCandidate),
         content.meta.originalQuestionNumber,
       ),
       displayOptions: sanitizedOptions,

@@ -12,8 +12,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from app.auth import BasicAuthMiddleware
-from app.llm import settings
+from app.answer_extractor import EXTRACT_CONCURRENCY
+from app.llm import GRADING_MAX_CHAT_LLM_CALLS, chat_llm_budget, settings
+from app.ocr import OCR_CONCURRENCY
 from app.pipeline import (
+    MARKING_CONCURRENCY,
     run_homework_extract_stage,
     run_homework_mark_stage,
     run_homework_ocr_stage,
@@ -26,6 +29,14 @@ from app.utils import validate_question_only_setup
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+logger.info(
+    "corrector concurrency: OCR=%s MARKING=%s EXTRACT=%s chat_llm_budget=%s",
+    OCR_CONCURRENCY,
+    MARKING_CONCURRENCY,
+    EXTRACT_CONCURRENCY,
+    GRADING_MAX_CHAT_LLM_CALLS,
+)
 
 app = FastAPI(title="AI Math Corrector", version="3.0.0")
 
@@ -334,7 +345,8 @@ async def homework_extract(request: Request):
 
     try:
         async with asyncio.timeout(timeout_seconds):
-            answers, slices, telemetry = await run_homework_extract_stage(setup, ocr_text)
+            with chat_llm_budget():
+                answers, slices, telemetry = await run_homework_extract_stage(setup, ocr_text)
         return {
             "items": [item.model_dump() for item in answers],
             "slices": slices,
@@ -406,14 +418,15 @@ async def homework_mark(request: Request):
             ) + "\n"
 
             async with asyncio.timeout(timeout_seconds):
-                async for line in run_homework_mark_stage(
-                    setup,
-                    items,
-                    slices,
-                    candidate_id,
-                    candidate_name,
-                ):
-                    yield line
+                with chat_llm_budget():
+                    async for line in run_homework_mark_stage(
+                        setup,
+                        items,
+                        slices,
+                        candidate_id,
+                        candidate_name,
+                    ):
+                        yield line
         except TimeoutError:
             yield (
                 '{"type":"error","message":"Marking timed out. Try again in a moment."}\n'

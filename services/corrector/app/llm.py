@@ -5,13 +5,17 @@ import json
 import logging
 import os
 import re
-from typing import Any, Sequence, TypeVar
+import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Iterator, Sequence, TypeVar
 
 from langchain_core.messages import HumanMessage
 from langchain_openai import AzureChatOpenAI
 from pydantic import AliasChoices, BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.concurrency_limits import clamp_int
 from app.trace import get_trace_label, write_trace
 
 logger = logging.getLogger(__name__)
@@ -19,14 +23,101 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 REASONING_MODEL_PREFIXES = ("gpt-5", "o1", "o3", "o4")
+# Azure TPM limits often need tens of seconds to recover — short 2s/4s waits
+# burned the attempt budget and surfaced as "Failed to get structured output".
+# Per HTTP request: keep total wall time short so Nest/fetch does not abort.
+# Nest owns the longer cool-down between full pipeline retries.
 MARKING_LLM_MAX_ATTEMPTS = max(1, int(os.getenv("MARKING_LLM_MAX_ATTEMPTS", "3")))
-MARKING_LLM_RETRY_BASE_DELAY_S = 2.0
-RATE_LIMIT_MARKERS = ("429", "rate limit", "too many requests", "too_many_requests")
+MARKING_LLM_RETRY_BASE_DELAY_S = float(os.getenv("MARKING_LLM_RETRY_BASE_DELAY_S", "15"))
+MARKING_LLM_RETRY_MAX_DELAY_S = float(os.getenv("MARKING_LLM_RETRY_MAX_DELAY_S", "45"))
+GRADING_MAX_CHAT_LLM_CALLS = clamp_int("GRADING_MAX_CHAT_LLM_CALLS", default=150, lo=1, hi=200)
+RATE_LIMIT_MARKERS = ("429", "rate limit", "too many requests", "too_many_requests", "rate_limit_exceeded")
 
 
-def _is_rate_limit_error(exc: Exception) -> bool:
+class _ChatLlmBudget:
+    """Mutable shared budget; ContextVar copies keep the same object across Tasks."""
+
+    __slots__ = ("remaining", "_lock")
+
+    def __init__(self, remaining: int) -> None:
+        self.remaining = remaining
+        self._lock = threading.Lock()
+
+    def consume(self) -> None:
+        with self._lock:
+            if self.remaining <= 0:
+                raise RuntimeError(
+                    f"Grading chat LLM call budget exceeded (limit={GRADING_MAX_CHAT_LLM_CALLS}). "
+                    "Aborting to prevent runaway cost."
+                )
+            self.remaining -= 1
+
+
+# None = no budget (worksheet extract, solve, etc.).
+_chat_llm_budget: ContextVar[_ChatLlmBudget | None] = ContextVar(
+    "chat_llm_budget",
+    default=None,
+)
+
+
+@contextmanager
+def chat_llm_budget(max_calls: int | None = None) -> Iterator[None]:
+    """Bound chat ``structured()`` invocations for one homework extract/mark request."""
+    limit = GRADING_MAX_CHAT_LLM_CALLS if max_calls is None else min(200, max(1, int(max_calls)))
+    token = _chat_llm_budget.set(_ChatLlmBudget(limit))
+    try:
+        yield
+    finally:
+        _chat_llm_budget.reset(token)
+
+
+def _consume_chat_llm_budget() -> None:
+    budget = _chat_llm_budget.get()
+    if budget is None:
+        return
+    budget.consume()
+
+
+def _is_rate_limit_error(exc: BaseException) -> bool:
     message = str(exc).lower()
-    return any(marker in message for marker in RATE_LIMIT_MARKERS)
+    if any(marker in message for marker in RATE_LIMIT_MARKERS):
+        return True
+    # Walk the exception chain — LangChain wraps openai.RateLimitError.
+    cause = exc.__cause__ or getattr(exc, "__context__", None)
+    return _is_rate_limit_error(cause) if isinstance(cause, BaseException) else False
+
+
+def _retry_after_seconds(exc: BaseException) -> float | None:
+    """Prefer Azure/OpenAI Retry-After when present; else parse the message."""
+    current: BaseException | None = exc
+    seen: set[int] = set()
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        response = getattr(current, "response", None)
+        headers = getattr(response, "headers", None) if response is not None else None
+        if headers is not None and hasattr(headers, "get"):
+            raw = headers.get("retry-after") or headers.get("Retry-After")
+            if raw is not None:
+                try:
+                    return max(0.0, float(raw))
+                except (TypeError, ValueError):
+                    pass
+        match = re.search(r"retry after (\d+(?:\.\d+)?)\s*seconds?", str(current), re.I)
+        if match:
+            return float(match.group(1))
+        current = current.__cause__ or getattr(current, "__context__", None)
+    return None
+
+
+def _rate_limit_delay(exc: BaseException, attempt: int) -> float:
+    hinted = _retry_after_seconds(exc)
+    if hinted is not None and hinted > 0:
+        return min(
+            MARKING_LLM_RETRY_MAX_DELAY_S,
+            max(hinted, MARKING_LLM_RETRY_BASE_DELAY_S),
+        )
+    exponential = MARKING_LLM_RETRY_BASE_DELAY_S * (2**attempt)
+    return min(MARKING_LLM_RETRY_MAX_DELAY_S, exponential)
 
 
 class Settings(BaseSettings):
@@ -90,6 +181,9 @@ def get_chat_llm() -> AzureChatOpenAI:
             "api_version": settings.azure_openai_api_version,
             "azure_endpoint": _resolved_azure_endpoint(),
             "api_key": settings.azure_openai_api_key,
+            # Own rate-limit backoff in structured(); SDK micro-retries burn the
+            # TPM window and make our attempt budget expire in seconds.
+            "max_retries": 0,
         }
         if not _is_reasoning_model(settings.azure_openai_deployment):
             kwargs["temperature"] = 0
@@ -127,6 +221,7 @@ async def structured(
     Optional `images` entries are `{mimeType, dataBase64, label?}` and are attached as
     multimodal image_url parts so marking can see teacher diagram references.
     """
+    _consume_chat_llm_budget()
     llm = get_chat_llm()
     last_error: Exception | None = None
     max_attempts = max(retries + 1, MARKING_LLM_MAX_ATTEMPTS)
@@ -161,7 +256,7 @@ async def structured(
         except Exception as exc:
             last_error = exc
             if _is_rate_limit_error(exc) and attempt < max_attempts - 1:
-                delay = MARKING_LLM_RETRY_BASE_DELAY_S * (2**attempt)
+                delay = _rate_limit_delay(exc, attempt)
                 logger.warning(
                     "Marking LLM rate limited (attempt %s/%s), retrying in %.1fs",
                     attempt + 1,
@@ -185,7 +280,7 @@ async def structured(
             except Exception as fallback_exc:
                 last_error = fallback_exc
                 if _is_rate_limit_error(fallback_exc) and attempt < max_attempts - 1:
-                    delay = MARKING_LLM_RETRY_BASE_DELAY_S * (2**attempt)
+                    delay = _rate_limit_delay(fallback_exc, attempt)
                     logger.warning(
                         "Marking LLM rate limited on JSON fallback (attempt %s/%s), retrying in %.1fs",
                         attempt + 1,
@@ -198,7 +293,14 @@ async def structured(
                     break
                 logger.warning("JSON fallback attempt %s failed: %s", attempt + 1, fallback_exc)
 
-    raise RuntimeError(f"Failed to get structured output after {max_attempts} attempts") from last_error
+    detail = str(last_error).strip() if last_error else "unknown error"
+    if last_error is not None and _is_rate_limit_error(last_error):
+        raise RuntimeError(
+            f"Marking LLM rate limited after {max_attempts} attempts: {detail}"
+        ) from last_error
+    raise RuntimeError(
+        f"Failed to get structured output after {max_attempts} attempts: {detail}"
+    ) from last_error
 
 
 def get_ocr_config() -> dict[str, str | int]:

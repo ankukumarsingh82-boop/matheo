@@ -174,6 +174,8 @@ jobs:
             "CORRECTOR_TIMEOUT_MS=600000"
             "CORRECTOR_STAGE_TIMEOUT_MS=230000"
             "INLINE_ASSIGNMENT_GRADING=true"
+            "ASSIGNMENT_GRADING_CONCURRENCY=2"
+            "GRADING_RECOVERY_CONCURRENCY=2"
             "REDIS_CLUSTER=true"
             "APPINSIGHTS_SAMPLING_PCT=10"
           )
@@ -389,7 +391,11 @@ jobs:
               MATH_OCR_AZURE_API_VERSION=preview \
               MATH_OCR_TIMEOUT_MS=600000 \
               CORRECTOR_TIMEOUT_MS=600000 \
-              MARKING_CONCURRENCY=3
+              MARKING_CONCURRENCY=24 \
+              OCR_CONCURRENCY=10 \
+              ANSWER_EXTRACT_CONCURRENCY=8 \
+              ANSWER_EXTRACT_BATCH_PAUSE_S=0 \
+              GRADING_MAX_CHAT_LLM_CALLS=150
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'

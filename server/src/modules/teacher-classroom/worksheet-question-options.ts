@@ -1,12 +1,15 @@
 import {
   applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
+  latexFragmentLooksDamaged,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
   parseMcqBody,
   sanitizeMcqFragment,
+  sanitizeMcqStem,
   stripMcqOptionsFromPrompt as stripMcqOptionsFromPromptShared,
 } from './mcq-body-parser';
+import { gateQuestionLatex } from './latex-render-gate';
 
 export type WorksheetQuestionOption = { key: string; text: string };
 
@@ -168,7 +171,9 @@ function stripMcqOptionsFromPrompt(prompt: string, options: WorksheetQuestionOpt
 function optionsLookDelimiterDamaged(options: WorksheetQuestionOption[]): boolean {
   return options.some((option) => {
     const text = option.text.trim();
-    return /^\\[\s(]/.test(text) || /\\[()]/.test(text);
+    if (/^\\[\s(]/.test(text) || /\\[()]/.test(text)) return true;
+    // Leading `}` / unbalanced braces make KaTeX reject the whole option.
+    return latexFragmentLooksDamaged(text);
   });
 }
 
@@ -270,9 +275,16 @@ export function normalizeQuestionOptionsForStorage(
     text: sanitizeMcqFragment(option.text),
   }));
 
+  // Gate the save/edit path too, so hand-edited or re-imported LaTeX cannot
+  // persist in a state the teacher card would render as raw TeX.
+  const gated = gateQuestionLatex(
+    sanitizeMcqStem(stripMcqOptionsFromPrompt(prompt, choices)),
+    choices,
+  );
+
   return {
-    prompt: stripMcqOptionsFromPrompt(prompt, choices),
-    options: { choices },
+    prompt: gated.body,
+    options: { choices: gated.options?.length ? gated.options : choices },
   };
 }
 

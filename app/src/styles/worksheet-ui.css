@@ -1,5 +1,13 @@
 /* Worksheet detail view — reference Vedora layout (scoped BEM) */
 
+/* Math that KaTeX could not render degrades to Unicode symbols; keep it
+   indistinguishable from surrounding prose rather than looking like an error. */
+.math-text__fallback {
+  color: inherit;
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
 .ws-detail {
   display: flex;
   flex-direction: column;

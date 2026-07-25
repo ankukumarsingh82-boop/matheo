@@ -10,7 +10,13 @@ import {
   type SolveAssignmentPayload,
 } from './corrector.service';
 
-@Processor(ASSIGNMENT_GRADING_QUEUE, { concurrency: Number(process.env.ASSIGNMENT_GRADING_CONCURRENCY ?? 2) })
+function gradingWorkerConcurrency(): number {
+  const raw = Number(process.env.ASSIGNMENT_GRADING_CONCURRENCY ?? 2);
+  if (!Number.isFinite(raw)) return 2;
+  return Math.min(5, Math.max(1, raw));
+}
+
+@Processor(ASSIGNMENT_GRADING_QUEUE, { concurrency: gradingWorkerConcurrency() })
 export class AssignmentGradingProcessor extends WorkerHost {
   private readonly logger = new Logger(AssignmentGradingProcessor.name);
 

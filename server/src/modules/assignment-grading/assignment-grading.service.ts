@@ -607,7 +607,12 @@ export class AssignmentGradingService {
         where: { id: submission.id },
         data: {
           gradingStatus: AssignmentGradingStatus.FAILED,
-          gradingProgress: Prisma.JsonNull,
+          // Keep the last stage so the UI highlights where grading stopped
+          // instead of jumping to "Preparing your graded report".
+          gradingProgress: {
+            ...latestProgress,
+            label: latestProgress.label || 'Grading could not finish',
+          } as unknown as Prisma.InputJsonValue,
           gradingSummary: failedSummary as unknown as Prisma.InputJsonValue,
         },
       });
@@ -641,6 +646,11 @@ export class AssignmentGradingService {
       || message.includes('econnreset')
       || message.includes('503')
       || message.includes('504')
+      || message.includes('429')
+      || message.includes('rate limit')
+      || message.includes('rate_limit')
+      || message.includes('too many requests')
+      || message.includes('marking llm rate limited')
     );
   }
 
@@ -667,18 +677,32 @@ export class AssignmentGradingService {
     input: Parameters<CorrectorService['markCandidate']>[0],
     options: Parameters<CorrectorService['markCandidate']>[1],
   ) {
-    try {
-      return await this.corrector.markCandidate(input, options);
-    } catch (error) {
-      if (!this.isTransientGradingError(error)) throw error;
-      this.logger.warn(
-        `Transient corrector failure for ${input.candidateId}, retrying once: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      return this.corrector.markCandidate(input, options);
+    const maxAttempts = 3;
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        return await this.corrector.markCandidate(input, options);
+      } catch (error) {
+        lastError = error;
+        if (!this.isTransientGradingError(error) || attempt >= maxAttempts) {
+          throw error;
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        const rateLimited = /rate limit|rate_limit|too many requests|429/i.test(message);
+        const connectionDropped = /fetch failed|econnreset|aborted|timed out|timeout/i.test(
+          message,
+        );
+        // Long cool-down between full pipeline retries — in-request LLM backoff
+        // is intentionally short so the HTTP call does not get aborted.
+        const delayMs = rateLimited || connectionDropped ? 90_000 : 5_000;
+        this.logger.warn(
+          `Transient corrector failure for ${input.candidateId} `
+          + `(attempt ${attempt}/${maxAttempts}), retrying in ${delayMs}ms: ${message}`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
     }
+    throw lastError;
   }
 
   private async loadSubmissionFiles(

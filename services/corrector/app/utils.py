@@ -49,8 +49,14 @@ _BARE_FRAC_RE = re.compile(
     r"([^\s/]+(?:\+[^\s/]+)*)\s*/\s*([^\s/]+(?:\+[^\s/]+)*)",
 )
 _STRAY_TEXT_BRACE_RE = re.compile(r"\\text\{([^{}]*)\}\s*\}")
+# Same OCR artefact, but the label span closes before the stray brace:
+# `\(\text{a}\) } -x \le -7`.
+_STRAY_BRACE_AFTER_CLOSE_RE = re.compile(r"(\\text\{[^{}]*\}\s*\\\))\s*\}")
 _MCQ_TEXT_LABEL_RE = re.compile(r"\\text\{[a-dA-D]\}")
 _MCQ_PAREN_LABEL_RE = re.compile(r"\([a-dA-D]\)")
+_LEADING_STRAY_BRACE_RE = re.compile(r"^\s*\\?\}\s*")
+_TRAILING_OPEN_TEXT_RE = re.compile(r"\s*\\text\{[^{}]*$")
+_TRAILING_OPEN_MATH_RE = re.compile(r"\s*\\\($")
 # The variable letter must not start a longer word, otherwise prose such as
 # "second attempt" is mangled into "\sec ond attempt".
 _BARE_TRIG_RE = re.compile(
@@ -539,26 +545,106 @@ def _repair_stray_text_braces(text: str) -> tuple[str, bool]:
     if not text:
         return text, False
     result, count = _STRAY_TEXT_BRACE_RE.subn(r"\\text{\1}", text)
-    return result, count > 0
+    result, closed_count = _STRAY_BRACE_AFTER_CLOSE_RE.subn(r"\1", result)
+    return result, count + closed_count > 0
+
+
+def _outer_inline_math_spans_whole(text: str) -> bool:
+    """True when the leading \\( is closed by the final \\)."""
+    if not (text.startswith(r"\(") and text.endswith(r"\)")):
+        return False
+    depth = 0
+    index = 0
+    while index < len(text):
+        if text.startswith(r"\(", index):
+            depth += 1
+            index += 2
+            continue
+        if text.startswith(r"\)", index):
+            depth -= 1
+            index += 2
+            if depth == 0:
+                # Closed before the end means a sibling span follows.
+                return index == len(text)
+            if depth < 0:
+                return False
+            continue
+        index += 1
+    return False
 
 
 def _flatten_nested_inline_math(part: str) -> str:
-    """Peel repeated outer \\( ... \\) wrappers until stable."""
+    """Peel repeated outer \\( ... \\) wrappers until stable.
+
+    Depth-aware: peeling `\\(a\\) \\qquad \\(b\\)` would steal the closer that
+    belongs to the first option and leave the rest unrenderable.
+    """
     trimmed = part.strip()
     for _ in range(6):
-        if trimmed.startswith(r"\(") and trimmed.endswith(r"\)"):
-            inner = trimmed[2:-2].strip()
-            if inner == trimmed:
-                break
-            trimmed = inner
-            continue
-        break
+        if not _outer_inline_math_spans_whole(trimmed):
+            break
+        inner = trimmed[2:-2].strip()
+        if inner == trimmed:
+            break
+        trimmed = inner
     return trimmed
+
+
+def _drop_unmatched_inline_math(text: str) -> str:
+    """Delete only those \\( / \\) that have no partner, wherever they sit."""
+    open_stack: list[int] = []
+    drop: set[int] = set()
+    index = 0
+    while index < len(text):
+        if text.startswith(r"\(", index):
+            open_stack.append(index)
+            index += 2
+            continue
+        if text.startswith(r"\)", index):
+            if open_stack:
+                open_stack.pop()
+            else:
+                drop.add(index)
+            index += 2
+            continue
+        index += 1
+    drop.update(open_stack)
+    if not drop:
+        return text
+
+    chars: list[str] = []
+    index = 0
+    while index < len(text):
+        if index in drop:
+            index += 2
+            continue
+        chars.append(text[index])
+        index += 1
+    return "".join(chars)
+
+
+def strip_latex_debris(text: str) -> str:
+    """Remove debris KaTeX refuses to parse: stray leading braces, unpaired
+    inline-math delimiters, and dangling `\\(` / `\\text{` tails."""
+    result = text.strip()
+    for _ in range(6):
+        candidate = _LEADING_STRAY_BRACE_RE.sub("", result)
+        candidate = _TRAILING_OPEN_TEXT_RE.sub("", candidate)
+        candidate = _TRAILING_OPEN_MATH_RE.sub("", candidate)
+        candidate = _drop_unmatched_inline_math(candidate).strip()
+        if candidate == result:
+            break
+        result = candidate
+    return result
 
 
 def _wrap_mcq_option_part(part: str) -> str:
     """Leave labels outside math; wrap only the option expression."""
     cleaned = _STRAY_TEXT_BRACE_RE.sub(r"\\text{\1}", _flatten_nested_inline_math(part))
+    cleaned = _STRAY_BRACE_AFTER_CLOSE_RE.sub(r"\1", cleaned)
+    # Nested wraps leave half-delimiters on the split parts; drop them before
+    # locating the label so the rewrapped option is always balanced.
+    cleaned = strip_latex_debris(cleaned)
     if not cleaned:
         return cleaned
     if cleaned.startswith(r"\(") and cleaned.endswith(r"\)"):
@@ -577,9 +663,9 @@ def _wrap_mcq_option_part(part: str) -> str:
             return cleaned
         return rf"\({cleaned}\)"
 
-    stem = (match.group("stem") or "").strip()
+    stem = strip_latex_debris(match.group("stem") or "")
     label = match.group("label")
-    math = _flatten_nested_inline_math(match.group("math") or "")
+    math = strip_latex_debris(_flatten_nested_inline_math(match.group("math") or ""))
     if not math:
         prefix = f"{stem} " if stem else ""
         return f"{prefix}{label}".strip()

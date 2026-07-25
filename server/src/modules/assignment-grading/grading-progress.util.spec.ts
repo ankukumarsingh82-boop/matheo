@@ -48,4 +48,18 @@ describe('grading-progress.util', () => {
       ),
     ).toBe(5);
   });
+
+  it('keeps failure highlight on the stage that was running', () => {
+    expect(
+      stageIndexFromProgress(
+        {
+          node: 'split',
+          label: 'Splitting your answers by question…',
+          startedAt: new Date().toISOString(),
+        },
+        'FAILED',
+        7,
+      ),
+    ).toBe(3);
+  });
 });

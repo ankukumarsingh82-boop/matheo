@@ -32,6 +32,16 @@ export function sanitizeGradingErrorForStudent(message: string | null | undefine
   if (lower.includes('could not load') || lower.includes('not found') || lower.includes('blob')) {
     return 'We could not read your uploaded files. Please contact your teacher or try submitting again.';
   }
+  if (
+    lower.includes('rate limit')
+    || lower.includes('rate_limit')
+    || lower.includes('too many requests')
+    || lower.includes('marking llm rate limited')
+    || lower.includes('failed to get structured output')
+  ) {
+    return 'The grading AI is temporarily busy. Please wait a minute and ask your teacher to retry grading, or try submitting again.';
+  }
+
   if (lower.includes('deployment') && lower.includes('not found')) {
     return 'Grading AI is not configured correctly. Please contact your teacher.';
   }

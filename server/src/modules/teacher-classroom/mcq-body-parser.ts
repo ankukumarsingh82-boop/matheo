@@ -7,6 +7,181 @@ export type McqParseResult = {
 
 const STRAY_TEXT_BRACE_RE = /\\text\{([a-dA-D])\}\s*\}/g;
 
+/**
+ * LaTeX fragment hygiene.
+ *
+ * Corrector/OCR output routinely carries debris that KaTeX refuses to parse: a
+ * stray closing brace left behind by `\text{a} }`, or a half-peeled `\(` /
+ * `\text{` tail produced by nested-wrapper surgery. KaTeX fails the whole
+ * expression on any of these, so raw TeX ends up visible in the UI.
+ *
+ * These primitives live here (rather than a shared import) so the app and
+ * server copies of this file stay byte-identical — see mcq-body-parser.sync.spec.
+ */
+
+/** Leading `}` or `\}` — never valid at the start of an option or stem. */
+const LEADING_STRAY_BRACE_RE = /^\s*\\?\}\s*/;
+/** `\text{` with no closing brace before the end of the fragment. */
+const TRAILING_OPEN_TEXT_RE = /\s*\\text\{[^{}]*$/;
+/** A dangling inline-math opener at the very end. */
+const TRAILING_OPEN_MATH_RE = /\s*\\\($/;
+
+/**
+ * Delete only those `\(` / `\)` that have no partner, wherever they sit.
+ *
+ * Blindly stripping edge delimiters was the original sin: on a balanced
+ * fragment like `If \(x < 7\), then \(\text{a}\)` it removed the real closer
+ * and produced an unrenderable `… \(\text{a`. Mid-string orphans are just as
+ * common (`\frac{q}{r}\)    [CBSE 2024]`), so match openers to closers and
+ * drop the unpaired ones.
+ */
+function dropUnmatchedInlineMathDelimiters(text: string): string {
+  const openStack: number[] = [];
+  const drop = new Set<number>();
+  let i = 0;
+
+  while (i < text.length) {
+    if (text.startsWith('\\(', i)) {
+      openStack.push(i);
+      i += 2;
+      continue;
+    }
+    if (text.startsWith('\\)', i)) {
+      if (openStack.length) openStack.pop();
+      else drop.add(i);
+      i += 2;
+      continue;
+    }
+    i += 1;
+  }
+  for (const unclosed of openStack) drop.add(unclosed);
+  if (!drop.size) return text;
+
+  let result = '';
+  let cursor = 0;
+  while (cursor < text.length) {
+    if (drop.has(cursor)) {
+      cursor += 2;
+      continue;
+    }
+    result += text[cursor];
+    cursor += 1;
+  }
+  return result;
+}
+
+/**
+ * Remove render-breaking debris: unpaired inline-math delimiters, leading
+ * stray braces, and dangling `\(` / `\text{` tails. Applied repeatedly because
+ * one strip can expose another (`… then \(\text{` needs two passes).
+ */
+export function stripLatexDebris(text: string): string {
+  let result = text.trim();
+  for (let i = 0; i < 6; i += 1) {
+    const next = dropUnmatchedInlineMathDelimiters(
+      result
+        .replace(LEADING_STRAY_BRACE_RE, '')
+        .replace(TRAILING_OPEN_TEXT_RE, '')
+        .replace(TRAILING_OPEN_MATH_RE, ''),
+    )
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+    if (next === result) break;
+    result = next;
+  }
+  return result;
+}
+
+/**
+ * A question stem never legitimately ends with a bare choice label; when it
+ * does, the label leaked out of the options during splitting.
+ */
+export function stripTrailingChoiceLabel(text: string): string {
+  const trimmed = text.trim();
+  const stripped = trimmed
+    .replace(/\s*\\\(\s*\\text\{[a-d]\}\s*\\\)\s*$/i, '')
+    .replace(/\s*\\text\{[a-d]\}\s*$/i, '')
+    .replace(/\s*\([a-d]\)\s*$/, '')
+    .trim();
+  // Only accept the strip when a usable stem remains.
+  return stripped.length >= 10 ? stripped : trimmed;
+}
+
+/** Inline-math delimiters must pair up and never close below zero. */
+function inlineMathDelimitersUnbalanced(text: string): boolean {
+  let depth = 0;
+  let i = 0;
+  while (i < text.length) {
+    if (text.startsWith('\\(', i)) {
+      depth += 1;
+      i += 2;
+      continue;
+    }
+    if (text.startsWith('\\)', i)) {
+      depth -= 1;
+      if (depth < 0) return true;
+      i += 2;
+      continue;
+    }
+    i += 1;
+  }
+  return depth !== 0;
+}
+
+/** Group braces must pair up once escaped literals (`\{`, `\}`) are removed. */
+function bracesUnbalanced(text: string): boolean {
+  const withoutEscapes = text.replace(/\\\\/g, '').replace(/\\[{}]/g, '');
+  let depth = 0;
+  for (const char of withoutEscapes) {
+    if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth < 0) return true;
+    }
+  }
+  return depth !== 0;
+}
+
+/**
+ * Parentheses / brackets must balance, allowing half-open interval notation
+ * such as `(-7, 11]` and `[5, \infty)` which is valid set notation.
+ */
+export function bracketsLookUnbalanced(text: string): boolean {
+  const forBalance = text
+    .replace(/\([^()[\]]*\]/g, 'OK')
+    .replace(/\[[^()[\]]*\)/g, 'OK');
+
+  let paren = 0;
+  let bracket = 0;
+  for (const char of forBalance) {
+    if (char === '(') paren += 1;
+    else if (char === ')') paren -= 1;
+    else if (char === '[') bracket += 1;
+    else if (char === ']') bracket -= 1;
+    if (paren < 0 || bracket < 0) return true;
+  }
+  return paren !== 0 || bracket !== 0;
+}
+
+/**
+ * True when a stored stem/option carries debris that would break rendering.
+ * Used to decide whether to distrust persisted values and re-derive from the
+ * raw body, and to flag questions for teacher review.
+ */
+export function latexFragmentLooksDamaged(text: string | null | undefined): boolean {
+  const trimmed = text?.trim();
+  if (!trimmed) return false;
+
+  if (LEADING_STRAY_BRACE_RE.test(trimmed)) return true;
+  if (TRAILING_OPEN_TEXT_RE.test(trimmed)) return true;
+  if (TRAILING_OPEN_MATH_RE.test(trimmed)) return true;
+  if (inlineMathDelimitersUnbalanced(trimmed)) return true;
+  if (bracesUnbalanced(trimmed)) return true;
+  if (bracketsLookUnbalanced(trimmed)) return true;
+
+  return false;
+}
+
 export type AnchoredMcqLabel = {
   key: string;
   labelStart: number;
@@ -99,15 +274,49 @@ function repairStrayTextBraces(text: string): string {
   return text.replace(STRAY_TEXT_BRACE_RE, (_match, inner: string) => `\\text{${inner}}`);
 }
 
+/**
+ * True when the leading `\(` is closed by the *final* `\)`, i.e. the whole
+ * fragment is one span. Naive `startsWith`/`endsWith` cannot tell
+ * `\(\(a\)\)` (one span) from `\(a\) \qquad \(b\)` (two spans), and peeling
+ * the latter steals the inner closer.
+ */
+function outerInlineMathSpansWhole(trimmed: string): boolean {
+  if (!trimmed.startsWith('\\(') || !trimmed.endsWith('\\)')) return false;
+
+  let depth = 0;
+  let i = 0;
+  while (i < trimmed.length) {
+    if (trimmed.startsWith('\\(', i)) {
+      depth += 1;
+      i += 2;
+      continue;
+    }
+    if (trimmed.startsWith('\\)', i)) {
+      depth -= 1;
+      i += 2;
+      // Closed the outer span before the end: there is a sibling span after it.
+      if (depth === 0) return i === trimmed.length;
+      if (depth < 0) return false;
+      continue;
+    }
+    i += 1;
+  }
+  return false;
+}
+
 function unwrapInlineMath(text: string): string {
   const trimmed = text.trim();
-  if (trimmed.startsWith('\\(') && trimmed.endsWith('\\)')) {
+  if (outerInlineMathSpansWhole(trimmed)) {
     return trimmed.slice(2, -2).trim();
   }
   return trimmed;
 }
 
-/** Peel repeated outer `\(...\)` wrappers (corrector often emits `\(\( (a) … \)\)`). */
+/**
+ * Peel repeated outer `\(...\)` wrappers (corrector often emits `\(\( (a) … \)\)`).
+ * Depth-aware: only peels when the outer `\(` matches the final `\)`, so
+ * `\(If \(x < 7\), then \(\text{a}\)\)` never degrades to `… \(\text{a`.
+ */
 function peelNestedInlineMath(text: string): string {
   let trimmed = text.trim();
   for (let i = 0; i < 6; i += 1) {
@@ -139,21 +348,29 @@ export function sanitizeMcqFragment(text: string): string {
     .replace(/\[FIG\]/gi, '')
     .replace(/\s*\\text\{\s*Fig\.?[^}]*\}/gi, '')
     .replace(/\s+Fig(?:ure)?\.?\s*\d+(?:\.\d+)*\s*$/gi, '')
+    // Exam provenance tags trail the last option: `… \frac{q}{r} [CBSE 2024]`.
+    .replace(/\s*\[\s*(?:CBSE|NCERT|JEE|NEET|ICSE|ISC)\b[^\]]*\]\s*/gi, ' ')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
-  // Strip matched or leftover inline-math delimiters from option fragments.
+  // Drop leftover half-delimiters and brace debris that would make KaTeX
+  // reject the fragment, while leaving balanced spans intact.
   for (let i = 0; i < 4; i += 1) {
-    const next = result
-      .replace(/^\\\(\s*/, '')
-      .replace(/\s*\\\)$/, '')
-      .replace(/^\\\s+/, '')
-      .replace(/\s+\\$/, '')
-      .trim();
+    const next = stripLatexDebris(
+      result.replace(/^\\\s+/, '').replace(/\s+\\$/, '').trim(),
+    );
     if (next === result) break;
     result = next;
   }
   result = result.replace(/\s*\\qquad\s*$/i, '').replace(/[ \t]{2,}/g, ' ').trim();
-  return result;
+  return stripLatexDebris(result);
+}
+
+/**
+ * Stem-specific cleanup: fragment hygiene plus removal of a choice label that
+ * leaked to the end of the question text.
+ */
+export function sanitizeMcqStem(text: string): string {
+  return stripTrailingChoiceLabel(sanitizeMcqFragment(text));
 }
 
 function sanitizeMcqOption(option: McqOption): McqOption {
@@ -191,26 +408,41 @@ function splitMcqParts(content: string): string[] | null {
   return null;
 }
 
-function parseOptionPartFull(part: string): McqOption | null {
-  let trimmed = repairStrayTextBraces(peelNestedInlineMath(part));
-  // Leftover half-delimiters after nested peels.
-  trimmed = sanitizeMcqFragment(trimmed);
-  // Re-apply label match on the cleaned fragment (sanitize may leave "(a) …").
-  const relabeled = repairStrayTextBraces(peelNestedInlineMath(trimmed));
-
-  const textMatch = relabeled.match(/^\\text\{([a-dA-D])\}\s*(.*)$/s);
+function matchLabeledOption(candidate: string): McqOption | null {
+  const textMatch = candidate.match(/^\\text\{([a-dA-D])\}\s*(.*)$/s);
   if (textMatch) {
     return sanitizeMcqOption({ key: textMatch[1].toUpperCase(), text: textMatch[2].trim() });
   }
 
-  const parenMatch = relabeled.match(/^\(([a-dA-D])\)\s*(.*)$/s);
+  const parenMatch = candidate.match(/^\(([a-dA-D])\)\s*(.*)$/s);
   if (parenMatch) {
     return sanitizeMcqOption({ key: parenMatch[1].toUpperCase(), text: parenMatch[2].trim() });
   }
 
-  const bareMatch = relabeled.match(/^([a-dA-D])\)\s*(.*)$/s);
+  const bareMatch = candidate.match(/^([a-dA-D])\)\s*(.*)$/s);
   if (bareMatch) {
     return sanitizeMcqOption({ key: bareMatch[1].toUpperCase(), text: bareMatch[2].trim() });
+  }
+
+  return null;
+}
+
+function parseOptionPartFull(part: string): McqOption | null {
+  let trimmed = repairStrayTextBraces(peelNestedInlineMath(part));
+  // Leftover half-delimiters after nested peels.
+  trimmed = sanitizeMcqFragment(trimmed);
+  const relabeled = repairStrayTextBraces(peelNestedInlineMath(trimmed));
+
+  const direct = matchLabeledOption(relabeled);
+  if (direct) return direct;
+
+  // Corrector also opens a math span before the label: `\( (d) …\) [CBSE 2024]`
+  // or `\(\text{b}\) } -x \le -7`. Drop that opener (and its now-orphaned
+  // closer) so the label becomes matchable.
+  if (relabeled.startsWith('\\(')) {
+    const withoutLead = repairStrayTextBraces(stripLatexDebris(relabeled.slice(2)));
+    const unwrapped = matchLabeledOption(withoutLead);
+    if (unwrapped) return unwrapped;
   }
 
   return null;
@@ -334,7 +566,7 @@ function parseUnlabeledQqquadMcq(content: string): McqParseResult | null {
   if (!stem || options.length < 2) return null;
 
   return {
-    stem,
+    stem: sanitizeMcqStem(stem),
     options: options.slice(0, 4),
   };
 }
@@ -372,7 +604,7 @@ function parseLabeledMcqBody(content: string): McqParseResult | null {
   if (keys.size !== options.length) return null;
 
   return {
-    stem: sanitizeMcqFragment(stem),
+    stem: sanitizeMcqStem(stem),
     options: options.slice(0, 4),
   };
 }
@@ -421,13 +653,14 @@ export function stripMcqOptionsFromPrompt(
 ): string {
   const parsed = parseMcqBody(prompt);
   if (parsed?.stem.trim()) {
-    return parsed.stem.trim();
+    return sanitizeMcqStem(parsed.stem);
   }
 
   let body = prompt.trim();
   const qquadIndex = body.search(/\\qquad/i);
   if (qquadIndex >= 0) {
-    const candidate = body.slice(0, qquadIndex).trim();
+    // Cutting mid-expression can leave a dangling `\(` / `\text{` on the stem.
+    const candidate = sanitizeMcqStem(body.slice(0, qquadIndex));
     if (candidate.length >= 10) return candidate;
   }
 
@@ -443,8 +676,8 @@ export function stripMcqOptionsFromPrompt(
 
   body = body.replace(/\s*\\qquad[\s\S]*$/i, '');
   body = body.replace(/\s*(?:\(?[a-dA-D]\)|\b[a-dA-D]\))[^\n]*/gi, '');
-  const stripped = body.trim();
-  return stripped.length >= 10 ? stripped : prompt.trim();
+  const stripped = sanitizeMcqStem(body);
+  return stripped.length >= 10 ? stripped : sanitizeMcqStem(prompt);
 }
 
 export const ASSERTION_REASON_OPTIONS: McqOption[] = [
@@ -501,6 +734,7 @@ function looksLikeAssertionReasonRubricFragment(text: string): boolean {
   if (!trimmed) return true;
   if (/^ASSERTION[\s\-]*REASON\s+BASED/i.test(trimmed)) return true;
   if (AR_RUBRIC_LINE_RE.test(trimmed) && !/Statement\s*[–\-]?\s*[12]\s*\(/i.test(trimmed)) {
+    // Rubric option prose, not the actual Statement-1 (A): … stem.
     if (/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})/i.test(trimmed)) return true;
     if (/^(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is)/i.test(trimmed)) {
       return true;
@@ -526,6 +760,7 @@ export function stripAssertionReasonChoiceLines(body: string): string {
       const withoutLabel = trimmed
         .replace(/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s*/i, '')
         .trim();
+      // Keep labeled Assertion/Reason/Statement lines; drop rubric choices.
       if (
         /^(?:Assertion|Reason|Statement)\b/i.test(withoutLabel) &&
         !/is\s+true|is\s+false|correct\s+explanation/i.test(withoutLabel)
@@ -561,14 +796,17 @@ export function applyAssertionReasonOptions(body: string): McqParseResult | null
 export function extractMcqOptionsByLabelBoundaries(body: string): McqOption[] {
   if (!body?.trim()) return [];
 
-  const matches = findAnchoredMcqLabels(body);
+  // Collapse `\text{a} }` before locating labels, otherwise every slice starts
+  // at the stray brace and options become `} -x \le -7` (KaTeX parse error).
+  const repaired = repairStrayTextBraces(body);
+  const matches = findAnchoredMcqLabels(repaired);
   if (matches.length < 2) return [];
 
   const options: McqOption[] = [];
   for (let index = 0; index < matches.length; index += 1) {
-    const end = index + 1 < matches.length ? matches[index + 1].labelStart : body.length;
+    const end = index + 1 < matches.length ? matches[index + 1].labelStart : repaired.length;
     const text = sanitizeMcqFragment(
-      body.slice(matches[index].textStart, end).replace(/\s+/g, ' '),
+      repaired.slice(matches[index].textStart, end).replace(/\s+/g, ' '),
     ).slice(0, 500);
     if (!text) continue;
     if (options.some((option) => option.key === matches[index].key)) continue;
@@ -586,23 +824,45 @@ export function optionTextLooksTruncated(text: string): boolean {
   if (/[∈∉⊂⊆⊃⊇=<>≤≥+\-*/^\\]\s*$/.test(trimmed)) return true;
 
   // Half-open intervals like (-7, 11] / [-7, 11) are valid set notation.
-  const forBalance = trimmed
-    .replace(/\([^()[\]]*\]/g, 'OK')
-    .replace(/\[[^()[\]]*\)/g, 'OK');
-
-  let paren = 0;
-  let bracket = 0;
-  for (const ch of forBalance) {
-    if (ch === '(') paren += 1;
-    else if (ch === ')') paren -= 1;
-    else if (ch === '[') bracket += 1;
-    else if (ch === ']') bracket -= 1;
-    if (paren < 0 || bracket < 0) return true;
-  }
-  return paren !== 0 || bracket !== 0;
+  return bracketsLookUnbalanced(trimmed);
 }
 
 export function mcqOptionsLookTruncated(options: McqOption[] | null | undefined): boolean {
   if (!options?.length) return false;
   return options.some((option) => optionTextLooksTruncated(option.text));
+}
+
+export function assertMcqOptionsComplete(
+  options: McqOption[] | null | undefined,
+): string[] {
+  const issues: string[] = [];
+  if (!options?.length) {
+    issues.push('MCQ options incomplete: missing A–D');
+    return issues;
+  }
+
+  const byKey = new Map(
+    options.map((option) => [option.key.toUpperCase(), option.text] as const),
+  );
+  for (const key of ['A', 'B', 'C', 'D'] as const) {
+    const text = byKey.get(key);
+    if (!text?.trim()) {
+      issues.push(`MCQ options incomplete: missing ${key}`);
+    } else if (optionTextLooksTruncated(text)) {
+      issues.push(`MCQ options incomplete: ${key} looks truncated`);
+    }
+  }
+  return issues;
+}
+
+export function mergeValidationIssues(
+  existing: string[] | null | undefined,
+  next: string[],
+): string[] | undefined {
+  if (!next.length && !existing?.length) return undefined;
+  const merged = [...(existing ?? [])];
+  for (const issue of next) {
+    if (!merged.includes(issue)) merged.push(issue);
+  }
+  return merged.length ? merged : undefined;
 }

@@ -1,3 +1,8 @@
+/**
+ * TeX command -> Unicode symbol. Matched on a command boundary so `\le` never
+ * eats the start of `\left` and `\in` never eats `\infty`; without the symbols
+ * an unrenderable inequality would silently lose its operator.
+ */
 const GREEK_REPLACEMENTS: Array<[string, string]> = [
   ['\\pi', 'π'],
   ['\\theta', 'θ'],
@@ -11,7 +16,19 @@ const GREEK_REPLACEMENTS: Array<[string, string]> = [
   ['\\infty', '∞'],
   ['\\leq', '≤'],
   ['\\geq', '≥'],
+  ['\\le', '≤'],
+  ['\\ge', '≥'],
   ['\\neq', '≠'],
+  ['\\ne', '≠'],
+  ['\\approx', '≈'],
+  ['\\notin', '∉'],
+  ['\\in', '∈'],
+  ['\\cup', '∪'],
+  ['\\cap', '∩'],
+  ['\\subseteq', '⊆'],
+  ['\\subset', '⊂'],
+  ['\\pm', '±'],
+  ['\\div', '÷'],
   ['\\cdot', '·'],
   ['\\times', '×'],
   ['\\rightarrow', '→'],
@@ -68,7 +85,10 @@ function replaceTrigCommands(text: string): string {
 function replaceGreekAndSymbols(text: string): string {
   let result = text
   for (const [command, symbol] of GREEK_REPLACEMENTS) {
-    result = result.split(command).join(symbol)
+    result = result.replace(
+      new RegExp(`\\${command}(?![a-zA-Z])`, 'g'),
+      symbol,
+    )
   }
   return result
 }

@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
-import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions } from './mcq-body-parser';
+import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues } from './mcq-body-parser';
+import { gateQuestionLatex } from './latex-render-gate';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -250,13 +251,23 @@ export class WorksheetExtractService {
           : options
             ? stripMcqOptionsFromPrompt(rawBody, options)
             : rawBody;
-      const body = stripLeadingQuestionNumber(stem, originalQuestionNumber);
+      const numberedBody = stripLeadingQuestionNumber(stem, originalQuestionNumber);
+
+      // Never persist LaTeX the teacher UI cannot render; repair, else flag it.
+      const gated = gateQuestionLatex(numberedBody, options);
+      const body = gated.body;
+      const gatedOptions = gated.options?.length ? gated.options : undefined;
+      if (gated.issues.length) {
+        this.logger.warn(
+          `Question ${originalQuestionNumber} has unrenderable LaTeX: ${gated.issues.join('; ')}`,
+        );
+      }
 
       return {
         id: randomUUID(),
         body,
         questionType,
-        options: options?.length ? options : undefined,
+        options: gatedOptions,
         questionNumber: item.questionNumber ?? originalQuestionNumber,
         originalQuestionNumber,
         passage: item.passage?.trim() || undefined,
@@ -264,7 +275,7 @@ export class WorksheetExtractService {
           typeof item.confidence === 'number'
             ? Math.min(1, Math.max(0, item.confidence))
             : undefined,
-        validationIssues: item.validationIssues?.length ? [...item.validationIssues] : undefined,
+        validationIssues: mergeValidationIssues(item.validationIssues, gated.issues),
         needsDiagram: false,
         diagramText: undefined,
         diagramSvg: item.diagramSvg?.trim() || undefined,

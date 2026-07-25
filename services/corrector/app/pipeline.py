@@ -3,12 +3,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 from collections.abc import AsyncIterator, Sequence
 
 from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
 from app.answer_slicer import build_slice_hints, slice_answer_sheet
+from app.concurrency_limits import clamp_int
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
 from app.fidelity_guard import apply_fidelity_guard
 from app.ocr import ocr_files, question_stems_for_ocr
@@ -36,7 +36,7 @@ from app.utils import (
 
 logger = logging.getLogger(__name__)
 
-MARKING_CONCURRENCY = max(1, int(os.getenv("MARKING_CONCURRENCY", "5")))
+MARKING_CONCURRENCY = clamp_int("MARKING_CONCURRENCY", default=24, lo=1, hi=32)
 
 
 def _emit(event) -> str:
@@ -60,9 +60,13 @@ async def _extract_answers(
         questions,
         slice_hints=build_slice_hints(slices),
     )
+    logger.info("extract stage: coverage check (%s items)", len(answers_result.items))
     items, retried = await ensure_coverage(answers_result.items, cleaned, questions)
+    logger.info("extract stage: grounding merge (retried=%s)", retried)
     merged, grounding_failures = apply_grounding_and_merge(items, slices, cleaned, questions)
+    logger.info("extract stage: fidelity guard (grounding_failures=%s)", grounding_failures)
     merged, fidelity_telemetry = apply_fidelity_guard(merged, slices, cleaned, questions)
+    logger.info("extract stage: complete (%s merged items)", len(merged))
 
     keys = [normalize_question_number(q.questionNumber) for q in questions]
     covered = sum(1 for key in keys if slices.get(key, "").strip())

@@ -3,6 +3,8 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { formatMathText, type MathTextMode } from '../lib/format-math-text';
 import { tokenizeMathSegments } from '../lib/tokenize-math-segments';
+import { stripLatexDebris } from '../lib/worksheet/mcq-body-parser';
+import { plainReportText } from '../reports/reportText';
 
 /**
  * MathText — 문제 본문/개념/공식 텍스트에서 LaTeX 수식을 KaTeX 로 렌더링.
@@ -48,7 +50,7 @@ function renderInline(src: string): string {
   return parts.join('');
 }
 
-function renderMathToken(tex: string, display: boolean, rawToken: string): string {
+function tryKatex(tex: string, display: boolean): string | null {
   try {
     return katex.renderToString(tex, {
       displayMode: display,
@@ -56,13 +58,33 @@ function renderMathToken(tex: string, display: boolean, rawToken: string): strin
       strict: 'ignore',
     });
   } catch {
-    if (display) return renderBrokenDisplayMath(tex, rawToken);
-    return escapeHtml(stripMathDelimiters(rawToken));
+    return null;
   }
 }
 
-function renderBrokenDisplayMath(tex: string, rawToken: string): string {
-  const readable = stripMathDelimiters(rawToken).trim() || tex.trim();
+function renderMathToken(tex: string, display: boolean, rawToken: string): string {
+  const rendered = tryKatex(tex, display);
+  if (rendered) return rendered;
+
+  // Legacy rows still hold brace/delimiter debris (`} -x \le -7`). Repair once
+  // and retry before giving up on real math rendering.
+  const repaired = stripLatexDebris(tex);
+  if (repaired && repaired !== tex) {
+    const retried = tryKatex(repaired, display);
+    if (retried) return retried;
+  }
+
+  return renderBrokenMath(tex, rawToken);
+}
+
+/**
+ * Last resort: show symbols, not backslashes. Dropping to raw TeX turned a
+ * broken option into `\le`/`\in` soup on screen; a Unicode rendering stays
+ * readable and keeps the meaning of the expression.
+ */
+function renderBrokenMath(tex: string, rawToken: string): string {
+  const source = stripMathDelimiters(rawToken).trim() || tex.trim();
+  const readable = plainReportText(source) || source;
   return `<span class="math-text__fallback">${escapeHtml(readable).replace(/\n/g, '<br/>')}</span>`;
 }
 

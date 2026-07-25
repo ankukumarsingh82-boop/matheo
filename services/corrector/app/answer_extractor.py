@@ -1,12 +1,33 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
+import os
 
+from app.concurrency_limits import clamp_int
 from app.fidelity_policy import FIDELITY_POLICY_PROMPT
 from app.llm import structured
 from app.schemas import AnswerExtractResult, ExtractedQuestion
 from app.trace import get_trace_label, trace_label
 from app.utils import format_prompt_template, normalize_extraction
+
+logger = logging.getLogger(__name__)
+
+# Full 24-question prompts routinely blow Azure TPM on gpt-5-mini; batching
+# keeps each call under the limit while Nest/corrector still see one result.
+EXTRACT_BATCH_SIZE = clamp_int("ANSWER_EXTRACT_BATCH_SIZE", default=6, lo=1, hi=24)
+EXTRACT_BATCH_PAUSE_S = float(os.getenv("ANSWER_EXTRACT_BATCH_PAUSE_S", "0"))
+EXTRACT_CONCURRENCY = clamp_int("ANSWER_EXTRACT_CONCURRENCY", default=8, lo=1, hi=8)
+
+# Pairing only — drop diagrams/solutions so TPM is not wasted on publish assets.
+_EXTRACT_QUESTION_FIELDS = (
+    "questionNumber",
+    "originalQuestionNumber",
+    "questionLabel",
+    "question",
+    "passage",
+)
 
 ANSWER_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths answer sheet into per-question student work.
 The OCR text has already been cleaned and math-repaired for symbols such as \\pi — do not re-corrupt them.
@@ -67,6 +88,7 @@ Rules:
 - If only worked answers are visible with no question numbers, infer pairing from order and content.
 - OCR may duplicate plain text and LaTeX — keep the clearest LaTeX form of what the student wrote, without changing the math.
 - Set confidence below 0.8 when pairing or symbol reading is uncertain.
+- Only return items for the known questions listed below (this may be a batch of the full paper).
 
 Known questions from question paper (for pairing only — not an answer key; may be empty):
 {questions_json}
@@ -83,28 +105,18 @@ Answer sheet OCR text:
 {answer_sheet_ocr}"""
 
 
-async def extract_answers(
-    answer_sheet_ocr: str,
-    questions: list[ExtractedQuestion] | None = None,
-    student_answer_override: str | None = None,
-    slice_hints: str | None = None,
-) -> AnswerExtractResult:
-    # Exclude model solutions: the extractor must transcribe what the student
-    # wrote, never be primed with the correct answer.
-    questions_json = json.dumps(
-        [q.model_dump(exclude={"solution"}) for q in (questions or [])],
-        ensure_ascii=False,
-    )
-    prompt = format_prompt_template(
-        ANSWER_EXTRACT_PROMPT,
-        questions_json=questions_json,
-        student_answer_override=student_answer_override or "",
-        slice_hints=slice_hints or "(none)",
-        answer_sheet_ocr=answer_sheet_ocr,
-    )
-    with trace_label(get_trace_label() or "extract"):
-        result = await structured(prompt, AnswerExtractResult)
+def _questions_json_for_extract(questions: list[ExtractedQuestion] | None) -> str:
+    slim: list[dict[str, object]] = []
+    for question in questions or []:
+        payload = question.model_dump(include=set(_EXTRACT_QUESTION_FIELDS))
+        slim.append({key: value for key, value in payload.items() if value is not None})
+    return json.dumps(slim, ensure_ascii=False)
 
+
+def _normalize_extract_result(
+    result: AnswerExtractResult,
+    student_answer_override: str | None,
+) -> AnswerExtractResult:
     normalized_items = []
     for item in result.items:
         if (
@@ -118,6 +130,91 @@ async def extract_answers(
             normalized_items[-1] = normalized_items[-1].model_copy(
                 update={"llmStudentWork": item.studentWork}
             )
-
     result.items = normalized_items
     return result
+
+
+async def _extract_answers_once(
+    answer_sheet_ocr: str,
+    questions: list[ExtractedQuestion] | None = None,
+    student_answer_override: str | None = None,
+    slice_hints: str | None = None,
+) -> AnswerExtractResult:
+    prompt = format_prompt_template(
+        ANSWER_EXTRACT_PROMPT,
+        questions_json=_questions_json_for_extract(questions),
+        student_answer_override=student_answer_override or "",
+        slice_hints=slice_hints or "(none)",
+        answer_sheet_ocr=answer_sheet_ocr,
+    )
+    with trace_label(get_trace_label() or "extract"):
+        result = await structured(prompt, AnswerExtractResult)
+    return _normalize_extract_result(result, student_answer_override)
+
+
+async def extract_answers(
+    answer_sheet_ocr: str,
+    questions: list[ExtractedQuestion] | None = None,
+    student_answer_override: str | None = None,
+    slice_hints: str | None = None,
+) -> AnswerExtractResult:
+    # Exclude model solutions: the extractor must transcribe what the student
+    # wrote, never be primed with the correct answer.
+    known = list(questions or [])
+    if len(known) <= EXTRACT_BATCH_SIZE:
+        return await _extract_answers_once(
+            answer_sheet_ocr,
+            known,
+            student_answer_override=student_answer_override,
+            slice_hints=slice_hints,
+        )
+
+    batches = [
+        known[i : i + EXTRACT_BATCH_SIZE]
+        for i in range(0, len(known), EXTRACT_BATCH_SIZE)
+    ]
+    batch_count = len(batches)
+    logger.info(
+        "extract_answers batching %s questions into %s calls (size=%s, concurrency=%s)",
+        len(known),
+        batch_count,
+        EXTRACT_BATCH_SIZE,
+        EXTRACT_CONCURRENCY,
+    )
+
+    semaphore = asyncio.Semaphore(EXTRACT_CONCURRENCY)
+
+    async def _run_batch(batch_ordinal: int, batch: list[ExtractedQuestion]):
+        batch_label = f"extract-batch-{batch_ordinal + 1}-of-{batch_count}"
+        async with semaphore:
+            with trace_label(batch_label):
+                batch_result = await _extract_answers_once(
+                    answer_sheet_ocr,
+                    batch,
+                    student_answer_override=student_answer_override,
+                    slice_hints=slice_hints,
+                )
+        logger.info(
+            "extract_answers batch %s/%s done (%s items)",
+            batch_ordinal + 1,
+            batch_count,
+            len(batch_result.items),
+        )
+        return batch_result
+
+    if EXTRACT_BATCH_PAUSE_S > 0:
+        # Emergency sequential mode when pause is explicitly configured.
+        ordered: list = []
+        for i, batch in enumerate(batches):
+            if i > 0:
+                await asyncio.sleep(EXTRACT_BATCH_PAUSE_S)
+            ordered.append(await _run_batch(i, batch))
+        batch_results = ordered
+    else:
+        batch_results = await asyncio.gather(
+            *[_run_batch(i, batch) for i, batch in enumerate(batches)]
+        )
+    merged = [item for result in batch_results for item in result.items]
+
+    logger.info("extract_answers finished with %s items", len(merged))
+    return AnswerExtractResult(items=merged)

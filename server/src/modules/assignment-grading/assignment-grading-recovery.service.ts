@@ -9,6 +9,13 @@ const STALE_PROCESSING_MS = 15 * 60 * 1000;
 const MAX_RECOVERY_ATTEMPTS = 2;
 const DEFAULT_CONCURRENCY = 2;
 const RECOVERY_TAKE = 50;
+const RECOVERY_CONCURRENCY_MAX = 3;
+
+function recoveryConcurrency(): number {
+  const raw = Number(process.env.GRADING_RECOVERY_CONCURRENCY ?? DEFAULT_CONCURRENCY);
+  if (!Number.isFinite(raw)) return DEFAULT_CONCURRENCY;
+  return Math.min(RECOVERY_CONCURRENCY_MAX, Math.max(1, raw));
+}
 
 type RecoveryCandidate = {
   id: string;
@@ -68,10 +75,7 @@ export class AssignmentGradingRecoveryService implements OnModuleInit {
 
     if (!eligible.length) return;
 
-    const concurrency = Math.max(
-      1,
-      Number(process.env.GRADING_RECOVERY_CONCURRENCY ?? DEFAULT_CONCURRENCY) || DEFAULT_CONCURRENCY,
-    );
+    const concurrency = recoveryConcurrency();
     this.logger.log(
       `Scheduling recovery for ${eligible.length} submission(s) (concurrency=${concurrency}, non-blocking boot)`,
     );

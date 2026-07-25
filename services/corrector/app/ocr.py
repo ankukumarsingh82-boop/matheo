@@ -10,6 +10,7 @@ from typing import Any, Sequence
 import httpx
 from pydantic import ValidationError
 
+from app.concurrency_limits import clamp_int
 from app.llm import get_ocr_config
 from app.prompts import OCR_PROMPT, STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
 from app.schemas import OcrAggregate, OcrFileResult, OcrResult, UploadFileMeta
@@ -21,7 +22,7 @@ logger = logging.getLogger(__name__)
 MAX_FILES = 10
 MAX_FILE_BYTES = 12 * 1024 * 1024
 OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
-OCR_CONCURRENCY = max(1, int(os.getenv("OCR_CONCURRENCY", "3")))
+OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=10, lo=1, hi=10)
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 

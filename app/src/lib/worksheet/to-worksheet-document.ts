@@ -6,6 +6,7 @@ import {
   extractMcqOptionsByLabelBoundaries,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
+  sanitizeMcqStem,
   stripMcqOptionsFromPrompt,
 } from './mcq-body-parser';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
@@ -127,6 +128,7 @@ function questionToSnapshot(
             const cut = body.search(/\\qquad/i);
             body = cut >= 0 ? body.slice(0, cut).trim() : body;
           }
+          body = sanitizeMcqStem(body);
           resolvedQuestionType = 'mcq';
         }
       }

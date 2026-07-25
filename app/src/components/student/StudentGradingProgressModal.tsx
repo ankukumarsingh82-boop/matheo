@@ -40,14 +40,18 @@ function stageIndexFromProgress(
   gradingStatus: string | null | undefined,
   stageCount: number,
 ): number {
-  if (gradingStatus === 'FAILED') return stageCount - 1;
   if (gradingStatus === 'COMPLETED') return stageCount - 1;
 
   if (gradingProgress?.node) {
     const index = STAGE_ORDER.indexOf(gradingProgress.node);
-    if (index >= 0) return Math.min(stageCount - 2, index);
+    if (index >= 0) {
+      // On failure, highlight the stage that was running — do not jump to report.
+      if (gradingStatus === 'FAILED') return Math.min(stageCount - 1, index);
+      return Math.min(stageCount - 2, index);
+    }
   }
 
+  if (gradingStatus === 'FAILED') return stageCount - 1;
   if (gradingStatus === 'PROCESSING') return 2;
   if (gradingStatus === 'QUEUED') return 0;
   return 0;

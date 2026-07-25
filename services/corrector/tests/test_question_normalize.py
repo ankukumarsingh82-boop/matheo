@@ -62,13 +62,51 @@ def test_bare_fraction_repair():
     assert r"\frac" in text
 
 
+def _inline_delimiters_balanced(text: str) -> bool:
+    return text.count(r"\(") == text.count(r"\)")
+
+
 def test_stray_text_brace_repair():
     snippet = r"\(\text{a} } -1 \qquad \text{b} } 0\)"
     text, repaired = normalize_question_text(snippet)
     assert repaired
     assert r"\text{a} }" not in text
-    assert r"\(\text{a} -1\)" in text
-    assert r"\(\text{b} 0\)" in text
+    # Labels stay outside math so only the expression is wrapped.
+    assert r"\text{a} \(-1\)" in text
+    assert r"\text{b} \(0\)" in text
+    assert _inline_delimiters_balanced(text)
+
+
+def test_stray_text_brace_repair_inside_nested_wraps():
+    """The corrector also emits each option double-wrapped."""
+    snippet = r"\(\(\text{a} } -x \le -7\)\) \qquad \(\(\text{b} } -x \ge -7\)\)"
+    text, _ = normalize_question_text(snippet)
+    assert r"\text{a} }" not in text
+    assert r"\text{b} }" not in text
+    assert r"\text{a} \(-x \le -7\)" in text
+    assert r"\text{b} \(-x \ge -7\)" in text
+    assert _inline_delimiters_balanced(text)
+
+
+def test_stray_brace_after_closed_label_span():
+    """`\\(\\text{a}\\) }` — the label span closes before the stray brace."""
+    snippet = r"\(\text{a}\) } -x < -7 \qquad \(\text{b}\) } -x \le -7"
+    text, _ = normalize_question_text(snippet)
+    assert "}" not in text.replace(r"\text{a}", "").replace(r"\text{b}", "")
+    assert r"\text{a} \(-x < -7\)" in text
+    assert r"\text{b} \(-x \le -7\)" in text
+    assert _inline_delimiters_balanced(text)
+
+
+def test_nested_stem_wrap_keeps_inner_closers():
+    """Peeling a per-chunk wrap must not steal the closer of an inner span."""
+    snippet = r"\(If \(x < 7\), then\) \qquad \(\( (a) -x < -7\)\) \qquad \(\( (b) -x \le -7\)\)"
+    text, _ = normalize_question_text(snippet)
+    assert r"\(If \(x < 7\), then\)" in text
+    assert r"(a) \(-x < -7\)" in text
+    assert r"(b) \(-x \le -7\)" in text
+    assert _inline_delimiters_balanced(text)
+    assert not text.rstrip().endswith(r"\(")
 
 
 def test_question_paper_ocr_repair():
@@ -76,7 +114,7 @@ def test_question_paper_ocr_repair():
     prepared = prepare_question_paper_ocr_for_extraction(f"File 1: paper.pdf\n{snippet}")
     assert "File 1:" not in prepared
     assert r"\text{a} }" not in prepared
-    assert r"\(\text{a} -1\)" in prepared
+    assert r"\text{a} \(-1\)" in prepared
 
 
 def test_bare_trig_repair():
@@ -96,8 +134,9 @@ def test_mcq_paren_options_repair():
     snippet = r"(a) 1 \qquad (b) 0 \qquad (c) x^2 \qquad (d) 1"
     text, repaired = normalize_question_text(snippet)
     assert repaired
-    assert r"\((a) 1\)" in text
-    assert r"\((b) 0\)" in text
+    assert r"(a) \(1\)" in text
+    assert r"(b) \(0\)" in text
+    assert _inline_delimiters_balanced(text)
 
 
 def test_dedupe_text():
