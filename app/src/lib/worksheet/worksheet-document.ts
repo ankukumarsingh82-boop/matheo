@@ -16,14 +16,19 @@ export interface WorksheetQuestionMeta {
   extractionConfidence?: number;
   passage?: string;
   validationIssues?: string[];
+  needsDiagram?: boolean;
   diagramText?: string;
   diagramSvg?: string;
+  diagramImageUrls?: string[];
   diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
   diagrams?: Array<{
     label?: string | null;
-    diagramText: string;
+    diagramText?: string;
     diagramSvg?: string | null;
+    diagramImageUrl?: string | null;
     diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+    assetId?: string | null;
+    lowConfidence?: boolean;
   }>;
 }
 

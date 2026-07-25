@@ -154,6 +154,22 @@
   border-radius: 4px;
 }
 
+.admin-review__diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-review__diagram-image {
+  max-width: 220px;
+  max-height: 180px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+}
+
 .admin-review__chip {
   display: inline-block;
   padding: 2px 8px;

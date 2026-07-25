@@ -10,6 +10,7 @@ import { CorrectorService } from './corrector.service';
 import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import {
+  collectReadyDiagramCaption,
   isExamHeaderPrompt,
   normalizeModelSolution,
   parseQuestionSolution,
@@ -47,6 +48,8 @@ export class AssignmentGradingService {
    * or knowledge-base solution — only questions with a null solution are solved.
    */
   async solveAssignmentQuestions(assignmentId: string): Promise<void> {
+    // Captions first so text-only solve can use publish-time figure descriptions.
+    await this.describeAssignmentDiagrams(assignmentId);
     await this.patchSolutionsStatus(assignmentId, { status: 'pending' });
     try {
       let incomplete = await this.runSolvePass(assignmentId);
@@ -79,6 +82,105 @@ export class AssignmentGradingService {
     await this.patchSolutionsStatus(assignmentId, { status: 'pending' });
   }
 
+  /**
+   * Describe all attached question images (auto-crops + teacher adds).
+   * Stores captions on question metadata for solve/mark/admin only.
+   */
+  async describeAssignmentDiagrams(assignmentId: string): Promise<void> {
+    const assignment = await this.prisma.classAssignment.findUnique({
+      where: { id: assignmentId },
+      include: {
+        worksheetDraft: {
+          include: { questions: { orderBy: { position: 'asc' } } },
+        },
+      },
+    });
+    const questions = assignment?.worksheetDraft?.questions ?? [];
+    if (!questions.length) return;
+
+    for (const question of questions) {
+      if (isExamHeaderPrompt(question.prompt)) continue;
+      const meta = { ...((question.metadata ?? {}) as Record<string, unknown>) };
+      const urls = collectLiveDiagramUrls(meta);
+      if (!urls.length) {
+        if (meta.diagramTextStatus) {
+          meta.diagramTextStatus = null;
+          meta.diagramText = null;
+          await this.prisma.worksheetQuestion.update({
+            where: { id: question.id },
+            data: { metadata: meta as Prisma.InputJsonValue },
+          });
+        }
+        continue;
+      }
+
+      meta.diagramTextStatus = 'pending';
+      await this.prisma.worksheetQuestion.update({
+        where: { id: question.id },
+        data: { metadata: meta as Prisma.InputJsonValue },
+      });
+
+      try {
+        const images: Array<{ mimeType: string; dataBase64: string; label?: string | null }> = [];
+        for (const url of urls) {
+          const loaded = await this.loadReferenceImages([url]);
+          const image = loaded[0];
+          if (!image) continue;
+          images.push({
+            mimeType: image.mimeType,
+            dataBase64: image.dataBase64,
+            label: typeof meta.originalQuestionNumber === 'string'
+              ? `Q${meta.originalQuestionNumber}`
+              : `Q${question.position + 1}`,
+          });
+        }
+        if (!images.length) {
+          meta.diagramTextStatus = 'failed';
+          meta.diagramText = null;
+          await this.prisma.worksheetQuestion.update({
+            where: { id: question.id },
+            data: { metadata: meta as Prisma.InputJsonValue },
+          });
+          continue;
+        }
+
+        const described = await this.corrector.describeDiagrams({ images, maxRetries: 2 });
+        const captions = (described.items ?? [])
+          .filter((item) => item.status === 'ready' && item.diagramText?.trim())
+          .map((item) => item.diagramText.trim());
+        const combined =
+          described.combinedText?.trim() || captions.join('\n\n');
+
+        if (Array.isArray(meta.diagrams) && meta.diagrams.length) {
+          meta.diagrams = meta.diagrams.map((raw, index) => {
+            const diagram = { ...((raw ?? {}) as Record<string, unknown>) };
+            const item = described.items?.[index];
+            if (item?.status === 'ready' && item.diagramText?.trim()) {
+              diagram.diagramText = item.diagramText.trim();
+            }
+            return diagram;
+          });
+        }
+        meta.diagramText = combined || null;
+        meta.diagramTextStatus = combined ? 'ready' : 'failed';
+        await this.prisma.worksheetQuestion.update({
+          where: { id: question.id },
+          data: { metadata: meta as Prisma.InputJsonValue },
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          `Diagram describe failed for question ${question.id} on assignment ${assignmentId}: ${message}`,
+        );
+        meta.diagramTextStatus = 'failed';
+        await this.prisma.worksheetQuestion.update({
+          where: { id: question.id },
+          data: { metadata: meta as Prisma.InputJsonValue },
+        });
+      }
+    }
+  }
+
   private async runSolvePass(assignmentId: string): Promise<number> {
     const assignment = await this.prisma.classAssignment.findUnique({
       where: { id: assignmentId },
@@ -98,21 +200,10 @@ export class AssignmentGradingService {
       questions: unsolved.map((question) => {
         const questionNumber = questionNumberForWorksheetQuestion(question);
         const metadata = (question.metadata ?? {}) as Record<string, unknown>;
-        const diagramTextFromParts = Array.isArray(metadata.diagrams)
-          ? metadata.diagrams
-              .map((raw) => {
-                const diagram = (raw ?? {}) as Record<string, unknown>;
-                return typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
-              })
-              .filter(Boolean)
-              .join('\n\n')
-          : '';
-        const diagramText =
-          diagramTextFromParts ||
-          (typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '');
         const prompt = question.prompt.trim();
-        const questionBody = diagramText
-          ? `${prompt}${prompt ? '\n\n' : ''}${diagramText}`
+        const caption = collectReadyDiagramCaption(metadata);
+        const questionBody = caption
+          ? `${prompt}${prompt ? '\n\n' : ''}${caption}`
           : prompt;
         return {
           questionNumber,
@@ -291,8 +382,28 @@ export class AssignmentGradingService {
       // as the answer key instead of re-deriving the answer per student.
       for (const question of setup.questions) {
         const worksheetNumber = questionNumberMap.get(question.questionNumber) ?? question.questionNumber;
-        const solution = parseQuestionSolution(questionByNumber.get(worksheetNumber)?.solution);
+        const worksheetQuestion = questionByNumber.get(worksheetNumber);
+        const solution = parseQuestionSolution(worksheetQuestion?.solution);
         if (solution) question.solution = solution;
+
+        // Prefer live worksheet metadata (teacher may attach diagrams after publish-prep),
+        // fall back to URLs stored on gradingSetup at publish.
+        const liveUrls = worksheetQuestion
+          ? collectLiveDiagramUrls(worksheetQuestion.metadata)
+          : [];
+        const urls = liveUrls.length
+          ? liveUrls
+          : (question.referenceImageUrls ?? []).filter(Boolean);
+        question.referenceImageUrls = urls;
+        question.referenceImages = await this.loadReferenceImages(urls);
+
+        // Inject publish-time captions into the stem for the marker (not shown to students).
+        const liveMeta = (worksheetQuestion?.metadata ?? {}) as Record<string, unknown>;
+        const caption = collectReadyDiagramCaption(liveMeta);
+        if (caption) {
+          const stem = (question.question ?? '').trim();
+          question.question = stem ? `${stem}\n\n${caption}` : caption;
+        }
       }
 
       const result = await this.runCorrectorWithRetry(
@@ -533,6 +644,25 @@ export class AssignmentGradingService {
     );
   }
 
+  private async loadReferenceImages(
+    urls: string[],
+  ): Promise<Array<{ mimeType: string; dataBase64: string; label?: string | null }>> {
+    const images: Array<{ mimeType: string; dataBase64: string; label?: string | null }> = [];
+    for (const url of urls) {
+      try {
+        const stored = await this.storage.read(url);
+        images.push({
+          mimeType: stored.contentType ?? guessImageMime(url),
+          dataBase64: stored.buffer.toString('base64'),
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Failed to load diagram reference ${url}: ${message}`);
+      }
+    }
+    return images;
+  }
+
   private async runCorrectorWithRetry(
     input: Parameters<CorrectorService['markCandidate']>[0],
     options: Parameters<CorrectorService['markCandidate']>[1],
@@ -590,4 +720,32 @@ export class AssignmentGradingService {
 
     return files;
   }
+}
+
+function collectLiveDiagramUrls(metadata: unknown): string[] {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return [];
+  const meta = metadata as Record<string, unknown>;
+  const urls: string[] = [];
+  if (Array.isArray(meta.diagramImageUrls)) {
+    for (const raw of meta.diagramImageUrls) {
+      if (typeof raw === 'string' && raw.trim()) urls.push(raw.trim());
+    }
+  }
+  if (Array.isArray(meta.diagrams)) {
+    for (const raw of meta.diagrams) {
+      const diagram = (raw ?? {}) as Record<string, unknown>;
+      if (typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()) {
+        urls.push(diagram.diagramImageUrl.trim());
+      }
+    }
+  }
+  return [...new Set(urls)];
+}
+
+function guessImageMime(url: string): string {
+  const lower = url.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
 }

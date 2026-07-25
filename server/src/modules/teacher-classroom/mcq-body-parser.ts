@@ -22,6 +22,59 @@ function unwrapInlineMath(text: string): string {
   return trimmed;
 }
 
+/** Peel repeated outer `\(...\)` wrappers (corrector often emits `\(\( (a) … \)\)`). */
+function peelNestedInlineMath(text: string): string {
+  let trimmed = text.trim();
+  for (let i = 0; i < 6; i += 1) {
+    const next = unwrapInlineMath(trimmed);
+    if (next === trimmed) break;
+    trimmed = next;
+  }
+  return trimmed;
+}
+
+/**
+ * Peel a single outer `\(...\)` only when the interior has no other `\(`/`\)`.
+ * Corrector per-chunk wraps start with `\(` and end with D's `\)` — peeling
+ * those steals D's closer and leaves stray delimiters on A–C.
+ */
+function unwrapOuterInlineMathIfSingle(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('\\(') || !trimmed.endsWith('\\)')) return trimmed;
+  const inner = trimmed.slice(2, -2);
+  if (/\\\(|\\\)/.test(inner)) return trimmed;
+  return inner.trim();
+}
+
+export function sanitizeMcqFragment(text: string): string {
+  let result = text.trim();
+  // Remove machine figure tokens / captions first so trailing `\)` becomes peelable.
+  result = result
+    .replace(/\[FIG_\d+\]/gi, '')
+    .replace(/\[FIG\]/gi, '')
+    .replace(/\s*\\text\{\s*Fig\.?[^}]*\}/gi, '')
+    .replace(/\s+Fig(?:ure)?\.?\s*\d+(?:\.\d+)*\s*$/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+  // Strip matched or leftover inline-math delimiters from option fragments.
+  for (let i = 0; i < 4; i += 1) {
+    const next = result
+      .replace(/^\\\(\s*/, '')
+      .replace(/\s*\\\)$/, '')
+      .replace(/^\\\s+/, '')
+      .replace(/\s+\\$/, '')
+      .trim();
+    if (next === result) break;
+    result = next;
+  }
+  result = result.replace(/\s*\\qquad\s*$/i, '').replace(/[ \t]{2,}/g, ' ').trim();
+  return result;
+}
+
+function sanitizeMcqOption(option: McqOption): McqOption {
+  return { key: option.key, text: sanitizeMcqFragment(option.text) };
+}
+
 function looksLikeMcqRow(content: string): boolean {
   if (MCQ_TEXT_LABEL_RE.test(content)) return true;
   const parenLabels = content.match(MCQ_PAREN_LABEL_RE) ?? [];
@@ -58,28 +111,45 @@ function splitMcqParts(content: string): string[] | null {
 }
 
 function parseOptionPartFull(part: string): McqOption | null {
-  let trimmed = repairStrayTextBraces(unwrapInlineMath(part));
+  let trimmed = repairStrayTextBraces(peelNestedInlineMath(part));
+  // Leftover half-delimiters after nested peels.
+  trimmed = sanitizeMcqFragment(trimmed);
+  // Re-apply label match on the cleaned fragment (sanitize may leave "(a) …").
+  const relabeled = repairStrayTextBraces(peelNestedInlineMath(trimmed));
 
-  const textMatch = trimmed.match(/^\\text\{([a-dA-D])\}\s*(.*)$/s);
+  const textMatch = relabeled.match(/^\\text\{([a-dA-D])\}\s*(.*)$/s);
   if (textMatch) {
-    return { key: textMatch[1].toUpperCase(), text: textMatch[2].trim() };
+    return sanitizeMcqOption({ key: textMatch[1].toUpperCase(), text: textMatch[2].trim() });
   }
 
-  const parenMatch = trimmed.match(/^\(([a-dA-D])\)\s*(.*)$/s);
+  const parenMatch = relabeled.match(/^\(([a-dA-D])\)\s*(.*)$/s);
   if (parenMatch) {
-    return { key: parenMatch[1].toUpperCase(), text: parenMatch[2].trim() };
+    return sanitizeMcqOption({ key: parenMatch[1].toUpperCase(), text: parenMatch[2].trim() });
   }
 
-  const bareMatch = trimmed.match(/^([a-dA-D])\)\s*(.*)$/s);
+  const bareMatch = relabeled.match(/^([a-dA-D])\)\s*(.*)$/s);
   if (bareMatch) {
-    return { key: bareMatch[1].toUpperCase(), text: bareMatch[2].trim() };
+    return sanitizeMcqOption({ key: bareMatch[1].toUpperCase(), text: bareMatch[2].trim() });
   }
 
   return null;
 }
 
 function parseOptionPartAtEnd(part: string): { stem: string; option: McqOption } | null {
-  const trimmed = repairStrayTextBraces(unwrapInlineMath(part));
+  const trimmed = repairStrayTextBraces(peelNestedInlineMath(part));
+
+  // Stem + trailing \(A) ... \) — peel wrapper before label match so we don't
+  // split inside the delimiter (which leaves "\ -x < -7\)" as option A).
+  const wrappedAtEnd = trimmed.match(/^([\s\S]*?)\\\(\s*([\s\S]+?)\\\)\s*$/);
+  if (wrappedAtEnd) {
+    const maybe = parseOptionPartFull(wrappedAtEnd[2]);
+    if (maybe) {
+      return {
+        stem: sanitizeMcqFragment(wrappedAtEnd[1]),
+        option: maybe,
+      };
+    }
+  }
 
   const patterns = [
     /^([\s\S]*?)\s*\\text\{([a-dA-D])\}\s*(.+)$/s,
@@ -90,9 +160,9 @@ function parseOptionPartAtEnd(part: string): { stem: string; option: McqOption }
   for (const pattern of patterns) {
     const match = trimmed.match(pattern);
     if (!match) continue;
-    const stem = match[1].trim();
+    const stem = sanitizeMcqFragment(match[1]);
     const key = match[2].toUpperCase();
-    const text = match[3].trim();
+    const text = sanitizeMcqFragment(match[3]);
     if (!text) continue;
     return { stem, option: { key, text } };
   }
@@ -105,10 +175,90 @@ export function isMcqBody(body: string): boolean {
   return parseMcqBody(body) !== null;
 }
 
-export function parseMcqBody(body: string): McqParseResult | null {
-  if (!body?.trim()) return null;
+const OPTION_KEYS = ['A', 'B', 'C', 'D'] as const;
 
-  const content = unwrapInlineMath(body.trim());
+/** Peel the last trailing `\(...\)` so stem math like `If \(x < 7\), then \(opt\)` stays intact. */
+function peelTrailingInlineMath(part: string): { stem: string; math: string } | null {
+  const trimmed = part.trim();
+  if (!trimmed.endsWith('\\)')) return null;
+  const endClose = trimmed.length - 2;
+  let depth = 1;
+  let i = endClose - 1;
+  let openAt = -1;
+  while (i >= 0) {
+    if (i >= 1 && trimmed.slice(i - 1, i + 1) === '\\)') {
+      depth += 1;
+      i -= 2;
+      continue;
+    }
+    if (i >= 1 && trimmed.slice(i - 1, i + 1) === '\\(') {
+      depth -= 1;
+      if (depth === 0) {
+        openAt = i - 1;
+        break;
+      }
+      i -= 2;
+      continue;
+    }
+    i -= 1;
+  }
+  if (openAt < 0) return null;
+  const stem = sanitizeMcqFragment(trimmed.slice(0, openAt));
+  const math = sanitizeMcqFragment(peelNestedInlineMath(trimmed.slice(openAt + 2, endClose)));
+  if (!stem || !math) return null;
+  return { stem, math };
+}
+
+/**
+ * Azure/corrector sometimes emits MCQ choices as unlabeled math chunks:
+ * `If \(x < 7\), then \( -x < -7 \) \qquad \( -x \le -7 \) \qquad …`
+ * Assign A–D in order when there are no (a)/(b) labels.
+ */
+function parseUnlabeledQqquadMcq(content: string): McqParseResult | null {
+  if (!content.includes('\\qquad')) return null;
+  if (looksLikeMcqRow(content)) return null;
+
+  const parts = content
+    .split(/\\qquad+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return null;
+
+  const options: McqOption[] = [];
+  let stem = '';
+
+  const trailing = peelTrailingInlineMath(parts[0]);
+  if (
+    trailing &&
+    trailing.math.length <= 220 &&
+    (/\bthen\b\s*$/i.test(trailing.stem) ||
+      /[:?]\s*$/.test(trailing.stem) ||
+      parts.length >= 3)
+  ) {
+    stem = trailing.stem;
+    options.push({ key: 'A', text: trailing.math });
+  }
+
+  if (!options.length) {
+    stem = sanitizeMcqFragment(peelNestedInlineMath(parts[0]));
+  }
+
+  for (let index = 1; index < parts.length && options.length < 4; index += 1) {
+    const text = sanitizeMcqFragment(peelNestedInlineMath(parts[index]));
+    if (!text || text.length > 220) return null;
+    if (parseOptionPartFull(parts[index])) return null;
+    options.push({ key: OPTION_KEYS[options.length], text });
+  }
+
+  if (!stem || options.length < 2) return null;
+
+  return {
+    stem,
+    options: options.slice(0, 4),
+  };
+}
+
+function parseLabeledMcqBody(content: string): McqParseResult | null {
   const parts = splitMcqParts(content);
   if (!parts || parts.length < 2) return null;
 
@@ -121,8 +271,12 @@ export function parseMcqBody(body: string): McqParseResult | null {
     options.push(first.option);
   } else {
     const onlyOption = parseOptionPartFull(parts[0]);
-    if (!onlyOption) return null;
-    options.push(onlyOption);
+    if (onlyOption) {
+      options.push(onlyOption);
+    } else {
+      // Corrector often emits stem as its own \qquad chunk: \(If \(x < 7\), then\)
+      stem = sanitizeMcqFragment(peelNestedInlineMath(parts[0]));
+    }
   }
 
   for (let index = 1; index < parts.length; index += 1) {
@@ -137,31 +291,44 @@ export function parseMcqBody(body: string): McqParseResult | null {
   if (keys.size !== options.length) return null;
 
   return {
-    stem,
+    stem: sanitizeMcqFragment(stem),
     options: options.slice(0, 4),
   };
+}
+
+export function parseMcqBody(body: string): McqParseResult | null {
+  if (!body?.trim()) return null;
+
+  const content = unwrapOuterInlineMathIfSingle(body.trim());
+  return parseLabeledMcqBody(content) ?? parseUnlabeledQqquadMcq(content);
 }
 
 export function stripLeadingQuestionNumber(body: string, label?: string): string {
   let result = body.trim();
   if (!result) return result;
 
-  if (label) {
-    const numeric = label.match(/^(\d+)/);
-    if (numeric) {
-      const escaped = numeric[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      result = result.replace(new RegExp(`^${escaped}[.)]\\s*`, 'i'), '');
+  let previous = '';
+  while (result !== previous) {
+    previous = result;
+    if (label) {
+      const numeric = label.match(/^(\d+)/);
+      if (numeric) {
+        const escaped = numeric[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // Allow "14.The" (no space) as well as "14. The" / "14) The".
+        result = result.replace(new RegExp(`^${escaped}[.)]\\s*`, 'i'), '');
+      }
+      const subPart = label.match(/\((i{1,3}|iv|v|vi{0,3}|ix|x|[a-d])\)$/i);
+      if (subPart) {
+        const escaped = subPart[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        result = result.replace(new RegExp(`^\\(${escaped}\\)\\s*`, 'i'), '');
+      }
     }
-    const subPart = label.match(/\((i{1,3}|iv|v|vi{0,3}|ix|x|[a-d])\)$/i);
-    if (subPart) {
-      const escaped = subPart[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      result = result.replace(new RegExp(`^\\(${escaped}\\)\\s*`, 'i'), '');
-    }
-  } else {
+    // Always peel a leading N. / N) — covers double "14. 14.The" and missing labels.
     result = result.replace(/^\d+[.)]\s*/, '');
+    result = result.trim();
   }
 
-  return result.trim();
+  return result;
 }
 
 export function stripMcqOptionsFromPrompt(
@@ -194,4 +361,72 @@ export function stripMcqOptionsFromPrompt(
   body = body.replace(/\s*(?:\(?[a-dA-D]\)|\b[a-dA-D]\))[^\n]*/gi, '');
   const stripped = body.trim();
   return stripped.length >= 10 ? stripped : prompt.trim();
+}
+
+/** Split on (a)/(b)/(c)/(d) (or A./A)) boundaries so nested intervals like (-7, 11) stay intact. */
+export function extractMcqOptionsByLabelBoundaries(body: string): McqOption[] {
+  if (!body?.trim()) return [];
+
+  const collect = (labelRe: RegExp): McqOption[] => {
+    const matches: Array<{ key: string; labelStart: number; textStart: number }> = [];
+    const re = new RegExp(labelRe.source, labelRe.flags.includes('g') ? labelRe.flags : `${labelRe.flags}g`);
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(body)) !== null) {
+      const key = String(match[1] ?? '').toUpperCase();
+      if (!/^[A-D]$/.test(key)) continue;
+      matches.push({
+        key,
+        labelStart: match.index,
+        textStart: match.index + match[0].length,
+      });
+    }
+    if (matches.length < 2) return [];
+
+    const options: McqOption[] = [];
+    for (let index = 0; index < matches.length; index += 1) {
+      const end = index + 1 < matches.length ? matches[index + 1].labelStart : body.length;
+      const text = sanitizeMcqFragment(
+        body.slice(matches[index].textStart, end).replace(/\s+/g, ' '),
+      ).slice(0, 500);
+      if (!text) continue;
+      if (options.some((option) => option.key === matches[index].key)) continue;
+      options.push({ key: matches[index].key, text });
+    }
+    return options.slice(0, 4);
+  };
+
+  const paren = collect(/\(([A-Da-d])\)\s*/g);
+  if (paren.length >= 2) {
+    return paren.map((option) => ({
+      ...option,
+      text: sanitizeMcqFragment(option.text.replace(/\\qquad.*/i, '').trim()),
+    }));
+  }
+
+  const lineStart = collect(/(?:^|\n)\s*([A-Da-d])[.)]\s*/g);
+  if (lineStart.length >= 2) return lineStart;
+
+  return collect(/\b([A-Da-d])[.)]\s*/g);
+}
+
+export function optionTextLooksTruncated(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  if (/[∈∉⊂⊆⊃⊇=<>≤≥+\-*/^\\]\s*$/.test(trimmed)) return true;
+
+  let paren = 0;
+  let bracket = 0;
+  for (const ch of trimmed) {
+    if (ch === '(') paren += 1;
+    else if (ch === ')') paren -= 1;
+    else if (ch === '[') bracket += 1;
+    else if (ch === ']') bracket -= 1;
+    if (paren < 0 || bracket < 0) return true;
+  }
+  return paren !== 0 || bracket !== 0;
+}
+
+export function mcqOptionsLookTruncated(options: McqOption[] | null | undefined): boolean {
+  if (!options?.length) return false;
+  return options.some((option) => optionTextLooksTruncated(option.text));
 }

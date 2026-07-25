@@ -6,6 +6,7 @@ import type { CorrectorGradingSetup, ModelSolution } from './grading-setup.mappe
 export const ASSIGNMENT_GRADING_QUEUE = 'assignment-grading';
 export const GRADE_SUBMISSION_JOB = 'grade-submission';
 export const SOLVE_ASSIGNMENT_JOB = 'solve-assignment';
+export const DESCRIBE_ASSIGNMENT_DIAGRAMS_JOB = 'describe-assignment-diagrams';
 
 export type GradeSubmissionPayload = {
   submissionId: string;
@@ -14,6 +15,10 @@ export type GradeSubmissionPayload = {
 };
 
 export type SolveAssignmentPayload = {
+  assignmentId: string;
+};
+
+export type DescribeAssignmentDiagramsPayload = {
   assignmentId: string;
 };
 
@@ -359,6 +364,29 @@ export class CorrectorService {
       throw new Error(parseCorrectorErrorBody(payload.error));
     }
     return payload.items ?? [];
+  }
+
+  /** Publish-time figure captions for grading/admin (not shown to teachers/students). */
+  async describeDiagrams(input: {
+    images: Array<{ mimeType: string; dataBase64: string; label?: string | null }>;
+    maxRetries?: number;
+  }): Promise<{
+    items: Array<{
+      label?: string | null;
+      diagramText: string;
+      confidence?: number | null;
+      attempts?: number;
+      status: string;
+    }>;
+    combinedText: string;
+  }> {
+    return this.postJson('/corrector/diagram/describe', JSON.stringify({
+      images: input.images,
+      maxRetries: input.maxRetries ?? 2,
+    }), {
+      contentType: 'application/json',
+      timeoutMs: this.stageTimeoutMs(),
+    });
   }
 
   private async postHomeworkOcr(

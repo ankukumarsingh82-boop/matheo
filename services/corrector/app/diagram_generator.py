@@ -50,7 +50,9 @@ SUBPART_MARKER_RE = re.compile(
 DISPLAY_MATH_RE = re.compile(r"\\\[|\\\]")
 NEXT_NUMBERED_Q_RE = re.compile(r"(?m)^\d+\.\s+")
 MAX_DIAGRAM_RETRIES = max(1, int(os.getenv("DIAGRAM_GEN_MAX_RETRIES", "2")))
-DIAGRAM_GEN_ENABLED = os.getenv("WORKSHEET_GENERATE_DIAGRAMS", "1").strip().lower() not in (
+# Default OFF: teachers attach diagram photos/files in the editor instead of
+# waiting on AI SVG generation during worksheet upload extract.
+DIAGRAM_GEN_ENABLED = os.getenv("WORKSHEET_GENERATE_DIAGRAMS", "0").strip().lower() not in (
     "0",
     "false",
     "no",
@@ -456,6 +458,7 @@ def attach_diagram_parts_to_question(
         item.diagrams = []
         item.diagramText = None
         item.diagramSvg = None
+        item.needsDiagram = False
         item.diagramVerifyStatus = "skipped"
         return item
 
@@ -470,6 +473,7 @@ def attach_diagram_parts_to_question(
     ]
     item.diagramText = "\n\n".join(d.diagramText for d in item.diagrams)
     item.diagramSvg = None
+    item.needsDiagram = True
     item.diagramVerifyStatus = "skipped"
     return item
 
@@ -680,10 +684,12 @@ async def enrich_questions_with_diagrams(
         attach_diagram_parts_to_question(item, parts)
 
         if not item.diagrams:
+            item.needsDiagram = False
             item.diagramVerifyStatus = "skipped"
             enriched.append(item)
             continue
 
+        item.needsDiagram = True
         if not DIAGRAM_GEN_ENABLED:
             item.diagramVerifyStatus = "skipped"
             enriched.append(item)

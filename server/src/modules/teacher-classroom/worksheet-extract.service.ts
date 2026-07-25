@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
-import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber } from './mcq-body-parser';
+import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt } from './mcq-body-parser';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -20,20 +20,48 @@ export type CorrectorExtractedQuestion = {
   confidence?: number;
   validationIssues?: string[];
   questionType?: string;
+  needsDiagram?: boolean;
   diagramText?: string | null;
   diagramSvg?: string | null;
+  diagramImageUrls?: string[] | null;
   diagramVerifyStatus?: 'matched' | 'failed' | 'skipped' | null;
+  boundAssetIds?: string[];
+  referenceImages?: Array<{
+    mimeType?: string;
+    dataBase64?: string;
+    label?: string | null;
+  }> | null;
   diagrams?: Array<{
     label?: string | null;
     diagramText?: string;
     diagramSvg?: string | null;
+    diagramImageUrl?: string | null;
     diagramVerifyStatus?: 'matched' | 'failed' | 'skipped' | null;
+    assetId?: string | null;
+    lowConfidence?: boolean;
+    imageBase64?: string | null;
+    mimeType?: string | null;
   }> | null;
+};
+
+export type CorrectorPageAsset = {
+  id: string;
+  type?: 'figure' | 'table';
+  page?: number;
+  confidence?: number;
+  lowConfidence?: boolean;
+  figLabel?: string | null;
+  caption?: string | null;
+  mimeType?: string;
+  imageBase64?: string | null;
+  bbox?: number[] | null;
 };
 
 export type CorrectorQuestionSetupResult = {
   questions: CorrectorExtractedQuestion[];
   questionPaperOcr: { text: string; confidence?: number | null };
+  pageAssets?: CorrectorPageAsset[];
+  extractionPipeline?: string;
 };
 
 export type CorrectorStreamEvent =
@@ -124,8 +152,10 @@ export class WorksheetExtractService {
 
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
+    const startedAt = Date.now();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     const label = files.map((file) => file.fileName).join(', ');
+    let lastStage = 'starting';
 
     try {
       const res = await fetch(`${this.correctorBaseUrl()}/corrector/extract-questions`, {
@@ -163,16 +193,29 @@ export class WorksheetExtractService {
         const lines = pending.split('\n');
         pending = lines.pop() ?? '';
         for (const line of lines) {
-          if (line.trim()) yield `${line.trim()}\n`;
+          if (!line.trim()) continue;
+          try {
+            const event = JSON.parse(line) as { type?: string; stage?: string; node?: string };
+            if (event.type === 'stage' && typeof event.stage === 'string') {
+              lastStage = event.node ? `${event.node}: ${event.stage}` : event.stage;
+            } else if (event.type === 'heartbeat' && typeof event.stage === 'string') {
+              lastStage = event.stage;
+            }
+          } catch {
+            // forward opaque lines as-is
+          }
+          yield `${line.trim()}\n`;
         }
       }
 
       pending += decoder.decode();
       if (pending.trim()) yield `${pending.trim()}\n`;
     } catch (error) {
+      const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
       const message =
         error instanceof Error && error.name === 'AbortError'
-          ? 'Question extraction timed out. Try fewer or smaller images.'
+          ? `Question extraction timed out after ${elapsedSec}s while ${lastStage}. ` +
+            `The pipeline was still working — retry, or upload fewer pages if the paper is long.`
           : error instanceof Error
             ? error.message
             : 'Question extraction failed.';
@@ -191,11 +234,19 @@ export class WorksheetExtractService {
       const originalQuestionNumber =
         item.originalQuestionNumber ?? item.questionNumber ?? String(index + 1);
       const parsedMcq = parseMcqBody(rawBody);
-      const options = parsedMcq?.options;
-      const questionType = parsedMcq
+      const boundaryOptions =
+        parsedMcq?.options?.length && parsedMcq.options.length >= 2
+          ? parsedMcq.options
+          : extractMcqOptionsByLabelBoundaries(rawBody);
+      const options = boundaryOptions.length >= 2 ? boundaryOptions : undefined;
+      const questionType = options
         ? 'mcq'
         : (item.questionType ?? this.inferQuestionType(rawBody));
-      const stem = parsedMcq?.stem ?? rawBody;
+      const stem = parsedMcq?.stem?.trim()
+        ? parsedMcq.stem
+        : options
+          ? stripMcqOptionsFromPrompt(rawBody, options)
+          : rawBody;
       const body = stripLeadingQuestionNumber(stem, originalQuestionNumber);
 
       return {
@@ -211,18 +262,41 @@ export class WorksheetExtractService {
             ? Math.min(1, Math.max(0, item.confidence))
             : undefined,
         validationIssues: item.validationIssues?.length ? [...item.validationIssues] : undefined,
-        diagramText: item.diagramText?.trim() || undefined,
+        needsDiagram: false,
+        diagramText: undefined,
         diagramSvg: item.diagramSvg?.trim() || undefined,
+        diagramImageUrls: Array.isArray(item.diagramImageUrls)
+          ? item.diagramImageUrls.map((url) => url.trim()).filter(Boolean)
+          : undefined,
         diagramVerifyStatus: item.diagramVerifyStatus ?? undefined,
+        referenceImages: Array.isArray(item.referenceImages)
+          ? item.referenceImages
+              .map((image) => ({
+                mimeType: image.mimeType?.trim() || 'image/png',
+                dataBase64: image.dataBase64?.trim() || '',
+                label: image.label?.trim() || null,
+              }))
+              .filter((image) => Boolean(image.dataBase64))
+          : undefined,
         diagrams: Array.isArray(item.diagrams)
           ? item.diagrams
               .map((diagram) => ({
                 label: diagram.label?.trim() || null,
                 diagramText: (diagram.diagramText ?? '').trim(),
                 diagramSvg: diagram.diagramSvg?.trim() || null,
+                diagramImageUrl: diagram.diagramImageUrl?.trim() || null,
                 diagramVerifyStatus: diagram.diagramVerifyStatus ?? 'skipped',
+                assetId: diagram.assetId?.trim() || null,
+                lowConfidence: Boolean(diagram.lowConfidence),
+                imageBase64: diagram.imageBase64?.trim() || null,
+                mimeType: diagram.mimeType?.trim() || null,
               }))
-              .filter((diagram) => diagram.diagramText.length > 0)
+              .filter(
+                (diagram) =>
+                  Boolean(diagram.diagramImageUrl) ||
+                  Boolean(diagram.imageBase64) ||
+                  Boolean(diagram.diagramText),
+              )
           : undefined,
       };
     });

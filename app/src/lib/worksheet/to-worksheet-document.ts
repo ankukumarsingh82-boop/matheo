@@ -1,6 +1,7 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
 import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
+import { extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt } from './mcq-body-parser';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
 import type {
   WorksheetDocument,
@@ -99,7 +100,23 @@ function questionToSnapshot(
       options = parsedMcq.options;
       body = parsedMcq.stem.trim() || body;
       resolvedQuestionType = 'mcq';
+    } else {
+      const fromBody = parseWorksheetQuestionOptions(null, body, 'mcq', question.kind);
+      const boundary = fromBody?.length
+        ? fromBody
+        : extractMcqOptionsByLabelBoundaries(body);
+      if (boundary && boundary.length >= 2) {
+        options = boundary;
+        body = stripMcqOptionsFromPrompt(body, boundary);
+        if (/\\qquad/i.test(body)) {
+          const cut = body.search(/\\qquad/i);
+          body = cut >= 0 ? body.slice(0, cut).trim() : body;
+        }
+        resolvedQuestionType = 'mcq';
+      }
     }
+  } else if (options && options.length >= 2) {
+    resolvedQuestionType = 'mcq';
   }
 
   body = stripLeadingQuestionNumber(body, originalQuestionNumber);
@@ -145,6 +162,12 @@ function questionToSnapshot(
       validationIssues: Array.isArray(meta.validationIssues)
         ? meta.validationIssues.map(String).filter(Boolean)
         : undefined,
+      needsDiagram: Boolean(
+        meta.needsDiagram ||
+          (typeof meta.diagramText === 'string' && meta.diagramText.trim()) ||
+          (Array.isArray(meta.diagramImageUrls) && meta.diagramImageUrls.length > 0) ||
+          (Array.isArray(meta.diagrams) && meta.diagrams.length > 0),
+      ),
       diagramText:
         typeof meta.diagramText === 'string' && meta.diagramText.trim()
           ? meta.diagramText
@@ -153,6 +176,9 @@ function questionToSnapshot(
         typeof meta.diagramSvg === 'string' && meta.diagramSvg.trim()
           ? meta.diagramSvg
           : undefined,
+      diagramImageUrls: Array.isArray(meta.diagramImageUrls)
+        ? meta.diagramImageUrls.map(String).map((url) => url.trim()).filter(Boolean)
+        : undefined,
       diagramVerifyStatus:
         meta.diagramVerifyStatus === 'matched' ||
         meta.diagramVerifyStatus === 'failed' ||
@@ -165,7 +191,15 @@ function questionToSnapshot(
               const diagram = (raw ?? {}) as Record<string, unknown>;
               const diagramText =
                 typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
-              if (!diagramText) return null;
+              const diagramSvg =
+                typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
+                  ? diagram.diagramSvg
+                  : null;
+              const diagramImageUrl =
+                typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()
+                  ? diagram.diagramImageUrl.trim()
+                  : null;
+              if (!diagramText && !diagramSvg && !diagramImageUrl) return null;
               const status = diagram.diagramVerifyStatus;
               const diagramVerifyStatus: 'matched' | 'failed' | 'skipped' =
                 status === 'matched' || status === 'failed' || status === 'skipped'
@@ -176,11 +210,9 @@ function questionToSnapshot(
                   typeof diagram.label === 'string' && diagram.label.trim()
                     ? diagram.label.trim()
                     : null,
-                diagramText,
-                diagramSvg:
-                  typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
-                    ? diagram.diagramSvg
-                    : null,
+                diagramText: diagramText || undefined,
+                diagramSvg,
+                diagramImageUrl,
                 diagramVerifyStatus,
               };
             })
@@ -243,16 +275,64 @@ function buildFallbackSections(draft: WorksheetDraft, source: WorksheetQuestionS
   ];
 }
 
+/** Single PDF-order section — used for teacher uploads (new + legacy type-bucketed drafts). */
+function buildPdfOrderSections(
+  draft: WorksheetDraft,
+  sectionsMeta: SectionMeta[],
+  source: WorksheetQuestionSource,
+): WorksheetSection[] {
+  const sorted = [...draft.questions].sort((a, b) => a.position - b.position);
+  if (!sorted.length) return [];
+
+  const pdfMeta = sectionsMeta.find((section) => section.id === 'section-pdf');
+  const label =
+    pdfMeta?.label ??
+    (sectionsMeta.length === 1 ? sectionsMeta[0].label : 'Questions');
+  const marksPerQuestion =
+    pdfMeta?.marksPerQuestion ??
+    sectionsMeta[0]?.marksPerQuestion ??
+    sorted[0]?.marks ??
+    5;
+
+  return [
+    {
+      id: 'section-pdf',
+      label,
+      marksPerQuestion,
+      questions: sorted.map((question, index) => {
+        const meta = (question.metadata ?? {}) as Record<string, unknown>;
+        const sectionType =
+          typeof meta.questionType === 'string' ? meta.questionType : undefined;
+        return snapshotToItem(
+          questionToSnapshot(question, source, sectionType, marksPerQuestion),
+          index,
+        );
+      }),
+    },
+  ];
+}
+
+function shouldPreservePdfOrder(draft: WorksheetDraft, sectionsMeta: SectionMeta[]): boolean {
+  if (draft.sourceKind === 'TEACHER_UPLOAD') return true;
+  const metadata = (draft.metadata ?? {}) as Record<string, unknown>;
+  if (metadata.extractionPipeline === 'layout-v1') return true;
+  if (metadata.mode === 'upload') return true;
+  if (sectionsMeta.some((section) => section.id === 'section-pdf' || section.questionType === 'mixed')) {
+    return true;
+  }
+  return false;
+}
+
 export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
   const metadata = (draft.metadata ?? {}) as Record<string, unknown>;
   const sectionsMeta = Array.isArray(metadata.sections) ? (metadata.sections as SectionMeta[]) : [];
   const source = questionSource(draft);
 
-  const sections = sectionsMeta.length
-    ? buildSectionsFromMetadata(draft, sectionsMeta, source)
-    : buildFallbackSections(draft, source);
-
-  const sortedSections = sections;
+  const sections = shouldPreservePdfOrder(draft, sectionsMeta)
+    ? buildPdfOrderSections(draft, sectionsMeta, source)
+    : sectionsMeta.length
+      ? buildSectionsFromMetadata(draft, sectionsMeta, source)
+      : buildFallbackSections(draft, source);
 
   return {
     id: draft.id,
@@ -260,7 +340,7 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
     classLevel: formatClassLevel(draft.gradeLevel),
     subject: draft.subject,
     instructions: draft.instructions,
-    sections: sortedSections,
+    sections,
     createdAt: draft.publishedAt ?? new Date().toISOString(),
     updatedAt: draft.publishedAt ?? new Date().toISOString(),
   };
@@ -310,8 +390,10 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
           passage: content.meta.passage,
           subQuestions: content.subParts?.length ? content.subParts : undefined,
           validationIssues: content.meta.validationIssues,
+          needsDiagram: content.meta.needsDiagram,
           diagramText: content.meta.diagramText,
           diagramSvg: content.meta.diagramSvg,
+          diagramImageUrls: content.meta.diagramImageUrls,
           diagramVerifyStatus: content.meta.diagramVerifyStatus,
           diagrams: content.meta.diagrams,
         },
@@ -327,7 +409,10 @@ export function documentToSectionMetadata(doc: WorksheetDocument) {
   return doc.sections.map((section) => ({
     id: section.id,
     label: section.label,
-    questionType: section.questions[0]?.originalContent.questionType ?? 'short_answer',
+    questionType:
+      section.id === 'section-pdf' || section.id === 'section-default'
+        ? 'mixed'
+        : section.questions[0]?.originalContent.questionType ?? 'short_answer',
     marksPerQuestion: section.marksPerQuestion,
     sectionPoints: section.questions.reduce((sum, q) => sum + q.marks, 0),
   }));

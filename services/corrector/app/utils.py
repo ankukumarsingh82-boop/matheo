@@ -542,24 +542,75 @@ def _repair_stray_text_braces(text: str) -> tuple[str, bool]:
     return result, count > 0
 
 
+def _flatten_nested_inline_math(part: str) -> str:
+    """Peel repeated outer \\( ... \\) wrappers until stable."""
+    trimmed = part.strip()
+    for _ in range(6):
+        if trimmed.startswith(r"\(") and trimmed.endswith(r"\)"):
+            inner = trimmed[2:-2].strip()
+            if inner == trimmed:
+                break
+            trimmed = inner
+            continue
+        break
+    return trimmed
+
+
+def _wrap_mcq_option_part(part: str) -> str:
+    """Leave labels outside math; wrap only the option expression."""
+    cleaned = _STRAY_TEXT_BRACE_RE.sub(r"\\text{\1}", _flatten_nested_inline_math(part))
+    if not cleaned:
+        return cleaned
+    if cleaned.startswith(r"\(") and cleaned.endswith(r"\)"):
+        # Already a single balanced wrap with no further nesting of option labels.
+        return cleaned
+
+    match = re.match(
+        r"^(?P<stem>.*?)"
+        r"(?P<label>\([a-dA-D]\)|[a-dA-D]\)|\\text\{[a-dA-D]\})"
+        r"\s*(?P<math>.*)$",
+        cleaned,
+        flags=re.DOTALL,
+    )
+    if not match:
+        if cleaned.startswith(r"\(") and cleaned.endswith(r"\)"):
+            return cleaned
+        return rf"\({cleaned}\)"
+
+    stem = (match.group("stem") or "").strip()
+    label = match.group("label")
+    math = _flatten_nested_inline_math(match.group("math") or "")
+    if not math:
+        prefix = f"{stem} " if stem else ""
+        return f"{prefix}{label}".strip()
+    if math.startswith(r"\(") and math.endswith(r"\)"):
+        wrapped = math
+    else:
+        wrapped = rf"\({math}\)"
+    prefix = f"{stem} " if stem else ""
+    return f"{prefix}{label} {wrapped}".strip()
+
+
 def _repair_mcq_options_line(text: str) -> tuple[str, bool]:
     if not text:
         return text, False
 
     trimmed = text.strip()
     content = trimmed
+    # Only peel a single outer wrap when the interior has no other \(\).
     if content.startswith(r"\(") and content.endswith(r"\)"):
-        content = content[2:-2].strip()
+        inner = content[2:-2]
+        if r"\(" not in inner and r"\)" not in inner:
+            content = inner.strip()
 
     parts = _split_mcq_parts(content) or _split_mcq_parts(trimmed)
     if not parts:
         repaired, changed = _repair_stray_text_braces(text)
         return repaired, changed
 
-    cleaned = [
-        _STRAY_TEXT_BRACE_RE.sub(r"\\text{\1}", part.strip()) for part in parts
-    ]
-    return " \\qquad ".join(rf"\({part}\)" for part in cleaned), True
+    repaired_parts = [_wrap_mcq_option_part(part) for part in parts]
+    repaired = " \\qquad ".join(repaired_parts)
+    return repaired, repaired != trimmed
 
 
 def _repair_math_notation(text: str) -> tuple[str, bool]:

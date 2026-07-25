@@ -78,6 +78,14 @@ export type CorrectorExtractedQuestion = {
   question: string;
   passage?: string | null;
   confidence: number;
+  /** Teacher-attached diagram URLs persisted at publish; resolved to bytes at mark time. */
+  referenceImageUrls?: string[];
+  /** Inline image payloads for corrector marking (base64). */
+  referenceImages?: Array<{
+    mimeType: string;
+    dataBase64: string;
+    label?: string | null;
+  }>;
   /** Injected model solution the marker uses as the answer key. */
   solution?: QuestionSolution | null;
 };
@@ -200,28 +208,15 @@ export function buildGradingSetupFromWorksheetQuestions(
   for (const question of sorted) {
     const questionNumber = questionNumberForWorksheetQuestion(question);
     const metadata = (question.metadata ?? {}) as Record<string, unknown>;
-    const diagramTextFromParts = Array.isArray(metadata.diagrams)
-      ? metadata.diagrams
-          .map((raw) => {
-            const diagram = (raw ?? {}) as Record<string, unknown>;
-            return typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
-          })
-          .filter(Boolean)
-          .join('\n\n')
-      : '';
-    const diagramText =
-      diagramTextFromParts ||
-      (typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '');
     const prompt = question.prompt.trim();
-    const questionBody = diagramText
-      ? `${prompt}${prompt ? '\n\n' : ''}${diagramText}`
-      : prompt;
+    const referenceImageUrls = collectDiagramImageUrls(metadata);
     setupQuestions.push({
       questionNumber,
       questionLabel: `Q${questionNumber}`,
-      question: questionBody,
+      question: prompt,
       passage: typeof metadata.passage === 'string' ? metadata.passage : null,
       confidence: 1,
+      ...(referenceImageUrls.length ? { referenceImageUrls } : {}),
     });
     marks.push({
       questionNumber,
@@ -230,4 +225,38 @@ export function buildGradingSetupFromWorksheetQuestions(
   }
 
   return sanitizeGradingSetup({ questions: setupQuestions, marks }).setup;
+}
+
+export function collectDiagramImageUrls(metadata: Record<string, unknown>): string[] {
+  const urls: string[] = [];
+  if (Array.isArray(metadata.diagramImageUrls)) {
+    for (const raw of metadata.diagramImageUrls) {
+      if (typeof raw === 'string' && raw.trim()) urls.push(raw.trim());
+    }
+  }
+  if (Array.isArray(metadata.diagrams)) {
+    for (const raw of metadata.diagrams) {
+      const diagram = (raw ?? {}) as Record<string, unknown>;
+      if (typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()) {
+        urls.push(diagram.diagramImageUrl.trim());
+      }
+    }
+  }
+  return [...new Set(urls)];
+}
+
+/** Publish-time captions only — used by solve/mark, never shown to students/teachers. */
+export function collectReadyDiagramCaption(metadata: Record<string, unknown>): string {
+  if (metadata.diagramTextStatus === 'failed') return '';
+  const fromParts = Array.isArray(metadata.diagrams)
+    ? metadata.diagrams
+        .map((raw) => {
+          const diagram = (raw ?? {}) as Record<string, unknown>;
+          return typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
+        })
+        .filter(Boolean)
+        .join('\n\n')
+    : '';
+  if (fromParts) return fromParts;
+  return typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '';
 }

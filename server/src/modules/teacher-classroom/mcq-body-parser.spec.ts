@@ -1,6 +1,7 @@
 import {
   isMcqBody,
   parseMcqBody,
+  sanitizeMcqFragment,
   stripLeadingQuestionNumber,
   stripMcqOptionsFromPrompt,
 } from './mcq-body-parser';
@@ -64,17 +65,84 @@ describe('mcq-body-parser', () => {
   it('strips duplicate leading question numbers', () => {
     expect(stripLeadingQuestionNumber('1. If x = 2', '1')).toBe('If x = 2');
     expect(stripLeadingQuestionNumber('2) Evaluate', '2')).toBe('Evaluate');
+    expect(stripLeadingQuestionNumber('1. 1. If x < 7', '1')).toBe('If x < 7');
+    expect(stripLeadingQuestionNumber('6. 6.If |x-1|', '6')).toBe('If |x-1|');
+    expect(stripLeadingQuestionNumber('14.The shaded part', '14')).toBe('The shaded part');
+    expect(stripLeadingQuestionNumber('14. 14.The shaded part', '14')).toBe('The shaded part');
   });
 
-  it('strips mcq options from prompt using parsed stem', () => {
-    const prompt =
-      'If y = x then dy/dx is a) 1 \\qquad b) 0 \\qquad c) x^2 \\qquad d) 1';
-    const options = [
-      { key: 'A', text: '1' },
-      { key: 'B', text: '0' },
-      { key: 'C', text: 'x^2' },
-      { key: 'D', text: '1' },
-    ];
-    expect(stripMcqOptionsFromPrompt(prompt, options)).toBe('If y = x then dy/dx is');
+  it('sanitizes FIG tokens and Fig captions from option fragments', () => {
+    expect(
+      sanitizeMcqFragment('x \\in (5, \\infty)\\) [FIG_3] \\text{Fig. 6.5}'),
+    ).toBe('x \\in (5, \\infty)');
+  });
+
+  it('parses stem-only first chunk with double-wrapped option parts (Abhishekh)', () => {
+    const body =
+      '\\(If \\(x < 7\\), then\\) \\qquad \\(\\( (a) -x < -7\\)\\) \\qquad \\(\\( (b) -x \\le -7\\)\\) \\qquad \\(\\( (c) -x > -7\\)\\) \\qquad \\(\\( (d) -x \\ge -7\\)\\)';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toMatch(/If/);
+    expect(parsed!.stem).not.toMatch(/\\qquad/);
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: '-x < -7' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ]);
+  });
+
+  it('peels stem + trailing \\(A) ... \\) without leaking delimiters into option A', () => {
+    const body =
+      'If $x < 7$, then \\(A) \\ -x < -7\\) \\qquad \\(B) -x \\le -7\\) \\qquad \\(C) -x > -7\\) \\qquad \\(D) -x \\ge -7\\)';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toBe('If $x < 7$, then');
+    expect(parsed!.stem).not.toMatch(/\\/);
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: '-x < -7' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ]);
+  });
+
+  it('does not steal D closer from corrector per-chunk \\(wrap\\) lines', () => {
+    const body =
+      '\\(If $x < 7$, then (A) -x < -7\\) \\qquad \\((B) -x \\le -7\\) \\qquad \\((C) -x > -7\\) \\qquad \\((D) -x \\ge -7\\)';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toContain('If $x < 7$');
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: '-x < -7' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ]);
+    for (const option of parsed!.options) {
+      expect(option.text).not.toMatch(/\\[()]/);
+    }
+  });
+
+  it('keeps nested interval parentheses in option text', () => {
+    const body =
+      'Then (a) x \\in (10, \\infty) \\qquad (b) x \\in [10, \\infty) \\qquad (c) x \\in (-\\infty, 10] \\qquad (d) x \\in [-10, 10)';
+    const parsed = parseMcqBody(body);
+    expect(parsed?.options[0]).toEqual({ key: 'A', text: 'x \\in (10, \\infty)' });
+    expect(parsed?.options[2]).toEqual({ key: 'C', text: 'x \\in (-\\infty, 10]' });
+  });
+
+  it('assigns A–D for unlabeled \\qquad option math (Abhishekh try 7)', () => {
+    const body =
+      'If \\(x < 7\\), then \\( -x < -7 \\) \\qquad \\( -x \\le -7 \\) \\qquad \\( -x > -7 \\) \\qquad \\( -x \\ge -7 \\)';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toBe('If \\(x < 7\\), then');
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: '-x < -7' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ]);
   });
 });

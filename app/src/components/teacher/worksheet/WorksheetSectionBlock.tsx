@@ -1,4 +1,7 @@
-import WorksheetQuestionCard, { applyQuestionPatch } from './WorksheetQuestionCard';
+import WorksheetQuestionCard, {
+  applyQuestionPatch,
+  type WorksheetPageAsset,
+} from './WorksheetQuestionCard';
 import type {
   WorksheetQuestionSnapshot,
   WorksheetSection,
@@ -12,6 +15,7 @@ type WorksheetSectionBlockProps = {
   section: WorksheetSection;
   startQuestionNumber: number;
   isEditing: boolean;
+  pageAssets?: WorksheetPageAsset[];
   onSectionChange: (patch: Partial<WorksheetSection>) => void;
   onQuestionChange: (questionIndex: number, patch: Partial<WorksheetQuestionSnapshot>) => void;
   onAiAccept: (questionIndex: number, suggested: WorksheetQuestionSnapshot) => void;
@@ -30,6 +34,7 @@ export default function WorksheetSectionBlock({
   section,
   startQuestionNumber,
   isEditing,
+  pageAssets = [],
   onSectionChange,
   onQuestionChange,
   onAiAccept,
@@ -93,6 +98,7 @@ export default function WorksheetSectionBlock({
                 onChange={(patch) => onQuestionChange(questionIndex, patch)}
                 onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
                 onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
+                pageAssets={pageAssets}
                 showPassage={showPassage}
                 worksheetId={worksheetId}
               />

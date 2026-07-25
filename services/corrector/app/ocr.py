@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 MAX_FILES = 10
 MAX_FILE_BYTES = 12 * 1024 * 1024
 OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
+OCR_CONCURRENCY = max(1, int(os.getenv("OCR_CONCURRENCY", "3")))
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
@@ -315,21 +316,31 @@ async def ocr_files(
 ) -> tuple[list[OcrResult], OcrAggregate]:
     validate_files(files)
     stems = list(question_stems) if question_stems is not None else None
+    semaphore = asyncio.Semaphore(OCR_CONCURRENCY)
+
+    async def _one(index: int, file: UploadFileMeta) -> tuple[int, OcrFileResult]:
+        async with semaphore:
+            try:
+                ocr = await ocr_single_file(
+                    file,
+                    document_type=document_type,
+                    question_stems=stems,
+                )
+            except Exception as exc:
+                raise RuntimeError(f"OCR failed for file {file.filename}: {exc}") from exc
+            return index, ocr
+
+    gathered = await asyncio.gather(
+        *(_one(index, file) for index, file in enumerate(files))
+    )
+    ordered = sorted(gathered, key=lambda pair: pair[0])
 
     results: list[OcrResult] = []
     confidences: list[float] = []
     text_parts: list[str] = []
 
-    for index, file in enumerate(files):
-        try:
-            ocr = await ocr_single_file(
-                file,
-                document_type=document_type,
-                question_stems=stems,
-            )
-        except Exception as exc:
-            raise RuntimeError(f"OCR failed for file {file.filename}: {exc}") from exc
-
+    for index, ocr in ordered:
+        file = files[index]
         combined_text = _prefer_ocr_text(ocr.text, ocr.latex)
         combined_text = dedupe_text(combined_text)
 

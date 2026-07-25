@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import {
   AnswerCopyKind,
   AssignmentGradingStatus,
@@ -50,7 +51,7 @@ import { WorksheetExtractService, type CorrectorQuestionSetupResult } from './wo
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
 import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import {
-  buildWorksheetSectionsFromExtracted,
+  buildPdfOrderWorksheetSections,
   summarizeExtractedSections,
 } from './worksheet-section-builder';
 import { AssignmentGradingQueueService } from '../assignment-grading/assignment-grading-queue.service';
@@ -729,6 +730,226 @@ export class TeacherClassroomService {
     return this.worksheetPdf.buildWorksheetPdf(full, { includeAnswerKey });
   }
 
+  async uploadQuestionDiagram(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+    questionId: string,
+    file: Express.Multer.File | undefined,
+    opts: { partIndex?: number; label?: string } = {},
+  ) {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException('Diagram image file is required.');
+    }
+    const mime = (file.mimetype || '').toLowerCase();
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(mime)) {
+      throw new BadRequestException('Upload a JPG, PNG, or WEBP image for the diagram.');
+    }
+    if (!this.storage) {
+      throw new ServiceUnavailableException('Diagram upload storage is unavailable.');
+    }
+
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const question = await this.prisma.worksheetQuestion.findFirst({
+      where: { id: questionId, worksheetDraftId: worksheet.id },
+    });
+    if (!question) {
+      throw new NotFoundException('Question not found');
+    }
+
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const blobKey =
+      `teacher-classroom/${classId}/worksheets/${worksheetId}/questions/${questionId}/` +
+      `diagram-${Date.now()}-${safeName}`;
+    const stored = await this.storage.save(file.buffer, blobKey, { contentType: file.mimetype });
+
+    const meta = { ...((question.metadata ?? {}) as Record<string, unknown>) };
+    const diagrams = Array.isArray(meta.diagrams)
+      ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
+      : [];
+    let diagramImageUrls = Array.isArray(meta.diagramImageUrls)
+      ? meta.diagramImageUrls.map(String).filter(Boolean)
+      : [];
+
+    if (
+      opts.partIndex !== undefined &&
+      opts.partIndex >= 0 &&
+      opts.partIndex < diagrams.length
+    ) {
+      diagrams[opts.partIndex] = {
+        ...diagrams[opts.partIndex],
+        diagramImageUrl: stored.url,
+        ...(opts.label?.trim() ? { label: opts.label.trim() } : {}),
+      };
+      diagramImageUrls = diagrams
+        .map((diagram) =>
+          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
+        )
+        .filter(Boolean);
+    } else {
+      diagramImageUrls = [stored.url];
+      if (diagrams.length === 1) {
+        diagrams[0] = { ...diagrams[0], diagramImageUrl: stored.url };
+      } else if (diagrams.length === 0) {
+        diagrams.push({
+          label: opts.label?.trim() || null,
+          diagramText: '',
+          diagramSvg: null,
+          diagramImageUrl: stored.url,
+          diagramVerifyStatus: 'skipped',
+        });
+      }
+    }
+
+    meta.diagramImageUrls = diagramImageUrls;
+    meta.needsDiagram = false;
+    meta.diagramTextStatus = null;
+    if (diagrams.length) meta.diagrams = diagrams;
+
+    const updated = await this.prisma.worksheetQuestion.update({
+      where: { id: question.id },
+      data: { metadata: this.jsonValue(meta) },
+    });
+
+    return {
+      question: updated,
+      diagramImageUrl: stored.url,
+      diagramImageUrls,
+    };
+  }
+
+  async attachQuestionDiagramFromAsset(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+    questionId: string,
+    opts: { assetId: string; partIndex?: number; label?: string },
+  ) {
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const question = await this.prisma.worksheetQuestion.findFirst({
+      where: { id: questionId, worksheetDraftId: worksheet.id },
+    });
+    if (!question) throw new NotFoundException('Question not found');
+
+    const draftMeta = (worksheet.metadata ?? {}) as Record<string, unknown>;
+    const pageAssets = Array.isArray(draftMeta.pageAssets) ? draftMeta.pageAssets : [];
+    const asset = pageAssets.find((raw) => {
+      const item = (raw ?? {}) as Record<string, unknown>;
+      return String(item.id ?? '') === opts.assetId;
+    }) as Record<string, unknown> | undefined;
+    const imageUrl =
+      typeof asset?.imageUrl === 'string' && asset.imageUrl.trim() ? asset.imageUrl.trim() : '';
+    if (!imageUrl) {
+      throw new BadRequestException('Page asset not found or has no image.');
+    }
+
+    const meta = { ...((question.metadata ?? {}) as Record<string, unknown>) };
+    const diagrams = Array.isArray(meta.diagrams)
+      ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
+      : [];
+    let diagramImageUrls = Array.isArray(meta.diagramImageUrls)
+      ? meta.diagramImageUrls.map(String).filter(Boolean)
+      : [];
+
+    const label =
+      opts.label?.trim() ||
+      (typeof asset?.figLabel === 'string' ? asset.figLabel : null) ||
+      (typeof asset?.caption === 'string' ? asset.caption : null) ||
+      null;
+
+    if (
+      opts.partIndex !== undefined &&
+      opts.partIndex >= 0 &&
+      opts.partIndex < diagrams.length
+    ) {
+      diagrams[opts.partIndex] = {
+        ...diagrams[opts.partIndex],
+        diagramImageUrl: imageUrl,
+        assetId: opts.assetId,
+        ...(label ? { label } : {}),
+      };
+      diagramImageUrls = diagrams
+        .map((diagram) =>
+          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
+        )
+        .filter(Boolean);
+    } else {
+      diagrams.push({
+        label,
+        diagramText: '',
+        diagramSvg: null,
+        diagramImageUrl: imageUrl,
+        diagramVerifyStatus: 'skipped',
+        assetId: opts.assetId,
+        lowConfidence: Boolean(asset?.lowConfidence),
+      });
+      diagramImageUrls = [...new Set([...diagramImageUrls, imageUrl])];
+    }
+
+    meta.diagramImageUrls = diagramImageUrls;
+    meta.needsDiagram = false;
+    meta.diagrams = diagrams;
+    meta.diagramTextStatus = null;
+
+    const updated = await this.prisma.worksheetQuestion.update({
+      where: { id: question.id },
+      data: { metadata: this.jsonValue(meta) },
+    });
+
+    return {
+      question: updated,
+      diagramImageUrl: imageUrl,
+      diagramImageUrls,
+    };
+  }
+
+  async removeQuestionDiagram(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+    questionId: string,
+    opts: { partIndex?: number } = {},
+  ) {
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const question = await this.prisma.worksheetQuestion.findFirst({
+      where: { id: questionId, worksheetDraftId: worksheet.id },
+    });
+    if (!question) {
+      throw new NotFoundException('Question not found');
+    }
+
+    const meta = { ...((question.metadata ?? {}) as Record<string, unknown>) };
+    const diagrams = Array.isArray(meta.diagrams)
+      ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
+      : [];
+
+    if (
+      opts.partIndex !== undefined &&
+      opts.partIndex >= 0 &&
+      opts.partIndex < diagrams.length
+    ) {
+      diagrams[opts.partIndex] = { ...diagrams[opts.partIndex], diagramImageUrl: null };
+      meta.diagrams = diagrams;
+      meta.diagramImageUrls = diagrams
+        .map((diagram) =>
+          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
+        )
+        .filter(Boolean);
+    } else {
+      meta.diagramImageUrls = [];
+      if (diagrams.length) {
+        meta.diagrams = diagrams.map((diagram) => ({ ...diagram, diagramImageUrl: null }));
+      }
+    }
+
+    const updated = await this.prisma.worksheetQuestion.update({
+      where: { id: question.id },
+      data: { metadata: this.jsonValue(meta) },
+    });
+
+    return { question: updated, diagramImageUrls: meta.diagramImageUrls ?? [] };
+  }
+
   async aiEditWorksheetQuestion(
     userId: string,
     classId: string,
@@ -819,7 +1040,7 @@ export class TeacherClassroomService {
     classId: string,
     dto: GenerateWorksheetDto,
     savedUpload: { url: string; fileName: string; mimeType: string | null } | null,
-    extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null,
+    extractedQuestions: ReturnType<typeof buildPdfOrderWorksheetSections> | null,
     extractionError: string | null,
     setup: CorrectorQuestionSetupResult | null,
     savedUploads: Array<{ url: string; fileName: string; mimeType: string | null }> = [],
@@ -836,8 +1057,33 @@ export class TeacherClassroomService {
       ? summarizeExtractedSections(sections, extractedQuestions.questions.length)
       : null;
 
+    const draftId = randomUUID();
+    const pageAssetUrlById = new Map<string, string>();
+    if (setup?.pageAssets?.length && this.storage) {
+      for (const asset of setup.pageAssets) {
+        if (!asset.imageBase64?.trim()) continue;
+        try {
+          const buffer = Buffer.from(asset.imageBase64, 'base64');
+          const ext = (asset.mimeType || 'image/png').includes('jpeg') ? 'jpg' : 'png';
+          const blobKey =
+            `teacher-classroom/${classId}/worksheets/${draftId}/assets/${asset.id}.${ext}`;
+          const stored = await this.storage.save(buffer, blobKey, {
+            contentType: asset.mimeType || 'image/png',
+          });
+          pageAssetUrlById.set(asset.id, stored.url);
+        } catch (error) {
+          this.logger.warn(
+            `Failed to persist page asset ${asset.id}: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+          );
+        }
+      }
+    }
+
     const questionRows = extractedQuestions
-      ? extractedQuestions.questions.map((question, index) => {
+      ? await Promise.all(
+          extractedQuestions.questions.map(async (question, index) => {
           const kind = question.questionType === 'mcq'
             ? WorksheetQuestionKind.MCQ
             : WorksheetQuestionKind.FREE_RESPONSE;
@@ -847,12 +1093,74 @@ export class TeacherClassroomService {
             question.questionType,
             kind,
           );
-          const diagramsCount = question.diagrams?.length ?? 0;
+
+          const diagramImageUrls: string[] = [];
+          const diagramsMeta: Array<Record<string, unknown>> = [];
+
+          if (question.diagrams?.length) {
+            for (const [partIndex, diagram] of question.diagrams.entries()) {
+              let imageUrl =
+                (diagram.diagramImageUrl && !diagram.diagramImageUrl.startsWith('asset:')
+                  ? diagram.diagramImageUrl
+                  : null) ||
+                (diagram.assetId ? pageAssetUrlById.get(diagram.assetId) ?? null : null);
+              if (!imageUrl && diagram.imageBase64 && this.storage) {
+                try {
+                  const buffer = Buffer.from(diagram.imageBase64, 'base64');
+                  const mime = diagram.mimeType || 'image/png';
+                  const ext = mime.includes('jpeg') ? 'jpg' : 'png';
+                  const blobKey =
+                    `teacher-classroom/${classId}/worksheets/${draftId}/questions/q${index}/` +
+                    `diagram-${partIndex}.${ext}`;
+                  const stored = await this.storage.save(buffer, blobKey, { contentType: mime });
+                  imageUrl = stored.url;
+                  if (diagram.assetId) pageAssetUrlById.set(diagram.assetId, stored.url);
+                } catch (error) {
+                  this.logger.warn(
+                    `Failed to persist diagram for Q${index + 1}: ${
+                      error instanceof Error ? error.message : String(error)
+                    }`,
+                  );
+                }
+              }
+              if (imageUrl) diagramImageUrls.push(imageUrl);
+              diagramsMeta.push({
+                label: diagram.label ?? null,
+                diagramText: '',
+                diagramSvg: null,
+                diagramImageUrl: imageUrl,
+                diagramVerifyStatus: 'skipped',
+                assetId: diagram.assetId ?? null,
+                lowConfidence: Boolean(diagram.lowConfidence),
+              });
+            }
+          } else if (question.referenceImages?.length && this.storage) {
+            for (const [partIndex, image] of question.referenceImages.entries()) {
+              try {
+                const buffer = Buffer.from(image.dataBase64, 'base64');
+                const mime = image.mimeType || 'image/png';
+                const ext = mime.includes('jpeg') ? 'jpg' : 'png';
+                const blobKey =
+                  `teacher-classroom/${classId}/worksheets/${draftId}/questions/q${index}/` +
+                  `diagram-${partIndex}.${ext}`;
+                const stored = await this.storage.save(buffer, blobKey, { contentType: mime });
+                diagramImageUrls.push(stored.url);
+                diagramsMeta.push({
+                  label: image.label ?? null,
+                  diagramText: '',
+                  diagramSvg: null,
+                  diagramImageUrl: stored.url,
+                  diagramVerifyStatus: 'skipped',
+                });
+              } catch {
+                /* skip broken image */
+              }
+            }
+          }
+
           this.logger.log(
             `Worksheet extract Q${question.questionNumber ?? index + 1}: ` +
-              `diagrams=${diagramsCount} ` +
-              `diagramText=${question.diagramText ? 'yes' : 'no'} ` +
-              `verify=${question.diagramVerifyStatus ?? 'n/a'}`,
+              `diagrams=${diagramsMeta.length} images=${diagramImageUrls.length}`,
           );
           return {
             position: index,
@@ -873,40 +1181,37 @@ export class TeacherClassroomService {
                 question.originalQuestionNumber ?? question.questionNumber ?? null,
               passage: question.passage ?? null,
               validationIssues: question.validationIssues ?? null,
-              diagramText: question.diagramText ?? null,
-              diagramSvg: question.diagramSvg ?? null,
-              diagramVerifyStatus: question.diagramVerifyStatus ?? null,
-              diagrams: question.diagrams?.length ? question.diagrams : null,
+              needsDiagram: false,
+              diagramText: null,
+              diagramSvg: null,
+              diagramImageUrls: diagramImageUrls.length ? diagramImageUrls : null,
+              diagramVerifyStatus: null,
+              diagrams: diagramsMeta.length ? diagramsMeta : null,
+              diagramTextStatus: null,
             }),
           };
-        })
+        }),
+        )
       : this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
           ...question,
           position: index,
           metadata: this.jsonValue(question.metadata),
         }));
 
-    const ocrText = setup?.questionPaperOcr?.text ?? '';
-    const ocrHasDiagram = /\[DIAGRAM\]/i.test(ocrText);
-    const mappedDiagramCount = extractedQuestions
-      ? extractedQuestions.questions.reduce(
-          (sum, q) => sum + (q.diagrams?.length ?? 0),
-          0,
-        )
-      : 0;
-    if (ocrHasDiagram && mappedDiagramCount === 0) {
-      this.logger.error(
-        `Worksheet extract diagram drop: OCR contains [DIAGRAM] but mapped questions have zero diagrams ` +
-          `(file=${primaryUpload?.fileName ?? 'unknown'}, questions=${extractedQuestions?.questions.length ?? 0})`,
-      );
-    } else if (ocrHasDiagram) {
-      this.logger.log(
-        `Worksheet extract diagrams persisted: ocrHasDiagram=true mappedDiagrams=${mappedDiagramCount}`,
-      );
-    }
+    const pageAssetsMeta = (setup?.pageAssets ?? []).map((asset) => ({
+      id: asset.id,
+      type: asset.type ?? 'figure',
+      page: asset.page ?? 1,
+      confidence: asset.confidence ?? 1,
+      lowConfidence: Boolean(asset.lowConfidence),
+      figLabel: asset.figLabel ?? null,
+      caption: asset.caption ?? null,
+      imageUrl: pageAssetUrlById.get(asset.id) ?? null,
+    }));
 
     return this.prisma.worksheetDraft.create({
       data: {
+        id: draftId,
         tenantId: classRoom.tenantId,
         classId,
         teacherId: userId,
@@ -935,7 +1240,8 @@ export class TeacherClassroomService {
           summary,
           extractionError,
           questionPaperOcr: setup?.questionPaperOcr ?? null,
-          extractionPipeline: setup ? 'amitsirwork-corrector-v1' : null,
+          extractionPipeline: setup?.extractionPipeline ?? (setup ? 'layout-v1' : null),
+          pageAssets: pageAssetsMeta,
         }),
         uploadedFileUrl: primaryUpload?.url,
         uploadedFileName: primaryUpload?.fileName,
@@ -1007,7 +1313,7 @@ export class TeacherClassroomService {
           try {
             const setup = event.data as CorrectorQuestionSetupResult;
             const rawQuestions = this.worksheetExtract.mapCorrectorSetupToExtractedQuestions(setup);
-            const extractedQuestions = buildWorksheetSectionsFromExtracted(rawQuestions);
+            const extractedQuestions = buildPdfOrderWorksheetSections(rawQuestions);
             const worksheet = await this.createWorksheetDraftFromExtract(
               classRoom,
               userId,
@@ -1111,7 +1417,7 @@ export class TeacherClassroomService {
     }
     const savedUpload = savedUploads[0] ?? null;
 
-    let extractedQuestions: ReturnType<typeof buildWorksheetSectionsFromExtracted> | null = null;
+    let extractedQuestions: ReturnType<typeof buildPdfOrderWorksheetSections> | null = null;
     let extractionError: string | null = null;
     let setup: CorrectorQuestionSetupResult | null = null;
 
@@ -1125,7 +1431,7 @@ export class TeacherClassroomService {
           })),
         );
         setup = result.setup;
-        extractedQuestions = buildWorksheetSectionsFromExtracted(result.questions);
+        extractedQuestions = buildPdfOrderWorksheetSections(result.questions);
       } catch (error) {
         extractionError = error instanceof Error ? error.message : 'Extraction failed';
         this.logger.warn(`Worksheet upload extraction failed: ${extractionError}`);
@@ -1319,8 +1625,8 @@ export class TeacherClassroomService {
       return nextAssignment;
     });
 
-    // Pre-solve every question once (background) so marking can use a shared
-    // model solution and the student report can show "See correct answer".
+    // Describe figures then solve in the background so publish stays fast.
+    // Describe runs first inside solveAssignmentQuestions.
     this.gradingQueue?.enqueueAssignmentSolve({ assignmentId: assignment.id });
 
     return assignment;

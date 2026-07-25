@@ -1,5 +1,8 @@
 import {
+  extractMcqOptionsByLabelBoundaries,
+  mcqOptionsLookTruncated,
   parseMcqBody,
+  sanitizeMcqFragment,
   stripMcqOptionsFromPrompt as stripMcqOptionsFromPromptShared,
 } from './mcq-body-parser';
 
@@ -147,27 +150,18 @@ export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption
   const parsed = parseMcqBody(body);
   if (parsed?.options.length) return parsed.options;
 
-  const options: WorksheetQuestionOption[] = [];
-  const patterns = [
-    /\(([A-Da-d])\)\s*([^\n(]+)/g,
-    /(?:^|\n)\s*([A-Da-d])[.)]\s*([^\n]+)/g,
-  ];
-
-  for (const pattern of patterns) {
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(body)) !== null) {
-      const key = match[1].toUpperCase();
-      if (options.some((option) => option.key === key)) continue;
-      options.push({ key, text: match[2].trim().slice(0, 500) });
-    }
-    if (options.length >= 2) break;
-  }
-
-  return options.slice(0, 4);
+  return extractMcqOptionsByLabelBoundaries(body);
 }
 
 function stripMcqOptionsFromPrompt(prompt: string, options: WorksheetQuestionOption[]): string {
   return stripMcqOptionsFromPromptShared(prompt, options);
+}
+
+function optionsLookDelimiterDamaged(options: WorksheetQuestionOption[]): boolean {
+  return options.some((option) => {
+    const text = option.text.trim();
+    return /^\\[\s(]/.test(text) || /\\[()]/.test(text);
+  });
 }
 
 export function parseWorksheetQuestionOptions(
@@ -177,11 +171,36 @@ export function parseWorksheetQuestionOptions(
   kind?: string | null,
 ): WorksheetQuestionOption[] | undefined {
   const parsed = parseOptionsValue(options);
-  if (parsed?.length) return parsed;
+  if (parsed?.length) {
+    if (!mcqOptionsLookTruncated(parsed) && !optionsLookDelimiterDamaged(parsed)) {
+      return parsed.map((option) => ({
+        key: option.key,
+        text: sanitizeMcqFragment(option.text),
+      }));
+    }
+    if (prompt?.trim()) {
+      const fromBody = extractMcqOptionsFromBody(prompt);
+      if (fromBody.length >= 2 && !mcqOptionsLookTruncated(fromBody)) {
+        return fromBody.map((option) => ({
+          key: option.key,
+          text: sanitizeMcqFragment(option.text),
+        }));
+      }
+    }
+    return parsed.map((option) => ({
+      key: option.key,
+      text: sanitizeMcqFragment(option.text),
+    }));
+  }
 
   if (prompt?.trim()) {
     const fromBody = extractMcqOptionsFromBody(prompt);
-    if (fromBody.length >= 2) return fromBody;
+    if (fromBody.length >= 2) {
+      return fromBody.map((option) => ({
+        key: option.key,
+        text: sanitizeMcqFragment(option.text),
+      }));
+    }
   }
 
   const isMcq = isMcqQuestionType(questionType, kind);
@@ -197,23 +216,32 @@ export function normalizeQuestionOptionsForStorage(
   kind?: string | null,
 ): { prompt: string; options: { choices: WorksheetQuestionOption[] } | null } {
   const parsedFromBody = parseMcqBody(prompt);
+  const bodyOptions =
+    parsedFromBody?.options?.length
+      ? parsedFromBody.options
+      : extractMcqOptionsByLabelBoundaries(prompt);
   const isMcq =
     isMcqQuestionType(questionType, kind)
-    || Boolean(parsedFromBody?.options.length);
+    || bodyOptions.length >= 2;
   const parsed = parseWorksheetQuestionOptions(
     options,
     prompt,
     isMcq ? 'mcq' : questionType,
     kind,
-  ) ?? parsedFromBody?.options;
+  ) ?? bodyOptions;
 
   if (!parsed?.length || !isMcq) {
     return { prompt, options: null };
   }
 
+  const choices = parsed.map((option) => ({
+    key: option.key,
+    text: sanitizeMcqFragment(option.text),
+  }));
+
   return {
-    prompt: stripMcqOptionsFromPrompt(prompt, parsed),
-    options: { choices: parsed },
+    prompt: stripMcqOptionsFromPrompt(prompt, choices),
+    options: { choices },
   };
 }
 
@@ -257,11 +285,14 @@ export function mapStudentAssignmentQuestion(
   sectionLabel: string | null;
   options: WorksheetQuestionOption[];
   diagramSvg: string | null;
+  /** Always null for students — captions are grading/admin only. */
   diagramText: string | null;
+  diagramImageUrls: string[];
   diagrams: Array<{
     label: string | null;
-    diagramText: string;
+    diagramText: string | null;
     diagramSvg: string | null;
+    diagramImageUrl: string | null;
     diagramVerifyStatus: 'matched' | 'failed' | 'skipped';
   }>;
 } {
@@ -282,42 +313,44 @@ export function mapStudentAssignmentQuestion(
       rawQuestionType,
       question.kind,
     ) ?? [];
-  const prompt =
+  const rawPrompt =
     options.length && isMcqQuestionType(questionType, question.kind)
       ? stripMcqOptionsFromPrompt(question.prompt, options)
       : question.prompt;
+  const prompt = stripFigTokensForDisplay(rawPrompt);
   const diagramSvg =
     typeof meta.diagramSvg === 'string' && meta.diagramSvg.trim()
       ? meta.diagramSvg
       : null;
-  const diagramText =
-    typeof meta.diagramText === 'string' && meta.diagramText.trim()
-      ? meta.diagramText
-      : null;
   type StudentDiagram = {
     label: string | null;
-    diagramText: string;
+    diagramText: string | null;
     diagramSvg: string | null;
+    diagramImageUrl: string | null;
     diagramVerifyStatus: 'matched' | 'failed' | 'skipped';
   };
   const diagrams: StudentDiagram[] = [];
   if (Array.isArray(meta.diagrams)) {
     for (const raw of meta.diagrams) {
       const diagram = (raw ?? {}) as Record<string, unknown>;
-      const text =
-        typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
-      if (!text) continue;
+      const diagramSvgPart =
+        typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
+          ? diagram.diagramSvg
+          : null;
+      const diagramImageUrl =
+        typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()
+          ? diagram.diagramImageUrl.trim()
+          : null;
+      if (!diagramSvgPart && !diagramImageUrl) continue;
       const status = diagram.diagramVerifyStatus;
       diagrams.push({
         label:
           typeof diagram.label === 'string' && diagram.label.trim()
             ? diagram.label.trim()
             : null,
-        diagramText: text,
-        diagramSvg:
-          typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
-            ? diagram.diagramSvg
-            : null,
+        diagramText: null,
+        diagramSvg: diagramSvgPart,
+        diagramImageUrl,
         diagramVerifyStatus:
           status === 'matched' || status === 'failed' || status === 'skipped'
             ? status
@@ -325,6 +358,10 @@ export function mapStudentAssignmentQuestion(
       });
     }
   }
+
+  const diagramImageUrls = Array.isArray(meta.diagramImageUrls)
+    ? meta.diagramImageUrls.map(String).map((url) => url.trim()).filter(Boolean)
+    : [];
 
   return {
     position: question.position,
@@ -336,9 +373,21 @@ export function mapStudentAssignmentQuestion(
     sectionLabel,
     options,
     diagramSvg,
-    diagramText,
+    diagramText: null,
+    diagramImageUrls,
     diagrams,
   };
+}
+
+/** Remove machine [FIG_n] tokens from student-facing stems. */
+export function stripFigTokensForDisplay(text: string): string {
+  return text
+    .replace(/\[FIG_\d+\]/gi, '')
+    .replace(/\[FIG\]/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export function mapStudentAssignmentQuestions(

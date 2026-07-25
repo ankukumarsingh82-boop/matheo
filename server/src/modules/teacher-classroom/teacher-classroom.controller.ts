@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -233,6 +234,59 @@ export class TeacherClassroomController {
     @Body() dto: WorksheetAiEditDto,
   ) {
     return this.service.aiEditWorksheetQuestion(userId, classId, worksheetId, questionId, dto);
+  }
+
+  @Post(':classId/worksheets/:worksheetId/questions/:questionId/diagram')
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: 12 * 1024 * 1024 } }))
+  uploadQuestionDiagram(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Param('questionId') questionId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() body: { partIndex?: string; label?: string },
+  ) {
+    const partIndex =
+      body.partIndex !== undefined && body.partIndex !== ''
+        ? Number(body.partIndex)
+        : undefined;
+    return this.service.uploadQuestionDiagram(userId, classId, worksheetId, questionId, file, {
+      partIndex: Number.isFinite(partIndex) ? partIndex : undefined,
+      label: body.label,
+    });
+  }
+
+  @Post(':classId/worksheets/:worksheetId/questions/:questionId/diagram/attach-asset')
+  attachQuestionDiagramFromAsset(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Param('questionId') questionId: string,
+    @Body() body: { assetId: string; partIndex?: number; label?: string },
+  ) {
+    if (!body?.assetId?.trim()) {
+      throw new BadRequestException('assetId is required');
+    }
+    return this.service.attachQuestionDiagramFromAsset(userId, classId, worksheetId, questionId, {
+      assetId: body.assetId.trim(),
+      partIndex: Number.isFinite(body.partIndex) ? body.partIndex : undefined,
+      label: body.label,
+    });
+  }
+
+  @Delete(':classId/worksheets/:worksheetId/questions/:questionId/diagram')
+  removeQuestionDiagram(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Param('questionId') questionId: string,
+    @Query('partIndex') partIndexRaw?: string,
+  ) {
+    const partIndex =
+      partIndexRaw !== undefined && partIndexRaw !== '' ? Number(partIndexRaw) : undefined;
+    return this.service.removeQuestionDiagram(userId, classId, worksheetId, questionId, {
+      partIndex: Number.isFinite(partIndex) ? partIndex : undefined,
+    });
   }
 
   @Get(':classId/worksheets/:worksheetId/pdf')

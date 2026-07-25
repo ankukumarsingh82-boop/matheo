@@ -1,5 +1,6 @@
 import MathText from '../MathText';
 import DiagramSvg from '../worksheet/DiagramSvg';
+import AuthBlobImage from '../AuthBlobImage';
 import { parseWorksheetQuestionOptions } from '../../lib/worksheet/parse-question-options';
 
 export type StudentAssignmentQuestion = {
@@ -13,10 +14,12 @@ export type StudentAssignmentQuestion = {
   options: Array<{ key: string; text: string }>;
   diagramSvg?: string | null;
   diagramText?: string | null;
+  diagramImageUrls?: string[];
   diagrams?: Array<{
     label?: string | null;
-    diagramText: string;
+    diagramText?: string;
     diagramSvg?: string | null;
+    diagramImageUrl?: string | null;
     diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
   }>;
 };
@@ -86,26 +89,38 @@ export default function StudentAssignmentQuestions({
               </div>
               {question.diagrams && question.diagrams.length > 0 ? (
                 <div className="ws-diagrams">
-                  {question.diagrams.map((diagram, index) => (
-                    <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
-                      {diagram.label ? (
-                        <p className="ws-diagrams__label">{diagram.label}</p>
-                      ) : null}
-                      {diagram.diagramSvg ? (
-                        <DiagramSvg
-                          className="ws-diagram ws-diagram--student"
-                          svg={diagram.diagramSvg}
-                        />
-                      ) : (
-                        <pre className="ws-diagram ws-diagram--text">{diagram.diagramText}</pre>
-                      )}
-                    </div>
-                  ))}
+                  {question.diagrams.map((diagram, index) => {
+                    const imageUrl =
+                      diagram.diagramImageUrl || question.diagramImageUrls?.[index] || null;
+                    return (
+                      <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
+                        {diagram.label ? (
+                          <p className="ws-diagrams__label">{diagram.label}</p>
+                        ) : null}
+                        {imageUrl ? (
+                          <AuthBlobImage
+                            alt={diagram.label ? `Diagram ${diagram.label}` : 'Question diagram'}
+                            className="ws-diagram ws-diagram--image"
+                            src={imageUrl}
+                          />
+                        ) : diagram.diagramSvg ? (
+                          <DiagramSvg
+                            className="ws-diagram ws-diagram--student"
+                            svg={diagram.diagramSvg}
+                          />
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
+              ) : question.diagramImageUrls?.[0] ? (
+                <AuthBlobImage
+                  alt="Question diagram"
+                  className="ws-diagram ws-diagram--image"
+                  src={question.diagramImageUrls[0]}
+                />
               ) : question.diagramSvg ? (
                 <DiagramSvg className="ws-diagram ws-diagram--student" svg={question.diagramSvg} />
-              ) : question.diagramText ? (
-                <pre className="ws-diagram ws-diagram--text">{question.diagramText}</pre>
               ) : null}
               {options.length > 0 ? (
                 <ul className="student-assignment-questions__options">

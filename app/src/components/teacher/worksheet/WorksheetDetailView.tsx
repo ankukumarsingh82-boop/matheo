@@ -17,6 +17,8 @@ import WorksheetActionBar from './WorksheetActionBar';
 import WorksheetHeader from './WorksheetHeader';
 import WorksheetSectionBlock, { applyQuestionPatch } from './WorksheetSectionBlock';
 import { applyAiSuggestion } from './WorksheetQuestionCard';
+import AuthBlobImage from '../../AuthBlobImage';
+import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
 import '../../../styles/worksheet-ui.css';
 
 type WorksheetDetailViewProps = {
@@ -72,6 +74,18 @@ export default function WorksheetDetailView({
   const questionPaperOcr = metadata.questionPaperOcr as
     | { text?: string; confidence?: number | null }
     | undefined;
+  const pageAssets = Array.isArray(metadata.pageAssets)
+    ? (metadata.pageAssets as Array<{
+        id: string;
+        type?: string;
+        page?: number;
+        confidence?: number;
+        lowConfidence?: boolean;
+        figLabel?: string | null;
+        caption?: string | null;
+        imageUrl?: string | null;
+      }>).filter((asset) => Boolean(asset?.id && asset?.imageUrl))
+    : [];
 
   const save = useCallback(async (options?: { openPublish?: boolean }) => {
     setSaving(true);
@@ -283,6 +297,26 @@ export default function WorksheetDetailView({
         </div>
       )}
 
+      {isUpload && pageAssets.length ? (
+        <div className="ws-page-assets">
+          <strong>Page figures</strong>
+          <p className="teacher-muted">
+            Crops from the paper. Use “From paper” on a question to attach or reassign.
+          </p>
+          <div className="ws-page-assets__grid">
+            {pageAssets.map((asset) => (
+              <div className="ws-page-assets__item" key={asset.id}>
+                <AuthBlobImage
+                  alt={asset.figLabel || asset.caption || 'Paper figure'}
+                  src={asset.imageUrl!}
+                />
+                <span>{formatPageAssetCaption(asset)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="ws-detail">
         {draft.sections.map((section, sectionIndex) => {
           const start = questionOffset;
@@ -300,6 +334,7 @@ export default function WorksheetDetailView({
               }
               onReorder={(from, to) => reorderQuestion(sectionIndex, from, to)}
               onSectionChange={(patch) => updateSection(sectionIndex, patch)}
+              pageAssets={pageAssets}
               section={section}
               startQuestionNumber={start}
               worksheetId={worksheet.id}

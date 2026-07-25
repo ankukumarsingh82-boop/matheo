@@ -1,7 +1,9 @@
 import type { WorksheetQuestionOption } from './worksheet-document';
 import {
+  extractMcqOptionsByLabelBoundaries,
+  mcqOptionsLookTruncated,
   parseMcqBody,
-  stripLeadingQuestionNumber,
+  sanitizeMcqFragment,
 } from './mcq-body-parser';
 
 function optionTextFromRow(row: Record<string, unknown>): string {
@@ -146,23 +148,7 @@ export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption
   const parsed = parseMcqBody(body);
   if (parsed?.options.length) return parsed.options;
 
-  const options: WorksheetQuestionOption[] = [];
-  const patterns = [
-    /\(([A-Da-d])\)\s*([^\n(]+)/g,
-    /(?:^|\n)\s*([A-Da-d])[.)]\s*([^\n]+)/g,
-  ];
-
-  for (const pattern of patterns) {
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(body)) !== null) {
-      const key = match[1].toUpperCase();
-      if (options.some((option) => option.key === key)) continue;
-      options.push({ key, text: match[2].trim().slice(0, 500) });
-    }
-    if (options.length >= 2) break;
-  }
-
-  return options.slice(0, 4);
+  return extractMcqOptionsByLabelBoundaries(body);
 }
 
 export function parseWorksheetQuestionOptions(
@@ -172,11 +158,36 @@ export function parseWorksheetQuestionOptions(
   kind?: string | null,
 ): WorksheetQuestionOption[] | undefined {
   const parsed = parseOptionsValue(options);
-  if (parsed?.length) return parsed;
+  if (parsed?.length) {
+    if (!mcqOptionsLookTruncated(parsed) && !optionsLookDelimiterDamaged(parsed)) {
+      return parsed.map((option) => ({
+        key: option.key,
+        text: sanitizeMcqFragment(option.text),
+      }));
+    }
+    if (prompt?.trim()) {
+      const fromBody = extractMcqOptionsFromBody(prompt);
+      if (fromBody.length >= 2 && !mcqOptionsLookTruncated(fromBody)) {
+        return fromBody.map((option) => ({
+          key: option.key,
+          text: sanitizeMcqFragment(option.text),
+        }));
+      }
+    }
+    return parsed.map((option) => ({
+      key: option.key,
+      text: sanitizeMcqFragment(option.text),
+    }));
+  }
 
   if (prompt?.trim()) {
     const fromBody = extractMcqOptionsFromBody(prompt);
-    if (fromBody.length >= 2) return fromBody;
+    if (fromBody.length >= 2) {
+      return fromBody.map((option) => ({
+        key: option.key,
+        text: sanitizeMcqFragment(option.text),
+      }));
+    }
   }
 
   const isMcq = isMcqQuestionType(questionType, kind);
@@ -185,4 +196,12 @@ export function parseWorksheetQuestionOptions(
   return undefined;
 }
 
-export { stripLeadingQuestionNumber, parseMcqBody };
+function optionsLookDelimiterDamaged(options: WorksheetQuestionOption[]): boolean {
+  return options.some((option) => {
+    const text = option.text.trim();
+    return /^\\[\s(]/.test(text) || /\\[()]/.test(text);
+  });
+}
+
+export { parseMcqBody };
+export { stripLeadingQuestionNumber } from './mcq-body-parser';

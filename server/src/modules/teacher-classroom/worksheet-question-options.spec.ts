@@ -90,6 +90,32 @@ describe('normalizeQuestionOptionsForStorage', () => {
     expect(result.prompt).toBe('If y = x then dy/dx is');
     expect(result.prompt).not.toContain('\\qquad');
   });
+
+  it('does not truncate interval options when falling back to label boundaries', () => {
+    const prompt =
+      'Find the set.\n(A) x \\in (-7, 11)\n(B) x \\in [-7, 11]\n(C) x \\in (-7, 11]\n(D) x \\in [-7, 11)';
+    const result = normalizeQuestionOptionsForStorage(null, prompt, 'short_answer', 'FREE_RESPONSE');
+    expect(result.options?.choices).toEqual([
+      { key: 'A', text: 'x \\in (-7, 11)' },
+      { key: 'B', text: 'x \\in [-7, 11]' },
+      { key: 'C', text: 'x \\in (-7, 11]' },
+      { key: 'D', text: 'x \\in [-7, 11)' },
+    ]);
+  });
+
+  it('repairs delimiter-damaged stored options from the prompt body', () => {
+    const prompt =
+      'If $x < 7$, then \\(A) \\ -x < -7\\) \\qquad \\(B) -x \\le -7\\) \\qquad \\(C) -x > -7\\) \\qquad \\(D) -x \\ge -7\\)';
+    const damaged = [
+      { key: 'A', text: '\\ -x < -7\\)' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ];
+    const result = normalizeQuestionOptionsForStorage(damaged, prompt, 'mcq', 'MCQ');
+    expect(result.options?.choices?.[0]).toEqual({ key: 'A', text: '-x < -7' });
+    expect(result.prompt).toBe('If $x < 7$, then');
+  });
 });
 
 describe('mapStudentAssignmentQuestions', () => {
@@ -123,6 +149,7 @@ describe('mapStudentAssignmentQuestions', () => {
         options: [{ key: 'A', text: '3' }, { key: 'B', text: '4' }],
         diagramSvg: null,
         diagramText: null,
+        diagramImageUrls: [],
         diagrams: [],
       },
     ]);
@@ -146,6 +173,38 @@ describe('mapStudentAssignmentQuestions', () => {
 
     expect(mapped.options).toHaveLength(2);
     expect(mapped.questionType).toBe('mcq');
+  });
+
+  it('keeps image-only diagrams and strips [FIG_n] from student prompts', () => {
+    const mapped = mapStudentAssignmentQuestion(
+      {
+        position: 0,
+        kind: 'FREE_RESPONSE',
+        prompt: 'Look at [FIG_1] and find the area.',
+        marks: 2,
+        sourceLabel: null,
+        options: null,
+        metadata: {
+          diagrams: [
+            {
+              label: 'Fig. 1',
+              diagramText: '',
+              diagramSvg: null,
+              diagramImageUrl: '/uploads/fig1.png',
+              diagramVerifyStatus: 'skipped',
+            },
+          ],
+          diagramImageUrls: ['/uploads/fig1.png'],
+          diagramText: 'secret caption for graders',
+        },
+      },
+    );
+
+    expect(mapped.prompt).toBe('Look at and find the area.');
+    expect(mapped.diagramText).toBeNull();
+    expect(mapped.diagrams).toHaveLength(1);
+    expect(mapped.diagrams[0].diagramImageUrl).toBe('/uploads/fig1.png');
+    expect(mapped.diagrams[0].diagramText).toBeNull();
   });
 });
 

@@ -6,6 +6,7 @@ import DiagramSvg from '../../worksheet/DiagramSvg';
 import MathText from '../../MathText';
 import { FullTextBlock, ReviewShell } from './ReviewShell';
 import { useAuthBlobUrl } from './useAuthBlobUrl';
+import AuthBlobImage from '../../AuthBlobImage';
 
 type WorksheetDetail = {
   id: string;
@@ -136,6 +137,11 @@ export function AdminReviewWorksheetDetailScreen() {
                 const diagrams = Array.isArray(meta.diagrams) ? meta.diagrams : [];
                 const diagramSvg = typeof meta.diagramSvg === 'string' ? meta.diagramSvg : null;
                 const diagramText = typeof meta.diagramText === 'string' ? meta.diagramText : null;
+                const diagramTextStatus =
+                  typeof meta.diagramTextStatus === 'string' ? meta.diagramTextStatus : null;
+                const diagramImageUrls = Array.isArray(meta.diagramImageUrls)
+                  ? meta.diagramImageUrls.map(String).filter(Boolean)
+                  : [];
                 const options = Array.isArray(q.options) ? q.options : null;
                 return (
                   <article key={q.id} className="admin-review__question">
@@ -155,8 +161,25 @@ export function AdminReviewWorksheetDetailScreen() {
                         ))}
                       </ul>
                     ) : null}
+                    {diagramImageUrls.length ? (
+                      <div className="admin-review__diagrams">
+                        {diagramImageUrls.map((url, i) => (
+                          <AuthBlobImage
+                            alt={`Q${index + 1} figure ${i + 1}`}
+                            className="admin-review__diagram-image"
+                            key={`${url}-${i}`}
+                            src={url}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                     {diagramText ? (
-                      <p className="admin-review__meta">Diagram text: {diagramText}</p>
+                      <p className="admin-review__meta">
+                        Publish caption{diagramTextStatus ? ` (${diagramTextStatus})` : ''}:{' '}
+                        {diagramText}
+                      </p>
+                    ) : diagramTextStatus ? (
+                      <p className="admin-review__meta">Caption status: {diagramTextStatus}</p>
                     ) : null}
                     {diagramSvg ? (
                       <div className="admin-review__diagram">
@@ -165,11 +188,20 @@ export function AdminReviewWorksheetDetailScreen() {
                     ) : null}
                     {diagrams.map((raw, i) => {
                       const d = (raw ?? {}) as Record<string, unknown>;
+                      const partUrl =
+                        typeof d.diagramImageUrl === 'string' ? d.diagramImageUrl : null;
                       return (
                         <div key={i} className="admin-review__diagram">
                           {typeof d.label === 'string' ? <p>{d.label}</p> : null}
-                          {typeof d.diagramText === 'string' ? (
-                            <p className="admin-review__meta">{d.diagramText}</p>
+                          {partUrl ? (
+                            <AuthBlobImage
+                              alt={typeof d.label === 'string' ? d.label : `Figure ${i + 1}`}
+                              className="admin-review__diagram-image"
+                              src={partUrl}
+                            />
+                          ) : null}
+                          {typeof d.diagramText === 'string' && d.diagramText.trim() ? (
+                            <p className="admin-review__meta">Caption: {d.diagramText}</p>
                           ) : null}
                           {typeof d.diagramSvg === 'string' ? (
                             <DiagramSvg svg={d.diagramSvg} />

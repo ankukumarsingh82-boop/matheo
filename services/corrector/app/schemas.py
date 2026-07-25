@@ -56,9 +56,37 @@ class QuestionDiagram(BaseModel):
     """One figure attached to a question (e.g. sub-part (i) / (ii))."""
 
     label: Optional[str] = None
-    diagramText: str
+    diagramText: str = ""
     diagramSvg: Optional[str] = None
+    diagramImageUrl: Optional[str] = None
     diagramVerifyStatus: Literal["matched", "failed", "skipped"] = "skipped"
+    assetId: Optional[str] = None
+    lowConfidence: bool = False
+    imageBase64: Optional[str] = None
+    mimeType: Optional[str] = None
+
+
+class QuestionReferenceImage(BaseModel):
+    """Teacher-attached diagram image used as marking reference."""
+
+    mimeType: str
+    dataBase64: str
+    label: Optional[str] = None
+
+
+class PageAsset(BaseModel):
+    """Page-level figure/table crop for the teacher assets tray."""
+
+    id: str
+    type: Literal["figure", "table"] = "figure"
+    page: int = 1
+    confidence: float = 1.0
+    lowConfidence: bool = False
+    figLabel: Optional[str] = None
+    caption: Optional[str] = None
+    mimeType: str = "image/png"
+    imageBase64: Optional[str] = None
+    bbox: Optional[list[float]] = None
 
 
 class ExtractedQuestion(BaseModel):
@@ -69,11 +97,16 @@ class ExtractedQuestion(BaseModel):
     passage: Optional[str] = None
     confidence: float
     validationIssues: list[str] = Field(default_factory=list)
-    # Structured diagram description for grading; SVG is display-only.
+    # Structured diagram description for grading; produced at publish-time only.
+    # Teacher-attached images (diagramImageUrls / referenceImages) are the preferred visual reference.
+    needsDiagram: bool = False
     diagramText: Optional[str] = None
     diagramSvg: Optional[str] = None
+    diagramImageUrls: list[str] = Field(default_factory=list)
+    referenceImages: list[QuestionReferenceImage] = Field(default_factory=list)
     diagramVerifyStatus: Optional[Literal["matched", "failed", "skipped"]] = None
     diagrams: list[QuestionDiagram] = Field(default_factory=list)
+    boundAssetIds: list[str] = Field(default_factory=list)
     # Model solution injected by the caller (Nest) for marking; never produced
     # by question extraction and excluded from extraction prompts.
     solution: Optional[QuestionSolution] = None
@@ -129,6 +162,8 @@ class QuestionOnlySetup(BaseModel):
 class QuestionSetupResult(BaseModel):
     questions: list[ExtractedQuestion]
     questionPaperOcr: OcrAggregate
+    pageAssets: list[PageAsset] = Field(default_factory=list)
+    extractionPipeline: str = "layout-v1"
 
 
 # --- AI Marking ---
@@ -268,6 +303,7 @@ class MatchedQuestionAnswer(BaseModel):
     # number | label | variant | offset | content | parent | slice | none
     matchedBy: Optional[str] = None
     solution: Optional[QuestionSolution] = None
+    referenceImages: list[QuestionReferenceImage] = Field(default_factory=list)
 
 
 class ExtractedSummary(BaseModel):

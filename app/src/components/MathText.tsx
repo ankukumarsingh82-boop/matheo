@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { formatMathText, type MathTextMode } from '../lib/format-math-text';
+import { tokenizeMathSegments } from '../lib/tokenize-math-segments';
 
 /**
  * MathText — 문제 본문/개념/공식 텍스트에서 LaTeX 수식을 KaTeX 로 렌더링.
@@ -24,8 +25,6 @@ export default function MathText({
   );
 }
 
-const MATH_RE = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
-
 function classify(tk: string): { tex: string; display: boolean } | null {
   if (tk.startsWith('$$') && tk.endsWith('$$') && tk.length >= 4) return { tex: tk.slice(2, -2), display: true };
   if (tk.startsWith('$') && tk.endsWith('$') && tk.length >= 2 && !tk.startsWith('$$')) return { tex: tk.slice(1, -1), display: false };
@@ -35,7 +34,7 @@ function classify(tk: string): { tex: string; display: boolean } | null {
 }
 
 function renderInline(src: string): string {
-  const tokens = src.split(MATH_RE);
+  const tokens = tokenizeMathSegments(src);
   const parts: string[] = [];
   for (const tk of tokens) {
     if (!tk) continue;

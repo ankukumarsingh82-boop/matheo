@@ -381,12 +381,55 @@ function splitMcqParts(content: string): string[] | null {
 
 /**
  * MCQ option rows are often one big math block; split so each option
- * renders independently and one bad segment does not break the whole line.
+ * renders independently. Wrap option math only — leave stem/labels outside.
  */
 export function repairMcqOptionsLine(line: string): string {
-  const parts = splitMcqParts(line)
+  const flattenNested = (part: string): string => {
+    let trimmed = part.trim()
+    for (let i = 0; i < 6; i += 1) {
+      if (trimmed.startsWith('\\(') && trimmed.endsWith('\\)')) {
+        const inner = trimmed.slice(2, -2).trim()
+        if (inner === trimmed) break
+        trimmed = inner
+        continue
+      }
+      break
+    }
+    return trimmed
+  }
+
+  let content = line.trim()
+  if (content.startsWith('\\(') && content.endsWith('\\)')) {
+    const inner = content.slice(2, -2)
+    if (!/\\\(|\\\)/.test(inner)) {
+      content = inner.trim()
+    }
+  }
+  const parts = splitMcqParts(content) ?? splitMcqParts(line)
   if (!parts) return repairStrayTextBraces(line)
-  return parts.map((part) => `\\(${repairStrayTextBraces(part.trim())}\\)`).join(' \\qquad ')
+
+  const wrapPart = (part: string): string => {
+    const cleaned = repairStrayTextBraces(flattenNested(part))
+    if (!cleaned) return cleaned
+    if (cleaned.startsWith('\\(') && cleaned.endsWith('\\)')) return cleaned
+
+    const match = cleaned.match(
+      /^(?<stem>.*?)(?<label>\([a-dA-D]\)|[a-dA-D]\)|\\text\{[a-dA-D]\})\s*(?<math>.*)$/s,
+    )
+    if (!match?.groups) return `\\(${cleaned}\\)`
+
+    const stem = (match.groups.stem ?? '').trim()
+    const label = match.groups.label
+    const math = flattenNested(match.groups.math ?? '')
+    if (!math) {
+      return `${stem ? `${stem} ` : ''}${label}`.trim()
+    }
+    const wrapped =
+      math.startsWith('\\(') && math.endsWith('\\)') ? math : `\\(${math}\\)`
+    return `${stem ? `${stem} ` : ''}${label} ${wrapped}`.trim()
+  }
+
+  return parts.map(wrapPart).join(' \\qquad ')
 }
 
 /** Repairs inside an existing math segment (content without delimiters). */

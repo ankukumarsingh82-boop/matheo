@@ -520,7 +520,20 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
         evidence_prompt_version=EVIDENCE_PROMPT_VERSION,
     )
     with trace_label(f"mark_q{item.questionNumber}"):
-        result = await structured(mark_prompt, AiMarkingResult)
+        reference_images = [
+            {
+                "mimeType": image.mimeType,
+                "dataBase64": image.dataBase64,
+                **({"label": image.label} if image.label else {}),
+            }
+            for image in (item.referenceImages or [])
+            if image.dataBase64
+        ]
+        result = await structured(
+            mark_prompt,
+            AiMarkingResult,
+            images=reference_images or None,
+        )
     result = _apply_fixed_plan(result, alignment.criteria, float(item.maxMarks))
     result = _ensure_evidence(result, item)
     result = _stamp_strategy(result, alignment)

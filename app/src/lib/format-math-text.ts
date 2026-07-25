@@ -4,8 +4,9 @@ const LEADING_MARKER_RE = /^(\s*(?:[-*•]|\d+[.)])\s+)(.*)$/;
 const COLON_LEAD_RE = /^([^:]{1,48}:)\s+(.+)$/;
 const DISPLAY_ENV_RE =
   /\\begin\{(?:aligned|align\*?|gather\*?|cases|matrix|pmatrix|bmatrix|vmatrix|Vmatrix)\}/;
+/** Any LaTeX command counts — `\in` / `\infty` must not fall through to token-splitting. */
 const MATH_SIGNAL_RE =
-  /(?:\\(?:frac|sqrt|times|div|cdot|boxed|left|right|sum|int|lim|theta|pi|alpha|beta|gamma|Delta|ldots|cdots|therefore)|[=+\-*/^_<>]|[×÷√∑∫≈≤≥]|(?:\d+[a-zA-Z])|(?:[A-Za-z]\s*=\s*))/;
+  /(?:\\[A-Za-z]+|[=+\-*/^_<>]|[×÷√∑∫≈≤≥∈∉∪∩⊂⊆]|[≤≥]|(?:\d+[a-zA-Z])|(?:[A-Za-z]\s*=\s*))/;
 
 const KNOWN_MATH_WORDS = new Set([
   'add',
@@ -76,7 +77,11 @@ function formatMathSegment(segment: string) {
   }
 
   if (isLikelyMathExpression(trimmed)) {
-    return `\\[${trimmed}\\]`;
+    // Short single-line expressions (MCQ options) stay inline; display envs stay block.
+    if (DISPLAY_ENV_RE.test(trimmed) || trimmed.includes('\n') || trimmed.length > 96) {
+      return `\\[${trimmed}\\]`;
+    }
+    return `\\(${trimmed}\\)`;
   }
 
   return wrapInlineMathTokens(segment);
@@ -89,13 +94,15 @@ function isLikelyMathExpression(value: string) {
   if (DISPLAY_ENV_RE.test(trimmed)) return true;
   if (!MATH_SIGNAL_RE.test(trimmed)) return false;
 
-  const proseWords = (trimmed.match(/[A-Za-z]{4,}/g) ?? []).filter(
+  // Do not count LaTeX command names (left, frac, infty, …) as English prose.
+  const withoutCommands = trimmed.replace(/\\[A-Za-z]+/g, ' ');
+  const proseWords = (withoutCommands.match(/[A-Za-z]{4,}/g) ?? []).filter(
     (word) => !KNOWN_MATH_WORDS.has(word.toLowerCase()),
   );
   if (proseWords.length > 2) return false;
 
   const visible = trimmed.replace(/\s+/g, '');
-  const mathishChars = (visible.match(/[0-9A-Za-z=+\-*/^_<>()[\]{}\\.,:%|×÷√∑∫≈≤≥]/g) ?? []).length;
+  const mathishChars = (visible.match(/[0-9A-Za-z=+\-*/^_<>()[\]{}\\.,:%|×÷√∑∫≈≤≥∈∉∪∩⊂⊆]/g) ?? []).length;
 
   return visible.length > 0 && mathishChars / visible.length >= 0.72;
 }

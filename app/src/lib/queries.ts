@@ -646,7 +646,7 @@ type StudentClassPortalAssignment = {
     diagramText?: string | null;
     diagrams?: Array<{
       label?: string | null;
-      diagramText: string;
+      diagramText?: string;
       diagramSvg?: string | null;
       diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
     }>;
@@ -862,6 +862,54 @@ export const aiEditWorksheetQuestion = (
     `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}/ai-edit`,
     body,
   );
+
+export type QuestionDiagramUploadResult = {
+  question: WorksheetQuestion;
+  diagramImageUrl: string;
+  diagramImageUrls: string[];
+};
+
+export const uploadWorksheetQuestionDiagram = (
+  classId: string,
+  worksheetId: string,
+  questionId: string,
+  file: File,
+  opts?: { partIndex?: number; label?: string },
+) => {
+  const body = new FormData();
+  body.append('file', file);
+  if (opts?.partIndex !== undefined) body.append('partIndex', String(opts.partIndex));
+  if (opts?.label) body.append('label', opts.label);
+  return post<QuestionDiagramUploadResult>(
+    `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}/diagram`,
+    body,
+    { isMultipart: true },
+  );
+};
+
+export const attachWorksheetQuestionDiagramAsset = (
+  classId: string,
+  worksheetId: string,
+  questionId: string,
+  body: { assetId: string; partIndex?: number; label?: string },
+) =>
+  post<QuestionDiagramUploadResult>(
+    `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}/diagram/attach-asset`,
+    body,
+  );
+
+export const removeWorksheetQuestionDiagram = (
+  classId: string,
+  worksheetId: string,
+  questionId: string,
+  opts?: { partIndex?: number },
+) => {
+  const params =
+    opts?.partIndex !== undefined ? `?partIndex=${encodeURIComponent(String(opts.partIndex))}` : '';
+  return del<{ question: WorksheetQuestion; diagramImageUrls: string[] }>(
+    `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}/diagram${params}`,
+  );
+};
 
 export const downloadWorksheetPdf = async (classId: string, worksheetId: string, answerKey = false) => {
   const { api } = await import('./api');

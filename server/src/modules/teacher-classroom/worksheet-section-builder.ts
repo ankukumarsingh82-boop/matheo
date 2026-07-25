@@ -10,14 +10,26 @@ export type ExtractedWorksheetQuestion = {
   passage?: string;
   extractionConfidence?: number;
   validationIssues?: string[];
+  needsDiagram?: boolean;
   diagramText?: string;
   diagramSvg?: string;
+  diagramImageUrls?: string[];
   diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+  referenceImages?: Array<{
+    mimeType: string;
+    dataBase64: string;
+    label?: string | null;
+  }>;
   diagrams?: Array<{
     label?: string | null;
-    diagramText: string;
+    diagramText?: string;
     diagramSvg?: string | null;
+    diagramImageUrl?: string | null;
     diagramVerifyStatus?: 'matched' | 'failed' | 'skipped';
+    assetId?: string | null;
+    lowConfidence?: boolean;
+    imageBase64?: string | null;
+    mimeType?: string | null;
   }>;
 };
 
@@ -130,6 +142,48 @@ export function buildWorksheetSectionsFromExtracted(
     .map(({ order: _order, ...section }) => section);
 
   return { sections, questions: enriched };
+}
+
+/**
+ * Keep extract/PDF order for teacher uploads. Do not bucket into synthetic
+ * Section A–D by inferred question type.
+ */
+export function buildPdfOrderWorksheetSections(
+  questions: ExtractedWorksheetQuestion[],
+): { sections: WorksheetSectionMeta[]; questions: Array<ExtractedWorksheetQuestion & { sectionId: string }> } {
+  const sectionId = 'section-pdf';
+  let sectionPoints = 0;
+  const enriched: Array<ExtractedWorksheetQuestion & { sectionId: string }> = [];
+
+  for (const question of questions) {
+    const normalizedType = normalizeExtractType(String(question.questionType));
+    const cfg = SECTION_CONFIG[normalizedType] ?? SECTION_CONFIG.short_answer;
+    const marks = question.marks ?? cfg.marksPerQuestion;
+    sectionPoints += marks;
+    enriched.push({
+      ...question,
+      // Keep inferred type for badges/editing only; section membership is shared.
+      questionType: cfg.matheoType as ExtractedWorksheetQuestion['questionType'],
+      marks,
+      sectionId,
+    });
+  }
+
+  const marksPerQuestion =
+    enriched[0]?.marks ?? DEFAULT_MARKS_PER_QUESTION;
+
+  return {
+    sections: [
+      {
+        id: sectionId,
+        label: 'Questions',
+        questionType: 'mixed',
+        marksPerQuestion,
+        sectionPoints,
+      },
+    ],
+    questions: enriched,
+  };
 }
 
 export function summarizeExtractedSections(sections: WorksheetSectionMeta[], questionCount: number) {

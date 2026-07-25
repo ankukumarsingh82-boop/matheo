@@ -328,6 +328,132 @@
   margin: 0;
 }
 
+.ws-diagram--image {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.ws-diagram-attach {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.35rem 0 0.85rem;
+}
+
+.ws-diagram-attach--warn {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px dashed #d97706;
+  background: #fffbeb;
+}
+
+.ws-diagram-attach__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.ws-diagram-attach--warn .ws-diagram-attach__hint {
+  color: #92400e;
+}
+
+.ws-diagram-attach__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ws-diagram-attach__status,
+.ws-diagram-attach__error {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.ws-diagram-attach__error {
+  color: #b91c1c;
+}
+
+.ws-page-assets {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.ws-page-assets__grid,
+.ws-page-assets-tray__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.ws-page-assets__item,
+.ws-page-assets-tray__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 7.5rem;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ws-page-assets__item {
+  cursor: default;
+}
+
+.ws-page-assets__item img,
+.ws-page-assets-tray__item img {
+  display: block;
+  width: 100%;
+  height: 5.5rem;
+  object-fit: contain;
+  background: #f3f4f6;
+}
+
+.ws-page-assets__item span,
+.ws-page-assets-tray__item span,
+.ws-page-assets-tray__label {
+  padding: 0.3rem 0.4rem;
+  font-size: 0.72rem;
+  color: #4b5563;
+}
+
+.ws-page-assets-tray {
+  margin-top: 0.55rem;
+  padding: 0.55rem;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ws-question-card__diagram-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.teacher-upload-chip--danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
 .ws-case-study-group {
   margin-bottom: 1rem;
   padding-bottom: 0.25rem;
@@ -756,4 +882,15 @@
   margin: 0.25rem 0 0;
   font-size: 0.875rem;
   color: #64748b;
+}
+
+.ws-publish-section__warn {
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.55rem;
+  border: 1px dashed #d97706;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.85rem;
+  line-height: 1.4;
 }

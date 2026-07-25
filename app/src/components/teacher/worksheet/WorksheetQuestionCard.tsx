@@ -1,13 +1,41 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
 import AiEditModal from './AiEditModal';
-import { parseMcqBody, stripLeadingQuestionNumber } from '../../../lib/worksheet/mcq-body-parser';
+import {
+  mcqOptionsLookTruncated,
+  parseMcqBody,
+  sanitizeMcqFragment,
+  stripLeadingQuestionNumber,
+  stripMcqOptionsFromPrompt,
+} from '../../../lib/worksheet/mcq-body-parser';
+import { extractMcqOptionsFromBody } from '../../../lib/worksheet/parse-question-options';
 import {
   displayQuestionContent,
   type WorksheetQuestionItem,
+  type WorksheetQuestionMeta,
+  type WorksheetQuestionOption,
   type WorksheetQuestionSnapshot,
 } from '../../../lib/worksheet/worksheet-document';
+import {
+  removeWorksheetQuestionDiagram,
+  uploadWorksheetQuestionDiagram,
+  attachWorksheetQuestionDiagramAsset,
+} from '../../../lib/queries';
+import AuthBlobImage from '../../AuthBlobImage';
+import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
+
+export type WorksheetPageAsset = {
+  id: string;
+  type?: string;
+  page?: number;
+  confidence?: number;
+  lowConfidence?: boolean;
+  figLabel?: string | null;
+  caption?: string | null;
+  imageUrl?: string | null;
+};
 
 type WorksheetQuestionCardProps = {
   classId: string;
@@ -16,6 +44,7 @@ type WorksheetQuestionCardProps = {
   number: number;
   isEditing: boolean;
   showPassage?: boolean;
+  pageAssets?: WorksheetPageAsset[];
   onChange: (patch: Partial<WorksheetQuestionSnapshot>) => void;
   onAiAccept: (suggested: WorksheetQuestionSnapshot) => void;
   onMoveUp: () => void;
@@ -24,6 +53,56 @@ type WorksheetQuestionCardProps = {
   canMoveDown: boolean;
 };
 
+function metaFromQuestionPayload(meta: Record<string, unknown> | null | undefined): Partial<WorksheetQuestionMeta> {
+  const source = meta ?? {};
+  const diagrams = Array.isArray(source.diagrams)
+    ? source.diagrams
+        .map((raw) => {
+          const diagram = (raw ?? {}) as Record<string, unknown>;
+          const diagramText =
+            typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
+          const diagramSvg =
+            typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
+              ? diagram.diagramSvg
+              : null;
+          const diagramImageUrl =
+            typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()
+              ? diagram.diagramImageUrl.trim()
+              : null;
+          if (!diagramText && !diagramSvg && !diagramImageUrl) return null;
+          const status = diagram.diagramVerifyStatus;
+          const diagramVerifyStatus: 'matched' | 'failed' | 'skipped' =
+            status === 'matched' || status === 'failed' || status === 'skipped'
+              ? status
+              : 'skipped';
+          return {
+            label:
+              typeof diagram.label === 'string' && diagram.label.trim()
+                ? diagram.label.trim()
+                : null,
+            diagramText: diagramText || undefined,
+            diagramSvg,
+            diagramImageUrl,
+            diagramVerifyStatus,
+            assetId:
+              typeof diagram.assetId === 'string' && diagram.assetId.trim()
+                ? diagram.assetId.trim()
+                : null,
+            lowConfidence: Boolean(diagram.lowConfidence),
+          };
+        })
+        .filter((diagram): diagram is NonNullable<typeof diagram> => diagram != null)
+    : undefined;
+
+  return {
+    needsDiagram: Boolean(source.needsDiagram),
+    diagramImageUrls: Array.isArray(source.diagramImageUrls)
+      ? source.diagramImageUrls.map(String).map((url) => url.trim()).filter(Boolean)
+      : [],
+    diagrams,
+  };
+}
+
 export default function WorksheetQuestionCard({
   classId,
   worksheetId,
@@ -31,6 +110,7 @@ export default function WorksheetQuestionCard({
   number,
   isEditing,
   showPassage = true,
+  pageAssets = [],
   onChange,
   onAiAccept,
   onMoveUp,
@@ -40,17 +120,81 @@ export default function WorksheetQuestionCard({
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
+  const [diagramBusy, setDiagramBusy] = useState(false);
+  const [diagramError, setDiagramError] = useState<string | null>(null);
+  const [activePartIndex, setActivePartIndex] = useState<number | undefined>(undefined);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const { displayBody, displayOptions } = useMemo(() => {
+    const stored = content.options ?? [];
+    const bodyHasQquad = /\\qquad/i.test(content.body);
+    const storedDamaged =
+      stored.length > 0 &&
+      (mcqOptionsLookTruncated(stored) ||
+        stored.some((option) => /^\\[\s(]/.test(option.text.trim()) || /\\[()]/.test(option.text)));
+
     const parsedFallback =
-      !content.options?.length || /\\qquad/i.test(content.body)
+      !stored.length || bodyHasQquad || storedDamaged
         ? parseMcqBody(content.body)
         : null;
+    const boundaryFallback =
+      (!parsedFallback?.options.length && (!stored.length || storedDamaged || bodyHasQquad))
+        ? extractMcqOptionsFromBody(content.body)
+        : [];
+
+    const preferParsed =
+      (bodyHasQquad || storedDamaged) &&
+      (parsedFallback?.options?.length ?? 0) >= 2 &&
+      !mcqOptionsLookTruncated(parsedFallback!.options);
+
+    let options: WorksheetQuestionOption[] | undefined;
+    if (preferParsed) {
+      options = parsedFallback!.options;
+    } else if (stored.length && !storedDamaged && !bodyHasQquad) {
+      options = stored;
+    } else if (parsedFallback?.options?.length) {
+      options = parsedFallback.options;
+    } else if (boundaryFallback.length >= 2) {
+      options = boundaryFallback;
+    } else if (stored.length) {
+      options = stored;
+    }
+
+    const sanitizedOptions = options?.map((option) => ({
+      key: option.key,
+      text: sanitizeMcqFragment(option.text),
+    }));
+
+    let bodyCandidate =
+      (preferParsed || storedDamaged || bodyHasQquad
+        ? parsedFallback?.stem?.trim()
+        : null) ||
+      parsedFallback?.stem?.trim() ||
+      content.body;
+
+    if (sanitizedOptions && sanitizedOptions.length >= 2) {
+      const stripped = stripMcqOptionsFromPrompt(content.body, sanitizedOptions);
+      if (stripped?.trim() && !/\\qquad/i.test(stripped)) {
+        bodyCandidate = stripped;
+      } else if (parsedFallback?.stem?.trim()) {
+        bodyCandidate = parsedFallback.stem;
+      } else {
+        // Last resort: cut at first \qquad so options never stay in the stem.
+        const cut = content.body.search(/\\qquad/i);
+        if (cut >= 0) {
+          bodyCandidate = content.body.slice(0, cut).trim() || bodyCandidate;
+        }
+      }
+      bodyCandidate = sanitizeMcqFragment(bodyCandidate);
+    }
+
     return {
       displayBody: stripLeadingQuestionNumber(
-        parsedFallback?.stem?.trim() || content.body,
+        bodyCandidate,
         content.meta.originalQuestionNumber,
       ),
-      displayOptions: content.options?.length ? content.options : parsedFallback?.options,
+      displayOptions: sanitizedOptions,
     };
   }, [content.body, content.meta.originalQuestionNumber, content.options]);
   const confidence = content.meta.extractionConfidence;
@@ -64,6 +208,168 @@ export default function WorksheetQuestionCard({
     .filter(Boolean)
     .join(' — ');
 
+  const diagramImageUrls = content.meta.diagramImageUrls ?? [];
+  const hasDiagramParts = Boolean(content.meta.diagrams && content.meta.diagrams.length > 0);
+  const hasSingleDiagramImage = Boolean(diagramImageUrls[0]);
+
+  const applyMetaPatch = (patch: Partial<WorksheetQuestionMeta>) => {
+    onChange({ meta: { ...content.meta, ...patch } });
+  };
+
+  const uploadDiagram = async (file: File, partIndex?: number) => {
+    setDiagramBusy(true);
+    setDiagramError(null);
+    try {
+      const result = await uploadWorksheetQuestionDiagram(classId, worksheetId, item.id, file, {
+        partIndex,
+      });
+      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
+      applyMetaPatch({
+        ...metaFromQuestionPayload(questionMeta),
+        diagramImageUrls: result.diagramImageUrls,
+      });
+    } catch (error) {
+      setDiagramError(error instanceof Error ? error.message : 'Could not upload diagram.');
+    } finally {
+      setDiagramBusy(false);
+      setActivePartIndex(undefined);
+    }
+  };
+
+  const removeDiagram = async (partIndex?: number) => {
+    setDiagramBusy(true);
+    setDiagramError(null);
+    try {
+      const result = await removeWorksheetQuestionDiagram(classId, worksheetId, item.id, {
+        partIndex,
+      });
+      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
+      applyMetaPatch({
+        ...metaFromQuestionPayload(questionMeta),
+        diagramImageUrls: result.diagramImageUrls,
+      });
+    } catch (error) {
+      setDiagramError(error instanceof Error ? error.message : 'Could not remove diagram.');
+    } finally {
+      setDiagramBusy(false);
+    }
+  };
+
+  const attachFromAsset = async (assetId: string, partIndex?: number) => {
+    setDiagramBusy(true);
+    setDiagramError(null);
+    try {
+      const result = await attachWorksheetQuestionDiagramAsset(classId, worksheetId, item.id, {
+        assetId,
+        partIndex,
+      });
+      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
+      applyMetaPatch({
+        ...metaFromQuestionPayload(questionMeta),
+        diagramImageUrls: result.diagramImageUrls,
+      });
+      setTrayOpen(false);
+    } catch (error) {
+      setDiagramError(error instanceof Error ? error.message : 'Could not attach figure.');
+    } finally {
+      setDiagramBusy(false);
+    }
+  };
+
+  const openPicker = (mode: 'gallery' | 'camera', partIndex?: number) => {
+    setActivePartIndex(partIndex);
+    const target = mode === 'camera' ? cameraInputRef.current : galleryInputRef.current;
+    target?.click();
+  };
+
+  const usablePageAssets = pageAssets.filter((asset) => Boolean(asset.imageUrl));
+
+  const renderAttachChips = (partIndex?: number, hasImage = false) => (
+    <div className="ws-diagram-attach__chips">
+      <button
+        className="teacher-upload-chip"
+        disabled={diagramBusy}
+        onClick={() => openPicker('camera', partIndex)}
+        type="button"
+      >
+        <Camera size={14} />
+        Take photo
+      </button>
+      <button
+        className="teacher-upload-chip"
+        disabled={diagramBusy}
+        onClick={() => openPicker('gallery', partIndex)}
+        type="button"
+      >
+        <ImagePlus size={14} />
+        {hasImage ? 'Replace file' : 'Choose file'}
+      </button>
+      {usablePageAssets.length ? (
+        <button
+          className="teacher-upload-chip"
+          disabled={diagramBusy}
+          onClick={() => {
+            setActivePartIndex(partIndex);
+            setTrayOpen((open) => !open);
+          }}
+          type="button"
+        >
+          From paper
+        </button>
+      ) : null}
+      {hasImage ? (
+        <button
+          className="teacher-upload-chip teacher-upload-chip--danger"
+          disabled={diagramBusy}
+          onClick={() => void removeDiagram(partIndex)}
+          type="button"
+        >
+          <Trash2 size={14} />
+          Remove
+        </button>
+      ) : null}
+    </div>
+  );
+
+  const renderPageAssetsTray = () => {
+    if (!trayOpen || !usablePageAssets.length) return null;
+    return (
+      <div className="ws-page-assets-tray">
+        <p className="ws-page-assets-tray__label">Attach a figure from this paper</p>
+        <div className="ws-page-assets-tray__grid">
+          {usablePageAssets.map((asset) => (
+            <button
+              className="ws-page-assets-tray__item"
+              disabled={diagramBusy}
+              key={asset.id}
+              onClick={() => void attachFromAsset(asset.id, activePartIndex)}
+              type="button"
+            >
+              <AuthBlobImage
+                alt={asset.figLabel || asset.caption || 'Paper figure'}
+                src={asset.imageUrl!}
+              />
+              <span>
+                {formatPageAssetCaption(asset, {
+                  pagePrefix: 'Page ',
+                  reviewLabel: 'review',
+                })}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const displayNumberLabel = content.meta.originalQuestionNumber
+    ? String(content.meta.originalQuestionNumber)
+    : String(number);
+  const bodyStartsWithNumber = new RegExp(
+    `^${displayNumberLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[.)]\\s*`,
+    'i',
+  ).test(displayBody);
+
   return (
     <>
       <article className="ws-question-card">
@@ -74,9 +380,7 @@ export default function WorksheetQuestionCard({
         ) : null}
         <div className="ws-question-card__head">
           <p className="ws-question-card__body">
-            {content.meta.originalQuestionNumber
-              ? `${content.meta.originalQuestionNumber}. `
-              : `${number}. `}
+            {bodyStartsWithNumber ? null : `${displayNumberLabel}. `}
             {isEditing ? (
               <textarea
                 rows={3}
@@ -119,26 +423,47 @@ export default function WorksheetQuestionCard({
 
         {content.meta.diagrams && content.meta.diagrams.length > 0 ? (
           <div className="ws-diagrams">
-            {content.meta.diagrams.map((diagram, index) => (
-              <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
-                {diagram.label ? (
-                  <p className="ws-diagrams__label">{diagram.label}</p>
-                ) : null}
-                {diagram.diagramSvg ? (
-                  <DiagramSvg
-                    className="ws-diagram ws-diagram--card"
-                    svg={diagram.diagramSvg}
-                    title={
-                      diagram.diagramVerifyStatus === 'failed'
-                        ? 'Generated diagram may not match the source figure'
-                        : undefined
-                    }
-                  />
-                ) : (
-                  <pre className="ws-diagram ws-diagram--text">{diagram.diagramText}</pre>
-                )}
-              </div>
-            ))}
+            {content.meta.diagrams.map((diagram, index) => {
+              const imageUrl = diagram.diagramImageUrl || diagramImageUrls[index];
+              return (
+                <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
+                  {diagram.label ? (
+                    <p className="ws-diagrams__label">{diagram.label}</p>
+                  ) : null}
+                  {imageUrl ? (
+                    <AuthBlobImage
+                      alt={diagram.label ? `Diagram ${diagram.label}` : 'Question diagram'}
+                      className="ws-diagram ws-diagram--image"
+                      src={imageUrl}
+                    />
+                  ) : diagram.diagramSvg ? (
+                    <DiagramSvg
+                      className="ws-diagram ws-diagram--card"
+                      svg={diagram.diagramSvg}
+                      title={
+                        diagram.diagramVerifyStatus === 'failed'
+                          ? 'Generated diagram may not match the source figure'
+                          : undefined
+                      }
+                    />
+                  ) : (
+                    <p className="ws-diagram-attach__hint">No photo attached yet.</p>
+                  )}
+                  {renderAttachChips(index, Boolean(imageUrl))}
+                </div>
+              );
+            })}
+          </div>
+        ) : hasSingleDiagramImage ? (
+          <div className="ws-diagrams">
+            <div className="ws-diagrams__item">
+              <AuthBlobImage
+                alt="Question diagram"
+                className="ws-diagram ws-diagram--image"
+                src={diagramImageUrls[0]}
+              />
+              {renderAttachChips(undefined, true)}
+            </div>
           </div>
         ) : content.meta.diagramSvg ? (
           <DiagramSvg
@@ -150,9 +475,46 @@ export default function WorksheetQuestionCard({
                 : undefined
             }
           />
-        ) : content.meta.diagramText ? (
-          <pre className="ws-diagram ws-diagram--text">{content.meta.diagramText}</pre>
         ) : null}
+
+        {!hasDiagramParts && !hasSingleDiagramImage ? (
+          <div className="ws-diagram-attach">
+            {renderAttachChips(undefined, false)}
+            {renderPageAssetsTray()}
+            {diagramBusy ? <p className="ws-diagram-attach__status">Uploading…</p> : null}
+            {diagramError ? <p className="ws-diagram-attach__error">{diagramError}</p> : null}
+          </div>
+        ) : (
+          <div className="ws-diagram-attach">
+            {renderPageAssetsTray()}
+            {diagramBusy ? <p className="ws-diagram-attach__status">Uploading…</p> : null}
+            {diagramError ? <p className="ws-diagram-attach__error">{diagramError}</p> : null}
+          </div>
+        )}
+
+        <input
+          accept="image/*"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void uploadDiagram(file, activePartIndex);
+          }}
+          ref={galleryInputRef}
+          type="file"
+        />
+        <input
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void uploadDiagram(file, activePartIndex);
+          }}
+          ref={cameraInputRef}
+          type="file"
+        />
 
         {displayOptions && displayOptions.length > 0 ? (
           <ul className="ws-options">
@@ -209,7 +571,11 @@ export default function WorksheetQuestionCard({
             <span aria-hidden>✦</span> AI Edit
           </button>
           <span className="ws-question-card__meta-type">
-            {content.questionType.replace(/_/g, ' ')} · {item.source}
+            {(displayOptions && displayOptions.length >= 2
+              ? 'mcq'
+              : content.questionType
+            ).replace(/_/g, ' ')}{' '}
+            · {item.source}
           </span>
         </div>
       </article>

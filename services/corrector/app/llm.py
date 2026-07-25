@@ -5,7 +5,7 @@ import json
 import logging
 import os
 import re
-from typing import TypeVar
+from typing import Any, Sequence, TypeVar
 
 from langchain_core.messages import HumanMessage
 from langchain_openai import AzureChatOpenAI
@@ -116,16 +116,45 @@ def _dump_structured_trace(prompt: str, schema: type[T], result: T) -> None:
     )
 
 
-async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
-    """Invoke chat LLM with structured output; retry on rate limits and parse failures."""
+async def structured(
+    prompt: str,
+    schema: type[T],
+    retries: int = 1,
+    images: Sequence[dict[str, str]] | None = None,
+) -> T:
+    """Invoke chat LLM with structured output; retry on rate limits and parse failures.
+
+    Optional `images` entries are `{mimeType, dataBase64, label?}` and are attached as
+    multimodal image_url parts so marking can see teacher diagram references.
+    """
     llm = get_chat_llm()
     last_error: Exception | None = None
     max_attempts = max(retries + 1, MARKING_LLM_MAX_ATTEMPTS)
 
+    def _message_content():
+        if not images:
+            return prompt
+        parts: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+        for image in images:
+            mime = (image.get("mimeType") or "image/jpeg").strip() or "image/jpeg"
+            data = (image.get("dataBase64") or "").strip()
+            if not data:
+                continue
+            label = (image.get("label") or "").strip()
+            if label:
+                parts.append({"type": "text", "text": f"Question diagram reference ({label}):"})
+            parts.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{mime};base64,{data}"},
+                }
+            )
+        return parts
+
     for attempt in range(max_attempts):
         try:
             structured_llm = llm.with_structured_output(schema)
-            result = await structured_llm.ainvoke([HumanMessage(content=prompt)])
+            result = await structured_llm.ainvoke([HumanMessage(content=_message_content())])
             validated = schema.model_validate(result)
             _dump_structured_trace(prompt, schema, validated)
             return validated
@@ -147,7 +176,7 @@ async def structured(prompt: str, schema: type[T], retries: int = 1) -> T:
                 break
             logger.warning("Structured output attempt %s failed: %s", attempt + 1, exc)
             try:
-                raw = await llm.ainvoke([HumanMessage(content=prompt)])
+                raw = await llm.ainvoke([HumanMessage(content=_message_content())])
                 content = raw.content if isinstance(raw.content, str) else str(raw.content)
                 parsed = json.loads(_extract_json_text(content))
                 validated = schema.model_validate(parsed)

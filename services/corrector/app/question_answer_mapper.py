@@ -235,6 +235,7 @@ def map_questions_to_answers(
             "maxMarks": max_marks,
             "ocrSliceText": slice_text,
             "solution": question.solution,
+            "referenceImages": list(question.referenceImages or []),
         }
 
         assignment = assignments.get(index)

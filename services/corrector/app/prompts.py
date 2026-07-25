@@ -3,7 +3,7 @@
 from app.fidelity_policy import FIDELITY_POLICY_PROMPT
 
 OCR_PROMPT = """Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result.
-Preserve all equations, symbols, line breaks, question labels, and all visible student work.
+Preserve all equations, symbols, line breaks, question labels, and all visible printed text.
 Return only JSON with keys: text, latex, confidence.
 Use LaTeX delimiters \\( ... \\) for inline math and \\[ ... \\] for display math.
 confidence must be a number from 0 to 1, or null if uncertain.
@@ -20,20 +20,12 @@ Symbol rules (critical):
 - Roots: always \\sqrt{expression}, never omit the radical when visible in the source.
 - Fractions: always \\frac{numerator}{denominator}; preserve numerator/denominator orientation.
 
-Diagrams (graphs, figures, tables, plots, labelled shapes — critical):
-- Do NOT skip figures. For every diagram, insert a structured block in reading order, for example:
-[DIAGRAM]
-Rectangle ABCD with diagonals AC and BD intersecting at O
-Vertices: A bottom-left, B bottom-right, C top-right, D top-left
-Equal-length ticks on AO, BO, CO, DO
-∠BAC = 30° marked at A between AB and diagonal AC
-Sub-part label: (i)
-[/DIAGRAM]
-- Include shape type, vertex/side labels, equal-length or parallel marks, marked angles with degree values, intersection points, and any (i)/(ii) labels under figures.
-- Keep one [DIAGRAM] block per distinct figure.
-- EVERY distinct figure must be tagged — including the second, third, … figure under (ii), (iii), etc.
-- If a figure appears under a sub-part label, wrap it even when the previous figure was already tagged.
-- Never leave a labelled geometry figure as plain prose outside [DIAGRAM]…[/DIAGRAM]."""
+Figures / diagrams / graphs (critical — do NOT describe geometry in prose):
+- Do NOT invent [DIAGRAM]…[/DIAGRAM] blocks or long figure descriptions.
+- When you encounter a figure/graph/plot, insert a placeholder token in reading order: [FIG]
+- Keep printed labels such as "Fig. 6.3" exactly as written next to the placeholder when present.
+- For tables: transcribe cell contents as text (markdown table preferred). Do not replace tables with placeholders.
+- Never dump figure geometry (axes, shaded regions, number lines) as option text or stem prose."""
 
 ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
 
@@ -230,9 +222,11 @@ Rules:
 
 Geometry / diagram questions (critical):
 - Keep the FULL shared stem inside "question" (e.g. "Find all the other angles inside the following rectangles.").
-- Preserve every [DIAGRAM]…[/DIAGRAM] block from OCR inside the matching question text (do not drop figures).
-- When (i)/(ii) are diagram variants of the SAME stem, prefer ONE item whose "question" contains the stem plus both diagram blocks and sub-part labels — do NOT split into stemless sub-items and do NOT use case-study passage splitting for these.
+- Preserve printed "Fig. 6.x" labels and machine tokens [FIG_n] / [FIG] inside the matching question text.
+- Do NOT invent [DIAGRAM]…[/DIAGRAM] prose or describe figure geometry in words.
+- When (i)/(ii) are diagram variants of the SAME stem, prefer ONE item whose "question" contains the stem plus figure tokens and sub-part labels — do NOT split into stemless sub-items and do NOT use case-study passage splitting for these.
 - When a numbered question has textual sub-parts only (e.g. Draw … at (i) 30° (ii) 40° …), keep them in that single question's text.
+- Tables appear as markdown or [TABLE]…[/TABLE]; keep that table text inside the question (do not drop cell data).
 
 Case Study / passage-based questions (when present — scenario paragraphs only):
 - Use passage splitting ONLY for true case-study scenario prose (multi-paragraph story then "Based on the above…").
@@ -284,16 +278,17 @@ VALIDATION_PROMPT = """Given OCR text and extracted questions JSON, return corre
 
 Coverage (critical):
 - List every top-level numbered question visible in the OCR (1., 2., Q1, …).
-- If a numbered question is missing from the extract, ADD it with verbatim OCR text (including [DIAGRAM] blocks and construction/"Draw a…" items).
+- If a numbered question is missing from the extract, ADD it with verbatim OCR text (including [FIG_n] tokens and construction/"Draw a…" items).
 - Do NOT invent questions that are not in the OCR.
 
 For each item:
 - Verify question text appears in the OCR (allow LaTeX delimiter normalization).
 - Restore omitted stems when the OCR has a shared stem before diagram sub-parts.
-- Keep [DIAGRAM]…[/DIAGRAM] blocks inside the matching question.
+- Keep printed "Fig. …" labels and machine [FIG_n] / [FIG] tokens inside the matching question.
+- Do NOT invent [DIAGRAM]…[/DIAGRAM] prose or describe figure geometry in words.
 - Fix obvious LaTeX typos when the correct form is visible in OCR.
 - Mark items with hallucinated content as confidence=0.3 and add validationIssues entries.
-- Preserve originalQuestionNumber, passage, diagram text blocks, and sub-part labels.
+- Preserve originalQuestionNumber, passage, [FIG_n] tokens, and sub-part labels.
 
 Return JSON only:
 {{

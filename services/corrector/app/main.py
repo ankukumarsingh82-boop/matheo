@@ -160,6 +160,7 @@ async def info():
             "/corrector/homework/extract",
             "/corrector/homework/mark",
             "/corrector/homework/solve",
+            "/corrector/diagram/describe",
         ],
     }
 
@@ -215,6 +216,25 @@ async def extract_questions(
         media_type="application/x-ndjson; charset=utf-8",
         headers=_ndjson_headers(),
     )
+
+
+@app.post("/corrector/diagram/describe")
+async def diagram_describe(request: Request):
+    """Publish-time figure → text caption (grading / admin only)."""
+    from app.diagram_describe import DiagramDescribeRequest, describe_diagrams
+
+    try:
+        body = await request.json()
+        payload = DiagramDescribeRequest.model_validate(body)
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    try:
+        result = await describe_diagrams(payload)
+        return result.model_dump()
+    except Exception as exc:
+        logger.exception("diagram describe failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
 
 
 @app.post("/corrector/mark-candidates")
