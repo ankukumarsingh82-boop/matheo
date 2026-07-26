@@ -280,6 +280,33 @@
   font-size: 0.875rem;
 }
 
+/* Internal choice ("OR") in printed papers */
+.ws-or-choice {
+  display: block;
+}
+
+.ws-or-choice__branch {
+  display: block;
+}
+
+.ws-or-choice__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.ws-or-choice__divider::before,
+.ws-or-choice__divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #cbd5e1;
+}
+
 .ws-print-options li {
   margin-bottom: 0.25rem;
 }

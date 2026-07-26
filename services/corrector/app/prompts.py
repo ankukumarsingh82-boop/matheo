@@ -219,6 +219,12 @@ Rules:
 - Do not include file names or "File 1" labels in question text.
 - Do NOT create items for exam headers: school name, address, mobile number, "m.m" / max marks, or test title blocks (e.g. "INNOVATION MATHEMATICS", "Test (Differentiation)").
 - The first item must be the first actual math question (usually numbered 1. on the paper).
+- Internal choice: when a numbered question (or a case-study sub-part) offers two alternatives separated by a standalone "OR" line, keep BOTH alternatives in that single item's question text. Do NOT split them into two items, and never merge them into one paragraph.
+- Reproduce internal choice exactly like this, with the printed "(A)" / "(B)" labels kept and OR alone on its own line:
+  (A) first alternative
+  OR
+  (B) second alternative
+- Do NOT treat the word "or" inside a sentence as internal choice.
 
 Geometry / diagram questions (critical):
 - Keep the FULL shared stem inside "question" (e.g. "Find all the other angles inside the following rectangles.").
@@ -289,6 +295,7 @@ For each item:
 - Fix obvious LaTeX typos when the correct form is visible in OCR.
 - Mark items with hallucinated content as confidence=0.3 and add validationIssues entries.
 - Preserve originalQuestionNumber, passage, [FIG_n] tokens, and sub-part labels.
+- Preserve internal-choice alternatives: when a question holds two alternatives separated by a standalone "OR" line, keep both alternatives and the OR line inside that single item — never split them into separate items.
 
 Return JSON only:
 {{

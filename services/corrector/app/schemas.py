@@ -89,6 +89,13 @@ class PageAsset(BaseModel):
     bbox: Optional[list[float]] = None
 
 
+class OrBranch(BaseModel):
+    """One alternative of a CBSE internal-choice ("OR") question."""
+
+    label: str  # "A" | "B"
+    text: str
+
+
 class ExtractedQuestion(BaseModel):
     questionNumber: str
     originalQuestionNumber: Optional[str] = None
@@ -97,6 +104,9 @@ class ExtractedQuestion(BaseModel):
     passage: Optional[str] = None
     confidence: float
     validationIssues: list[str] = Field(default_factory=list)
+    # Internal choice: student may answer either branch; graded out of the same marks.
+    orBranches: Optional[list[OrBranch]] = None
+    hasInternalChoice: bool = False
     # Structured diagram description for grading; produced at publish-time only.
     # Teacher-attached images (diagramImageUrls / referenceImages) are the preferred visual reference.
     needsDiagram: bool = False
@@ -292,6 +302,9 @@ class MatchedQuestionAnswer(BaseModel):
     questionLabel: str
     question: str
     passage: Optional[str] = None
+    # Internal choice ("OR"): grade attempted branch(es), best score counts.
+    orBranches: Optional[list[OrBranch]] = None
+    hasInternalChoice: bool = False
     maxMarks: float
     studentWork: Optional[str] = None
     studentAnswer: Optional[str] = None

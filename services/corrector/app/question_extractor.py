@@ -5,6 +5,7 @@ import os
 
 from app.case_study_passage import fill_case_study_passages
 from app.llm import structured
+from app.or_choice import annotate_or_branches
 from app.prompts import QUESTION_EXTRACT_PROMPT, VALIDATION_PROMPT
 from app.schemas import ExtractedQuestion, QuestionExtractResult
 from app.utils import (
@@ -88,6 +89,7 @@ async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
     if _validation_enabled():
         result.items = await validate_extracted_questions(cleaned_ocr, result.items)
     result.items = ensure_top_level_question_coverage(cleaned_ocr, result.items)
+    result.items = annotate_or_branches(result.items)
     for index, item in enumerate(result.items, start=1):
         if not item.originalQuestionNumber:
             item.originalQuestionNumber = item.questionNumber

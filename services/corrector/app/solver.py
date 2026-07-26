@@ -27,6 +27,15 @@ You MUST return a non-empty "steps" array with clear working (at least 2 steps f
 MCQs: reasoning + correct option). Do not return an answer-only response.
 """
 
+_INTERNAL_CHOICE_ADDENDUM = """
+
+Internal choice ("OR"): this question offers TWO alternatives, ({label_a}) and ({label_b}).
+Solve BOTH alternatives fully in this single response:
+- Prefix the steps of the first alternative with "({label_a})" and the second with "({label_b})".
+- In finalAnswer, give both answers labeled "({label_a}) ..." and "({label_b}) ...".
+Students answer either alternative, so the marker needs a reference for each.
+"""
+
 
 def _marks_for(setup: QuestionOnlySetup, question_number: str) -> float:
     target = normalize_question_number(question_number)
@@ -104,6 +113,12 @@ async def _solve_one(
         max_marks=_marks_for(setup, question.questionNumber),
         question=format_question_text(question.passage, question.question),
     )
+    if question.orBranches and len(question.orBranches) == 2:
+        prompt += format_prompt_template(
+            _INTERNAL_CHOICE_ADDENDUM,
+            label_a=question.orBranches[0].label,
+            label_b=question.orBranches[1].label,
+        )
     async with semaphore:
         solution = await _call_solver(prompt, question.questionNumber)
         if solution is None:

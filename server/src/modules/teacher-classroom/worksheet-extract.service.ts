@@ -7,10 +7,47 @@ import { gateQuestionLatex } from './latex-render-gate';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
 
 const MAX_BYTES = 12 * 1024 * 1024;
-const MAX_QUESTIONS = 40;
+/** Cap on unique top-level (parent) question numbers, not flat item count —
+ *  case-study subparts like 36(i)/36(ii) share one parent slot. */
+const MAX_QUESTION_PARENTS = Math.max(
+  1,
+  Number(process.env.WORKSHEET_MAX_QUESTION_PARENTS ?? 80) || 80,
+);
+const MAX_UPLOAD_FILES = 40;
 
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 const PDF_MIME = 'application/pdf';
+
+/** Parent = leading digits of the board question number: "36(ii)" → "36". */
+export function parentQuestionNumberOf(item: {
+  originalQuestionNumber?: string;
+  questionNumber?: string;
+}): string {
+  const raw = (item.originalQuestionNumber ?? item.questionNumber ?? '').trim();
+  const match = raw.match(/^(\d+)/);
+  return match ? match[1] : raw;
+}
+
+/**
+ * Keep items while the number of unique parent question numbers stays within
+ * `maxParents`. All subparts of an admitted parent travel together; parents
+ * beyond the cap are dropped as a whole group.
+ */
+export function capByParentQuestionNumber<
+  T extends { originalQuestionNumber?: string; questionNumber?: string },
+>(items: T[], maxParents: number): T[] {
+  const admitted = new Set<string>();
+  const result: T[] = [];
+  for (const item of items) {
+    const parent = parentQuestionNumberOf(item) || `__item_${result.length}`;
+    if (!admitted.has(parent)) {
+      if (admitted.size >= maxParents) continue;
+      admitted.add(parent);
+    }
+    result.push(item);
+  }
+  return result;
+}
 
 export type CorrectorExtractedQuestion = {
   questionNumber?: string;
@@ -18,6 +55,7 @@ export type CorrectorExtractedQuestion = {
   questionLabel?: string;
   question?: string;
   passage?: string | null;
+  orBranches?: Array<{ label?: string; text?: string }> | null;
   confidence?: number;
   validationIssues?: string[];
   questionType?: string;
@@ -263,6 +301,15 @@ export class WorksheetExtractService {
         );
       }
 
+      const orBranches = Array.isArray(item.orBranches)
+        ? item.orBranches
+            .map((branch, branchIndex) => ({
+              label: branch.label?.trim() || (branchIndex === 0 ? 'A' : 'B'),
+              text: branch.text?.trim() ?? '',
+            }))
+            .filter((branch) => Boolean(branch.text))
+        : [];
+
       return {
         id: randomUUID(),
         body,
@@ -271,6 +318,7 @@ export class WorksheetExtractService {
         questionNumber: item.questionNumber ?? originalQuestionNumber,
         originalQuestionNumber,
         passage: item.passage?.trim() || undefined,
+        orBranches: orBranches.length === 2 ? orBranches : undefined,
         extractionConfidence:
           typeof item.confidence === 'number'
             ? Math.min(1, Math.max(0, item.confidence))
@@ -315,15 +363,15 @@ export class WorksheetExtractService {
       };
     });
 
-    return filterExamHeaderQuestions(mapped).slice(0, MAX_QUESTIONS);
+    return capByParentQuestionNumber(filterExamHeaderQuestions(mapped), MAX_QUESTION_PARENTS);
   }
 
   private assertUploadFiles(files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>): void {
     if (!files.length) {
       throw new Error('Upload file is required.');
     }
-    if (files.length > 20) {
-      throw new Error('Too many files. Upload up to 20 images.');
+    if (files.length > MAX_UPLOAD_FILES) {
+      throw new Error(`Too many files. Upload up to ${MAX_UPLOAD_FILES} images.`);
     }
 
     const pdfCount = files.filter((file) => this.isPdfUpload(file.mimeType, file.fileName)).length;

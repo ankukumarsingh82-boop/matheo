@@ -78,6 +78,24 @@ function resolveCorrectOption(answer: string | null, options?: WorksheetQuestion
   return match?.key;
 }
 
+function parseOrBranches(raw: unknown): Array<{ label: string; text: string }> | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const branches = raw
+    .map((entry, index) => {
+      const branch = (entry ?? {}) as Record<string, unknown>;
+      const text = typeof branch.text === 'string' ? branch.text.trim() : '';
+      const label =
+        typeof branch.label === 'string' && branch.label.trim()
+          ? branch.label.trim()
+          : index === 0
+            ? 'A'
+            : 'B';
+      return text ? { label, text } : null;
+    })
+    .filter((branch): branch is { label: string; text: string } => branch != null);
+  return branches.length === 2 ? branches : undefined;
+}
+
 function questionSource(draft: WorksheetDraft): WorksheetQuestionSource {
   const mode = (draft.metadata as Record<string, unknown> | null)?.mode;
   return mode === 'quick' ? 'generated' : 'kb';
@@ -177,6 +195,7 @@ function questionToSnapshot(
       extractionConfidence:
         typeof meta.extractionConfidence === 'number' ? meta.extractionConfidence : undefined,
       passage: typeof meta.passage === 'string' && meta.passage.trim() ? meta.passage : undefined,
+      orBranches: parseOrBranches(meta.orBranches),
       validationIssues: Array.isArray(meta.validationIssues)
         ? meta.validationIssues.map(String).filter(Boolean)
         : undefined,
@@ -406,6 +425,7 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
           extractionConfidence: content.meta.extractionConfidence,
           originalQuestionNumber: content.meta.originalQuestionNumber,
           passage: content.meta.passage,
+          orBranches: content.meta.orBranches,
           subQuestions: content.subParts?.length ? content.subParts : undefined,
           validationIssues: content.meta.validationIssues,
           needsDiagram: content.meta.needsDiagram,

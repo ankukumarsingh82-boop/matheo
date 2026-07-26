@@ -1180,6 +1180,7 @@ export class TeacherClassroomService {
               originalQuestionNumber:
                 question.originalQuestionNumber ?? question.questionNumber ?? null,
               passage: question.passage ?? null,
+              orBranches: question.orBranches?.length === 2 ? question.orBranches : null,
               validationIssues: question.validationIssues ?? null,
               needsDiagram: false,
               diagramText: null,

@@ -78,6 +78,9 @@ export type CorrectorExtractedQuestion = {
   question: string;
   passage?: string | null;
   confidence: number;
+  /** Internal choice ("OR"): student answers either branch for the same marks. */
+  hasInternalChoice?: boolean;
+  orBranches?: Array<{ label: string; text: string }>;
   /** Teacher-attached diagram URLs persisted at publish; resolved to bytes at mark time. */
   referenceImageUrls?: string[];
   /** Inline image payloads for corrector marking (base64). */
@@ -210,6 +213,7 @@ export function buildGradingSetupFromWorksheetQuestions(
     const metadata = (question.metadata ?? {}) as Record<string, unknown>;
     const prompt = question.prompt.trim();
     const referenceImageUrls = collectDiagramImageUrls(metadata);
+    const orBranches = parseMetadataOrBranches(metadata.orBranches);
     setupQuestions.push({
       questionNumber,
       questionLabel: `Q${questionNumber}`,
@@ -217,6 +221,7 @@ export function buildGradingSetupFromWorksheetQuestions(
       passage: typeof metadata.passage === 'string' ? metadata.passage : null,
       confidence: 1,
       ...(referenceImageUrls.length ? { referenceImageUrls } : {}),
+      ...(orBranches ? { hasInternalChoice: true, orBranches } : {}),
     });
     marks.push({
       questionNumber,
@@ -225,6 +230,27 @@ export function buildGradingSetupFromWorksheetQuestions(
   }
 
   return sanitizeGradingSetup({ questions: setupQuestions, marks }).setup;
+}
+
+/** Parse metadata.orBranches persisted at worksheet-draft creation. */
+export function parseMetadataOrBranches(
+  raw: unknown,
+): Array<{ label: string; text: string }> | null {
+  if (!Array.isArray(raw)) return null;
+  const branches = raw
+    .map((entry, index) => {
+      const branch = (entry ?? {}) as Record<string, unknown>;
+      const text = typeof branch.text === 'string' ? branch.text.trim() : '';
+      const label =
+        typeof branch.label === 'string' && branch.label.trim()
+          ? branch.label.trim()
+          : index === 0
+            ? 'A'
+            : 'B';
+      return text ? { label, text } : null;
+    })
+    .filter((branch): branch is { label: string; text: string } => branch != null);
+  return branches.length === 2 ? branches : null;
 }
 
 export function collectDiagramImageUrls(metadata: Record<string, unknown>): string[] {

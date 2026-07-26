@@ -189,7 +189,7 @@ Evidence rules:
 - If no student attempt is visible, set awardedMarks to 0 and evidence.process.hasStudentWork to false.
 - Set evidence.cognitive.strategyUsed to exactly: {strategy_used}
 
-Other rules:
+{internal_choice_rules}Other rules:
 - For MCQs, check the selected option against the correct answer.
 - For case-study sub-parts, mark only what the student attempted for this specific question.
 - If no student attempt is visible, set awardedMarks to 0 and explain no attempt was found.
@@ -222,6 +222,25 @@ OCR slice fallback (raw per-question OCR if extraction missed content):
 
 Extraction confidence hint (0-1): {extraction_confidence}
 """
+
+
+def render_internal_choice_rules(item: MatchedQuestionAnswer) -> str:
+    """Best-of-attempted-branch rules injected when the question has an internal choice."""
+    if not (item.hasInternalChoice or item.orBranches):
+        return ""
+    labels = [branch.label for branch in (item.orBranches or [])]
+    label_a = labels[0] if len(labels) == 2 else "A"
+    label_b = labels[1] if len(labels) == 2 else "B"
+    return (
+        'Internal choice ("OR") rules — this question offers two alternatives:\n'
+        f"- The student may answer EITHER alternative ({label_a}) OR ({label_b}). "
+        f"Grade whichever alternative the student attempted, out of the full {item.maxMarks} marks.\n"
+        "- If the student attempted BOTH alternatives, grade each independently and set awardedMarks "
+        "to the HIGHER of the two. Never add the two scores. State in overallFeedback which "
+        "alternative was counted.\n"
+        "- Judge the attempt against the matching alternative only — do not penalize the student "
+        "for not attempting the other alternative.\n\n"
+    )
 
 
 def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | None) -> HomeworkEvidenceBlock:
@@ -503,6 +522,7 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
         max_marks=item.maxMarks,
         question_number=item.questionNumber,
         question=item.question,
+        internal_choice_rules=render_internal_choice_rules(item),
         aligned_solution=render_solution_for_prompt(
             alignment.alignedSolution if alignment.canReachCorrectAnswer else None
         ),

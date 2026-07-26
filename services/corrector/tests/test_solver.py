@@ -7,6 +7,7 @@ from app.prompts import SOLVER_PROMPT
 from app.schemas import (
     ExtractedQuestion,
     ModelSolution,
+    OrBranch,
     QuestionMarks,
     QuestionOnlySetup,
     QuestionSolution,
@@ -121,3 +122,52 @@ def test_solve_questions_retries_then_omits_totally_empty():
         items = asyncio.run(solve_questions(_minimal_setup()))
     assert items == []
     assert mock_structured.await_count == 2
+
+
+def test_solver_requests_both_alternatives_for_internal_choice():
+    setup = QuestionOnlySetup(
+        questions=[
+            ExtractedQuestion(
+                questionNumber="31",
+                questionLabel="Q31",
+                question="Find the incomes.\nOR\nSolve the system graphically.",
+                confidence=1,
+                orBranches=[
+                    OrBranch(label="A", text="Find the incomes."),
+                    OrBranch(label="B", text="Solve the system graphically."),
+                ],
+            )
+        ],
+        marks=[QuestionMarks(questionNumber="31", maxMarks=5)],
+    )
+    with patch(
+        "app.solver.structured",
+        new_callable=AsyncMock,
+        return_value=QuestionSolution(
+            steps=[SolutionStep(id="s1", text="(A) ... (B) ...")],
+            finalAnswer="(A) Rs 45000 and Rs 36000; (B) x = 1, y = 1",
+            keyIdea=None,
+        ),
+    ) as mock_structured:
+        items = asyncio.run(solve_questions(setup))
+
+    assert len(items) == 1
+    prompt = mock_structured.await_args_list[0].args[0]
+    assert "Solve BOTH alternatives" in prompt
+    assert "(A)" in prompt and "(B)" in prompt
+    assert "{label_a}" not in prompt
+
+
+def test_solver_prompt_has_no_internal_choice_addendum_for_plain_question():
+    with patch(
+        "app.solver.structured",
+        new_callable=AsyncMock,
+        return_value=QuestionSolution(
+            steps=[SolutionStep(id="s1", text="2 + 2 = 4.")],
+            finalAnswer="4",
+            keyIdea=None,
+        ),
+    ) as mock_structured:
+        asyncio.run(solve_questions(_minimal_setup()))
+    prompt = mock_structured.await_args_list[0].args[0]
+    assert "Solve BOTH alternatives" not in prompt

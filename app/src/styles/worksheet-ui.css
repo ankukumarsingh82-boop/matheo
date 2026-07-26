@@ -276,6 +276,33 @@
   color: #475569;
 }
 
+/* Internal choice ("OR") — one card, two alternatives separated by a divider */
+.ws-or-choice {
+  display: block;
+}
+
+.ws-or-choice__branch {
+  display: block;
+}
+
+.ws-or-choice__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.ws-or-choice__divider::before,
+.ws-or-choice__divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #e2e8f0;
+}
+
 .ws-diagram {
   margin: 0.75rem 0 1rem;
   max-width: 100%;

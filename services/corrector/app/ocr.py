@@ -19,7 +19,7 @@ from app.utils import dedupe_text, format_prompt_template
 
 logger = logging.getLogger(__name__)
 
-MAX_FILES = 10
+MAX_FILES = max(1, int(os.getenv("CORRECTOR_MAX_FILES", "40")))
 MAX_FILE_BYTES = 12 * 1024 * 1024
 OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
 OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=10, lo=1, hi=10)

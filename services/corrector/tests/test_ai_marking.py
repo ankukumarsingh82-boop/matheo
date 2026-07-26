@@ -3,7 +3,12 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-from app.ai_marking import AI_MARKING_PROMPT, mark_with_ai, render_solution_for_prompt
+from app.ai_marking import (
+    AI_MARKING_PROMPT,
+    mark_with_ai,
+    render_internal_choice_rules,
+    render_solution_for_prompt,
+)
 from app.method_align import AlignWithPrompt
 from app.schemas import (
     AiMarkingResult,
@@ -12,6 +17,7 @@ from app.schemas import (
     MarkingStepResult,
     MatchedQuestionAnswer,
     MethodAlignmentResult,
+    OrBranch,
     QuestionSolution,
     SolutionStep,
 )
@@ -220,6 +226,7 @@ def test_marking_prompt_uses_fixed_criteria_not_invented_model_steps():
         max_marks=5,
         question_number="3",
         question="Find dy/dx",
+        internal_choice_rules="",
         aligned_solution="s1. Differentiate implicitly.",
         fixed_criteria="s1 (order 1, max 2): Differentiate implicitly\ns2 (order 2, max 1.5): Isolate dy/dx\ns3 (order 3, max 1.5): Use given relation",
         method_id="implicit_differentiation",
@@ -516,3 +523,153 @@ def test_mark_with_ai_clamps_invented_steps_to_fixed_plan():
     assert marked.result.stepResults[1].awardedMarks == 2.0
     assert marked.result.awardedMarks == 3.0
     assert "Square first (invented)" not in [s.criterion for s in marked.result.stepResults]
+
+
+def _or_item(**overrides) -> MatchedQuestionAnswer:
+    defaults = dict(
+        index=0,
+        questionNumber="31",
+        questionLabel="Q31",
+        question="Find the incomes.\nOR\nSolve the system graphically.",
+        maxMarks=5,
+        studentWork="graphical solution working",
+        studentAnswer="x = 1, y = 1",
+        hasStudentWork=True,
+        orBranches=[
+            OrBranch(label="A", text="Find the incomes."),
+            OrBranch(label="B", text="Solve the system graphically."),
+        ],
+        hasInternalChoice=True,
+    )
+    defaults.update(overrides)
+    return MatchedQuestionAnswer(**defaults)
+
+
+def test_render_internal_choice_rules_present_only_for_or_questions():
+    rules = render_internal_choice_rules(_or_item())
+    assert "EITHER alternative (A) OR (B)" in rules
+    assert "HIGHER of the two" in rules
+    assert "Never add the two scores" in rules
+    assert "full 5.0 marks" in rules or "full 5 marks" in rules
+
+    plain = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve x^2 = 4",
+        maxMarks=3,
+    )
+    assert render_internal_choice_rules(plain) == ""
+
+
+def test_mark_with_ai_injects_internal_choice_rules():
+    """Student attempting only branch B must be markable for full credit."""
+    item = _or_item()
+    alignment = _alignment(
+        criteria=[
+            MarkingCriterion(stepId="s1", order=1, criterion="Solve system", maxMarks=5),
+        ]
+    )
+    mock_result = AiMarkingResult(
+        awardedMarks=5,
+        totalMarks=5,
+        finalAnswerCorrect=True,
+        overallFeedback="Counted alternative (B).",
+        markingRationale="Correct",
+        strengths=["Correct graph"],
+        conceptualWeaknesses=[],
+        improvementFocus="",
+        stepResults=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="Solve system",
+                maxMarks=5,
+                awardedMarks=5,
+                status="AWARDED",
+                evidenceQuote="x = 1, y = 1",
+                reason="Correct",
+                isSatisfied=True,
+            )
+        ],
+    )
+    with (
+        patch(
+            "app.ai_marking.align_method",
+            new_callable=AsyncMock,
+            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
+        ),
+        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
+    ):
+        mock_structured.return_value = mock_result
+        marked = asyncio.run(mark_with_ai(item))
+
+    # Full credit is possible for a single attempted branch.
+    assert marked.result.awardedMarks == 5
+    # Best-of rules were injected into the rendered marking prompt.
+    assert marked.rendered_prompt is not None
+    assert "HIGHER of the two" in marked.rendered_prompt
+    assert "Never add the two scores" in marked.rendered_prompt
+    assert "{internal_choice_rules}" not in marked.rendered_prompt
+
+
+def test_mark_with_ai_no_internal_choice_rules_for_plain_question():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve x^2 = 4",
+        maxMarks=3,
+        studentWork="x = 2",
+        studentAnswer="x = 2",
+        hasStudentWork=True,
+    )
+    alignment = _alignment()
+    mock_result = AiMarkingResult(
+        awardedMarks=3,
+        totalMarks=3,
+        finalAnswerCorrect=True,
+        overallFeedback="Good",
+        markingRationale="Correct",
+        strengths=[],
+        conceptualWeaknesses=[],
+        improvementFocus="",
+        stepResults=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="Correct approach",
+                maxMarks=1.5,
+                awardedMarks=1.5,
+                status="AWARDED",
+                evidenceQuote="x = 2",
+                reason="ok",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="s2",
+                order=2,
+                criterion="Final answer",
+                maxMarks=1.5,
+                awardedMarks=1.5,
+                status="AWARDED",
+                evidenceQuote="x = 2",
+                reason="ok",
+                isSatisfied=True,
+            ),
+        ],
+    )
+    with (
+        patch(
+            "app.ai_marking.align_method",
+            new_callable=AsyncMock,
+            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
+        ),
+        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
+    ):
+        mock_structured.return_value = mock_result
+        marked = asyncio.run(mark_with_ai(item))
+
+    assert marked.rendered_prompt is not None
+    assert "HIGHER of the two" not in marked.rendered_prompt
+    assert "{internal_choice_rules}" not in marked.rendered_prompt

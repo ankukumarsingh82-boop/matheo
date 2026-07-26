@@ -8,6 +8,8 @@ export type ExtractedWorksheetQuestion = {
   questionNumber?: string;
   originalQuestionNumber?: string;
   passage?: string;
+  /** Internal choice: student answers either branch for the same marks. */
+  orBranches?: Array<{ label: string; text: string }>;
   extractionConfidence?: number;
   validationIssues?: string[];
   needsDiagram?: boolean;

@@ -29,16 +29,41 @@ export default function PrintSolutions({
               const content = displayQuestionContent(item);
               const num = questionNumber++;
               const steps = prepareSolutionSteps(content.solutionSteps ?? []);
+              const orBranches =
+                content.meta.orBranches?.length === 2 ? content.meta.orBranches : undefined;
 
               return (
                 <article className="worksheet-print-question" key={item.id}>
                   <p style={{ fontWeight: 600 }}>
                     Question {num}
+                    {orBranches ? (
+                      <span style={{ marginLeft: '0.35rem', fontWeight: 400, fontSize: '0.75rem', color: '#64748b' }}>
+                        (internal choice — solutions for (A) and (B))
+                      </span>
+                    ) : null}
                     <span style={{ marginLeft: '0.25rem', fontWeight: 400, color: '#64748b' }}>[{item.marks}]</span>
                   </p>
-                  <p style={{ marginTop: '0.25rem' }}>
-                    <MathText text={content.body} />
-                  </p>
+                  {orBranches ? (
+                    <p style={{ marginTop: '0.25rem' }}>
+                      <span className="ws-or-choice">
+                        <span className="ws-or-choice__branch">
+                          <strong>({orBranches[0].label}) </strong>
+                          <MathText text={orBranches[0].text} />
+                        </span>
+                        <span className="ws-or-choice__divider">
+                          <span>OR</span>
+                        </span>
+                        <span className="ws-or-choice__branch">
+                          <strong>({orBranches[1].label}) </strong>
+                          <MathText text={orBranches[1].text} />
+                        </span>
+                      </span>
+                    </p>
+                  ) : (
+                    <p style={{ marginTop: '0.25rem' }}>
+                      <MathText text={content.body} />
+                    </p>
+                  )}
 
                   {steps.length > 0 ? (
                     <ol className="ws-print-solution-steps">

@@ -409,6 +409,8 @@ export class CorrectorService {
         questionLabel: q.questionLabel,
         question: q.question,
         ...(q.passage != null ? { passage: q.passage } : {}),
+        ...(q.hasInternalChoice ? { hasInternalChoice: true } : {}),
+        ...(q.orBranches?.length ? { orBranches: q.orBranches } : {}),
       })),
       marks: setup.marks ?? [],
     };
@@ -438,6 +440,8 @@ export class CorrectorService {
         question: q.question,
         confidence: q.confidence,
         ...(q.passage != null ? { passage: q.passage } : {}),
+        ...(q.hasInternalChoice ? { hasInternalChoice: true } : {}),
+        ...(q.orBranches?.length ? { orBranches: q.orBranches } : {}),
       })),
       marks: setup.marks ?? [],
     };

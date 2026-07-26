@@ -43,11 +43,27 @@ export default function PrintQuestionPaper({
             {section.questions.map((item) => {
               const content = displayQuestionContent(item);
               const num = questionNumber++;
+              const orBranches =
+                content.meta.orBranches?.length === 2 ? content.meta.orBranches : undefined;
               return (
                 <article className="worksheet-print-question" key={item.id}>
                   <p>
                     <strong>{num}.</strong>{' '}
-                    <MathText text={content.body} />
+                    {orBranches ? (
+                      <span className="ws-or-choice">
+                        <span className="ws-or-choice__branch">
+                          <MathText text={orBranches[0].text} />
+                        </span>
+                        <span className="ws-or-choice__divider">
+                          <span>OR</span>
+                        </span>
+                        <span className="ws-or-choice__branch">
+                          <MathText text={orBranches[1].text} />
+                        </span>
+                      </span>
+                    ) : (
+                      <MathText text={content.body} />
+                    )}
                     {(preset === 'cbse' || meta.showMarks) ? (
                       <span style={{ marginLeft: '0.25rem', color: '#64748b' }}>[{item.marks}]</span>
                     ) : null}

@@ -37,6 +37,7 @@ export default function PrintAnswerKey({
                 {section.questions.map((item) => {
                   const content = displayQuestionContent(item);
                   const num = questionNumber++;
+                  const hasInternalChoice = content.meta.orBranches?.length === 2;
                   return (
                     <tr key={item.id}>
                       <td style={{ fontWeight: 600 }}>{num}</td>
@@ -48,6 +49,11 @@ export default function PrintAnswerKey({
                         ) : (
                           <span style={{ color: '#94a3b8' }}>—</span>
                         )}
+                        {hasInternalChoice ? (
+                          <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b' }}>
+                            Internal choice — either (A) or (B)
+                          </span>
+                        ) : null}
                       </td>
                       {preset === 'cbse' ? <td>{item.marks}</td> : null}
                     </tr>

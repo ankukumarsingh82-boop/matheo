@@ -232,6 +232,8 @@ def map_questions_to_answers(
             "questionLabel": question.questionLabel,
             "question": format_question_text(question.passage, question.question),
             "passage": question.passage,
+            "orBranches": question.orBranches,
+            "hasInternalChoice": bool(question.hasInternalChoice or question.orBranches),
             "maxMarks": max_marks,
             "ocrSliceText": slice_text,
             "solution": question.solution,

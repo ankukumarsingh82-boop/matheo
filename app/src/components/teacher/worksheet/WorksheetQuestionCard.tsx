@@ -395,6 +395,12 @@ export default function WorksheetQuestionCard({
     'i',
   ).test(displayBody);
 
+  // Internal choice ("OR"): render branches with a divider instead of the raw
+  // combined body. Editing still targets the combined body text; branches are
+  // re-derived only at extract time (AI Edit modal is unchanged by design).
+  const orBranches =
+    content.meta.orBranches?.length === 2 ? content.meta.orBranches : undefined;
+
   const passage = content.meta.passage?.trim() ?? '';
   const hideAssertionReasonPassage =
     Boolean(passage) &&
@@ -422,7 +428,21 @@ export default function WorksheetQuestionCard({
               />
             ) : content.body ? (
               <span style={{ fontWeight: 400 }}>
-                <MathText text={displayBody} />
+                {orBranches ? (
+                  <span className="ws-or-choice">
+                    <span className="ws-or-choice__branch">
+                      <MathText text={orBranches[0].text} />
+                    </span>
+                    <span aria-label="or" className="ws-or-choice__divider">
+                      <span>OR</span>
+                    </span>
+                    <span className="ws-or-choice__branch">
+                      <MathText text={orBranches[1].text} />
+                    </span>
+                  </span>
+                ) : (
+                  <MathText text={displayBody} />
+                )}
               </span>
             ) : null}
             <label className="ws-question-card__marks" title="Marks for this question">

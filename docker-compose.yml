@@ -39,6 +39,12 @@ services:
     container_name: mathema-corrector
     ports:
       - "8030:8030"
+    # Prefer project .env; services/corrector/.env fills DI keys for local layout extract.
+    env_file:
+      - path: .env
+        required: false
+      - path: services/corrector/.env
+        required: false
     environment:
       CORRECTOR_TIMEOUT_MS: "600000"
       MATH_OCR_TIMEOUT_MS: "600000"
@@ -50,6 +56,7 @@ services:
       ANSWER_EXTRACT_CONCURRENCY: ${ANSWER_EXTRACT_CONCURRENCY:-8}
       ANSWER_EXTRACT_BATCH_PAUSE_S: ${ANSWER_EXTRACT_BATCH_PAUSE_S:-0}
       GRADING_MAX_CHAT_LLM_CALLS: ${GRADING_MAX_CHAT_LLM_CALLS:-150}
+      CORRECTOR_MAX_FILES: ${CORRECTOR_MAX_FILES:-40}
       AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: ${AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT:-}
       AZURE_DOCUMENT_INTELLIGENCE_KEY: ${AZURE_DOCUMENT_INTELLIGENCE_KEY:-}
       AZURE_DOCUMENT_INTELLIGENCE_API_VERSION: ${AZURE_DOCUMENT_INTELLIGENCE_API_VERSION:-2024-11-30}
