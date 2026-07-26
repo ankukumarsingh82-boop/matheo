@@ -32,6 +32,8 @@ chmod +x infra/scripts/setup-github-oidc.sh
 | `AZURE_SUBSCRIPTION_ID` | Your subscription ID |
 | `AZURE_STATIC_WEB_APPS_API_TOKEN` | From script output |
 | `KB_DATABASE_URL` | Supabase Session pooler URL for the KB Postgres (Quick Generate question bank) |
+| `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` | Document Intelligence resource endpoint (worksheet layout-first extract) |
+| `AZURE_DOCUMENT_INTELLIGENCE_KEY` | Document Intelligence API key |
 
 ### 3. First deploy (manual)
 

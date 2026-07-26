@@ -375,27 +375,53 @@ jobs:
           docker push "${IMAGE}:${{ steps.tag.outputs.tag }}"
           docker push "${IMAGE}:latest"
 
+      - name: Sync Document Intelligence secret
+        if: steps.app.outputs.exists == 'true'
+        env:
+          DI_ENDPOINT: ${{ secrets.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT }}
+          DI_KEY: ${{ secrets.AZURE_DOCUMENT_INTELLIGENCE_KEY }}
+        run: |
+          if [ -z "${DI_ENDPOINT}" ] || [ -z "${DI_KEY}" ]; then
+            echo "::warning::AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT/KEY secrets not set — worksheet layout extract will fail"
+            exit 0
+          fi
+          az containerapp secret set \
+            --name "$CORRECTOR_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --secrets "azure-document-intelligence-key=${DI_KEY}"
+
       - name: Update Container App
         if: steps.app.outputs.exists == 'true'
+        env:
+          DI_ENDPOINT: ${{ secrets.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT }}
         run: |
+          SET_ENV_ARGS=(
+            AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-5-mini
+            AZURE_OPENAI_API_VERSION=2024-08-01-preview
+            AI_LLM_MODEL=gpt-5-mini
+            MATH_OCR_DEPLOYMENT=gpt-5.4-mini
+            MATH_OCR_AZURE_API_VERSION=preview
+            MATH_OCR_TIMEOUT_MS=600000
+            CORRECTOR_TIMEOUT_MS=600000
+            MARKING_CONCURRENCY=24
+            OCR_CONCURRENCY=10
+            ANSWER_EXTRACT_CONCURRENCY=8
+            ANSWER_EXTRACT_BATCH_PAUSE_S=0
+            GRADING_MAX_CHAT_LLM_CALLS=150
+          )
+          if [ -n "${DI_ENDPOINT}" ]; then
+            SET_ENV_ARGS+=(
+              "AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT=${DI_ENDPOINT}"
+              "AZURE_DOCUMENT_INTELLIGENCE_KEY=secretref:azure-document-intelligence-key"
+              "AZURE_DOCUMENT_INTELLIGENCE_API_VERSION=2024-11-30"
+            )
+          fi
           az containerapp update \
             --name "$CORRECTOR_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
             --min-replicas 1 \
-            --set-env-vars \
-              AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-5-mini \
-              AZURE_OPENAI_API_VERSION=2024-08-01-preview \
-              AI_LLM_MODEL=gpt-5-mini \
-              MATH_OCR_DEPLOYMENT=gpt-5.4-mini \
-              MATH_OCR_AZURE_API_VERSION=preview \
-              MATH_OCR_TIMEOUT_MS=600000 \
-              CORRECTOR_TIMEOUT_MS=600000 \
-              MARKING_CONCURRENCY=24 \
-              OCR_CONCURRENCY=10 \
-              ANSWER_EXTRACT_CONCURRENCY=8 \
-              ANSWER_EXTRACT_BATCH_PAUSE_S=0 \
-              GRADING_MAX_CHAT_LLM_CALLS=150
+            --set-env-vars "${SET_ENV_ARGS[@]}"
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'
