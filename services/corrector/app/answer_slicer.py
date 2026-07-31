@@ -3,7 +3,12 @@ from __future__ import annotations
 import re
 
 from app.schemas import ExtractedQuestion
-from app.utils import normalize_question_number, parent_question_number
+from app.utils import (
+    gradable_questions,
+    normalize_question_number,
+    parent_question_number,
+    should_remap_answer_slices,
+)
 
 # Sub-part headers: "3(i)", "3 [b]", "3 a." — an unbracketed letter must be
 # followed by closing punctuation, otherwise "5. x = a cos t" reads as "5x"
@@ -149,6 +154,26 @@ def slice_answer_sheet(
         else:
             slices[credit_key] = chunk
     return slices
+
+
+def remap_slices_to_gradable_questions(
+    slices: dict[str, str],
+    questions: list[ExtractedQuestion],
+) -> dict[str, str]:
+    """Shift student-written numbering onto gradable questions.
+
+    When the setup still contains non-gradable title/header rows, students
+    number their answers 1..n against the real questions only; map those keys
+    onto the gradable questions in order.
+    """
+    if not slices or not should_remap_answer_slices(questions):
+        return slices
+    gradable = gradable_questions(questions)
+    mapping = {
+        str(index): normalize_question_number(question.questionNumber)
+        for index, question in enumerate(gradable, start=1)
+    }
+    return {mapping.get(key, key): text for key, text in slices.items()}
 
 
 def _hint_sort_key(key: str) -> tuple[int, str]:

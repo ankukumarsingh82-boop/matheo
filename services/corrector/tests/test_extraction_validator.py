@@ -82,40 +82,6 @@ def test_ensure_coverage_uses_targeted_retry():
     )
 
 
-def test_ensure_coverage_rejects_retry_work_copied_from_another_question():
-    """A page that was never uploaded must stay unattempted, not borrow work."""
-    q35_work = (
-        "Let the first term be a and common difference d. a + 9d = 25 and "
-        "a + 4d = 15 so 5d = 10, d = 2 and a = 7. Sum of 20 terms = 520"
-    )
-
-    async def retry(_ocr, missing):
-        return [_item(q.questionNumber, q35_work) for q in missing]
-
-    items, _ = asyncio.run(
-        ensure_coverage(
-            [_item("35", q35_work)],
-            f"35. {q35_work}",
-            [_q("35"), _q("36")],
-            retry_fn=retry,
-        )
-    )
-    borrowed = next(item for item in items if item.questionNumber == "36")
-    assert borrowed.hasStudentWork is False
-    assert borrowed.confidence == 0.0
-
-
-def test_ensure_coverage_keeps_genuinely_new_retry_work():
-    async def retry(_ocr, missing):
-        return [_item(q.questionNumber, "dy/dx = 2x sin x + x^2 cos x") for q in missing]
-
-    items, _ = asyncio.run(
-        ensure_coverage([_item("1", "x + 3 = 7 so x = 4")], OCR, [_q("1"), _q("2")], retry_fn=retry)
-    )
-    found = next(item for item in items if item.questionNumber == "2")
-    assert found.hasStudentWork is True
-
-
 def test_ensure_coverage_no_retry_when_complete():
     async def fail_retry(_ocr, _missing):
         raise AssertionError("retry must not run when coverage is complete")

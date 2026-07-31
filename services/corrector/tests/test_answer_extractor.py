@@ -23,7 +23,6 @@ def test_answer_extract_prompt_format_accepts_latex_text_braces():
         student_answer_override="",
         slice_hints="- Q1: x = 4",
         answer_sheet_ocr="Q1\nstudent work with \\text{proved}",
-        extra_instructions="",
     )
     assert "\\text{...}" in rendered
     assert "{questions_json}" not in rendered
@@ -68,13 +67,7 @@ def test_extract_answers_batches_large_papers(monkeypatch):
     ]
     calls: list[list[str]] = []
 
-    async def fake_once(
-        ocr,
-        batch,
-        student_answer_override=None,
-        slice_hints=None,
-        extra_instructions=None,
-    ):
+    async def fake_once(ocr, batch, student_answer_override=None, slice_hints=None):
         calls.append([q.questionNumber for q in (batch or [])])
         return AnswerExtractResult(
             items=[
