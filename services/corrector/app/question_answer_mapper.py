@@ -14,6 +14,10 @@ unavailable to later rungs):
 
 Rungs 3-7 cap extraction confidence at 0.6 — below Nest's 0.65 needsReview
 threshold — so every non-exact match is teacher-reviewable.
+
+After the ladder, ``_demote_borrowed_work`` blanks any question that has no OCR
+slice of its own but was given work copied from another question — the signature
+of an answer page that was never uploaded.
 """
 
 from __future__ import annotations
@@ -22,10 +26,13 @@ import logging
 import re
 from collections import Counter
 
-from app.answer_slicer import remap_slices_to_gradable_questions
-from app.extraction_validator import GROUNDING_THRESHOLD, grounding_score
+from app.extraction_validator import (
+    DUPLICATE_WORK_THRESHOLD,
+    GROUNDING_THRESHOLD,
+    grounding_score,
+    is_comparable_work,
+)
 from app.schemas import (
-    ExtractedQuestion,
     ExtractedStudentAnswer,
     MatchedQuestionAnswer,
     QuestionOnlySetup,
@@ -33,7 +40,6 @@ from app.schemas import (
 from app.utils import (
     format_question_text,
     normalize_question_number,
-    should_remap_answer_slices,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,6 +47,10 @@ logger = logging.getLogger(__name__)
 # Non-exact matches and slice fallbacks stay below Nest's 0.65 review bar.
 NON_EXACT_CONFIDENCE_CAP = 0.6
 _MAX_OFFSET = 3
+# Post-match relevance demotion: only when own-slice grounding is near-zero
+# AND the same work grounds strongly to a different question's slice.
+OWN_SLICE_MISMATCH_THRESHOLD = 0.15
+OTHER_SLICE_CLAIM_THRESHOLD = 0.5
 
 _ROMAN_TO_ARABIC = {
     "i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5,
@@ -116,14 +126,153 @@ def _detect_offset(
     return {str(int(key) - shift): key for key in item_keys}
 
 
+def _demote_borrowed_work(
+    matched: list[MatchedQuestionAnswer],
+    slices: dict[str, str],
+) -> int:
+    """Blank out questions whose "work" was borrowed from another question.
+
+    A question whose header never appears in the OCR has no slice of its own —
+    the signature of a page that was never photographed. If the work assigned to
+    it is also a copy of text that sits under another question's header, the work
+    was borrowed and the honest result is no attempt. This runs after every rung,
+    including exact question-number matches, because a fabricated extraction item
+    carries the missing question's own number.
+    """
+    # Only questions that own an OCR slice can prove ownership of their work.
+    # A question with no slice is never in this list, so an exact copy of an
+    # anchored question's work is still detected as borrowed.
+    anchored_works: list[str] = []
+    for item in matched:
+        key = normalize_question_number(item.questionNumber)
+        work = (item.studentWork or "").strip()
+        if work and (slices.get(key) or "").strip():
+            anchored_works.append(work)
+
+    demoted = 0
+    for position, item in enumerate(matched):
+        if item.noAttempt or item.matchedBy == "parent":
+            continue
+        work = (item.studentWork or "").strip()
+        if not work or not is_comparable_work(work):
+            continue
+        key = normalize_question_number(item.questionNumber)
+        if (slices.get(key) or "").strip():
+            continue
+
+        others = [
+            text
+            for other_key, text in slices.items()
+            if other_key != key and (text or "").strip()
+        ]
+        others.extend(anchored_works)
+        if not any(
+            grounding_score(work, other) >= DUPLICATE_WORK_THRESHOLD for other in others
+        ):
+            continue
+
+        logger.warning(
+            "question %s has no OCR slice and its work duplicates another "
+            "question's work; recording no attempt (was matchedBy=%s)",
+            item.questionNumber,
+            item.matchedBy,
+        )
+        matched[position] = item.model_copy(
+            update={
+                "studentWork": None,
+                "studentAnswer": None,
+                "hasStudentWork": False,
+                "noAttempt": True,
+                "matchedBy": "none",
+                # Clear any leftover slice text so marking cannot award marks
+                # from another question's content.
+                "ocrSliceText": None,
+                # Below Nest's 0.65 bar so the teacher is told to check for a
+                # page that never made it into the upload.
+                "extractionConfidence": 0.0,
+            }
+        )
+        demoted += 1
+    return demoted
+
+
+def _demote_irrelevant_number_matches(
+    matched: list[MatchedQuestionAnswer],
+    slices: dict[str, str],
+) -> int:
+    """Replace wrong number/label matches with the question's own OCR slice.
+
+    Defense in depth for numbering mismatches: demote only when the item has
+    its own non-empty OCR slice, grounds poorly to that slice, and grounds
+    strongly to some other question's slice. Never demote OR-choice questions
+    or items with no slice (missing slices are common and must not false-fire).
+
+    Instead of recording no-attempt (which would discard the student's real
+    work sitting under this question's header), fall back to the own slice so
+    marking still sees the correct content.
+    """
+    demoted = 0
+    for position, item in enumerate(matched):
+        if item.matchedBy not in ("number", "label"):
+            continue
+        if item.noAttempt or item.hasInternalChoice or item.orBranches:
+            continue
+        work = (item.studentWork or "").strip()
+        if not work or not is_comparable_work(work):
+            continue
+        key = normalize_question_number(item.questionNumber)
+        own_slice = (slices.get(key) or "").strip()
+        if not own_slice:
+            continue
+        g_own = grounding_score(work, own_slice)
+        if g_own >= OWN_SLICE_MISMATCH_THRESHOLD:
+            continue
+        other_claim = False
+        for other_key, other_text in slices.items():
+            if other_key == key:
+                continue
+            other = (other_text or "").strip()
+            if not other:
+                continue
+            if grounding_score(work, other) >= OTHER_SLICE_CLAIM_THRESHOLD:
+                other_claim = True
+                break
+        if not other_claim:
+            continue
+
+        logger.warning(
+            "question %s number/label match demoted to own slice: "
+            "own-slice grounding=%.2f below %.2f and work claims another "
+            "slice (was matchedBy=%s)",
+            item.questionNumber,
+            g_own,
+            OWN_SLICE_MISMATCH_THRESHOLD,
+            item.matchedBy,
+        )
+        matched[position] = item.model_copy(
+            update={
+                "studentWork": own_slice,
+                "studentAnswer": None,
+                "hasStudentWork": True,
+                "noAttempt": False,
+                "matchedBy": "slice",
+                "ocrSliceText": own_slice,
+                "extractionConfidence": NON_EXACT_CONFIDENCE_CAP,
+            }
+        )
+        demoted += 1
+    return demoted
+
+
 def map_questions_to_answers(
     setup: QuestionOnlySetup,
     answers: list[ExtractedStudentAnswer],
     ocr_slices: dict[str, str] | None = None,
 ) -> list[MatchedQuestionAnswer]:
+    # Nest sends pre-sanitized paper-numbered setups; student OCR slices are
+    # already keyed by the written paper numbers. Enumeration remapping would
+    # only corrupt alignment when the header classifier false-fires.
     slices = dict(ocr_slices or {})
-    if slices and should_remap_answer_slices(setup.questions):
-        slices = remap_slices_to_gradable_questions(slices, setup.questions)
 
     # Index items by key; on duplicates prefer the content-bearing one.
     available: dict[str, ExtractedStudentAnswer] = {}
@@ -291,6 +440,9 @@ def map_questions_to_answers(
                 )
             )
 
+    demoted = _demote_borrowed_work(matched, slices)
+    demoted += _demote_irrelevant_number_matches(matched, slices)
+
     unmatched_items = [
         key
         for key, item in available.items()
@@ -303,8 +455,9 @@ def map_questions_to_answers(
             unmatched_items,
         )
     logger.info(
-        "map_questions_to_answers: matchedByCounts=%s unmatchedItems=%d",
+        "map_questions_to_answers: matchedByCounts=%s unmatchedItems=%d borrowedWorkDemoted=%d",
         dict(matched_by_counts),
         len(unmatched_items),
+        demoted,
     )
     return matched

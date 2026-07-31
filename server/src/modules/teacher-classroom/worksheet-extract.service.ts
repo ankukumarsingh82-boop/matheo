@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
-import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues } from './mcq-body-parser';
+import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues, isInternalChoiceBody } from './mcq-body-parser';
+import { normalizeCaseStudyLabel } from './case-study-parts.util';
 import { gateQuestionLatex } from './latex-render-gate';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
 
@@ -26,6 +27,374 @@ export function parentQuestionNumberOf(item: {
   const raw = (item.originalQuestionNumber ?? item.questionNumber ?? '').trim();
   const match = raw.match(/^(\d+)/);
   return match ? match[1] : raw;
+}
+
+/** True for board labels like "38(i)", "38 (ii)", "38.i". */
+export function isCaseStudySubpartLabel(label?: string | null): boolean {
+  if (!label?.trim()) return false;
+  return /^\d+\s*[.(]\s*(?:i{1,3}|iv|v|vi{0,3}|ix|x|[a-d])\)?\.?\s*$/i.test(label.trim());
+}
+
+/** Bare board parent like "38" (no roman / letter suffix). */
+export function isBareParentLabel(label?: string | null): boolean {
+  return /^\d+$/.test((label ?? '').trim());
+}
+
+type CaseStudySubQuestion = {
+  body: string;
+  questionNumber?: string;
+  marks?: number | null;
+};
+
+const ROMAN_MARKER_RE = /\(\s*(i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)/gi;
+
+function findRomanMarkers(text: string): Array<{ roman: string; index: number }> {
+  const found: Array<{ roman: string; index: number }> = [];
+  const re = new RegExp(ROMAN_MARKER_RE.source, 'gi');
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    found.push({ roman: match[1]!.toLowerCase(), index: match.index });
+  }
+  return found;
+}
+
+function serializeOrBranches(
+  branches: Array<{ label: string; text: string }>,
+): string {
+  return branches
+    .map((branch) => `(${branch.label}) ${branch.text}`.trim())
+    .join('\nOR\n');
+}
+
+function bodyForSubpart(item: ExtractedWorksheetQuestion): string {
+  if (item.orBranches?.length === 2) {
+    return serializeOrBranches(item.orBranches);
+  }
+  return (item.body ?? '').trim();
+}
+
+function subpartsFromMember(
+  item: ExtractedWorksheetQuestion,
+  partIndex: number,
+): CaseStudySubQuestion[] {
+  if (item.subQuestions?.length) {
+    return item.subQuestions.map((part, index) => ({
+      body: (part.body ?? '').trim(),
+      questionNumber:
+        part.questionNumber ?? normalizeCaseStudyLabel(undefined, index),
+      marks:
+        typeof part.marks === 'number' && Number.isFinite(part.marks)
+          ? part.marks
+          : null,
+    }));
+  }
+  return [
+    {
+      body: bodyForSubpart(item),
+      questionNumber: normalizeCaseStudyLabel(
+        item.originalQuestionNumber,
+        partIndex,
+      ),
+      marks:
+        typeof item.marks === 'number' && Number.isFinite(item.marks)
+          ? item.marks
+          : null,
+    },
+  ];
+}
+
+/**
+ * Nest bare-parent extracts whose body already contains (i)/(ii)/(iii) into
+ * KB-shaped case_study + subQuestions (covers unsplit corrector output).
+ */
+export function normalizeUnsplitCaseStudies(
+  questions: ExtractedWorksheetQuestion[],
+): ExtractedWorksheetQuestion[] {
+  return questions.map((question) => {
+    if ((question.subQuestions?.length ?? 0) >= 2) {
+      return {
+        ...question,
+        questionType: 'case_study',
+        originalQuestionNumber: parentQuestionNumberOf(question),
+        questionNumber: parentQuestionNumberOf(question),
+        orBranches: undefined,
+      };
+    }
+
+    const label = question.originalQuestionNumber ?? question.questionNumber;
+    const type = (question.questionType ?? '').toLowerCase();
+    const bareOrCaseStudy = isBareParentLabel(label) || type === 'case_study';
+    if (!bareOrCaseStudy) return question;
+
+    // A top-level internal-choice (OR) question is never an unsplit case study,
+    // even when a branch contains (i)/(ii) sub-items. Only real case studies
+    // (already typed case_study by the corrector) may proceed with orBranches set.
+    if (question.orBranches?.length === 2 && type !== 'case_study') {
+      return question;
+    }
+
+    // Top-level OR (no roman subparts): leave alone.
+    const markers = findRomanMarkers(question.body ?? '');
+    if (markers.length < 2) return question;
+
+    let passage = question.passage?.trim() || '';
+    const preamble = (question.body ?? '').slice(0, markers[0]!.index).trim();
+    if (!passage && preamble.length >= 40) {
+      passage = preamble;
+    }
+    if (!passage && type !== 'case_study') return question;
+
+    const subQuestions: CaseStudySubQuestion[] = markers
+      .map((marker, index) => {
+        const end =
+          index + 1 < markers.length
+            ? markers[index + 1]!.index
+            : (question.body ?? '').length;
+        let chunk = (question.body ?? '').slice(marker.index, end).trim();
+        chunk = chunk
+          .replace(/^\(\s*(i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)\s*/i, '')
+          .trim();
+        return {
+          body: chunk,
+          questionNumber: `(${marker.roman})`,
+          marks: null as number | null,
+        };
+      })
+      .filter((part) => Boolean(part.body));
+
+    if (subQuestions.length < 2) return question;
+
+    const parent = parentQuestionNumberOf(question);
+    return {
+      ...question,
+      body: passage || question.body,
+      passage: passage || question.passage,
+      questionType: 'case_study',
+      originalQuestionNumber: parent,
+      questionNumber: parent,
+      subQuestions,
+      orBranches: undefined,
+    };
+  });
+}
+
+/**
+ * Copy a shared passage onto same-parent siblings that lack one so merge
+ * grouping can see the full case-study cluster.
+ */
+export function propagateCaseStudyPassages(
+  questions: ExtractedWorksheetQuestion[],
+): ExtractedWorksheetQuestion[] {
+  const result = questions.map((question) => ({ ...question }));
+  let index = 0;
+  while (index < result.length) {
+    const parent = parentQuestionNumberOf(result[index]!);
+    let end = index + 1;
+    while (
+      end < result.length &&
+      parentQuestionNumberOf(result[end]!) === parent
+    ) {
+      end += 1;
+    }
+
+    const group = result.slice(index, end);
+    const sharedPassage = group.map((item) => item.passage?.trim()).find(Boolean);
+    if (sharedPassage && group.length >= 2) {
+      const looksLikeCaseStudy = group.some((item) => {
+        const label = item.originalQuestionNumber ?? item.questionNumber;
+        return (
+          isCaseStudySubpartLabel(label) ||
+          (item.questionType ?? '').toLowerCase() === 'case_study' ||
+          (item.subQuestions?.length ?? 0) > 0 ||
+          Boolean(item.passage?.trim())
+        );
+      });
+      if (looksLikeCaseStudy) {
+        for (let cursor = index; cursor < end; cursor += 1) {
+          const item = result[cursor]!;
+          if (item.passage?.trim()) continue;
+          const label = item.originalQuestionNumber ?? item.questionNumber;
+          if (
+            isCaseStudySubpartLabel(label) ||
+            isBareParentLabel(label) ||
+            item.orBranches?.length ||
+            (item.questionType ?? '').toLowerCase() === 'case_study'
+          ) {
+            result[cursor] = { ...item, passage: sharedPassage };
+          }
+        }
+      }
+    }
+    index = end;
+  }
+  return result;
+}
+
+function isCaseStudyMergeCandidate(question: ExtractedWorksheetQuestion): boolean {
+  const label = question.originalQuestionNumber ?? question.questionNumber;
+  const hasPassage = Boolean(question.passage?.trim());
+  const type = (question.questionType ?? '').toLowerCase();
+  const isCaseStudyType =
+    type === 'case_study' || (question.subQuestions?.length ?? 0) > 0;
+  const subpart = isCaseStudySubpartLabel(label);
+  const bareParent = isBareParentLabel(label);
+
+  // Top-level OR (Q21/Q34): keep standalone.
+  if (
+    question.orBranches?.length &&
+    !hasPassage &&
+    !subpart &&
+    !isCaseStudyType
+  ) {
+    return false;
+  }
+
+  if (!hasPassage && !isCaseStudyType) return false;
+  return subpart || bareParent || isCaseStudyType;
+}
+
+function buildMergedCaseStudy(
+  group: ExtractedWorksheetQuestion[],
+  parent: string,
+): ExtractedWorksheetQuestion {
+  const passage =
+    group.map((item) => item.passage?.trim()).find(Boolean) ||
+    group[0]!.body.trim();
+
+  const subQuestions: CaseStudySubQuestion[] = [];
+  for (const [partIndex, item] of group.entries()) {
+    for (const part of subpartsFromMember(item, partIndex)) {
+      if (part.body) subQuestions.push(part);
+    }
+  }
+
+  const allMarksExplicit = subQuestions.every(
+    (part) => typeof part.marks === 'number',
+  );
+  const marks = allMarksExplicit
+    ? subQuestions.reduce((sum, part) => sum + (part.marks as number), 0)
+    : undefined;
+
+  const diagramImageUrls = [
+    ...new Set(group.flatMap((item) => item.diagramImageUrls ?? []).filter(Boolean)),
+  ];
+  const diagrams = group.flatMap((item) => item.diagrams ?? []);
+  const referenceImages = group.flatMap((item) => item.referenceImages ?? []);
+  const validationIssues = [
+    ...new Set(group.flatMap((item) => item.validationIssues ?? [])),
+  ];
+  const confidences = group
+    .map((item) => item.extractionConfidence)
+    .filter((value): value is number => typeof value === 'number');
+
+  return {
+    id: group[0]!.id,
+    body: passage,
+    questionType: 'case_study',
+    questionNumber: parent,
+    originalQuestionNumber: parent,
+    passage,
+    subQuestions,
+    marks,
+    extractionConfidence: confidences.length ? Math.min(...confidences) : undefined,
+    validationIssues: validationIssues.length ? validationIssues : undefined,
+    needsDiagram: false,
+    diagramSvg: group.find((item) => item.diagramSvg)?.diagramSvg,
+    diagramImageUrls: diagramImageUrls.length ? diagramImageUrls : undefined,
+    diagramVerifyStatus: group.find((item) => item.diagramVerifyStatus)
+      ?.diagramVerifyStatus,
+    referenceImages: referenceImages.length ? referenceImages : undefined,
+    diagrams: diagrams.length ? diagrams : undefined,
+    orBranches: undefined,
+  };
+}
+
+/**
+ * Collapse consecutive case-study subparts that share a parent into one
+ * KB-shaped question (passage + nested subQuestions). Includes OR third parts
+ * by serializing branches into that subpart's body (never parent orBranches).
+ */
+export function mergeCaseStudySubparts(
+  questions: ExtractedWorksheetQuestion[],
+): ExtractedWorksheetQuestion[] {
+  const result: ExtractedWorksheetQuestion[] = [];
+  let index = 0;
+  while (index < questions.length) {
+    const current = questions[index]!;
+    if (!isCaseStudyMergeCandidate(current)) {
+      result.push(current);
+      index += 1;
+      continue;
+    }
+
+    const parent = parentQuestionNumberOf(current);
+    const group: ExtractedWorksheetQuestion[] = [current];
+    let cursor = index + 1;
+    while (cursor < questions.length) {
+      const next = questions[cursor]!;
+      if (!isCaseStudyMergeCandidate(next)) break;
+      if (parentQuestionNumberOf(next) !== parent) break;
+      group.push(next);
+      cursor += 1;
+    }
+
+    if (group.length < 2) {
+      if (
+        (current.questionType ?? '').toLowerCase() === 'case_study' &&
+        (current.subQuestions?.length ?? 0) >= 2
+      ) {
+        result.push(buildMergedCaseStudy([current], parent));
+      } else {
+        result.push(current);
+      }
+      index += 1;
+      continue;
+    }
+
+    result.push(buildMergedCaseStudy(group, parent));
+    index = cursor;
+  }
+  return result;
+}
+
+/** Full Nest-side case-study shaping pipeline used at extract map time. */
+export function shapeCaseStudyQuestions(
+  questions: ExtractedWorksheetQuestion[],
+): ExtractedWorksheetQuestion[] {
+  return mergeCaseStudySubparts(
+    propagateCaseStudyPassages(normalizeUnsplitCaseStudies(questions)),
+  );
+}
+
+/**
+ * Safety net: the shaping pipeline must never lose a paper question.
+ * Any parent present in `mapped` (post-map, post-header-filter, post-cap input)
+ * but absent from `shaped` output is re-inserted with its original rows,
+ * positioned by ascending numeric parent order.
+ */
+export function restoreDroppedParents(
+  mapped: ExtractedWorksheetQuestion[],
+  shaped: ExtractedWorksheetQuestion[],
+): ExtractedWorksheetQuestion[] {
+  const shapedParents = new Set(shaped.map((q) => parentQuestionNumberOf(q)));
+  const missing = mapped.filter(
+    (q) => !shapedParents.has(parentQuestionNumberOf(q)),
+  );
+  if (!missing.length) return shaped;
+
+  const result = [...shaped];
+  for (const item of missing) {
+    const parentNum = Number(parentQuestionNumberOf(item));
+    const insertAt = Number.isFinite(parentNum)
+      ? result.findIndex((q) => {
+          const n = Number(parentQuestionNumberOf(q));
+          return Number.isFinite(n) && n > parentNum;
+        })
+      : -1;
+    if (insertAt === -1) result.push(item);
+    else result.splice(insertAt, 0, item);
+  }
+  return result;
 }
 
 /**
@@ -272,16 +641,28 @@ export class WorksheetExtractService {
       const rawBody = (item.question ?? '').trim();
       const originalQuestionNumber =
         item.originalQuestionNumber ?? item.questionNumber ?? String(index + 1);
-      const assertionReason = applyAssertionReasonOptions(rawBody);
-      const parsedMcq = assertionReason ?? parseMcqBody(rawBody);
-      const boundaryOptions =
-        parsedMcq?.options?.length && parsedMcq.options.length >= 2
+      const hasOrBranches =
+        Array.isArray(item.orBranches) &&
+        item.orBranches.filter((branch) => branch?.text?.trim()).length === 2;
+      const skipMcq =
+        hasOrBranches || isInternalChoiceBody(rawBody);
+      const assertionReason = skipMcq ? null : applyAssertionReasonOptions(rawBody);
+      const parsedMcq = skipMcq ? null : assertionReason ?? parseMcqBody(rawBody);
+      const boundaryOptions = skipMcq
+        ? []
+        : parsedMcq?.options?.length && parsedMcq.options.length >= 2
           ? parsedMcq.options
           : extractMcqOptionsByLabelBoundaries(rawBody);
       const options = boundaryOptions.length >= 2 ? boundaryOptions : undefined;
       const questionType = options
         ? 'mcq'
-        : (item.questionType ?? this.inferQuestionType(rawBody));
+        : hasOrBranches
+          ? (item.questionType && item.questionType !== 'mcq'
+              ? item.questionType
+              : rawBody.length > 280
+                ? 'long_answer'
+                : 'short_answer')
+          : (item.questionType ?? this.inferQuestionType(rawBody));
       const stem = assertionReason?.stem?.trim()
         ? assertionReason.stem
         : parsedMcq?.stem?.trim()
@@ -363,7 +744,23 @@ export class WorksheetExtractService {
       };
     });
 
-    return capByParentQuestionNumber(filterExamHeaderQuestions(mapped), MAX_QUESTION_PARENTS);
+    const kept = capByParentQuestionNumber(
+      filterExamHeaderQuestions(mapped),
+      MAX_QUESTION_PARENTS,
+    );
+    const parents = [...new Set(kept.map((q) => parentQuestionNumberOf(q)))];
+    this.logger.log(`Extract parents: ${parents.join(',')}`);
+    const shaped = shapeCaseStudyQuestions(kept);
+    const restored = restoreDroppedParents(kept, shaped);
+    const dropped = parents.filter(
+      (p) => !shaped.some((q) => parentQuestionNumberOf(q) === p),
+    );
+    if (dropped.length) {
+      this.logger.warn(
+        `Case-study shaping dropped parents [${dropped.join(', ')}] — restored originals`,
+      );
+    }
+    return restored;
   }
 
   private assertUploadFiles(files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>): void {

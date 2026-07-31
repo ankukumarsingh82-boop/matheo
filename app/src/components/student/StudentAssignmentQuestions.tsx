@@ -12,6 +12,7 @@ export type StudentAssignmentQuestion = {
   questionType: string | null;
   sectionLabel: string | null;
   options: Array<{ key: string; text: string }>;
+  subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
   diagramSvg?: string | null;
   diagramText?: string | null;
   diagramImageUrls?: string[];
@@ -87,6 +88,16 @@ export default function StudentAssignmentQuestions({
                   <span className="student-assignment-questions__marks">[{question.marks}]</span>
                 ) : null}
               </div>
+              {question.subParts && question.subParts.length > 0 ? (
+                <ul className="student-assignment-questions__subparts">
+                  {question.subParts.map((part, partIndex) => (
+                    <li key={`${part.questionNumber ?? partIndex}-${partIndex}`}>
+                      <strong>{part.questionNumber ?? `(${partIndex + 1})`}</strong>{' '}
+                      <MathText text={part.body} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {question.diagrams && question.diagrams.length > 0 ? (
                 <div className="ws-diagrams">
                   {question.diagrams.map((diagram, index) => {

@@ -3,17 +3,15 @@ from __future__ import annotations
 import re
 
 from app.schemas import ExtractedQuestion
-from app.utils import (
-    gradable_questions,
-    normalize_question_number,
-    should_remap_answer_slices,
-)
+from app.utils import normalize_question_number, parent_question_number
 
 # Sub-part headers: "3(i)", "3 [b]", "3 a." — an unbracketed letter must be
 # followed by closing punctuation, otherwise "5. x = a cos t" reads as "5x"
 # and "3. Volume" as "3v", stealing the real question's slice.
+# Optional leading "\[" / "\(" covers OCR that wraps each answer header in a
+# display/inline math fence (e.g. "\[7.\; r=1\text{ cm}\]").
 _SUBPART_HEADER_RE = re.compile(
-    r"(?:^|\n)\s*(?:Q(?:uestion)?\s*)?"
+    r"(?:^|\n)\s*(?:\\[\[\(])?\s*(?:Q(?:uestion)?\s*)?"
     r"(?<!\d)(?P<parent>\d+)"
     r"(?:\s*[\.\):]|\s*)?"
     r"(?:\(\s*(?P<paren>i{1,3}|iv|v|vi{0,3}|ix|x|[a-e])\s*\)"
@@ -25,7 +23,7 @@ _SUBPART_HEADER_RE = re.compile(
 # Line-start "3." / "Q4)" style headers. The trailing (?!\d) rejects decimals
 # such as "3.14" being read as a header for question 3.
 _SIMPLE_HEADER_RE = re.compile(
-    r"(?:^|\n)\s*(?:Q(?:uestion)?\s*)?(?<!\d)(\d+)(?!\d)\s*[\.\):](?!\d)",
+    r"(?:^|\n)\s*(?:\\[\[\(])?\s*(?:Q(?:uestion)?\s*)?(?<!\d)(\d+)(?!\d)\s*[\.\):](?!\d)",
     re.IGNORECASE,
 )
 
@@ -38,9 +36,15 @@ def _canonical_subpart_key(parent: str, subpart: str) -> str:
 def _max_parent_number(questions: list[ExtractedQuestion]) -> int | None:
     parents: list[int] = []
     for question in questions:
-        match = re.match(r"^(\d+)", question.questionNumber.strip())
-        if match:
+        raw = (question.questionNumber or "").strip()
+        # Skip non-numeric labels (e.g. "7-VI") — only pure leading digit parents.
+        match = re.match(r"^(\d+)$", raw) or re.match(r"^(\d+)(?=\D)", raw)
+        if not match:
+            continue
+        try:
             parents.append(int(match.group(1)))
+        except ValueError:
+            continue
     return max(parents) if parents else None
 
 
@@ -91,6 +95,24 @@ def _find_question_headers(
     return headers
 
 
+def _credit_key_for_slice(key: str, question_keys: set[str]) -> tuple[str, str] | None:
+    """Return (credit_key, optional_prefix) for a header key, or None to drop.
+
+    OR-style student headers like ``34.(B)`` produce key ``34b``. When the
+    setup only publishes parent ``34``, fold the chunk onto the parent and
+    prefix the branch label so marking can still see which choice was taken.
+    """
+    if not question_keys or key in question_keys:
+        return key, ""
+    parent = parent_question_number(key)
+    if parent == key or parent not in question_keys:
+        return None
+    suffix = key[len(parent) :]
+    if not suffix:
+        return None
+    return parent, f"({suffix.upper()}) "
+
+
 def slice_answer_sheet(
     ocr_text: str,
     questions: list[ExtractedQuestion],
@@ -102,6 +124,8 @@ def slice_answer_sheet(
       reading order rather than dropped.
     - Headers numbered beyond the published question range are ignored so
       decimals / numbered steps cannot steal text from the real question.
+    - OR-branch headers (``34.(B)`` → ``34b``) fold onto the published parent
+      when the setup only has the parent number.
     """
     if not ocr_text or not ocr_text.strip():
         return {}
@@ -115,33 +139,16 @@ def slice_answer_sheet(
         chunk = ocr_text[content_start:end].strip()
         if not chunk:
             continue
-        if question_keys and key not in question_keys:
+        credited = _credit_key_for_slice(key, question_keys)
+        if credited is None:
             continue
-        if key in slices:
-            slices[key] = f"{slices[key]}\n{chunk}"
+        credit_key, prefix = credited
+        chunk = f"{prefix}{chunk}" if prefix else chunk
+        if credit_key in slices:
+            slices[credit_key] = f"{slices[credit_key]}\n{chunk}"
         else:
-            slices[key] = chunk
+            slices[credit_key] = chunk
     return slices
-
-
-def remap_slices_to_gradable_questions(
-    slices: dict[str, str],
-    questions: list[ExtractedQuestion],
-) -> dict[str, str]:
-    """Shift student-written numbering onto gradable questions.
-
-    When the setup still contains non-gradable title/header rows, students
-    number their answers 1..n against the real questions only; map those keys
-    onto the gradable questions in order.
-    """
-    if not slices or not should_remap_answer_slices(questions):
-        return slices
-    gradable = gradable_questions(questions)
-    mapping = {
-        str(index): normalize_question_number(question.questionNumber)
-        for index, question in enumerate(gradable, start=1)
-    }
-    return {mapping.get(key, key): text for key, text in slices.items()}
 
 
 def _hint_sort_key(key: str) -> tuple[int, str]:

@@ -4,6 +4,8 @@ type WorksheetHeaderProps = {
   subject?: string | null;
   isEditing: boolean;
   saving: boolean;
+  /** When false, hide the header Edit control (e.g. published worksheets). */
+  canEdit?: boolean;
   onEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
@@ -16,6 +18,7 @@ export default function WorksheetHeader({
   subject,
   isEditing,
   saving,
+  canEdit = true,
   onEdit,
   onSave,
   onCancel,
@@ -49,11 +52,11 @@ export default function WorksheetHeader({
                 {saving ? 'Saving…' : 'Save'}
               </button>
             </>
-          ) : (
+          ) : canEdit ? (
             <button className="ws-btn" onClick={onEdit} type="button">
               Edit
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

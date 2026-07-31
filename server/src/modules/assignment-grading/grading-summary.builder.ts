@@ -98,6 +98,27 @@ export type StudentGradingReport = {
   }>;
 };
 
+/** Numeric-aware order so "2" comes before "10" (Postgres string ASC does not). */
+export function compareQuestionNumbers(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/**
+ * Worksheet position first (paper order), then natural questionNumber.
+ * Null positions sort after positioned rows.
+ */
+export function compareGradeDisplayOrder(
+  a: { questionNumber: string; position?: number | null },
+  b: { questionNumber: string; position?: number | null },
+): number {
+  const pa = a.position;
+  const pb = b.position;
+  if (pa != null && pb != null && pa !== pb) return pa - pb;
+  if (pa != null && pb == null) return -1;
+  if (pa == null && pb != null) return 1;
+  return compareQuestionNumbers(a.questionNumber, b.questionNumber);
+}
+
 export function buildRichStudentReportFromGrades(
   summary: StudentGradingReport | null,
   grades: Array<{
@@ -109,6 +130,8 @@ export function buildRichStudentReportFromGrades(
     studentWork: string | null;
     confidence: number | null;
     marking: unknown;
+    /** WorksheetQuestion.position when available — preferred sort key. */
+    position?: number | null;
   }>,
 ): StudentGradingReport | null {
   if (!grades.length && !summary) return summary;
@@ -117,48 +140,54 @@ export function buildRichStudentReportFromGrades(
     (summary?.items ?? []).map((item) => [item.questionNumber, item]),
   );
 
-  const items = grades.length
-    ? grades.map((grade) => {
-        const marking = (grade.marking ?? {}) as {
-          overallFeedback?: string;
-          markingRationale?: string;
-          strengths?: string[];
-          conceptualWeaknesses?: ConceptualWeakness[];
-          improvementFocus?: string;
-          modelSolution?: QuestionSolution | null;
-          stepResults?: MarkingStepResult[];
-          satisfiedSteps?: string[];
-          missingSteps?: string[];
-        };
-        const summaryItem = summaryByNumber.get(grade.questionNumber);
-        const modelSolution = marking.modelSolution ?? summaryItem?.modelSolution ?? null;
-        return {
-          questionNumber: grade.questionNumber,
-          awardedMarks: grade.awardedMarks,
-          maxMarks: grade.maxMarks,
-          feedback: marking.overallFeedback || marking.markingRationale || '',
-          prompt: grade.prompt,
-          extractedAnswer: grade.extractedAnswer,
-          studentWork: grade.studentWork,
-          markingRationale: marking.markingRationale,
-          strengths: marking.strengths ?? [],
-          conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
-          improvementFocus: marking.improvementFocus,
-          modelSolution,
-          confidence: grade.confidence,
-          stepResults: marking.stepResults ?? summaryItem?.stepResults ?? [],
-          satisfiedSteps: marking.satisfiedSteps ?? summaryItem?.satisfiedSteps ?? [],
-          missingSteps: marking.missingSteps ?? summaryItem?.missingSteps ?? [],
-        };
-      })
-    : summary?.items ?? [];
+  const items = (
+    grades.length
+      ? grades.map((grade) => {
+          const marking = (grade.marking ?? {}) as {
+            overallFeedback?: string;
+            markingRationale?: string;
+            strengths?: string[];
+            conceptualWeaknesses?: ConceptualWeakness[];
+            improvementFocus?: string;
+            modelSolution?: QuestionSolution | null;
+            stepResults?: MarkingStepResult[];
+            satisfiedSteps?: string[];
+            missingSteps?: string[];
+          };
+          const summaryItem = summaryByNumber.get(grade.questionNumber);
+          const modelSolution = marking.modelSolution ?? summaryItem?.modelSolution ?? null;
+          return {
+            questionNumber: grade.questionNumber,
+            awardedMarks: grade.awardedMarks,
+            maxMarks: grade.maxMarks,
+            feedback: marking.overallFeedback || marking.markingRationale || '',
+            prompt: grade.prompt,
+            extractedAnswer: grade.extractedAnswer,
+            studentWork: grade.studentWork,
+            markingRationale: marking.markingRationale,
+            strengths: marking.strengths ?? [],
+            conceptualWeaknesses: marking.conceptualWeaknesses ?? [],
+            improvementFocus: marking.improvementFocus,
+            modelSolution,
+            confidence: grade.confidence,
+            stepResults: marking.stepResults ?? summaryItem?.stepResults ?? [],
+            satisfiedSteps: marking.satisfiedSteps ?? summaryItem?.satisfiedSteps ?? [],
+            missingSteps: marking.missingSteps ?? summaryItem?.missingSteps ?? [],
+            position: grade.position ?? null,
+          };
+        })
+      : (summary?.items ?? []).map((item) => ({ ...item, position: null as number | null }))
+  ).sort(compareGradeDisplayOrder);
 
-  if (!summary && !items.length) return null;
+  // Drop sort-only position from the public report shape.
+  const reportItems = items.map(({ position: _position, ...item }) => item);
+
+  if (!summary && !reportItems.length) return null;
 
   const scorePossible = summary?.scorePossible
-    ?? items.reduce((sum, item) => sum + item.maxMarks, 0);
+    ?? reportItems.reduce((sum, item) => sum + item.maxMarks, 0);
   const scoreEarned = summary?.scoreEarned
-    ?? items.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
+    ?? reportItems.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
   const scorePercent = summary?.scorePercent
     ?? (scorePossible > 0 ? Math.round((scoreEarned / scorePossible) * 100) : 0);
 
@@ -171,8 +200,8 @@ export function buildRichStudentReportFromGrades(
     improvementFocus: summary?.improvementFocus ?? 'Review the questions below with your teacher.',
     solutionsIncomplete:
       summary?.solutionsIncomplete ??
-      items.some((item) => !item.modelSolution?.steps?.length),
-    items,
+      reportItems.some((item) => !item.modelSolution?.steps?.length),
+    items: reportItems,
   };
 }
 
@@ -200,15 +229,18 @@ export function buildGradingSummary(input: {
   solutionsIncomplete?: boolean;
 }): { summary: GradingSummary; studentReport: StudentGradingReport } {
   const gradedAt = new Date();
-  const scorePossible = input.items.reduce((sum, item) => sum + item.maxMarks, 0);
-  const scoreEarned = input.items.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
+  const items = [...input.items].sort((a, b) =>
+    compareQuestionNumbers(a.questionNumber, b.questionNumber),
+  );
+  const scorePossible = items.reduce((sum, item) => sum + item.maxMarks, 0);
+  const scoreEarned = items.reduce((sum, item) => sum + (item.awardedMarks ?? 0), 0);
   const scorePercent = scorePossible > 0 ? Math.round((scoreEarned / scorePossible) * 100) : 0;
 
   let fullCount = 0;
   let partialCount = 0;
   let zeroCount = 0;
   let blankCount = 0;
-  for (const item of input.items) {
+  for (const item of items) {
     const awarded = item.awardedMarks ?? 0;
     if (awarded <= 0 && !item.needsReview) {
       blankCount += 1;
@@ -223,7 +255,7 @@ export function buildGradingSummary(input: {
 
   const weaknesses: ConceptualWeakness[] = [];
   const strengths: string[] = [];
-  for (const item of input.items) {
+  for (const item of items) {
     for (const weakness of item.conceptualWeaknesses ?? []) {
       weaknesses.push(weakness);
     }
@@ -237,7 +269,7 @@ export function buildGradingSummary(input: {
   const topWeakness = weaknesses[0];
   const weakConcepts = weaknesses.slice(0, 2).map((w) => ({ area: w.area, severity: w.severity }));
 
-  const lostMarks = [...input.items]
+  const lostMarks = [...items]
     .filter((item) => (item.awardedMarks ?? 0) < item.maxMarks)
     .sort((a, b) => (a.awardedMarks ?? 0) - (b.awardedMarks ?? 0))
     .slice(0, 3)
@@ -249,13 +281,13 @@ export function buildGradingSummary(input: {
     }));
 
   const flags: string[] = [];
-  if (input.items.some((item) => (item.confidence ?? 1) < 0.7)) flags.push('LOW_OCR_CONFIDENCE');
+  if (items.some((item) => (item.confidence ?? 1) < 0.7)) flags.push('LOW_OCR_CONFIDENCE');
   if (blankCount > 0) flags.push('INCOMPLETE_SUBMISSION');
-  if (input.items.some((item) => item.needsReview)) flags.push('NEEDS_MANUAL_REVIEW');
+  if (items.some((item) => item.needsReview)) flags.push('NEEDS_MANUAL_REVIEW');
   if (!input.hasAnswerKey) flags.push('NO_ANSWER_KEY');
   const solutionsIncomplete =
     input.solutionsIncomplete ??
-    input.items.some((item) => !item.modelSolution?.steps?.length);
+    items.some((item) => !item.modelSolution?.steps?.length);
   if (solutionsIncomplete) flags.push('SOLUTIONS_INCOMPLETE');
 
   const verdict = scorePercent >= 75
@@ -275,8 +307,8 @@ export function buildGradingSummary(input: {
     gradedAt: gradedAt.toISOString(),
     verdict,
     attempt: {
-      attempted: input.items.length - blankCount,
-      totalQuestions: input.items.length,
+      attempted: items.length - blankCount,
+      totalQuestions: items.length,
       fullCount,
       partialCount,
       zeroCount,
@@ -289,7 +321,7 @@ export function buildGradingSummary(input: {
     weakConcepts,
     lostMarks,
     nextStep: topWeakness?.remediation
-      ?? input.items.find((item) => item.improvementFocus)?.improvementFocus
+      ?? items.find((item) => item.improvementFocus)?.improvementFocus
       ?? 'Go over the questions you got wrong before the next class.',
     flags,
     reviewStatus: 'PENDING',
@@ -305,7 +337,7 @@ export function buildGradingSummary(input: {
     verdict: summary.verdict,
     improvementFocus: summary.nextStep,
     solutionsIncomplete,
-    items: input.items.map((item) => ({
+    items: items.map((item) => ({
       questionNumber: item.questionNumber,
       awardedMarks: item.awardedMarks,
       maxMarks: item.maxMarks,

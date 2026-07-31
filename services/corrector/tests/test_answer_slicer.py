@@ -76,6 +76,57 @@ def test_slice_ignores_headers_beyond_published_range():
     assert "continued working" in slices["1"]
 
 
+def test_slice_latex_fenced_headers():
+    """OCR that wraps each answer as \\[7.\\; ...\\] must still slice by number."""
+    ocr = (
+        r"\[6.\; (A)\; (x+2)^2=2(x+3)\]" "\n"
+        r"not quadratic" "\n"
+        r"\[7.\; r=1\text{ cm}\]" "\n"
+        r"area = 5(pi/6 - sqrt(3)/4)" "\n"
+        r"\[8.\; \text{Total}=36\]" "\n"
+        r"P(not 8)=31/36" "\n"
+        r"\[9.\; 2\sin 5x=\sqrt{3}\]" "\n"
+        r"x=12"
+    )
+    slices = slice_answer_sheet(ocr, [_q("6"), _q("7"), _q("8"), _q("9")])
+    assert "7" in slices
+    assert "r=1" in slices["7"] or "area" in slices["7"]
+    assert "31/36" in slices["8"]
+    assert "x=12" in slices["9"]
+
+
+def test_slice_or_branch_header_folds_onto_parent():
+    """Student wrote 34.(B); setup only publishes 34 — credit the parent."""
+    ocr = (
+        "33. Basic proportionality theorem proof\n"
+        "34.(B) Radius of cone = 3 cm, Height = 12 cm\n"
+        "Total volume of ice-cream = 36 pi\n"
+        "35. Median = 155.71 cm"
+    )
+    slices = slice_answer_sheet(ocr, [_q("33"), _q("34"), _q("35")])
+    assert "34" in slices
+    assert "(B)" in slices["34"]
+    assert "36 pi" in slices["34"]
+    assert "34b" not in slices
+    assert "155.71" in slices["35"]
+
+
+def test_slice_or_branch_multiple_choices_concatenated_on_parent():
+    ocr = (
+        "31.(A) Income ratio A : B = 3 : 4\n"
+        "A = 90000\n"
+        "31.(B) 2x + y = 6\n"
+        "x = 2\n"
+        "32. Original speed = 9 km/hr"
+    )
+    slices = slice_answer_sheet(ocr, [_q("31"), _q("32")])
+    assert "31" in slices
+    assert "(A)" in slices["31"]
+    assert "(B)" in slices["31"]
+    assert "90000" in slices["31"]
+    assert "9 km/hr" in slices["32"]
+
+
 def test_slice_header_with_no_content_is_dropped():
     ocr = "1. a = 2\n2. b = 5\n3."
     slices = slice_answer_sheet(ocr, [_q("1"), _q("2"), _q("3")])
@@ -89,3 +140,10 @@ def test_build_slice_hints_formats_anchors():
     assert lines[0] == "- Q1: sum = 5050"
     assert lines[1] == "- Q2: mean = 12.5"
     assert build_slice_hints({}) == "(none)"
+
+
+def test_slice_tolerates_non_numeric_question_labels():
+    ocr = "1. a = 2\n2. b = 5"
+    slices = slice_answer_sheet(ocr, [_q("1"), _q("7-VI"), _q("2")])
+    assert slices["1"] == "a = 2"
+    assert slices["2"] == "b = 5"

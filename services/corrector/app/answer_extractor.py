@@ -85,12 +85,24 @@ Rules:
 - Preserve leading minus signs on coefficients and all superscripts/exponents (e.g. -3a, cos^{{2}}, cos²) — never drop or simplify them.
 - Preserve logarithm steps verbatim (log, ln, "taking log on both sides") — never omit or corrupt them.
 - Do not copy the question into studentWork — only the student's attempt.
-- If only worked answers are visible with no question numbers, infer pairing from order and content.
 - OCR may duplicate plain text and LaTeX — keep the clearest LaTeX form of what the student wrote, without changing the math.
 - Set confidence below 0.8 when pairing or symbol reading is uncertain.
 - Only return items for the known questions listed below (this may be a batch of the full paper).
 
-Known questions from question paper (for pairing only — not an answer key; may be empty):
+Ownership of work (critical — pages are sometimes missing from the upload):
+- Each block of written work belongs to exactly ONE question. Never copy, split, or reuse the same
+  written work for two different questions.
+- Work that is labelled with another question's number belongs to THAT question. Never move it or
+  copy it to a question you are missing work for.
+- Order/content inference is allowed ONLY for work blocks that carry no question number, and only when
+  the mathematics in that block actually addresses that specific question. Never chain-shift labelled work.
+- A question with no work is normal and expected: students skip questions, and pages are sometimes not
+  photographed. When nothing on these pages was written for a question, return that question with
+  studentWork: null, studentAnswer: null, hasStudentWork: false, confidence: 0.0.
+- Returning "no attempt" is always better than guessing. Never invent, paraphrase, or borrow work to
+  fill a question that has none.
+
+{extra_instructions}Known questions from question paper (for pairing only — not an answer key; may be empty):
 {questions_json}
 
 Supplied student answer override (may be empty):
@@ -139,13 +151,16 @@ async def _extract_answers_once(
     questions: list[ExtractedQuestion] | None = None,
     student_answer_override: str | None = None,
     slice_hints: str | None = None,
+    extra_instructions: str | None = None,
 ) -> AnswerExtractResult:
+    extra = (extra_instructions or "").strip()
     prompt = format_prompt_template(
         ANSWER_EXTRACT_PROMPT,
         questions_json=_questions_json_for_extract(questions),
         student_answer_override=student_answer_override or "",
         slice_hints=slice_hints or "(none)",
         answer_sheet_ocr=answer_sheet_ocr,
+        extra_instructions=f"{extra}\n\n" if extra else "",
     )
     with trace_label(get_trace_label() or "extract"):
         result = await structured(prompt, AnswerExtractResult)
@@ -157,6 +172,7 @@ async def extract_answers(
     questions: list[ExtractedQuestion] | None = None,
     student_answer_override: str | None = None,
     slice_hints: str | None = None,
+    extra_instructions: str | None = None,
 ) -> AnswerExtractResult:
     # Exclude model solutions: the extractor must transcribe what the student
     # wrote, never be primed with the correct answer.
@@ -167,6 +183,7 @@ async def extract_answers(
             known,
             student_answer_override=student_answer_override,
             slice_hints=slice_hints,
+            extra_instructions=extra_instructions,
         )
 
     batches = [
@@ -193,6 +210,7 @@ async def extract_answers(
                     batch,
                     student_answer_override=student_answer_override,
                     slice_hints=slice_hints,
+                    extra_instructions=extra_instructions,
                 )
         logger.info(
             "extract_answers batch %s/%s done (%s items)",

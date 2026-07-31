@@ -259,6 +259,33 @@ export function bodyLooksLikeNonMcqProveStem(body: string): boolean {
   return true;
 }
 
+/**
+ * Internal-choice "(A) … OR (B)" questions must not be parsed as MCQs.
+ * Shape: exactly anchored paren labels (A) and (B) (no C/D), with a standalone
+ * `OR` line between them. Uses paren labels only so algebra like `A.P.` is ignored.
+ */
+export function isInternalChoiceBody(body: string): boolean {
+  if (!body?.trim()) return false;
+  const parenLabels: AnchoredMcqLabel[] = [];
+  const parenRe = /\(([A-Da-d])\)\s*/g;
+  let match: RegExpExecArray | null;
+  while ((match = parenRe.exec(body)) !== null) {
+    const key = match[1]!.toUpperCase();
+    if (!/^[A-D]$/.test(key)) continue;
+    if (!isAnchoredMcqLabelIndex(body, match.index)) continue;
+    parenLabels.push({
+      key,
+      labelStart: match.index,
+      textStart: match.index + match[0].length,
+    });
+  }
+  if (parenLabels.length !== 2) return false;
+  const keys = parenLabels.map((label) => label.key).sort().join('');
+  if (keys !== 'AB') return false;
+  const between = body.slice(parenLabels[0]!.labelStart, parenLabels[1]!.labelStart);
+  return /(?:^|\n)\s*OR\s*(?:\n|$)/.test(between);
+}
+
 /** Boundary / fallback options safe to treat as real MCQ choices. */
 export function mcqBoundaryOptionsAreReliable(
   options: McqOption[] | null | undefined,
@@ -393,11 +420,22 @@ function splitMcqParts(content: string): string[] | null {
     if (parts.length >= 2) return parts;
   }
 
-  const parenParts = trimmed
-    .split(/\s+(?=\([a-dA-D]\)\s|\b[a-dA-D]\)\s)/i)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (parenParts.length >= 2) return parenParts;
+  // Split only on whitespace/qquad-anchored A–D labels so algebra like
+  // `LCM (a, b, c)` is not treated as an option boundary.
+  const labels = findAnchoredMcqLabels(trimmed);
+  if (labels.length >= 2) {
+    const parts: string[] = [];
+    if (labels[0].labelStart > 0) {
+      const stemPart = trimmed.slice(0, labels[0].labelStart).trim();
+      if (stemPart) parts.push(stemPart);
+    }
+    for (let index = 0; index < labels.length; index += 1) {
+      const end = index + 1 < labels.length ? labels[index + 1].labelStart : trimmed.length;
+      const part = trimmed.slice(labels[index].labelStart, end).trim();
+      if (part) parts.push(part);
+    }
+    if (parts.length >= 2) return parts;
+  }
 
   const textParts = trimmed
     .split(/\s+(?=\\text\{[a-dA-D]\})/i)
@@ -464,23 +502,17 @@ function parseOptionPartAtEnd(part: string): { stem: string; option: McqOption }
     }
   }
 
-  const patterns = [
-    /^([\s\S]*?)\s*\\text\{([a-dA-D])\}\s*(.+)$/s,
-    /^([\s\S]*?)\s*\(([a-dA-D])\)\s*(.+)$/s,
-    /^([\s\S]*?)\s*\b([a-dA-D])\)\s*(.+)$/s,
-  ];
-
-  for (const pattern of patterns) {
-    const match = trimmed.match(pattern);
-    if (!match) continue;
-    const stem = sanitizeMcqFragment(match[1]);
-    const key = match[2].toUpperCase();
-    const text = sanitizeMcqFragment(match[3]);
-    if (!text) continue;
-    return { stem, option: { key, text } };
-  }
-
-  return null;
+  // Use the last anchored A–D label so mid-stem algebra like `LCM (a, b, c)`
+  // (bare `c)`) is never mistaken for the trailing choice.
+  const labels = findAnchoredMcqLabels(trimmed);
+  if (!labels.length) return null;
+  const label = labels[labels.length - 1];
+  const text = sanitizeMcqFragment(trimmed.slice(label.textStart));
+  if (!text) return null;
+  return {
+    stem: sanitizeMcqFragment(trimmed.slice(0, label.labelStart)),
+    option: { key: label.key, text },
+  };
 }
 
 export function isMcqBody(body: string): boolean {
@@ -611,6 +643,7 @@ function parseLabeledMcqBody(content: string): McqParseResult | null {
 
 export function parseMcqBody(body: string): McqParseResult | null {
   if (!body?.trim()) return null;
+  if (isInternalChoiceBody(body)) return null;
 
   const assertionReason = applyAssertionReasonOptions(body);
   if (assertionReason) return assertionReason;
@@ -651,6 +684,8 @@ export function stripMcqOptionsFromPrompt(
   prompt: string,
   options: McqOption[],
 ): string {
+  if (isInternalChoiceBody(prompt)) return prompt.trim();
+
   const parsed = parseMcqBody(prompt);
   if (parsed?.stem.trim()) {
     return sanitizeMcqStem(parsed.stem);
@@ -675,7 +710,15 @@ export function stripMcqOptionsFromPrompt(
   }
 
   body = body.replace(/\s*\\qquad[\s\S]*$/i, '');
-  body = body.replace(/\s*(?:\(?[a-dA-D]\)|\b[a-dA-D]\))[^\n]*/gi, '');
+  // Cut at the first anchored choice label only — never wipe on mid-stem
+  // algebra like `LCM (a, b, c)`. Require 2+ labels (same bar as MCQ detection)
+  // so a lone `(a)` inside a tuple cannot destroy the stem. If fewer labels
+  // exist, leave the body alone (a redundant option in the stem is safer
+  // than a destroyed stem).
+  const anchored = findAnchoredMcqLabels(body);
+  if (anchored.length >= 2) {
+    body = body.slice(0, anchored[0].labelStart);
+  }
   const stripped = sanitizeMcqStem(body);
   return stripped.length >= 10 ? stripped : sanitizeMcqStem(prompt);
 }

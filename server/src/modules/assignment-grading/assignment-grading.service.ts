@@ -28,7 +28,11 @@ import {
   type GradingProgressState,
 } from './grading-progress.util';
 import { readGradingRecoveryAttempts } from './grading-recovery.util';
-import { mergeGradingArtifacts, type GradingArtifacts } from './grading-artifacts';
+import {
+  mergeGradingArtifacts,
+  stripNullBytesForJson,
+  type GradingArtifacts,
+} from './grading-artifacts';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -121,7 +125,17 @@ export class AssignmentGradingService {
       });
 
       try {
-        const images: Array<{ mimeType: string; dataBase64: string; label?: string | null }> = [];
+        // The stem tells the vision model which features of the figure matter
+        // (e.g. how many dotted regions) — without it captions miss the point.
+        const passage = typeof meta.passage === 'string' ? meta.passage.trim() : '';
+        const stem = question.prompt.trim();
+        const questionText = [passage, stem].filter(Boolean).join('\n\n') || null;
+        const images: Array<{
+          mimeType: string;
+          dataBase64: string;
+          label?: string | null;
+          questionText?: string | null;
+        }> = [];
         for (const url of urls) {
           const loaded = await this.loadReferenceImages([url]);
           const image = loaded[0];
@@ -132,6 +146,7 @@ export class AssignmentGradingService {
             label: typeof meta.originalQuestionNumber === 'string'
               ? `Q${meta.originalQuestionNumber}`
               : `Q${question.position + 1}`,
+            questionText,
           });
         }
         if (!images.length) {
@@ -491,8 +506,9 @@ export class AssignmentGradingService {
           // Snapshot the model solution into the marking JSON (no migration)
           // so the student report can render it without re-reading worksheets.
           const modelSolution = parseQuestionSolution(worksheetQuestion?.solution);
+          // Postgres text/json rejects \\u0000; OCR/LLM payloads sometimes include them.
           await tx.assignmentQuestionGrade.create({
-            data: {
+            data: stripNullBytesForJson({
               submissionId: submission.id,
               worksheetQuestionId: worksheetQuestion?.id,
               questionNumber: worksheetNumber,
@@ -510,7 +526,7 @@ export class AssignmentGradingService {
               markingSchemaVersion: wrapHomeworkEvidenceEnvelope({}).schemaVersion,
               confidence: item.extracted.extractionConfidence ?? null,
               needsReview: (item.extracted.extractionConfidence ?? 1) < 0.65,
-            },
+            }),
           });
         }
 
@@ -552,8 +568,8 @@ export class AssignmentGradingService {
             gradingProgress: completedGradingProgress() as unknown as Prisma.InputJsonValue,
             marksScored: result.totalAwarded,
             maxMarks: result.totalPossible,
-            gradingSummary: summaryForStore as unknown as Prisma.InputJsonValue,
-            studentReport: studentReport as unknown as Prisma.InputJsonValue,
+            gradingSummary: stripNullBytesForJson(summaryForStore) as unknown as Prisma.InputJsonValue,
+            studentReport: stripNullBytesForJson(studentReport) as unknown as Prisma.InputJsonValue,
             gradingArtifacts: gradingArtifacts as unknown as Prisma.InputJsonValue,
             gradedAt: new Date(),
             status: autoRelease ? AssignmentSubmissionStatus.GRADED : AssignmentSubmissionStatus.SUBMITTED,

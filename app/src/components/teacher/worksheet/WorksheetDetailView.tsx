@@ -7,6 +7,7 @@ import { updateClassWorksheet } from '../../../lib/queries';
 import PublishMarksModal from './PublishMarksModal';
 import { toast } from '../../Toast';
 import type { WorksheetDocument, WorksheetSection } from '../../../lib/worksheet/worksheet-document';
+import { removeQuestionFromDocument } from '../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset } from '../../../lib/worksheet/worksheet-export';
 import {
   documentToSectionMetadata,
@@ -29,6 +30,18 @@ type WorksheetDetailViewProps = {
   onPublished?: () => void;
 };
 
+function draftQuestionCount(doc: WorksheetDocument): number {
+  return doc.sections.reduce((sum, section) => sum + section.questions.length, 0);
+}
+
+function draftTotalPoints(doc: WorksheetDocument): number {
+  return doc.sections.reduce(
+    (sum, section) =>
+      sum + section.questions.reduce((sectionSum, question) => sectionSum + (question.marks ?? 0), 0),
+    0,
+  );
+}
+
 export default function WorksheetDetailView({
   classId,
   worksheet: initialWorksheet,
@@ -41,16 +54,20 @@ export default function WorksheetDetailView({
   const [doc, setDoc] = useState<WorksheetDocument>(() => toWorksheetDocument(initialWorksheet));
   const [draft, setDraft] = useState<WorksheetDocument>(() => toWorksheetDocument(initialWorksheet));
   const [isEditing, setIsEditing] = useState(false);
+  const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paperPreset, setPaperPreset] = useState<WorksheetPaperPreset>('assignment');
   const [publishOpen, setPublishOpen] = useState(false);
+
+  const canMutate = worksheet.status === 'DRAFT' || worksheet.status === 'READY';
 
   useEffect(() => {
     const nextDoc = toWorksheetDocument(initialWorksheet);
     setWorksheet(initialWorksheet);
     setDoc(nextDoc);
     setDraft(nextDoc);
+    setEditingQuestionId(null);
   }, [initialWorksheet]);
 
   useEffect(() => {
@@ -66,9 +83,6 @@ export default function WorksheetDetailView({
   const coverage = Array.isArray(metadata.coverageReport)
     ? (metadata.coverageReport as Array<{ concept: string; planned: number; actual: number }>)
     : [];
-  const summary = metadata.summary as
-    | { sectionCount?: number; itemCount?: number; totalPoints?: number }
-    | undefined;
   const isQuick = metadata.mode === 'quick';
   const isUpload = metadata.mode === 'upload';
   const questionPaperOcr = metadata.questionPaperOcr as
@@ -87,34 +101,64 @@ export default function WorksheetDetailView({
       }>).filter((asset) => Boolean(asset?.id && asset?.imageUrl))
     : [];
 
-  const save = useCallback(async (options?: { openPublish?: boolean }) => {
-    setSaving(true);
-    setError(null);
-    try {
-      const sections = documentToSectionMetadata(draft);
-      const questions = documentToWorksheetQuestions(draft);
-      const updated = await updateClassWorksheet(classId, worksheet.id, {
-        title: draft.title,
-        instructions: draft.instructions,
-        questions,
-        metadata: {
-          ...metadata,
-          sections,
-        },
-      });
-      const nextDoc = toWorksheetDocument(updated);
-      setWorksheet(updated);
-      setDoc(nextDoc);
-      setDraft(nextDoc);
-      setIsEditing(false);
-      onSaved?.(updated);
-      if (options?.openPublish) setPublishOpen(true);
-    } catch (saveError) {
-      setError(apiErrorMessage(saveError));
-    } finally {
-      setSaving(false);
-    }
-  }, [classId, draft, metadata, onSaved, worksheet.id]);
+  const itemCount = draftQuestionCount(draft);
+  const totalPoints = draftTotalPoints(draft);
+
+  const persistDraft = useCallback(
+    async (
+      nextDraft: WorksheetDocument,
+      options?: { openPublish?: boolean; clearQuestionEdit?: boolean },
+    ) => {
+      setSaving(true);
+      setError(null);
+      try {
+        const sections = documentToSectionMetadata(nextDraft);
+        const questions = documentToWorksheetQuestions(nextDraft);
+        const updated = await updateClassWorksheet(classId, worksheet.id, {
+          title: nextDraft.title,
+          instructions: nextDraft.instructions,
+          questions,
+          metadata: {
+            ...metadata,
+            sections,
+            summary: {
+              sectionCount: nextDraft.sections.length,
+              itemCount: draftQuestionCount(nextDraft),
+              totalPoints: draftTotalPoints(nextDraft),
+            },
+          },
+        });
+        const savedDoc = toWorksheetDocument(updated);
+        setWorksheet(updated);
+        setDoc(savedDoc);
+        setDraft(savedDoc);
+        setIsEditing(false);
+        if (options?.clearQuestionEdit !== false) {
+          setEditingQuestionId(null);
+        }
+        onSaved?.(updated);
+        if (options?.openPublish) setPublishOpen(true);
+        return updated;
+      } catch (saveError) {
+        setError(apiErrorMessage(saveError));
+        throw saveError;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [classId, metadata, onSaved, worksheet.id],
+  );
+
+  const save = useCallback(
+    async (options?: { openPublish?: boolean }) => {
+      try {
+        await persistDraft(draft, options);
+      } catch {
+        // Error already surfaced via setError.
+      }
+    },
+    [draft, persistDraft],
+  );
 
   const updateSection = (sectionIndex: number, patch: Partial<WorksheetSection>) => {
     setDraft((current) => ({
@@ -160,6 +204,52 @@ export default function WorksheetDetailView({
     }));
   };
 
+  const startEditQuestion = (questionId: string) => {
+    if (editingQuestionId && editingQuestionId !== questionId) {
+      const leave = window.confirm(
+        'Discard edits on the other question and edit this one instead?',
+      );
+      if (!leave) return;
+      // Restore other question from last saved doc before switching.
+      setDraft(doc);
+    }
+    setEditingQuestionId(questionId);
+  };
+
+  const cancelEditQuestion = () => {
+    setDraft(doc);
+    setEditingQuestionId(null);
+  };
+
+  const saveEditQuestion = async () => {
+    try {
+      await persistDraft(draft, { clearQuestionEdit: true });
+    } catch {
+      // Keep editingQuestionId so the teacher can retry.
+    }
+  };
+
+  const removeQuestion = async (sectionIndex: number, questionIndex: number) => {
+    const previousDraft = draft;
+    const previousDoc = doc;
+    const previousWorksheet = worksheet;
+    const removedId =
+      draft.sections[sectionIndex]?.questions[questionIndex]?.id ?? null;
+    const nextDraft = removeQuestionFromDocument(draft, sectionIndex, questionIndex);
+    if (removedId && editingQuestionId === removedId) {
+      setEditingQuestionId(null);
+    }
+    setDraft(nextDraft);
+    try {
+      await persistDraft(nextDraft, { clearQuestionEdit: true });
+      toast('Question removed.', 'success');
+    } catch {
+      setDraft(previousDraft);
+      setDoc(previousDoc);
+      setWorksheet(previousWorksheet);
+    }
+  };
+
   const acceptAiSuggestion = async (
     sectionIndex: number,
     questionIndex: number,
@@ -179,29 +269,10 @@ export default function WorksheetDetailView({
     })();
 
     setDraft(nextDraft);
-    setSaving(true);
-    setError(null);
     try {
-      const sections = documentToSectionMetadata(nextDraft);
-      const questions = documentToWorksheetQuestions(nextDraft);
-      const updated = await updateClassWorksheet(classId, worksheet.id, {
-        title: nextDraft.title,
-        instructions: nextDraft.instructions,
-        questions,
-        metadata: {
-          ...metadata,
-          sections,
-        },
-      });
-      const savedDoc = toWorksheetDocument(updated);
-      setWorksheet(updated);
-      setDoc(savedDoc);
-      setDraft(savedDoc);
-      onSaved?.(updated);
-    } catch (saveError) {
-      setError(apiErrorMessage(saveError));
-    } finally {
-      setSaving(false);
+      await persistDraft(nextDraft);
+    } catch {
+      // Error already surfaced.
     }
   };
 
@@ -245,35 +316,39 @@ export default function WorksheetDetailView({
         </div>
       ) : null}
 
-      {isQuick && !worksheet.questions.length ? (
+      {isQuick && !itemCount ? (
         <div className="topics-empty">
           No questions are available in the database for the selected chapters and section types.
           Adjust your chapter selection or section configuration and generate again.
         </div>
       ) : null}
 
-      {summary ? (
-        <div className="ws-summary-bar">
-          <span>
-            <strong>{summary.sectionCount ?? draft.sections.length}</strong> Sections
-          </span>
-          <span>
-            <strong>{summary.itemCount ?? worksheet.questions.length}</strong> Items
-          </span>
-          <span>
-            <strong>{summary.totalPoints ?? 0}</strong> Points
-          </span>
-        </div>
-      ) : null}
+      <div className="ws-summary-bar">
+        <span>
+          <strong>{draft.sections.length}</strong> Sections
+        </span>
+        <span>
+          <strong>{itemCount}</strong> Items
+        </span>
+        <span>
+          <strong>{totalPoints}</strong> Points
+        </span>
+      </div>
 
       <WorksheetHeader
+        canEdit={canMutate}
         classLevel={draft.classLevel}
         isEditing={isEditing}
         onCancel={() => {
           setDraft(doc);
           setIsEditing(false);
+          setEditingQuestionId(null);
         }}
-        onEdit={() => setIsEditing(true)}
+        onEdit={() => {
+          if (!canMutate) return;
+          setEditingQuestionId(null);
+          setIsEditing(true);
+        }}
         onSave={() => void save()}
         onTitleChange={(title) => setDraft((current) => ({ ...current, title }))}
         saving={saving}
@@ -323,18 +398,27 @@ export default function WorksheetDetailView({
           questionOffset += section.questions.length;
           return (
             <WorksheetSectionBlock
+              canMutate={canMutate}
               classId={classId}
-              isEditing={isEditing}
+              editingQuestionId={editingQuestionId}
+              globalEditing={isEditing}
               key={section.id}
               onAiAccept={(questionIndex, suggested) =>
                 void acceptAiSuggestion(sectionIndex, questionIndex, suggested)
               }
+              onCancelEditQuestion={cancelEditQuestion}
               onQuestionChange={(questionIndex, patch) =>
                 updateQuestion(sectionIndex, questionIndex, patch)
               }
+              onRemoveQuestion={(questionIndex) =>
+                void removeQuestion(sectionIndex, questionIndex)
+              }
               onReorder={(from, to) => reorderQuestion(sectionIndex, from, to)}
+              onSaveEditQuestion={() => void saveEditQuestion()}
               onSectionChange={(patch) => updateSection(sectionIndex, patch)}
+              onStartEditQuestion={startEditQuestion}
               pageAssets={pageAssets}
+              saving={saving}
               section={section}
               startQuestionNumber={start}
               worksheetId={worksheet.id}
@@ -374,7 +458,7 @@ export default function WorksheetDetailView({
         </div>
         <button
           className="teacher-button"
-          disabled={saving || !worksheet.questions.length}
+          disabled={saving || !itemCount}
           onClick={() => void save({ openPublish: true })}
           type="button"
         >

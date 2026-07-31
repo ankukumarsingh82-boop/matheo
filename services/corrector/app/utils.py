@@ -157,7 +157,7 @@ def prepare_question_paper_ocr_for_extraction(aggregate_text: str) -> str:
 
 
 _TOP_LEVEL_QUESTION_RE = re.compile(
-    r"^(?P<num>\d+)\.\s+(?P<body>.*?)(?=^\d+\.\s+|\Z)",
+    r"^(?P<num>\d+)\.(?=\s|\()\s*(?P<body>.*?)(?=^\d+\.(?:\s|\()|\Z)",
     re.MULTILINE | re.DOTALL,
 )
 
@@ -174,14 +174,25 @@ def split_ocr_top_level_questions(ocr_text: str) -> list[tuple[str, str]]:
     ]
 
 
+def _recover_missing_parent(ocr_text: str, n: int) -> str | None:
+    """Looser header match for OR-style lines like '24.(A)', '24 (A)', or '31. (A)'."""
+    header = re.compile(rf"(?m)^[ \t]*{n}(?:[ \t]*\.|[ \t]*\)|[ \t]+)[ \t]*")
+    match = header.search(ocr_text)
+    if not match:
+        return None
+    nxt = re.compile(rf"(?m)^[ \t]*{n + 1}(?:[ \t]*\.|[ \t]*\)|[ \t]+)[ \t]*")
+    nxt_match = nxt.search(ocr_text, match.end())
+    end = nxt_match.start() if nxt_match else len(ocr_text)
+    body = ocr_text[match.end() : end].strip()
+    return body if len(body) >= 25 else None
+
+
 def ensure_top_level_question_coverage(
     ocr_text: str,
     items: list[ExtractedQuestion],
 ) -> list[ExtractedQuestion]:
     """Append missing top-level numbered questions from OCR when the LLM under-extracted."""
     slices = split_ocr_top_level_questions(ocr_text)
-    if not slices:
-        return items
 
     present: set[str] = set()
     for item in items:
@@ -210,6 +221,33 @@ def ensure_top_level_question_coverage(
             )
         )
         present.add(number)
+
+    # Second pass: gap-targeted loose recovery for parents the strict slice missed
+    # (common for OR stems printed as "24.(A)" / "31. (A)").
+    numeric_parents = sorted(
+        int(p) for p in present if p.isdigit()
+    )
+    if len(numeric_parents) >= 2:
+        lo, hi = numeric_parents[0], numeric_parents[-1]
+        for n in range(lo, hi + 1):
+            key = str(n)
+            if key in present:
+                continue
+            body = _recover_missing_parent(ocr_text, n)
+            if not body:
+                continue
+            merged.append(
+                ExtractedQuestion(
+                    questionNumber=key,
+                    originalQuestionNumber=key,
+                    questionLabel=f"Q{key}",
+                    question=body,
+                    passage=None,
+                    confidence=0.75,
+                    validationIssues=["Recovered from OCR after missing in initial extract"],
+                )
+            )
+            present.add(key)
 
     # Prefer OCR reading order by original/top-level number when possible.
     def sort_key(item: ExtractedQuestion) -> tuple[int, str]:
@@ -264,6 +302,15 @@ def _looks_like_passage_only(text: str) -> bool:
     if _MCQ_OPTIONS_RE.search(stripped):
         return False
     if re.search(r"\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]", stripped):
+        return False
+    # MCQ stems often end with a copula ("… is", "… are", "… is equal to") and
+    # omit "?" / options when those live in a separate field. Do not treat them
+    # as exam headers — that false-fires should_remap_answer_slices.
+    if re.search(
+        r"(?:\bis\s+equal\s+to|\bwill\s+be|\bare|\bis)\s*:?\s*$",
+        stripped,
+        re.IGNORECASE,
+    ):
         return False
     return True
 

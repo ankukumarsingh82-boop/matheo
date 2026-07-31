@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CorrectorMathText from '../CorrectorMathText';
 import StepwiseMarkingPanel from './StepwiseMarkingPanel';
+import { sortByQuestionNumber } from '../../lib/grading/compare-question-numbers';
 import { severityClass, type TeacherGradingReportItem } from '../../types/grading';
 
 function TeacherQuestionCard({ item }: { item: TeacherGradingReportItem }) {
@@ -105,7 +106,7 @@ export default function TeacherGradingQuestionCards({
     <section className="teacher-question-cards">
       <h3>Per-question breakdown</h3>
       <div className="teacher-question-cards__list">
-        {items.map((item) => (
+        {sortByQuestionNumber(items).map((item) => (
           <TeacherQuestionCard item={item} key={item.questionNumber} />
         ))}
       </div>

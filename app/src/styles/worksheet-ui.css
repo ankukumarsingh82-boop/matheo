@@ -562,12 +562,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ws-question-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ws-question-card__actions .ws-btn {
+  height: auto;
+  min-height: 0;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.ws-question-card__actions .teacher-upload-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .ws-question-card__meta-type {
   font-size: 0.75rem;
   color: #94a3b8;
   text-transform: capitalize;
+  margin-left: auto;
 }
 
 .ws-ai-edit-btn {

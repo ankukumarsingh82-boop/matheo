@@ -8,7 +8,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from app.llm import structured
+from app.llm import diagram_describe_deployment, settings, structured
 from app.utils import format_prompt_template
 
 logger = logging.getLogger(__name__)
@@ -20,6 +20,38 @@ Return JSON: {"diagramText": "...", "confidence": 0.0}
 diagramText should be plain text (no [DIAGRAM] wrappers).
 confidence is 0..1."""
 
+# When the question is known, the caption must answer it: a generic caption that
+# omits (or miscounts) the feature the question hinges on makes the figure useless.
+QUESTION_GROUNDED_DESCRIBE_PROMPT = """Describe this maths question-paper figure for an AI grader who cannot see the image.
+
+Read the question first. It tells you which features of the figure matter.
+
+Question this figure belongs to:
+{question_text}
+
+How to describe:
+- Start from what the question asks about the figure (shaded/dotted/hatched regions, counts, lengths, angles, labels, axes, points of intersection) and describe those features precisely and exhaustively.
+- Then add the remaining structure of the figure: shape types, arrangement, labels, and Fig. number if visible.
+- Counting discipline: when the question depends on how many of something there are (regions, intersections, sectors, shaded areas, sides), scan the whole figure systematically, count them one at a time, and state the total explicitly. Re-check the count before answering — a wrong count makes the caption useless.
+- Read every labelled point and letter in the figure (including small or faint ones) and say where it sits.
+- Be factual and compact. Do NOT invent measurements, labels, or values that are not visible.
+- Do not solve the question and do not state the answer — only describe what is drawn.
+
+Return JSON: {{"diagramText": "...", "confidence": 0.0}}
+diagramText should be plain text (no [DIAGRAM] wrappers).
+confidence is 0..1 — lower it when the image is blurry or you are unsure of a count."""
+
+
+def build_describe_prompt(question_text: str | None) -> str:
+    """Question-grounded prompt when the stem is known, generic caption otherwise."""
+    stem = (question_text or "").strip()
+    if not stem:
+        return format_prompt_template(DESCRIBE_PROMPT)
+    return format_prompt_template(
+        QUESTION_GROUNDED_DESCRIBE_PROMPT,
+        question_text=stem,
+    )
+
 
 class DiagramDescribeResult(BaseModel):
     diagramText: str = ""
@@ -30,6 +62,9 @@ class DiagramDescribeRequestImage(BaseModel):
     mimeType: str
     dataBase64: str
     label: Optional[str] = None
+    # Question stem this figure belongs to; steers the caption toward the
+    # features the question actually depends on.
+    questionText: Optional[str] = None
 
 
 class DiagramDescribeRequest(BaseModel):
@@ -56,45 +91,45 @@ async def describe_diagram_image(
     *,
     max_retries: int = 2,
     label: Optional[str] = None,
+    question_text: Optional[str] = None,
 ) -> DiagramDescribeItemResult:
-    attempts = 0
-    last_error = ""
-    for attempt in range(max_retries + 1):
-        attempts = attempt + 1
-        try:
-            prompt = format_prompt_template(DESCRIBE_PROMPT)
-            # structured() supports images via llm — pass as vision when available
-            from app.llm import structured as structured_call
+    prompt = build_describe_prompt(question_text)
+    image = {"mimeType": mime_type, "dataBase64": data_base64}
+    deployment, api_version = diagram_describe_deployment()
 
-            # Prefer multimodal if llm.structured accepts images kw
+    attempts = 0
+    # The dedicated vision deployment may not serve chat-completions in every
+    # Azure resource; fall back to the default chat deployment rather than
+    # losing the caption entirely.
+    routes: list[tuple[str | None, str | None]] = [(deployment, api_version)]
+    if deployment != settings.azure_openai_deployment:
+        routes.append((None, None))
+
+    for route_deployment, route_api_version in routes:
+        for _ in range(max_retries + 1):
+            attempts += 1
             try:
-                result = await structured_call(
+                result = await structured(
                     prompt,
                     DiagramDescribeResult,
-                    images=[{"mimeType": mime_type, "dataBase64": data_base64}],
+                    images=[image],
+                    deployment=route_deployment,
+                    api_version=route_api_version,
                 )
-            except TypeError:
-                # Fallback: embed data URL hint in prompt (text-only models)
-                result = await structured_call(
-                    prompt
-                    + f"\n\nImage label: {label or 'figure'}\n"
-                    + "(Image bytes were supplied out-of-band; describe from vision channel if available.)",
-                    DiagramDescribeResult,
+                text = (result.diagramText or "").strip()
+                if text:
+                    return DiagramDescribeItemResult(
+                        label=label,
+                        diagramText=text,
+                        confidence=result.confidence,
+                        attempts=attempts,
+                        status="ready",
+                    )
+                logger.warning(
+                    "diagram describe attempt %s returned empty diagramText", attempts
                 )
-
-            text = (result.diagramText or "").strip()
-            if text:
-                return DiagramDescribeItemResult(
-                    label=label,
-                    diagramText=text,
-                    confidence=result.confidence,
-                    attempts=attempts,
-                    status="ready",
-                )
-            last_error = "empty diagramText"
-        except Exception as exc:  # noqa: BLE001
-            last_error = str(exc)
-            logger.warning("diagram describe attempt %s failed: %s", attempts, exc)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("diagram describe attempt %s failed: %s", attempts, exc)
 
     return DiagramDescribeItemResult(
         label=label,
@@ -114,6 +149,7 @@ async def describe_diagrams(request: DiagramDescribeRequest) -> DiagramDescribeR
                 image.dataBase64,
                 max_retries=request.maxRetries,
                 label=image.label,
+                question_text=image.questionText,
             )
         )
     combined = "\n\n".join(

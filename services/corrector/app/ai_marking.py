@@ -156,6 +156,16 @@ Method context:
 - Method can reach correct answer: {can_reach}
 - Validity note: {validity_reason}
 
+Does this work belong to this question? (check this first)
+- Answer pages are sometimes missed during scanning, so the work shown below occasionally belongs to a
+  different question.
+- Before marking, check that the work actually attempts THIS question: same quantities, same given
+  values, same topic, and no other question number written on it.
+- If the work solves a different problem, award 0 marks, set every step to NOT_ATTEMPTED, and say in
+  markingRationale and overallFeedback that no work for this question was found on the uploaded pages.
+- Do not award partial credit for correct mathematics that answers a different question.
+- Working that is simply incomplete, messy, or wrong still belongs to this question — mark it normally.
+
 Marking rules — error propagation (very important):
 - Find each wrong step in the student's work (e.g. differentiating sin x as -cos x).
 - Trace which later steps DEPEND on that wrong result. Every dependent step earns ZERO marks —

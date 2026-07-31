@@ -139,6 +139,16 @@ class Settings(BaseSettings):
         validation_alias="MATH_OCR_AZURE_API_VERSION",
     )
     math_ocr_timeout_ms: int = 600_000
+    # Publish-time figure captions: falls back to the vision (OCR) deployment,
+    # then the chat deployment. Set when a stronger vision model is provisioned.
+    diagram_describe_deployment: str = Field(
+        default="",
+        validation_alias="DIAGRAM_DESCRIBE_DEPLOYMENT",
+    )
+    diagram_describe_api_version: str = Field(
+        default="",
+        validation_alias="DIAGRAM_DESCRIBE_API_VERSION",
+    )
     ai_llm_provider: str = "azure-openai"
     azure_openai_deployment: str = Field(
         default="gpt-5-mini",
@@ -166,6 +176,7 @@ def _resolved_azure_endpoint() -> str:
 
 
 _llm: AzureChatOpenAI | None = None
+_llm_by_deployment: dict[tuple[str, str], AzureChatOpenAI] = {}
 
 
 def _is_reasoning_model(deployment: str) -> bool:
@@ -173,22 +184,69 @@ def _is_reasoning_model(deployment: str) -> bool:
     return any(lowered.startswith(prefix) for prefix in REASONING_MODEL_PREFIXES)
 
 
+def _build_llm(deployment: str, api_version: str) -> AzureChatOpenAI:
+    kwargs: dict = {
+        "azure_deployment": deployment,
+        "api_version": api_version,
+        "azure_endpoint": _resolved_azure_endpoint(),
+        "api_key": settings.azure_openai_api_key,
+        # Own rate-limit backoff in structured(); SDK micro-retries burn the
+        # TPM window and make our attempt budget expire in seconds.
+        "max_retries": 0,
+    }
+    if not _is_reasoning_model(deployment):
+        kwargs["temperature"] = 0
+    return AzureChatOpenAI(**kwargs)
+
+
 def get_chat_llm() -> AzureChatOpenAI:
     global _llm
     if _llm is None:
-        kwargs: dict = {
-            "azure_deployment": settings.azure_openai_deployment,
-            "api_version": settings.azure_openai_api_version,
-            "azure_endpoint": _resolved_azure_endpoint(),
-            "api_key": settings.azure_openai_api_key,
-            # Own rate-limit backoff in structured(); SDK micro-retries burn the
-            # TPM window and make our attempt budget expire in seconds.
-            "max_retries": 0,
-        }
-        if not _is_reasoning_model(settings.azure_openai_deployment):
-            kwargs["temperature"] = 0
-        _llm = AzureChatOpenAI(**kwargs)
+        _llm = _build_llm(
+            settings.azure_openai_deployment,
+            settings.azure_openai_api_version,
+        )
     return _llm
+
+
+def get_llm_for(
+    deployment: str | None = None,
+    api_version: str | None = None,
+) -> AzureChatOpenAI:
+    """Cached chat client for a non-default Azure deployment (e.g. a stronger vision model)."""
+    resolved_deployment = (deployment or "").strip() or settings.azure_openai_deployment
+    resolved_version = (api_version or "").strip() or settings.azure_openai_api_version
+    if (
+        resolved_deployment == settings.azure_openai_deployment
+        and resolved_version == settings.azure_openai_api_version
+    ):
+        return get_chat_llm()
+    key = (resolved_deployment, resolved_version)
+    client = _llm_by_deployment.get(key)
+    if client is None:
+        client = _build_llm(resolved_deployment, resolved_version)
+        _llm_by_deployment[key] = client
+    return client
+
+
+def diagram_describe_deployment() -> tuple[str, str]:
+    """(deployment, api_version) for publish-time figure captions.
+
+    DIAGRAM_DESCRIBE_DEPLOYMENT wins; otherwise the vision/OCR deployment, which
+    is the strongest image-capable model normally provisioned. Its API version
+    differs from the chat one, so the pair always travels together.
+    """
+    explicit = settings.diagram_describe_deployment.strip()
+    if explicit:
+        version = (
+            settings.diagram_describe_api_version.strip()
+            or settings.azure_openai_api_version
+        )
+        return explicit, version
+    vision = settings.math_ocr_deployment.strip()
+    if vision:
+        return vision, settings.math_ocr_azure_api_version
+    return settings.azure_openai_deployment, settings.azure_openai_api_version
 
 
 def _extract_json_text(content: str) -> str:
@@ -215,14 +273,17 @@ async def structured(
     schema: type[T],
     retries: int = 1,
     images: Sequence[dict[str, str]] | None = None,
+    deployment: str | None = None,
+    api_version: str | None = None,
 ) -> T:
     """Invoke chat LLM with structured output; retry on rate limits and parse failures.
 
     Optional `images` entries are `{mimeType, dataBase64, label?}` and are attached as
     multimodal image_url parts so marking can see teacher diagram references.
+    `deployment`/`api_version` route this one call to a non-default Azure deployment.
     """
     _consume_chat_llm_budget()
-    llm = get_chat_llm()
+    llm = get_llm_for(deployment, api_version)
     last_error: Exception | None = None
     max_attempts = max(retries + 1, MARKING_LLM_MAX_ATTEMPTS)
 

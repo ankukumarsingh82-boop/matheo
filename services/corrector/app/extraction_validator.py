@@ -23,6 +23,9 @@ logger = logging.getLogger(__name__)
 GROUNDING_NGRAM = 4
 GROUNDING_THRESHOLD = 0.3
 _MIN_NGRAMS_FOR_GUARD = 12
+# Work this similar to another question's work is the same writing, not a
+# coincidence — one of the two questions did not really have this attempt.
+DUPLICATE_WORK_THRESHOLD = 0.6
 
 # LLM work failed grounding and was replaced by the OCR slice.
 SLICE_REPLACEMENT_CONFIDENCE = 0.5
@@ -74,14 +77,58 @@ def is_grounded(
     return grounding_score(work, slice_work) >= GROUNDING_THRESHOLD
 
 
+# The retry asks specifically for questions the first pass could not find, which
+# is exactly the prompt shape that tempts a model to borrow another question's
+# work. Missing pages are common, so "no attempt" must be the expected answer.
+COVERAGE_RETRY_INSTRUCTIONS = """SECOND PASS — these questions were not found on the first read of the answer sheet.
+
+The most likely reasons are that the student did not attempt them, or the page holding them was never
+photographed and uploaded. Both are normal.
+
+- Only return work for a question if written work labelled with that question number is visible, or a
+  clearly unlabelled block of work solves that exact question.
+- Do NOT reuse, copy, paraphrase, or re-split work that belongs to any other question just to fill a gap.
+- If the work is not there, return the question with studentWork: null, studentAnswer: null,
+  hasStudentWork: false and confidence 0.0. That is the correct answer, not a failure."""
+
+
 async def _default_retry(
     cleaned_ocr: str,
     missing: list[ExtractedQuestion],
 ) -> list[ExtractedStudentAnswer]:
     from app.answer_extractor import extract_answers
 
-    result = await extract_answers(cleaned_ocr, missing)
+    result = await extract_answers(
+        cleaned_ocr,
+        missing,
+        extra_instructions=COVERAGE_RETRY_INSTRUCTIONS,
+    )
     return result.items
+
+
+def is_comparable_work(work: str | None) -> bool:
+    """True when the text is long enough for overlap scoring to mean anything.
+
+    Short answers ("B", "x = 4") produce too few n-grams: grounding_score returns
+    1.0 for them, so any duplicate check would fire on every one.
+    """
+    normalized = _normalize_for_grounding(work or "")
+    return len(_ngrams(normalized)) >= _MIN_NGRAMS_FOR_GUARD
+
+
+def _duplicates_existing_work(
+    work: str | None,
+    existing_works: list[str],
+) -> bool:
+    """True when this work is substantially the same text as another question's work."""
+    candidate = (work or "").strip()
+    if not candidate or not is_comparable_work(candidate):
+        return False
+    return any(
+        grounding_score(candidate, other) >= DUPLICATE_WORK_THRESHOLD
+        for other in existing_works
+        if other.strip()
+    )
 
 
 async def ensure_coverage(
@@ -95,6 +142,10 @@ async def ensure_coverage(
     Missing questions get one targeted LLM retry (prompted with only the missing
     questions). Anything still missing becomes an explicit no-attempt item with
     confidence 0.0 — a true signal, distinct from a silently dropped question.
+
+    Retry work that merely duplicates another question's work is rejected: a
+    question the first pass could not find, whose "work" is a copy of work
+    already claimed elsewhere, is a missing page — not a late discovery.
     """
     result = list(items)
     known = {normalize_question_number(item.questionNumber) for item in result}
@@ -116,11 +167,22 @@ async def ensure_coverage(
         missing_keys = {
             normalize_question_number(question.questionNumber) for question in missing
         }
+        claimed_works = [(item.studentWork or "").strip() for item in items]
         for item in retry_items:
             key = normalize_question_number(item.questionNumber)
-            if key in missing_keys and key not in known:
-                result.append(item)
-                known.add(key)
+            if key not in missing_keys or key in known:
+                continue
+            if _duplicates_existing_work(item.studentWork, claimed_works):
+                logger.warning(
+                    "coverage retry item for question %s duplicates another "
+                    "question's work; treating as no attempt",
+                    item.questionNumber,
+                )
+                continue
+            result.append(item)
+            known.add(key)
+            if (item.studentWork or "").strip():
+                claimed_works.append(item.studentWork.strip())
 
     for question in questions:
         key = normalize_question_number(question.questionNumber)

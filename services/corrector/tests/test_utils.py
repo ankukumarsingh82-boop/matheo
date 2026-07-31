@@ -74,6 +74,43 @@ def test_mcq_questions_are_not_treated_as_headers():
     assert is_title_or_header_question(mcq) is False
 
 
+def test_copula_mcq_stem_without_options_is_not_a_header():
+    """SQP-style MCQ stems ending in 'is'/'are' must stay gradable."""
+    olympic = ExtractedQuestion(
+        questionNumber="7",
+        questionLabel="Q7",
+        question=(
+            "Given below is the picture of the Olympic rings made by taking five "
+            "congruent circles of radius 1 cm each, intersecting in such a way that "
+            "the chord formed by joining the point of intersection of two circles "
+            "is also of length 1 cm. Total area of all the dotted regions "
+            "(assuming the thickness of the rings to be negligible) is"
+        ),
+        confidence=1,
+    )
+    assert is_title_or_header_question(olympic) is False
+    tangent = ExtractedQuestion(
+        questionNumber="18",
+        questionLabel="Q18",
+        question=(
+            "The length of a tangent drawn to a circle of radius 9 cm from a "
+            "point at a distance of 41 cm from the centre of the circle is"
+        ),
+        confidence=1,
+    )
+    assert is_title_or_header_question(tangent) is False
+    sum_pairs = ExtractedQuestion(
+        questionNumber="10",
+        questionLabel="Q10",
+        question=(
+            "The sum of two numbers is 1215 and their HCF is 81, then the "
+            "possible pairs of such numbers are"
+        ),
+        confidence=1,
+    )
+    assert is_title_or_header_question(sum_pairs) is False
+
+
 def test_validate_question_only_setup_rejects_zero_marks():
     setup = QuestionOnlySetup(
         questions=[
@@ -136,3 +173,35 @@ def test_ensure_top_level_question_coverage_recovers_missing_q2():
     assert len(merged) == 2
     assert merged[1].originalQuestionNumber == "2"
     assert "quadrilateral" in merged[1].question.lower()
+
+
+def test_split_ocr_recovers_n_dot_paren_a_without_space():
+    """SQP table layout prints '34.(A)' with no space after the period."""
+    ocr = (
+        "33. Prove that a line parallel to one side divides the other two.\n"
+        "34.(A) Find the volume of a cone with radius 7 cm and height 24 cm.\n"
+        "OR\n"
+        "(B) Find the curved surface area of a hemisphere of radius 14 cm.\n"
+        "35.(A) If the mode is 55, find x.\n"
+    )
+    numbers = [n for n, _ in split_ocr_top_level_questions(ocr)]
+    assert numbers == ["33", "34", "35"]
+    items = [
+        ExtractedQuestion(
+            questionNumber="33",
+            originalQuestionNumber="33",
+            questionLabel="Q33",
+            question="Prove that a line parallel to one side divides the other two.",
+            confidence=0.9,
+        )
+    ]
+    merged = ensure_top_level_question_coverage(ocr, items)
+    parents = {item.originalQuestionNumber for item in merged}
+    assert "34" in parents
+    assert "35" in parents
+
+
+def test_split_ocr_does_not_treat_decimal_as_question_header():
+    ocr = "1. The value is 3.14 approximately.\n2. Find the mean.\n"
+    assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["1", "2"]
+    assert "3.14" in split_ocr_top_level_questions(ocr)[0][1]

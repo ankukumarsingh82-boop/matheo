@@ -1,4 +1,6 @@
 import type { WorksheetQuestion } from '@prisma/client';
+import { parseCaseStudySubQuestions } from '../teacher-classroom/case-study-parts.util';
+import { parseWorksheetQuestionOptions } from '../teacher-classroom/worksheet-question-options';
 
 export type CorrectorQuestionMarks = {
   questionNumber: string;
@@ -130,7 +132,7 @@ export function isExamHeaderPrompt(prompt: string): boolean {
   return false;
 }
 
-/** Remove exam title/header rows and renumber remaining questions 1…n. */
+/** Remove exam title/header rows (preserves original question numbers). */
 export function filterExamHeaderQuestions<T extends { body: string; questionNumber?: string }>(
   questions: T[],
 ): T[] {
@@ -138,15 +140,39 @@ export function filterExamHeaderQuestions<T extends { body: string; questionNumb
   if (!gradable.length || gradable.length === questions.length) {
     return questions;
   }
-  return gradable.map((question, index) => ({
-    ...question,
-    questionNumber: String(index + 1),
-  }));
+  return gradable;
+}
+
+/** Prefer paper-printed number from metadata.originalQuestionNumber when present. */
+export function readOriginalQuestionNumber(metadata: unknown): string | null {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return null;
+  const raw = (metadata as Record<string, unknown>).originalQuestionNumber;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    return trimmed || null;
+  }
+  return null;
 }
 
 export function questionNumberForWorksheetQuestion(question: WorksheetQuestion): string {
+  const fromMetadata = readOriginalQuestionNumber(question.metadata);
+  if (fromMetadata) return fromMetadata;
   if (question.questionRef?.trim()) return question.questionRef.trim();
   return String(question.position + 1);
+}
+
+function uniqueQuestionNumber(
+  preferred: string,
+  position: number,
+  used: Set<string>,
+): string {
+  if (!used.has(preferred)) return preferred;
+  const byPosition = String(position + 1);
+  if (!used.has(byPosition)) return byPosition;
+  let suffix = 2;
+  while (used.has(`${preferred}-${suffix}`)) suffix += 1;
+  return `${preferred}-${suffix}`;
 }
 
 export type SanitizedGradingSetup = {
@@ -155,7 +181,7 @@ export type SanitizedGradingSetup = {
   questionNumberMap: Map<string, string>;
 };
 
-/** Drop title/header rows and renumber gradable questions 1…n (matches AmitSirWork). */
+/** Drop title/header rows; keep surviving question numbers (paper labels). */
 export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGradingSetup {
   const gradableIndices: number[] = [];
   setup.questions.forEach((question, index) => {
@@ -181,21 +207,20 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
   const marks: CorrectorQuestionMarks[] = [];
   const questionNumberMap = new Map<string, string>();
 
-  gradableIndices.forEach((sourceIndex, targetIndex) => {
+  for (const sourceIndex of gradableIndices) {
     const source = setup.questions[sourceIndex];
-    const newNumber = String(targetIndex + 1);
     const originalNumber = source.questionNumber;
     questions.push({
       ...source,
-      questionNumber: newNumber,
-      questionLabel: `Q${newNumber}`,
+      questionNumber: originalNumber,
+      questionLabel: source.questionLabel || `Q${originalNumber}`,
     });
     marks.push({
-      questionNumber: newNumber,
+      questionNumber: originalNumber,
       maxMarks: marksByNumber.get(originalNumber) ?? 1,
     });
-    questionNumberMap.set(newNumber, originalNumber);
-  });
+    questionNumberMap.set(originalNumber, originalNumber);
+  }
 
   return { setup: { questions, marks }, questionNumberMap };
 }
@@ -207,17 +232,50 @@ export function buildGradingSetupFromWorksheetQuestions(
   const sorted = [...questions].sort((a, b) => a.position - b.position);
   const setupQuestions: CorrectorExtractedQuestion[] = [];
   const marks: CorrectorQuestionMarks[] = [];
+  const usedNumbers = new Set<string>();
 
   for (const question of sorted) {
-    const questionNumber = questionNumberForWorksheetQuestion(question);
+    const preferred = questionNumberForWorksheetQuestion(question);
+    const questionNumber = uniqueQuestionNumber(preferred, question.position, usedNumbers);
+    usedNumbers.add(questionNumber);
     const metadata = (question.metadata ?? {}) as Record<string, unknown>;
     const prompt = question.prompt.trim();
+    const caseStudyParts = parseCaseStudySubQuestions(
+      metadata.subQuestions ??
+        (question.solution && typeof question.solution === 'object'
+          ? (question.solution as Record<string, unknown>).subParts
+          : undefined),
+    );
+    let questionText =
+      caseStudyParts.length > 0
+        ? [
+            prompt,
+            ...caseStudyParts.map(
+              (part) =>
+                `${part.questionNumber ? `${part.questionNumber} ` : ''}${part.body}`.trim(),
+            ),
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+        : prompt;
+    const mcqOptions = parseWorksheetQuestionOptions(
+      question.options,
+      question.prompt,
+      typeof metadata.questionType === 'string' ? metadata.questionType : null,
+      question.kind,
+    );
+    if (mcqOptions?.length) {
+      const optionsBlock = mcqOptions
+        .map((option) => `(${option.key}) ${option.text}`.trim())
+        .join('\n');
+      questionText = `${questionText}\n\n${optionsBlock}`.trim();
+    }
     const referenceImageUrls = collectDiagramImageUrls(metadata);
     const orBranches = parseMetadataOrBranches(metadata.orBranches);
     setupQuestions.push({
       questionNumber,
       questionLabel: `Q${questionNumber}`,
-      question: prompt,
+      question: questionText,
       passage: typeof metadata.passage === 'string' ? metadata.passage : null,
       confidence: 1,
       ...(referenceImageUrls.length ? { referenceImageUrls } : {}),

@@ -1,12 +1,39 @@
 import {
   capByParentQuestionNumber,
+  isBareParentLabel,
+  isCaseStudySubpartLabel,
+  mergeCaseStudySubparts,
+  normalizeUnsplitCaseStudies,
   parentQuestionNumberOf,
+  propagateCaseStudyPassages,
+  restoreDroppedParents,
+  shapeCaseStudyQuestions,
+  WorksheetExtractService,
 } from './worksheet-extract.service';
+import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
+import { ConfigService } from '@nestjs/config';
 
 type Item = { originalQuestionNumber?: string; questionNumber?: string; body?: string };
 
 function q(originalQuestionNumber: string, questionNumber?: string): Item {
   return { originalQuestionNumber, questionNumber: questionNumber ?? originalQuestionNumber };
+}
+
+function casePart(
+  label: string,
+  body: string,
+  passage: string,
+  extras?: Partial<ExtractedWorksheetQuestion>,
+): ExtractedWorksheetQuestion {
+  return {
+    id: `id-${label}`,
+    body,
+    questionType: 'short_answer',
+    originalQuestionNumber: label,
+    questionNumber: label,
+    passage,
+    ...extras,
+  };
 }
 
 describe('parentQuestionNumberOf', () => {
@@ -22,6 +49,272 @@ describe('parentQuestionNumberOf', () => {
 
   it('returns raw value when no leading digits', () => {
     expect(parentQuestionNumberOf({ originalQuestionNumber: 'A1' })).toBe('A1');
+  });
+});
+
+describe('isCaseStudySubpartLabel', () => {
+  it('detects common board subpart forms', () => {
+    expect(isCaseStudySubpartLabel('38(i)')).toBe(true);
+    expect(isCaseStudySubpartLabel('38 (ii)')).toBe(true);
+    expect(isCaseStudySubpartLabel('38.i')).toBe(true);
+    expect(isCaseStudySubpartLabel('38')).toBe(false);
+    expect(isCaseStudySubpartLabel('21.(A)')).toBe(false);
+    expect(isBareParentLabel('38')).toBe(true);
+    expect(isBareParentLabel('38(i)')).toBe(false);
+  });
+});
+
+describe('mergeCaseStudySubparts', () => {
+  it('merges consecutive case-study subparts into one KB-shaped question', () => {
+    const passage = 'India Gate is 42 m high. Shreya is 1 m tall.';
+    const merged = mergeCaseStudySubparts([
+      casePart('37', 'Ordinary short answer', ''),
+      casePart('38(i)', 'Find the angle of elevation.', passage, {
+        diagrams: [{ label: 'Fig', diagramImageUrl: 'https://example.com/gate.png' }],
+        marks: 2,
+      }),
+      casePart('38(ii)', 'How far is she standing?', passage, { marks: 2 }),
+      casePart('38(iii)', 'Find the distance walked.', passage, { marks: 1 }),
+      casePart('39', 'Another question', ''),
+    ]);
+
+    expect(merged).toHaveLength(3);
+    expect(merged[0].originalQuestionNumber).toBe('37');
+    expect(merged[1].questionType).toBe('case_study');
+    expect(merged[1].originalQuestionNumber).toBe('38');
+    expect(merged[1].body).toBe(passage);
+    expect(merged[1].subQuestions).toHaveLength(3);
+    expect(merged[1].subQuestions?.[0].questionNumber).toBe('(i)');
+    expect(merged[1].marks).toBe(5);
+    expect(merged[1].diagrams?.[0]?.diagramImageUrl).toContain('gate.png');
+    expect(merged[1].orBranches).toBeUndefined();
+    expect(merged[2].originalQuestionNumber).toBe('39');
+  });
+
+  it('includes OR third part and serializes branches into subpart body', () => {
+    const passage = 'India Gate is 42 m high. Shreya is 1 m tall.';
+    const merged = mergeCaseStudySubparts([
+      casePart('38(i)', 'Find the angle of elevation.', passage, { marks: 2 }),
+      casePart('38(ii)', 'How far is she standing?', passage, { marks: 2 }),
+      casePart('38', 'OR part stem', passage, {
+        marks: 1,
+        orBranches: [
+          { label: 'A', text: 'moves back from 45 to 30' },
+          { label: 'B', text: 'find angle at 41/sqrt(3)' },
+        ],
+      }),
+    ]);
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0].questionType).toBe('case_study');
+    expect(merged[0].subQuestions).toHaveLength(3);
+    expect(merged[0].orBranches).toBeUndefined();
+    const third = merged[0].subQuestions![2].body;
+    expect(third).toContain('(A) moves back from 45 to 30');
+    expect(third).toContain('OR');
+    expect(third).toContain('(B) find angle at 41/sqrt(3)');
+  });
+
+  it('does not merge top-level OR-choice questions without passage', () => {
+    const items = [
+      casePart('21', 'AP choice', '', {
+        orBranches: [
+          { label: 'A', text: 'sum of last 10' },
+          { label: 'B', text: 'middle term' },
+        ],
+      }),
+    ];
+    expect(mergeCaseStudySubparts(items)).toHaveLength(1);
+    expect(mergeCaseStudySubparts(items)[0].orBranches).toHaveLength(2);
+  });
+});
+
+describe('propagateCaseStudyPassages', () => {
+  it('copies passage from first sibling so merge can see the full group', () => {
+    const passage = 'Shared India Gate passage about height and Shreya.';
+    const propagated = propagateCaseStudyPassages([
+      casePart('38(i)', 'Angle of elevation?', passage),
+      casePart('38(ii)', 'How far?', ''),
+      casePart('38', 'OR stem', '', {
+        orBranches: [
+          { label: 'A', text: 'branch a' },
+          { label: 'B', text: 'branch b' },
+        ],
+      }),
+    ]);
+    expect(propagated.every((item) => item.passage === passage)).toBe(true);
+
+    const merged = mergeCaseStudySubparts(propagated);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].subQuestions).toHaveLength(3);
+  });
+});
+
+describe('normalizeUnsplitCaseStudies', () => {
+  it('nests bare-parent body with (i)(ii)(iii) into case_study subQuestions', () => {
+    const passage =
+      'India Gate, located at Rajpath in New Delhi, is a famous war memorial which stands at 42 m.';
+    const body =
+      '(i) What is the angle of elevation from Shreya\'s eye?\n' +
+      '(ii) If the angle is 60°, how far is she standing?\n' +
+      '(iii) (A) She moves back from 45° to 30°. Find the distance.\n' +
+      'OR\n' +
+      '(B) Find the angle at 41/√3 m.';
+    const normalized = normalizeUnsplitCaseStudies([
+      casePart('38', body, passage),
+    ]);
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0].questionType).toBe('case_study');
+    expect(normalized[0].originalQuestionNumber).toBe('38');
+    expect(normalized[0].subQuestions).toHaveLength(3);
+    expect(normalized[0].subQuestions?.[0].questionNumber).toBe('(i)');
+    expect(normalized[0].subQuestions?.[2].body).toContain('OR');
+    expect(normalized[0].body).toBe(passage);
+  });
+
+  it('leaves top-level OR with roman markers in a branch unchanged', () => {
+    const preamble =
+      'A horse, a cow and a goat are tied, each by ropes of lengths that form a long setup.';
+    const body =
+      `${preamble}\n` +
+      '(A) Find (i) the area of grazing and (ii) the area left ungrazed.\n' +
+      'OR\n' +
+      '(B) Find the area of the major segment.';
+    const input = casePart('24', body, '', {
+      orBranches: [
+        { label: 'A', text: 'Find (i) the area of grazing and (ii) the area left ungrazed.' },
+        { label: 'B', text: 'Find the area of the major segment.' },
+      ],
+    });
+    const normalized = normalizeUnsplitCaseStudies([input]);
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0].questionType).toBe('short_answer');
+    expect(normalized[0].orBranches).toHaveLength(2);
+    expect(normalized[0].subQuestions).toBeUndefined();
+  });
+});
+
+describe('restoreDroppedParents', () => {
+  it('re-inserts a missing OR parent between neighbors with orBranches intact', () => {
+    const q23 = casePart('23', 'Medians proof', '');
+    const q24 = casePart('24', 'Grazing OR major segment', '', {
+      orBranches: [
+        { label: 'A', text: 'horse cow goat grazing areas' },
+        { label: 'B', text: 'major segment area' },
+      ],
+    });
+    const q25 = casePart('25', 'Circumscribe a circle', '');
+    const shaped = [q23, q25];
+    const restored = restoreDroppedParents([q23, q24, q25], shaped);
+    expect(restored.map((item) => item.originalQuestionNumber)).toEqual([
+      '23',
+      '24',
+      '25',
+    ]);
+    expect(restored[1].orBranches).toHaveLength(2);
+    expect(restored[1].orBranches?.[0].text).toContain('grazing');
+  });
+
+  it('does not duplicate a merged case-study parent', () => {
+    const passage = 'India Gate is 42 m high. Shreya is 1 m tall.';
+    const mapped = [
+      casePart('38(i)', 'Find the angle of elevation.', passage, { marks: 2 }),
+      casePart('38(ii)', 'How far is she standing?', passage, { marks: 2 }),
+      casePart('38', 'OR stem', passage, {
+        marks: 1,
+        orBranches: [
+          { label: 'A', text: 'moves back' },
+          { label: 'B', text: 'find angle' },
+        ],
+      }),
+    ];
+    const shaped = shapeCaseStudyQuestions(mapped);
+    expect(shaped).toHaveLength(1);
+    expect(shaped[0].originalQuestionNumber).toBe('38');
+    const restored = restoreDroppedParents(mapped, shaped);
+    expect(restored).toHaveLength(1);
+    expect(restored[0].originalQuestionNumber).toBe('38');
+    expect(restored[0].subQuestions).toHaveLength(3);
+  });
+});
+
+describe('mapCorrectorSetupToExtractedQuestions OR typing', () => {
+  it('keeps top-level OR as non-mcq with orBranches through full map+shape', () => {
+    const service = new WorksheetExtractService(new ConfigService({}));
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      questions: [
+        {
+          questionNumber: '23',
+          originalQuestionNumber: '23',
+          question: 'If AP and DQ are medians prove AB/DE = AP/DQ.',
+        },
+        {
+          questionNumber: '24',
+          originalQuestionNumber: '24',
+          question:
+            '(A) A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.\nOR\n(B) Find the area of the major segment of a circle of radius 7 cm.',
+          orBranches: [
+            { label: 'A', text: 'A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.' },
+            { label: 'B', text: 'Find the area of the major segment of a circle of radius 7 cm.' },
+          ],
+        },
+        {
+          questionNumber: '25',
+          originalQuestionNumber: '25',
+          question: 'A triangle ABC is drawn to circumscribe a circle of radius 4 cm.',
+        },
+      ],
+    } as never);
+
+    expect(mapped.map((item) => item.originalQuestionNumber)).toEqual([
+      '23',
+      '24',
+      '25',
+    ]);
+    const q24 = mapped[1];
+    expect(q24.orBranches).toHaveLength(2);
+    expect(q24.questionType).not.toBe('mcq');
+    expect(q24.questionType).not.toBe('case_study');
+  });
+});
+
+describe('shapeCaseStudyQuestions', () => {
+  it('end-to-end: passage only on first + OR third part → one card', () => {
+    const passage = 'India Gate is 42 m high. Shreya is 1 m tall visiting the memorial.';
+    const shaped = shapeCaseStudyQuestions([
+      casePart('38(i)', 'Find the angle of elevation.', passage, {
+        diagrams: [{ label: 'Fig', diagramImageUrl: 'https://example.com/gate.png' }],
+        marks: 2,
+      }),
+      casePart('38(ii)', 'How far is she standing?', '', { marks: 2 }),
+      casePart('38', '', '', {
+        marks: 1,
+        orBranches: [
+          { label: 'A', text: 'moves back from 45 to 30' },
+          { label: 'B', text: 'find angle at 41/sqrt(3)' },
+        ],
+      }),
+      casePart('39', 'Unrelated short answer', ''),
+    ]);
+
+    expect(shaped).toHaveLength(2);
+    expect(shaped[0].questionType).toBe('case_study');
+    expect(shaped[0].originalQuestionNumber).toBe('38');
+    expect(shaped[0].subQuestions).toHaveLength(3);
+    expect(shaped[0].diagrams?.[0]?.diagramImageUrl).toContain('gate.png');
+    expect(shaped[0].orBranches).toBeUndefined();
+    expect(shaped[1].originalQuestionNumber).toBe('39');
+  });
+
+  it('end-to-end: unsplit picnic/India Gate shape → one case_study', () => {
+    const passage =
+      'A picnic is arranged for students. Heights of 51 girls were recorded as follows.';
+    const body =
+      '(i) Find the median height.\n(ii) Find the mean height.\n(iii) Find the modal class.';
+    const shaped = shapeCaseStudyQuestions([casePart('37', body, passage)]);
+    expect(shaped).toHaveLength(1);
+    expect(shaped[0].questionType).toBe('case_study');
+    expect(shaped[0].subQuestions).toHaveLength(3);
   });
 });
 

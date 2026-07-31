@@ -8,6 +8,12 @@ export type ExtractedWorksheetQuestion = {
   questionNumber?: string;
   originalQuestionNumber?: string;
   passage?: string;
+  /** Nested case-study subparts (KB / merged paper-import shape). */
+  subQuestions?: Array<{
+    body: string;
+    questionNumber?: string;
+    marks?: number | null;
+  }>;
   /** Internal choice: student answers either branch for the same marks. */
   orBranches?: Array<{ label: string; text: string }>;
   extractionConfidence?: number;

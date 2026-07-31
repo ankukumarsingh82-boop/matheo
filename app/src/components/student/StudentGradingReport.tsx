@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import CorrectorMathText from '../CorrectorMathText';
+import { sortByQuestionNumber } from '../../lib/grading/compare-question-numbers';
 import type { StudentGradingResult } from '../../lib/queries';
 
 type Report = NonNullable<StudentGradingResult['report']>;
@@ -265,7 +266,7 @@ export default function StudentGradingReport({
       </div>
 
       <div className="candidate-items">
-        {report.items.map((item) => (
+        {sortByQuestionNumber(report.items).map((item) => (
           <ResultCard item={item} key={item.questionNumber} />
         ))}
       </div>

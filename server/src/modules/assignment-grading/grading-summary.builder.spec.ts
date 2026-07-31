@@ -1,4 +1,5 @@
 import {
+  buildGradingSummary,
   buildRichStudentReportFromGrades,
   type StudentGradingReport,
 } from './grading-summary.builder';
@@ -41,7 +42,6 @@ describe('buildRichStudentReportFromGrades', () => {
         confidence: 0.9,
         marking: {
           overallFeedback: 'Sign error',
-          // modelSolution intentionally missing (post-capture wipe)
         },
       },
     ]);
@@ -93,5 +93,125 @@ describe('buildRichStudentReportFromGrades', () => {
     ]);
 
     expect(report!.items[0].modelSolution?.steps[0].text).toBe('fresh');
+  });
+
+  it('orders grade items numerically so 2 comes before 10', () => {
+    const report = buildRichStudentReportFromGrades(null, [
+      {
+        questionNumber: '1',
+        prompt: 'Q1',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+      },
+      {
+        questionNumber: '10',
+        prompt: 'Q10',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+      },
+      {
+        questionNumber: '2',
+        prompt: 'Q2',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+      },
+    ]);
+
+    expect(report!.items.map((item) => item.questionNumber)).toEqual(['1', '2', '10']);
+  });
+
+  it('orders by worksheet position when labels are jumbled', () => {
+    const report = buildRichStudentReportFromGrades(null, [
+      {
+        questionNumber: '10',
+        prompt: 'third on paper',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+        position: 2,
+      },
+      {
+        questionNumber: '1',
+        prompt: 'first on paper',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+        position: 0,
+      },
+      {
+        questionNumber: '2',
+        prompt: 'second on paper',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+        position: 1,
+      },
+    ]);
+
+    expect(report!.items.map((item) => item.questionNumber)).toEqual(['1', '2', '10']);
+    expect(report!.items.map((item) => item.prompt)).toEqual([
+      'first on paper',
+      'second on paper',
+      'third on paper',
+    ]);
+  });
+
+  it('orders summary-only items numerically when grades are empty', () => {
+    const summary: StudentGradingReport = {
+      scoreEarned: 3,
+      scorePossible: 3,
+      scorePercent: 100,
+      letterBand: 'A',
+      verdict: 'Great',
+      improvementFocus: 'Keep it up',
+      items: [
+        { questionNumber: '10', awardedMarks: 1, maxMarks: 1, feedback: '' },
+        { questionNumber: '1', awardedMarks: 1, maxMarks: 1, feedback: '' },
+        { questionNumber: '2', awardedMarks: 1, maxMarks: 1, feedback: '' },
+      ],
+    };
+
+    const report = buildRichStudentReportFromGrades(summary, []);
+    expect(report!.items.map((item) => item.questionNumber)).toEqual(['1', '2', '10']);
+  });
+});
+
+describe('buildGradingSummary', () => {
+  it('persists studentReport items in numeric question order', () => {
+    const { studentReport } = buildGradingSummary({
+      studentName: 'Ankit',
+      assignmentTitle: 'HW',
+      submittedAt: new Date('2026-07-31T10:00:00Z'),
+      autoRelease: true,
+      hasAnswerKey: true,
+      items: [
+        { questionNumber: '10', awardedMarks: 1, maxMarks: 1 },
+        { questionNumber: '1', awardedMarks: 1, maxMarks: 1 },
+        { questionNumber: '2', awardedMarks: 1, maxMarks: 1 },
+      ],
+    });
+
+    expect(studentReport.items.map((item) => item.questionNumber)).toEqual(['1', '2', '10']);
   });
 });

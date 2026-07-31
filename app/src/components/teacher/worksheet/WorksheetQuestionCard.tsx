@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Camera, ImagePlus, Trash2 } from 'lucide-react';
+import { Camera, ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
 import AiEditModal from './AiEditModal';
@@ -47,7 +47,13 @@ type WorksheetQuestionCardProps = {
   worksheetId: string;
   item: WorksheetQuestionItem;
   number: number;
+  /** Body/options editable (global header Edit or this card’s per-question Edit). */
   isEditing: boolean;
+  /** Header Edit mode — shows ↑↓ reorder. */
+  globalEditing: boolean;
+  /** DRAFT | READY — show Edit / Trash / card Save·Cancel. */
+  canMutate: boolean;
+  saving?: boolean;
   showPassage?: boolean;
   pageAssets?: WorksheetPageAsset[];
   onChange: (patch: Partial<WorksheetQuestionSnapshot>) => void;
@@ -56,6 +62,10 @@ type WorksheetQuestionCardProps = {
   onMoveDown: () => void;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  onStartEdit?: () => void;
+  onSaveEdit?: () => void;
+  onCancelEdit?: () => void;
+  onRemove?: () => void;
 };
 
 function metaFromQuestionPayload(meta: Record<string, unknown> | null | undefined): Partial<WorksheetQuestionMeta> {
@@ -114,6 +124,9 @@ export default function WorksheetQuestionCard({
   item,
   number,
   isEditing,
+  globalEditing,
+  canMutate,
+  saving = false,
   showPassage = true,
   pageAssets = [],
   onChange,
@@ -122,6 +135,10 @@ export default function WorksheetQuestionCard({
   onMoveDown,
   canMoveUp,
   canMoveDown,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onRemove,
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
@@ -450,6 +467,7 @@ export default function WorksheetQuestionCard({
               <input
                 aria-label={`Marks for question ${number}`}
                 className="ws-question-card__marks-input"
+                disabled={!canMutate}
                 min={0}
                 onChange={(event) => {
                   const next = Number(event.target.value);
@@ -462,7 +480,7 @@ export default function WorksheetQuestionCard({
               <span className="ws-question-card__marks-bracket">]</span>
             </label>
           </p>
-          {isEditing ? (
+          {globalEditing ? (
             <div className="ws-question-card__reorder">
               <button disabled={!canMoveUp} onClick={onMoveUp} type="button">
                 ↑
@@ -620,9 +638,61 @@ export default function WorksheetQuestionCard({
               Review suggested
             </span>
           ) : null}
-          <button className="ws-ai-edit-btn" onClick={() => setAiOpen(true)} type="button">
-            <span aria-hidden>✦</span> AI Edit
-          </button>
+          <div className="ws-question-card__actions">
+            {canMutate && !isEditing && onStartEdit ? (
+              <button
+                className="teacher-upload-chip"
+                onClick={onStartEdit}
+                type="button"
+              >
+                <Pencil size={14} aria-hidden />
+                Edit
+              </button>
+            ) : null}
+            {canMutate && isEditing && !globalEditing ? (
+              <>
+                <button
+                  className="ws-btn ws-btn--primary"
+                  disabled={saving}
+                  onClick={onSaveEdit}
+                  type="button"
+                >
+                  {saving ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  className="ws-btn"
+                  disabled={saving}
+                  onClick={onCancelEdit}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : null}
+            <button className="ws-ai-edit-btn" onClick={() => setAiOpen(true)} type="button">
+              <span aria-hidden>✦</span> AI Edit
+            </button>
+            {canMutate && onRemove ? (
+              <button
+                aria-label={`Remove question ${number}`}
+                className="teacher-upload-chip teacher-upload-chip--danger"
+                disabled={saving}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Remove question ${number}? It will not be published or graded.`,
+                    )
+                  ) {
+                    onRemove();
+                  }
+                }}
+                type="button"
+              >
+                <Trash2 size={14} aria-hidden />
+                Remove
+              </button>
+            ) : null}
+          </div>
           <span className="ws-question-card__meta-type">
             {(displayOptions && displayOptions.length >= 2
               ? 'mcq'

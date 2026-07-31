@@ -369,7 +369,12 @@ export class CorrectorService {
 
   /** Publish-time figure captions for grading/admin (not shown to teachers/students). */
   async describeDiagrams(input: {
-    images: Array<{ mimeType: string; dataBase64: string; label?: string | null }>;
+    images: Array<{
+      mimeType: string;
+      dataBase64: string;
+      label?: string | null;
+      questionText?: string | null;
+    }>;
     maxRetries?: number;
   }): Promise<{
     items: Array<{

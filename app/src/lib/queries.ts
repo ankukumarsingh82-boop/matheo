@@ -642,6 +642,7 @@ type StudentClassPortalAssignment = {
     questionType: string | null;
     sectionLabel: string | null;
     options: Array<{ key: string; text: string }>;
+    subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
     diagramSvg?: string | null;
     diagramText?: string | null;
     diagrams?: Array<{

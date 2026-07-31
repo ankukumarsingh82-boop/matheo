@@ -1,6 +1,7 @@
 import {
   applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
+  isInternalChoiceBody,
   latexFragmentLooksDamaged,
   mcqBoundaryOptionsAreReliable,
   mcqOptionsLookTruncated,
@@ -10,6 +11,7 @@ import {
   stripMcqOptionsFromPrompt as stripMcqOptionsFromPromptShared,
 } from './mcq-body-parser';
 import { gateQuestionLatex } from './latex-render-gate';
+import { parseCaseStudySubQuestions } from './case-study-parts.util';
 
 export type WorksheetQuestionOption = { key: string; text: string };
 
@@ -152,6 +154,8 @@ export function isMcqQuestionType(questionType?: string | null, kind?: string | 
 }
 
 export function extractMcqOptionsFromBody(body: string): WorksheetQuestionOption[] {
+  if (isInternalChoiceBody(body)) return [];
+
   const assertionReason = applyAssertionReasonOptions(body);
   if (assertionReason) return assertionReason.options;
 
@@ -228,6 +232,10 @@ export function normalizeQuestionOptionsForStorage(
   questionType?: string | null,
   kind?: string | null,
 ): { prompt: string; options: { choices: WorksheetQuestionOption[] } | null } {
+  if (isInternalChoiceBody(prompt)) {
+    return { prompt, options: null };
+  }
+
   const assertionReason = applyAssertionReasonOptions(prompt);
   if (assertionReason) {
     return {
@@ -327,6 +335,7 @@ export function mapStudentAssignmentQuestion(
   questionType: string | null;
   sectionLabel: string | null;
   options: WorksheetQuestionOption[];
+  subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
   diagramSvg: string | null;
   /** Always null for students — captions are grading/admin only. */
   diagramText: string | null;
@@ -360,7 +369,22 @@ export function mapStudentAssignmentQuestion(
     options.length && isMcqQuestionType(questionType, question.kind)
       ? stripMcqOptionsFromPrompt(question.prompt, options)
       : question.prompt;
-  const prompt = stripFigTokensForDisplay(rawPrompt);
+  const passage =
+    typeof meta.passage === 'string' && meta.passage.trim()
+      ? meta.passage.trim()
+      : null;
+  const caseStudyParts = parseCaseStudySubQuestions(meta.subQuestions);
+  const prompt = stripFigTokensForDisplay(
+    questionType === 'case_study' && passage ? passage : rawPrompt,
+  );
+  const subParts =
+    questionType === 'case_study' && caseStudyParts.length
+      ? caseStudyParts.map((part) => ({
+          body: stripFigTokensForDisplay(part.body),
+          questionNumber: part.questionNumber,
+          marks: part.marks,
+        }))
+      : undefined;
   const diagramSvg =
     typeof meta.diagramSvg === 'string' && meta.diagramSvg.trim()
       ? meta.diagramSvg
@@ -415,6 +439,7 @@ export function mapStudentAssignmentQuestion(
     questionType,
     sectionLabel,
     options,
+    ...(subParts?.length ? { subParts } : {}),
     diagramSvg,
     diagramText: null,
     diagramImageUrls,

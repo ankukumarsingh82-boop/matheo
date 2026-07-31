@@ -3,10 +3,12 @@ import {
   applyAssertionReasonOptions,
   extractMcqOptionsByLabelBoundaries,
   isAssertionReasonBody,
+  isInternalChoiceBody,
   isMcqBody,
   parseMcqBody,
   sanitizeMcqFragment,
   stripLeadingQuestionNumber,
+  stripMcqOptionsFromPrompt,
 } from './mcq-body-parser';
 
 describe('mcq-body-parser', () => {
@@ -224,5 +226,59 @@ describe('mcq-body-parser', () => {
     const body = 'Pick one (a) 1 \\qquad (b) 0 \\qquad (c) x^2 \\qquad (d) 1';
     expect(isAssertionReasonBody(body)).toBe(false);
     expect(parseMcqBody(body)?.options?.[0]).toEqual({ key: 'A', text: '1' });
+  });
+
+  it('keeps LCM (a, b, c) inside the stem when parsing paren options', () => {
+    const body =
+      'If a = 2^2×3, b = 2×3×5, c = 2^2×3×7 and LCM (a, b, c) = 3780, then x is equal to (A) 1 (B) 2 (C) 3 (D) 0';
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.stem).toContain('LCM (a, b, c) = 3780');
+    expect(parsed!.stem).toContain('then x is equal to');
+    expect(parsed!.stem).not.toMatch(/\(A\)|\(B\)|\(C\)|\(D\)/);
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: '1' },
+      { key: 'B', text: '2' },
+      { key: 'C', text: '3' },
+      { key: 'D', text: '0' },
+    ]);
+  });
+
+  it('stripMcqOptionsFromPrompt preserves LCM (a, b, c) in the stem', () => {
+    const body =
+      'If a = 2^2×3, b = 2×3×5, c = 2^2×3×7 and LCM (a, b, c) = 3780, then x is equal to (A) 1 (B) 2 (C) 3 (D) 0';
+    const options = [
+      { key: 'A', text: '1' },
+      { key: 'B', text: '2' },
+      { key: 'C', text: '3' },
+      { key: 'D', text: '0' },
+    ];
+    const stem = stripMcqOptionsFromPrompt(body, options);
+    expect(stem).toContain('LCM (a, b, c) = 3780');
+    expect(stem).toContain('then x is equal to');
+    expect(stem).not.toMatch(/\(A\)|\(B\)|\(C\)|\(D\)/);
+  });
+
+  it('stripMcqOptionsFromPrompt does not wipe when fewer than 2 anchored labels exist', () => {
+    const body = 'Prove that LCM (a, b, c) divides abc when a, b, c are positive integers.';
+    const stem = stripMcqOptionsFromPrompt(body, []);
+    expect(stem).toContain('LCM (a, b, c)');
+    expect(stem).toContain('positive integers');
+  });
+
+  it('rejects internal-choice (A)/OR/(B) bodies as MCQ', () => {
+    const body =
+      '(A) The A.P 8, 10, 12,....... has 60 terms. Find the sum of last 10 terms.\nOR\n(B) Find the middle term of A.P 6, 13, 20, ......., 230';
+    expect(isInternalChoiceBody(body)).toBe(true);
+    expect(parseMcqBody(body)).toBeNull();
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('OR');
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('(A)');
+  });
+
+  it('still parses genuine 4-option MCQs', () => {
+    const body =
+      'If a = 2^2×3, b = 2×3×5, c = 2^2×3×7 and LCM (a, b, c) = 3780, then x is equal to (A) 1 (B) 2 (C) 3 (D) 0';
+    expect(isInternalChoiceBody(body)).toBe(false);
+    expect(parseMcqBody(body)?.options).toHaveLength(4);
   });
 });

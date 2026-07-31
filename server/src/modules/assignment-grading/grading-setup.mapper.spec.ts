@@ -31,12 +31,83 @@ describe('grading-setup.mapper', () => {
     expect(questionNumberForWorksheetQuestion(baseQuestion)).toBe('1');
   });
 
+  it('prefers metadata.originalQuestionNumber over position', () => {
+    expect(
+      questionNumberForWorksheetQuestion({
+        ...baseQuestion,
+        position: 5,
+        questionRef: null,
+        metadata: { originalQuestionNumber: '22' },
+      }),
+    ).toBe('22');
+    expect(
+      questionNumberForWorksheetQuestion({
+        ...baseQuestion,
+        position: 5,
+        questionRef: null,
+        metadata: { originalQuestionNumber: 21 },
+      }),
+    ).toBe('21');
+  });
+
+  it('dedupes duplicate paper numbers at setup build', () => {
+    const a = {
+      ...baseQuestion,
+      id: 'q-a',
+      position: 0,
+      metadata: { originalQuestionNumber: '21' },
+    };
+    const b = {
+      ...baseQuestion,
+      id: 'q-b',
+      position: 1,
+      prompt: 'Other',
+      metadata: { originalQuestionNumber: '21' },
+    };
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      [a, b],
+      new Map([
+        [a.id, 2],
+        [b.id, 2],
+      ]),
+    );
+    const numbers = setup.questions.map((question) => question.questionNumber);
+    expect(numbers).toEqual(['21', '2']);
+    expect(new Set(numbers).size).toBe(2);
+  });
+
   it('builds corrector setup from worksheet questions', () => {
     const marks = new Map([[baseQuestion.id, 1]]);
     const setup = buildGradingSetupFromWorksheetQuestions([baseQuestion], marks);
     expect(setup.questions).toHaveLength(1);
     expect(setup.marks[0]).toEqual({ questionNumber: '1', maxMarks: 1 });
     expect(setup.questions[0].question).toBe('What is 2+2?');
+  });
+
+  it('appends MCQ options to the grading-setup question text', () => {
+    const mcq = {
+      ...baseQuestion,
+      id: 'q-mcq',
+      prompt:
+        'Given below is the picture of the Olympic rings. Total area of all the dotted regions is',
+      options: {
+        choices: [
+          { key: 'A', text: '4[π/12 - √3/4] cm^2' },
+          { key: 'B', text: '[π/6 - √3/4] cm^2' },
+          { key: 'C', text: '4[π/6 - √3/4] cm^2' },
+          { key: 'D', text: '8[π/6 - √3/4] cm^2' },
+        ],
+      },
+      metadata: { originalQuestionNumber: '7', questionType: 'mcq' },
+    };
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      [mcq],
+      new Map([[mcq.id, 1]]),
+    );
+    expect(setup.questions[0].questionNumber).toBe('7');
+    expect(setup.questions[0].question).toContain('dotted regions is');
+    expect(setup.questions[0].question).toContain('(A) 4[π/12 - √3/4] cm^2');
+    expect(setup.questions[0].question).toContain('(D) 8[π/6 - √3/4] cm^2');
   });
 
   it('detects exam header prompts', () => {
@@ -73,13 +144,14 @@ describe('grading-setup.mapper', () => {
     });
   });
 
-  it('filters headers and renumbers gradable questions', () => {
+  it('filters headers and keeps surviving paper numbers', () => {
     const header = {
       ...baseQuestion,
       id: 'q-header',
       position: 0,
       prompt: 'INNOVATION MATHEMATICS\nTest (Differentiation) MM: 35',
       marks: 5,
+      metadata: { originalQuestionNumber: '1' },
     };
     const math = {
       ...baseQuestion,
@@ -87,6 +159,7 @@ describe('grading-setup.mapper', () => {
       position: 1,
       prompt: 'If x = a cos^3 t, find dy/dx',
       marks: 5,
+      metadata: { originalQuestionNumber: '2' },
     };
     const marks = new Map([
       [header.id, 5],
@@ -94,10 +167,10 @@ describe('grading-setup.mapper', () => {
     ]);
     const setup = buildGradingSetupFromWorksheetQuestions([header, math], marks);
     expect(setup.questions).toHaveLength(1);
-    expect(setup.questions[0].questionNumber).toBe('1');
+    expect(setup.questions[0].questionNumber).toBe('2');
     expect(setup.questions[0].question).toContain('cos^3');
 
-    const { questionNumberMap } = sanitizeGradingSetup({
+    const { questionNumberMap, setup: sanitized } = sanitizeGradingSetup({
       questions: [
         { questionNumber: '1', questionLabel: 'Q1', question: header.prompt, confidence: 1 },
         { questionNumber: '2', questionLabel: 'Q2', question: math.prompt, confidence: 1 },
@@ -107,7 +180,10 @@ describe('grading-setup.mapper', () => {
         { questionNumber: '2', maxMarks: 5 },
       ],
     });
-    expect(questionNumberMap.get('1')).toBe('2');
+    expect(sanitized.questions).toHaveLength(1);
+    expect(sanitized.questions[0].questionNumber).toBe('2');
+    expect(questionNumberMap.get('2')).toBe('2');
+    expect(questionNumberMap.has('1')).toBe(false);
   });
 
   it('filters exam header bodies from extracted worksheet questions', () => {
@@ -122,7 +198,7 @@ describe('grading-setup.mapper', () => {
       },
     ]);
     expect(filtered).toHaveLength(1);
-    expect(filtered[0].questionNumber).toBe('1');
+    expect(filtered[0].questionNumber).toBe('2');
     expect(filtered[0].body).toContain('cos^3');
   });
 });

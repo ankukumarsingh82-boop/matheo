@@ -130,6 +130,113 @@ describe('AssignmentGradingService', () => {
     expect(gradeCreate.data.marking.evidence).toBeDefined();
   });
 
+  it('strips null bytes from grade create and summary payloads before persist', async () => {
+    const updateMock = jest.fn().mockResolvedValue({});
+    const gradeCreate = jest.fn().mockResolvedValue({});
+    const prisma = {
+      assignmentSubmission: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingArtifacts?: boolean } }) => {
+          if (args?.select?.gradingArtifacts) {
+            return { gradingArtifacts: null };
+          }
+          return {
+            id: 'sub-nul',
+            studentId: 'student-1',
+            submittedAt: new Date('2026-07-08T10:00:00Z'),
+            student: { id: 'student-1', name: 'Ankit' },
+            answerCopies: [{
+              blobKey: 'student-submissions/test.pdf',
+              fileUrl: '/uploads/student-submissions/test.pdf',
+              fileName: 'test.pdf',
+              mimeType: 'application/pdf',
+            }],
+            assignment: {
+              title: 'Algebra HW',
+              gradingEnabled: true,
+              autoReleaseGrades: false,
+              gradingSetup: { questions: [] },
+              classRoom: { gradeLevel: 'CLASS_8' },
+              worksheetDraft: { questions: [], chapterLabel: 'Linear Equations' },
+            },
+          };
+        }),
+        update: updateMock,
+      },
+      assignmentQuestionGrade: {
+        deleteMany: jest.fn().mockResolvedValue({}),
+        create: gradeCreate,
+      },
+      $transaction: jest.fn(async (callback: (tx: typeof prisma) => Promise<void>) => callback(prisma)),
+    } as unknown as PrismaService;
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: StorageService,
+          useValue: {
+            resolveKey: jest.fn((key: string) => key),
+            read: jest.fn().mockResolvedValue({
+              buffer: Buffer.from('pdf'),
+              key: 'student-submissions/test.pdf',
+              contentType: 'application/pdf',
+            }),
+          },
+        },
+        {
+          provide: CorrectorService,
+          useValue: {
+            markCandidate: jest.fn().mockResolvedValue({
+              totalAwarded: 1,
+              totalPossible: 1,
+              items: [{
+                questionNumber: '1',
+                question: 'Solve\u0000 x + 2 = 5',
+                extracted: {
+                  studentAnswer: '3\u0000',
+                  studentWork: 'x = 3\u0000',
+                  hasStudentWork: true,
+                  extractionConfidence: 0.9,
+                },
+                marking: {
+                  awardedMarks: 1,
+                  totalMarks: 1,
+                  markingRationale: 'OK\u0000',
+                  overallFeedback: 'Good',
+                  strengths: [],
+                  conceptualWeaknesses: [],
+                  improvementFocus: '',
+                },
+              }],
+            }),
+          },
+        },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    await moduleRef.get(AssignmentGradingService).gradeSubmission({
+      submissionId: 'sub-nul',
+      assignmentId: 'assignment-1',
+      studentId: 'student-1',
+    });
+
+    const createData = gradeCreate.mock.calls[0]?.[0]?.data;
+    expect(createData.prompt).toBe('Solve x + 2 = 5');
+    expect(createData.extractedAnswer).toBe('3');
+    expect(createData.studentWork).toBe('x = 3');
+    expect(createData.marking.markingRationale).toBe('OK');
+    expect(JSON.stringify(createData)).not.toContain('\u0000');
+
+    const completedUpdate = updateMock.mock.calls.find(
+      (call: [{ data?: { gradingStatus?: string } }]) =>
+        call[0]?.data?.gradingStatus === AssignmentGradingStatus.COMPLETED,
+    )?.[0];
+    expect(JSON.stringify(completedUpdate.data.gradingSummary)).not.toContain('\u0000');
+    expect(JSON.stringify(completedUpdate.data.studentReport)).not.toContain('\u0000');
+  });
+
   it('retries incomplete solve and marks solutionsStatus ready', async () => {
     const question = {
       id: 'wq1',

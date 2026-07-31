@@ -84,3 +84,21 @@ export interface WorksheetDocument {
 export function displayQuestionContent(item: WorksheetQuestionItem): WorksheetQuestionSnapshot {
   return item.editedContent ?? item.originalContent;
 }
+
+/** Drop a question from the document, renumber orders, and remove empty sections. */
+export function removeQuestionFromDocument(
+  doc: WorksheetDocument,
+  sectionIndex: number,
+  questionIndex: number,
+): WorksheetDocument {
+  const sections = doc.sections
+    .map((section, index) => {
+      if (index !== sectionIndex) return section;
+      const questions = section.questions
+        .filter((_, qIndex) => qIndex !== questionIndex)
+        .map((question, order) => ({ ...question, order }));
+      return { ...section, questions };
+    })
+    .filter((section) => section.questions.length > 0);
+  return { ...doc, sections };
+}

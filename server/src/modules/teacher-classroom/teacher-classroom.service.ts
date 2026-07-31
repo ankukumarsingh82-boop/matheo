@@ -1087,12 +1087,28 @@ export class TeacherClassroomService {
           const kind = question.questionType === 'mcq'
             ? WorksheetQuestionKind.MCQ
             : WorksheetQuestionKind.FREE_RESPONSE;
+          const caseStudySubs = parseCaseStudySubQuestions(question.subQuestions, {
+            maxParts: CASE_STUDY_MAX_SUBPARTS,
+          });
+          const isCaseStudy =
+            question.questionType === 'case_study' && caseStudySubs.length > 0;
+          const trimmedSubQuestions = isCaseStudy
+            ? caseStudySubs.map((part) => ({
+                body: part.body,
+                questionNumber: part.questionNumber,
+                marks: part.marks ?? null,
+                questionType: 'short_answer',
+              }))
+            : undefined;
           const normalized = normalizeQuestionOptionsForStorage(
             question.options?.length ? { choices: question.options } : null,
-            question.body,
+            isCaseStudy ? (question.passage ?? question.body) : question.body,
             question.questionType,
             kind,
           );
+          const prompt = isCaseStudy
+            ? (question.passage ?? question.body)
+            : normalized.prompt;
 
           const diagramImageUrls: string[] = [];
           const diagramsMeta: Array<Record<string, unknown>> = [];
@@ -1166,20 +1182,25 @@ export class TeacherClassroomService {
             position: index,
             kind,
             questionRef: null,
-            prompt: normalized.prompt,
+            prompt,
             answer: null,
             marks: question.marks ?? null,
             options: this.jsonValue(normalized.options),
-            solution: Prisma.JsonNull,
+            solution: isCaseStudy
+              ? this.jsonValue({ subParts: trimmedSubQuestions })
+              : Prisma.JsonNull,
             sourceLabel: primaryUpload?.fileName ?? null,
             metadata: this.jsonValue({
               sectionId: question.sectionId,
-              questionType: question.questionType,
+              questionType: isCaseStudy ? 'case_study' : question.questionType,
               extracted: true,
               extractionConfidence: question.extractionConfidence ?? null,
               originalQuestionNumber:
                 question.originalQuestionNumber ?? question.questionNumber ?? null,
-              passage: question.passage ?? null,
+              passage: isCaseStudy
+                ? (question.passage ?? question.body)
+                : (question.passage ?? null),
+              subQuestions: isCaseStudy ? trimmedSubQuestions : undefined,
               orBranches: question.orBranches?.length === 2 ? question.orBranches : null,
               validationIssues: question.validationIssues ?? null,
               needsDiagram: false,
@@ -1686,7 +1707,7 @@ export class TeacherClassroomService {
       include: {
         student: { select: { id: true, name: true, email: true, gradeLevel: true } },
         answerCopies: { select: this.answerCopySelect },
-        questionGrades: { orderBy: { questionNumber: 'asc' } },
+        questionGrades: { orderBy: { worksheetQuestion: { position: 'asc' } } },
       },
     });
   }
@@ -1699,7 +1720,7 @@ export class TeacherClassroomService {
       include: {
         student: { select: { id: true, name: true, email: true } },
         answerCopies: { select: this.answerCopySelect },
-        questionGrades: { orderBy: { questionNumber: 'asc' } },
+        questionGrades: { orderBy: { worksheetQuestion: { position: 'asc' } } },
       },
     });
 
@@ -1791,7 +1812,7 @@ export class TeacherClassroomService {
       include: {
         assignment: { select: { classId: true, title: true, totalMarks: true } },
         questionGrades: {
-          orderBy: { questionNumber: 'asc' },
+          orderBy: { worksheetQuestion: { position: 'asc' } },
           select: {
             questionNumber: true,
             prompt: true,
@@ -1801,6 +1822,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
+            worksheetQuestion: { select: { position: true } },
           },
         },
       },
@@ -1838,7 +1860,13 @@ export class TeacherClassroomService {
     }
 
     const summary = submission.studentReport as StudentGradingReport | null;
-    const report = buildRichStudentReportFromGrades(summary, submission.questionGrades);
+    const report = buildRichStudentReportFromGrades(
+      summary,
+      submission.questionGrades.map((grade) => ({
+        ...grade,
+        position: grade.worksheetQuestion?.position ?? null,
+      })),
+    );
 
     return {
       assignmentTitle: submission.assignment.title,
@@ -1973,7 +2001,7 @@ export class TeacherClassroomService {
         assignment: { select: { classId: true, title: true, totalMarks: true, autoReleaseGrades: true } },
         answerCopies: { select: this.answerCopySelect },
         questionGrades: {
-          orderBy: { questionNumber: 'asc' },
+          orderBy: { worksheetQuestion: { position: 'asc' } },
           select: {
             questionNumber: true,
             prompt: true,
@@ -1983,6 +2011,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
+            worksheetQuestion: { select: { position: true } },
           },
         },
       },
@@ -1993,7 +2022,13 @@ export class TeacherClassroomService {
 
     const summary = submission.gradingSummary as GradingSummary | null;
     const studentSummary = submission.studentReport as StudentGradingReport | null;
-    const report = buildRichStudentReportFromGrades(studentSummary, submission.questionGrades);
+    const report = buildRichStudentReportFromGrades(
+      studentSummary,
+      submission.questionGrades.map((grade) => ({
+        ...grade,
+        position: grade.worksheetQuestion?.position ?? null,
+      })),
+    );
 
     return {
       assignmentTitle: submission.assignment.title,

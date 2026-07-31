@@ -1,4 +1,5 @@
 import type { StudentGradingResult } from '../lib/queries';
+import { sortByQuestionNumber } from '../lib/grading/compare-question-numbers';
 import type { CandidateMarkResult } from '../types/wizard';
 
 export function toCandidateMarkResult(
@@ -13,7 +14,7 @@ export function toCandidateMarkResult(
     candidateName: studentName,
     totalAwarded: data.marksScored ?? data.report.scoreEarned,
     totalPossible: data.maxMarks ?? data.report.scorePossible,
-    items: data.report.items.map((item, index) => ({
+    items: sortByQuestionNumber(data.report.items).map((item, index) => ({
       index,
       questionNumber: item.questionNumber,
       question: item.prompt ?? `Question ${item.questionNumber}`,

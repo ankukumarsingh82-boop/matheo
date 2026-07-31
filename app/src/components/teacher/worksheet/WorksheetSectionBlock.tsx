@@ -14,12 +14,19 @@ type WorksheetSectionBlockProps = {
   worksheetId: string;
   section: WorksheetSection;
   startQuestionNumber: number;
-  isEditing: boolean;
+  globalEditing: boolean;
+  canMutate: boolean;
+  editingQuestionId: string | null;
+  saving?: boolean;
   pageAssets?: WorksheetPageAsset[];
   onSectionChange: (patch: Partial<WorksheetSection>) => void;
   onQuestionChange: (questionIndex: number, patch: Partial<WorksheetQuestionSnapshot>) => void;
   onAiAccept: (questionIndex: number, suggested: WorksheetQuestionSnapshot) => void;
   onReorder: (from: number, to: number) => void;
+  onStartEditQuestion: (questionId: string) => void;
+  onSaveEditQuestion: () => void;
+  onCancelEditQuestion: () => void;
+  onRemoveQuestion: (questionIndex: number) => void;
 };
 
 function caseStudyParentNumber(originalQuestionNumber?: string): string | null {
@@ -33,12 +40,19 @@ export default function WorksheetSectionBlock({
   worksheetId,
   section,
   startQuestionNumber,
-  isEditing,
+  globalEditing,
+  canMutate,
+  editingQuestionId,
+  saving = false,
   pageAssets = [],
   onSectionChange,
   onQuestionChange,
   onAiAccept,
   onReorder,
+  onStartEditQuestion,
+  onSaveEditQuestion,
+  onCancelEditQuestion,
+  onRemoveQuestion,
 }: WorksheetSectionBlockProps) {
   const total = sectionTotalMarks(section);
   const count = section.questions.length;
@@ -48,7 +62,7 @@ export default function WorksheetSectionBlock({
 
   return (
     <section className="ws-section">
-      {isEditing ? (
+      {globalEditing ? (
         <input
           className="ws-section__title-input"
           value={section.label}
@@ -76,7 +90,12 @@ export default function WorksheetSectionBlock({
           const showCaseStudyHeader =
             !!content.meta.passage &&
             !!parentNumber &&
-            parentNumber !== previousParent;
+            parentNumber !== previousParent &&
+            !(
+              content.questionType === 'case_study' &&
+              (content.subParts?.length ?? 0) > 0
+            );
+          const isEditing = globalEditing || question.id === editingQuestionId;
 
           return (
             <div
@@ -89,16 +108,22 @@ export default function WorksheetSectionBlock({
               <WorksheetQuestionCard
                 canMoveDown={questionIndex < section.questions.length - 1}
                 canMoveUp={questionIndex > 0}
+                canMutate={canMutate}
                 classId={classId}
+                globalEditing={globalEditing}
                 isEditing={isEditing}
                 item={question}
-                key={question.id}
                 number={startQuestionNumber + questionIndex}
                 onAiAccept={(suggested) => onAiAccept(questionIndex, suggested)}
+                onCancelEdit={onCancelEditQuestion}
                 onChange={(patch) => onQuestionChange(questionIndex, patch)}
                 onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
                 onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
+                onRemove={() => onRemoveQuestion(questionIndex)}
+                onSaveEdit={onSaveEditQuestion}
+                onStartEdit={() => onStartEditQuestion(question.id)}
                 pageAssets={pageAssets}
+                saving={saving}
                 showPassage={showPassage}
                 worksheetId={worksheetId}
               />

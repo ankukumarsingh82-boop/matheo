@@ -75,7 +75,13 @@ def test_extract_answers_runs_batches_concurrently(monkeypatch):
     in_flight = 0
     max_in_flight = 0
 
-    async def fake_once(ocr, batch, student_answer_override=None, slice_hints=None):
+    async def fake_once(
+        ocr,
+        batch,
+        student_answer_override=None,
+        slice_hints=None,
+        extra_instructions=None,
+    ):
         nonlocal in_flight, max_in_flight
         in_flight += 1
         max_in_flight = max(max_in_flight, in_flight)
