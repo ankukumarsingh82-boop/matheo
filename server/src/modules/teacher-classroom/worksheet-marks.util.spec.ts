@@ -1,5 +1,6 @@
-import { WorksheetQuestionKind } from '@prisma/client';
+import { WorksheetQuestionKind, type WorksheetQuestion } from '@prisma/client';
 import { defaultMarksForQuestionKind, defaultMarksForQuestionType, resolveQuestionMarks } from './worksheet-marks.util';
+import { suggestedMarksForPublish } from './worksheet-publish.util';
 
 describe('worksheet-marks.util', () => {
   it('defaults every question kind to 5 marks', () => {
@@ -12,39 +13,81 @@ describe('worksheet-marks.util', () => {
     expect(defaultMarksForQuestionType('short')).toBe(5);
   });
 
-  it('preserves quick-generate marks when requested', () => {
+  it('prefers stored marks when present', () => {
     expect(
       resolveQuestionMarks({
         kind: WorksheetQuestionKind.MCQ,
         marks: 2,
-        preserveExisting: true,
       }),
     ).toBe(2);
-  });
-
-  it('ignores stored marks for upload/build and applies 5-mark defaults', () => {
-    expect(
-      resolveQuestionMarks({
-        kind: WorksheetQuestionKind.MCQ,
-        marks: 1,
-        preserveExisting: false,
-      }),
-    ).toBe(5);
     expect(
       resolveQuestionMarks({
         kind: WorksheetQuestionKind.FREE_RESPONSE,
-        marks: 2,
+        marks: 3,
         questionType: 'short',
       }),
-    ).toBe(5);
+    ).toBe(3);
   });
 
-  it('applies kind defaults when marks missing', () => {
+  it('applies kind/type defaults when marks missing', () => {
     expect(
       resolveQuestionMarks({
         kind: WorksheetQuestionKind.MCQ,
         marks: null,
       }),
     ).toBe(5);
+    expect(
+      resolveQuestionMarks({
+        kind: WorksheetQuestionKind.FREE_RESPONSE,
+        marks: null,
+        questionType: 'short',
+      }),
+    ).toBe(5);
+  });
+});
+
+describe('suggestedMarksForPublish', () => {
+  const baseQuestion = {
+    id: 'q1',
+    worksheetDraftId: 'w1',
+    position: 0,
+    kind: WorksheetQuestionKind.FREE_RESPONSE,
+    questionRef: null,
+    prompt: 'Solve',
+    answer: null,
+    marks: null,
+    options: null,
+    solution: null,
+    sourceLabel: null,
+    metadata: { questionType: 'short' },
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as WorksheetQuestion;
+
+  it('uses edited marks for uploaded worksheets', () => {
+    expect(
+      suggestedMarksForPublish(
+        { metadata: { mode: 'upload' } },
+        { ...baseQuestion, marks: 3 },
+      ),
+    ).toBe(3);
+  });
+
+  it('falls back to 5 when marks are missing', () => {
+    expect(
+      suggestedMarksForPublish(
+        { metadata: { mode: 'upload' } },
+        { ...baseQuestion, marks: null },
+      ),
+    ).toBe(5);
+  });
+
+  it('still preserves quick-generate marks', () => {
+    expect(
+      suggestedMarksForPublish(
+        { metadata: { mode: 'quick' } },
+        { ...baseQuestion, marks: 1 },
+      ),
+    ).toBe(1);
   });
 });

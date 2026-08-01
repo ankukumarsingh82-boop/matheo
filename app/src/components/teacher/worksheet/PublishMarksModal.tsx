@@ -40,8 +40,11 @@ export default function PublishMarksModal({
     setDueAt('');
   }, [prep.data]);
 
+  const resolvePublishMarks = (question: WorksheetPublishPrep['questions'][number]) =>
+    question.marks ?? question.suggestedMarks;
+
   const totalMarks = useMemo(
-    () => (prep.data?.questions ?? []).reduce((sum, question) => sum + question.suggestedMarks, 0),
+    () => (prep.data?.questions ?? []).reduce((sum, question) => sum + resolvePublishMarks(question), 0),
     [prep.data],
   );
 
@@ -51,7 +54,7 @@ export default function PublishMarksModal({
       return publishWorksheetWithMarks(classId, worksheetId, {
         marks: prep.data.questions.map((question) => ({
           worksheetQuestionId: question.id,
-          maxMarks: question.suggestedMarks,
+          maxMarks: resolvePublishMarks(question),
         })),
         autoReleaseGrades,
         dueAt: dueAt || undefined,

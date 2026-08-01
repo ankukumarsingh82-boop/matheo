@@ -1659,7 +1659,7 @@ export class TeacherClassroomService {
     return this.publishWorksheetWithMarks(userId, classId, worksheetId, {
       marks: prep.questions.map((question) => ({
         worksheetQuestionId: question.id,
-        maxMarks: question.suggestedMarks,
+        maxMarks: question.marks ?? question.suggestedMarks,
       })),
       autoReleaseGrades: false,
     });

@@ -12,10 +12,10 @@ export function resolveQuestionMarks(input: {
   kind: WorksheetQuestionKind;
   marks?: number | null;
   questionType?: string | null;
-  /** When true (quick-generate), keep section/slot marks. Upload/build always use defaults. */
+  /** @deprecated Prefer stored marks whenever present; kept for call-site compatibility. */
   preserveExisting?: boolean;
 }): number {
-  if (input.preserveExisting && typeof input.marks === 'number' && input.marks > 0) {
+  if (typeof input.marks === 'number' && input.marks > 0) {
     return input.marks;
   }
   if (input.questionType) {

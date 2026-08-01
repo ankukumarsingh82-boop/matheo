@@ -13,14 +13,12 @@ function questionTypeFromMetadata(metadata: unknown): string | null {
 }
 
 export function suggestedMarksForPublish(
-  worksheet: Pick<WorksheetDraft, 'metadata'>,
+  _worksheet: Pick<WorksheetDraft, 'metadata'>,
   question: WorksheetQuestion,
 ): number {
-  const preserveExisting = isQuickGenerateWorksheet(worksheet.metadata);
   return resolveQuestionMarks({
     kind: question.kind,
     marks: question.marks,
     questionType: questionTypeFromMetadata(question.metadata),
-    preserveExisting,
   });
 }
