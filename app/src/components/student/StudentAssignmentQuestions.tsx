@@ -2,6 +2,7 @@ import MathText from '../MathText';
 import DiagramSvg from '../worksheet/DiagramSvg';
 import AuthBlobImage from '../AuthBlobImage';
 import { parseWorksheetQuestionOptions } from '../../lib/worksheet/parse-question-options';
+import '../../styles/worksheet-ui.css';
 
 export type StudentAssignmentQuestion = {
   position: number;

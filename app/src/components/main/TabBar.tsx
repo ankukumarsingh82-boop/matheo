@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Bot, Calculator, Home, Library, Plus, Search, Settings, Users } from 'lucide-react';
+import { BarChart3, Bot, Home, Library, Search, Settings, Users } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { SupportMenu } from '@/components/support/SupportMenu';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-type TabId = 'home' | 'classes' | 'solve' | 'corrector' | 'notes' | 'mocks';
+type TabId = 'home' | 'classes' | 'corrector' | 'notes' | 'mocks';
 type TabBarVariant = 'studio' | 'dashboard';
 const GENERATED_ASSESSMENT_STORAGE_KEY = 'mathema.generated-assessment';
 
@@ -19,7 +18,6 @@ const baseTabs: Array<{
   icon: typeof Home;
 }> = [
   { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
-  { id: 'solve', label: 'Solver', hint: 'Solve', path: '/app/solve', icon: Calculator },
   { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
   { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
   { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
@@ -72,11 +70,10 @@ export function TabBar({
 
   const active: TabId =
     location.pathname.startsWith('/app/classes') ? 'classes'
-      : location.pathname.startsWith('/app/solve') || location.pathname.startsWith('/app/helper') ? 'solve'
-        : location.pathname.startsWith('/app/corrector') ? 'corrector'
-          : location.pathname.startsWith('/app/notes') ? 'notes'
-            : location.pathname.startsWith('/app/mocks') ? 'mocks'
-              : 'home';
+      : location.pathname.startsWith('/app/corrector') ? 'corrector'
+        : location.pathname.startsWith('/app/notes') ? 'notes'
+          : location.pathname.startsWith('/app/mocks') ? 'mocks'
+            : 'home';
   const isSettingsRoute = location.pathname.startsWith('/app/me');
 
   if (variant === 'dashboard') {
@@ -159,13 +156,6 @@ export function TabBar({
                 </button>
               );
             })}
-          </div>
-
-          <div className="stitch-classic-rail__cta-wrap">
-            <Button className="stitch-classic-rail__cta" onClick={() => navigate('/app/solve')} variant="default">
-              <Plus size={16} />
-              New Problem
-            </Button>
           </div>
 
           <div className="stitch-classic-rail__footer">

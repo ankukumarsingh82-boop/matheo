@@ -13,7 +13,6 @@ import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPape
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
 import { AssessmentPlayScreen } from '../components/main/AssessmentPlayScreen';
 import { AssessmentResultScreen } from '../components/main/AssessmentResultScreen';
-import { MathHelperScreen } from '../components/main/MathHelperScreen';
 import { MeScreen } from '../components/main/MeScreen';
 import { MockExamPlayScreen } from '../components/main/MockExamPlayScreen';
 import { MockResultDetailScreen } from '../components/main/MockResultDetailScreen';
@@ -112,22 +111,8 @@ export default function MainAppPage() {
                   </StudentOnlyRedirect>
                 )}
               />
-              <Route
-                path="solve"
-                element={(
-                  <StudentOnlyRedirect>
-                    <MathHelperScreen />
-                  </StudentOnlyRedirect>
-                )}
-              />
-              <Route
-                path="helper"
-                element={(
-                  <StudentOnlyRedirect>
-                    <MathHelperScreen />
-                  </StudentOnlyRedirect>
-                )}
-              />
+              <Route path="solve" element={<Navigate to="/app" replace />} />
+              <Route path="helper" element={<Navigate to="/app" replace />} />
               <Route
                 path="mocks/play/:resultId"
                 element={(

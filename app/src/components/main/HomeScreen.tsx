@@ -6,7 +6,6 @@ import {
   Clock3,
   Flame,
   Library,
-  PenSquare,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -37,13 +36,6 @@ export function HomeScreen() {
   const spotlightClass = classPreview[0] ?? null;
 
   const launchTiles = [
-    {
-      key: 'drop-question',
-      title: 'Drop a question',
-      subtitle: 'Get unstuck quickly',
-      icon: PenSquare,
-      action: () => navigate('/app/solve'),
-    },
     {
       key: 'corrector',
       title: 'AI Corrector',

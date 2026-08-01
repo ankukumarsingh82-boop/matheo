@@ -4002,11 +4002,25 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
+/* The chip is the whole tap target; the native input stays reachable for
+   assistive tech and keyboard focus but never contributes layout width. */
 .edvera-main-app .student-upload-row input[type='file'] {
-  min-width: 0;
-  max-width: 100%;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.edvera-main-app .student-upload-row:focus-within .student-upload-chip {
+  outline: 2px solid rgba(107, 78, 255, 0.55);
+  outline-offset: 2px;
 }
 
 .edvera-main-app .student-assignment-card__textarea {
@@ -5039,19 +5053,47 @@
   font-weight: 700;
 }
 
+.edvera-main-app .student-assignment-questions .ws-diagrams,
+.edvera-main-app .student-assignment-questions .ws-diagram {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.edvera-main-app .student-assignment-questions .ws-diagram--image,
+.edvera-main-app .student-assignment-questions .ws-diagram__svg,
+.edvera-main-app .student-assignment-questions .ws-diagram__svg svg {
+  height: auto;
+  max-height: 24rem;
+  max-width: 28rem;
+  object-fit: contain;
+  width: 100%;
+}
+
 .edvera-main-app .student-attempt-panel,
 .edvera-main-app .student-attempt-submit {
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(70, 72, 212, 0.12);
   border-radius: 24px;
+  box-sizing: border-box;
   display: grid;
   gap: 14px;
+  max-width: 100%;
+  min-width: 0;
   padding: 18px;
 }
 
 .edvera-main-app .student-attempt-submit__modes {
   display: grid;
   gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.edvera-main-app .student-attempt-resubmit {
+  display: grid;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .edvera-main-app .student-attempt-pages {
@@ -5200,6 +5242,46 @@
     padding: 10px 12px;
   }
 
+  .edvera-main-app .student-assignment-questions .ws-diagrams__item {
+    flex: 1 1 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .edvera-main-app .student-assignment-questions .ws-diagram--image,
+  .edvera-main-app .student-assignment-questions .ws-diagram__svg,
+  .edvera-main-app .student-assignment-questions .ws-diagram__svg svg {
+    max-height: 18rem;
+    max-width: 100%;
+  }
+
+  .edvera-main-app .student-upload-row {
+    display: flex;
+    width: 100%;
+  }
+
+  .edvera-main-app .student-upload-row .student-upload-chip {
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .edvera-main-app .student-attempt-panel,
+  .edvera-main-app .student-attempt-submit {
+    padding: 14px;
+  }
+
+  .edvera-main-app .student-attempt-submit__modes {
+    justify-items: stretch;
+  }
+
+  .edvera-main-app .student-attempt-submit > button,
+  .edvera-main-app .student-attempt-resubmit > button,
+  .edvera-main-app .student-attempt-submit__actions > button {
+    min-height: 44px;
+    width: 100%;
+  }
+
   .edvera-main-app .student-attempt-shell__exit {
     flex: 0 0 auto;
     padding: 8px 10px;
@@ -5275,6 +5357,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
 }
 
 .edvera-main-app .student-assignment-card__status {

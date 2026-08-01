@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, Bot, Calculator, ChevronLeft, ClipboardList, Library } from 'lucide-react';
+import { ArrowRight, BarChart3, Bot, ChevronLeft, ClipboardList, Library } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
@@ -58,13 +58,6 @@ export default function ClassDashboardPage() {
       subtitle: 'Notes, sheets, and references.',
       icon: Library,
       segment: 'notes',
-    },
-    {
-      key: 'solver',
-      title: 'Solver',
-      subtitle: 'Get unstuck on a question.',
-      icon: Calculator,
-      segment: 'solve',
     },
     {
       key: 'tests',

@@ -9,7 +9,7 @@ import ClassHomeworkAttemptPage from './ClassHomeworkAttemptPage';
 import ClassResultsPage from './ClassResultsPage';
 import { StudentLearningReflectionPage } from '../../components/student/StudentLearningReflectionPage';
 import ClassCorrectorPage from './ClassCorrectorPage';
-import ClassSolverPage, { ClassLibraryPage, ClassTestsPage } from './ClassToolPages';
+import { ClassLibraryPage, ClassTestsPage } from './ClassToolPages';
 import { GeneratedAssessmentScreen } from '../../components/main/GeneratedAssessmentScreen';
 import { AssessmentPlayScreen } from '../../components/main/AssessmentPlayScreen';
 import { AssessmentResultScreen } from '../../components/main/AssessmentResultScreen';
@@ -39,7 +39,7 @@ export function StudentClassRoutes() {
       <Route path="homework/:assignmentId/attempt" element={<ClassHomeworkAttemptPage />} />
       <Route path="homework/:assignmentId/reflection" element={<StudentLearningReflectionPage />} />
       <Route path="corrector" element={<ClassCorrectorPage />} />
-      <Route path="solve" element={<ClassSolverPage />} />
+      <Route path="solve" element={<Navigate to=".." replace />} />
       <Route path="notes" element={<ClassLibraryPage />} />
       <Route path="results" element={<ClassResultsPage />} />
       <Route path="mocks" element={<ClassTestsPage />} />
