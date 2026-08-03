@@ -316,6 +316,10 @@ async def ocr_files(
     question_stems: Sequence[dict[str, Any]] | None = None,
 ) -> tuple[list[OcrResult], OcrAggregate]:
     validate_files(files)
+    if document_type == "answer_sheet":
+        from app.answer_sheet_preprocess import prepare_answer_sheet_files_for_ocr
+
+        files = await prepare_answer_sheet_files_for_ocr(files, max_files=MAX_FILES)
     stems = list(question_stems) if question_stems is not None else None
     semaphore = asyncio.Semaphore(OCR_CONCURRENCY)
 

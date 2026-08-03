@@ -1,45 +1,104 @@
-"""Shared channel-vs-content fidelity policy for OCR, extract, and guards.
+"""Shared channel-vs-content fidelity policy for extract and guards.
 
-Channel errors = lookalike misreads of the same ink mark (clean).
+Channel errors = lookalike misreads of the same ink mark (repair).
 Content errors = distinct mathematical choices the student wrote (preserve).
+
+Aligned with the stem-grounded RAW OCR prompt; extract uses this string
+directly. OCR embeds the full policy text in its own prompt verbatim.
 """
 
 from __future__ import annotations
 
-# Interpolate into OCR / extract prompts. Examples illustrate classes; not exhaustive.
+# Interpolate into extract prompts. Examples illustrate classes; not exhaustive.
 FIDELITY_POLICY_PROMPT = """
-CHANNEL vs CONTENT FIDELITY (critical — apply this classifier everywhere):
+CHANNEL vs CONTENT FIDELITY
 
-Decision test:
-- CHANNEL error (CLEAN): same intended ink mark, misread into a lookalike token
-  (homoglyph / OCR confusion / encoding). A human looking at the page would say
-  "same mark, wrong reading."
-- CONTENT error (PRESERVE): student wrote a different mathematical choice. A human
-  would say "they wrote something else." Includes operators, relations, distinct
-  variables, wrong rewrites, and mid-solution transitions.
+Decision Test
 
-Channel examples (illustrative, not a closed list) — repair these:
-- log misread as 1og, Iog, 10g, l0g
-- q vs a, l vs 1, 0 vs O, π vs 2, 5 vs S, 8 vs B when handwriting is confusable
+CHANNEL error (repair)
 
-Content examples (illustrative, not a closed list) — NEVER clean or homogenize:
-- + vs − (e.g. a+bx vs a−bx)
-- = vs ≠, < vs >
-- sin vs cos when both are clearly written
-- x vs y or other clearly distinct variables
-- wrong algebraic rewrites (e.g. log(A/B) expanded with the wrong sign)
-- mid-solution transitions: earlier line correct, later line wrong — keep BOTH forms
+The intended handwritten mark is visually the same, but OCR misread it as a lookalike.
 
-Rules:
-1. Transition rule: if both members of an oppositional pair appear in the same
-   attempt, keep both line-locally. Do NOT rewrite earlier lines to match later ones.
-2. Stem rule: stems may disambiguate only CHANNEL ambiguity on the SAME restatement
-   line ("Given", "If …"). Never rewrite working steps to match the stem. Never force
-   later content to match the stem because earlier lines agreed with it.
-3. Uncertainty rule: if unsure channel vs content, keep the OCR literal and lower
-   confidence. Do not "fix" toward the question paper or toward a majority count.
-4. Frequency rule: token counts alone must NEVER choose a content form. Majority
-   vote is not a reason to homogenize oppositional tokens across the block.
-5. Forbidden: homogenizing oppositional tokens across lines; flipping content signs
-   or operators to match the question; inventing narrative not on the page.
+Example:
+
+log → 1og
+
+π → n
+
+0 → O
+
+5 → S
+
+Repair these.
+
+CONTENT error (preserve)
+
+The student visibly wrote something mathematically different.
+
+Examples:
+
++ instead of –
+
+= instead of ≠
+
+x instead of y
+
+sin instead of cos
+
+wrong algebra
+
+wrong simplification
+
+wrong substitution
+
+mid-solution mistakes
+
+Preserve these exactly.
+
+Never correct them.
+
+
+TRANSITION RULE
+
+If two different mathematical forms appear in different lines of the student's work, preserve both exactly where they appear.
+
+Never edit earlier lines to match later lines.
+
+Never edit later lines to match earlier lines.
+
+Every line is transcribed independently.
+
+
+UNCERTAINTY RULE
+
+When handwriting is ambiguous:
+
+1.
+Choose the interpretation most strongly supported by the visible pen strokes.
+
+2.
+Never prefer the mathematically correct interpretation.
+
+3.
+Never prefer the question stem unless the ambiguity is purely visual.
+
+4.
+Lower confidence.
+
+If uncertainty remains, preserve the closest visible reading.
+
+Never invent symbols.
+
+
+HANDWRITING CONSISTENCY
+
+If the same handwritten variable appears repeatedly with visually identical pen strokes, use a consistent reading.
+
+If two occurrences visibly differ, preserve the difference.
+
+Never force consistency because it "makes mathematical sense."
+
+Stem rule: stems may disambiguate only CHANNEL (lookalike) ambiguity on copied / restatement question text. Never rewrite working steps to match the stem.
+
+Frequency rule: token counts / majority vote must NEVER choose a content form. Do not homogenize oppositional tokens across the block.
 """.strip()

@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import io
 import logging
+import os
 
 from pypdf import PdfReader, PdfWriter
 
 from app.schemas import UploadFileMeta
 
 logger = logging.getLogger(__name__)
+
+# Match figure_recovery rasterization so OCR / crops share similar fidelity.
+PDF_RENDER_DPI = max(72, int(os.getenv("ANSWER_SHEET_PDF_DPI", "150")))
 
 
 def pdf_page_count(data: bytes) -> int:
@@ -48,4 +52,69 @@ def split_pdf_into_pages(file: UploadFileMeta) -> list[UploadFileMeta]:
         )
 
     logger.info("Split %s into %s page(s) for OCR", file.filename, len(pages))
+    return pages
+
+
+def render_pdf_pages_to_png(
+    data: bytes,
+    *,
+    filename: str = "document.pdf",
+    dpi: int = PDF_RENDER_DPI,
+) -> list[UploadFileMeta]:
+    """Rasterize every PDF page to PNG UploadFileMeta entries.
+
+    Returns an empty list if the document cannot be opened or yields no pages.
+    """
+    if not data:
+        return []
+
+    try:
+        import pypdfium2 as pdfium
+    except ImportError as exc:
+        logger.warning("pypdfium2 unavailable; cannot rasterize %s: %s", filename, exc)
+        return []
+
+    stem = filename.rsplit(".", 1)[0] if filename else "document"
+    scale = dpi / 72.0
+    pages: list[UploadFileMeta] = []
+
+    try:
+        doc = pdfium.PdfDocument(data)
+    except Exception as exc:
+        logger.warning("Could not open PDF %s for rasterize: %s", filename, exc)
+        return []
+
+    try:
+        page_count = len(doc)
+        for index in range(page_count):
+            try:
+                page = doc[index]
+                bitmap = page.render(scale=scale)
+                pil = bitmap.to_pil()
+                buf = io.BytesIO()
+                pil.save(buf, format="PNG")
+                pages.append(
+                    UploadFileMeta(
+                        filename=f"{stem}-page-{index + 1}.png",
+                        content_type="image/png",
+                        data=buf.getvalue(),
+                    )
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Failed to rasterize %s page %s: %s",
+                    filename,
+                    index + 1,
+                    exc,
+                )
+    finally:
+        doc.close()
+
+    if pages:
+        logger.info(
+            "Rasterized %s into %s PNG page(s) at %s DPI",
+            filename,
+            len(pages),
+            dpi,
+        )
     return pages

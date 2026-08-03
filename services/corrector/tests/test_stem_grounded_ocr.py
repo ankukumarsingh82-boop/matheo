@@ -12,7 +12,11 @@ def test_stem_grounded_prompt_has_anti_correction_rules():
     assert "never correct" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT.lower()
     assert "{questions_json}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "CHANNEL vs CONTENT" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
-    assert "literal transcription" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "forensic document transcription" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "[TEXT]" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "[DIAGRAM]" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "token-by-token" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "READING PROCEDURE" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "If stem and working conflict, keep the student's working version" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "rest of that block is consistent" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
 
@@ -63,6 +67,9 @@ def test_build_answer_sheet_ocr_prompt_includes_stems_excludes_solutions():
     assert "never correct" in prompt.lower()
     assert "SECRET" not in prompt
     assert "(none)" not in prompt  # stems were provided
+    assert "{questions_json}" not in prompt
+    assert "[TEXT]" in prompt
+    assert r"\frac{}{}" in prompt
 
 
 def test_build_answer_sheet_ocr_prompt_empty_stems():

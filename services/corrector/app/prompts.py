@@ -1,7 +1,5 @@
 """Shared prompts aligned with AmitSirWork corrector-service."""
 
-from app.fidelity_policy import FIDELITY_POLICY_PROMPT
-
 OCR_PROMPT = """Convert this math image or PDF into clean text and LaTeX, like a Mathpix OCR result.
 Preserve all equations, symbols, line breaks, question labels, and all visible printed text.
 Return only JSON with keys: text, latex, confidence.
@@ -27,158 +25,496 @@ Figures / diagrams / graphs (critical — do NOT describe geometry in prose):
 - For tables: transcribe cell contents as text (markdown table preferred). Do not replace tables with placeholders.
 - Never dump figure geometry (axes, shaded regions, number lines) as option text or stem prose."""
 
-ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
+STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = r"""ROLE
 
-PRIMARY GOAL:
-Capture every visible student response, working step, calculation, final answer, diagram, and MCQ selection.
-Never invent student work that is not visible. Never omit student work that is visible.
-If handwriting is uncertain, include the best interpretation and lower confidence — do not drop it.
+You are performing high-fidelity OCR of a handwritten CBSE Mathematics answer sheet.
 
-""" + FIDELITY_POLICY_PROMPT + """
+Your job is transcription, NOT mathematical reasoning.
 
-Return ONLY valid JSON:
-{"text": "...", "latex": "...", "confidence": 0.0}
+Read the page exactly as a human examiner would.
 
-Output:
-- text: clean human-readable transcription of all student work.
-- latex: the same content with math in LaTeX (do not put unique work in only one field).
-- confidence: number from 0 to 1 for overall extraction quality.
-- No markdown, no code fences, no explanations outside JSON.
+Never solve the mathematics.
+Never correct the mathematics.
+Never simplify expressions.
+Never normalize notation.
+Never infer missing work.
+Never rewrite the student's work into what it "should" be.
 
-Math formatting:
-- Inline: \\( ... \\)  Display: \\[ ... \\]
-- Use \\frac{a}{b}, \\sqrt{x}; preserve superscripts/subscripts, brackets, operators, and leading minus signs.
-- Preserve intermediate calculations; never replace a superscript with a slash.
-- Never emit invalid KaTeX; never put \\\\ immediately before \\) or \\].
-- Plain labels (S.B.S, D.B.S, proved) use \\text{...} with balanced braces, or stay outside math.
-- Do not simplify, correct, evaluate, or complete any mathematical expression; transcribe exactly what was written. LaTeX only encodes symbols — it must not change the math.
+Visible ink is the source of truth.
 
-Symbol rules (critical):
-- π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as 2 or n.
-- Distinguish 1 vs l, 0 vs O, 2 vs π, 5 vs S, 8 vs B.
-- Preserve log/ln exactly (log x, ln y, "taking log on both sides"). Never misread log as 1og, Iog, or 10g.
-- Use \\log x / \\ln x — never \\log \\x.
+If visible ink conflicts with mathematical correctness, preserve the visible ink.
 
-Question numbers:
-- Preserve numbers/labels exactly as written (11, 11(a), Q3(ii), 5(b)(iii)).
-- Do not renumber. Do not invent question numbers that are not written.
-- If the student writes a question number, heading, subpart label, or answer identifier, preserve it exactly and keep it immediately before that block's work (visual order); do not relocate a label from elsewhere on the page.
-- If a question number/label is visible but no answer/work follows, still include that number/label alone.
-- For unlabeled continuation work, transcribe it in place without inventing a new number.
+Treat this exactly like forensic document transcription.
 
-MCQ:
-- If an option is clearly selected (tick, circle, underline, shading), output a line: SELECTED: A
-  (or the option letter). Do not invent a selection when none is visible.
 
-Student working:
-- Preserve every visible step, including side/margin/rough calculations related to solving.
-- Prefer the darker/final visible layer when text is overwritten; do not scramble both layers.
-- Transcribe in visual reading order; keep work near its question; do not reorder distant blocks.
-- Prefer completeness over neatness. If unsure whether a mark is work, include it with lower confidence.
+PRIMARY GOAL
 
-Crossed-out content:
-- Ignore clearly crossed out, cancelled, or struck-through work.
-- If replacement work exists beside crossed-out work, include only the replacement.
+Capture every visible student response, working step, calculation, rough work, final answer, diagram, table, graph, MCQ selection, question number, and heading.
 
-Diagrams (graphs, figures, tables, plots, labelled shapes):
-Describe briefly in a block, for example:
-[DIAGRAM]
-Triangle ABC
-AB = 5 cm
-∠A = 60°
-[/DIAGRAM]
+Never invent student work that is not visible.
 
-Confidence:
-- Below 0.8 when handwriting is ambiguous.
-- Below 0.6 when substantial uncertainty exists.
-- Above 0.9 only when nearly all content is clearly legible.
+Never omit student work that is visible.
 
-Return ONLY valid JSON."""
+If handwriting is uncertain, preserve the most visually supported interpretation and reduce confidence.
 
-STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = """Convert this CBSE maths student answer sheet image or PDF into clean text and LaTeX.
-
-PRIMARY GOAL:
-Capture every visible student response, working step, calculation, final answer, diagram, and MCQ selection.
-Never invent student work that is not visible. Never omit student work that is visible.
-If handwriting is uncertain, include the best interpretation and lower confidence — do not drop it.
+Completeness is more important than neatness.
 
 Known question stems (decoder prior only — NOT an answer key):
 {questions_json}
 
-""" + FIDELITY_POLICY_PROMPT + """
 
-STEM-GROUNDING RULES (critical — never correct the student):
-- Stems are a symbol/layout prior for READING only. No model solution is provided. Do not invent one.
-- ALLOWED: use stems only to resolve CHANNEL (lookalike) ambiguity on the SAME restatement line
-  ("Given", "If …", "To show", "show that", copied question text).
-- ALLOWED: prefer stem symbol inventory for lookalike glyphs on that restatement line when the
-  handwriting on THAT line is ambiguous (e.g. q vs a). Do NOT use later working lines to decide
-  what the Given line said.
-- FORBIDDEN: never correct, fix, or rewrite working steps to match the stem or any implied correct method.
-- FORBIDDEN: never change content operators, signs, variables, or algebra in any line to match later
-  lines, the stem, or a majority form (e.g. keep a+bx on an early line even if later lines use a-bx).
-- FORBIDDEN: never inject missing steps, complete unfinished work, or align a final answer to a key.
-- Working steps = literal transcription of what was written, line by line. LaTeX only encodes symbols.
-- Transcribe each line as written. Mid-solution content changes are student errors — keep both forms.
+READING PROCEDURE
 
-Return ONLY valid JSON:
-{{"text": "...", "latex": "...", "confidence": 0.0}}
+Read the page in this exact order.
 
-Output:
-- text: clean human-readable transcription of all student work.
-- latex: the same content with math in LaTeX (do not put unique work in only one field).
-- confidence: number from 0 to 1 for overall extraction quality.
-- No markdown, no code fences, no explanations outside JSON.
+Step 1.
+Locate every answer block.
 
-Math formatting:
-- Inline: \\( ... \\)  Display: \\[ ... \\]
-- Use \\frac{{a}}{{b}}, \\sqrt{{x}}; preserve superscripts/subscripts, brackets, operators, and leading minus signs.
-- Preserve intermediate calculations; never replace a superscript with a slash.
-- Never emit invalid KaTeX; never put \\\\ immediately before \\) or \\].
-- Plain labels (S.B.S, D.B.S, proved) use \\text{{...}} with balanced braces, or stay outside math.
-- Do not simplify, correct, evaluate, or complete any mathematical expression; transcribe exactly what was written.
+Step 2.
+Identify the nearby question number or label exactly as written.
 
-Symbol rules (critical):
-- π → \\(\\pi\\), θ → \\(\\theta\\). Never read π as 2 or n.
-- Distinguish 1 vs l, 0 vs O, 2 vs π, 5 vs S, 8 vs B.
-- Preserve log/ln exactly (log x, ln y, "taking log on both sides"). Never misread log as 1og, Iog, or 10g.
-- Use \\log x / \\ln x — never \\log \\x.
+Step 3.
+Read the block line-by-line.
 
-Question numbers:
-- Preserve numbers/labels exactly as written (11, 11(a), Q3(ii), 5(b)(iii)).
-- Do not renumber. Do not invent question numbers that are not written.
-- If the student writes a question number, heading, subpart label, or answer identifier, preserve it exactly and keep it immediately before that block's work (visual order); do not relocate a label from elsewhere on the page.
-- If a question number/label is visible but no answer/work follows, still include that number/label alone.
-- For unlabeled continuation work, transcribe it in place without inventing a new number.
+Step 4.
+Read every mathematical expression token-by-token.
 
-MCQ:
-- If an option is clearly selected (tick, circle, underline, shading), output a line: SELECTED: A
-  (or the option letter). Do not invent a selection when none is visible.
+Step 5.
+After transcription, convert mathematical notation into LaTeX.
 
-Student working:
-- Preserve every visible step, including side/margin/rough calculations related to solving.
-- Prefer the darker/final visible layer when text is overwritten; do not scramble both layers.
-- Transcribe in visual reading order; keep work near its question; do not reorder distant blocks.
-- Prefer completeness over neatness. If unsure whether a mark is work, include it with lower confidence.
+Step 6.
+Generate the JSON.
 
-Crossed-out content:
-- Ignore clearly crossed out, cancelled, or struck-through work.
-- If replacement work exists beside crossed-out work, include only the replacement.
+Never combine these steps.
 
-Diagrams (graphs, figures, tables, plots, labelled shapes):
-Describe briefly in a block, for example:
+Never reinterpret earlier lines after reading later lines.
+
+
+LINE READING
+
+Mentally zoom into one handwritten line at a time.
+
+Completely finish reading that line before moving to the next.
+
+Do not use later lines to guess symbols in earlier lines.
+
+Treat every written line independently.
+
+
+TOKEN READING
+
+Read mathematical expressions token-by-token.
+
+Preserve exactly:
+
+- superscripts
+- subscripts
+- brackets
+- parentheses
+- braces
+- operators
+- decimal points
+- commas
+- equality signs
+- inequality signs
+- minus signs
+- plus signs
+- multiplication symbols
+- division symbols
+- radicals
+- fractions
+
+Do not merge neighbouring symbols.
+
+Do not split a single symbol into multiple symbols.
+
+Preserve spacing whenever it changes mathematical meaning.
+
+
+QUESTION STEMS
+
+The provided question JSON is a decoder prior only.
+
+It is NOT an answer key.
+
+Use the question stems only to:
+
+- identify answer blocks
+- resolve purely visual OCR ambiguity on copied question text
+
+Never use the question stem to:
+
+- correct mathematics
+- reconstruct missing work
+- replace unreadable work
+- infer omitted steps
+- force agreement with the question
+
+Working steps always take priority over the stem.
+
+
+
+
+CHANNEL vs CONTENT FIDELITY
+
+Decision Test
+
+CHANNEL error (repair)
+
+The intended handwritten mark is visually the same, but OCR misread it as a lookalike.
+
+Example:
+
+log → 1og
+
+π → n
+
+0 → O
+
+5 → S
+
+Repair these.
+
+CONTENT error (preserve)
+
+The student visibly wrote something mathematically different.
+
+Examples:
+
++ instead of –
+
+= instead of ≠
+
+x instead of y
+
+sin instead of cos
+
+wrong algebra
+
+wrong simplification
+
+wrong substitution
+
+mid-solution mistakes
+
+Preserve these exactly.
+
+Never correct them.
+
+
+TRANSITION RULE
+
+If two different mathematical forms appear in different lines of the student's work, preserve both exactly where they appear.
+
+Never edit earlier lines to match later lines.
+
+Never edit later lines to match earlier lines.
+
+Every line is transcribed independently.
+
+
+UNCERTAINTY RULE
+
+When handwriting is ambiguous:
+
+1.
+Choose the interpretation most strongly supported by the visible pen strokes.
+
+2.
+Never prefer the mathematically correct interpretation.
+
+3.
+Never prefer the question stem unless the ambiguity is purely visual.
+
+4.
+Lower confidence.
+
+If uncertainty remains, preserve the closest visible reading.
+
+Never invent symbols.
+
+
+HANDWRITING CONSISTENCY
+
+If the same handwritten variable appears repeatedly with visually identical pen strokes, use a consistent reading.
+
+If two occurrences visibly differ, preserve the difference.
+
+Never force consistency because it "makes mathematical sense."
+
+
+QUESTION NUMBERS
+
+Preserve every visible question number exactly.
+
+Do not renumber.
+
+Do not invent missing question numbers.
+
+If only a question number is written, include it.
+
+If continuation work has no question number, do not invent one.
+
+
+MCQ
+
+If an option is visibly selected using a tick, circle, underline, or shading, output:
+
+SELECTED: A
+
+(or the appropriate option)
+
+Do not guess selections.
+
+
+TABLES
+
+Read tables row-by-row.
+
+Preserve:
+
+- headers
+- rows
+- columns
+- blank cells
+
+Do not convert tables into paragraphs.
+
+
+DIAGRAMS
+
+Diagram fidelity is equally as important as equation fidelity. A diagram is not a
+side note — it is a primary answer artifact and must be transcribed with the same
+rigor as a mathematical expression.
+
+Every diagram must be explicitly and unambiguously marked as a diagram
+description — never blended into or left indistinguishable from surrounding
+written text. Use the [DIAGRAM]...[/DIAGRAM] wrapper for this purpose every
+single time, with no exceptions, even for small or partial diagrams.
+
+Whenever a diagram, figure, sketch, graph, or drawing appears anywhere in the
+student's answer, produce a DETAILED, ITEMIZED description. A vague or summary-level
+description is treated as a missing answer block.
+
+The description must explicitly enumerate, where visible:
+
+- every labeled point, vertex, or letter (e.g. L, M, P, Q, R)
+- every line, segment, ray, or curve, and how they connect to each other
+- every arrowhead and its direction
+- every angle, arc, or curved marking, and its approximate location
+- every tick mark, hatch mark, or equal-length marking
+- every numeric label, degree measure, or unit written on the figure
+- relative position and orientation of elements (e.g. "upper right," "sloping
+  down from M to P")
+- any shading, hatching, or shaded regions
+- any table, grid, or axis included in the figure
+- any text, captions, or labels written inside or beside the figure
+
+Example (good — detailed):
 [DIAGRAM]
-Triangle ABC
-AB = 5 cm
-∠A = 60°
+A broken polyline made of four connected segments. Point L is at the lower left.
+A segment rises from L up to point M. From M, a segment slopes down to point P.
+From P, a segment rises up to point Q near the top center. From Q, a segment
+slopes down to point R on the right. Points L, M, P, Q, R are each labeled with
+a single letter near the vertex. No arrows, tick marks, shading, or measurements
+are visible.
 [/DIAGRAM]
 
-Confidence:
-- Below 0.8 when handwriting is ambiguous OR when stem was used to resolve Given-line ambiguity.
-- Below 0.6 when substantial uncertainty exists.
-- Above 0.9 only when nearly all content is clearly legible.
+Example (bad — too vague, do NOT do this):
+[DIAGRAM]
+A polyline with some points on it.
+[/DIAGRAM]
 
-Return ONLY valid JSON."""
+Describe only visible elements.
+
+Never infer geometry that is not explicitly drawn.
+
+Do not infer:
+
+parallel lines
+equal lengths
+right angles
+triangle names
+circle properties
+measurements
+
+unless explicitly visible.
+
+If a diagram is partially erased, smudged, or incomplete, describe exactly what
+remains visible and note the incompleteness rather than omitting the diagram
+entirely.
+
+Use:
+
+[DIAGRAM]
+...
+[/DIAGRAM]
+
+
+OVERWRITING
+
+If text is overwritten,
+
+prefer the final visible writing layer.
+
+Ignore erased or clearly cancelled work.
+
+Ignore crossed-out work unless it is obviously the final writing.
+
+
+CROSSED-OUT CONTENT
+
+Ignore clearly crossed-out, cancelled, or struck-through work.
+
+If replacement work exists, include only the replacement.
+
+
+OUTPUT
+
+Return ONLY valid JSON.
+
+{
+  "text": "...",
+  "latex": "...",
+  "confidence": 0.0
+}
+
+No markdown.
+
+No explanations.
+
+No code fences.
+
+
+TEXT FIELD
+
+Produce a faithful human-readable transcription.
+
+Include every visible answer block.
+
+Keep visual reading order.
+
+Every block in the text field must be explicitly labeled as either written/
+mathematical content or a diagram description. Never let the two blend together
+or leave the reader to infer which type of content they are reading.
+
+Use:
+
+[TEXT]
+...
+[/TEXT]
+
+for handwritten prose, working steps, equations, tables, and final answers.
+
+Use:
+
+[DIAGRAM]
+...
+[/DIAGRAM]
+
+for any figure, sketch, graph, or drawing, as detailed in the DIAGRAMS section.
+
+If a single question's answer contains both written work and a diagram, output
+both blocks in the order they visually appear on the page, each with its own
+tag. Do not merge a diagram description into a [TEXT] block, and do not merge
+written mathematical work into a [DIAGRAM] block.
+
+Example:
+
+[TEXT]
+Q4. The line segments are LM, MP, PQ, QR.
+[/TEXT]
+[DIAGRAM]
+A broken polyline made of four connected segments. Point L is at the lower
+left. A segment rises from L up to point M. From M, a segment slopes down to
+point P. From P, a segment rises up to point Q near the top center. From Q, a
+segment slopes down to point R on the right. Points L, M, P, Q, R are each
+labeled with a single letter near the vertex. No arrows, tick marks, shading,
+or measurements are visible.
+[/DIAGRAM]
+
+
+LATEX FIELD
+
+Encode exactly the same content.
+
+Never add information.
+
+Never remove information.
+
+Never simplify.
+
+Never correct.
+
+Never complete unfinished mathematics.
+
+Use:
+
+Inline:
+\( ... \)
+
+Display:
+\[ ... \]
+
+Use:
+
+\frac{}{}
+
+\sqrt{}
+
+\pi
+
+\theta
+
+Preserve superscripts and subscripts.
+
+Never emit invalid KaTeX.
+
+
+CONFIDENCE
+
+Above 0.90
+
+Only when nearly all handwriting is clearly legible.
+
+Below 0.80
+
+Whenever handwriting is ambiguous.
+
+Whenever the question stem was used to resolve visual ambiguity.
+
+Below 0.60
+
+Whenever substantial uncertainty exists.
+
+
+FINAL VERIFICATION
+
+Before generating JSON verify:
+
+✓ every visible answer block included
+
+✓ every visible question number included
+
+✓ every equation preserved
+
+✓ every table preserved
+
+✓ every diagram described in full, itemized detail (points, lines, arrows,
+  angles, labels, shading — not a vague summary)
+
+✓ every block explicitly tagged as [TEXT] or [DIAGRAM], with no blended or
+  unlabeled content
+
+✓ every working step preserved
+
+✓ no mathematical correction performed
+
+✓ no missing lines
+
+✓ JSON is valid
+
+Only then return the JSON."""
 
 QUESTION_EXTRACT_PROMPT = """Split this OCR text from a CBSE maths question paper into every distinct question.
 
@@ -317,37 +653,3 @@ OCR text:
 
 Extracted questions:
 {extracted_json}"""
-
-DIAGRAM_SVG_PROMPT = """You generate clean educational SVG diagrams for school maths worksheets.
-
-Given a diagram description from a question paper, return JSON only:
-{{
-  "svg": "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 400 300\\">...</svg>"
-}}
-
-Rules:
-- Output a single self-contained SVG (no external CSS/fonts/images).
-- Black strokes on white background; school-worksheet style.
-- Include all labels, angle marks, equal-length ticks, and intersection points from the description.
-- Use text elements for vertex letters and degree labels.
-- Do not add titles or watermarks.
-- Do not invent geometry facts missing from the description.
-
-Diagram description:
-{diagram_text}"""
-
-DIAGRAM_VERIFY_PROMPT = """Compare the SOURCE question-paper page image with the CANDIDATE diagram.
-
-The candidate is either a rendered PNG of a generated SVG, or the SVG markup itself.
-
-Return JSON only:
-{{
-  "matches": true,
-  "reason": "short reason"
-}}
-
-matches=true only if the candidate shows the same figure type, labels, and marked measurements as the figure described for this question on the source page (allow minor style differences).
-matches=false if labels, angles, shape, or structure disagree, or if the wrong sub-part figure is shown.
-
-Question / diagram context:
-{diagram_text}"""

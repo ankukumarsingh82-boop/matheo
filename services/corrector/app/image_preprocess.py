@@ -1,4 +1,4 @@
-"""OpenCV preprocess for student answer-sheet photos (preview + future OCR).
+"""OpenCV preprocess for student answer-sheet photos (preview + homework OCR).
 
 Document-scan pipeline (not hard binarize):
   decode → page warp (or bbox fallback) → deskew → whiten → CLAHE → denoise
@@ -221,16 +221,23 @@ def _content_bbox_crop_bgr(bgr: np.ndarray) -> tuple[np.ndarray, bool, tuple[int
 
 def _extract_page(bgr: np.ndarray) -> tuple[np.ndarray, str, dict[str, Any]]:
     """Perspective-warp the notebook page, or fall back to content bbox."""
-    quad = _detect_page_quad(bgr)
-    if quad is not None:
-        warped = _warp_page(bgr, quad)
-        # Sanity: warped page should not be tiny vs source.
-        if warped.size > 0 and min(warped.shape[:2]) >= 64:
-            return warped, "page_warp", {"quad": quad.reshape(-1).tolist()}
+    try:
+        quad = _detect_page_quad(bgr)
+        if quad is not None:
+            warped = _warp_page(bgr, quad)
+            # Sanity: warped page should not be tiny vs source.
+            if warped.size > 0 and min(warped.shape[:2]) >= 64:
+                return warped, "page_warp", {"quad": quad.reshape(-1).tolist()}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("page warp failed; trying content bbox: %s", exc)
 
-    cropped, did_crop, bbox = _content_bbox_crop_bgr(bgr)
-    if did_crop:
-        return cropped, "content_bbox_crop", {"cropBox": list(bbox) if bbox else None}
+    try:
+        cropped, did_crop, bbox = _content_bbox_crop_bgr(bgr)
+        if did_crop:
+            return cropped, "content_bbox_crop", {"cropBox": list(bbox) if bbox else None}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("content bbox crop failed; using full frame: %s", exc)
+
     return bgr, "crop_skipped", {"cropBox": None}
 
 
@@ -300,11 +307,15 @@ def _rotate_bound(image: np.ndarray, angle_deg: float, fill: int | tuple[int, ..
 
 
 def _deskew_bgr(bgr: np.ndarray) -> tuple[np.ndarray, float]:
-    skew = _estimate_skew_degrees(_to_gray(bgr))
-    apply = -skew
-    if abs(apply) < _MIN_SKEW_APPLY_DEG or abs(apply) > _MAX_SKEW_APPLY_DEG:
+    try:
+        skew = _estimate_skew_degrees(_to_gray(bgr))
+        apply = -skew
+        if abs(apply) < _MIN_SKEW_APPLY_DEG or abs(apply) > _MAX_SKEW_APPLY_DEG:
+            return bgr, 0.0
+        return _rotate_bound(bgr, apply, fill=(255, 255, 255)), float(apply)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("deskew failed; skipping: %s", exc)
         return bgr, 0.0
-    return _rotate_bound(bgr, apply, fill=(255, 255, 255)), float(apply)
 
 
 def _whiten_background(gray: np.ndarray) -> np.ndarray:
@@ -418,7 +429,11 @@ def preprocess_student_image(
     *,
     max_long_edge: int = DEFAULT_MAX_LONG_EDGE,
 ) -> PreprocessResult:
-    """Document-enhance a student photo and return PNG bytes + meta."""
+    """Document-enhance a student photo and return PNG bytes + meta.
+
+    Hard failures only for empty/undecodable input. Optional OpenCV steps
+    degrade gracefully so homework OCR can almost always get an enhanced PNG.
+    """
     steps: list[str] = ["decode"]
     bgr = _decode_image(data)
 
@@ -432,27 +447,56 @@ def preprocess_student_image(
         steps.append("deskew_skipped")
 
     gray = _to_gray(deskewed)
-    whitened = _whiten_background(gray)
-    steps.append("whiten")
 
-    contrasted = _apply_clahe(whitened)
-    steps.append("clahe")
+    try:
+        whitened = _whiten_background(gray)
+        steps.append("whiten")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("whiten failed; using gray: %s", exc)
+        whitened = gray
+        steps.append("whiten_skipped")
 
-    denoised = _denoise_gray(contrasted)
-    steps.append("denoise")
+    try:
+        contrasted = _apply_clahe(whitened)
+        steps.append("clahe")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("clahe failed; skipping: %s", exc)
+        contrasted = whitened
+        steps.append("clahe_skipped")
 
+    try:
+        denoised = _denoise_gray(contrasted)
+        steps.append("denoise")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("denoise failed; skipping: %s", exc)
+        denoised = contrasted
+        steps.append("denoise_skipped")
+
+    lined = denoised
     if _RULED_LINE_STRENGTH > 0:
-        lined = _attenuate_ruled_lines(denoised, _RULED_LINE_STRENGTH)
-        steps.append("ruled_line_attenuation")
-    else:
-        lined = denoised
+        try:
+            lined = _attenuate_ruled_lines(denoised, _RULED_LINE_STRENGTH)
+            steps.append("ruled_line_attenuation")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("ruled-line attenuation failed; skipping: %s", exc)
+            steps.append("ruled_line_attenuation_skipped")
 
-    color = _restore_red_marks(deskewed, lined)
-    steps.append("red_restore")
+    try:
+        color = _restore_red_marks(deskewed, lined)
+        steps.append("red_restore")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("red restore failed; using gray base: %s", exc)
+        color = cv2.cvtColor(lined, cv2.COLOR_GRAY2BGR)
+        steps.append("red_restore_skipped")
 
-    final, did_resize = _resize_long_edge(color, max_long_edge)
-    if did_resize:
-        steps.append("resize_long_edge")
+    try:
+        final, did_resize = _resize_long_edge(color, max_long_edge)
+        if did_resize:
+            steps.append("resize_long_edge")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("resize failed; using full size: %s", exc)
+        final, did_resize = color, False
+        steps.append("resize_skipped")
 
     png_bytes = _encode_png(final)
     h, w = final.shape[:2]
