@@ -5,9 +5,9 @@ import json
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
@@ -41,6 +41,7 @@ logger.info(
 app = FastAPI(title="AI Math Corrector", version="3.0.0")
 
 UI_DIST = Path(__file__).resolve().parents[2] / "corrector-ui" / "dist"
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 app.add_middleware(BasicAuthMiddleware)
 app.add_middleware(
@@ -172,8 +173,23 @@ async def info():
             "/corrector/homework/mark",
             "/corrector/homework/solve",
             "/corrector/diagram/describe",
+            "/corrector/preprocess-preview",
+            "/corrector/preprocess-preview/ui",
         ],
     }
+
+
+@app.get("/corrector/preprocess-preview/ui")
+async def preprocess_preview_ui():
+    """Browser UI to upload a student photo and download the processed PNG."""
+    page = STATIC_DIR / "preprocess_preview.html"
+    if not page.is_file():
+        return JSONResponse({"error": "preprocess preview UI missing"}, status_code=404)
+    return FileResponse(
+        page,
+        media_type="text/html; charset=utf-8",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+    )
 
 
 @app.post("/corrector/extract-questions")
@@ -246,6 +262,84 @@ async def diagram_describe(request: Request):
     except Exception as exc:
         logger.exception("diagram describe failed")
         return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.post("/corrector/preprocess-preview")
+async def preprocess_preview(
+    image: UploadFile | None = File(None),
+    file: UploadFile | None = File(None),
+    debug: bool = Query(False),
+):
+    """Preview-only: deskew / crop / adaptive-binarize a student photo → PNG download.
+
+    Does not run OCR and does not affect the homework grading path.
+    """
+    import base64
+    from pathlib import PurePosixPath
+
+    from app.image_preprocess import ImagePreprocessError, preprocess_student_image
+    from app.ocr import MAX_FILE_BYTES
+
+    upload = image or file
+    if upload is None:
+        return JSONResponse(
+            {"error": "multipart field 'image' (or 'file') is required"},
+            status_code=400,
+        )
+
+    content_type = (upload.content_type or "").lower()
+    filename = upload.filename or "student.jpg"
+    if content_type and not content_type.startswith("image/"):
+        return JSONResponse(
+            {"error": f"only image/* accepted (got {content_type}); PDF not supported in preview"},
+            status_code=400,
+        )
+    if filename.lower().endswith(".pdf"):
+        return JSONResponse(
+            {"error": "PDF not supported in preprocess preview; upload JPEG/PNG/WebP"},
+            status_code=400,
+        )
+
+    data = await upload.read()
+    if not data:
+        return JSONResponse({"error": "empty upload"}, status_code=400)
+    if len(data) > MAX_FILE_BYTES:
+        return JSONResponse(
+            {"error": f"file exceeds {MAX_FILE_BYTES} byte limit"},
+            status_code=400,
+        )
+
+    try:
+        result = preprocess_student_image(data)
+    except ImagePreprocessError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("preprocess-preview failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+    stem = PurePosixPath(filename).stem or "student"
+    out_name = f"{stem}-preprocessed.png"
+
+    if debug:
+        return JSONResponse(
+            {
+                "meta": result.meta,
+                "filename": out_name,
+                "pngBase64": base64.b64encode(result.png_bytes).decode("ascii"),
+            }
+        )
+
+    return Response(
+        content=result.png_bytes,
+        media_type="image/png",
+        headers={
+            "Content-Disposition": f'attachment; filename="{out_name}"',
+            "X-Preprocess-Skew-Degrees": str(result.meta.get("skewDegrees", 0)),
+            "X-Preprocess-Cropped": "1" if result.meta.get("cropped") else "0",
+            "X-Preprocess-Width": str(result.meta.get("width", "")),
+            "X-Preprocess-Height": str(result.meta.get("height", "")),
+        },
+    )
 
 
 @app.post("/corrector/mark-candidates")

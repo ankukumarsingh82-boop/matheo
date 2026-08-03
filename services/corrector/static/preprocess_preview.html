@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student image preprocess preview</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --ink: #1c1a16;
+      --muted: #5c564c;
+      --panel: #fffdf8;
+      --line: #d7d0c3;
+      --accent: #0f5c4c;
+      --accent-ink: #f4fff9;
+      --danger: #8b2e2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(15, 92, 76, 0.08), transparent 40%),
+        linear-gradient(180deg, #efe8da 0%, var(--bg) 45%, #e7e1d5 100%);
+    }
+    main {
+      width: min(1100px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      letter-spacing: -0.03em;
+    }
+    .lede {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      max-width: 40rem;
+      line-height: 1.45;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 18px 50px rgba(40, 30, 10, 0.06);
+    }
+    .drop {
+      display: block;
+      width: 100%;
+      border: 1.5px dashed #b9b0a0;
+      border-radius: 14px;
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.55);
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+    }
+    .drop:hover,
+    .drop.dragover {
+      border-color: var(--accent);
+      background: rgba(15, 92, 76, 0.06);
+    }
+    .drop:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .drop strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 0.35rem;
+    }
+    .drop span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    #file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 0.7rem 1.15rem;
+      font: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .status {
+      min-height: 1.4rem;
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .status.error { color: var(--danger); }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    @media (max-width: 800px) {
+      .compare { grid-template-columns: 1fr; }
+    }
+    .frame {
+      margin: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+    }
+    .viewport {
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f7f4ee;
+      position: relative;
+    }
+    .viewport img {
+      display: none;
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      background: #fff;
+    }
+    .viewport img.is-visible {
+      display: block;
+    }
+    .placeholder {
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 1rem;
+      text-align: center;
+    }
+    .viewport.has-image .placeholder {
+      display: none;
+    }
+    .frame footer {
+      padding: 0.7rem 0.9rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .meta {
+      margin-top: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Preprocess preview</h1>
+    <p class="lede">
+      Upload a student answer-sheet photo. We detect the page, straighten it, whiten the background,
+      and softly boost contrast (document enhance — not hard black-and-white).
+      Download the PNG for Playground OCR. This does not change the live grading pipeline.
+    </p>
+
+    <section class="panel">
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" />
+      <button class="drop" id="drop" type="button">
+        <strong>Drop a photo here, or click to choose</strong>
+        <span>JPEG, PNG, or WebP — one image at a time</span>
+      </button>
+
+      <div class="actions">
+        <button class="btn primary" id="run" type="button" disabled>Process image</button>
+        <a class="btn ghost" id="download" href="#" hidden>Download processed PNG</a>
+        <button class="btn ghost" id="clear" type="button">Clear</button>
+      </div>
+      <p class="status" id="status">Choose an image to begin.</p>
+
+      <div class="compare">
+        <div class="frame">
+          <div class="viewport" id="originalViewport">
+            <span class="placeholder">No image selected</span>
+            <img id="original" alt="Original" />
+          </div>
+          <footer>
+            <span>Original</span>
+            <span id="originalName">—</span>
+          </footer>
+        </div>
+        <div class="frame">
+          <div class="viewport" id="processedViewport">
+            <span class="placeholder">Processed result appears here</span>
+            <img id="processed" alt="Processed" />
+          </div>
+          <footer>
+            <span>Processed</span>
+            <span id="processedMeta">—</span>
+          </footer>
+        </div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("file");
+    const drop = document.getElementById("drop");
+    const runBtn = document.getElementById("run");
+    const clearBtn = document.getElementById("clear");
+    const statusEl = document.getElementById("status");
+    const originalImg = document.getElementById("original");
+    const processedImg = document.getElementById("processed");
+    const originalViewport = document.getElementById("originalViewport");
+    const processedViewport = document.getElementById("processedViewport");
+    const originalName = document.getElementById("originalName");
+    const processedMeta = document.getElementById("processedMeta");
+    const downloadLink = document.getElementById("download");
+    const metaEl = document.getElementById("meta");
+
+    let selectedFile = null;
+    let objectUrls = [];
+
+    function revokeUrls() {
+      for (const url of objectUrls) URL.revokeObjectURL(url);
+      objectUrls = [];
+    }
+
+    function setStatus(text, isError = false) {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("error", isError);
+    }
+
+    function showImage(img, viewport, url) {
+      img.src = url;
+      img.classList.add("is-visible");
+      viewport.classList.add("has-image");
+    }
+
+    function hideImage(img, viewport) {
+      img.classList.remove("is-visible");
+      viewport.classList.remove("has-image");
+      img.removeAttribute("src");
+    }
+
+    function resetProcessed() {
+      hideImage(processedImg, processedViewport);
+      processedMeta.textContent = "—";
+      metaEl.textContent = "";
+      downloadLink.hidden = true;
+      downloadLink.removeAttribute("href");
+      downloadLink.removeAttribute("download");
+    }
+
+    function setFile(file) {
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        setStatus("Please choose an image file (JPEG/PNG/WebP).", true);
+        return;
+      }
+      selectedFile = file;
+      revokeUrls();
+      resetProcessed();
+      const url = URL.createObjectURL(file);
+      objectUrls.push(url);
+      showImage(originalImg, originalViewport, url);
+      originalName.textContent = file.name;
+      runBtn.disabled = false;
+      setStatus(`Ready: ${file.name} (${Math.round(file.size / 1024)} KB)`);
+    }
+
+    drop.addEventListener("click", () => fileInput.click());
+    drop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      drop.classList.add("dragover");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+    drop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drop.classList.remove("dragover");
+      const file = event.dataTransfer?.files?.[0];
+      if (file) setFile(file);
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (file) setFile(file);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      selectedFile = null;
+      fileInput.value = "";
+      revokeUrls();
+      hideImage(originalImg, originalViewport);
+      originalName.textContent = "—";
+      resetProcessed();
+      runBtn.disabled = true;
+      setStatus("Choose an image to begin.");
+    });
+
+    downloadLink.addEventListener("click", (event) => {
+      if (downloadLink.hidden || !downloadLink.getAttribute("href")) {
+        event.preventDefault();
+      }
+    });
+
+    runBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      runBtn.disabled = true;
+      setStatus("Processing…");
+      resetProcessed();
+      const form = new FormData();
+      form.append("image", selectedFile, selectedFile.name);
+      try {
+        const response = await fetch("/corrector/preprocess-preview?debug=1", {
+          method: "POST",
+          body: form,
+          credentials: "same-origin",
+        });
+        const contentType = response.headers.get("content-type") || "";
+        if (!response.ok) {
+          let message = `Request failed (${response.status})`;
+          if (contentType.includes("application/json")) {
+            const err = await response.json();
+            message = err.error || message;
+          } else {
+            message = (await response.text()) || message;
+          }
+          throw new Error(message);
+        }
+        const payload = await response.json();
+        const binary = atob(payload.pngBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: "image/png" });
+        const url = URL.createObjectURL(blob);
+        objectUrls.push(url);
+        showImage(processedImg, processedViewport, url);
+        const meta = payload.meta || {};
+        processedMeta.textContent = `${meta.width || "?"}×${meta.height || "?"} · skew ${meta.skewDegrees ?? "?"}°`;
+        metaEl.textContent = JSON.stringify(meta, null, 2);
+        downloadLink.href = url;
+        downloadLink.download = payload.filename || "student-preprocessed.png";
+        downloadLink.hidden = false;
+        setStatus("Done — compare below, then download for Playground OCR.");
+      } catch (error) {
+        setStatus(error?.message || String(error), true);
+      } finally {
+        runBtn.disabled = !selectedFile;
+      }
+    });
+  </script>
+</body>
+</html>
