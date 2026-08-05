@@ -406,6 +406,24 @@ class ItemResultEvent(BaseModel):
     data: FinalPerQuestionResult
 
 
+class MappingItem(BaseModel):
+    """HITL snapshot of question↔answer pairing before AI mark."""
+
+    questionNumber: str
+    matchedBy: Optional[str] = None
+    extractionConfidence: Optional[float] = None
+    hasStudentWork: bool = False
+    noAttempt: bool = False
+    studentWork: Optional[str] = None
+    studentAnswer: Optional[str] = None
+    ocrSliceText: Optional[str] = None
+
+
+class MappingEvent(BaseModel):
+    type: Literal["mapping"] = "mapping"
+    data: list[MappingItem]
+
+
 class CandidateResultEvent(BaseModel):
     type: Literal["candidate_result"] = "candidate_result"
     data: CandidateMarkResult
@@ -426,6 +444,7 @@ StreamEvent = (
     | HeartbeatEvent
     | QuestionSetupResultEvent
     | ItemResultEvent
+    | MappingEvent
     | CandidateResultEvent
     | BatchResultEvent
     | ErrorEvent

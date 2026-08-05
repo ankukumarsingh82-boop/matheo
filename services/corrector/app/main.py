@@ -440,11 +440,15 @@ async def homework_extract(request: Request):
     try:
         async with asyncio.timeout(timeout_seconds):
             with chat_llm_budget():
-                answers, slices, telemetry = await run_homework_extract_stage(setup, ocr_text)
+                answers, slices, telemetry, cleaned_ocr, slice_hints = (
+                    await run_homework_extract_stage(setup, ocr_text)
+                )
         return {
             "items": [item.model_dump() for item in answers],
             "slices": slices,
             "telemetry": telemetry,
+            "cleanedOcr": cleaned_ocr,
+            "sliceHints": slice_hints,
         }
     except TimeoutError:
         return JSONResponse(

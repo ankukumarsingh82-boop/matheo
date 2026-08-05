@@ -22,6 +22,8 @@ from app.schemas import (
     ExtractedSummary,
     FinalPerQuestionResult,
     ItemResultEvent,
+    MappingEvent,
+    MappingItem,
     QuestionOnlySetup,
     StageEvent,
     UploadFileMeta,
@@ -45,19 +47,22 @@ def _emit(event) -> str:
 async def _extract_answers(
     answer_sheet_ocr: str,
     questions: list,
-) -> tuple[list, dict[str, str], dict[str, object]]:
+) -> tuple[list, dict[str, str], dict[str, object], str, str]:
     """Always-LLM extraction with slicer anchors and deterministic validators.
 
     The regex slicer no longer short-circuits the LLM: its output is passed to
     the extract prompt as anchors, then used for grounding fallback in the merge.
+
+    Returns (items, slices, telemetry, cleaned_ocr, slice_hints).
     """
     cleaned = prepare_answer_sheet_ocr_for_extraction(answer_sheet_ocr)
     slices = slice_answer_sheet(cleaned, questions)
+    hints = build_slice_hints(slices)
 
     answers_result = await extract_answers(
         cleaned,
         questions,
-        slice_hints=build_slice_hints(slices),
+        slice_hints=hints,
         answer_slices=slices,
     )
     logger.info("extract stage: coverage check (%s items)", len(answers_result.items))
@@ -77,7 +82,23 @@ async def _extract_answers(
         "sliceCoverage": round(covered / len(keys), 3) if keys else 0.0,
         "groundingFailures": grounding_failures,
     }
-    return merged, slices, telemetry
+    return merged, slices, telemetry, cleaned, hints
+
+
+def _mapping_items_from_matched(matched_items: list) -> list[MappingItem]:
+    return [
+        MappingItem(
+            questionNumber=item.questionNumber,
+            matchedBy=item.matchedBy,
+            extractionConfidence=item.extractionConfidence,
+            hasStudentWork=bool(item.hasStudentWork),
+            noAttempt=bool(item.noAttempt),
+            studentWork=item.studentWork,
+            studentAnswer=item.studentAnswer,
+            ocrSliceText=item.ocrSliceText,
+        )
+        for item in matched_items
+    ]
 
 
 async def run_homework_ocr_stage(
@@ -96,7 +117,7 @@ async def run_homework_ocr_stage(
 async def run_homework_extract_stage(
     setup: QuestionOnlySetup,
     ocr_text: str,
-) -> tuple[list, dict[str, str], dict[str, object]]:
+) -> tuple[list, dict[str, str], dict[str, object], str, str]:
     return await _extract_answers(ocr_text, setup.questions)
 
 
@@ -108,6 +129,8 @@ async def run_homework_mark_stage(
     candidate_name: str,
 ) -> AsyncIterator[str]:
     matched_items = map_questions_to_answers(setup, answers, slices)
+
+    yield _emit(MappingEvent(data=_mapping_items_from_matched(matched_items)))
 
     yield _emit(
         StageEvent(
@@ -211,7 +234,7 @@ async def run_candidate_marking_stream(
         if isinstance(heartbeat, str):
             yield heartbeat
         else:
-            answers, slices, _extract_telemetry = heartbeat
+            answers, slices, _extract_telemetry, _cleaned, _hints = heartbeat
 
     yield _emit(
         StageEvent(
@@ -220,6 +243,8 @@ async def run_candidate_marking_stream(
         )
     )
     matched_items = map_questions_to_answers(setup, answers, slices)
+
+    yield _emit(MappingEvent(data=_mapping_items_from_matched(matched_items)))
 
     yield _emit(
         StageEvent(

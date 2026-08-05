@@ -33,8 +33,11 @@ import { readGradingRecoveryAttempts } from './grading-recovery.util';
 import {
   mergeGradingArtifacts,
   stripNullBytesForJson,
+  type ExtractedAnswerArtifact,
   type GradingArtifacts,
+  type QuestionMappingArtifact,
 } from './grading-artifacts';
+import type { QuestionMappingItem } from './corrector.service';
 
 @Injectable()
 export class AssignmentGradingService {
@@ -459,9 +462,29 @@ export class AssignmentGradingService {
             await persistProgress(next);
           },
           onOcrCaptured: async (ocrText) => {
-            await this.persistGradingArtifactsPatch(submission.id, {
+            await this.safePersistGradingArtifactsPatch(submission.id, {
               rawAnswerSheetOcr: ocrText,
               ocrCapturedAt: new Date().toISOString(),
+            });
+          },
+          onExtractCaptured: async (payload) => {
+            const now = new Date().toISOString();
+            await this.safePersistGradingArtifactsPatch(submission.id, {
+              ...(typeof payload.cleanedOcr === 'string'
+                ? { cleanedAnswerSheetOcr: payload.cleanedOcr, cleanedOcrCapturedAt: now }
+                : {}),
+              slices: payload.slices,
+              ...(typeof payload.sliceHints === 'string' ? { sliceHints: payload.sliceHints } : {}),
+              slicerCapturedAt: now,
+              extractedAnswers: normalizeExtractedAnswerArtifacts(payload.items),
+              ...(payload.telemetry ? { extractionTelemetry: payload.telemetry } : {}),
+              extractCapturedAt: now,
+            });
+          },
+          onMappingCaptured: async (mapping) => {
+            await this.safePersistGradingArtifactsPatch(submission.id, {
+              questionMapping: normalizeQuestionMappingArtifacts(mapping),
+              mappingCapturedAt: new Date().toISOString(),
             });
           },
         },
@@ -580,13 +603,42 @@ export class AssignmentGradingService {
             `renderedPrompt missing on ${result.items.length - markingPrompts.length}/${result.items.length} mark items for submission ${submission.id}`,
           );
         }
+        const nowIso = new Date().toISOString();
         const gradingArtifacts = mergeGradingArtifacts(existingArtifacts?.gradingArtifacts, {
           markingPrompts,
-          promptsCapturedAt: new Date().toISOString(),
+          promptsCapturedAt: nowIso,
           ...(result.rawAnswerSheetOcr
             ? {
                 rawAnswerSheetOcr: result.rawAnswerSheetOcr,
-                ocrCapturedAt: new Date().toISOString(),
+                ocrCapturedAt: nowIso,
+              }
+            : {}),
+          ...(typeof result.cleanedAnswerSheetOcr === 'string'
+            ? {
+                cleanedAnswerSheetOcr: result.cleanedAnswerSheetOcr,
+                cleanedOcrCapturedAt: nowIso,
+              }
+            : {}),
+          ...(result.slices
+            ? {
+                slices: result.slices,
+                slicerCapturedAt: nowIso,
+              }
+            : {}),
+          ...(typeof result.sliceHints === 'string' ? { sliceHints: result.sliceHints } : {}),
+          ...(result.extractedAnswers
+            ? {
+                extractedAnswers: normalizeExtractedAnswerArtifacts(result.extractedAnswers),
+                extractCapturedAt: nowIso,
+              }
+            : {}),
+          ...(result.extractionTelemetry
+            ? { extractionTelemetry: result.extractionTelemetry }
+            : {}),
+          ...(result.questionMapping
+            ? {
+                questionMapping: normalizeQuestionMappingArtifacts(result.questionMapping),
+                mappingCapturedAt: nowIso,
               }
             : {}),
         });
@@ -679,6 +731,21 @@ export class AssignmentGradingService {
       where: { id: submissionId },
       data: { gradingArtifacts: next as unknown as Prisma.InputJsonValue },
     });
+  }
+
+  /** HITL artifact writes must never fail the student grading path. */
+  private async safePersistGradingArtifactsPatch(
+    submissionId: string,
+    patch: Partial<GradingArtifacts>,
+  ): Promise<void> {
+    try {
+      await this.persistGradingArtifactsPatch(submissionId, patch);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `gradingArtifacts patch skipped for submission ${submissionId}: ${message}`,
+      );
+    }
   }
 
   private isTransientGradingError(error: unknown): boolean {
@@ -818,4 +885,63 @@ function guessImageMime(url: string): string {
   if (lower.endsWith('.webp')) return 'image/webp';
   if (lower.endsWith('.gif')) return 'image/gif';
   return 'image/jpeg';
+}
+
+function normalizeExtractedAnswerArtifacts(items: unknown[]): ExtractedAnswerArtifact[] {
+  return items
+    .map((entry) => {
+      if (!entry || typeof entry !== 'object') return null;
+      const row = entry as Record<string, unknown>;
+      const questionNumber =
+        typeof row.questionNumber === 'string'
+          ? row.questionNumber
+          : typeof row.questionNumber === 'number'
+            ? String(row.questionNumber)
+            : null;
+      if (!questionNumber) return null;
+      const item: ExtractedAnswerArtifact = { questionNumber };
+      if (typeof row.questionLabel === 'string') item.questionLabel = row.questionLabel;
+      if (row.studentWork === null || typeof row.studentWork === 'string') {
+        item.studentWork = row.studentWork as string | null;
+      }
+      if (row.studentAnswer === null || typeof row.studentAnswer === 'string') {
+        item.studentAnswer = row.studentAnswer as string | null;
+      }
+      if (typeof row.hasStudentWork === 'boolean') item.hasStudentWork = row.hasStudentWork;
+      const confidence = row.confidence ?? row.extractionConfidence;
+      if (confidence === null || typeof confidence === 'number') {
+        item.confidence = confidence as number | null;
+      }
+      return item;
+    })
+    .filter((entry): entry is ExtractedAnswerArtifact => entry != null);
+}
+
+function normalizeQuestionMappingArtifacts(
+  items: QuestionMappingItem[],
+): QuestionMappingArtifact[] {
+  const out: QuestionMappingArtifact[] = [];
+  for (const row of items) {
+    if (!row || typeof row.questionNumber !== 'string') continue;
+    const item: QuestionMappingArtifact = {
+      questionNumber: row.questionNumber,
+      matchedBy: typeof row.matchedBy === 'string' ? row.matchedBy : null,
+      hasStudentWork: row.hasStudentWork === true,
+      noAttempt: row.noAttempt === true,
+    };
+    if (row.extractionConfidence === null || typeof row.extractionConfidence === 'number') {
+      item.extractionConfidence = row.extractionConfidence ?? null;
+    }
+    if (row.studentWork === null || typeof row.studentWork === 'string') {
+      item.studentWork = row.studentWork ?? null;
+    }
+    if (row.studentAnswer === null || typeof row.studentAnswer === 'string') {
+      item.studentAnswer = row.studentAnswer ?? null;
+    }
+    if (row.ocrSliceText === null || typeof row.ocrSliceText === 'string') {
+      item.ocrSliceText = row.ocrSliceText ?? null;
+    }
+    out.push(item);
+  }
+  return out;
 }

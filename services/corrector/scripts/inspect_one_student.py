@@ -161,9 +161,13 @@ async def run_inspect(args: argparse.Namespace) -> Path:
 
     print("[inspect] LLM extract…")
     with trace_label("extract"):
-        items, merged_slices, telemetry = await run_homework_extract_stage(setup, cleaned)
+        items, merged_slices, telemetry, cleaned_ocr, slice_hints = (
+            await run_homework_extract_stage(setup, cleaned)
+        )
     # Prefer extract-stage slices (may match pipeline merge); keep both slicer dump above.
     slices = merged_slices or slices
+    (out / "02-cleaned-ocr.txt").write_text(cleaned_ocr or "", encoding="utf-8")
+    (out / "02-slice-hints-from-extract.txt").write_text(slice_hints or "", encoding="utf-8")
     _write_json(out / "02-slices.json", slices)
     _write_json(out / "03-extract-items.json", [item.model_dump() for item in items])
     _write_json(out / "03-telemetry.json", telemetry)

@@ -381,6 +381,14 @@ export class AdminReviewService {
 
     const artifacts = parseGradingArtifacts(submission.gradingArtifacts);
     const ocrCaptured = typeof artifacts.rawAnswerSheetOcr === 'string';
+    const cleanedCaptured = typeof artifacts.cleanedAnswerSheetOcr === 'string';
+    const slicerCaptured =
+      Boolean(artifacts.slices && Object.keys(artifacts.slices).length > 0)
+      || typeof artifacts.sliceHints === 'string';
+    const extractCaptured =
+      Array.isArray(artifacts.extractedAnswers) && artifacts.extractedAnswers.length > 0;
+    const mappingCaptured =
+      Array.isArray(artifacts.questionMapping) && artifacts.questionMapping.length > 0;
     const promptsCaptured = Array.isArray(artifacts.markingPrompts) && artifacts.markingPrompts.length > 0;
     const promptsReason = !promptsCaptured
       ? ocrCaptured
@@ -416,6 +424,50 @@ export class AdminReviewService {
               capturedAt: artifacts.ocrCapturedAt ?? null,
             }
           : { captured: false as const, text: null, capturedAt: null },
+        cleanedOcr: cleanedCaptured
+          ? {
+              captured: true as const,
+              text: artifacts.cleanedAnswerSheetOcr!,
+              capturedAt: artifacts.cleanedOcrCapturedAt ?? null,
+            }
+          : { captured: false as const, text: null, capturedAt: null },
+        slicer: slicerCaptured
+          ? {
+              captured: true as const,
+              slices: artifacts.slices ?? {},
+              sliceHints: artifacts.sliceHints ?? null,
+              capturedAt: artifacts.slicerCapturedAt ?? null,
+            }
+          : {
+              captured: false as const,
+              slices: {},
+              sliceHints: null,
+              capturedAt: null,
+            },
+        extract: extractCaptured
+          ? {
+              captured: true as const,
+              items: artifacts.extractedAnswers!,
+              telemetry: artifacts.extractionTelemetry ?? null,
+              capturedAt: artifacts.extractCapturedAt ?? null,
+            }
+          : {
+              captured: false as const,
+              items: [],
+              telemetry: null,
+              capturedAt: null,
+            },
+        mapping: mappingCaptured
+          ? {
+              captured: true as const,
+              items: artifacts.questionMapping!,
+              capturedAt: artifacts.mappingCapturedAt ?? null,
+            }
+          : {
+              captured: false as const,
+              items: [],
+              capturedAt: null,
+            },
         markingPrompts: promptsCaptured
           ? {
               captured: true as const,

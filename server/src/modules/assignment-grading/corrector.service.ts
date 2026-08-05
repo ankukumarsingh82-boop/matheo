@@ -36,6 +36,17 @@ export type ExtractionTelemetry = {
   groundingFailures?: number;
 };
 
+export type QuestionMappingItem = {
+  questionNumber: string;
+  matchedBy?: string | null;
+  extractionConfidence?: number | null;
+  hasStudentWork?: boolean;
+  noAttempt?: boolean;
+  studentWork?: string | null;
+  studentAnswer?: string | null;
+  ocrSliceText?: string | null;
+};
+
 export type CandidateMarkResult = {
   candidateId: string;
   candidateName: string;
@@ -45,6 +56,12 @@ export type CandidateMarkResult = {
   extractionTelemetry?: ExtractionTelemetry;
   /** Full-sheet raw OCR captured before extract/mark (HITL). */
   rawAnswerSheetOcr?: string;
+  /** HITL: cleaned OCR / slicer / extract intermediates (admin only). */
+  cleanedAnswerSheetOcr?: string;
+  slices?: Record<string, string>;
+  sliceHints?: string;
+  extractedAnswers?: unknown[];
+  questionMapping?: QuestionMappingItem[];
   items: Array<{
     index: number;
     questionNumber: string;
@@ -312,6 +329,14 @@ export class CorrectorService {
     options?: {
       onEvent?: (event: CorrectorStreamEvent) => void | Promise<void>;
       onOcrCaptured?: (ocrText: string) => void | Promise<void>;
+      onExtractCaptured?: (payload: {
+        cleanedOcr?: string;
+        slices: Record<string, string>;
+        sliceHints?: string;
+        items: unknown[];
+        telemetry?: ExtractionTelemetry;
+      }) => void | Promise<void>;
+      onMappingCaptured?: (mapping: QuestionMappingItem[]) => void | Promise<void>;
     },
   ): Promise<CandidateMarkResult> {
     await options?.onEvent?.({
@@ -330,6 +355,13 @@ export class CorrectorService {
     });
 
     const extracted = await this.postHomeworkExtract(input.setup, ocrText);
+    await options?.onExtractCaptured?.({
+      cleanedOcr: extracted.cleanedOcr,
+      slices: extracted.slices,
+      sliceHints: extracted.sliceHints,
+      items: extracted.items,
+      telemetry: extracted.telemetry,
+    });
 
     await options?.onEvent?.({
       type: 'stage',
@@ -337,6 +369,7 @@ export class CorrectorService {
       stage: `Mapping questions to answers for ${input.candidateName}…`,
     });
 
+    let questionMapping: QuestionMappingItem[] | undefined;
     const result = await this.streamHomeworkMark(
       {
         setup: input.setup,
@@ -345,12 +378,26 @@ export class CorrectorService {
         items: extracted.items,
         slices: extracted.slices,
       },
-      options,
+      {
+        ...options,
+        onEvent: async (event) => {
+          if (event.type === 'mapping' && Array.isArray(event.data)) {
+            questionMapping = event.data as QuestionMappingItem[];
+            await options?.onMappingCaptured?.(questionMapping);
+          }
+          await options?.onEvent?.(event);
+        },
+      },
     );
     return {
       ...result,
       extractionTelemetry: extracted.telemetry,
       rawAnswerSheetOcr: ocrText,
+      cleanedAnswerSheetOcr: extracted.cleanedOcr,
+      slices: extracted.slices,
+      sliceHints: extracted.sliceHints,
+      extractedAnswers: extracted.items,
+      questionMapping,
     };
   }
 
@@ -435,7 +482,13 @@ export class CorrectorService {
   private async postHomeworkExtract(
     setup: CorrectorGradingSetup,
     ocrText: string,
-  ): Promise<{ items: unknown[]; slices: Record<string, string>; telemetry?: ExtractionTelemetry }> {
+  ): Promise<{
+    items: unknown[];
+    slices: Record<string, string>;
+    telemetry?: ExtractionTelemetry;
+    cleanedOcr?: string;
+    sliceHints?: string;
+  }> {
     // Pairing-only payload — never ship base64 diagram refs / solutions to extract.
     // Large multimodal setups have OOMed Nest while waiting on this stage.
     const extractSetup = {
@@ -454,6 +507,8 @@ export class CorrectorService {
       items?: unknown[];
       slices?: Record<string, string>;
       telemetry?: ExtractionTelemetry;
+      cleanedOcr?: string;
+      sliceHints?: string;
       error?: string;
     }>(
       '/corrector/homework/extract',
@@ -467,6 +522,8 @@ export class CorrectorService {
       items: payload.items,
       slices: payload.slices ?? {},
       telemetry: payload.telemetry,
+      cleanedOcr: typeof payload.cleanedOcr === 'string' ? payload.cleanedOcr : undefined,
+      sliceHints: typeof payload.sliceHints === 'string' ? payload.sliceHints : undefined,
     };
   }
 

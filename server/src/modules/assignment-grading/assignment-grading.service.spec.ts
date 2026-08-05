@@ -130,6 +130,154 @@ describe('AssignmentGradingService', () => {
     expect(gradeCreate.data.marking.evidence).toBeDefined();
   });
 
+  it('persists extract and mapping HITL artifacts via mid-stage callbacks', async () => {
+    const updateMock = jest.fn().mockResolvedValue({});
+    const prisma = {
+      assignmentSubmission: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingArtifacts?: boolean } }) => {
+          if (args?.select?.gradingArtifacts) {
+            return { gradingArtifacts: { rawAnswerSheetOcr: 'raw' } };
+          }
+          return {
+            id: 'sub-artifacts',
+            studentId: 'student-1',
+            submittedAt: new Date('2026-07-08T10:00:00Z'),
+            student: { id: 'student-1', name: 'Ankit' },
+            answerCopies: [{
+              blobKey: 'student-submissions/test.pdf',
+              fileUrl: '/uploads/student-submissions/test.pdf',
+              fileName: 'test.pdf',
+              mimeType: 'application/pdf',
+            }],
+            assignment: {
+              title: 'Algebra HW',
+              gradingEnabled: true,
+              autoReleaseGrades: false,
+              gradingSetup: { questions: [] },
+              classRoom: { gradeLevel: 'CLASS_8' },
+              worksheetDraft: { questions: [], chapterLabel: 'Linear Equations' },
+            },
+          };
+        }),
+        update: updateMock,
+      },
+      assignmentQuestionGrade: {
+        deleteMany: jest.fn().mockResolvedValue({}),
+        create: jest.fn().mockResolvedValue({}),
+      },
+      $transaction: jest.fn(async (callback: (tx: typeof prisma) => Promise<void>) => callback(prisma)),
+    } as unknown as PrismaService;
+
+    const markCandidate = jest.fn().mockImplementation(async (_input, options) => {
+      await options?.onOcrCaptured?.('raw ocr text');
+      await options?.onExtractCaptured?.({
+        cleanedOcr: 'cleaned ocr text',
+        slices: { '1': 'slice text' },
+        sliceHints: 'hint',
+        items: [{
+          questionNumber: '1',
+          questionLabel: 'Q1',
+          studentWork: 'x=3',
+          studentAnswer: '3',
+          hasStudentWork: true,
+          confidence: 0.95,
+        }],
+        telemetry: { extractionPath: 'llm', sliceCoverage: 1, groundingFailures: 0 },
+      });
+      await options?.onMappingCaptured?.([{
+        questionNumber: '1',
+        matchedBy: 'number',
+        hasStudentWork: true,
+        noAttempt: false,
+        studentWork: 'x=3',
+        studentAnswer: '3',
+        ocrSliceText: 'slice text',
+      }]);
+      return {
+        totalAwarded: 1,
+        totalPossible: 1,
+        rawAnswerSheetOcr: 'raw ocr text',
+        cleanedAnswerSheetOcr: 'cleaned ocr text',
+        slices: { '1': 'slice text' },
+        sliceHints: 'hint',
+        extractedAnswers: [{
+          questionNumber: '1',
+          studentWork: 'x=3',
+          studentAnswer: '3',
+          hasStudentWork: true,
+          confidence: 0.95,
+        }],
+        questionMapping: [{
+          questionNumber: '1',
+          matchedBy: 'number',
+          hasStudentWork: true,
+          noAttempt: false,
+        }],
+        items: [{
+          questionNumber: '1',
+          question: 'Solve',
+          renderedPrompt: 'MARK PROMPT',
+          extracted: {
+            studentAnswer: '3',
+            studentWork: 'x=3',
+            hasStudentWork: true,
+            extractionConfidence: 0.95,
+          },
+          marking: {
+            awardedMarks: 1,
+            totalMarks: 1,
+            markingRationale: 'ok',
+            overallFeedback: 'ok',
+            strengths: [],
+            conceptualWeaknesses: [],
+            improvementFocus: '',
+          },
+        }],
+      };
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: StorageService,
+          useValue: {
+            resolveKey: jest.fn((key: string) => key),
+            read: jest.fn().mockResolvedValue({
+              buffer: Buffer.from('pdf'),
+              key: 'student-submissions/test.pdf',
+              contentType: 'application/pdf',
+            }),
+          },
+        },
+        { provide: CorrectorService, useValue: { markCandidate } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    await moduleRef.get(AssignmentGradingService).gradeSubmission({
+      submissionId: 'sub-artifacts',
+      assignmentId: 'assignment-1',
+      studentId: 'student-1',
+    });
+
+    const artifactUpdates = updateMock.mock.calls
+      .map((call) => call[0]?.data?.gradingArtifacts)
+      .filter(Boolean);
+    expect(artifactUpdates.some((a: { cleanedAnswerSheetOcr?: string }) => a.cleanedAnswerSheetOcr === 'cleaned ocr text')).toBe(true);
+    expect(artifactUpdates.some((a: { slices?: Record<string, string> }) => a.slices?.['1'] === 'slice text')).toBe(true);
+    expect(artifactUpdates.some((a: { questionMapping?: unknown[] }) => Array.isArray(a.questionMapping) && a.questionMapping.length === 1)).toBe(true);
+
+    const completed = updateMock.mock.calls.find(
+      (call: [{ data?: { gradingStatus?: string } }]) =>
+        call[0]?.data?.gradingStatus === AssignmentGradingStatus.COMPLETED,
+    )?.[0];
+    expect(completed.data.gradingArtifacts.markingPrompts?.[0]?.prompt).toBe('MARK PROMPT');
+    expect(completed.data.gradingArtifacts.cleanedAnswerSheetOcr).toBe('cleaned ocr text');
+    expect(completed.data.studentReport).toBeDefined();
+  });
+
   it('strips null bytes from grade create and summary payloads before persist', async () => {
     const updateMock = jest.fn().mockResolvedValue({});
     const gradeCreate = jest.fn().mockResolvedValue({});

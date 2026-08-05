@@ -35,6 +35,44 @@ type SubmissionDetail = {
   }>;
   artifacts: {
     ocr: { captured: boolean; text: string | null; capturedAt: string | null };
+    cleanedOcr: { captured: boolean; text: string | null; capturedAt: string | null };
+    slicer: {
+      captured: boolean;
+      slices: Record<string, string>;
+      sliceHints: string | null;
+      capturedAt: string | null;
+    };
+    extract: {
+      captured: boolean;
+      items: Array<{
+        questionNumber: string;
+        questionLabel?: string;
+        studentWork?: string | null;
+        studentAnswer?: string | null;
+        hasStudentWork?: boolean;
+        confidence?: number | null;
+      }>;
+      telemetry: {
+        extractionPath?: string;
+        sliceCoverage?: number;
+        groundingFailures?: number;
+      } | null;
+      capturedAt: string | null;
+    };
+    mapping: {
+      captured: boolean;
+      items: Array<{
+        questionNumber: string;
+        matchedBy: string | null;
+        extractionConfidence?: number | null;
+        hasStudentWork: boolean;
+        noAttempt: boolean;
+        studentWork?: string | null;
+        studentAnswer?: string | null;
+        ocrSliceText?: string | null;
+      }>;
+      capturedAt: string | null;
+    };
     markingPrompts: {
       captured: boolean;
       items: Array<{ questionNumber: string; prompt: string }>;
@@ -45,13 +83,25 @@ type SubmissionDetail = {
   studentReport: unknown;
 };
 
-type Tab = 'files' | 'ocr' | 'prompts' | 'report';
+type Tab =
+  | 'files'
+  | 'ocr'
+  | 'cleaned'
+  | 'slicer'
+  | 'extract'
+  | 'mapping'
+  | 'prompts'
+  | 'report';
 
 function AuthFilePreview({ path, label }: { path: string; label: string }) {
   const { url, error } = useAuthBlobUrl(path);
   if (error) return <p className="admin-review__muted">{label}: {error}</p>;
   if (!url) return <p className="admin-review__muted">Loading {label}…</p>;
   return <iframe className="admin-review__frame" title={label} src={url} />;
+}
+
+function NotCaptured({ message }: { message: string }) {
+  return <p className="admin-review__muted">{message}</p>;
 }
 
 export function AdminReviewSubmissionScreen() {
@@ -113,8 +163,12 @@ export function AdminReviewSubmissionScreen() {
           <div className="admin-review__tabs">
             {(
               [
-                ['files', 'Original PDF'],
+                ['files', 'Original files'],
                 ['ocr', 'Raw OCR'],
+                ['cleaned', 'Cleaned OCR'],
+                ['slicer', 'Slicer'],
+                ['extract', 'Extract'],
+                ['mapping', 'Mapping'],
                 ['prompts', 'Marking prompts'],
                 ['report', 'Student report'],
               ] as Array<[Tab, string]>
@@ -141,7 +195,7 @@ export function AdminReviewSubmissionScreen() {
                 </section>
               ))
             ) : (
-              <p className="admin-review__muted">No answer files.</p>
+              <NotCaptured message="No answer files." />
             )
           ) : null}
 
@@ -152,9 +206,104 @@ export function AdminReviewSubmissionScreen() {
                 text={data.artifacts.ocr.text}
               />
             ) : (
-              <p className="admin-review__muted">
-                OCR not captured (pre-deploy grading or OCR stage did not complete).
-              </p>
+              <NotCaptured message="OCR not captured (pre-deploy grading or OCR stage did not complete)." />
+            )
+          ) : null}
+
+          {tab === 'cleaned' ? (
+            data.artifacts.cleanedOcr.captured && data.artifacts.cleanedOcr.text ? (
+              <FullTextBlock
+                label={`Cleaned OCR for extraction${data.artifacts.cleanedOcr.capturedAt ? ` · ${data.artifacts.cleanedOcr.capturedAt}` : ''}`}
+                text={data.artifacts.cleanedOcr.text}
+              />
+            ) : (
+              <NotCaptured message="Cleaned OCR not captured (pre-deploy grading or extract stage did not complete)." />
+            )
+          ) : null}
+
+          {tab === 'slicer' ? (
+            data.artifacts.slicer.captured ? (
+              <div>
+                {data.artifacts.slicer.sliceHints ? (
+                  <FullTextBlock
+                    label={`Slice hints${data.artifacts.slicer.capturedAt ? ` · ${data.artifacts.slicer.capturedAt}` : ''}`}
+                    text={data.artifacts.slicer.sliceHints}
+                  />
+                ) : null}
+                {Object.keys(data.artifacts.slicer.slices).length ? (
+                  Object.entries(data.artifacts.slicer.slices)
+                    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+                    .map(([questionNumber, text]) => (
+                      <FullTextBlock
+                        key={questionNumber}
+                        label={`Slice · Q${questionNumber}`}
+                        text={text || '(empty)'}
+                      />
+                    ))
+                ) : (
+                  <NotCaptured message="No per-question slices captured." />
+                )}
+              </div>
+            ) : (
+              <NotCaptured message="Slicer output not captured (pre-deploy grading or extract stage did not complete)." />
+            )
+          ) : null}
+
+          {tab === 'extract' ? (
+            data.artifacts.extract.captured ? (
+              <div>
+                {data.artifacts.extract.telemetry ? (
+                  <FullTextBlock
+                    label={`Extract telemetry${data.artifacts.extract.capturedAt ? ` · ${data.artifacts.extract.capturedAt}` : ''}`}
+                    text={JSON.stringify(data.artifacts.extract.telemetry, null, 2)}
+                  />
+                ) : null}
+                {data.artifacts.extract.items.map((item) => (
+                  <FullTextBlock
+                    key={item.questionNumber}
+                    label={`Extract · Q${item.questionNumber}${item.questionLabel ? ` (${item.questionLabel})` : ''}${item.confidence != null ? ` · conf ${item.confidence}` : ''}`}
+                    text={[
+                      `hasStudentWork: ${item.hasStudentWork ?? false}`,
+                      '',
+                      '--- studentWork ---',
+                      item.studentWork?.trim() || '(none)',
+                      '',
+                      '--- studentAnswer ---',
+                      item.studentAnswer?.trim() || '(none)',
+                    ].join('\n')}
+                  />
+                ))}
+              </div>
+            ) : (
+              <NotCaptured message="Extract items not captured (pre-deploy grading or extract stage did not complete)." />
+            )
+          ) : null}
+
+          {tab === 'mapping' ? (
+            data.artifacts.mapping.captured ? (
+              <div>
+                {data.artifacts.mapping.items.map((item) => (
+                  <FullTextBlock
+                    key={item.questionNumber}
+                    label={`Mapping · Q${item.questionNumber} · matchedBy=${item.matchedBy ?? 'null'}${item.extractionConfidence != null ? ` · conf ${item.extractionConfidence}` : ''}`}
+                    text={[
+                      `hasStudentWork: ${item.hasStudentWork}`,
+                      `noAttempt: ${item.noAttempt}`,
+                      '',
+                      '--- studentWork ---',
+                      item.studentWork?.trim() || '(none)',
+                      '',
+                      '--- studentAnswer ---',
+                      item.studentAnswer?.trim() || '(none)',
+                      '',
+                      '--- ocrSliceText ---',
+                      item.ocrSliceText?.trim() || '(none)',
+                    ].join('\n')}
+                  />
+                ))}
+              </div>
+            ) : (
+              <NotCaptured message="Question mapping not captured (pre-deploy grading or mark stage did not reach mapping)." />
             )
           ) : null}
 
@@ -168,11 +317,13 @@ export function AdminReviewSubmissionScreen() {
                 />
               ))
             ) : (
-              <p className="admin-review__muted">
-                {data.artifacts.markingPrompts.reason === 'corrector_omitted_rendered_prompt'
-                  ? 'Marking prompts not captured — OCR was saved but the corrector did not return renderedPrompt. Restart the corrector service and re-submit / re-grade this sheet.'
-                  : 'Marking prompts not captured (pre-deploy grading or mark stage did not complete).'}
-              </p>
+              <NotCaptured
+                message={
+                  data.artifacts.markingPrompts.reason === 'corrector_omitted_rendered_prompt'
+                    ? 'Marking prompts not captured — OCR was saved but the corrector did not return renderedPrompt. Restart the corrector service and re-submit / re-grade this sheet.'
+                    : 'Marking prompts not captured (pre-deploy grading or mark stage did not complete).'
+                }
+              />
             )
           ) : null}
 
@@ -186,7 +337,7 @@ export function AdminReviewSubmissionScreen() {
                   report={data.studentReport as Parameters<typeof StudentGradingReport>[0]['report']}
                 />
               ) : (
-                <p className="admin-review__muted">No student report yet.</p>
+                <NotCaptured message="No student report yet." />
               )}
               <button
                 type="button"
