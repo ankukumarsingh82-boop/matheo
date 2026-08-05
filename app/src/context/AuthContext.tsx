@@ -27,7 +27,7 @@ type GoogleAuthResponse = GoogleLoginResult & {
   refreshToken: string;
 };
 
-export type GradeLevel = 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
+export type GradeLevel = 'CLASS_6' | 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
 
 const Ctx = createContext<AuthState | null>(null);
 

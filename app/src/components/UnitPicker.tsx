@@ -8,7 +8,7 @@ import { useT } from '../lib/i18n';
  */
 
 type GradeOption = '__mine__' | '__all__' | GradeLevel;
-const GRADE_OPTIONS: GradeOption[] = ['__mine__', 'CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12', '__all__'];
+const GRADE_OPTIONS: GradeOption[] = ['__mine__', 'CLASS_6', 'CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12', '__all__'];
 
 export function UnitPicker({ onPick, disabled }: { onPick: (unitId: string) => void; disabled?: boolean }) {
   const { t } = useT();

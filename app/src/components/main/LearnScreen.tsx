@@ -99,8 +99,9 @@ export function LearnScreen() {
   const [filter, setFilter] = useState<LessonFilter>('all');
 
   useEffect(() => {
-    if (me.data?.gradeLevel && classOrder.includes(me.data.gradeLevel)) {
-      setNcertClass(me.data.gradeLevel);
+    const grade = me.data?.gradeLevel;
+    if (grade && (classOrder as readonly string[]).includes(grade)) {
+      setNcertClass(grade as NcertClass);
     }
   }, [me.data?.gradeLevel]);
 

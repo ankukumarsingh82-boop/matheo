@@ -109,8 +109,9 @@ const en = {
   'reg.next': 'Continue',
   'reg.back': 'Back',
   'reg.finish': 'Create account',
-  'reg.welcome.tagline': 'Adaptive AI coach · NCERT Class 7-12',
-  // English uses a standard Grade 7–12 display.
+  'reg.welcome.tagline': 'Adaptive AI coach · NCERT Class 6-12',
+  // English uses a standard Grade 6–12 display.
+  'grade.CLASS_6': 'Grade 6',
   'grade.CLASS_7': 'Grade 7',
   'grade.CLASS_8': 'Grade 8',
   'grade.CLASS_9': 'Grade 9',
@@ -583,7 +584,8 @@ const hi: Partial<Record<keyof typeof en, string>> = {
   'reg.next': 'जारी रखें',
   'reg.back': 'वापस',
   'reg.finish': 'खाता बनाएँ',
-  'reg.welcome.tagline': 'अनुकूल AI कोच · NCERT कक्षा 7-12',
+  'reg.welcome.tagline': 'अनुकूल AI कोच · NCERT कक्षा 6-12',
+  'grade.CLASS_6': 'कक्षा 6',
   'grade.CLASS_7': 'कक्षा 7',
   'grade.CLASS_8': 'कक्षा 8',
   'grade.CLASS_9': 'कक्षा 9',
