@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-SPECIAL-SERIES",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Special Series",
+  "titleShort": "Special Series",
+  "bigIdeaEn": "Standard power sums, telescoping/HP techniques, and mixed AP–GP series turn patterned sequences into closed forms — the bridge from AP/GP to calculus and discrete analysis.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Recognize common mathematical series.",
+    "Compute sums of natural numbers and their powers.",
+    "Apply telescoping series techniques.",
+    "Work with harmonic progressions and related series.",
+    "Solve mixed AP–GP series problems.",
+    "Apply special series to mathematical modeling and proofs."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_AP_FUNDAMENTALS",
+    "CON_AP_SUM",
+    "CON_GP_FUNDAMENTALS",
+    "CON_GP_SUM"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-ARITHMETIC-PROGRESSION",
+    "C11-GEOMETRIC-PROGRESSION"
+  ],
+  "prerequisiteNotes": "AP → GP → Special Series → Calculus / Infinite Series / Discrete Math / Algorithms. Classification before formula is the key diagnostic signal.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_SERIES_STANDARD_SUMS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_SERIES_SPECIAL_TYPES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_SERIES_MIXED",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_SERIES_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_SERIES_FORMULA",
+    "IND_SERIES_PATTERN",
+    "IND_SERIES_ALGEBRA",
+    "IND_SERIES_PROOF",
+    "IND_SERIES_MODELING",
+    "IND_SERIES_COMPUTATIONAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_SERIES_STANDARD_SUMS",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_SERIES_NATURAL_SUM",
+          "misconceptionCodes": [
+            "NATURAL_SUM_FORMULA_ERROR",
+            "FORMULA_SELECTION_ERROR",
+            "WRONG_SUBSTITUTION",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_SUMMATION_FORMULA",
+            "STR_AP_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_SQUARE_SUM",
+          "misconceptionCodes": [
+            "SQUARE_SUM_FORMULA_ERROR",
+            "POWER_ERROR",
+            "FORMULA_SELECTION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_SUMMATION_FORMULA"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_CUBE_SUM",
+          "misconceptionCodes": [
+            "CUBE_SUM_FORMULA_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "FACTORIZATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_SUMMATION_FORMULA",
+            "STR_STRONG_ALGEBRA"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SERIES_SPECIAL_TYPES",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_SERIES_TELESCOPE",
+          "misconceptionCodes": [
+            "TELESCOPING_ERROR",
+            "CANCELLATION_ERROR",
+            "PARTIAL_FRACTION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_TELESCOPING",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_HP",
+          "misconceptionCodes": [
+            "HARMONIC_PROGRESSION_ERROR",
+            "RECIPROCAL_CONFUSION",
+            "HP_AP_RELATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_HARMONIC_PROGRESSION"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_RECURSIVE",
+          "misconceptionCodes": [
+            "RECURSION_ERROR",
+            "TERM_GENERATION_ERROR",
+            "SEQUENCE_PATTERN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PATTERN_RECOGNITION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SERIES_MIXED",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_SERIES_AP_GP_MIXED",
+          "misconceptionCodes": [
+            "CONFUSE_AP_WITH_GP",
+            "MIXED_SERIES_ERROR",
+            "FORMULA_SELECTION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_MIXED_SERIES",
+            "STR_GP_FINITE_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_PATTERN",
+          "misconceptionCodes": [
+            "SEQUENCE_PATTERN_ERROR",
+            "GENERALIZATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PATTERN_RECOGNITION",
+            "STR_MIXED_SERIES"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_PROOF",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_PROOF",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "LOGICAL_GAP",
+            "INCOMPLETE_PROOF"
+          ],
+          "strengthCodes": [
+            "STR_LOGICAL_PROOF",
+            "STR_STRONG_ALGEBRA"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SERIES_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_SERIES_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "CONTEXT_INTERPRETATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_FINANCIAL_SCI",
+          "misconceptionCodes": [
+            "APPLICATION_MODEL_ERROR",
+            "RATE_INTERPRETATION_ERROR",
+            "FORMULA_SELECTION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING",
+            "STR_SUMMATION_FORMULA"
+          ]
+        },
+        {
+          "skillCode": "SKL_SERIES_ALGORITHMIC",
+          "misconceptionCodes": [
+            "ITERATION_COUNT_ERROR",
+            "SUMMATION_NOTATION_ERROR",
+            "COMPUTATIONAL_REASONING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_SUMMATION_FORMULA",
+            "STR_PATTERN_RECOGNITION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: SEQUENCE_PATTERN_ERROR (WRONG_SERIES_CLASSIFICATION), CONFUSE_AP_WITH_GP (AP_GP_CONFUSION), pattern/type errors. Procedural: FORMULA_SELECTION_ERROR, TELESCOPING_ERROR, HARMONIC_PROGRESSION_ERROR, SUMMATION_NOTATION_ERROR. Computational/reasoning: ALGEBRAIC_SIMPLIFICATION_ERROR, CANCELLATION_ERROR, ARITHMETIC_ERROR, MISUNDERSTAND_PROOF.",
+    "observedFromCsv": "NATURAL_SUM_FORMULA_ERROR marked observed; square/cube formulas canonical siblings.",
+    "codeReuse": "FORMULA_SELECTION_ERROR (+FORMULA_CONFUSION, SERIES_SELECTION_ERROR), WRONG_SUBSTITUTION, ARITHMETIC_ERROR, POWER_ERROR, FACTORIZATION_ERROR, CONFUSE_AP_WITH_GP (+AP_GP_CONFUSION), SEQUENCE_PATTERN_ERROR (+WRONG_SERIES_CLASSIFICATION, PATTERN_ERROR, PATTERN_IDENTIFICATION_ERROR), LOGICAL_GAP, MISUNDERSTAND_PROOF (+PROOF_REASONING_ERROR), INCOMPLETE_PROOF, modeling/context/variable/rate errors, ALGEBRAIC_SIMPLIFICATION_ERROR (+EXPANSION_ERROR, ALGEBRAIC_TRANSFORMATION_ERROR), SUM_FORMULA_ERROR, CANCELLATION_ERROR (broadened for telescoping), RECURSION_ERROR (broadened for recursive series), APPLICATION_MODEL_ERROR (broadened beyond complex).",
+    "chapterCodeAlignment": "Tracked as C11-SPECIAL-SERIES (part of NCERT Sequences & Series C11-CH08); prerequisites AP + GP. Narrative skill count listed 11 but ontology wires all 12 skill sections.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 32,
+    "uniqueStrengthRefs": 10,
+    "indicators": 6
+  }
+}

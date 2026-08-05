@@ -1,0 +1,328 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH01-SETS",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Sets",
+  "titleShort": "Sets",
+  "bigIdeaEn": "A set is a well-defined collection of distinct objects; membership, relations, operations, and counting all follow from that definition.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand what a set is.",
+    "Represent sets correctly.",
+    "Identify different types of sets.",
+    "Compare sets.",
+    "Perform operations on sets.",
+    "Apply laws of sets.",
+    "Solve real-world problems using Venn diagrams and Inclusion-Exclusion."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Entry chapter for Class 11 maths sequence in many CBSE paths. Informal prerequisite: basic number sense and reading mathematical notation.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_SET_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_SET_TYPES_RELATIONS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_SET_OPERATIONS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_SET_LAWS",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_SET_APPLICATIONS",
+        "weight": 0.1
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_SET_FOUNDATIONS",
+    "IND_SET_RELATIONS",
+    "IND_SET_OPERATIONS",
+    "IND_SET_LAWS_PROOF",
+    "IND_SET_APPLICATIONS",
+    "IND_LOGICAL_PROOF"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_SET_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_SET_IDENTIFY",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_SET_DEFINITION",
+            "CONFUSE_COLLECTION_SET",
+            "ELEMENT_MISIDENTIFICATION",
+            "MISSING_ELEMENTS"
+          ],
+          "strengthCodes": [
+            "STR_IDENTIFIES_VALID_SETS",
+            "STR_UNIQUE_ELEMENTS",
+            "STR_DISTINGUISHES_COLLECTIONS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_MEMBERSHIP",
+          "misconceptionCodes": [
+            "MEMBERSHIP_DETERMINATION_ERROR",
+            "EXTRA_ELEMENTS"
+          ],
+          "strengthCodes": [
+            "STR_MEMBERSHIP_ID",
+            "STR_SET_NOTATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_REPRESENTATION",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_ROSTER_FORM",
+            "MISUNDERSTAND_SET_BUILDER_FORM",
+            "OMIT_CONDITIONS"
+          ],
+          "strengthCodes": [
+            "STR_ROSTER_NOTATION",
+            "STR_BUILDER_NOTATION",
+            "STR_SET_NOTATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_NUMBER_CONSTRUCTION",
+          "misconceptionCodes": [
+            "MISIDENTIFY_PATTERN",
+            "MISINTERPRET_CONDITION",
+            "MISSING_ELEMENTS",
+            "EXTRA_ELEMENTS"
+          ],
+          "strengthCodes": [
+            "STR_PATTERN_RECOGNITION",
+            "STR_CONDITION_INTERPRETATION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SET_TYPES_RELATIONS",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_SET_EQUALITY",
+          "misconceptionCodes": [
+            "CONFUSE_EQUALITY_SUBSET",
+            "CONFUSE_CARDINALITY",
+            "MISINTERPRET_SET_ELEMENTS",
+            "IGNORE_DUPLICATES"
+          ],
+          "strengthCodes": [
+            "STR_UNIQUE_ELEMENTS",
+            "STR_SUBSET_REASONING",
+            "STR_CARDINALITY"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_SUBSETS",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_SUBSET",
+            "MISUNDERSTAND_PROPER_SUBSET"
+          ],
+          "strengthCodes": [
+            "STR_SUBSET_REASONING",
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_SPECIAL_TYPES",
+          "misconceptionCodes": [
+            "MISINTERPRET_EMPTY",
+            "MISUNDERSTAND_UNIVERSAL_SET",
+            "CONFUSE_FINITE_INFINITE",
+            "MISUNDERSTAND_POWER_SET"
+          ],
+          "strengthCodes": [
+            "STR_SPECIAL_SETS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_CARDINALITY",
+          "misconceptionCodes": [
+            "MISCOUNT_ELEMENTS",
+            "MISCOUNT_SUBSETS",
+            "FORGET_POWER_SET_FORMULA",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_CARDINALITY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SET_OPERATIONS",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_SET_UNION",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_UNION",
+            "IGNORE_DUPLICATES"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS",
+            "STR_UNIQUE_ELEMENTS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_INTERSECTION",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_INTERSECTION",
+            "FORGET_COMMON_ELEMENTS"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_DIFFERENCE",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_DIFFERENCE_DEFINITION",
+            "INCLUDE_COMMON_ELEMENTS",
+            "ELEMENT_MISIDENTIFICATION"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_COMPLEMENT",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_COMPLEMENT",
+            "FORGET_UNIVERSAL_SET"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS",
+            "STR_SPECIAL_SETS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_COMBINED_OPS",
+          "misconceptionCodes": [
+            "FORGET_UNION_INTERSECTION_RULES",
+            "MISINTERPRET_SET_NOTATION",
+            "MISUNDERSTAND_SET_IDENTITIES"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS",
+            "STR_SET_NOTATION",
+            "STR_STRONG_ALGEBRA"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SET_LAWS",
+      "chapterWeight": 0.15,
+      "skills": [
+        {
+          "skillCode": "SKL_SET_DEMORGAN",
+          "misconceptionCodes": [
+            "MISAPPLY_DEMORGAN"
+          ],
+          "strengthCodes": [
+            "STR_SET_LAWS"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_IDENTITIES",
+          "misconceptionCodes": [
+            "MISAPPLY_DISTRIBUTIVE_PROPERTY",
+            "MISAPPLY_IDEMPOTENT_PROPERTY",
+            "MISUNDERSTAND_SET_PROPERTIES"
+          ],
+          "strengthCodes": [
+            "STR_SET_LAWS",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_PROOF",
+          "misconceptionCodes": [
+            "LOGICAL_FALLACY",
+            "INCOMPLETE_PROOF",
+            "MISUNDERSTAND_PROOF",
+            "COUNTEREXAMPLE_ERROR",
+            "LOGICAL_GAP",
+            "MISSING_JUSTIFICATION"
+          ],
+          "strengthCodes": [
+            "STR_SET_PROOF",
+            "STR_LOGICAL_PROOF",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_SET_APPLICATIONS",
+      "chapterWeight": 0.1,
+      "skills": [
+        {
+          "skillCode": "SKL_SET_VENN",
+          "misconceptionCodes": [
+            "MISINTERPRET_VENN_REGIONS"
+          ],
+          "strengthCodes": [
+            "STR_VENN_DIAGRAM"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_INCLUSION_EXCLUSION",
+          "misconceptionCodes": [
+            "MISAPPLY_INCLUSION_EXCLUSION"
+          ],
+          "strengthCodes": [
+            "STR_INCLUSION_EXCLUSION",
+            "STR_CARDINALITY"
+          ]
+        },
+        {
+          "skillCode": "SKL_SET_WORD_PROBLEMS",
+          "misconceptionCodes": [
+            "CONFUSE_ADDITION_SUBTRACTION",
+            "NEGLECT_COMMON_ELEMENTS",
+            "NEGLECT_DISJOINT_SETS"
+          ],
+          "strengthCodes": [
+            "STR_SET_WORD_PROBLEMS",
+            "STR_VENN_DIAGRAM",
+            "STR_INCLUSION_EXCLUSION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "csvPosition": "First explicit chapter_name=Sets in source CSV (from ~line 21). Earlier empty chapter_name rows are out of scope for this file.",
+    "csvConsolidation": "Normalized CSV concept labels (Set Representation, Union, Power Set, Properties, Venn Diagrams, etc.) into 5 mastery concepts with 19 skills.",
+    "questionSpecificNormalization": "INCLUDE_LESS_THAN_SIX / EXCLUDE_GREATER_THAN_SIX → MISINTERPRET_CONDITION; INCLUDE_NON_ZERO / EXCLUDE_ZERO → MEMBERSHIP_DETERMINATION_ERROR; INCLUDE_DUPLICATES / FORGET_UNIQUE_ELEMENTS → IGNORE_DUPLICATES; Venn label/region/misplaced-x variants → MISINTERPRET_VENN_REGIONS; inclusion-exclusion variants → MISAPPLY_INCLUSION_EXCLUSION; De Morgan complement-rule variants → MISAPPLY_DEMORGAN.",
+    "codeReuse": "LOGICAL_GAP, MISSING_JUSTIFICATION, ARITHMETIC_ERROR, STR_MATH_RIGOR, STR_LOGICAL_PROOF, STR_STRONG_ALGEBRA, IND_LOGICAL_PROOF reused from prior chapters.",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH01-SETS in ncert-chapters.ts.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 5,
+    "skills": 19,
+    "uniqueMisconceptionRefs": 50,
+    "uniqueStrengthRefs": 21,
+    "indicators": 6
+  }
+}

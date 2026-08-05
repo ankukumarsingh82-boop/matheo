@@ -1,6 +1,7 @@
 import type { TeacherClassRow } from './queries';
 
 const gradeLabels: Record<string, string> = {
+  CLASS_6: 'Class 6',
   CLASS_7: 'Class 7',
   CLASS_8: 'Class 8',
   CLASS_9: 'Class 9',

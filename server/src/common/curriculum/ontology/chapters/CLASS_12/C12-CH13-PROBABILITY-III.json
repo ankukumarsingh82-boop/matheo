@@ -1,0 +1,525 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH13-PROBABILITY-III",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Probability",
+  "titleShort": "Probability",
+  "bigIdeaEn": "Conditioning updates belief: total probability and Bayes turn priors and likelihoods into posteriors.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Use axiomatic probability; compute complements, unions, and intersections.",
+    "Solve conditional probability and independence problems.",
+    "Apply Bayes' theorem and the law of total probability.",
+    "Solve combinatorial, binomial, and hypergeometric probability problems in real contexts."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_PROB_FUNDAMENTALS",
+    "CON_PROB_EVENTS_RULES",
+    "CON_PROB_COUNTING",
+    "CON_COMB_FUNDAMENTALS",
+    "CON_COMB_FORMULA"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH14-PROBABILITY-II",
+    "C11-COMBINATIONS"
+  ],
+  "prerequisiteNotes": "Hard prereq: C11 Probability (CON_PROB_*) and Combinations. Soft: C11 Permutations, C10 Probability, Sets. Within chapter: Fundamentals → Conditional/Bayes (core) → Combinatorial/distributions → Models. Did NOT reuse ADDITION_ERROR (matrix) — use ADDITION_RULE_ERROR. Did NOT reuse MULTISTEP_REASONING_ERROR (AOI area) — use MULTI_STEP_REASONING_ERROR. COMBINATION_ERROR aliased to COMBINATION_FORMULA_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12PROB_FUND",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12PROB_COND",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12PROB_COMB",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12PROB_MODELS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12PROB_CONCEPT",
+    "IND_C12PROB_COND",
+    "IND_C12PROB_COUNT",
+    "IND_C12PROB_MODEL",
+    "IND_C12PROB_LOGIC",
+    "IND_C12PROB_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12PROB_FUND",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12PROB_AXIOMS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_SAMPLE",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE",
+                "DUPLICATE_OUTCOMES"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_REASONING",
+                "STR_SAMPLE_SPACE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_EVENTS",
+              "misconceptionCodes": [
+                "EVENT_IDENTIFICATION_ERROR",
+                "FAVORABLE_OUTCOME_ERROR",
+                "EVENT_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_EVENT_IDENTIFICATION",
+                "STR_SET_OPERATIONS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_AXIOMS",
+              "misconceptionCodes": [
+                "PROBABILITY_AXIOM_ERROR",
+                "PROBABILITY_RANGE_ERROR",
+                "CERTAIN_IMPOSSIBLE_EVENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_LOGIC",
+                "STR_C12PROB_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_BASIC",
+              "misconceptionCodes": [
+                "PROBABILITY_FORMULA_ERROR",
+                "WRONG_DENOMINATOR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_COMPUTE",
+                "STR_C12PROB_ACCURACY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12PROB_RULES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_COMPLEMENT",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "MISUNDERSTAND_COMPLEMENT",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_RULES",
+                "STR_COMPLEMENT_COUNTING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_UNION",
+              "misconceptionCodes": [
+                "ADDITION_RULE_ERROR",
+                "DOUBLE_COUNTING",
+                "OVERLAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_RULES",
+                "STR_C12PROB_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_INTERSECTION",
+              "misconceptionCodes": [
+                "MISUNDERSTAND_INTERSECTION",
+                "MULTIPLICATION_THEOREM_ERROR",
+                "SET_RELATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_RULES",
+                "STR_SET_OPERATIONS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_EXCLUSIVE",
+              "misconceptionCodes": [
+                "MUTUALLY_EXCLUSIVE_ERROR",
+                "EVENT_OVERLAP_CONFUSION",
+                "INDEPENDENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_LOGIC",
+                "STR_PROBABILITY_RULES"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12PROB_COND",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12PROB_COND",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_COND",
+              "misconceptionCodes": [
+                "CONDITIONAL_PROBABILITY_ERROR",
+                "MISSED_CONDITION",
+                "DIVISION_BY_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_REASONING",
+                "STR_C12PROB_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_MULT",
+              "misconceptionCodes": [
+                "MULTIPLICATION_THEOREM_ERROR",
+                "CONDITIONAL_PROBABILITY_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_ANALYTICAL",
+                "STR_C12PROB_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_INDEP",
+              "misconceptionCodes": [
+                "INDEPENDENCE_ERROR",
+                "MUTUALLY_EXCLUSIVE_ERROR",
+                "CONDITIONAL_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_LOGIC",
+                "STR_C12PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_MULTISTAGE",
+              "misconceptionCodes": [
+                "SEQUENTIAL_EVENT_ERROR",
+                "MISSED_CONDITION",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_REASONING",
+                "STR_C12PROB_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12PROB_BAYES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_TOTAL",
+              "misconceptionCodes": [
+                "TOTAL_PROBABILITY_ERROR",
+                "SAMPLE_SPACE_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_ANALYTICAL",
+                "STR_C12PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_BAYES",
+              "misconceptionCodes": [
+                "BAYES_THEOREM_ERROR",
+                "TOTAL_PROBABILITY_ERROR",
+                "POSTERIOR_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_REASONING",
+                "STR_C12PROB_STAT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_POSTERIOR",
+              "misconceptionCodes": [
+                "POSTERIOR_PROBABILITY_ERROR",
+                "PROBABILITY_UPDATE_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_STAT",
+                "STR_C12PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_TREE",
+              "misconceptionCodes": [
+                "TREE_ANALYSIS_ERROR",
+                "SEQUENTIAL_EVENT_ERROR",
+                "DECIMAL_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_ANALYTICAL",
+                "STR_C12PROB_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12PROB_COMB",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12PROB_COUNT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_COMB",
+              "misconceptionCodes": [
+                "COMBINATION_FORMULA_ERROR",
+                "PERMUTATION_COMBINATION_CONFUSION",
+                "COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_COMB",
+                "STR_COMBINATION_FORMULA",
+                "STR_COMB_PROBABILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_PERM",
+              "misconceptionCodes": [
+                "PERMUTATION_FORMULA_ERROR",
+                "ORDER_IRRELEVANCE_CONFUSION",
+                "PERMUTATION_COMBINATION_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_COMB",
+                "STR_PERMUTATION_FORMULA",
+                "STR_PERM_VS_COMB"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_OUTCOME",
+              "misconceptionCodes": [
+                "OUTCOME_OMISSION_ERROR",
+                "SAMPLE_SPACE_COUNT_ERROR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_COUNTING_STRATEGY",
+                "STR_C12PROB_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_CLASSIC",
+              "misconceptionCodes": [
+                "CARD_PROBABILITY_ERROR",
+                "DICE_PROBABILITY_ERROR",
+                "COIN_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_COMB_PROBABILITY",
+                "STR_PROBABILITY_COMPUTE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12PROB_DIST",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_WO_REPL",
+              "misconceptionCodes": [
+                "WITHOUT_REPLACEMENT_ERROR",
+                "INDEPENDENCE_ERROR",
+                "SEQUENTIAL_EVENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_COMB",
+                "STR_C12PROB_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_W_REPL",
+              "misconceptionCodes": [
+                "WITH_REPLACEMENT_ERROR",
+                "INDEPENDENCE_ERROR",
+                "WRONG_DENOMINATOR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_COMB",
+                "STR_C12PROB_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_BINOM",
+              "misconceptionCodes": [
+                "BINOMIAL_PROBABILITY_ERROR",
+                "COMBINATION_FORMULA_ERROR",
+                "PROBABILITY_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_ANALYTICAL",
+                "STR_C12PROB_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_HYPER",
+              "misconceptionCodes": [
+                "HYPERGEOMETRIC_REASONING_ERROR",
+                "WITHOUT_REPLACEMENT_ERROR",
+                "COMBINATION_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_COMB",
+                "STR_COMBINATION_FORMULA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12PROB_MODELS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12PROB_APPLIED",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_MODEL",
+              "misconceptionCodes": [
+                "PROBABILITY_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_DEFECT",
+              "misconceptionCodes": [
+                "DEFECT_ANALYSIS_ERROR",
+                "BAYES_THEOREM_ERROR",
+                "TOTAL_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_MODEL",
+                "STR_C12PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_RELIAB",
+              "misconceptionCodes": [
+                "RELIABILITY_REASONING_ERROR",
+                "INDEPENDENCE_ERROR",
+                "COMPLEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_MODEL",
+                "STR_C12PROB_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_DISTRIB",
+              "misconceptionCodes": [
+                "DISTRIBUTION_ERROR",
+                "RANDOM_VARIABLE_REASONING_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_STAT",
+                "STR_C12PROB_ANALYTICAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12PROB_DECISION",
+          "skills": [
+            {
+              "skillCode": "SKL_C12PROB_DECISION",
+              "misconceptionCodes": [
+                "DECISION_REASONING_ERROR",
+                "PROBABILITY_APPLICATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_DECISION",
+                "STR_PROBABILITY_DECISION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_CASE",
+              "misconceptionCodes": [
+                "CASE_STUDY_ERROR",
+                "CASE_ANALYSIS_ERROR",
+                "PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_MODEL",
+                "STR_C12PROB_DECISION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "REAL_WORLD_REASONING_ERROR",
+                "EVENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_MODEL",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12PROB_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "DECIMAL_INTERPRETATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12PROB_LOGIC",
+                "STR_C12PROB_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 13 Probability: conditional probability, independent events, Bayes, total probability, Bernoulli/binomial applications; worksheet also stresses combinatorial and defect-analysis models.",
+    "conceptOwnership": "Class 12 owns CON_C12PROB_*. Builds on C11 CON_PROB_* (classical/counting) without re-homing those concepts.",
+    "misconceptionPolicy": "REUSED C11/shared: SAMPLE_SPACE_ERROR, EVENT_IDENTIFICATION_ERROR, COMPLEMENT_ERROR (+ COMPLEMENT_RULE_ERROR alias), ADDITION_RULE_ERROR (+ UNION_RULE_ERROR), MISUNDERSTAND_INTERSECTION (+ INTERSECTION_RULE_ERROR), MUTUALLY_EXCLUSIVE_ERROR, COUNTING/COMBINATION/PERMUTATION stack, CARD/DICE/COIN, SIGN_ERROR (M0103), FORMULA_APPLICATION (+ FORMULA_MISUSE), ARITHMETIC (+ CALCULATION_ERROR). Did NOT reuse ADDITION_ERROR (matrix) or MULTISTEP_REASONING_ERROR (AOI area double-count). NEW C12 core: PROBABILITY_AXIOM_ERROR, CONDITIONAL_PROBABILITY_ERROR, MULTIPLICATION_THEOREM_ERROR, INDEPENDENCE_ERROR, BAYES_THEOREM_ERROR, TOTAL_PROBABILITY_ERROR, POSTERIOR/TREE/UPDATE, DECIMAL_INTERPRETATION_ERROR, MISSED_CONDITION, WITH/WITHOUT_REPLACEMENT, BINOMIAL_PROBABILITY_ERROR, HYPERGEOMETRIC_REASONING_ERROR, SEQUENTIAL_EVENT_ERROR, DEFECT_ANALYSIS_ERROR, RELIABILITY_REASONING_ERROR, DISTRIBUTION_ERROR, RANDOM_VARIABLE_REASONING_ERROR, PROBABILITY_MODEL_ERROR, CASE_STUDY_ERROR. Global M_PROB_001–006 aliased onto primaries.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 32 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH13-PROBABILITY-III matches ncert-chapters.ts (NCERT Ch 13). Note: C12-CH12-LP not yet ingested."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 32,
+    "uniqueMisconceptionRefs": 67,
+    "uniqueStrengthRefs": 22,
+    "indicators": 6
+  }
+}

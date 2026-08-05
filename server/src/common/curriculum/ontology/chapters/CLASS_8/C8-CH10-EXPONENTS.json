@@ -1,0 +1,577 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH10-EXPONENTS",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "The Baudhāyana–Pythagoras Theorem",
+  "titleShort": "Pythagoras",
+  "bigIdeaEn": "In a right triangle, the square on the hypotenuse equals the sum of the squares on the legs — distance problems become a² + b² = c².",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify right triangles and hypotenuse/legs; state the Baudhāyana–Pythagoras Theorem.",
+    "Compute unknown sides; verify right triangles via the converse.",
+    "Model real distances as right triangles; estimate and interpret.",
+    "Solve contextual Pythagoras problems with verification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8GEO2_PROPS",
+    "CON_C8GEO2_ANGLES",
+    "CON_C8NUM_SQUARES",
+    "CON_C8GEO_LINES"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH09-MENSURATION",
+    "C8-CH01-RATIONAL-NUMBERS",
+    "C8-CH06-CUBES-ROOTS"
+  ],
+  "prerequisiteNotes": "Builds on geometric themes (CH09), squares/square roots (CH01), and perpendicular lines (CH06). Soft future: coordinate distance, C10 Pythagoras applications. Classic NCERT CH10 is Exponents — display title differs. Did NOT reuse complex SQUARE_ROOT_ERROR, trig FORMULA_APPLICATION/ESTIMATION/SIDE_IDENTIFICATION as primary, Argand DISTANCE_INTERPRETATION, AOI GEOMETRIC_MODEL, or proof WRONG_SUBSTITUTION. Reused PYTHAGORAS_ERROR, RIGHT_TRIANGLE_IDENTIFICATION, HYPOTENUSE_IDENTIFICATION, CONVERSE_THEOREM, SQUARE_ROOT_CALCULATION (class 8), plane model/spatial/reasoning. Minted side-classification, applicability, formula application, squaring, value substitution, distance interpretation, estimation.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8PYTH_RIGHT",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8PYTH_APPLY",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C8PYTH_DISTANCE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8PYTH_APPS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8PYTH_RIGHT",
+    "IND_C8PYTH_THEOREM",
+    "IND_C8PYTH_FORMULA",
+    "IND_C8PYTH_MODEL",
+    "IND_C8PYTH_ACCURACY",
+    "IND_C8PYTH_CONTEXT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8PYTH_RIGHT",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PYTH_IDENTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_RIGHT",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "PERPENDICULAR_LINE_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_HYP",
+              "misconceptionCodes": [
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "RIGHT_TRIANGLE_SIDE_CLASSIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_LEGS",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_SIDE_CLASSIFICATION_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "PERPENDICULAR_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SPATIAL",
+                "STR_C8PYTH_GEO"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PYTH_STATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_STATE",
+              "misconceptionCodes": [
+                "PYTHAGORAS_ERROR",
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_INTERPRET",
+              "misconceptionCodes": [
+                "PYTHAGORAS_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_APPLY_WHEN",
+              "misconceptionCodes": [
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "CONVERSE_THEOREM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_LOGIC",
+                "STR_C8PYTH_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_COMM_CONCEPT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "PYTHAGORAS_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_COMM",
+                "STR_C8PYTH_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PYTH_APPLY",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PYTH_COMPUTE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_HYP_CALC",
+              "misconceptionCodes": [
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "SQUARE_COMPUTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_ACCURACY",
+                "STR_C8PYTH_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_LEG_CALC",
+              "misconceptionCodes": [
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_ACCURACY",
+                "STR_C8PYTH_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_SQUARE",
+              "misconceptionCodes": [
+                "SQUARE_COMPUTATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "PYTHAGORAS_VALUE_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_ACCURACY",
+                "STR_C8PYTH_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_SQRT",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "SQUARE_ROOT_CONCEPT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_ACCURACY",
+                "STR_C8PYTH_QUANT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PYTH_VERIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_SUBST",
+              "misconceptionCodes": [
+                "PYTHAGORAS_VALUE_SUBSTITUTION_ERROR",
+                "RIGHT_TRIANGLE_SIDE_CLASSIFICATION_ERROR",
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_ACCURACY",
+                "STR_C8PYTH_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_SETUP",
+              "misconceptionCodes": [
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+                "PYTHAGORAS_ERROR",
+                "PYTHAGORAS_VALUE_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_CONVERSE",
+              "misconceptionCodes": [
+                "CONVERSE_THEOREM_ERROR",
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "SQUARE_COMPUTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_LOGIC",
+                "STR_C8PYTH_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_CHECK",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "PYTHAGORAS_DISTANCE_ESTIMATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_QUANT",
+                "STR_C8PYTH_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PYTH_DISTANCE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PYTH_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_MODEL",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_MODEL",
+                "STR_C8PYTH_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_DISTANCE",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_DISTANCE_INTERPRETATION_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_MODEL",
+                "STR_C8PYTH_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_SHORTEST",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_DISTANCE_INTERPRETATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_QUANT",
+                "STR_C8PYTH_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_DECOMP",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "PLANE_GEOMETRIC_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SOLVE",
+                "STR_C8PYTH_MODEL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PYTH_SPATIAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_PERP",
+              "misconceptionCodes": [
+                "PERPENDICULAR_LINE_ERROR",
+                "RIGHT_TRIANGLE_SIDE_CLASSIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_GEO",
+                "STR_C8PYTH_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_SPATIAL",
+              "misconceptionCodes": [
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SPATIAL",
+                "STR_C8PYTH_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_ESTIMATE",
+              "misconceptionCodes": [
+                "PYTHAGORAS_DISTANCE_ESTIMATION_ERROR",
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_QUANT",
+                "STR_C8PYTH_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_INFER",
+              "misconceptionCodes": [
+                "LOGICAL_INFERENCE_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_LOGIC",
+                "STR_C8PYTH_GEO"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PYTH_APPS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PYTH_WORD",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SOLVE",
+                "STR_C8PYTH_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "RIGHT_TRIANGLE_DISTANCE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_MODEL",
+                "STR_C8PYTH_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_APPLY_CTX",
+              "misconceptionCodes": [
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SOLVE",
+                "STR_C8PYTH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_DECIDE",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_DISTANCE_INTERPRETATION_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_QUANT",
+                "STR_C8PYTH_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PYTH_STRATEGY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PYTH_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SOLVE",
+                "STR_C8PYTH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "SQUARE_COMPUTATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_SOLVE",
+                "STR_C8PYTH_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_VERIFY_CTX",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "PYTHAGORAS_DISTANCE_ESTIMATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_QUANT",
+                "STR_C8PYTH_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PYTH_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "PYTHAGORAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PYTH_COMM",
+                "STR_C8PYTH_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Points & Lines",
+    "Triangles",
+    "Right Triangles",
+    "Squares & Square Roots",
+    "Baudhāyana–Pythagoras Theorem",
+    "Distance Problems",
+    "Coordinate Geometry"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "PYTHAGORAS_ERROR",
+      "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+      "HYPOTENUSE_IDENTIFICATION_ERROR",
+      "RIGHT_TRIANGLE_DISTANCE_INTERPRETATION_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "PLANE_SPATIAL_REASONING_ERROR"
+    ],
+    "proceduralErrors": [
+      "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+      "SQUARE_COMPUTATION_ERROR",
+      "SQUARE_ROOT_CALCULATION_ERROR",
+      "PYTHAGORAS_VALUE_SUBSTITUTION_ERROR",
+      "ARITHMETIC_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ARITHMETIC_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "MODEL_FORMULATION_ERROR",
+      "GEOMETRIC_APPLICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Right Triangle",
+      "Hypotenuse",
+      "Perpendicular",
+      "Base",
+      "Baudhāyana–Pythagoras Theorem",
+      "Distance Formula (Conceptual)",
+      "Square",
+      "Square Root",
+      "Geometric Modeling",
+      "Shortest Distance"
+    ],
+    "reusableSkills": [
+      "Geometric Reasoning",
+      "Spatial Visualization",
+      "Mathematical Modeling",
+      "Computational Fluency",
+      "Logical Deduction",
+      "Quantitative Reasoning",
+      "Problem Solving",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_PYTH_001",
+      "M_PYTH_002",
+      "M_PYTH_003",
+      "M_PYTH_004",
+      "M_PYTH_005",
+      "M_PYTH_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: PYTHAGORAS_ERROR, RIGHT_TRIANGLE_IDENTIFICATION_ERROR, HYPOTENUSE_IDENTIFICATION_ERROR, CONVERSE_THEOREM_ERROR, SQUARE_ROOT_CALCULATION/CONCEPT/APPROXIMATION, PERPENDICULAR_LINE, DIAGRAM_INTERPRETATION, SHAPE_IDENTIFICATION, PLANE_GEOMETRIC_MODEL/SPATIAL/REASONING, GEOMETRIC_APPLICATION, MODEL_FORMULATION, WORD/CONTEXT_INTERPRETATION, STRATEGY, MULTI_STEP_REASONING, VERIFICATION, ARITHMETIC, LOGICAL_INFERENCE/GAP, MISSING_JUSTIFICATION, DISTANCE_FORMULA (soft). NEW: RIGHT_TRIANGLE_SIDE_CLASSIFICATION, PYTHAGORAS_APPLICABILITY, PYTHAGORAS_FORMULA_APPLICATION, SQUARE_COMPUTATION, PYTHAGORAS_VALUE_SUBSTITUTION, RIGHT_TRIANGLE_DISTANCE_INTERPRETATION, PYTHAGORAS_DISTANCE_ESTIMATION. Global M_PYTH_001–006 aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Questions involve right triangles, hypotenuse calculations, theorem verification, and contexts such as poles, wires, gardens, and walking distances; structured annotations sparse."
+}

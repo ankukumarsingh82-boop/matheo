@@ -1,0 +1,607 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH12-FACTORISATION",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Power Play",
+  "titleShort": "Exponents",
+  "bigIdeaEn": "A power packs repeated multiplication — laws move exponents, and scientific notation writes huge numbers as a × 10ⁿ.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify base and exponent; convert expanded ↔ exponential form.",
+    "Apply product, quotient, and power-of-a-power laws; simplify and verify.",
+    "Express and compare numbers in scientific notation.",
+    "Solve multi-step and contextual exponent problems with justification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C8SC_SQUARES",
+    "CON_C8NUM_PROBLEMS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS",
+    "C8-CH11-DIRECT-INVERSE"
+  ],
+  "prerequisiteNotes": "Builds on number sense and repeated multiplication / squares (CH01, Square and a Cube). Soft overlap with classic NCERT C8-CH10-EXPONENTS (that code already holds Baudhāyana–Pythagoras display title) and C7-CH11-EXPONENTS. Classic NCERT CH12 is Factorisation — display title differs (Ganita Prakash Power Play). Did NOT reuse binomial POWER_ERROR (owns EXPONENT_ERROR alias), calculus PRODUCT_RULE/QUOTIENT_RULE, complex STANDARD_FORM_ERROR, or root ROOT_PROCEDURAL_SEQUENCE as primary. Minted EXPONENT_* law stack and SCIENTIFIC_* stack.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8EXP_NOTATION",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8EXP_LAWS",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C8EXP_SCI",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8EXP_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8EXP_CONCEPT",
+    "IND_C8EXP_PROC",
+    "IND_C8EXP_ACCURACY",
+    "IND_C8EXP_SYMBOL",
+    "IND_C8EXP_APP",
+    "IND_C8EXP_VERIFY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8EXP_NOTATION",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8EXP_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_BASE",
+              "misconceptionCodes": [
+                "BASE_EXPONENT_CONFUSION",
+                "EXPONENT_NOTATION_ERROR",
+                "EXPONENT_AS_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_EXP",
+              "misconceptionCodes": [
+                "BASE_EXPONENT_CONFUSION",
+                "EXPONENT_AS_MULTIPLICATION_ERROR",
+                "EXPONENT_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_MEANING",
+              "misconceptionCodes": [
+                "EXPONENT_AS_MULTIPLICATION_ERROR",
+                "REPEATED_MULTIPLICATION_ERROR",
+                "BASE_EXPONENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_COMM_NOTATION",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "BASE_EXPONENT_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8EXP_CONVERT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_TO_EXP",
+              "misconceptionCodes": [
+                "EXPONENT_NOTATION_ERROR",
+                "REPEATED_MULTIPLICATION_ERROR",
+                "EXPONENT_AS_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_EXPAND",
+              "misconceptionCodes": [
+                "REPEATED_MULTIPLICATION_ERROR",
+                "EXPONENT_NOTATION_ERROR",
+                "EXPONENT_AS_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_PATTERN",
+              "misconceptionCodes": [
+                "PATTERN_RECOGNITION_ERROR",
+                "EXPONENT_AS_MULTIPLICATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_NOTATION",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_FLUENCY_NOTATION",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "EXPONENT_AS_MULTIPLICATION_ERROR",
+                "REPEATED_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_FLUENCY",
+                "STR_C8EXP_NOTATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8EXP_LAWS",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8EXP_LAWS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_PRODUCT",
+              "misconceptionCodes": [
+                "EXPONENT_PRODUCT_LAW_ERROR",
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_QUOTIENT",
+              "misconceptionCodes": [
+                "EXPONENT_QUOTIENT_LAW_ERROR",
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_POWER",
+              "misconceptionCodes": [
+                "EXPONENT_POWER_OF_POWER_ERROR",
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "EXPONENT_PRODUCT_LAW_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SELECT_LAW",
+              "misconceptionCodes": [
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "EXPONENT_OPERATION_SEQUENCE_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8EXP_SIMPLIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_SIMPLIFY",
+              "misconceptionCodes": [
+                "EXPONENT_SIMPLIFICATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "EXPONENT_OPERATION_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SYMBOL",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_EQUIV",
+              "misconceptionCodes": [
+                "EXPONENT_SIMPLIFICATION_ERROR",
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SYMBOL",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_VERIFY_LAW",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_VERIFY",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_MULTI_LAW",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "EXPONENT_OPERATION_SEQUENCE_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_SYMBOL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8EXP_SCI",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8EXP_SCI_WRITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_SCI_WRITE",
+              "misconceptionCodes": [
+                "SCIENTIFIC_NOTATION_ERROR",
+                "SCIENTIFIC_STANDARD_FORM_ERROR",
+                "POWER_OF_TEN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SCI_DECIMAL",
+              "misconceptionCodes": [
+                "SCIENTIFIC_DECIMAL_SHIFT_ERROR",
+                "POWER_OF_TEN_ERROR",
+                "SCIENTIFIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_POW10",
+              "misconceptionCodes": [
+                "POWER_OF_TEN_ERROR",
+                "PLACE_VALUE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SCI_NORM",
+              "misconceptionCodes": [
+                "SCIENTIFIC_STANDARD_FORM_ERROR",
+                "SCIENTIFIC_DECIMAL_SHIFT_ERROR",
+                "SCIENTIFIC_EXPONENT_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8EXP_SCI_USE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_SCI_COMPARE",
+              "misconceptionCodes": [
+                "SCIENTIFIC_COMPARISON_ERROR",
+                "NUMBER_COMPARISON_ERROR",
+                "POWER_OF_TEN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SCI_INTERPRET",
+              "misconceptionCodes": [
+                "SCIENTIFIC_NOTATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "SCIENTIFIC_EXPONENT_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SCI_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "SCIENTIFIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_MODEL",
+                "STR_C8EXP_SCI"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_SCI_PLACE",
+              "misconceptionCodes": [
+                "SCIENTIFIC_DECIMAL_SHIFT_ERROR",
+                "PLACE_VALUE_ERROR",
+                "POWER_OF_TEN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SCI",
+                "STR_C8EXP_FLUENCY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8EXP_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8EXP_APP",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_APP_SELECT",
+              "misconceptionCodes": [
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "EXPONENT_OPERATION_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LAWS",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_APP_SOLVE",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_SYMBOL",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_APP_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "APPLICATION_MODEL_ERROR",
+                "EXPONENT_LAW_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_MODEL",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_APP_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_MODEL",
+                "STR_C8EXP_VERIFY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8EXP_REASON",
+          "skills": [
+            {
+              "skillCode": "SKL_C8EXP_JUSTIFY",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION",
+                "EXPONENT_LAW_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LOGIC",
+                "STR_C8EXP_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_VERIFY_APP",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPONENT_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_VERIFY",
+                "STR_C8EXP_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_DETECT",
+              "misconceptionCodes": [
+                "EXPONENT_LAW_SELECTION_ERROR",
+                "EXPONENT_PRODUCT_LAW_ERROR",
+                "EXPONENT_QUOTIENT_LAW_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_VERIFY",
+                "STR_C8EXP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8EXP_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "EXPONENT_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8EXP_LOGIC",
+                "STR_C8EXP_MODEL"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Natural Numbers",
+    "Repeated Multiplication",
+    "Exponent Notation",
+    "Understanding Base & Exponent",
+    "Laws of Exponents",
+    "Powers of 10",
+    "Expression Simplification",
+    "Scientific Notation",
+    "Multi-step Applications",
+    "Verification & Mathematical Reasoning"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "EXPONENT_AS_MULTIPLICATION_ERROR",
+      "BASE_EXPONENT_CONFUSION",
+      "EXPONENT_NOTATION_ERROR",
+      "EXPONENT_LAW_SELECTION_ERROR",
+      "SCIENTIFIC_NOTATION_ERROR",
+      "SCIENTIFIC_STANDARD_FORM_ERROR"
+    ],
+    "proceduralErrors": [
+      "EXPONENT_SIMPLIFICATION_ERROR",
+      "EXPONENT_LAW_SELECTION_ERROR",
+      "POWER_OF_TEN_ERROR",
+      "SCIENTIFIC_DECIMAL_SHIFT_ERROR",
+      "ARITHMETIC_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PATTERN_RECOGNITION_ERROR",
+      "SCIENTIFIC_COMPARISON_ERROR",
+      "MODEL_FORMULATION_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "LOGICAL_GAP",
+      "EXPONENT_OPERATION_SEQUENCE_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Exponent",
+      "Base",
+      "Power",
+      "Repeated Multiplication",
+      "Exponent Law",
+      "Product Rule",
+      "Quotient Rule",
+      "Power of a Power",
+      "Power of Ten",
+      "Scientific Notation",
+      "Application Problem",
+      "Verification"
+    ],
+    "reusableSkills": [
+      "Interpret Exponents",
+      "Represent Numbers Using Powers",
+      "Apply Product Rule",
+      "Apply Quotient Rule",
+      "Apply Power Rule",
+      "Simplify Expressions",
+      "Convert Scientific Notation",
+      "Compare Exponential Expressions",
+      "Problem Solving",
+      "Logical Reasoning",
+      "Verification",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_EXP_001",
+      "M_EXP_002",
+      "M_EXP_003",
+      "M_EXP_004",
+      "M_EXP_005",
+      "M_EXP_006",
+      "M_RULE_001",
+      "M_RULE_002",
+      "M_RULE_003",
+      "M_RULE_004",
+      "M_RULE_005",
+      "M_RULE_006",
+      "M_SN_001",
+      "M_SN_002",
+      "M_SN_003",
+      "M_SN_004",
+      "M_SN_005",
+      "M_SN_006",
+      "M_APP_001",
+      "M_APP_002",
+      "M_APP_003",
+      "M_APP_004",
+      "M_APP_005",
+      "M_APP_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: PLACE_VALUE_ERROR, NUMBER_COMPARISON_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, SIGN_ERROR (soft), ARITHMETIC, VERIFICATION, STRATEGY_SELECTION, MULTI_STEP_REASONING, WORD/CONTEXT_INTERPRETATION, MODEL_FORMULATION, APPLICATION_MODEL_ERROR, LOGICAL_GAP/INFERENCE, MISSING_JUSTIFICATION, PATTERN_RECOGNITION. NEW: EXPONENT_AS_MULTIPLICATION, BASE_EXPONENT_CONFUSION, EXPONENT_NOTATION, REPEATED_MULTIPLICATION, EXPONENT_PRODUCT/QUOTIENT/POWER_OF_POWER_LAW, EXPONENT_LAW_SELECTION, EXPONENT_SIMPLIFICATION, EXPONENT_OPERATION_SEQUENCE, SCIENTIFIC_NOTATION, SCIENTIFIC_STANDARD_FORM, POWER_OF_TEN, SCIENTIFIC_DECIMAL_SHIFT, SCIENTIFIC_EXPONENT_SIGN, SCIENTIFIC_COMPARISON. Did NOT reuse binomial POWER_ERROR or calculus PRODUCT/QUOTIENT_RULE. Global M_EXP/RULE/SN/APP IDs aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash Power Play with RS/RD Exponents and Powers; scientific-notation small-number outcomes enabled softly if present in dataset.",
+  "ganitaPrakash": {
+    "book": "Ganita Prakash",
+    "part": 1,
+    "chapterTitle": "Power Play"
+  }
+}

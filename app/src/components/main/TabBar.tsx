@@ -55,7 +55,7 @@ export function TabBar({
     ? [
       baseTabs[0],
       { id: 'classes' as const, label: 'Classes', hint: 'Joined', path: '/app/classes', icon: Users },
-      ...baseTabs.slice(1),
+      ...baseTabs.slice(1).filter((tab) => tab.id !== 'corrector'),
     ]
     : baseTabs;
 

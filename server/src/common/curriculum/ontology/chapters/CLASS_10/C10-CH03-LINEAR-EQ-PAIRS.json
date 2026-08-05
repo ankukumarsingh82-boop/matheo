@@ -1,0 +1,352 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH03-LINEAR-EQ-PAIRS",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Pair of Linear Equations in Two Variables",
+  "titleShort": "Linear Equation Pairs",
+  "bigIdeaEn": "A pair of linear equations models two constraints on two unknowns; graphs and algebra (substitution, elimination, cross-multiplication) reveal whether solutions are unique, none, or infinitely many—and unlock modeling for later geometry, matrices, and optimization.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Understand the meaning of simultaneous linear equations.",
+    "Represent linear equations graphically.",
+    "Solve systems of linear equations using graphical, substitution, elimination, and cross-multiplication methods.",
+    "Interpret the nature of solutions (unique, no solution, infinitely many solutions).",
+    "Apply simultaneous equations to real-life word problems.",
+    "Develop algebraic reasoning and mathematical modeling skills."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_POLY_FUNDAMENTALS",
+    "CON_RN_EUCLID"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH02-POLYNOMIALS",
+    "C10-CH01-REAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Real Numbers → Algebraic Expressions → Linear Equations (Class 9) → Pair of Linear Equations → Coordinate Geometry / Quadratic Equations / Matrices & Determinants / Linear Programming. Cross-grade consumers: C11 functions/inequalities; Class 12 matrices.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_LINSYS_REPRESENT",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_LINSYS_METHODS",
+        "weight": 0.4
+      },
+      {
+        "conceptCode": "CON_LINSYS_NATURE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_LINSYS_APPLICATIONS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_LINSYS_ALGEBRA_REP",
+    "IND_LINSYS_PROCEDURAL",
+    "IND_LINSYS_GRAPH",
+    "IND_LINSYS_SYMBOLIC",
+    "IND_LINSYS_MODELING",
+    "IND_LINSYS_SOLUTION_INTERPRET"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_LINSYS_REPRESENT",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_LINSYS_REPRESENT",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_IDENTIFY_VARS",
+              "misconceptionCodes": [
+                "VARIABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_IDENTIFY_COEFFS",
+              "misconceptionCodes": [
+                "COEFFICIENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_TRANSLATE",
+              "misconceptionCodes": [
+                "ALGEBRA_TRANSLATION_ERROR",
+                "EQUATION_NORMALIZE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_STANDARD_FORM",
+              "misconceptionCodes": [
+                "STANDARD_FORM_ERROR",
+                "EQUATION_NORMALIZE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_RECOGNIZE",
+              "misconceptionCodes": [
+                "LINEAR_NONLINEAR_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_LINSYS_METHODS",
+      "chapterWeight": 0.4,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_LINSYS_GRAPHICAL",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_DRAW_AXES",
+              "misconceptionCodes": [
+                "AXIS_LABEL_ERROR",
+                "SCALE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_PLOT",
+              "misconceptionCodes": [
+                "GRAPH_PLOTTING_ERROR",
+                "SCALE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_INTERSECTION",
+              "misconceptionCodes": [
+                "GRAPH_INTERSECTION_ERROR",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_LINSYS_SUBSTITUTION",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_REARRANGE",
+              "misconceptionCodes": [
+                "VARIABLE_ISOLATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_SUBSTITUTE",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "VARIABLE_ISOLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_CORRECT_SUBSTITUTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_SIMPLIFY_SUBST",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_LINSYS_ELIMINATION",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_MULTIPLY_EQ",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_ELIMINATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_ELIMINATE",
+              "misconceptionCodes": [
+                "ELIMINATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_ELIMINATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_LINSYS_CROSS_MULT",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_CROSS_MULT",
+              "misconceptionCodes": [
+                "CROSS_MULTIPLICATION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_DETERMINANT",
+              "misconceptionCodes": [
+                "DETERMINANT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_LINSYS_NATURE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_LINSYS_NATURE",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_COMPARE_COEFF",
+              "misconceptionCodes": [
+                "RATIO_COMPARISON_ERROR",
+                "SOLUTION_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_IDENTIFY_INTERSECTING",
+              "misconceptionCodes": [
+                "SOLUTION_TYPE_ERROR",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_IDENTIFY_PARALLEL",
+              "misconceptionCodes": [
+                "PARALLEL_LINE_CONFUSION",
+                "RATIO_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_IDENTIFY_COINCIDENT",
+              "misconceptionCodes": [
+                "COINCIDENT_LINE_CONFUSION",
+                "RATIO_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_LINSYS_APPLICATIONS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_LINSYS_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_LINSYS_FORM_EQ",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_SELECT_METHOD",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LINSYS_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_LINSYS_INTERPRET_ANSWER",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "UNIT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_COMMUNICATION"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: LINEAR_NONLINEAR_CONFUSION, PARALLEL_LINE_CONFUSION, COINCIDENT_LINE_CONFUSION, SOLUTION_TYPE_ERROR. Procedural: WRONG_SUBSTITUTION, ELIMINATION_ERROR, CROSS_MULTIPLICATION_ERROR, GRAPH_PLOTTING_ERROR, VARIABLE_ISOLATION_ERROR. Computational/reasoning: SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, ARITHMETIC_ERROR, MODEL_FORMULATION_ERROR, ANSWER_INTERPRETATION_ERROR.",
+    "observedFromCsv": "EQUATION_NORMALIZE_ERROR, GRAPH_PLOTTING_ERROR, ELIMINATION_ERROR, CROSS_MULTIPLICATION_ERROR, SOLUTION_TYPE_ERROR, WORD_PROBLEM_ERROR.",
+    "codeReuse": "STANDARD_FORM_ERROR (broadened for ax+by+c=0); COEFFICIENT_IDENTIFICATION_ERROR; SIGN_ERROR; ALGEBRAIC_SIMPLIFICATION_ERROR; WRONG_SUBSTITUTION (+SUBSTITUTION_ERROR); FORMULA_APPLICATION_ERROR; MODEL_FORMULATION_ERROR; EQUATION_SETUP_ERROR; WORD_PROBLEM_ERROR; GRAPH_REPRESENTATION_ERROR (+GRAPH_INTERPRETATION_ERROR); VARIABLE_INTERPRETATION_ERROR (+VARIABLE_IDENTIFICATION_ERROR/ASSIGNMENT); CONTEXT_INTERPRETATION_ERROR (+CONTEXT_REASONING_ERROR); ARITHMETIC_ERROR (+MULTIPLICATION_ERROR/ADDITION_SUBTRACTION_ERROR); ALGEBRA_TRANSLATION_ERROR (+EQUATION_TRANSLATION_ERROR). GRAPH_PLOTTING_ERROR split from REGION_SELECTION_ERROR (no longer an alias).",
+    "chapterCodeAlignment": "Matches NCERT Pair of Linear Equations in Two Variables. Prerequisites: C10-CH02-POLYNOMIALS, C10-CH01-REAL-NUMBERS; concepts CON_POLY_FUNDAMENTALS, CON_RN_EUCLID.",
+    "learningOutcomes": "7 explicit LOs; 22 skills (elimination simplify folded into eliminate; cross-mult solve folded into formula; identify-unknowns folded into form equations).",
+    "knowledgeDependencies": "Elimination/substitution weakness should lower confidence for broader algebraic manipulation reused in Quadratic Equations, Coordinate Geometry, and Functions."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 7,
+    "skills": 22,
+    "uniqueMisconceptionRefs": 30,
+    "uniqueStrengthRefs": 8,
+    "indicators": 6
+  }
+}

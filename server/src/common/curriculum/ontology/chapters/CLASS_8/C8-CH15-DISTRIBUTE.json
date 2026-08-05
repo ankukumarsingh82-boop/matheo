@@ -1,0 +1,612 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH15-DISTRIBUTE",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "We Distribute, Yet Things Multiply",
+  "titleShort": "Distribute",
+  "bigIdeaEn": "The distributive property bridges multiplication and addition — expand carefully, then let identities shortcut what you already understand.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Apply the distributive property; expand and recognize equivalent expressions.",
+    "Multiply monomials/polynomials/binomials; combine like terms; simplify.",
+    "Recognize and apply algebraic identities; verify expansions.",
+    "Solve multi-step problems; select techniques; verify and explain."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8ALG_EXPR",
+    "CON_C8ALG2_EXPR",
+    "CON_C8ALG_APPS",
+    "CON_C8PLAY_DIV"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH05-SQUARES-ROOTS",
+    "C8-CH07-COMPARING-QUANTITIES",
+    "C8-CH14-NUMBER-PLAY"
+  ],
+  "prerequisiteNotes": "Builds on Algebra Play (CH05) and What's in a Name? (CH07) expression fluency; soft Number Play (CH14). Dedicated GP overflow slot C8-CH15-DISTRIBUTE. Note: classic code C8-CH08-ALG-IDENTITIES currently holds Area (GP remap) — soft future classic identities/factorisation. CRITICAL reuse of SIGN_ERROR (stable M0103). Did NOT reuse DISTRIBUTIVE_ERROR (complex), DISTRIBUTION_ERROR (probability), LIKE_TERM_CONFUSION (complex), IDENTITY_APPLICATION_ERROR (binomial/trig), or COEFFICIENT_ERROR (binomial C(n,r)). Reused DISTRIBUTIVE_PROPERTY_ERROR, COMBINING_LIKE_TERMS, ALGEBRAIC_SIMPLIFICATION, SYMBOLIC_NOTATION, VARIABLE_CONCEPT, algebra expression/substitution stack. Minted distribution-as-addition, expression-equivalence, term-multiplication, variable-power multiplication, and algebra-native identity/coefficient codes.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8DIST_DIST",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8DIST_MULT",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8DIST_ID",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8DIST_APPS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8DIST_CONCEPT",
+    "IND_C8DIST_PROC",
+    "IND_C8DIST_SYMBOL",
+    "IND_C8DIST_PATTERN",
+    "IND_C8DIST_REASON",
+    "IND_C8DIST_VERIFY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8DIST_DIST",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8DIST_APPLY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_DIST_APPLY",
+              "misconceptionCodes": [
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "DISTRIBUTION_AS_ADDITION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_DIST",
+                "STR_C8DIST_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_EXPAND",
+              "misconceptionCodes": [
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_DIST",
+                "STR_C8DIST_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_SIGNS",
+              "misconceptionCodes": [
+                "SIGN_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SYMBOL",
+                "STR_C8DIST_DIST"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_WHEN",
+              "misconceptionCodes": [
+                "DISTRIBUTION_AS_ADDITION_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_DIST"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8DIST_EQUIV",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_EQUIV",
+              "misconceptionCodes": [
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_SIMP_DIST",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "COMBINING_LIKE_TERMS_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SIMP",
+                "STR_C8DIST_DIST"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_EXPLAIN_DIST",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "DISTRIBUTION_AS_ADDITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_COMM",
+                "STR_C8DIST_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_VERIFY_DIST",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_VERIFY",
+                "STR_C8DIST_DIST"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8DIST_MULT",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8DIST_MONO",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_MONO",
+              "misconceptionCodes": [
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_MULT",
+                "STR_C8DIST_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_POWERS",
+              "misconceptionCodes": [
+                "VARIABLE_POWER_MULTIPLICATION_ERROR",
+                "EXPONENT_PRODUCT_LAW_ERROR",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SYMBOL",
+                "STR_C8DIST_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_COEF",
+              "misconceptionCodes": [
+                "ALGEBRAIC_COEFFICIENT_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SYMBOL",
+                "STR_C8DIST_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ALL_TERMS",
+              "misconceptionCodes": [
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_MULT",
+                "STR_C8DIST_VERIFY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8DIST_BINOM",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_BINOM",
+              "misconceptionCodes": [
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_MULT",
+                "STR_C8DIST_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_LIKE",
+              "misconceptionCodes": [
+                "COMBINING_LIKE_TERMS_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "VARIABLE_POWER_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SIMP",
+                "STR_C8DIST_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_SIMP_MULT",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "COMBINING_LIKE_TERMS_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_SIMP",
+                "STR_C8DIST_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_EXPLAIN_MULT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_COMM",
+                "STR_C8DIST_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8DIST_ID",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8DIST_ID_REC",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_ID_REC",
+              "misconceptionCodes": [
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_WHEN",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_VS_MULT",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_PATTERN",
+              "misconceptionCodes": [
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_SYMBOL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8DIST_ID_USE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_ID_APPLY",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_EXPAND",
+              "misconceptionCodes": [
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_ID",
+                "STR_C8DIST_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_VERIFY",
+                "STR_C8DIST_ID"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ID_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_COMM",
+                "STR_C8DIST_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8DIST_APPS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8DIST_SOLVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "DISTRIBUTION_AS_ADDITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_ID"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_ANALYZE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_PATTERN_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "VARIABLE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8DIST_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8DIST_SUBST",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "VERIFICATION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_VERIFY",
+                "STR_C8DIST_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_COMM",
+                "STR_C8DIST_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_EVAL",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_REASON",
+                "STR_C8DIST_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8DIST_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "SYMBOLIC_NOTATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8DIST_COMM",
+                "STR_C8DIST_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Variables",
+    "Algebraic Terms",
+    "Algebraic Expressions",
+    "Like & Unlike Terms",
+    "Distributive Property",
+    "Multiplication of Expressions",
+    "Simplification",
+    "Algebraic Identities",
+    "Equivalent Expressions",
+    "Multi-step Algebraic Problems",
+    "Verification & Algebraic Reasoning"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "DISTRIBUTIVE_PROPERTY_ERROR",
+      "DISTRIBUTION_AS_ADDITION_ERROR",
+      "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+      "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+      "EXPRESSION_EQUIVALENCE_ERROR",
+      "ALGEBRAIC_SIMPLIFICATION_ERROR"
+    ],
+    "proceduralErrors": [
+      "DISTRIBUTIVE_PROPERTY_ERROR",
+      "SIGN_ERROR",
+      "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+      "COMBINING_LIKE_TERMS_ERROR",
+      "ALGEBRAIC_SIMPLIFICATION_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ALGEBRAIC_PATTERN_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "EXPRESSION_EQUIVALENCE_ERROR",
+      "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Variable",
+      "Algebraic Term",
+      "Algebraic Expression",
+      "Like Terms",
+      "Unlike Terms",
+      "Distributive Property",
+      "Monomial",
+      "Polynomial",
+      "Multiplication of Expressions",
+      "Algebraic Identity",
+      "Equivalent Expression",
+      "Expression Simplification",
+      "Verification",
+      "Application Problem"
+    ],
+    "reusableSkills": [
+      "Identify Variables",
+      "Expand Expressions",
+      "Apply Distributive Property",
+      "Multiply Expressions",
+      "Combine Like Terms",
+      "Recognize Identities",
+      "Simplify Expressions",
+      "Compare Equivalent Expressions",
+      "Problem Solving",
+      "Verification",
+      "Algebraic Reasoning",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_DIST_001",
+      "M_DIST_002",
+      "M_DIST_003",
+      "M_DIST_004",
+      "M_DIST_005",
+      "M_DIST_006",
+      "M_MULT_001",
+      "M_MULT_002",
+      "M_MULT_003",
+      "M_MULT_004",
+      "M_MULT_005",
+      "M_MULT_006",
+      "M_ID_001",
+      "M_ID_002",
+      "M_ID_003",
+      "M_ID_004",
+      "M_ID_005",
+      "M_ID_006",
+      "M_APP_001",
+      "M_APP_002",
+      "M_APP_003",
+      "M_APP_004",
+      "M_APP_005",
+      "M_APP_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: SIGN_ERROR (M0103 — M_DIST_002/M_MULT_005/M_ID_003), DISTRIBUTIVE_PROPERTY_ERROR, COMBINING_LIKE_TERMS, ALGEBRAIC_SIMPLIFICATION, SYMBOLIC_NOTATION, VARIABLE_CONCEPT, ALGEBRAIC_EXPRESSION, EXPRESSION_SUBSTITUTION, ARITHMETIC, VERIFICATION, STRATEGY, MULTI_STEP, MISSING_JUSTIFICATION, LOGICAL_GAP/INFERENCE, ALGEBRAIC_PATTERN, EXPONENT_PRODUCT_LAW (same-base soft), WORD/CONTEXT/MODEL. NEW: DISTRIBUTION_AS_ADDITION, EXPRESSION_EQUIVALENCE, ALGEBRAIC_TERM_MULTIPLICATION, VARIABLE_POWER_MULTIPLICATION, ALGEBRAIC_IDENTITY_RECOGNITION, WRONG_ALGEBRAIC_IDENTITY, IDENTITY_PATTERN_MATCHING, ALGEBRAIC_COEFFICIENT (not binomial COEFFICIENT_ERROR). Did NOT reuse complex DISTRIBUTIVE_ERROR, probability DISTRIBUTION_ERROR, complex LIKE_TERM_CONFUSION, binomial/trig IDENTITY_APPLICATION_ERROR.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash We Distribute, Yet Things Multiply with RS/RD Algebraic Expressions and Identities; distribution, algebraic multiplication, identities, multi-step reasoning.",
+  "ganitaPrakash": {
+    "book": "Ganita Prakash",
+    "part": 1,
+    "chapterTitle": "We Distribute, Yet Things Multiply"
+  }
+}

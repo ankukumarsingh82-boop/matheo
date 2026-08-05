@@ -1,0 +1,579 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH09-MENSURATION",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Exploring Some Geometric Themes",
+  "titleShort": "Geometry Themes",
+  "bigIdeaEn": "Figures carry properties — classify them, read angle relationships on parallels, and use diagonals and exterior angles to reason.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Classify triangles, quadrilaterals, and polygons; describe properties.",
+    "Apply angle sum and parallel-line/transversal relationships.",
+    "Count diagonals; work with regular polygons and exterior angles.",
+    "Solve multi-property geometry problems with justification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8GEO_BASICS",
+    "CON_C8GEO_LINES",
+    "CON_C8GEO_REASON",
+    "CON_C8AREA_BASIC"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH06-CUBES-ROOTS",
+    "C8-CH08-ALG-IDENTITIES"
+  ],
+  "prerequisiteNotes": "Builds on points/lines (CH06) and plane figures from Area (CH08). Soft future: C9-CH06-LINES-ANGLES-II, C9-CH07-TRIANGLES-II, C9-CH08-QUADRILATERALS. Classic NCERT CH09 is Mensuration — display title differs. Did NOT reuse PARALLEL_LINE_CONFUSION (systems), CORRESPONDING_ANGLE_ERROR (similarity), circle PROPERTY_APPLICATION/GEOMETRIC_PROPERTY, elevation ANGLE_IDENTIFICATION_ERROR, or 3D spatial codes. Reused DIAGRAM_INTERPRETATION, PARALLEL_LINE_IDENTIFICATION/CONCLUSION, LINE_* stack, PLANE_* reasoning/model, ANGLE_LABELING. Broadened SHAPE_IDENTIFICATION_ERROR beyond area-only. Minted quadrilateral/polygon/angle/transversal/diagonal stack.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8GEO2_PROPS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8GEO2_ANGLES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8GEO2_POLYGON",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8GEO2_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8GEO2_SHAPE",
+    "IND_C8GEO2_PROP",
+    "IND_C8GEO2_ANGLE",
+    "IND_C8GEO2_POLYGON",
+    "IND_C8GEO2_SPATIAL",
+    "IND_C8GEO2_SOLVE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8GEO2_PROPS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO2_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_TRI",
+              "misconceptionCodes": [
+                "SHAPE_IDENTIFICATION_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_VISUAL",
+                "STR_C8GEO2_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_QUAD",
+              "misconceptionCodes": [
+                "QUADRILATERAL_CONFUSION",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_VISUAL",
+                "STR_C8GEO2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_POLY_CLASS",
+              "misconceptionCodes": [
+                "POLYGON_CLASSIFICATION_ERROR",
+                "REGULAR_POLYGON_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_VISUAL",
+                "STR_C8GEO2_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_COMPARE",
+              "misconceptionCodes": [
+                "QUADRILATERAL_CONFUSION",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO2_PROPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_PROP_ID",
+              "misconceptionCodes": [
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "QUADRILATERAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "ANGLE_LABELING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_DIAGRAM",
+                "STR_C8GEO2_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_OBSERVE",
+              "misconceptionCodes": [
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "ANGLE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_DIAGRAM",
+                "STR_C8GEO2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_DESCRIBE",
+              "misconceptionCodes": [
+                "GEOMETRIC_NOTATION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_COMM",
+                "STR_C8GEO2_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO2_ANGLES",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO2_ANGLE_SUM",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_ANGLE_SUM",
+              "misconceptionCodes": [
+                "ANGLE_SUM_ERROR",
+                "ANGLE_CALCULATION_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_COMP_SUP",
+              "misconceptionCodes": [
+                "ANGLE_RELATIONSHIP_ERROR",
+                "ANGLE_REASONING_ERROR",
+                "ANGLE_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_ANGLE_CALC",
+              "misconceptionCodes": [
+                "ANGLE_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "ANGLE_SUM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SOLVE",
+                "STR_C8GEO2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_ANGLE_JUSTIFY",
+              "misconceptionCodes": [
+                "ANGLE_REASONING_ERROR",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO2_PARALLEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_PARALLEL",
+              "misconceptionCodes": [
+                "PARALLEL_LINE_IDENTIFICATION_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "LINE_PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_TRANSVERSAL",
+              "misconceptionCodes": [
+                "TRANSVERSAL_ANGLE_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "LINE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_DIAGRAM",
+                "STR_C8GEO2_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_ALTERNATE",
+              "misconceptionCodes": [
+                "ALTERNATE_ANGLE_ERROR",
+                "ANGLE_REASONING_ERROR",
+                "PARALLEL_LINE_CONCLUSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_CORRESP",
+              "misconceptionCodes": [
+                "PARALLEL_CORRESPONDING_ANGLE_ERROR",
+                "TRANSVERSAL_ANGLE_ERROR",
+                "PARALLEL_LINE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_DIAGRAM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO2_POLYGON",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO2_DIAGONAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_DIAGONAL",
+              "misconceptionCodes": [
+                "DIAGONAL_COUNT_ERROR",
+                "POLYGON_CLASSIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_PATTERN",
+                "STR_C8GEO2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_REGULAR",
+              "misconceptionCodes": [
+                "REGULAR_POLYGON_ERROR",
+                "POLYGON_CLASSIFICATION_ERROR",
+                "EXTERIOR_ANGLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_VISUAL",
+                "STR_C8GEO2_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_COMPARE_REG",
+              "misconceptionCodes": [
+                "REGULAR_POLYGON_ERROR",
+                "POLYGON_CLASSIFICATION_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_POLY_VIS",
+              "misconceptionCodes": [
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "DIAGONAL_COUNT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SPATIAL",
+                "STR_C8GEO2_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO2_EXTERIOR",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_EXTERIOR",
+              "misconceptionCodes": [
+                "EXTERIOR_ANGLE_ERROR",
+                "ANGLE_SUM_ERROR",
+                "REGULAR_POLYGON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_POLY_PROP",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "POLYGON_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_POLY_PATTERN",
+              "misconceptionCodes": [
+                "GEOMETRIC_PATTERN_ERROR",
+                "DIAGONAL_COUNT_ERROR",
+                "EXTERIOR_ANGLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_PATTERN",
+                "STR_C8GEO2_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_POLY_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "GEOMETRIC_NOTATION_ERROR",
+                "DIAGONAL_COUNT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_COMM",
+                "STR_C8GEO2_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO2_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO2_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SOLVE",
+                "STR_C8GEO2_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_MULTI_PROP",
+              "misconceptionCodes": [
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SOLVE",
+                "STR_C8GEO2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_MODEL",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_MODEL",
+                "STR_C8GEO2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SOLVE",
+                "STR_C8GEO2_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO2_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO2_ARGUMENT",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "ANGLE_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_SOLVE",
+                "STR_C8GEO2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "ANGLE_REASONING_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_LOGIC",
+                "STR_C8GEO2_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO2_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "GEOMETRIC_NOTATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO2_COMM",
+                "STR_C8GEO2_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Points & Lines",
+    "Angles",
+    "Triangles",
+    "Quadrilaterals",
+    "Polygons",
+    "Geometric Proof & Reasoning",
+    "Coordinate Geometry"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "PLANE_GEOMETRIC_PROPERTY_ERROR",
+      "ANGLE_RELATIONSHIP_ERROR",
+      "POLYGON_CLASSIFICATION_ERROR",
+      "ANGLE_REASONING_ERROR",
+      "PLANE_GEOMETRIC_MODEL_ERROR",
+      "PLANE_SPATIAL_REASONING_ERROR"
+    ],
+    "proceduralErrors": [
+      "ANGLE_CALCULATION_ERROR",
+      "DIAGONAL_COUNT_ERROR",
+      "PLANE_PROPERTY_APPLICATION_ERROR",
+      "SHAPE_IDENTIFICATION_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "DIAGRAM_INTERPRETATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "LOGICAL_GAP",
+      "MULTI_STEP_REASONING_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "VERIFICATION_ERROR",
+      "GEOMETRIC_APPLICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Triangle",
+      "Quadrilateral",
+      "Parallelogram",
+      "Rhombus",
+      "Rectangle",
+      "Square",
+      "Polygon",
+      "Regular Polygon",
+      "Diagonal",
+      "Parallel Lines",
+      "Transversal",
+      "Interior Angle",
+      "Exterior Angle"
+    ],
+    "reusableSkills": [
+      "Geometric Reasoning",
+      "Spatial Visualization",
+      "Diagram Interpretation",
+      "Logical Deduction",
+      "Pattern Recognition",
+      "Mathematical Communication",
+      "Problem Solving",
+      "Geometric Modeling"
+    ],
+    "globalMisconceptionIds": [
+      "M_GEO2_001",
+      "M_GEO2_002",
+      "M_GEO2_003",
+      "M_GEO2_004",
+      "M_GEO2_005",
+      "M_GEO2_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: SHAPE_IDENTIFICATION (broadened), DIAGRAM_INTERPRETATION, PARALLEL_LINE_IDENTIFICATION/CONCLUSION, LINE_RELATIONSHIP/PROPERTY/INTERSECTION, PERPENDICULAR_LINE, PLANE_SPATIAL/GEOMETRIC_REASONING/MODEL, GEOMETRIC_APPLICATION/PATTERN/OBSERVATION/NOTATION, BASIC_GEOMETRY, ANGLE_LABELING, MULTI_STEP_REASONING, WORD/CONTEXT_INTERPRETATION, MODEL_FORMULATION, STRATEGY, LOGICAL_INFERENCE/GAP, MISSING_JUSTIFICATION, VERIFICATION, ARITHMETIC. NEW: QUADRILATERAL_CONFUSION, POLYGON_CLASSIFICATION, PLANE_PROPERTY_IDENTIFICATION, PLANE_GEOMETRIC_PROPERTY, PLANE_PROPERTY_APPLICATION, ANGLE_SUM, TRANSVERSAL_ANGLE, ALTERNATE_ANGLE, PARALLEL_CORRESPONDING_ANGLE, ANGLE_RELATIONSHIP, ANGLE_REASONING, ANGLE_CALCULATION, DIAGONAL_COUNT, REGULAR_POLYGON, EXTERIOR_ANGLE. Global M_GEO2_001–006 aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Questions emphasize triangles, quadrilaterals, polygons, angle relationships, diagonals, parallel lines, and geometric properties; structured annotations sparse."
+}

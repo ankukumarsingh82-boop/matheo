@@ -1,0 +1,433 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH02-INV-TRIG",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Inverse Trigonometric Functions",
+  "titleShort": "Inverse Trig",
+  "bigIdeaEn": "Inverse trig requires choosing a principal range to be a true function.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Understand inverse trigonometric functions and their principal values.",
+    "Determine domains and ranges of inverse trigonometric functions.",
+    "Evaluate inverse trigonometric expressions.",
+    "Apply identities involving inverse trigonometric functions.",
+    "Simplify complex inverse trigonometric expressions.",
+    "Solve equations involving inverse trigonometric functions.",
+    "Interpret graphs of inverse trigonometric functions.",
+    "Apply inverse trig to geometric and real-world problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_TRIG_ANGLE_FOUNDATIONS",
+    "CON_TRIG_IDENTITIES",
+    "CON_TRIG_GRAPHS",
+    "CON_C12RF_INVERSE_COMPOSITE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH03-TRIG-FUNCTIONS",
+    "C12-CH01-RELATIONS-FUNCTIONS-II"
+  ],
+  "prerequisiteNotes": "Hard: C11-CH03-TRIG-FUNCTIONS (angles, identities, graphs). Soft/supporting: C12-CH01 invertibility fluency (CON_C12RF_INVERSE_COMPOSITE). Class 12 owns CON_C12ITF_*; does not reassign Class 11 CON_TRIG_*. Within chapter: Principal values → Domain/Range → Identities & equations → Applications. Feeds Continuity & Differentiability.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12ITF_PRINCIPAL",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12ITF_DOMAIN_RANGE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12ITF_IDENTITIES",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C12ITF_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12ITF_PRINCIPAL",
+    "IND_C12ITF_DOMAIN_RANGE",
+    "IND_C12ITF_IDENTITIES",
+    "IND_C12ITF_SYMBOLIC",
+    "IND_C12ITF_GRAPH",
+    "IND_C12ITF_APPLIED",
+    "IND_TRIG_IDENTITY_FLUENCY",
+    "IND_TRIG_UNIT_CIRCLE",
+    "IND_DOMAIN_REASONING",
+    "IND_RANGE_REASONING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12ITF_PRINCIPAL",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12ITF_EVALUATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12ITF_PRINCIPAL",
+              "misconceptionCodes": [
+                "PRINCIPAL_VALUE_ERROR",
+                "RANGE_SELECTION_ERROR",
+                "SIGN_CONVENTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_PRINCIPAL",
+                "STR_ANGLE_INTERPRETATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_STANDARD",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "PRINCIPAL_VALUE_ERROR",
+                "TRIGONOMETRIC_VALUE_ERROR",
+                "SIGN_CONVENTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_PRINCIPAL",
+                "STR_C10TRIG_VALUE_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_NOTATION",
+              "misconceptionCodes": [
+                "FUNCTION_NOTATION_ERROR",
+                "PRINCIPAL_VALUE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_BASIC_ID",
+              "misconceptionCodes": [
+                "IDENTITY_APPLICATION_ERROR",
+                "SIGN_CONVENTION_ERROR",
+                "WRONG_IDENTITY_USAGE"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_IDENTITY",
+                "STR_IDENTITY_SELECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_EVAL_COMPOSE",
+              "misconceptionCodes": [
+                "FUNCTION_COMPOSITION_ERROR",
+                "PRINCIPAL_VALUE_ERROR",
+                "PRINCIPAL_VALUE_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_INVERTIBILITY",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12ITF_DOMAIN_RANGE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12ITF_DOMAIN_RANGE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12ITF_DOMAIN_INEQ",
+              "misconceptionCodes": [
+                "DOMAIN_ANALYSIS_ERROR",
+                "INEQUALITY_SOLVING_ERROR",
+                "INEQUALITY_TRANSFORMATION_ERROR",
+                "DOMAIN_MISIDENTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_FIND_RANGE",
+              "misconceptionCodes": [
+                "RANGE_ANALYSIS_ERROR",
+                "RANGE_SELECTION_ERROR",
+                "RANGE_MISIDENTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_TRANSFORM",
+              "misconceptionCodes": [
+                "FUNCTION_TRANSFORM_ERROR",
+                "DOMAIN_ANALYSIS_ERROR",
+                "RANGE_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_RESTRICT",
+              "misconceptionCodes": [
+                "RESTRICTED_DOMAIN_ERROR",
+                "FUNCTION_NOTATION_ERROR",
+                "DOMAIN_MISIDENTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE",
+                "STR_C12RF_INVERTIBILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_DOMAIN_COMPOSE",
+              "misconceptionCodes": [
+                "DOMAIN_ANALYSIS_ERROR",
+                "FUNCTION_COMPOSITION_ERROR",
+                "DOMAIN_MISIDENTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12ITF_IDENTITIES",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12ITF_IDENTITIES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12ITF_ANGLE_ADD",
+              "misconceptionCodes": [
+                "ANGLE_ADDITION_ERROR",
+                "PRINCIPAL_VALUE_ERROR",
+                "IDENTITY_APPLICATION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_IDENTITY",
+                "STR_IDENTITY_SELECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "WRONG_IDENTITY_USAGE",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_EFFICIENT_SIMPLIFICATION",
+                "STR_C12ITF_IDENTITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_COMPLEMENT",
+              "misconceptionCodes": [
+                "IDENTITY_APPLICATION_ERROR",
+                "WRONG_IDENTITY_USAGE",
+                "PRINCIPAL_VALUE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_IDENTITY",
+                "STR_IDENTITY_SELECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_COMPOSITE_EXPR",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "UNIT_CIRCLE_ERROR",
+                "REFERENCE_ANGLE_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_UNIT_CIRCLE_REASONING",
+                "STR_C12ITF_IDENTITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_SELECT_ID",
+              "misconceptionCodes": [
+                "WRONG_IDENTITY_USAGE",
+                "IDENTITY_APPLICATION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_IDENTITY_SELECTION",
+                "STR_C12ITF_IDENTITY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12ITF_EQUATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12ITF_SUBSTITUTE",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "EQUATION_SOLVING_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_C12ITF_IDENTITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_SOLVE_EQ",
+              "misconceptionCodes": [
+                "EQUATION_SOLVING_ERROR",
+                "PRINCIPAL_VALUE_ERROR",
+                "DOMAIN_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_VERIFY",
+              "misconceptionCodes": [
+                "ANSWER_VERIFICATION_ERROR",
+                "PRINCIPAL_VALUE_VERIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_PV_CONDITIONS",
+              "misconceptionCodes": [
+                "PRINCIPAL_VALUE_VERIFICATION_ERROR",
+                "PRINCIPAL_VALUE_ERROR",
+                "SIGN_CONVENTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_PRINCIPAL",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_EQ_DOMAIN",
+              "misconceptionCodes": [
+                "DOMAIN_ANALYSIS_ERROR",
+                "EQUATION_SOLVING_ERROR",
+                "RESTRICTED_DOMAIN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12ITF_DOMAIN_RANGE",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12ITF_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12ITF_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12ITF_ID_GRAPH",
+              "misconceptionCodes": [
+                "GRAPH_INTERPRETATION_ERROR",
+                "GRAPH_REPRESENTATION_ERROR",
+                "RANGE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_MONOTONICITY",
+              "misconceptionCodes": [
+                "GRAPH_INTERPRETATION_ERROR",
+                "RANGE_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_GEOMETRIC",
+              "misconceptionCodes": [
+                "GEOMETRIC_PROOF_ERROR",
+                "PHYSICAL_INTERPRETATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_UNIT_CIRCLE_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "PHYSICAL_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12ITF_INTERPRET",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "PHYSICAL_INTERPRETATION_ERROR",
+                "PRINCIPAL_VALUE_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 2: inverse of trig functions with principal values; properties; formulas (including arctan addition); miscellaneous examples.",
+    "conceptOwnership": "Class 12 owns CON_C12ITF_*. Builds on CON_TRIG_* from C11-CH03 and invertibility from CON_C12RF_INVERSE_COMPOSITE.",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR, STANDARD_VALUE_ERROR, TRIGONOMETRIC_VALUE_ERROR, DOMAIN/RANGE_MISIDENTIFICATION (+ DOMAIN_ERROR/RANGE_ERROR aliases), DOMAIN_RANGE_SWAP_ERROR, FORMULA_APPLICATION_ERROR, IDENTITY_APPLICATION_ERROR, WRONG_IDENTITY_USAGE, WRONG_SUBSTITUTION, ALGEBRAIC_SIMPLIFICATION_ERROR, ARITHMETIC_ERROR, GRAPH_REPRESENTATION_ERROR, DIAGRAM_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, MODEL_FORMULATION_ERROR, INEQUALITY_TRANSFORMATION_ERROR, REFERENCE_ANGLE_ERROR, UNIT_CIRCLE_ERROR, ANSWER_VERIFICATION_ERROR, FUNCTION_COMPOSITION_ERROR, GEOMETRIC_PROOF_ERROR. NEW: PRINCIPAL_VALUE_ERROR (RANGE_MISMATCH alias), SIGN_CONVENTION_ERROR, FUNCTION_NOTATION_ERROR, RANGE_SELECTION_ERROR, DOMAIN_ANALYSIS_ERROR, RANGE_ANALYSIS_ERROR, RESTRICTED_DOMAIN_ERROR, INEQUALITY_SOLVING_ERROR, FUNCTION_TRANSFORM_ERROR, ANGLE_ADDITION_ERROR, PRINCIPAL_VALUE_VERIFICATION_ERROR, EQUATION_SOLVING_ERROR, GRAPH_INTERPRETATION_ERROR, PHYSICAL_INTERPRETATION_ERROR.",
+    "codeReuse": "Strengths: new STR_C12ITF_*; reused trig/function/algebra strengths. Indicators: new IND_C12ITF_*; crossChapter IND_TRIG_*, IND_DOMAIN_REASONING, IND_RANGE_REASONING.",
+    "chapterCodeAlignment": "C12-CH02-INV-TRIG matches ncert-chapters.ts.",
+    "learningOutcomes": "5 explicit LOs (summary listed 6; LO sections are 5). Skills = 25."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 5,
+    "skills": 25,
+    "uniqueMisconceptionRefs": 35,
+    "uniqueStrengthRefs": 14,
+    "indicators": 10
+  }
+}

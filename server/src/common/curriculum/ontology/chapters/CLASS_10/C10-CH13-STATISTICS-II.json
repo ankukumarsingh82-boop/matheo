@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH13-STATISTICS-II",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Statistics",
+  "titleShort": "Statistics",
+  "bigIdeaEn": "Mean, median, mode from grouped data — different summaries of the same frequency distribution.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Construct and interpret grouped frequency distributions.",
+    "Calculate the mean of grouped data by direct, assumed-mean, and step-deviation methods.",
+    "Determine the median of grouped data using cumulative frequency.",
+    "Calculate the mode of grouped data using the modal-class formula.",
+    "Interpret and compare statistical measures in real-world contexts."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_RN_DECIMAL_APPS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH01-REAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Hard within Class 10 ontology: C10-CH01-REAL-NUMBERS / CON_RN_DECIMAL_APPS (numeric & fraction fluency for Σfi xi, median/mode formulas). Soft/primary NCERT prereq: Class 9 Statistics (C9-CH12-STATISTICS — ungrouped mean/median/mode, basic frequency tables; not yet in Class 10 ontology graph). Within chapter: Representation → Mean methods → Median & Mode → Interpretation. Feeds C10-CH14-PROBABILITY and Class 11 statistics.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10STAT_REPRESENTATION",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C10STAT_MEAN",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10STAT_MEDIAN_MODE",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10STAT_INTERPRETATION",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10STAT_DATA_LIT",
+    "IND_C10STAT_REASONING",
+    "IND_C10STAT_COMPUTE",
+    "IND_C10STAT_FORMULAS",
+    "IND_C10STAT_COMPARE",
+    "IND_C10STAT_CONTEXT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10STAT_REPRESENTATION",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10STAT_TABLES",
+          "skills": [
+            {
+              "skillCode": "SKL_C10STAT_READ_TABLE",
+              "misconceptionCodes": [
+                "FREQUENCY_TABLE_ERROR",
+                "FREQUENCY_READING_ERROR",
+                "TABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_CLASS_INTERVAL",
+              "misconceptionCodes": [
+                "CLASS_INTERVAL_ERROR",
+                "CLASS_INTERVAL_CONFUSION",
+                "FREQUENCY_TABLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_CLASS_MARK",
+              "misconceptionCodes": [
+                "CLASS_MARK_ERROR",
+                "CLASS_INTERVAL_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_CUM_FREQ",
+              "misconceptionCodes": [
+                "CUMULATIVE_FREQUENCY_ERROR",
+                "SUMMATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT",
+                "STR_C10STAT_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_INTERPRET_TABLE",
+              "misconceptionCodes": [
+                "TABLE_INTERPRETATION_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "FREQUENCY_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT",
+                "STR_C10STAT_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10STAT_MEAN",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10STAT_MEAN",
+          "skills": [
+            {
+              "skillCode": "SKL_C10STAT_MEAN_CLASS_MARK",
+              "misconceptionCodes": [
+                "CLASS_MARK_ERROR",
+                "MEAN_CALCULATION_ERROR",
+                "FREQUENCY_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE",
+                "STR_C10STAT_DATA_LIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_DIRECT_MEAN",
+              "misconceptionCodes": [
+                "DIRECT_METHOD_ERROR",
+                "MEAN_CALCULATION_ERROR",
+                "SUMMATION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_ASSUMED_MEAN",
+              "misconceptionCodes": [
+                "ASSUMED_MEAN_ERROR",
+                "MEAN_CALCULATION_ERROR",
+                "SIGN_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_STEP_DEV",
+              "misconceptionCodes": [
+                "STEP_DEVIATION_ERROR",
+                "ASSUMED_MEAN_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_SUMMATION",
+              "misconceptionCodes": [
+                "SUMMATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "FREQUENCY_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_VERIFY_MEAN",
+              "misconceptionCodes": [
+                "MEAN_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "ANSWER_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C10STAT_COMPUTE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10STAT_MEDIAN_MODE",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10STAT_MEDIAN",
+          "skills": [
+            {
+              "skillCode": "SKL_C10STAT_CF_MEDIAN",
+              "misconceptionCodes": [
+                "CUMULATIVE_FREQUENCY_ERROR",
+                "MEDIAN_CLASS_ERROR",
+                "SUMMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_DATA_LIT",
+                "STR_C10STAT_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_MEDIAN_CLASS",
+              "misconceptionCodes": [
+                "MEDIAN_CLASS_ERROR",
+                "CUMULATIVE_FREQUENCY_ERROR",
+                "TABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_C10STAT_DATA_LIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_MEDIAN_FORMULA",
+              "misconceptionCodes": [
+                "MEDIAN_FORMULA_ERROR",
+                "MEDIAN_ERROR",
+                "WRONG_SUBSTITUTION",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_INTERPRET_MEDIAN",
+              "misconceptionCodes": [
+                "MEDIAN_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "ANSWER_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10STAT_MODE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10STAT_MODAL_CLASS",
+              "misconceptionCodes": [
+                "MODAL_CLASS_ERROR",
+                "FREQUENCY_IDENTIFICATION_ERROR",
+                "FREQUENCY_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_C10STAT_DATA_LIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_MODE_FORMULA",
+              "misconceptionCodes": [
+                "MODE_FORMULA_ERROR",
+                "MODE_ERROR",
+                "FREQUENCY_IDENTIFICATION_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_INTERPRET_MODE",
+              "misconceptionCodes": [
+                "MODE_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "ANSWER_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10STAT_INTERPRETATION",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10STAT_INTERPRET",
+          "skills": [
+            {
+              "skillCode": "SKL_C10STAT_COMPARE",
+              "misconceptionCodes": [
+                "COMPARATIVE_REASONING_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "MEASURE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_SELECT_MEASURE",
+              "misconceptionCodes": [
+                "MEASURE_SELECTION_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "FORMULA_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_CONCLUDE",
+              "misconceptionCodes": [
+                "CONCLUSION_ERROR",
+                "COMPARATIVE_REASONING_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10STAT_REASONING",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10STAT_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "MEASURE_SELECTION_ERROR",
+                "TABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10STAT_DATA_LIT"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 13: mean of grouped data (direct, assumed mean, step deviation); median of grouped data; mode of grouped data; cumulative frequency.",
+    "conceptOwnership": "Class 10 owns CON_C10STAT_*. ARITHMETIC_MEAN_ERROR remains AP (inserting means between terms) — grouped-data mean errors use MEAN_CALCULATION_ERROR / DIRECT_METHOD_ERROR / etc. Feeds Class 11 statistics when ingested.",
+    "misconceptionPolicy": "REUSED: ARITHMETIC_ERROR (COMPUTATION_ERROR), WRONG_SUBSTITUTION (SUBSTITUTION_ERROR alias), FORMULA_APPLICATION/SELECTION_ERROR, CONTEXT_INTERPRETATION_ERROR, ANSWER_INTERPRETATION_ERROR (INTERPRETATION_ERROR soft), CONCLUSION_ERROR, MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FRACTION_SIMPLIFICATION_ERROR. NEW: FREQUENCY_TABLE_ERROR, CLASS_INTERVAL_ERROR, CLASS_INTERVAL_CONFUSION, CLASS_MARK_ERROR, FREQUENCY_READING_ERROR, CUMULATIVE_FREQUENCY_ERROR, TABLE_INTERPRETATION_ERROR, MEAN_CALCULATION_ERROR, DIRECT_METHOD_ERROR, ASSUMED_MEAN_ERROR, STEP_DEVIATION_ERROR, SUMMATION_ERROR, MEDIAN_ERROR, MEDIAN_CLASS_ERROR, MEDIAN_FORMULA_ERROR, MODE_ERROR, MODAL_CLASS_ERROR, MODE_FORMULA_ERROR, FREQUENCY_IDENTIFICATION_ERROR, DATA_INTERPRETATION_ERROR, MEASURE_SELECTION_ERROR, COMPARATIVE_REASONING_ERROR.",
+    "codeReuse": "Strengths: new STR_C10STAT_*; reused STR_GRAPH_INTERPRET, STR_INEQ_MODELING, STR_STRONG_ALGEBRA, STR_MATH_RIGOR, STR_EFFICIENT_SIMPLIFICATION, STR_SYMBOLIC_REASONING. Indicators: new IND_C10STAT_*.",
+    "chapterCodeAlignment": "C10-CH13-STATISTICS-II matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 5,
+    "skills": 23,
+    "uniqueMisconceptionRefs": 33,
+    "uniqueStrengthRefs": 9,
+    "indicators": 6
+  }
+}

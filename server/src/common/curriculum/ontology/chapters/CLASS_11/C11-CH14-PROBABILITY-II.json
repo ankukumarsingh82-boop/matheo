@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH14-PROBABILITY-II",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Probability",
+  "titleShort": "Probability",
+  "bigIdeaEn": "Probability measures events as subsets of a sample space; classical P(E)=n(E)/n(S) becomes powerful when counting (permutations/combinations) and set relations (complement, union, exclusivity) are applied consistently.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand experiments, outcomes, and sample spaces.",
+    "Define and classify events.",
+    "Calculate probability using the classical approach.",
+    "Solve problems involving mutually exclusive and complementary events.",
+    "Apply counting principles to probability.",
+    "Model real-world probability problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_SET_FUNDAMENTALS",
+    "CON_SET_OPERATIONS",
+    "CON_PERM_COUNTING",
+    "CON_PERM_LINEAR",
+    "CON_COMB_FUNDAMENTALS",
+    "CON_COMB_FORMULA"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH01-SETS",
+    "C11-PERMUTATIONS",
+    "C11-COMBINATIONS"
+  ],
+  "prerequisiteNotes": "Sets → Counting Principle → Permutations → Combinations → Probability → Statistics / Conditional Probability / ML. Evidence here should also update prerequisite mastery (esp. P vs C and set operations).",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_PROB_FUNDAMENTALS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_PROB_EVENTS_RULES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_PROB_COUNTING",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_PROB_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_PROB_SAMPLE_SPACE",
+    "IND_PROB_EVENTS",
+    "IND_PROB_FLUENCY",
+    "IND_PROB_COUNTING",
+    "IND_PROB_MODELING",
+    "IND_PROB_REASONING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_PROB_FUNDAMENTALS",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_PROB_SAMPLE_SPACE",
+          "misconceptionCodes": [
+            "SAMPLE_SPACE_ERROR",
+            "INCOMPLETE_SAMPLE_SPACE",
+            "DUPLICATE_OUTCOMES"
+          ],
+          "strengthCodes": [
+            "STR_SAMPLE_SPACE"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_EVENTS",
+          "misconceptionCodes": [
+            "EVENT_IDENTIFICATION_ERROR",
+            "FAVORABLE_OUTCOME_ERROR",
+            "EVENT_NOTATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_EVENT_IDENTIFICATION",
+            "STR_SET_OPERATIONS"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_CLASSICAL",
+          "misconceptionCodes": [
+            "PROBABILITY_FORMULA_ERROR",
+            "WRONG_DENOMINATOR",
+            "FAVORABLE_OUTCOME_ERROR",
+            "FRACTION_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_COMPUTE",
+            "STR_COMB_PROBABILITY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PROB_EVENTS_RULES",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_PROB_COMPLEMENT",
+          "misconceptionCodes": [
+            "COMPLEMENT_ERROR",
+            "MISUNDERSTAND_COMPLEMENT",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_RULES",
+            "STR_COMPLEMENT_COUNTING"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_MUTUALLY_EXCLUSIVE",
+          "misconceptionCodes": [
+            "MUTUALLY_EXCLUSIVE_ERROR",
+            "EVENT_OVERLAP_CONFUSION",
+            "SET_RELATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_RULES",
+            "STR_SET_OPERATIONS"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_ADDITION_RULES",
+          "misconceptionCodes": [
+            "ADDITION_RULE_ERROR",
+            "DOUBLE_COUNTING",
+            "MISUNDERSTAND_INTERSECTION",
+            "MISUNDERSTAND_UNION",
+            "OVERLAP_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_RULES"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PROB_COUNTING",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_PROB_COUNTING_SPACE",
+          "misconceptionCodes": [
+            "COUNTING_PRINCIPLE_ERROR",
+            "SAMPLE_SPACE_COUNT_ERROR",
+            "SAMPLE_SPACE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COUNTING_STRATEGY",
+            "STR_SAMPLE_SPACE"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_PERMUTATIONS",
+          "misconceptionCodes": [
+            "PERMUTATION_FORMULA_ERROR",
+            "ORDER_IRRELEVANCE_CONFUSION",
+            "PERMUTATION_COMBINATION_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_PERMUTATION_FORMULA",
+            "STR_PERM_VS_COMB"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_COMBINATIONS",
+          "misconceptionCodes": [
+            "COMBINATION_FORMULA_ERROR",
+            "PERMUTATION_COMBINATION_CONFUSION",
+            "MODEL_SELECTION_ERROR",
+            "FAVORABLE_OUTCOME_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMBINATION_FORMULA",
+            "STR_PERM_VS_COMB",
+            "STR_COMB_PROBABILITY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PROB_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_PROB_DICE_CARDS_COINS",
+          "misconceptionCodes": [
+            "DICE_PROBABILITY_ERROR",
+            "CARD_PROBABILITY_ERROR",
+            "COIN_PROBABILITY_ERROR",
+            "SAMPLE_SPACE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_COMPUTE",
+            "STR_SAMPLE_SPACE"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "CONTEXT_INTERPRETATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING",
+            "STR_COMBINATORIAL_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_PROB_DECISION",
+          "misconceptionCodes": [
+            "PROBABILITY_INTERPRETATION_ERROR",
+            "REAL_WORLD_REASONING_ERROR",
+            "DECISION_REASONING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PROBABILITY_DECISION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: SAMPLE_SPACE_ERROR, EVENT_IDENTIFICATION_ERROR, MUTUALLY_EXCLUSIVE_ERROR. Procedural: PROBABILITY_FORMULA_ERROR, ADDITION_RULE_ERROR, COMPLEMENT_ERROR. Modeling/reasoning: PERMUTATION_COMBINATION_CONFUSION, MODEL_SELECTION_ERROR, PROBABILITY_INTERPRETATION_ERROR.",
+    "observedFromCsv": "SAMPLE_SPACE_ERROR (broadened; marked observed), PROBABILITY_FORMULA_ERROR.",
+    "codeReuse": "Heavy reuse from Sets/Permutations/Combinations: SAMPLE_SPACE_ERROR, FAVORABLE_OUTCOME_ERROR (+WRONG_NUMERATOR), DOUBLE_COUNTING (+DOUBLE_COUNTING_ERROR), COUNTING_PRINCIPLE_ERROR (+MULTIPLICATION_PRINCIPLE_ERROR, COUNTING_ERROR), PERMUTATION_COMBINATION_CONFUSION, MODEL_SELECTION_ERROR, PERMUTATION_FORMULA_ERROR (+PERMUTATION_APPLICATION_ERROR, ARRANGEMENT_ERROR), COMBINATION_FORMULA_ERROR (+COMBINATION_APPLICATION_ERROR), ORDER_IRRELEVANCE_CONFUSION (+ORDER_CONFUSION), MISUNDERSTAND_INTERSECTION/UNION/COMPLEMENT, OVERLAP_ERROR, ARITHMETIC_ERROR, modeling/context/variable errors, STR_COMB_PROBABILITY, STR_COMPLEMENT_COUNTING, STR_PERM_VS_COMB, STR_SET_OPERATIONS. MISSING_OUTCOMES → INCOMPLETE_SAMPLE_SPACE; MISIDENTIFY_COMPLEMENT → COMPLEMENT_ERROR.",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH14-PROBABILITY-II in ncert-chapters.ts. Completes Class 11 CSV ontology set.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 36,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

@@ -1,0 +1,634 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH13-PROBABILITY",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "The Mathematics of Maybe",
+  "titleShort": "Probability",
+  "bigIdeaEn": "Chance is a number between 0 and 1 — sample spaces, favorable cases, experiment vs theory, and everyday uncertainty.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "The Mathematics of Maybe (Probability) dataset (327 assessment items)"
+    ],
+    "dominantConcepts": [
+      "Probability of an Event",
+      "Sample Space",
+      "Favorable Outcomes",
+      "Complementary Events",
+      "Experimental Probability",
+      "Theoretical Probability",
+      "Relative Frequency",
+      "Set Theory",
+      "Data Interpretation"
+    ],
+    "dominantSkills": [
+      "calculate_probability",
+      "sample-space analysis",
+      "probability reasoning"
+    ]
+  },
+  "learningObjectives": [
+    "Interpret probability on [0,1]; distinguish outcomes and events in random experiments.",
+    "Build sample spaces; compute classical probabilities; simplify and check bounds.",
+    "Contrast experimental and theoretical probability; estimate probability from data.",
+    "Use complements; relate sets/Venn to events; solve contextual probability problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C9NS_RATIONAL",
+    "CON_C9NS_CLASS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C9-CH01-NUMBER-SYSTEMS",
+    "C8-CH04-DATA-HANDLING"
+  ],
+  "prerequisiteNotes": "GP overflow slot C9-CH13-PROBABILITY (classic Class 9 ends at Statistics; probability is otherwise C10-CH14). Soft future: C10-CH14-PROBABILITY / C10-CH13 data literacy. Soft C11 sets/probability rules later. Nested weights: Foundations 15%; Sample space & classical 35%; Experimental & data 25%; Complements/sets/real-life 25%. Heavy reuse of C10/C11 elementary probability stack (range, formula, sample space, favorable/total, complement, coin/dice/card, counting). Did NOT wire conditional/Bayes/binomial/hypergeometric/replacement/updating advanced codes. Minted EVENT_OUTCOME_CONFUSION, PROBABILITY_LIKELIHOOD_LANGUAGE, EXPERIMENTAL_THEORETICAL_CONFUSION, RELATIVE_FREQUENCY, PROBABILITY_FROM_DATA, PROBABILITY_DIVISION (not mensuration DIVISION), SET_UNION_INTERSECTION_PROBABILITY. Concept codes CON_C9PROB_* (not CON_C10PROB_* / CON_PROB_*).",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9PROB_FOUND",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_C9PROB_CLASSICAL",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C9PROB_EMPIRICAL",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C9PROB_EXTEND",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9PROB_FOUND",
+    "IND_C9PROB_SAMPLE",
+    "IND_C9PROB_CALC",
+    "IND_C9PROB_EMPIRICAL",
+    "IND_C9PROB_COMPLEMENT",
+    "IND_C9PROB_APPS"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9PROB_FOUND",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_SCALE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_SCALE",
+              "misconceptionCodes": [
+                "PROBABILITY_RANGE_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_LANG",
+              "misconceptionCodes": [
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_RANGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EVENT",
+              "misconceptionCodes": [
+                "EVENT_OUTCOME_CONFUSION",
+                "EVENT_IDENTIFICATION_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPARE",
+              "misconceptionCodes": [
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_RANGE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_EXPERIMENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_RAND",
+              "misconceptionCodes": [
+                "PROBABILITY_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "EVENT_OUTCOME_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_OUTCOME",
+              "misconceptionCodes": [
+                "EVENT_OUTCOME_CONFUSION",
+                "OUTCOME_OMISSION_ERROR",
+                "SAMPLE_SPACE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_MODEL",
+              "misconceptionCodes": [
+                "PROBABILITY_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_UNCERT",
+              "misconceptionCodes": [
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_CLASSICAL",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_SAMPLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_LIST",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE",
+                "DUPLICATE_OUTCOMES"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPLETE",
+              "misconceptionCodes": [
+                "INCOMPLETE_SAMPLE_SPACE",
+                "OUTCOME_OMISSION_ERROR",
+                "DUPLICATE_OUTCOMES"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_FAV",
+              "misconceptionCodes": [
+                "FAVORABLE_OUTCOME_ERROR",
+                "EVENT_IDENTIFICATION_ERROR",
+                "COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COUNT",
+              "misconceptionCodes": [
+                "COUNTING_ERROR",
+                "SAMPLE_SPACE_COUNT_ERROR",
+                "DOUBLE_COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_CALC",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_FORMULA",
+              "misconceptionCodes": [
+                "PROBABILITY_FORMULA_ERROR",
+                "WRONG_DENOMINATOR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SIMP",
+              "misconceptionCodes": [
+                "FRACTION_LOWEST_TERMS_ERROR",
+                "PROBABILITY_DIVISION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_BOUNDS",
+              "misconceptionCodes": [
+                "PROBABILITY_RANGE_ERROR",
+                "VERIFICATION_ERROR",
+                "PROBABILITY_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EQUAL",
+              "misconceptionCodes": [
+                "EQUALLY_LIKELY_ERROR",
+                "PROBABILITY_FORMULA_ERROR",
+                "PROBABILITY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_EMPIRICAL",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_EXP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_REL",
+              "misconceptionCodes": [
+                "RELATIVE_FREQUENCY_ERROR",
+                "PROBABILITY_DIVISION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_CONTRAST",
+              "misconceptionCodes": [
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "RELATIVE_FREQUENCY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TRIALS",
+              "misconceptionCodes": [
+                "RELATIVE_FREQUENCY_ERROR",
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_DATA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_DEV",
+              "misconceptionCodes": [
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "LOGICAL_GAP",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_INTUITION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_DATA",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_TABLE",
+              "misconceptionCodes": [
+                "FREQUENCY_TABLE_ERROR",
+                "PROBABILITY_FROM_DATA_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_EMPIRICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TOTAL",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "WRONG_DENOMINATOR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EMP",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "RELATIVE_FREQUENCY_ERROR",
+                "PROBABILITY_DIVISION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SURVEY",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_EXTEND",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_COMP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_COMPID",
+              "misconceptionCodes": [
+                "MISUNDERSTAND_COMPLEMENT",
+                "COMPLEMENT_ERROR",
+                "EVENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPCALC",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SUM1",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "PROBABILITY_RANGE_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_MISSING",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "PROBABILITY_FORMULA_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_APPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_SET",
+              "misconceptionCodes": [
+                "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+                "MISINTERPRET_SET_NOTATION",
+                "MUTUALLY_EXCLUSIVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SETS",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_VENN",
+              "misconceptionCodes": [
+                "MISINTERPRET_VENN_REGIONS",
+                "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SETS",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_CONTEXT",
+              "misconceptionCodes": [
+                "COIN_PROBABILITY_ERROR",
+                "DICE_PROBABILITY_ERROR",
+                "CARD_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "PROBABILITY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_INTUITION"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Random Experiment",
+    "Sample Space",
+    "Favorable Outcomes",
+    "Probability Formula",
+    "Experimental Probability",
+    "Complement Probability",
+    "Data Interpretation",
+    "Real-world Probability",
+    "Set-based Probability"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "PROBABILITY_RANGE_ERROR",
+      "EVENT_OUTCOME_CONFUSION",
+      "SAMPLE_SPACE_ERROR",
+      "EQUALLY_LIKELY_ERROR",
+      "EXPERIMENTAL_THEORETICAL_CONFUSION",
+      "MISUNDERSTAND_COMPLEMENT"
+    ],
+    "proceduralErrors": [
+      "PROBABILITY_FORMULA_ERROR",
+      "FAVORABLE_OUTCOME_ERROR",
+      "WRONG_DENOMINATOR",
+      "RELATIVE_FREQUENCY_ERROR",
+      "PROBABILITY_FROM_DATA_ERROR",
+      "COMPLEMENT_ERROR",
+      "PROBABILITY_DIVISION_ERROR",
+      "COUNTING_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "INCOMPLETE_SAMPLE_SPACE",
+      "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+      "PROBABILITY_APPLICATION_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "MISSING_JUSTIFICATION",
+      "LOGICAL_GAP"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Foundations of Probability",
+      "Sample Space",
+      "Probability of an Event",
+      "Experimental Probability",
+      "Theoretical Probability",
+      "Complementary Events",
+      "Probability from Data",
+      "Set Theory",
+      "Real-life Probability"
+    ],
+    "reusableSkills": [
+      "Understand Probability",
+      "Identify Sample Space",
+      "List Outcomes",
+      "Count Outcomes",
+      "Calculate Probability",
+      "Compare Probabilities",
+      "Calculate Complement Probability",
+      "Interpret Data",
+      "Apply Set Operations",
+      "Evaluate Probability"
+    ],
+    "globalMisconceptionIds": [
+      "PB001",
+      "PB002",
+      "PB003",
+      "PB004",
+      "PB005",
+      "SS001",
+      "SS002",
+      "SS003",
+      "SS004",
+      "SS005",
+      "PR001",
+      "PR002",
+      "PR003",
+      "PR004",
+      "PR005",
+      "ET001",
+      "ET002",
+      "ET003",
+      "ET004",
+      "CP001",
+      "CP002",
+      "CP003",
+      "DT001",
+      "DT002",
+      "DT003",
+      "DT004",
+      "ST001",
+      "ST002",
+      "ST003",
+      "ST004",
+      "RL001",
+      "RL002",
+      "RL003",
+      "RL004",
+      "MISCOUNT_OUTCOMES",
+      "MISCOUNT_SAMPLE_SPACE",
+      "INCOMPLETE_SAMPLE_SPACE",
+      "DIVISION_ERROR",
+      "MISUNDERSTAND_SET_NOTATION"
+    ]
+  },
+  "misconceptionPolicy": "REUSED elementary probability stack (RANGE, INTERPRETATION, FORMULA, APPLICATION, MODEL, SAMPLE_SPACE*, INCOMPLETE_SAMPLE_SPACE, DUPLICATE_OUTCOMES, OUTCOME_OMISSION, FAVORABLE/TOTAL_OUTCOME, WRONG_DENOMINATOR, EQUALLY_LIKELY, EVENT_IDENTIFICATION, COUNTING/DOUBLE_COUNTING, COMPLEMENT/MISUNDERSTAND_COMPLEMENT, COIN/DICE/CARD, set/Venn notation, MUTUALLY_EXCLUSIVE soft, DATA_INTERPRETATION, FREQUENCY_TABLE, fraction/arithmetic/SIGN_ERROR M0103, reasoning stack). NEW: EVENT_OUTCOME_CONFUSION, PROBABILITY_LIKELIHOOD_LANGUAGE, EXPERIMENTAL_THEORETICAL_CONFUSION, RELATIVE_FREQUENCY, PROBABILITY_FROM_DATA, PROBABILITY_DIVISION, SET_UNION_INTERSECTION_PROBABILITY. Did NOT wire CONDITIONAL/BAYES/BINOMIAL/HYPERGEOMETRIC/MULTIPLICATION_THEOREM/TOTAL_PROBABILITY/POSTERIOR/UPDATE/WITH(OUT)_REPLACEMENT or mensuration DIVISION alias.",
+  "datasetEvidenceNotes": "Grounded in The Mathematics of Maybe (327 items): calculate_probability-dominant with sample space, complements, experimental/theoretical, data, sets, and real-life contexts."
+}

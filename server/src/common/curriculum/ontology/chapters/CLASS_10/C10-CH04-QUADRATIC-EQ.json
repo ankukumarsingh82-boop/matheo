@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH04-QUADRATIC-EQ",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Quadratic Equations",
+  "titleShort": "Quadratics",
+  "bigIdeaEn": "A quadratic equation ax²+bx+c=0 is solved by factorization, completing the square, or the quadratic formula; the discriminant governs the nature of roots, and modeling turns real situations into solvable quadratics.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Understand the concept and standard form of quadratic equations.",
+    "Solve quadratic equations using factorization.",
+    "Solve quadratic equations using the completing-the-square method.",
+    "Solve quadratic equations using the quadratic formula.",
+    "Analyze the nature of roots using the discriminant.",
+    "Apply quadratic equations to real-world mathematical problems.",
+    "Develop algebraic reasoning, symbolic manipulation, and problem-solving skills."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_POLY_FUNDAMENTALS",
+    "CON_POLY_FACTOR_APPS",
+    "CON_LINSYS_METHODS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH02-POLYNOMIALS",
+    "C10-CH03-LINEAR-EQ-PAIRS"
+  ],
+  "prerequisiteNotes": "Real Numbers → Polynomials / Factorization → Pair of Linear Equations → Quadratic Equations → Coordinate Geometry / Functions (Class 11) / Sequences / Calculus / Optimization. Cross-grade: Class 11 Complex Numbers (non-real roots) and C11-QUADRATIC-EQ mastery tracking.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10QE_FUNDAMENTALS",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_C10QE_METHODS",
+        "weight": 0.45
+      },
+      {
+        "conceptCode": "CON_C10QE_DISCRIMINANT",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_C10QE_APPLICATIONS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_QUAD_RECOGNITION",
+    "IND_QUAD_ALGEBRA",
+    "IND_QUAD_METHOD_FLEX",
+    "IND_QUAD_ROOT_ANALYSIS",
+    "IND_QUAD_GRAPH",
+    "IND_QUAD_MODELING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10QE_FUNDAMENTALS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10QE_REPRESENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_IDENTIFY_EXPR",
+              "misconceptionCodes": [
+                "MISIDENTIFY_QUADRATIC",
+                "DEGREE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_DISTINGUISH_LINEAR",
+              "misconceptionCodes": [
+                "MISIDENTIFY_QUADRATIC"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_STANDARD_FORM",
+              "misconceptionCodes": [
+                "STANDARD_FORM_ERROR",
+                "MISSING_CONSTANT_TERM"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_IDENTIFY_COEFFS",
+              "misconceptionCodes": [
+                "COEFFICIENT_IDENTIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_VERIFY_DEGREE",
+              "misconceptionCodes": [
+                "DEGREE_ERROR",
+                "MISIDENTIFY_QUADRATIC"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10QE_METHODS",
+      "chapterWeight": 0.45,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10QE_FACTOR",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_FACTOR",
+              "misconceptionCodes": [
+                "FACTORIZATION_ERROR",
+                "COMMON_FACTOR_ERROR",
+                "WRONG_FACTOR_PAIR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FACTORIZATION",
+                "STR_QUADRATIC_FACTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_ZERO_PRODUCT",
+              "misconceptionCodes": [
+                "FACTORIZATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_VERIFY_ROOTS",
+              "misconceptionCodes": [
+                "QUADRATIC_ROOT_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10QE_COMPLETE_SQUARE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_REARRANGE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_COMPLETE_SQUARE",
+              "misconceptionCodes": [
+                "COMPLETING_SQUARE_ERROR",
+                "HALF_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_SYMBOLIC_EFFICIENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_SIMPLIFY_RADICALS",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_ERROR",
+                "ROOT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_SOLVE_AFTER_SQUARE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10QE_FORMULA",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_RECALL_FORMULA",
+              "misconceptionCodes": [
+                "QUADRATIC_FORMULA_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_QUADRATIC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_SUBSTITUTE_ABC",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "COEFFICIENT_IDENTIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_QUADRATIC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_EVAL_D_IN_FORMULA",
+              "misconceptionCodes": [
+                "DISCRIMINANT_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DISCRIMINANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_COMPUTE_ROOTS",
+              "misconceptionCodes": [
+                "QUADRATIC_FORMULA_ERROR",
+                "SQUARE_ROOT_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_QUADRATIC_FORMULA",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10QE_METHOD_SELECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_RECOGNIZE_FACTORABLE",
+              "misconceptionCodes": [
+                "WRONG_METHOD_SELECTION",
+                "FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_QUADRATIC_METHOD_SELECT",
+                "STR_FACTORIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_CHOOSE_METHOD",
+              "misconceptionCodes": [
+                "WRONG_METHOD_SELECTION"
+              ],
+              "strengthCodes": [
+                "STR_QUADRATIC_METHOD_SELECT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10QE_DISCRIMINANT",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10QE_DISCRIMINANT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_CALC_DISCRIMINANT",
+              "misconceptionCodes": [
+                "DISCRIMINANT_CALCULATION_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DISCRIMINANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_CLASSIFY_ROOTS",
+              "misconceptionCodes": [
+                "WRONG_ROOT_CLASSIFICATION",
+                "DISCRIMINANT_CALCULATION_ERROR",
+                "QUADRATIC_ROOT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DISCRIMINANT",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10QE_APPLICATIONS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10QE_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C10QE_TRANSLATE_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_FORM_EQUATION",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "STANDARD_FORM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10QE_INTERPRET_SOLUTION",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_COMMUNICATION",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: MISIDENTIFY_QUADRATIC (QUADRATIC_LINEAR_CONFUSION/DEGREE_IDENTIFICATION_ERROR), WRONG_ROOT_CLASSIFICATION, WRONG_METHOD_SELECTION. Procedural: FACTORIZATION_ERROR, COMPLETING_SQUARE_ERROR, QUADRATIC_FORMULA_ERROR, WRONG_SUBSTITUTION, ALGEBRAIC_SIMPLIFICATION_ERROR. Computational/reasoning: SIGN_ERROR, SQUARE_ROOT_ERROR, FRACTION_SIMPLIFICATION_ERROR, ANSWER_INTERPRETATION_ERROR (INVALID_ROOT_ACCEPTANCE), MODEL_FORMULATION_ERROR.",
+    "observedFromCsv": "FACTORIZATION_ERROR, QUADRATIC_FORMULA_ERROR, DISCRIMINANT_CALCULATION_ERROR (DISCRIMINANT_ERROR alias), WORD_PROBLEM_ERROR, STANDARD_FORM_ERROR.",
+    "codeReuse": "Heavy reuse from C11-QUADRATIC-EQ: STANDARD_FORM_ERROR, FACTORIZATION_ERROR, COMMON_FACTOR_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, QUADRATIC_FORMULA_ERROR, WRONG_SUBSTITUTION (+SUBSTITUTION_ERROR), FRACTION_SIMPLIFICATION_ERROR, DISCRIMINANT_CALCULATION_ERROR (+DISCRIMINANT_ERROR), MODEL_FORMULATION_ERROR, EQUATION_SETUP_ERROR, WORD_PROBLEM_ERROR, UNIT_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR (+CONTEXT_REASONING_ERROR), DEGREE_ERROR, COEFFICIENT_IDENTIFICATION_ERROR, ROOT_CALCULATION_ERROR, MISIDENTIFY_QUADRATIC (+DEGREE_IDENTIFICATION_ERROR, QUADRATIC_LINEAR_CONFUSION), WRONG_METHOD_SELECTION (+METHOD_SELECTION_ERROR, FACTORIZATION_OVERSIGHT, PROCEDURAL_INEFFICIENCY), COMPLETING_SQUARE_ERROR, HALF_COEFFICIENT_ERROR, WRONG_ROOT_CLASSIFICATION (+ROOT_CLASSIFICATION_ERROR, POSITIVE_NEGATIVE_CONFUSION, EQUAL_ROOT_CONFUSION), SQUARE_ROOT_ERROR (+RADICAL_SIMPLIFICATION_ERROR), QUADRATIC_ROOT_ERROR (+ROOT_VERIFICATION_ERROR), WRONG_FACTOR_PAIR (+FACTORIZATION_SELECTION_ERROR), FORMULA_APPLICATION_ERROR, ANSWER_INTERPRETATION_ERROR (+INVALID_ROOT_ACCEPTANCE), MISSING_CONSTANT_TERM, ARITHMETIC_ERROR. Strengths: STR_STRONG_ALGEBRA, STR_FACTORIZATION, STR_QUADRATIC_FACTOR, STR_QUADRATIC_FORMULA, STR_QUADRATIC_METHOD_SELECT, STR_DISCRIMINANT, STR_INEQ_MODELING, STR_SYMBOLIC_REASONING. Indicators: reuse IND_QUAD_*.",
+    "chapterCodeAlignment": "C10-CH04-QUADRATIC-EQ matches ncert-chapters.ts. Class 11 keeps separate C11-QUADRATIC-EQ with CON_QUAD_*; Class 10 uses CON_C10QE_* to avoid collision.",
+    "learningOutcomes": "7 explicit LOs; 23 skills (method compare folded into choose; repeated/imaginary interpretation folded into classify roots; invalid-root rejection folded into interpret solution).",
+    "knowledgeDependencies": "Weak factorization/substitution should lower confidence for Algebraic Manipulation reused in Functions, Coordinate Geometry, and Calculus. Strong mastery should boost STR_STRONG_ALGEBRA / STR_FACTORIZATION / STR_SYMBOLIC_REASONING globally."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 7,
+    "skills": 23,
+    "uniqueMisconceptionRefs": 29,
+    "uniqueStrengthRefs": 11,
+    "indicators": 6
+  }
+}

@@ -1,17 +1,14 @@
 /**
- * 단원 마스터 데이터 — NCERT Mathematics Class 7~12 챕터를 1차 기준으로 통일.
+ * Unit master data — NCERT Mathematics Class 6–12 chapters.
  *
- * 1차 출시 시장은 인도(영어). 한국어 단원명은 NCERT 챕터의 번역본이며 개발자 보조용.
- * 즉 영어 UI 가 출시 표준, 한국어는 개발/디버그용 1:1 미러.
+ * Primary market is India (English UI). Class 6 unit titles use English NCERT names
+ * (titleEn). Class 7–12 lists remain the historical seed unit names.
  *
- *   단원명(KO) = ncert-chapters.ts 의 titleKo
- *   단원명(EN) = ncert-chapters.ts 의 titleEn (i18n/content-en.ts 매핑)
- *
- * 시드의 진실 원천 — Unit 테이블 row 와 동기화.
- * 한국 학년 enum 은 NCERT Class 7~12 와 1:1 (CLASS_7 = Class 7, …).
+ * Seed source of truth — synced with Unit table rows.
  */
 
 export const GRADE_LEVELS = [
+  'CLASS_6',
   'CLASS_7',
   'CLASS_8',
   'CLASS_9',
@@ -21,18 +18,9 @@ export const GRADE_LEVELS = [
 ] as const;
 export type GradeLevel = (typeof GRADE_LEVELS)[number];
 
-/** 개발자 보조용 한국어 학년 라벨 (실제 UI 는 EN 디폴트) */
-export const GRADE_LABEL_KO: Record<GradeLevel, string> = {
-  CLASS_7: '중1 / Class 7',
-  CLASS_8: '중2 / Class 8',
-  CLASS_9: '중3 / Class 9',
-  CLASS_10: '고1 / Class 10',
-  CLASS_11: '고2 / Class 11',
-  CLASS_12: '고3 / Class 12',
-};
-
-/** 출시 표준 — NCERT Class 표기 */
+/** NCERT Class display labels (English) */
 export const GRADE_LABEL_EN: Record<GradeLevel, string> = {
+  CLASS_6: 'Class 6',
   CLASS_7: 'Class 7',
   CLASS_8: 'Class 8',
   CLASS_9: 'Class 9',
@@ -42,12 +30,15 @@ export const GRADE_LABEL_EN: Record<GradeLevel, string> = {
 };
 
 /**
- * NCERT 7~12 챕터 한국어명을 학년별 단원으로 매핑.
- * 이 리스트의 모든 단원명은 ncert-chapters.ts 의 titleKo 와 정확히 일치해야 한다.
- *
- * 총 79 챕터 (Class 7: 13, 8: 13, 9: 12, 10: 14, 11: 14, 12: 13)
+ * Grade → unit name lists for seeding.
+ * CLASS_6 uses English NCERT titleEn values from ncert-chapters.ts.
  */
 export const GRADE_TO_UNITS: Record<GradeLevel, string[]> = {
+  CLASS_6: [
+    'Patterns in Mathematics',
+    'Lines and Angles',
+    'Number Play',
+  ],
   CLASS_7: [
     '정수', '분수와 소수', '자료의 정리', '간단한 방정식', '직선과 각',
     '삼각형의 성질', '비교하기 (비·백분율)', '유리수', '둘레와 넓이',

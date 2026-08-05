@@ -1,0 +1,412 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH12-SURFACE-VOLUME-II",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Surface Areas and Volumes",
+  "titleShort": "Surface & Volume",
+  "bigIdeaEn": "Composite solids decompose into standard solids; track CSA/TSA carefully at joins and volume as sum/difference.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Identify geometric properties of cube, cuboid, cylinder, cone, sphere, and hemisphere.",
+    "Calculate CSA, TSA, and volume of standard solids.",
+    "Solve problems involving combinations and hollow solids.",
+    "Analyze how scaling affects surface area (k²) and volume (k³).",
+    "Apply mensuration to practical and engineering contexts with correct units."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10AREA_MEASUREMENTS",
+    "CON_C10AREA_ARC_SECTOR",
+    "CON_C10AREA_SEGMENT_COMPOSITE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH11-AREAS-CIRCLES"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH11-AREAS-CIRCLES (π, circle area/circumference fluency — CON_C10AREA_*). Soft: Class 9 surface areas & volumes (C9-CH11-SURFACE-VOLUME) for first exposure to 3D formulas; NCERT also lists that path. Within chapter: Surface area → Volume → Composite & scaling → Applications. Feeds 3D geometry, engineering graphics, architecture.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10SAV_SURFACE",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10SAV_VOLUME",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10SAV_COMPOSITE",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10SAV_APPLICATIONS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10SAV_SOLID_ID",
+    "IND_C10SAV_FORMULAS",
+    "IND_C10SAV_SPATIAL",
+    "IND_C10SAV_QUANT",
+    "IND_C10SAV_UNITS",
+    "IND_C10SAV_MODELING",
+    "IND_C10AREA_FORMULAS",
+    "IND_C10AREA_MULTISTEP",
+    "IND_C10TRI_SPATIAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10SAV_SURFACE",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10SAV_SURFACE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10SAV_ID_SOLID",
+              "misconceptionCodes": [
+                "SOLID_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_SPATIAL_3D",
+                "STR_C10TRI_VISUALIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SELECT_SA_FORMULA",
+              "misconceptionCodes": [
+                "FORMULA_SELECTION_ERROR",
+                "CSA_TSA_CONFUSION",
+                "SURFACE_AREA_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_CSA",
+              "misconceptionCodes": [
+                "CSA_TSA_CONFUSION",
+                "SURFACE_AREA_ERROR",
+                "SURFACE_AREA_FORMULA_ERROR",
+                "HEIGHT_RADIUS_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_TSA",
+              "misconceptionCodes": [
+                "CSA_TSA_CONFUSION",
+                "SURFACE_AREA_ERROR",
+                "SURFACE_AREA_FORMULA_ERROR",
+                "COMPOSITE_SOLID_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SA_ALL_SOLIDS",
+              "misconceptionCodes": [
+                "SURFACE_AREA_FORMULA_ERROR",
+                "SOLID_IDENTIFICATION_ERROR",
+                "RADIUS_DIAMETER_CONFUSION",
+                "PI_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_UNIT_SA",
+              "misconceptionCodes": [
+                "UNIT_CONVERSION_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "CUBIC_UNIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C10SAV_FORMULA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10SAV_VOLUME",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10SAV_VOLUME",
+          "skills": [
+            {
+              "skillCode": "SKL_C10SAV_SELECT_VOL_FORMULA",
+              "misconceptionCodes": [
+                "VOLUME_FORMULA_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "SOLID_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SUBSTITUTE_DIMS",
+              "misconceptionCodes": [
+                "HEIGHT_RADIUS_CONFUSION",
+                "RADIUS_DIAMETER_CONFUSION",
+                "DIMENSION_POWER_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_COMPUTE_VOLUME",
+              "misconceptionCodes": [
+                "VOLUME_ERROR",
+                "VOLUME_FORMULA_ERROR",
+                "FRACTION_APPLICATION_ERROR",
+                "PI_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SIMPLIFY_VOL",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "FRACTION_APPLICATION_ERROR",
+                "DIMENSION_POWER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_CUBIC_UNITS",
+              "misconceptionCodes": [
+                "CUBIC_UNIT_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "UNIT_CONVERSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10SAV_COMPOSITE",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10SAV_COMPOSITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10SAV_DECOMPOSE",
+              "misconceptionCodes": [
+                "FIGURE_DECOMPOSITION_ERROR",
+                "COMPOSITE_SOLID_ERROR",
+                "SOLID_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_COMPOSITE",
+                "STR_C10SAV_SPATIAL_3D"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_COMBINE_VOL",
+              "misconceptionCodes": [
+                "VOLUME_ADDITION_ERROR",
+                "COMPOSITE_SOLID_ERROR",
+                "VOLUME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_COMPOSITE",
+                "STR_C10AREA_COMPOSITE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SUBTRACT_VOL",
+              "misconceptionCodes": [
+                "VOLUME_SUBTRACTION_ERROR",
+                "SIGN_ERROR",
+                "COMPOSITE_SOLID_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_COMPOSITE",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_INTERPRET_3D",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "SOLID_IDENTIFICATION_ERROR",
+                "HEIGHT_RADIUS_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_SPATIAL_3D",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTISTEP_REASONING_ERROR",
+                "COMPOSITE_SOLID_ERROR",
+                "VOLUME_ADDITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_COMPOSITE",
+                "STR_C10AREA_COMPOSITE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10SAV_SCALING",
+          "skills": [
+            {
+              "skillCode": "SKL_C10SAV_COMPARE_DIMS",
+              "misconceptionCodes": [
+                "SCALE_FACTOR_ERROR",
+                "HEIGHT_RADIUS_CONFUSION",
+                "PROPORTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL",
+                "STR_C10SAV_SPATIAL_3D"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_PROP_CHANGE",
+              "misconceptionCodes": [
+                "PROPORTION_ERROR",
+                "AREA_VOLUME_SCALING_CONFUSION",
+                "SCALE_FACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SCALING_EFFECT",
+              "misconceptionCodes": [
+                "AREA_VOLUME_SCALING_CONFUSION",
+                "SCALE_FACTOR_ERROR",
+                "DIMENSION_POWER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_C10AREA_PROPORTIONAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10SAV_APPLICATIONS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10SAV_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10SAV_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "SOLID_IDENTIFICATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10SAV_SPATIAL_3D"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_SELECT_APP_FORMULA",
+              "misconceptionCodes": [
+                "FORMULA_SELECTION_ERROR",
+                "CSA_TSA_CONFUSION",
+                "VOLUME_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_UNIT_APP",
+              "misconceptionCodes": [
+                "UNIT_CONVERSION_ERROR",
+                "CUBIC_UNIT_ERROR",
+                "UNIT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_ESTIMATE",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "AREA_VOLUME_SCALING_CONFUSION",
+                "VOLUME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10SAV_FORMULA",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10SAV_INTERPRET",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "CUBIC_UNIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10SAV_FORMULA"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 12: surface areas and volumes of combinations of solids (cube, cuboid, cylinder, cone, sphere, hemisphere); conversion of solid from one shape to another; fringe topics on frustum may appear in some editions — primary focus is composite solids.",
+    "conceptOwnership": "Class 10 owns CON_C10SAV_*. Builds on CON_C10AREA_* from C10-CH11. Narrative EXPONENT_ERROR for r²/r³ mistakes maps to DIMENSION_POWER_ERROR (not POWER_ERROR/EXPONENT_ERROR alias owned by binomial).",
+    "misconceptionPolicy": "REUSED: FORMULA_SELECTION/APPLICATION_ERROR, RADIUS_DIAMETER_CONFUSION, UNIT_CONVERSION_ERROR, UNIT_INTERPRETATION_ERROR (UNIT_ERROR), PI_SUBSTITUTION_ERROR, FRACTION_APPLICATION_ERROR, ARITHMETIC_ERROR (COMPUTATION_ERROR), FIGURE_DECOMPOSITION_ERROR, MULTISTEP_REASONING_ERROR, DIAGRAM_INTERPRETATION_ERROR, PROPORTION_ERROR (PROPORTIONAL_REASONING_ERROR), MODEL_FORMULATION_ERROR, CONTEXT/ANSWER_INTERPRETATION_ERROR, ESTIMATION_ERROR, COMPOSITE_FIGURE_ERROR (plane analogy), ALGEBRAIC_SIMPLIFICATION_ERROR, SIGN_ERROR. NEW: SURFACE_AREA_ERROR, CSA_TSA_CONFUSION, SURFACE_AREA_FORMULA_ERROR, SOLID_IDENTIFICATION_ERROR, VOLUME_ERROR, VOLUME_FORMULA_ERROR, HEIGHT_RADIUS_CONFUSION, DIMENSION_POWER_ERROR, CUBIC_UNIT_ERROR, COMPOSITE_SOLID_ERROR, VOLUME_ADDITION_ERROR, VOLUME_SUBTRACTION_ERROR, SCALE_FACTOR_ERROR, AREA_VOLUME_SCALING_CONFUSION.",
+    "codeReuse": "Strengths: new STR_C10SAV_*; reused STR_C10AREA_*, STR_C10TRI_SPATIAL/VISUALIZATION/DIAGRAM, STR_INEQ_MODELING, STR_STRONG_ALGEBRA, STR_MATH_RIGOR, STR_EFFICIENT_SIMPLIFICATION. Indicators: new IND_C10SAV_*; crossChapter IND_C10AREA_FORMULAS/MULTISTEP, IND_C10TRI_SPATIAL.",
+    "chapterCodeAlignment": "C10-CH12-SURFACE-VOLUME-II matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 5,
+    "skills": 24,
+    "uniqueMisconceptionRefs": 32,
+    "uniqueStrengthRefs": 13,
+    "indicators": 9
+  }
+}

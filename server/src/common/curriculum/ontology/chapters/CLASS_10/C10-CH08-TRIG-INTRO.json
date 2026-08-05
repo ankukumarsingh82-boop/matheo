@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH08-TRIG-INTRO",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Introduction to Trigonometry",
+  "titleShort": "Trigonometry Intro",
+  "bigIdeaEn": "sin/cos/tan = side ratios in a right triangle — same angle, same ratio (independent of triangle size).",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Define trigonometric ratios sin, cos, and tan using opposite, adjacent, and hypotenuse.",
+    "Define cosec, sec, and cot as reciprocal ratios.",
+    "Recall exact values of trigonometric ratios for 0°, 30°, 45°, 60°, and 90°.",
+    "Apply Pythagorean, reciprocal/quotient, and complementary-angle identities.",
+    "Select an appropriate ratio to find unknown sides or acute angles in a right triangle.",
+    "Interpret diagrams and simple contexts to model problems with right-triangle trigonometry."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10TRI_SIMILARITY",
+    "CON_C10TRI_PYTHAGORAS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH06-TRIANGLES-III",
+    "C10-CH07-COORDINATE-GEOM-II"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH06-TRIANGLES-III (similarity → angle-dependent ratios; Pythagoras for missing sides; CON_C10TRI_SIMILARITY, CON_C10TRI_PYTHAGORAS). Soft: C10-CH07-COORDINATE-GEOM-II (optional spatial/diagram fluency). Within chapter: Ratios → Reciprocal → Standard values → Identities → Right-triangle solve → Applications. Feeds C10-CH09-TRIG-APPLICATIONS and Class 11 C11-CH03-TRIG-FUNCTIONS (which owns CON_TRIG_*).",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10TRIG_RATIOS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10TRIG_STANDARD_VALUES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10TRIG_IDENTITIES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10TRIG_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10TRIG_RATIOS",
+    "IND_C10TRIG_STANDARD_VALUES",
+    "IND_TRIG_IDENTITY_FLUENCY",
+    "IND_C10TRIG_APPLICATIONS",
+    "IND_C10TRIG_DIAGRAM",
+    "IND_TRIG_UNIT_CIRCLE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10TRIG_RATIOS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIG_DEFINE_RATIOS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_ID_SIDES",
+              "misconceptionCodes": [
+                "SIDE_IDENTIFICATION_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "TRIANGLE_ORIENTATION_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY",
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_SIN",
+              "misconceptionCodes": [
+                "TRIG_RATIO_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_COS",
+              "misconceptionCodes": [
+                "TRIG_RATIO_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_TAN",
+              "misconceptionCodes": [
+                "TRIG_RATIO_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10TRIG_RECIPROCAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_COSEC",
+              "misconceptionCodes": [
+                "RECIPROCAL_RATIO_ERROR",
+                "TRIG_RATIO_ERROR",
+                "RECIPROCAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_SEC",
+              "misconceptionCodes": [
+                "RECIPROCAL_RATIO_ERROR",
+                "TRIG_RATIO_ERROR",
+                "RECIPROCAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DEFINE_COT",
+              "misconceptionCodes": [
+                "RECIPROCAL_RATIO_ERROR",
+                "TRIG_RATIO_ERROR",
+                "RECIPROCAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_RECIPROCAL_REL",
+              "misconceptionCodes": [
+                "RECIPROCAL_RATIO_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIG_STANDARD_VALUES",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIG_STANDARD_VALUES",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_RECALL_0_90",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "TRIGONOMETRIC_VALUE_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_RECALL_30_60",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "TRIGONOMETRIC_VALUE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_RECALL_45",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_EVAL_STANDARD",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "ARITHMETIC_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIG_IDENTITIES",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIG_IDENTITIES",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_PYTHAG_ID",
+              "misconceptionCodes": [
+                "PYTHAGOREAN_IDENTITY_ERROR",
+                "WRONG_IDENTITY_USAGE",
+                "MISAPPLY_TRIGONOMETRIC_IDENTITY",
+                "IDENTITY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_IDENTITY",
+                "STR_IDENTITY_SELECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_RECIP_ID",
+              "misconceptionCodes": [
+                "RECIPROCAL_IDENTITY_ERROR",
+                "RECIPROCAL_RATIO_ERROR",
+                "WRONG_IDENTITY_USAGE"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_IDENTITY",
+                "STR_IDENTITY_SELECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_QUOTIENT_ID",
+              "misconceptionCodes": [
+                "RECIPROCAL_IDENTITY_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_IDENTITY",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_COMPLEMENTARY",
+              "misconceptionCodes": [
+                "REFERENCE_ANGLE_ERROR",
+                "WRONG_IDENTITY_USAGE",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_IDENTITY",
+                "STR_ANGLE_INTERPRETATION",
+                "STR_UNIT_CIRCLE_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_PROVE_SIMPLIFY",
+              "misconceptionCodes": [
+                "IDENTITY_APPLICATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "WRONG_IDENTITY_USAGE",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_IDENTITY",
+                "STR_EFFICIENT_SIMPLIFICATION",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIG_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIG_RIGHT_TRIANGLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_SELECT_RATIO",
+              "misconceptionCodes": [
+                "RATIO_SELECTION_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY",
+                "STR_C10TRIG_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_SETUP_RT",
+              "misconceptionCodes": [
+                "EQUATION_SETUP_ERROR",
+                "TRIG_RATIO_ERROR",
+                "WRONG_SUBSTITUTION",
+                "SIDE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_SOLVE_SIDE",
+              "misconceptionCodes": [
+                "FORMULA_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "PYTHAGORAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_SOLVE_ANGLE",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "RATIO_SELECTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL",
+                "STR_C10TRIG_MODELING"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10TRIG_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIG_WORD_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_C10TRI_SPATIAL",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIG_DIAGRAM_APP",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "TRIANGLE_ORIENTATION_CONFUSION",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "GEOMETRIC_PROOF_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRIG_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 8: trigonometric ratios in right triangles; reciprocal ratios; standard angles 0–90; identities (Pythagorean, reciprocal, complementary); elementary right-triangle applications. Height–distance depth continues in C10-CH09.",
+    "conceptOwnership": "Class 10 owns CON_C10TRIG_*. Class 11 C11-CH03-TRIG-FUNCTIONS retains primary ownership of CON_TRIG_* (unit circle, equations, graphs). Do not reassign CON_TRIG_* primaryChapterCode here.",
+    "misconceptionPolicy": "REUSED heavily from Class 11 trig + Class 10 triangles/coord/algebra: IDENTITY_APPLICATION_ERROR, WRONG_IDENTITY_USAGE, MISAPPLY_TRIGONOMETRIC_IDENTITY, FORMULA_APPLICATION_ERROR, FORMULA_SELECTION_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FRACTION_SIMPLIFICATION_ERROR, MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), EQUATION_SETUP_ERROR, UNIT_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, HYPOTENUSE_IDENTIFICATION_ERROR, DIAGRAM_INTERPRETATION_ERROR, ARITHMETIC_ERROR, WRONG_SUBSTITUTION, GEOMETRIC_PROOF_ERROR, PYTHAGORAS_ERROR, RATIO_IDENTIFICATION_ERROR, RATIO_APPLICATION_ERROR, RECIPROCAL_CONFUSION, TRIGONOMETRIC_VALUE_ERROR. NEW: TRIG_RATIO_ERROR (aliases SIN/COS/TAN_FORMULA_ERROR), SIDE_IDENTIFICATION_ERROR, OPPOSITE_ADJACENT_CONFUSION, RECIPROCAL_RATIO_ERROR, REFERENCE_ANGLE_ERROR, TRIANGLE_ORIENTATION_CONFUSION, STANDARD_VALUE_ERROR (aliases VALUE_RECALL_ERROR, ANGLE_VALUE_CONFUSION, MEMORY_RETRIEVAL_ERROR), PYTHAGOREAN_IDENTITY_ERROR, RECIPROCAL_IDENTITY_ERROR, RATIO_SELECTION_ERROR.",
+    "codeReuse": "Strengths reused: STR_UNIT_CIRCLE_REASONING, STR_STRONG_ALGEBRA, STR_C10TRI_VISUALIZATION/DIAGRAM/SPATIAL, STR_GRAPH_INTERPRET, STR_IDENTITY_SELECTION, STR_EFFICIENT_SIMPLIFICATION, STR_ANGLE_INTERPRETATION, STR_MATH_RIGOR. Indicators: IND_TRIG_IDENTITY_FLUENCY and IND_TRIG_UNIT_CIRCLE reused with crossChapter=true; created IND_C10TRIG_RATIOS, IND_C10TRIG_STANDARD_VALUES, IND_C10TRIG_APPLICATIONS, IND_C10TRIG_DIAGRAM.",
+    "chapterCodeAlignment": "Matches ncert-chapters.ts chapterCode C10-CH08-TRIG-INTRO (not C10-CH08-TRIGONOMETRY)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 6,
+    "skills": 23,
+    "uniqueMisconceptionRefs": 30,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

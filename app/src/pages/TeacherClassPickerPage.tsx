@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { createTeacherClass, fetchTeacherClasses } from '../lib/queries';
 import { buildTeacherClassName, deriveClassIdentity, formatGradeLabel } from '../lib/teacherClassroom';
 
-const GRADE_OPTIONS = ['CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12'] as const;
+const GRADE_OPTIONS = ['CLASS_6', 'CLASS_7', 'CLASS_8', 'CLASS_9', 'CLASS_10', 'CLASS_11', 'CLASS_12'] as const;
 
 export default function TeacherClassPickerPage() {
   const { user } = useAuth();
@@ -101,7 +101,8 @@ export default function TeacherClassPickerPage() {
                 </select>
                 <input
                   value={section}
-                  onChange={(event) => setSection(event.target.value.toUpperCase().slice(0, 3))}
+                  maxLength={20}
+                  onChange={(event) => setSection(event.target.value.toUpperCase().slice(0, 20))}
                   placeholder="Section"
                 />
               </div>
@@ -169,7 +170,8 @@ export default function TeacherClassPickerPage() {
                   </select>
                   <input
                     value={section}
-                    onChange={(event) => setSection(event.target.value.toUpperCase().slice(0, 3))}
+                    maxLength={20}
+                    onChange={(event) => setSection(event.target.value.toUpperCase().slice(0, 20))}
                     placeholder="Section"
                   />
                 </div>

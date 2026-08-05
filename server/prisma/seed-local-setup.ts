@@ -22,6 +22,8 @@ const teacherSeed = {
 const studentSeeds = [
   { id: 'local-student-1', email: 'student1@vedora.local', name: 'Arjun Mehta' },
   { id: 'local-student-2', email: 'student2@vedora.local', name: 'Ananya Sharma' },
+  { id: 'local-student-3', email: 'student3@vedora.local', name: 'Rohan Kapoor' },
+  { id: 'local-student-4', email: 'student4@vedora.local', name: 'Isha Patel' },
 ];
 
 async function main() {
@@ -142,9 +144,10 @@ async function main() {
 
   console.log('Local classroom setup complete.');
   console.log(`Teacher:  ${teacherSeed.email} / ${LOCAL_PASSWORD}`);
-  console.log(`Student1: ${studentSeeds[0].email} / ${LOCAL_PASSWORD}`);
-  console.log(`Student2: ${studentSeeds[1].email} / ${LOCAL_PASSWORD}`);
-  console.log(`Class:    Class 12A`);
+  for (const [index, student] of studentSeeds.entries()) {
+    console.log(`Student${index + 1}: ${student.email} / ${LOCAL_PASSWORD}`);
+  }
+  console.log(`Class:    Class 12A (${CLASS_ID})`);
   console.log(`Join code: ${JOIN_CODE}`);
 }
 

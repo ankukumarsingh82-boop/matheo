@@ -1,14 +1,14 @@
-"""Tests for method alignment (Phase 1) prompt rendering and normalization."""
-
-import asyncio
-from unittest.mock import AsyncMock, patch
+"""Tests for method-plan helpers (prompt text + fallback) used by combined marking."""
 
 from app.method_align import (
     METHOD_ALIGN_PROMPT,
-    align_method,
+    _normalize_alignment,
+    _scale_criteria,
     fallback_alignment,
     render_criteria_for_prompt,
     render_official_answer_key,
+    round_half,
+    round_half_preserving_sum,
 )
 from app.schemas import (
     MarkingCriterion,
@@ -60,16 +60,51 @@ def test_method_align_prompt_forbids_forcing_official_method():
         official_answer_key="Final answer: -1/(1+x)^2\n(Official worked steps are intentionally omitted.)",
         student_work="implicit differentiation ...",
         student_answer="unsimplified",
+        class_level="Class 12 (NCERT)",
     )
     assert "Official correct answer (target only" in rendered
     assert "Do NOT force this method" in rendered or "do not force" in rendered.lower()
     assert "never force the official step order" in rendered.lower()
     assert "SAME reasoning graph" in rendered or "same reasoning graph" in rendered.lower()
     assert "{official_answer_key}" not in rendered
+    assert "{class_level}" not in rendered
+    assert "Class 12 (NCERT)" in rendered
 
 
-def test_align_method_normalizes_and_scales_criteria():
-    raw = MethodAlignmentResult(
+def test_method_align_prompt_has_diagram_depth_and_half_mark_rules():
+    assert "[DIAGRAM]" in METHOD_ALIGN_PROMPT
+    assert "[/DIAGRAM]" in METHOD_ALIGN_PROMPT
+    assert "real student working" in METHOD_ALIGN_PROMPT
+    assert "Do NOT invent points" in METHOD_ALIGN_PROMPT
+    assert "multiple of 0.5" in METHOD_ALIGN_PROMPT
+    assert "Criteria granularity by mark weight" in METHOD_ALIGN_PROMPT
+    assert "Student-work depth expected by mark weight" in METHOD_ALIGN_PROMPT
+    assert "Class-level rubric bound" in METHOD_ALIGN_PROMPT
+    assert "{class_level}" in METHOD_ALIGN_PROMPT
+
+
+def test_round_half_preserving_sum_and_scale_criteria_proportional():
+    assert round_half(1.24) == 1.0
+    assert round_half(1.25) == 1.0 or round_half(1.25) == 1.5  # banker's or half-up
+    fixed = round_half_preserving_sum([1.2, 1.7, 2.1], 5.0)
+    assert abs(sum(fixed) - 5.0) < 1e-9
+    assert all(abs(v * 2 - round(v * 2)) < 1e-9 for v in fixed)
+
+    # Bug fix: proportional pre-scale keeps both criteria non-zero.
+    scaled = _scale_criteria(
+        [
+            MarkingCriterion(stepId="s1", order=1, criterion="A", maxMarks=9),
+            MarkingCriterion(stepId="s2", order=2, criterion="B", maxMarks=1),
+        ],
+        4.0,
+    )
+    assert abs(sum(c.maxMarks for c in scaled) - 4.0) < 1e-9
+    assert all(c.maxMarks > 0 for c in scaled)
+    assert all(abs(c.maxMarks * 2 - round(c.maxMarks * 2)) < 1e-9 for c in scaled)
+
+
+def test_normalize_alignment_scales_criteria_and_clears_invalid_solution():
+    valid = MethodAlignmentResult(
         methodId="implicit_differentiation",
         methodLabel="implicit differentiation",
         canReachCorrectAnswer=True,
@@ -84,30 +119,11 @@ def test_align_method_normalizes_and_scales_criteria():
             MarkingCriterion(stepId="s2", order=2, criterion="B", maxMarks=2),
         ],
     )
-    with patch("app.method_align.structured", new_callable=AsyncMock) as mock_structured:
-        mock_structured.return_value = raw
-        out = asyncio.run(
-            align_method(
-                question_number="3",
-                question="Find dy/dx",
-                max_marks=5,
-                student_work="work",
-                student_answer="ans",
-                official_solution=QuestionSolution(
-                    steps=[SolutionStep(id="s1", text="Square first")],
-                    finalAnswer="-1/(1+x)^2",
-                    keyIdea="square",
-                ),
-            )
-        )
-    assert out.result.canReachCorrectAnswer is True
-    assert sum(c.maxMarks for c in out.result.criteria) == 5
-    assert "Square first" not in out.rendered_prompt
-    assert "Final answer: -1/(1+x)^2" in out.rendered_prompt
+    out = _normalize_alignment(valid, 5.0)
+    assert out.canReachCorrectAnswer is True
+    assert sum(c.maxMarks for c in out.criteria) == 5
 
-
-def test_align_method_clears_solution_when_invalid():
-    raw = MethodAlignmentResult(
+    invalid = MethodAlignmentResult(
         methodId="bad",
         methodLabel="bad method",
         canReachCorrectAnswer=False,
@@ -127,46 +143,19 @@ def test_align_method_clears_solution_when_invalid():
             ),
         ],
     )
-    with patch("app.method_align.structured", new_callable=AsyncMock) as mock_structured:
-        mock_structured.return_value = raw
-        out = asyncio.run(
-            align_method(
-                question_number="1",
-                question="Prove",
-                max_marks=4,
-                student_work="wrong",
-                student_answer="?",
-                official_solution=None,
-            )
-        )
-    assert out.result.canReachCorrectAnswer is False
-    assert out.result.alignedSolution.steps == []
-    assert out.result.alignedSolution.finalAnswer == ""
-    assert len(out.result.criteria) == 2
-
-
-def test_align_method_falls_back_on_llm_error():
-    with patch("app.method_align.structured", new_callable=AsyncMock) as mock_structured:
-        mock_structured.side_effect = RuntimeError("boom")
-        out = asyncio.run(
-            align_method(
-                question_number="1",
-                question="Solve",
-                max_marks=4,
-                student_work="work",
-                student_answer="ans",
-                official_solution=QuestionSolution(finalAnswer="2", keyIdea="idea"),
-            )
-        )
-    assert out.result.canReachCorrectAnswer is False
-    assert out.result.methodId == "unknown"
-    assert abs(sum(c.maxMarks for c in out.result.criteria) - 4) < 0.01
+    cleared = _normalize_alignment(invalid, 4.0)
+    assert cleared.canReachCorrectAnswer is False
+    assert cleared.alignedSolution.steps == []
+    assert cleared.alignedSolution.finalAnswer == ""
+    assert len(cleared.criteria) == 2
 
 
 def test_fallback_alignment_sums_to_max():
     plan = fallback_alignment(max_marks=5, has_official_answer=True)
     assert abs(sum(c.maxMarks for c in plan.criteria) - 5) < 0.01
     assert plan.canReachCorrectAnswer is False
+    assert plan.criteria[0].maxMarks == 0.5
+    assert all(abs(c.maxMarks * 2 - round(c.maxMarks * 2)) < 1e-9 for c in plan.criteria)
 
 
 def test_render_criteria_for_prompt():

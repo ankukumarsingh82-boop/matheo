@@ -1,28 +1,21 @@
-"""Generate SVG diagrams from [DIAGRAM] text and verify against source page images."""
+"""Parse [DIAGRAM] blocks and geometry prose from question OCR text.
+
+AI SVG generation/verify was removed — worksheets use layout figure crops
+and teacher-attached images instead. This module only handles text helpers
+still used by tests/eval.
+"""
 
 from __future__ import annotations
 
-import asyncio
-import base64
-import logging
-import os
 import re
 from dataclasses import dataclass
-from typing import Optional, Sequence
+from typing import Optional
 
-import httpx
-from pydantic import BaseModel, Field
-
-from app.llm import get_ocr_config, structured
-from app.prompts import DIAGRAM_SVG_PROMPT, DIAGRAM_VERIFY_PROMPT
-from app.schemas import ExtractedQuestion, QuestionDiagram, UploadFileMeta
+from app.schemas import ExtractedQuestion, QuestionDiagram
 from app.utils import (
-    format_prompt_template,
     parent_question_number,
     split_ocr_top_level_questions,
 )
-
-logger = logging.getLogger(__name__)
 
 DIAGRAM_BLOCK_RE = re.compile(
     r"\[DIAGRAM\](.*?)\[/DIAGRAM\]",
@@ -49,24 +42,6 @@ SUBPART_MARKER_RE = re.compile(
 )
 DISPLAY_MATH_RE = re.compile(r"\\\[|\\\]")
 NEXT_NUMBERED_Q_RE = re.compile(r"(?m)^\d+\.\s+")
-MAX_DIAGRAM_RETRIES = max(1, int(os.getenv("DIAGRAM_GEN_MAX_RETRIES", "2")))
-# Default OFF: teachers attach diagram photos/files in the editor instead of
-# waiting on AI SVG generation during worksheet upload extract.
-DIAGRAM_GEN_ENABLED = os.getenv("WORKSHEET_GENERATE_DIAGRAMS", "0").strip().lower() not in (
-    "0",
-    "false",
-    "no",
-    "off",
-)
-
-
-class DiagramSvgResult(BaseModel):
-    svg: str = Field(min_length=1)
-
-
-class DiagramVerifyResult(BaseModel):
-    matches: bool
-    reason: str = ""
 
 
 @dataclass
@@ -478,246 +453,9 @@ def attach_diagram_parts_to_question(
     return item
 
 
-_SVG_SHAPE_RE = re.compile(
-    r"<(?:line|path|polygon|polyline|circle|ellipse|rect|text)\b",
-    re.IGNORECASE,
-)
-
-
-def _normalize_svg(svg: str) -> str:
-    text = svg.strip().replace("\x00", "")
-    fence = re.search(r"```(?:svg)?\s*([\s\S]*?)```", text)
-    if fence:
-        text = fence.group(1).strip()
-    if "<svg" not in text.lower():
-        raise ValueError("LLM did not return an SVG element")
-    if not text.lower().startswith("<svg"):
-        start = text.lower().find("<svg")
-        text = text[start:]
-    if "xmlns=" not in text:
-        text = text.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
-    return text
-
-
-def _svg_has_drawable_shapes(svg: str) -> bool:
-    return bool(_SVG_SHAPE_RE.search(svg))
-
-
-def _png_is_nearly_blank(png_bytes: bytes, *, threshold: float = 0.985) -> bool:
-    """True if raster is almost entirely one color (blank/black/white)."""
-    try:
-        from io import BytesIO
-
-        from PIL import Image  # type: ignore
-    except Exception:
-        return False
-    try:
-        image = Image.open(BytesIO(png_bytes)).convert("L")
-        pixels = list(image.getdata())
-        if not pixels:
-            return True
-        # Count near-white and near-black; blank canvases cluster at extremes.
-        near_white = sum(1 for p in pixels if p >= 245)
-        near_black = sum(1 for p in pixels if p <= 10)
-        dominant = max(near_white, near_black) / len(pixels)
-        return dominant >= threshold
-    except Exception as exc:
-        logger.warning("PNG blankness check failed: %s", exc)
-        return False
-
-
-def _reject_blank_svg(svg: str, png_bytes: Optional[bytes]) -> None:
-    """Raise if the candidate SVG has no shapes or rasterizes to a blank image."""
-    if not _svg_has_drawable_shapes(svg):
-        raise ValueError("SVG has no drawable shape elements")
-    if png_bytes is not None and _png_is_nearly_blank(png_bytes):
-        raise ValueError("candidate image is blank/black")
-
-
-def rasterize_svg_to_png(svg: str) -> Optional[bytes]:
-    try:
-        import cairosvg  # type: ignore
-    except Exception:
-        logger.warning("cairosvg unavailable; diagram verify will use SVG markup only")
-        return None
-    try:
-        return cairosvg.svg2png(bytestring=svg.encode("utf-8"), output_width=800)
-    except Exception as exc:
-        logger.warning("SVG rasterize failed: %s", exc)
-        return None
-
-
-async def generate_diagram_svg(diagram_text: str) -> str:
-    prompt = format_prompt_template(DIAGRAM_SVG_PROMPT, diagram_text=diagram_text)
-    result = await structured(prompt, DiagramSvgResult)
-    return _normalize_svg(result.svg)
-
-
-async def _vision_verify(
-    *,
-    diagram_text: str,
-    source_files: Sequence[UploadFileMeta],
-    svg: str,
-    png_bytes: Optional[bytes],
-) -> DiagramVerifyResult:
-    config = get_ocr_config()
-    prompt = format_prompt_template(DIAGRAM_VERIFY_PROMPT, diagram_text=diagram_text)
-    content: list[dict] = [{"type": "input_text", "text": prompt}]
-
-    for file in source_files[:3]:
-        mime = file.content_type or "image/jpeg"
-        if mime == "application/pdf":
-            continue
-        b64 = base64.b64encode(file.data).decode("ascii")
-        content.append(
-            {
-                "type": "input_image",
-                "image_url": f"data:{mime};base64,{b64}",
-            }
-        )
-
-    if png_bytes:
-        content.append(
-            {
-                "type": "input_image",
-                "image_url": f"data:image/png;base64,{base64.b64encode(png_bytes).decode('ascii')}",
-            }
-        )
-    else:
-        content.append(
-            {
-                "type": "input_text",
-                "text": f"CANDIDATE SVG MARKUP:\n{svg[:8000]}",
-            }
-        )
-
-    url = (
-        f"{config['endpoint']}/openai/v1/responses"
-        f"?api-version={config['api_version']}"
-    )
-    payload = {
-        "model": config["deployment"],
-        "input": [{"role": "user", "content": content}],
-        "text": {"format": {"type": "json_object"}},
-    }
-    headers = {
-        "api-key": str(config["api_key"]),
-        "Content-Type": "application/json",
-    }
-    timeout = httpx.Timeout(float(config["timeout_ms"]) / 1000.0)
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(url, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-
-    text = data.get("output_text")
-    if not text:
-        parts: list[str] = []
-        for item in data.get("output") or []:
-            for part in item.get("content") or []:
-                if part.get("type") in ("output_text", "text") and part.get("text"):
-                    parts.append(part["text"])
-        text = "\n".join(parts)
-    if not text:
-        raise RuntimeError("Empty diagram verify response")
-
-    import json
-
-    parsed = json.loads(text) if isinstance(text, str) else text
-    return DiagramVerifyResult.model_validate(parsed)
-
-
-async def generate_and_verify_diagram(
-    diagram_text: str,
-    source_files: Sequence[UploadFileMeta],
-) -> tuple[Optional[str], str]:
-    """Returns (svg_or_none, verify_status).
-
-    Blank/empty SVGs are rejected and retried. On final failure, prefer
-    keeping diagramText without a blank diagramSvg.
-    """
-    last_good_svg: Optional[str] = None
-    for attempt in range(MAX_DIAGRAM_RETRIES + 1):
-        try:
-            svg = await generate_diagram_svg(diagram_text)
-            png = rasterize_svg_to_png(svg)
-            _reject_blank_svg(svg, png)
-            last_good_svg = svg
-            if not source_files:
-                return svg, "skipped"
-            verify = await _vision_verify(
-                diagram_text=diagram_text,
-                source_files=source_files,
-                svg=svg,
-                png_bytes=png,
-            )
-            if verify.matches:
-                return svg, "matched"
-            logger.info(
-                "Diagram verify mismatch (attempt %s): %s",
-                attempt + 1,
-                verify.reason,
-            )
-        except Exception as exc:
-            logger.warning("Diagram generate/verify attempt %s failed: %s", attempt + 1, exc)
-            await asyncio.sleep(0.5 * (attempt + 1))
-    # Prefer text fallback over persisting a blank/failed visual
-    return last_good_svg, "failed"
-
-
 def attach_diagram_text_from_question(item: ExtractedQuestion) -> ExtractedQuestion:
     """Backward-compatible helper used by unit tests."""
     parts = collect_diagram_parts_from_text(
         f"{item.passage or ''}\n{item.question or ''}"
     )
     return attach_diagram_parts_to_question(item, parts)
-
-
-async def enrich_questions_with_diagrams(
-    questions: list[ExtractedQuestion],
-    source_files: Sequence[UploadFileMeta],
-    ocr_text: str = "",
-) -> list[ExtractedQuestion]:
-    enriched: list[ExtractedQuestion] = []
-    for item in questions:
-        parts = rehydrate_diagram_parts(item, ocr_text)
-        attach_diagram_parts_to_question(item, parts)
-
-        if not item.diagrams:
-            item.needsDiagram = False
-            item.diagramVerifyStatus = "skipped"
-            enriched.append(item)
-            continue
-
-        item.needsDiagram = True
-        if not DIAGRAM_GEN_ENABLED:
-            item.diagramVerifyStatus = "skipped"
-            enriched.append(item)
-            continue
-
-        statuses: list[str] = []
-        for diagram in item.diagrams:
-            svg, status = await generate_and_verify_diagram(
-                diagram.diagramText,
-                source_files,
-            )
-            diagram.diagramSvg = svg
-            diagram.diagramVerifyStatus = status  # type: ignore[assignment]
-            statuses.append(status)
-            if status == "failed":
-                item.validationIssues = [
-                    *item.validationIssues,
-                    f"Generated diagram {diagram.label or ''} did not match source — review".strip(),
-                ]
-
-        # Convenience fields: first SVG + joined text + aggregate status
-        item.diagramText = "\n\n".join(d.diagramText for d in item.diagrams)
-        item.diagramSvg = next((d.diagramSvg for d in item.diagrams if d.diagramSvg), None)
-        if all(s == "matched" for s in statuses):
-            item.diagramVerifyStatus = "matched"
-        elif any(s == "failed" for s in statuses):
-            item.diagramVerifyStatus = "failed"
-        else:
-            item.diagramVerifyStatus = "skipped"
-        enriched.append(item)
-    return enriched

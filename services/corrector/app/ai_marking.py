@@ -5,22 +5,23 @@ from typing import NamedTuple
 
 from app.llm import structured
 from app.method_align import (
-    align_method,
-    render_criteria_for_prompt,
+    METHOD_ALIGN_PROMPT,
+    fallback_alignment,
+    render_official_answer_key,
+    round_half,
+    round_half_preserving_sum,
 )
 from app.schemas import (
     AiMarkingResult,
+    CombinedMarkResult,
     EvidenceCognitive,
     EvidenceConfidences,
-    EvidenceDimension,
     EvidencePresentation,
     EvidenceProcess,
     EvidenceProvenance,
     HomeworkEvidenceBlock,
-    MarkingCriterion,
     MarkingStepResult,
     MatchedQuestionAnswer,
-    MethodAlignmentResult,
     QuestionSolution,
 )
 from app.trace import trace_label
@@ -31,31 +32,44 @@ class MarkWithPrompt(NamedTuple):
     result: AiMarkingResult
     rendered_prompt: str | None
 
+
 EVIDENCE_PROMPT_VERSION = os.getenv("CORRECTOR_EVIDENCE_PROMPT_VERSION", "corrector-evidence@1")
 EVIDENCE_MODEL_VERSION = os.getenv("CORRECTOR_EVIDENCE_MODEL_VERSION", "universal-cognition@1")
 
-REASONING_DIMENSIONS = [
-    "problem_understanding",
-    "concept_application",
-    "procedure_strategy",
-    "logical_reasoning",
-    "rule_application",
-    "state_transformation",
-    "computation_accuracy",
-    "representation_quality",
-    "solution_quality",
-]
+COMBINED_GLUE = """In ONE response, complete Part A then Part B and return a single JSON object with ALL fields from both parts.
+Do not invent a second rubric in Part B — mark using the criteria[] you produce in Part A.
+Do not return two JSON objects.
+"""
 
+# Part A: existing METHOD_ALIGN_PROMPT with only the minimal single-pass wording tweaks.
+_PART_A_PROMPT = (
+    METHOD_ALIGN_PROMPT.replace(
+        "Your job is NOT to mark yet. You must:",
+        "First complete this method plan (Part A). You must:",
+    ).replace(
+        "Return JSON only matching this schema:",
+        "Include these Part A fields in the single JSON response:",
+    )
+)
+
+# Part B: same examiner/tutor rules as before; evidence/Bloom/9-D block removed (1A);
+# "already frozen" language adjusted for same-response criteria (2A).
 AI_MARKING_PROMPT = """You are an expert CBSE/NCERT mathematics examiner marking a student's answer.
 
-A method-alignment step has already classified the student's method and frozen the mark criteria below.
-You MUST evaluate ONLY those fixed criteria. Do not invent, rename, re-order, or re-split criteria.
+In Part A of this same response you classified the student's method and produced criteria / alignedSolution.
+You MUST evaluate ONLY those criteria. Do not invent, rename, re-order, or re-split criteria.
 
-Given the question, the method-aligned reference solution (when provided), the frozen criteria, and the student's work,
-award marks, provide structured feedback, and extract UNIVERSAL cognitive evidence.
+Given the question, the method-aligned reference solution from Part A (when provided), the Part A criteria, and the student's work,
+award marks and provide structured feedback.
 
-Return JSON only matching this schema:
+Include these Part B fields in the same JSON response:
 {{
+  "methodId": "<from Part A>",
+  "methodLabel": "<from Part A>",
+  "canReachCorrectAnswer": <from Part A>,
+  "validityReason": "<from Part A>",
+  "alignedSolution": {{"steps": [...], "finalAnswer": "...", "keyIdea": "..."}},
+  "criteria": [{{"stepId": "s1", "order": 1, "criterion": "...", "maxMarks": <number>}}],
   "awardedMarks": <number from 0 to maxMarks — MUST equal the sum of stepResults[].awardedMarks>,
   "totalMarks": <maxMarks>,
   "finalAnswerCorrect": <true|false|null>,
@@ -74,10 +88,10 @@ Return JSON only matching this schema:
   "improvementFocus": "<single priority for improvement>",
   "stepResults": [
     {{
-      "stepId": "<MUST match a frozen criterion stepId e.g. s1>",
-      "order": <MUST match the frozen criterion order>,
-      "criterion": "<MUST match the frozen criterion label exactly>",
-      "maxMarks": <MUST match the frozen criterion maxMarks>,
+      "stepId": "<MUST match a Part A criterion stepId e.g. s1>",
+      "order": <MUST match the Part A criterion order>,
+      "criterion": "<MUST match the Part A criterion label exactly>",
+      "maxMarks": <MUST match the Part A criterion maxMarks>,
       "awardedMarks": <number 0 to maxMarks for this step>,
       "status": "AWARDED|PARTIAL|DEDUCTED|NOT_ATTEMPTED",
       "evidenceQuote": "<exact quote from student work, or (none) if no attempt for this criterion>",
@@ -86,65 +100,58 @@ Return JSON only matching this schema:
     }}
   ],
   "satisfiedSteps": ["<criterion labels fully awarded>"],
-  "missingSteps": ["<criterion labels with zero award>"],
-  "evidence": {{
-    "process": {{
-      "stepCount": <integer or null if unknown>,
-      "missingSteps": ["<missing rubric/process steps visible from work>"],
-      "stepSequenceCorrect": <true|false|null>,
-      "isComplete": <true|false|null>,
-      "hasStudentWork": <true|false>
-    }},
-    "dimensions": [
-      {{
-        "dimension": "<one of: problem_understanding, concept_application, procedure_strategy, logical_reasoning, rule_application, state_transformation, computation_accuracy, representation_quality, solution_quality>",
-        "value": "correct|partial|incorrect|high|medium|low|unknown",
-        "confidence": <0 to 1>,
-        "evidence": "<short quote from student work or null>",
-        "score": <0 to 1 or null>
-      }}
-    ],
-    "misconceptions": [
-      {{
-        "errorCode": "<SIGN|ALG|CON|FORMULA|GRAPH|UNIT|CALC|LOGIC|NOTATION|INCOMPLETE_REASONING|MISINTERPRETATION|MISSING_THEOREM|DIAGRAM_READ|OTHER|null>",
-        "area": "<short label>",
-        "description": "<what went wrong>",
-        "severity": "minor|moderate|major",
-        "evidence": "<quote>"
-      }}
-    ],
-    "cognitive": {{
-      "bloomLevel": "REMEMBER|UNDERSTAND|APPLY|ANALYZE|EVALUATE|CREATE|unknown",
-      "conceptualUnderstanding": "high|medium|low|unknown",
-      "proceduralUnderstanding": "high|medium|low|unknown",
-      "strategyUsed": "{strategy_used}",
-      "errorRecovery": "none|attempted|successful|unknown"
-    }},
-    "presentation": {{
-      "neatnessScore": <0 to 1 or null>,
-      "notationCorrect": <true|false|null>,
-      "stepSeparation": "clear|partial|poor|unknown",
-      "overallPresentationScore": <0 to 1 or null>,
-      "confidence": <0 to 1>
-    }},
-    "confidences": {{
-      "ocr": <0 to 1>,
-      "llm": <0 to 1>,
-      "overall": <0 to 1>
-    }},
-    "provenance": {{
-      "extractedBy": "corrector",
-      "extractionModelVersion": "{evidence_model_version}",
-      "promptVersion": "{evidence_prompt_version}"
-    }}
-  }}
+  "missingSteps": ["<criterion labels with zero award>"]
 }}
 
-Fixed criteria (evaluate ONLY these — do not invent new ones):
-{fixed_criteria}
+Criteria to evaluate: the criteria[] array from Part A of this same JSON.
+Return exactly one stepResults entry per Part A criterion, using the same stepId, order, criterion, and maxMarks.
+Do not invent a second rubric.
+
+Mark granularity rule (STRICT):
+- Every stepResults[].awardedMarks value MUST be either 0 or a multiple of 0.5, and must never exceed
+  that step's maxMarks. NEVER award values like 0.2, 0.3, 0.7, or 0.8.
+- For a step, decide between 0, half credit, half-mark increments up to maxMarks, or full credit —
+  there is no finer granularity than 0.5. Round your judgement to the nearest half mark before writing it.
+- The overall awardedMarks MUST equal the exact sum of stepResults[].awardedMarks, which will therefore
+  also be a multiple of 0.5.
+
+Diagram / figure evidence:
+- Student work may include [DIAGRAM]…[/DIAGRAM] blocks (our OCR format; optionally with q=N)
+  describing a figure the student drew. Clear untagged diagram narration counts too.
+  Treat this as real student working when judging the relevant criterion.
+- Prefer concrete labeled facts in the description (angles, segment names, named points).
+  Do NOT invent points, angles, or measurements absent from the diagram description or
+  adjacent student labels. Use stem figures / attached reference images when present.
+- If Part A created a criterion for the diagram/figure, mark it using the diagram description as
+  evidence and quote a short factual phrase from that description as evidenceQuote.
+- If Part A did NOT create a diagram criterion, do not award or deduct marks for the diagram
+  separately — only mention it in strengths or conceptualWeaknesses if it is pedagogically useful.
+
+Award depth by mark weight (STRICT — do not over-demand working):
+- 1 mark: if the student's final answer / required response is correct, award full marks even when
+  little or no working is shown. Do NOT deduct for missing steps on 1-mark questions.
+- 2 marks: for full marks require a correct final answer and at least one correct supporting step
+  (or the required diagram/label facts for figure questions). A lone correct answer with no step
+  may earn partial credit only (typically half), not full marks — unless the question is purely
+  recall / MCQ / one-shot response where a step is not meaningful.
+- 3+ marks: withhold full marks when required intermediate reasoning is missing; scale awards to
+  how much of the Part A criteria the student actually evidenced.
+- Always judge against Part A criteria and this question's {max_marks}, not against a generic
+  "full textbook solution" standard.
+
+Class-level rubric bound (STRICT):
+- Student class level for this homework: {class_level}.
+- Apply criteria using ONLY methods, theorems, and vocabulary appropriate for that NCERT class
+  (and earlier classes). Never require a later-class concept as a mark-bearing standard.
+- Prefer the student's class-valid method when it can reach the correct answer.
+- If the official answer key implies a later-class method, keep the final-answer target but
+  do not deduct for not using the advanced tool.
+- If the student used a later-class method correctly on their own, you may award credit for
+  a correct result; still do not require classmates to use that method.
+- When class level is unknown: do not introduce tools beyond what the question stem itself
+  clearly requires.
 
 Evidence-ledger marking (required for consistent marks):
-- Return exactly one stepResults entry per frozen criterion above, using the same stepId, order, criterion, and maxMarks.
 - For each criterion decide AWARDED / PARTIAL / DEDUCTED / NOT_ATTEMPTED and set awardedMarks accordingly.
 - Every non-zero award MUST include an evidenceQuote copied from the student's work. Use "(none)" only when there is no attempt for that criterion.
 - awardedMarks for the question MUST equal the sum of stepResults[].awardedMarks (within 0.01). Do not invent a different score in prose.
@@ -152,9 +159,7 @@ Evidence-ledger marking (required for consistent marks):
 - Do NOT invent criteria from any official preferred method the student did not use.
 
 Method context:
-- Detected method: {method_label} ({method_id})
-- Method can reach correct answer: {can_reach}
-- Validity note: {validity_reason}
+- Use methodId, methodLabel, canReachCorrectAnswer, and validityReason from Part A of this same JSON.
 
 Marking rules — error propagation (very important):
 - Find each wrong step in the student's work (e.g. differentiating sin x as -cos x).
@@ -174,23 +179,15 @@ Conceptual review (always do this, even for error-tainted steps):
 - Distinguish arithmetic slips from conceptual errors; only report conceptual weaknesses for
   misunderstandings of concepts, methods, or reasoning.
 
-Using the method-aligned reference solution (when provided below):
+Using the method-aligned reference solution from Part A (alignedSolution):
 - Treat it as the answer key for THIS student's method: judge correctness against it.
-- If the alignment marked the method as unable to reach the correct answer, give only limited method credit
-  as reflected in the thin frozen criteria — do not invent a full rival-method rubric.
+- If canReachCorrectAnswer is false, give only limited method credit as reflected in the thin
+  Part A criteria — do not invent a full rival-method rubric.
 
-Evidence rules:
+Other rules:
 - Award partial credit when the method is partially correct but incomplete or has calculation errors.
-- Include ALL 9 reasoning dimensions in evidence.dimensions (use value "unknown" and low confidence when not observables from the work — do NOT invent).
-- Use universal cognitive dimensions only — never invent topic-specific boolean field names.
-- For process fields: only report what is visible in the student work; use null/unknown when unsupported by the text.
-- Do NOT invent wall-clock time, hints, calculator usage, or stroke-level erasures.
-- Map misconceptions to closed errorCode values when possible.
-- If no student attempt is visible, set awardedMarks to 0 and evidence.process.hasStudentWork to false.
-- Set evidence.cognitive.strategyUsed to exactly: {strategy_used}
-
-{internal_choice_rules}Other rules:
-- For MCQs, check the selected option against the correct answer.
+- If no student attempt is visible, set awardedMarks to 0.
+{internal_choice_rules}- For MCQs, check the selected option against the correct answer.
 - For case-study sub-parts, mark only what the student attempted for this specific question.
 - If no student attempt is visible, set awardedMarks to 0 and explain no attempt was found.
 - awardedMarks must be between 0 and {max_marks} inclusive.
@@ -209,7 +206,7 @@ Question ({question_number}, max {max_marks} marks):
 {question}
 
 Method-aligned reference solution (for this student's method):
-{aligned_solution}
+Use alignedSolution from Part A of this same JSON (empty/thin when canReachCorrectAnswer is false).
 
 Student work:
 {student_work}
@@ -222,6 +219,14 @@ OCR slice fallback (raw per-question OCR if extraction missed content):
 
 Extraction confidence hint (0-1): {extraction_confidence}
 """
+
+COMBINED_MARK_PROMPT = (
+    COMBINED_GLUE
+    + "\n=== PART A: METHOD PLAN ===\n"
+    + _PART_A_PROMPT
+    + "\n=== PART B: MARKING ===\n"
+    + AI_MARKING_PROMPT
+)
 
 
 def render_internal_choice_rules(item: MatchedQuestionAnswer) -> str:
@@ -243,11 +248,13 @@ def render_internal_choice_rules(item: MatchedQuestionAnswer) -> str:
     )
 
 
-def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | None) -> HomeworkEvidenceBlock:
-    dims = [
-        EvidenceDimension(dimension=d, value="unknown", confidence=0.2)
-        for d in REASONING_DIMENSIONS
-    ]
+def _minimal_evidence(
+    *,
+    has_student_work: bool,
+    extraction_confidence: float | None,
+    strategy_used: str = "unknown",
+) -> HomeworkEvidenceBlock:
+    """DB/memory-compatible stub — no fabricated 9-D or Bloom analytics."""
     ocr = float(extraction_confidence) if extraction_confidence is not None else 0.3
     return HomeworkEvidenceBlock(
         process=EvidenceProcess(
@@ -257,13 +264,13 @@ def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | No
             isComplete=False if not has_student_work else None,
             hasStudentWork=has_student_work,
         ),
-        dimensions=dims,
+        dimensions=[],
         misconceptions=[],
         cognitive=EvidenceCognitive(
             bloomLevel="unknown",
             conceptualUnderstanding="unknown",
             proceduralUnderstanding="unknown",
-            strategyUsed="unknown",
+            strategyUsed=strategy_used or "unknown",
             errorRecovery="unknown",
         ),
         presentation=EvidencePresentation(confidence=0.2),
@@ -277,7 +284,7 @@ def _empty_evidence(*, has_student_work: bool, extraction_confidence: float | No
 
 
 def render_solution_for_prompt(solution: QuestionSolution | None) -> str:
-    """Render a solution as numbered steps for the marking prompt."""
+    """Render a solution as numbered steps (kept for tests / callers)."""
     if solution is None or not solution.steps:
         return "(none provided — thin / invalid-method rubric; judge only against the frozen criteria)"
     lines = [f"{step.id}. {step.text}" for step in solution.steps]
@@ -309,32 +316,75 @@ def _no_attempt_result(item: MatchedQuestionAnswer) -> AiMarkingResult:
         strengths=[],
         conceptualWeaknesses=[],
         improvementFocus="Try every question, and show your working.",
-        evidence=_empty_evidence(has_student_work=False, extraction_confidence=item.extractionConfidence),
+        evidence=_minimal_evidence(
+            has_student_work=False,
+            extraction_confidence=item.extractionConfidence,
+        ),
         stepResults=[step],
         satisfiedSteps=[],
         missingSteps=[step.criterion],
     )
 
 
-def _clamp_step_results(result: AiMarkingResult, max_marks: float) -> AiMarkingResult:
-    """Make step awards consistent and set awardedMarks from the ledger sum."""
+def _status_for_award(
+    *,
+    awarded: float,
+    step_max: float,
+    evidence_quote: str,
+    previous_status: str | None = None,
+) -> str:
+    if awarded <= 0:
+        if previous_status in {"NOT_ATTEMPTED", "DEDUCTED"}:
+            return previous_status
+        return "NOT_ATTEMPTED" if evidence_quote.strip() in {"", "(none)"} else "DEDUCTED"
+    if awarded >= step_max - 1e-9 and step_max > 0:
+        return "AWARDED"
+    return "PARTIAL"
+
+
+def _normalize_mark_ledger(result: AiMarkingResult, max_marks: float) -> AiMarkingResult:
+    """Clamp/round step awards so the ledger is self-consistent with max_marks AND every
+    maxMarks / awardedMarks value is a multiple of 0.5. This is the final safety net —
+    it runs regardless of whether the model followed the 0.5 prompt instructions.
+
+    When criterion maxes must be rescaled to max_marks, awards are scaled by the same
+    factor before half-rounding (so an inflated rubric cannot become full marks).
+    """
+    max_marks = round_half(float(max_marks))
+
     if not result.stepResults:
-        result.awardedMarks = max(0.0, min(float(result.awardedMarks), max_marks))
+        result.awardedMarks = round_half(max(0.0, min(float(result.awardedMarks), max_marks)))
         result.totalMarks = max_marks
         return result
 
+    # Step 1: fix each criterion's maxMarks to a half-mark value that sums exactly to max_marks.
+    raw_max = [max(0.0, float(step.maxMarks)) for step in result.stepResults]
+    step_max_sum = sum(raw_max)
+    if step_max_sum <= 0:
+        raw_max = [1.0] * len(result.stepResults)
+        scale = max_marks / sum(raw_max)
+    elif abs(step_max_sum - max_marks) > 0.01:
+        scale = max_marks / step_max_sum
+        raw_max = [v * scale for v in raw_max]
+    else:
+        scale = 1.0
+    fixed_max = round_half_preserving_sum(raw_max, max_marks)
+
+    # Step 2: scale awards by the same factor, then round to nearest half and clamp.
     clamped: list[MarkingStepResult] = []
-    for index, step in enumerate(result.stepResults, start=1):
-        step_max = max(0.0, float(step.maxMarks))
-        step_awarded = max(0.0, min(float(step.awardedMarks), step_max))
-        status = step.status
-        if step_awarded <= 0 and status not in {"NOT_ATTEMPTED", "DEDUCTED"}:
-            status = "NOT_ATTEMPTED" if (step.evidenceQuote or "").strip() in {"", "(none)"} else "DEDUCTED"
-        elif step_awarded >= step_max - 1e-9 and step_max > 0:
-            status = "AWARDED"
+    for index, (step, step_max) in enumerate(zip(result.stepResults, fixed_max), start=1):
+        evidence = (step.evidenceQuote or "(none)").strip() or "(none)"
+        scaled_award = max(0.0, float(step.awardedMarks) * scale)
+        step_awarded = round_half(min(scaled_award, step_max))
+        step_awarded = min(step_awarded, step_max)
+        status = _status_for_award(
+            awarded=step_awarded,
+            step_max=step_max,
+            evidence_quote=evidence,
+            previous_status=step.status,
+        )
+        if status == "AWARDED":
             step_awarded = step_max
-        elif step_awarded > 0:
-            status = "PARTIAL"
         clamped.append(
             MarkingStepResult(
                 stepId=step.stepId or f"s{index}",
@@ -343,57 +393,46 @@ def _clamp_step_results(result: AiMarkingResult, max_marks: float) -> AiMarkingR
                 maxMarks=step_max,
                 awardedMarks=step_awarded,
                 status=status,
-                evidenceQuote=(step.evidenceQuote or "(none)").strip() or "(none)",
+                evidenceQuote=evidence,
                 reason=step.reason or "",
                 isSatisfied=step_awarded >= step_max - 1e-9 and step_max > 0,
             )
         )
 
-    step_max_sum = sum(step.maxMarks for step in clamped)
-    if step_max_sum > 0 and abs(step_max_sum - max_marks) > 0.01:
-        scale = max_marks / step_max_sum
-        scaled: list[MarkingStepResult] = []
-        for step in clamped:
-            new_max = round(step.maxMarks * scale, 2)
-            new_awarded = round(min(step.awardedMarks * scale, new_max), 2)
-            scaled.append(
-                MarkingStepResult(
-                    stepId=step.stepId,
-                    order=step.order,
-                    criterion=step.criterion,
-                    maxMarks=new_max,
-                    awardedMarks=new_awarded,
-                    status=step.status,
-                    evidenceQuote=step.evidenceQuote,
-                    reason=step.reason,
-                    isSatisfied=new_awarded >= new_max - 1e-9 and new_max > 0,
-                )
-            )
-        clamped = scaled
-
+    # awardedMarks is the sum of half-mark step awards (multiple of 0.5).
     awarded = round(sum(step.awardedMarks for step in clamped), 2)
-    awarded = max(0.0, min(awarded, max_marks))
-    # Fix tiny float drift on the last step if needed.
-    drift = round(awarded - sum(step.awardedMarks for step in clamped), 2)
-    if clamped and abs(drift) >= 0.01:
-        last = clamped[-1]
-        adjusted = max(0.0, min(last.awardedMarks + drift, last.maxMarks))
-        clamped[-1] = MarkingStepResult(
-            stepId=last.stepId,
-            order=last.order,
-            criterion=last.criterion,
-            maxMarks=last.maxMarks,
-            awardedMarks=adjusted,
-            status=last.status,
-            evidenceQuote=last.evidenceQuote,
-            reason=last.reason,
-            isSatisfied=adjusted >= last.maxMarks - 1e-9 and last.maxMarks > 0,
-        )
+    if awarded > max_marks:
+        # Rare rounding-edge case: trim 0.5 at a time from the largest awarded steps.
+        excess_steps = int(round((awarded - max_marks) / 0.5))
+        order = sorted(range(len(clamped)), key=lambda i: clamped[i].awardedMarks, reverse=True)
+        oi = 0
+        while excess_steps > 0 and oi < len(order) * 10:
+            j = order[oi % len(order)]
+            if clamped[j].awardedMarks >= 0.5:
+                old = clamped[j]
+                new_val = old.awardedMarks - 0.5
+                status = _status_for_award(
+                    awarded=new_val,
+                    step_max=old.maxMarks,
+                    evidence_quote=old.evidenceQuote,
+                )
+                clamped[j] = MarkingStepResult(
+                    stepId=old.stepId,
+                    order=old.order,
+                    criterion=old.criterion,
+                    maxMarks=old.maxMarks,
+                    awardedMarks=new_val,
+                    status=status,
+                    evidenceQuote=old.evidenceQuote,
+                    reason=old.reason,
+                    isSatisfied=False,
+                )
+                excess_steps -= 1
+            oi += 1
         awarded = round(sum(step.awardedMarks for step in clamped), 2)
-        awarded = max(0.0, min(awarded, max_marks))
 
     result.stepResults = clamped
-    result.awardedMarks = awarded
+    result.awardedMarks = max(0.0, min(awarded, max_marks))
     result.totalMarks = max_marks
     result.satisfiedSteps = [step.criterion for step in clamped if step.isSatisfied]
     result.missingSteps = [
@@ -402,94 +441,130 @@ def _clamp_step_results(result: AiMarkingResult, max_marks: float) -> AiMarkingR
     return result
 
 
-def _apply_fixed_plan(
+def _ensure_minimal_evidence(
     result: AiMarkingResult,
-    plan: list[MarkingCriterion],
+    item: MatchedQuestionAnswer,
+    *,
+    strategy_used: str,
+) -> AiMarkingResult:
+    has_work = bool(
+        (item.studentWork and item.studentWork.strip())
+        or (item.studentAnswer and item.studentAnswer.strip())
+    )
+    if result.evidence is None:
+        result.evidence = _minimal_evidence(
+            has_student_work=has_work,
+            extraction_confidence=item.extractionConfidence,
+            strategy_used=strategy_used,
+        )
+    else:
+        # Drop any dimensions the model may still emit; do not backfill 9-D.
+        result.evidence.dimensions = []
+        if result.evidence.provenance is None:
+            result.evidence.provenance = EvidenceProvenance()
+        result.evidence.provenance.extractedBy = result.evidence.provenance.extractedBy or "corrector"
+        result.evidence.provenance.extractionModelVersion = (
+            result.evidence.provenance.extractionModelVersion or EVIDENCE_MODEL_VERSION
+        )
+        result.evidence.provenance.promptVersion = (
+            result.evidence.provenance.promptVersion or EVIDENCE_PROMPT_VERSION
+        )
+        if result.evidence.confidences.ocr is None and item.extractionConfidence is not None:
+            result.evidence.confidences.ocr = float(item.extractionConfidence)
+        if result.evidence.cognitive is None:
+            result.evidence.cognitive = EvidenceCognitive()
+        result.evidence.cognitive.strategyUsed = strategy_used or "unknown"
+        if result.evidence.cognitive.bloomLevel is None:
+            result.evidence.cognitive.bloomLevel = "unknown"
+    return result
+
+
+def _to_ai_marking_result(combined: CombinedMarkResult) -> AiMarkingResult:
+    return AiMarkingResult(
+        awardedMarks=combined.awardedMarks,
+        totalMarks=combined.totalMarks,
+        finalAnswerCorrect=combined.finalAnswerCorrect,
+        overallFeedback=combined.overallFeedback,
+        markingRationale=combined.markingRationale,
+        strengths=list(combined.strengths or []),
+        conceptualWeaknesses=list(combined.conceptualWeaknesses or []),
+        improvementFocus=combined.improvementFocus or "",
+        evidence=combined.evidence,
+        stepResults=list(combined.stepResults or []),
+        satisfiedSteps=list(combined.satisfiedSteps or []),
+        missingSteps=list(combined.missingSteps or []),
+    )
+
+
+def _fallback_mark_result(
+    item: MatchedQuestionAnswer,
+    *,
     max_marks: float,
 ) -> AiMarkingResult:
-    """Re-assert Phase-1 criterion ids/labels/maxMarks; map awards by stepId then order."""
-    if not plan:
-        return _clamp_step_results(result, max_marks)
-
-    by_id = {
-        (step.stepId or "").strip(): step
-        for step in result.stepResults
-        if (step.stepId or "").strip()
-    }
-    unused = [
-        step
-        for step in result.stepResults
-        if (step.stepId or "").strip() not in {c.stepId for c in plan}
+    has_official = bool(
+        item.solution
+        and (
+            (item.solution.finalAnswer or "").strip()
+            or (item.solution.keyIdea or "").strip()
+        )
+    )
+    plan = fallback_alignment(max_marks=max_marks, has_official_answer=has_official)
+    steps = [
+        MarkingStepResult(
+            stepId=criterion.stepId,
+            order=criterion.order,
+            criterion=criterion.criterion,
+            maxMarks=float(criterion.maxMarks),
+            awardedMarks=0.0,
+            status="NOT_ATTEMPTED",
+            evidenceQuote="(none)",
+            reason="Automatic marking failed; teacher review needed.",
+            isSatisfied=False,
+        )
+        for criterion in plan.criteria
     ]
-    unused_by_order = {step.order: step for step in unused}
-
-    mapped: list[MarkingStepResult] = []
-    for criterion in plan:
-        source = by_id.get(criterion.stepId)
-        if source is None:
-            source = unused_by_order.pop(criterion.order, None)
-        if source is None and unused:
-            source = unused.pop(0)
-        awarded = float(source.awardedMarks) if source is not None else 0.0
-        evidence = (source.evidenceQuote if source is not None else "(none)") or "(none)"
-        reason = (source.reason if source is not None else "No matching award for this criterion.") or ""
-        status = source.status if source is not None else "NOT_ATTEMPTED"
-        mapped.append(
-            MarkingStepResult(
-                stepId=criterion.stepId,
-                order=criterion.order,
-                criterion=criterion.criterion,
-                maxMarks=float(criterion.maxMarks),
-                awardedMarks=awarded,
-                status=status,
-                evidenceQuote=evidence,
-                reason=reason,
-                isSatisfied=False,
-            )
-        )
-
-    result.stepResults = mapped
-    return _clamp_step_results(result, max_marks)
-
-
-def _ensure_evidence(result: AiMarkingResult, item: MatchedQuestionAnswer) -> AiMarkingResult:
-    if result.evidence is None:
-        result.evidence = _empty_evidence(
-            has_student_work=bool(
-                (item.studentWork and item.studentWork.strip())
-                or (item.studentAnswer and item.studentAnswer.strip())
-            ),
+    return AiMarkingResult(
+        awardedMarks=0.0,
+        totalMarks=max_marks,
+        finalAnswerCorrect=None,
+        overallFeedback="We could not mark this question automatically. Please ask your teacher to review.",
+        markingRationale=plan.validityReason or "Marking failed.",
+        strengths=[],
+        conceptualWeaknesses=[],
+        improvementFocus="Ask your teacher to check this answer.",
+        evidence=_minimal_evidence(
+            has_student_work=True,
             extraction_confidence=item.extractionConfidence,
-        )
-    # Ensure all reasoning dimensions present
-    present = {d.dimension for d in result.evidence.dimensions}
-    for dim in REASONING_DIMENSIONS:
-        if dim not in present:
-            result.evidence.dimensions.append(
-                EvidenceDimension(dimension=dim, value="unknown", confidence=0.2)
-            )
-    if result.evidence.provenance is None:
-        result.evidence.provenance = EvidenceProvenance()
-    result.evidence.provenance.extractedBy = result.evidence.provenance.extractedBy or "corrector"
-    result.evidence.provenance.extractionModelVersion = (
-        result.evidence.provenance.extractionModelVersion or EVIDENCE_MODEL_VERSION
+            strategy_used=plan.methodLabel,
+        ),
+        stepResults=steps,
+        satisfiedSteps=[],
+        missingSteps=[step.criterion for step in steps],
     )
-    result.evidence.provenance.promptVersion = (
-        result.evidence.provenance.promptVersion or EVIDENCE_PROMPT_VERSION
-    )
-    # Stamp OCR confidence from extraction when missing
-    if result.evidence.confidences.ocr is None and item.extractionConfidence is not None:
-        result.evidence.confidences.ocr = float(item.extractionConfidence)
-    return result
 
 
-def _stamp_strategy(result: AiMarkingResult, alignment: MethodAlignmentResult) -> AiMarkingResult:
-    if result.evidence is None:
-        result.evidence = _empty_evidence(has_student_work=True, extraction_confidence=None)
-    if result.evidence.cognitive is None:
-        result.evidence.cognitive = EvidenceCognitive()
-    result.evidence.cognitive.strategyUsed = alignment.methodLabel or alignment.methodId or "unknown"
-    return result
+def render_class_level_for_prompt(class_level: int | None) -> str:
+    """Human-readable class bound for Part A/B prompts."""
+    if class_level is None:
+        return "unknown — stay within the question stem"
+    return f"Class {int(class_level)} (NCERT)"
+
+
+def build_combined_mark_prompt(item: MatchedQuestionAnswer, *, student_work: str, student_answer: str) -> str:
+    """Stitch Part A (align) + Part B (mark) with shared field substitution."""
+    return format_prompt_template(
+        COMBINED_MARK_PROMPT,
+        max_marks=item.maxMarks,
+        question_number=item.questionNumber,
+        question=item.question,
+        official_answer_key=render_official_answer_key(item.solution),
+        student_work=student_work or "(none extracted)",
+        student_answer=student_answer,
+        internal_choice_rules=render_internal_choice_rules(item),
+        ocr_slice=(item.ocrSliceText or "").strip() or "(none)",
+        extraction_confidence=item.extractionConfidence if item.extractionConfidence is not None else 0.5,
+        class_level=render_class_level_for_prompt(item.classLevel),
+    )
 
 
 async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
@@ -507,61 +582,61 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
         student_work = item.ocrSliceText.strip()
     student_answer = (item.studentAnswer or "").strip() or "(none extracted)"
 
-    aligned = await align_method(
-        question_number=item.questionNumber,
-        question=item.question,
-        max_marks=float(item.maxMarks),
+    prompt = build_combined_mark_prompt(
+        item,
         student_work=student_work or "(none extracted)",
         student_answer=student_answer,
-        official_solution=item.solution,
     )
-    alignment = aligned.result
 
-    mark_prompt = format_prompt_template(
-        AI_MARKING_PROMPT,
-        max_marks=item.maxMarks,
-        question_number=item.questionNumber,
-        question=item.question,
-        internal_choice_rules=render_internal_choice_rules(item),
-        aligned_solution=render_solution_for_prompt(
-            alignment.alignedSolution if alignment.canReachCorrectAnswer else None
-        ),
-        fixed_criteria=render_criteria_for_prompt(alignment.criteria),
-        method_id=alignment.methodId,
-        method_label=alignment.methodLabel,
-        can_reach="yes" if alignment.canReachCorrectAnswer else "no",
-        validity_reason=alignment.validityReason or "(none)",
-        strategy_used=alignment.methodLabel or alignment.methodId or "unknown",
-        student_work=student_work or "(none extracted)",
-        student_answer=student_answer,
-        ocr_slice=(item.ocrSliceText or "").strip() or "(none)",
-        extraction_confidence=item.extractionConfidence if item.extractionConfidence is not None else 0.5,
-        evidence_model_version=EVIDENCE_MODEL_VERSION,
-        evidence_prompt_version=EVIDENCE_PROMPT_VERSION,
-    )
-    with trace_label(f"mark_q{item.questionNumber}"):
-        reference_images = [
-            {
-                "mimeType": image.mimeType,
-                "dataBase64": image.dataBase64,
-                **({"label": image.label} if image.label else {}),
-            }
-            for image in (item.referenceImages or [])
-            if image.dataBase64
-        ]
-        result = await structured(
-            mark_prompt,
-            AiMarkingResult,
-            images=reference_images or None,
+    reference_images = [
+        {
+            "mimeType": image.mimeType,
+            "dataBase64": image.dataBase64,
+            **({"label": image.label} if image.label else {}),
+        }
+        for image in (item.referenceImages or [])
+        if image.dataBase64
+    ]
+
+    try:
+        with trace_label(f"mark_q{item.questionNumber}"):
+            combined = await structured(
+                prompt,
+                CombinedMarkResult,
+                images=reference_images or None,
+            )
+    except Exception:
+        return MarkWithPrompt(
+            result=_fallback_mark_result(item, max_marks=float(item.maxMarks)),
+            rendered_prompt=prompt,
         )
-    result = _apply_fixed_plan(result, alignment.criteria, float(item.maxMarks))
-    result = _ensure_evidence(result, item)
-    result = _stamp_strategy(result, alignment)
 
-    combined_prompt = (
-        "=== METHOD ALIGNMENT PROMPT ===\n"
-        f"{aligned.rendered_prompt}\n\n"
-        "=== MARKING PROMPT ===\n"
-        f"{mark_prompt}"
-    )
-    return MarkWithPrompt(result=result, rendered_prompt=combined_prompt)
+    if not combined.stepResults and not combined.criteria:
+        return MarkWithPrompt(
+            result=_fallback_mark_result(item, max_marks=float(item.maxMarks)),
+            rendered_prompt=prompt,
+        )
+
+    # If the model returned criteria but empty stepResults, synthesize zero awards.
+    if not combined.stepResults and combined.criteria:
+        combined.stepResults = [
+            MarkingStepResult(
+                stepId=criterion.stepId,
+                order=criterion.order,
+                criterion=criterion.criterion,
+                maxMarks=float(criterion.maxMarks),
+                awardedMarks=0.0,
+                status="NOT_ATTEMPTED",
+                evidenceQuote="(none)",
+                reason="No step award returned.",
+                isSatisfied=False,
+            )
+            for criterion in combined.criteria
+        ]
+
+    strategy = (combined.methodLabel or combined.methodId or "unknown").strip() or "unknown"
+    result = _to_ai_marking_result(combined)
+    result = _normalize_mark_ledger(result, float(item.maxMarks))
+    result = _ensure_minimal_evidence(result, item, strategy_used=strategy)
+
+    return MarkWithPrompt(result=result, rendered_prompt=prompt)

@@ -1,0 +1,539 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH01-RELATIONS-FUNCTIONS-II",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Relations and Functions",
+  "titleShort": "Relations & Functions II",
+  "bigIdeaEn": "Equivalence relations partition a set; invertible functions are exactly the bijections; binary operations add algebraic structure.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Understand relations and their properties.",
+    "Analyze reflexive, symmetric, transitive, and equivalence relations.",
+    "Understand functions as special relations.",
+    "Analyze injective, surjective, and bijective functions.",
+    "Determine domains, codomains, and ranges of functions.",
+    "Compute composite and inverse functions.",
+    "Analyze binary operations and their algebraic properties.",
+    "Develop logical reasoning and proof-writing for abstract structures."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_RELATIONS",
+    "CON_FUNCTIONS",
+    "CON_FUNCTION_PROPERTIES",
+    "CON_FUNCTION_OPERATIONS",
+    "CON_SET_TYPES_RELATIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH02-RELATIONS-FUNCTIONS",
+    "C11-CH01-SETS"
+  ],
+  "prerequisiteNotes": "Hard: C11-CH02-RELATIONS-FUNCTIONS (CON_RELATIONS, CON_FUNCTIONS, CON_FUNCTION_PROPERTIES, CON_FUNCTION_OPERATIONS) and C11-CH01-SETS. Class 12 deepens equivalence relations, invertibility, and introduces binary operations. Class 12 owns CON_C12RF_*; Class 11 keeps CON_RELATIONS/CON_FUNCTIONS*. Within chapter: Relations → Functions → Binary ops → Inverse/Composite. Feeds Matrices, Determinants, Continuity.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12RF_RELATIONS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12RF_FUNCTIONS",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C12RF_BINARY_OPS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12RF_INVERSE_COMPOSITE",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12RF_RELATIONS",
+    "IND_C12RF_FUNCTIONS",
+    "IND_C12RF_ALGEBRA",
+    "IND_C12RF_BINARY",
+    "IND_C12RF_PROOF",
+    "IND_C12RF_STRUCTURE",
+    "IND_UNDERSTANDS_RELATIONS",
+    "IND_FUNCTION_DEFINITION",
+    "IND_FUNCTION_MANIPULATION"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12RF_RELATIONS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12RF_REPRESENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_CONSTRUCT_REL",
+              "misconceptionCodes": [
+                "RELATION_CONSTRUCTION_ERROR",
+                "MISREPRESENT_RELATION",
+                "ORDERED_PAIR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_RELATION_REASONING",
+                "STR_ORDERED_PAIR_NOTATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_ORDERED_PAIRS",
+              "misconceptionCodes": [
+                "ORDERED_PAIR_ERROR",
+                "CONFUSE_ORDER_IN_PAIRS",
+                "RELATION_CONSTRUCTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ORDERED_PAIR_NOTATION",
+                "STR_SET_NOTATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_REL_DOMAIN",
+              "misconceptionCodes": [
+                "DOMAIN_MISIDENTIFICATION",
+                "DOMAIN_RANGE_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_RELATION_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_REL_RANGE",
+              "misconceptionCodes": [
+                "RANGE_MISIDENTIFICATION",
+                "DOMAIN_RANGE_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_RELATION_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_INV_RELATION",
+              "misconceptionCodes": [
+                "INVERSE_RELATION_ERROR",
+                "CONFUSE_ORDER_IN_PAIRS",
+                "ORDERED_PAIR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_RELATION_REASONING",
+                "STR_ORDERED_PAIR_NOTATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12RF_PROPERTIES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_REFLEXIVE",
+              "misconceptionCodes": [
+                "MISIDENTIFY_REFLEXIVE",
+                "CONFUSE_REFLEXIVE_SYMMETRIC",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_EQUIVALENCE",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_SYMMETRIC",
+              "misconceptionCodes": [
+                "MISIDENTIFY_SYMMETRIC",
+                "CONFUSE_REFLEXIVE_SYMMETRIC",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_EQUIVALENCE",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_TRANSITIVE",
+              "misconceptionCodes": [
+                "MISIDENTIFY_TRANSITIVE",
+                "PROPERTY_VERIFICATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_EQUIVALENCE",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_EQUIVALENCE",
+              "misconceptionCodes": [
+                "MISIDENTIFY_EQUIVALENCE",
+                "PROPERTY_PROOF_ERROR",
+                "INCOMPLETE_PROOF",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_EQUIVALENCE",
+                "STR_SET_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_EXAMPLE_REL",
+              "misconceptionCodes": [
+                "RELATION_CONSTRUCTION_ERROR",
+                "MISREPRESENT_RELATION",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_RELATION_REASONING",
+                "STR_C12RF_EQUIVALENCE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12RF_FUNCTIONS",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12RF_VALID_FN",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_UNIQUE_MAP",
+              "misconceptionCodes": [
+                "FUNCTION_DEFINITION_ERROR",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_VALID_FN",
+              "misconceptionCodes": [
+                "FUNCTION_DEFINITION_ERROR",
+                "MISREPRESENT_RELATION",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_FN_DOMAIN",
+              "misconceptionCodes": [
+                "DOMAIN_MISIDENTIFICATION",
+                "CODOMAIN_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_CODOMAIN",
+              "misconceptionCodes": [
+                "CODOMAIN_CONFUSION",
+                "DOMAIN_RANGE_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_FN_RANGE",
+              "misconceptionCodes": [
+                "RANGE_MISIDENTIFICATION",
+                "DOMAIN_RANGE_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12RF_FN_PROPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_ONE_ONE",
+              "misconceptionCodes": [
+                "ONE_TO_ONE_TEST_ERROR",
+                "CONFUSE_ONE_ONE_ONTO",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES",
+                "STR_C12RF_INVERTIBILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_ONTO",
+              "misconceptionCodes": [
+                "MISIDENTIFY_ONTO",
+                "CONFUSE_ONE_ONE_ONTO",
+                "RANGE_MISIDENTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES",
+                "STR_C12RF_INVERTIBILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_BIJECTION",
+              "misconceptionCodes": [
+                "BIJECTION_IDENTIFICATION_ERROR",
+                "ONE_TO_ONE_TEST_ERROR",
+                "MISIDENTIFY_ONTO"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES",
+                "STR_C12RF_INVERTIBILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_INVERTIBILITY",
+              "misconceptionCodes": [
+                "INVERTIBILITY_ERROR",
+                "BIJECTION_IDENTIFICATION_ERROR",
+                "INVERSE_FUNCTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_INVERTIBILITY",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12RF_DOMAIN_RANGE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_DOMAIN_CONSTRAINTS",
+              "misconceptionCodes": [
+                "DOMAIN_MISIDENTIFICATION",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_FIND_RANGE",
+              "misconceptionCodes": [
+                "RANGE_MISIDENTIFICATION",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_PROPERTIES",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_GRAPH_ANALYZE",
+              "misconceptionCodes": [
+                "RANGE_MISIDENTIFICATION",
+                "DOMAIN_MISIDENTIFICATION",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_INTERPRET_MAP",
+              "misconceptionCodes": [
+                "MAPPING_CONFUSION",
+                "FUNCTION_DEFINITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_RECOGNITION",
+                "STR_RELATION_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12RF_BINARY_OPS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12RF_BINARY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_CLOSURE",
+              "misconceptionCodes": [
+                "CLOSURE_ERROR",
+                "MISUNDERSTAND_OPERATION_PROPERTIES",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_COMMUTATIVE",
+              "misconceptionCodes": [
+                "COMMUTATIVITY_ERROR",
+                "MISUNDERSTAND_OPERATION_PROPERTIES",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_ASSOCIATIVE",
+              "misconceptionCodes": [
+                "ASSOCIATIVITY_ERROR",
+                "MISUNDERSTAND_OPERATION_PROPERTIES",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_IDENTITY",
+              "misconceptionCodes": [
+                "IDENTITY_ELEMENT_ERROR",
+                "MISUNDERSTAND_OPERATION_PROPERTIES",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_INV_ELEMENT",
+              "misconceptionCodes": [
+                "INVERSE_ELEMENT_ERROR",
+                "IDENTITY_ELEMENT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12RF_INVERSE_COMPOSITE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12RF_COMPOSITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_FOG",
+              "misconceptionCodes": [
+                "FUNCTION_COMPOSITION_ERROR",
+                "ORDER_OF_COMPOSITION_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_COMPOSITION",
+                "STR_ALGEBRA_OF_FUNCTIONS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_GOF",
+              "misconceptionCodes": [
+                "ORDER_OF_COMPOSITION_ERROR",
+                "FUNCTION_COMPOSITION_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_FUNCTION_COMPOSITION",
+                "STR_ALGEBRA_OF_FUNCTIONS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_COMP_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "WRONG_SUBSTITUTION",
+                "SIGN_ERROR",
+                "FUNCTION_COMPOSITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_ALGEBRA_OF_FUNCTIONS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12RF_INVERSE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12RF_SOLVE_INVERSE",
+              "misconceptionCodes": [
+                "INVERSE_MISIDENTIFICATION",
+                "INVERSE_FUNCTION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_INVERTIBILITY",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_VERIFY_INVERSE",
+              "misconceptionCodes": [
+                "ANSWER_VERIFICATION_ERROR",
+                "INVERSE_FUNCTION_ERROR",
+                "FUNCTION_COMPOSITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_INVERTIBILITY",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12RF_INTERPRET_INVERSE",
+              "misconceptionCodes": [
+                "INVERTIBILITY_ERROR",
+                "INVERSE_MISIDENTIFICATION",
+                "MAPPING_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_INVERTIBILITY",
+                "STR_FUNCTION_PROPERTIES"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 1: types of relations (esp. equivalence); one-one, onto, bijective functions; invertible functions; composition; binary operations (closure, commutative, associative, identity, inverse).",
+    "conceptOwnership": "Class 12 owns CON_C12RF_*. Class 11 keeps CON_RELATIONS / CON_FUNCTIONS / CON_FUNCTION_PROPERTIES / CON_FUNCTION_OPERATIONS. Narrative REFLEXIVITY_ERROR etc. aliased onto MISIDENTIFY_REFLEXIVE etc.",
+    "misconceptionPolicy": "REUSED heavily from C11 RF: MISIDENTIFY_REFLEXIVE/SYMMETRIC/TRANSITIVE/EQUIVALENCE (+ REFLEXIVITY/SYMMETRY/TRANSITIVITY/EQUIVALENCE_RELATION_ERROR aliases), MISREPRESENT_RELATION, ORDERED_PAIR_ERROR, DOMAIN/RANGE/CODOMAIN codes, ONE_TO_ONE_TEST_ERROR (+ INJECTIVITY_*), MISIDENTIFY_ONTO (+ SURJECTIVITY_*), BIJECTION_IDENTIFICATION_ERROR, FUNCTION_COMPOSITION_ERROR, ORDER_OF_COMPOSITION_ERROR, INVERSE_FUNCTION_ERROR, WRONG_SUBSTITUTION, ALGEBRAIC_SIMPLIFICATION_ERROR, SIGN_ERROR, ARITHMETIC_ERROR, LOGICAL_GAP, MISSING_JUSTIFICATION, INCOMPLETE_PROOF, ANSWER_VERIFICATION_ERROR. NEW: PROPERTY_VERIFICATION_ERROR, RELATION_CONSTRUCTION_ERROR, INVERSE_RELATION_ERROR, FUNCTION_DEFINITION_ERROR, INVERTIBILITY_ERROR, MAPPING_CONFUSION, CLOSURE_ERROR, COMMUTATIVITY_ERROR, ASSOCIATIVITY_ERROR, IDENTITY_ELEMENT_ERROR, INVERSE_ELEMENT_ERROR, PROPERTY_PROOF_ERROR, MISUNDERSTAND_OPERATION_PROPERTIES, INVERSE_MISIDENTIFICATION.",
+    "codeReuse": "Strengths: new STR_C12RF_*; reused STR_RELATION_REASONING, STR_FUNCTION_*, STR_ORDERED_PAIR_NOTATION, STR_SET_*, STR_LOGICAL_PROOF, STR_STRONG_ALGEBRA, STR_MATH_RIGOR. Indicators: new IND_C12RF_*; crossChapter IND_UNDERSTANDS_RELATIONS, IND_FUNCTION_DEFINITION, IND_FUNCTION_MANIPULATION.",
+    "chapterCodeAlignment": "C12-CH01-RELATIONS-FUNCTIONS-II matches ncert-chapters.ts.",
+    "learningOutcomes": "8 explicit LOs (narrative summary listed 9; LO list has 8: 2+3+1+2). Skills = 34."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 34,
+    "uniqueMisconceptionRefs": 41,
+    "uniqueStrengthRefs": 14,
+    "indicators": 9
+  }
+}

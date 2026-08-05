@@ -1,0 +1,524 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH10-VECTORS",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Vector Algebra",
+  "titleShort": "Vectors",
+  "bigIdeaEn": "Vectors package magnitude and direction; · measures alignment, × builds orientation and area.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Represent vectors; add/subtract; find magnitude and unit vectors.",
+    "Compute dot products, angles, and projections; test ⊥/∥/collinearity.",
+    "Compute cross products and scalar triple products; find areas; test coplanarity.",
+    "Apply vectors to motion, navigation, engineering, and 3D geometry."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10CG_CARTESIAN",
+    "CON_C10CG_SECTION_MIDPOINT",
+    "CON_C12DET_COMPUTE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH07-COORDINATE-GEOM-II",
+    "C12-CH04-DETERMINANTS"
+  ],
+  "prerequisiteNotes": "Soft/hard mix: Cartesian geometry & section formula (C10); determinant fluency helps cross/STP (C12-CH04). Feeds C12-CH11-3D-GEOM. Within chapter: Ops/representation → Dot/relations → Cross/geometry → Applications. Did NOT reuse segment SUBTRACTION_ERROR or sector TRIANGLE_AREA_ERROR — minted VECTOR_SUBTRACTION_ERROR and VECTOR_AREA_ERROR. Reused SECTION_FORMULA_ERROR from coordinate geometry.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12VEC_OPS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12VEC_DOT",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12VEC_CROSS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12VEC_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12VEC_FLUENCY",
+    "IND_C12VEC_ALGEBRA",
+    "IND_C12VEC_GEOMETRIC",
+    "IND_C12VEC_SPATIAL",
+    "IND_C12VEC_MODEL",
+    "IND_C12VEC_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12VEC_OPS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12VEC_REPRESENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_COMPONENT",
+              "misconceptionCodes": [
+                "VECTOR_REPRESENTATION_ERROR",
+                "COMPONENT_OPERATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_POSITION",
+              "misconceptionCodes": [
+                "POSITION_VECTOR_ERROR",
+                "VECTOR_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS",
+                "STR_C10CG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_DISPLACEMENT",
+              "misconceptionCodes": [
+                "DISPLACEMENT_VECTOR_ERROR",
+                "VECTOR_SUBTRACTION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_MAGNITUDE",
+              "misconceptionCodes": [
+                "MAGNITUDE_ERROR",
+                "ARITHMETIC_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS",
+                "STR_C10CG_DISTANCE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_UNIT",
+              "misconceptionCodes": [
+                "UNIT_VECTOR_ERROR",
+                "MAGNITUDE_ERROR",
+                "DIVISION_BY_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12VEC_BASIC_OPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_ADD",
+              "misconceptionCodes": [
+                "COMPONENT_OPERATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_SUBTRACT",
+              "misconceptionCodes": [
+                "VECTOR_SUBTRACTION_ERROR",
+                "COMPONENT_OPERATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_SCALAR",
+              "misconceptionCodes": [
+                "VECTOR_SCALAR_MULTIPLE_ERROR",
+                "COMPONENT_OPERATION_ERROR",
+                "PARALLEL_VECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_SECTION",
+              "misconceptionCodes": [
+                "SECTION_FORMULA_ERROR",
+                "POSITION_VECTOR_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS",
+                "STR_C10CG_SECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_NORMALIZE",
+              "misconceptionCodes": [
+                "UNIT_VECTOR_ERROR",
+                "DIVISION_BY_ZERO_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_OPS",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12VEC_DOT",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12VEC_DOT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_DOT",
+              "misconceptionCodes": [
+                "DOT_PRODUCT_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_ANGLE",
+              "misconceptionCodes": [
+                "ANGLE_BETWEEN_VECTORS_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "MAGNITUDE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_SCALAR_PROJ",
+              "misconceptionCodes": [
+                "SCALAR_PROJECTION_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_VECTOR_PROJ",
+              "misconceptionCodes": [
+                "VECTOR_PROJECTION_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "VECTOR_SCALAR_MULTIPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12VEC_RELATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_PERP",
+              "misconceptionCodes": [
+                "PERPENDICULAR_VECTOR_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "VECTOR_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_PARALLEL",
+              "misconceptionCodes": [
+                "PARALLEL_VECTOR_ERROR",
+                "VECTOR_SCALAR_MULTIPLE_ERROR",
+                "VECTOR_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_COLLINEAR",
+              "misconceptionCodes": [
+                "COLLINEARITY_ERROR",
+                "PARALLEL_VECTOR_ERROR",
+                "DISPLACEMENT_VECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT",
+                "STR_C10CG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_DOT_GEOM",
+              "misconceptionCodes": [
+                "GEOMETRIC_INTERPRETATION_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_DOT",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12VEC_CROSS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12VEC_CROSS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_CROSS",
+              "misconceptionCodes": [
+                "CROSS_PRODUCT_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS",
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_ORTHO",
+              "misconceptionCodes": [
+                "PERPENDICULAR_VECTOR_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "VECTOR_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_CROSS_DIR",
+              "misconceptionCodes": [
+                "CROSS_PRODUCT_ERROR",
+                "SIGN_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS",
+                "STR_C10SAV_SPATIAL_3D"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_CROSS_MAG",
+              "misconceptionCodes": [
+                "CROSS_PRODUCT_ERROR",
+                "MAGNITUDE_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12VEC_TRIPLE_AREA",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_AREA_PARA",
+              "misconceptionCodes": [
+                "VECTOR_AREA_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_STP",
+              "misconceptionCodes": [
+                "SCALAR_TRIPLE_PRODUCT_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "DOT_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS",
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_COPLANAR",
+              "misconceptionCodes": [
+                "COPLANARITY_ERROR",
+                "SCALAR_TRIPLE_PRODUCT_ERROR",
+                "VECTOR_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_VOLUME",
+              "misconceptionCodes": [
+                "SCALAR_TRIPLE_PRODUCT_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_CROSS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12VEC_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12VEC_MOTION",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_FUNC",
+              "misconceptionCodes": [
+                "VECTOR_FUNCTION_ERROR",
+                "VECTOR_PARAMETER_ERROR",
+                "VECTOR_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_VELOCITY",
+              "misconceptionCodes": [
+                "VELOCITY_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "VECTOR_FUNCTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_ACCEL",
+              "misconceptionCodes": [
+                "ACCELERATION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "VELOCITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_RELATIVE",
+              "misconceptionCodes": [
+                "RELATIVE_MOTION_ERROR",
+                "VECTOR_SUBTRACTION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12VEC_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C12VEC_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_NAV",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "DISPLACEMENT_VECTOR_ERROR",
+                "RELATIVE_MOTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_ENG",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "VECTOR_RELATIONSHIP_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12VEC_GEOM3D",
+              "misconceptionCodes": [
+                "GEOMETRIC_INTERPRETATION_ERROR",
+                "COPLANARITY_ERROR",
+                "COLLINEARITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12VEC_MODEL",
+                "STR_C10SAV_SPATIAL_3D"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 10 Vector Algebra: basics, scalar product, vector product, STP, applications.",
+    "conceptOwnership": "Class 12 owns CON_C12VEC_*. Feeds Three-Dimensional Geometry (C12-CH11).",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR (M0103), FORMULA_APPLICATION_ERROR, ARITHMETIC_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, DIFFERENTIATION_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, EQUATION_SETUP_ERROR, MISSING_JUSTIFICATION, LOGICAL_GAP, DIVISION_BY_ZERO_ERROR, DATA_INTERPRETATION_ERROR, SECTION_FORMULA_ERROR, GEOMETRIC_INTERPRETATION_ERROR. Did NOT reuse segment SUBTRACTION_ERROR, matrix SCALAR_MULTIPLICATION_ERROR as primary for vector multiples, or sector TRIANGLE_AREA_ERROR. NEW vector stack: VECTOR_REPRESENTATION_ERROR, COMPONENT_OPERATION_ERROR, VECTOR_SUBTRACTION_ERROR, MAGNITUDE_ERROR, UNIT_VECTOR_ERROR, POSITION/DISPLACEMENT_VECTOR_ERROR, VECTOR_SCALAR_MULTIPLE_ERROR, DOT/CROSS/ANGLE/PARALLEL/PERPENDICULAR/PROJECTION/COLLINEARITY errors, VECTOR_AREA_ERROR, SCALAR_TRIPLE_PRODUCT_ERROR, COPLANARITY_ERROR, VECTOR_FUNCTION/VELOCITY/ACCELERATION/RELATIVE_MOTION errors, VECTOR_PARAMETER_ERROR, VECTOR_RELATIONSHIP_ERROR.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 34 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH10-VECTORS matches ncert-chapters.ts (NCERT Ch 10)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 34,
+    "uniqueMisconceptionRefs": 38,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

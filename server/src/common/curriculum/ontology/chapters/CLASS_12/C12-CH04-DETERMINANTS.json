@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH04-DETERMINANTS",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Determinants",
+  "titleShort": "Determinants",
+  "bigIdeaEn": "The determinant is a signed volume scale: it decides invertibility, drives Cramer, and unlocks adjoint inverses.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Understand determinants and evaluate order 2 and 3.",
+    "Apply determinant properties and row/column operations.",
+    "Find minors, cofactors, and adjoint matrices.",
+    "Link determinants to singularity and compute inverses.",
+    "Solve linear systems with determinants and Cramer's Rule.",
+    "Compute triangle area and apply determinants in modeling."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12MAT_BASIC",
+    "CON_C12MAT_MULTIPLY",
+    "CON_C12MAT_INVERSE_APPS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH03-MATRICES"
+  ],
+  "prerequisiteNotes": "Hard prereq: C12-CH03 Matrices (order, operations, inverse/adjoint preview). Soft: algebraic fluency. Feeds systems, vectors, and later linear algebra. Class 12 owns CON_C12DET_*. Within chapter: Computation/properties → Minors/adjoint → Inverse/systems → Applications/proofs.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12DET_COMPUTE",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12DET_MINOR_ADJ",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12DET_INVERSE_SYSTEMS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12DET_APPS_PROOFS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12DET_FLUENCY",
+    "IND_C12DET_PROPERTIES",
+    "IND_C12DET_LINEAR_ALG",
+    "IND_C12DET_ACCURACY",
+    "IND_C12DET_PROOF",
+    "IND_C12DET_APPLICATIONS"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12DET_COMPUTE",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DET_COMPUTE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_ORDER2",
+              "misconceptionCodes": [
+                "DETERMINANT_CALCULATION_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_ORDER3",
+              "misconceptionCodes": [
+                "DETERMINANT_CALCULATION_ERROR",
+                "DETERMINANT_EXPANSION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_EXPAND",
+              "misconceptionCodes": [
+                "DETERMINANT_EXPANSION_ERROR",
+                "COFACTOR_ERROR",
+                "SIGN_CONVENTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE",
+                "STR_C12DET_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_TRIANGULAR",
+              "misconceptionCodes": [
+                "DETERMINANT_PROPERTY_ERROR",
+                "DETERMINANT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_DIAGONAL",
+              "misconceptionCodes": [
+                "DETERMINANT_PROPERTY_ERROR",
+                "DETERMINANT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DET_PROPERTIES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_ROW_OPS",
+              "misconceptionCodes": [
+                "ROW_OPERATION_ERROR",
+                "DETERMINANT_PROPERTY_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_COL_OPS",
+              "misconceptionCodes": [
+                "COLUMN_OPERATION_ERROR",
+                "DETERMINANT_PROPERTY_ERROR",
+                "SCALAR_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_SCALAR_PROP",
+              "misconceptionCodes": [
+                "SCALAR_MULTIPLICATION_ERROR",
+                "DETERMINANT_PROPERTY_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_PROP_VERIFY",
+              "misconceptionCodes": [
+                "DETERMINANT_PROPERTY_ERROR",
+                "PROPERTY_VERIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_FACTOR",
+              "misconceptionCodes": [
+                "FACTORIZATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "DETERMINANT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_COMPUTE",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DET_MINOR_ADJ",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DET_MINOR_COF",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_MINOR",
+              "misconceptionCodes": [
+                "MINOR_CALCULATION_ERROR",
+                "DETERMINANT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_COFACTOR",
+              "misconceptionCodes": [
+                "COFACTOR_ERROR",
+                "MINOR_CALCULATION_ERROR",
+                "SIGN_CONVENTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_CHECKERBOARD",
+              "misconceptionCodes": [
+                "SIGN_CONVENTION_ERROR",
+                "SIGN_ERROR",
+                "COFACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_COFACTOR_EXPAND",
+              "misconceptionCodes": [
+                "DETERMINANT_EXPANSION_ERROR",
+                "COFACTOR_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12DET_COMPUTE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DET_ADJOINT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_ADJOINT",
+              "misconceptionCodes": [
+                "ADJOINT_ERROR",
+                "COFACTOR_ERROR",
+                "TRANSPOSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12MAT_INVERSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_ADJ_ID",
+              "misconceptionCodes": [
+                "ADJOINT_ERROR",
+                "ANSWER_VERIFICATION_ERROR",
+                "DETERMINANT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_ADJ_DET_REL",
+              "misconceptionCodes": [
+                "ADJOINT_ERROR",
+                "DETERMINANT_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12MAT_INVERSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_TRANSPOSE_COF",
+              "misconceptionCodes": [
+                "TRANSPOSE_ERROR",
+                "ADJOINT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_STRUCTURE",
+                "STR_C12MAT_STRUCTURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DET_INVERSE_SYSTEMS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DET_INVERSE_SING",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_SINGULAR",
+              "misconceptionCodes": [
+                "SINGULAR_MATRIX_CONFUSION",
+                "DETERMINANT_ERROR",
+                "MATRIX_INVERTIBILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_INVERTIBILITY",
+              "misconceptionCodes": [
+                "MATRIX_INVERTIBILITY_ERROR",
+                "SINGULAR_MATRIX_CONFUSION",
+                "DIVISION_BY_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_C12MAT_INVERSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_INVERSE_ADJ",
+              "misconceptionCodes": [
+                "INVERSE_MATRIX_ERROR",
+                "ADJOINT_ERROR",
+                "DIVISION_BY_ZERO_ERROR",
+                "DETERMINANT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_C12MAT_INVERSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_INV_VERIFY",
+              "misconceptionCodes": [
+                "INVERSE_MATRIX_ERROR",
+                "ANSWER_VERIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_MATRIX_EQ",
+              "misconceptionCodes": [
+                "MATRIX_EQUATION_ERROR",
+                "INVERSE_MATRIX_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DET_SYSTEMS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_CRAMER",
+              "misconceptionCodes": [
+                "CRAMERS_RULE_ERROR",
+                "DIVISION_BY_ZERO_ERROR",
+                "DETERMINANT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_LINSYS_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_CONSISTENCY",
+              "misconceptionCodes": [
+                "SYSTEM_CONSISTENCY_ERROR",
+                "SINGULAR_MATRIX_CONFUSION",
+                "CRAMERS_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_SYSTEM_SETUP",
+              "misconceptionCodes": [
+                "EQUATION_SETUP_ERROR",
+                "CRAMERS_RULE_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_LINSYS_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_SYSTEM_SOLVE",
+              "misconceptionCodes": [
+                "CRAMERS_RULE_ERROR",
+                "SYSTEM_CONSISTENCY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_SYSTEMS",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DET_APPS_PROOFS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DET_AREA_PROOF",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_TRIANGLE_AREA",
+              "misconceptionCodes": [
+                "DET_TRIANGLE_AREA_ERROR",
+                "COORDINATE_AREA_ERROR",
+                "XY_COORDINATE_CONFUSION",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_C12DET_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_IDENTITY_PROOF",
+              "misconceptionCodes": [
+                "DETERMINANT_PROPERTY_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_ALG_PROOF",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "LOGICAL_GAP",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DET_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DET_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_C12MAT_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_RESOURCE",
+              "misconceptionCodes": [
+                "CONSTRAINT_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_COST",
+              "misconceptionCodes": [
+                "COST_ANALYSIS_ERROR",
+                "ARITHMETIC_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_C12MAT_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DET_OPTIMIZE",
+              "misconceptionCodes": [
+                "OPTIMIZATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "CONSTRAINT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DET_APPS",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 4: determinants, properties, minors/cofactors, adjoint, inverse, applications (area, systems/Cramer).",
+    "conceptOwnership": "Class 12 owns CON_C12DET_*. DETERMINANT_ERROR (from Matrices) remains invertibility-focused; DETERMINANT_CALCULATION_ERROR is general computation.",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR (stable M0103), DETERMINANT_ERROR, ADJOINT_ERROR, TRANSPOSE_ERROR, ROW_OPERATION_ERROR, INVERSE_MATRIX_ERROR, MATRIX_EQUATION_ERROR, SCALAR_MULTIPLICATION_ERROR, PROPERTY_VERIFICATION_ERROR, FORMULA_APPLICATION_ERROR, FACTORIZATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, SIGN_CONVENTION_ERROR, ARITHMETIC_ERROR, EQUATION_SETUP_ERROR, ANSWER_VERIFICATION_ERROR, MISSING_JUSTIFICATION, LOGICAL_GAP, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, COST_ANALYSIS_ERROR, CONSTRAINT_ERROR, OPTIMIZATION_ERROR, DATA_INTERPRETATION_ERROR, COORDINATE_AREA_ERROR, XY_COORDINATE_CONFUSION. Did NOT reuse sector TRIANGLE_AREA_ERROR or circle AREA_FORMULA_ERROR as primary. NEW: DETERMINANT_CALCULATION/PROPERTY/EXPANSION_ERROR, COLUMN_OPERATION_ERROR, MINOR_CALCULATION_ERROR, COFACTOR_ERROR, SINGULAR_MATRIX_CONFUSION, MATRIX_INVERTIBILITY_ERROR, CRAMERS_RULE_ERROR, SYSTEM_CONSISTENCY_ERROR, DIVISION_BY_ZERO_ERROR, DET_TRIANGLE_AREA_ERROR.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 34 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH04-DETERMINANTS matches ncert chapter sequencing after Matrices."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 34,
+    "uniqueMisconceptionRefs": 38,
+    "uniqueStrengthRefs": 15,
+    "indicators": 6
+  }
+}

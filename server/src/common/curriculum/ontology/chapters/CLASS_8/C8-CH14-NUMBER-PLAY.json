@@ -1,0 +1,606 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH14-NUMBER-PLAY",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Number Play",
+  "titleShort": "Number Play",
+  "bigIdeaEn": "Patterns, divisibility, and prime factors reveal how numbers are built — and how to reason with them.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify numerical patterns and number properties; extend and justify patterns.",
+    "Apply divisibility rules; work with factors and multiples.",
+    "Distinguish primes and composites; perform and use prime factorization.",
+    "Solve number puzzles; verify and explain numerical reasoning."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C8NUM_PROBLEMS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Builds on A Story of Numbers (CH01) number sense. Soft future: deeper FTA/HCF/LCM in C10-CH01-REAL-NUMBERS. Dedicated GP overflow slot C8-CH14-NUMBER-PLAY (classic spine remapped CH01–CH13 to other GP titles). Heavy reuse: NUMBER_PATTERN/PATTERN_RECOGNITION/PATTERN_GENERALIZATION, NUMBER_PROPERTY/IDENTIFICATION/SENSE, DIVISIBILITY_REASONING, PRIME_IDENTIFICATION/FACTORIZATION, UNIQUENESS_CONFUSION, ARITHMETIC/VERIFICATION/STRATEGY/MULTI_STEP/JUSTIFICATION stack. Minted: DIVISIBILITY_RULE, FACTOR_MULTIPLE_CONFUSION, FACTOR_LISTING, INCOMPLETE_DIVISIBILITY_CHECK, FACTOR_TREE, SYSTEMATIC_PRIMALITY_TEST, PATTERN_OVEREXTENSION, SEQUENCE_RULE.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8PLAY_PATTERN",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8PLAY_DIV",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8PLAY_PRIME",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8PLAY_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8PLAY_PATTERN",
+    "IND_C8PLAY_DIV",
+    "IND_C8PLAY_FACTOR",
+    "IND_C8PLAY_PRIME",
+    "IND_C8PLAY_REASON",
+    "IND_C8PLAY_VERIFY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8PLAY_PATTERN",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PLAY_ID_PATTERN",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_PATTERN_ID",
+              "misconceptionCodes": [
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "SEQUENCE_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_PROPS",
+              "misconceptionCodes": [
+                "NUMBER_PROPERTY_ERROR",
+                "NUMBER_SENSE_ERROR",
+                "NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_PARITY",
+              "misconceptionCodes": [
+                "NUMBER_PROPERTY_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_CLASSIFY",
+              "misconceptionCodes": [
+                "NUMBER_IDENTIFICATION_ERROR",
+                "NUMBER_PROPERTY_ERROR",
+                "PRIME_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_PRIME"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PLAY_EXTEND",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_EXTEND",
+              "misconceptionCodes": [
+                "PATTERN_OVEREXTENSION_ERROR",
+                "NUMBER_PATTERN_ERROR",
+                "SEQUENCE_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_RULE",
+              "misconceptionCodes": [
+                "SEQUENCE_RULE_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "NUMBER_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PATTERN",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_RELATE",
+              "misconceptionCodes": [
+                "NUMBER_PROPERTY_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_JUSTIFY_PATTERN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "PATTERN_OVEREXTENSION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_COMM",
+                "STR_C8PLAY_VERIFY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PLAY_DIV",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PLAY_DIV_RULES",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_DIV_RULE",
+              "misconceptionCodes": [
+                "DIVISIBILITY_RULE_ERROR",
+                "INCOMPLETE_DIVISIBILITY_CHECK_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_DIV_NO_DIVIDE",
+              "misconceptionCodes": [
+                "DIVISIBILITY_RULE_ERROR",
+                "DIVISIBILITY_REASONING_ERROR",
+                "INCOMPLETE_DIVISIBILITY_CHECK_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_DIV_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "DIVISIBILITY_REASONING_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_COMM",
+                "STR_C8PLAY_DIV"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_DIV_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DIVISIBILITY_RULE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_VERIFY",
+                "STR_C8PLAY_DIV"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PLAY_FACTORS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_FACTORS",
+              "misconceptionCodes": [
+                "FACTOR_LISTING_ERROR",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_FACTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_MULTIPLES",
+              "misconceptionCodes": [
+                "FACTOR_MULTIPLE_CONFUSION",
+                "ARITHMETIC_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_FACTOR_PROBS",
+              "misconceptionCodes": [
+                "FACTOR_MULTIPLE_CONFUSION",
+                "STRATEGY_SELECTION_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_DIV_PATTERNS",
+              "misconceptionCodes": [
+                "DIVISIBILITY_REASONING_ERROR",
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_DIV",
+                "STR_C8PLAY_PATTERN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PLAY_PRIME",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PLAY_PRIME_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_PRIME_VS",
+              "misconceptionCodes": [
+                "PRIME_IDENTIFICATION_ERROR",
+                "NUMBER_IDENTIFICATION_ERROR",
+                "SYSTEMATIC_PRIMALITY_TEST_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PRIME",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_PRIME_FIND",
+              "misconceptionCodes": [
+                "SYSTEMATIC_PRIMALITY_TEST_ERROR",
+                "PRIME_IDENTIFICATION_ERROR",
+                "DIVISIBILITY_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PRIME",
+                "STR_C8PLAY_DIV"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_COMPOSITE",
+              "misconceptionCodes": [
+                "PRIME_IDENTIFICATION_ERROR",
+                "FACTOR_LISTING_ERROR",
+                "NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PRIME",
+                "STR_C8PLAY_FACTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_PRIME_DEF",
+              "misconceptionCodes": [
+                "PRIME_IDENTIFICATION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PRIME",
+                "STR_C8PLAY_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PLAY_FACTORIZE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_FACTORIZE",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "FACTOR_TREE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_FACTOR",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_TREE",
+              "misconceptionCodes": [
+                "FACTOR_TREE_ERROR",
+                "PRIME_FACTORIZATION_ERROR",
+                "INCOMPLETE_DIVISIBILITY_CHECK_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_FACTOR",
+                "STR_C8PLAY_PRIME"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_USE_PF",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "DIVISIBILITY_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_FACTOR",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_UNIQUENESS",
+              "misconceptionCodes": [
+                "UNIQUENESS_CONFUSION",
+                "PRIME_FACTORIZATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_PRIME",
+                "STR_C8PLAY_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PLAY_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PLAY_SOLVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_PUZZLE",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_TRANSFER",
+              "misconceptionCodes": [
+                "PATTERN_GENERALIZATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "ARITHMETIC_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PLAY_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PLAY_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "INCOMPLETE_DIVISIBILITY_CHECK_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_VERIFY",
+                "STR_C8PLAY_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "UNIQUENESS_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_COMM",
+                "STR_C8PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_EVAL",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_REASON",
+                "STR_C8PLAY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PLAY_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PLAY_COMM",
+                "STR_C8PLAY_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Natural Numbers",
+    "Whole Numbers",
+    "Basic Arithmetic Operations",
+    "Number Properties",
+    "Number Patterns",
+    "Divisibility Rules",
+    "Factors & Multiples",
+    "Prime & Composite Numbers",
+    "Prime Factorization",
+    "Number Reasoning & Applications",
+    "Verification & Mathematical Reasoning"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "NUMBER_PATTERN_ERROR",
+      "DIVISIBILITY_RULE_ERROR",
+      "FACTOR_MULTIPLE_CONFUSION",
+      "PRIME_IDENTIFICATION_ERROR",
+      "PRIME_FACTORIZATION_ERROR",
+      "NUMBER_PROPERTY_ERROR"
+    ],
+    "proceduralErrors": [
+      "DIVISIBILITY_RULE_ERROR",
+      "PRIME_FACTORIZATION_ERROR",
+      "SEQUENCE_RULE_ERROR",
+      "ARITHMETIC_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PATTERN_OVEREXTENSION_ERROR",
+      "PATTERN_GENERALIZATION_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "MISSING_JUSTIFICATION",
+      "UNIQUENESS_CONFUSION",
+      "SYSTEMATIC_PRIMALITY_TEST_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Natural Number",
+      "Whole Number",
+      "Number Property",
+      "Number Pattern",
+      "Divisibility Rule",
+      "Factor",
+      "Multiple",
+      "Prime Number",
+      "Composite Number",
+      "Prime Factorization",
+      "Number Reasoning",
+      "Application Problem"
+    ],
+    "reusableSkills": [
+      "Identify Number Patterns",
+      "Classify Numbers",
+      "Apply Divisibility Rules",
+      "Find Factors",
+      "Find Multiples",
+      "Identify Prime Numbers",
+      "Prime Factorization",
+      "Pattern Generalization",
+      "Problem Solving",
+      "Verification",
+      "Logical Reasoning",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_NUM_001",
+      "M_NUM_002",
+      "M_NUM_003",
+      "M_NUM_004",
+      "M_NUM_005",
+      "M_NUM_006",
+      "M_DIV_001",
+      "M_DIV_002",
+      "M_DIV_003",
+      "M_DIV_004",
+      "M_DIV_005",
+      "M_DIV_006",
+      "M_PRIME_001",
+      "M_PRIME_002",
+      "M_PRIME_003",
+      "M_PRIME_004",
+      "M_PRIME_005",
+      "M_PRIME_006",
+      "M_APP_001",
+      "M_APP_002",
+      "M_APP_003",
+      "M_APP_004",
+      "M_APP_005",
+      "M_APP_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED from CH01/C10: NUMBER_PATTERN, PATTERN_RECOGNITION, PATTERN_GENERALIZATION, NUMBER_PROPERTY/IDENTIFICATION/SENSE, DIVISIBILITY_REASONING, PRIME_IDENTIFICATION (1-not-prime + composite-as-prime), PRIME_FACTORIZATION, UNIQUENESS_CONFUSION, ARITHMETIC, VERIFICATION, STRATEGY, MULTI_STEP, MISSING_JUSTIFICATION, LOGICAL_GAP/INFERENCE, WORD/CONTEXT/MODEL. NEW: DIVISIBILITY_RULE, FACTOR_MULTIPLE_CONFUSION, FACTOR_LISTING, INCOMPLETE_DIVISIBILITY_CHECK, FACTOR_TREE, SYSTEMATIC_PRIMALITY_TEST, PATTERN_OVEREXTENSION, SEQUENCE_RULE. Global M_NUM/DIV/PRIME/APP IDs aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash Number Play with RS/RD Playing with Numbers / Number System; patterns, divisibility, primes, factorization, number puzzles.",
+  "ganitaPrakash": {
+    "book": "Ganita Prakash",
+    "part": 1,
+    "chapterTitle": "Number Play"
+  }
+}

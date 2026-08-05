@@ -26,6 +26,7 @@
     "db:seed-teacher-demo": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 ts-node prisma/seed-teacher-demo.ts",
     "db:seed-student-dev": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 ts-node prisma/seed-student-dev.ts",
     "db:seed-local": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 ts-node prisma/seed-local-setup.ts",
+    "e2e:monitor": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 ts-node scripts/e2e-monitor-submissions.ts",
     "db:seed:hitl-test": "cross-env PRISMA_SKIP_ENGINE_CHECK=1 ts-node prisma/seed-hitl-test-classroom.ts",
     "db:backfill-lessons": "ts-node prisma/backfill-problem-lesson.ts",
     "db:seed-concepts": "ts-node prisma/run-concept-seed.ts",

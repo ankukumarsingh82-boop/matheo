@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH07-COORDINATE-GEOM-II",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Coordinate Geometry",
+  "titleShort": "Coordinate Geometry",
+  "bigIdeaEn": "Points on the plane are ordered pairs; distance, section, and midpoint formulae turn geometry into algebra (and back).",
+  "cognitiveLoad": 1,
+  "estimatedMin": 40,
+  "learningObjectives": [
+    "Recall the Cartesian plane: axes, origin, quadrants, and ordered pairs.",
+    "Plot points and read coordinates from a graph.",
+    "Derive and apply the distance formula between two points.",
+    "Apply the section formula for internal division in ratio m:n.",
+    "Find the midpoint of a line segment.",
+    "Solve problems on collinearity, triangle area, and real-world/geometric modeling using coordinates.",
+    "Connect algebraic results to geometric meaning on the plane."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_LINSYS_REPRESENT",
+    "CON_LINSYS_METHODS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH03-LINEAR-EQ-PAIRS",
+    "C10-CH01-REAL-NUMBERS",
+    "C10-CH06-TRIANGLES-III"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH03-LINEAR-EQ-PAIRS (graphing ordered pairs; CON_LINSYS_REPRESENT, CON_LINSYS_METHODS). Soft: C10-CH01-REAL-NUMBERS (roots/radicals for distance); C10-CH06-TRIANGLES-III (geometric meaning, collinearity/area). Cross-grade: C9-CH03-COORDINATE-GEOM introduces the plane (not yet in Class 10 ontology graph). Within chapter: Cartesian → Distance → Section/Midpoint → Applications. Feeds Class 11 Straight Lines / 3D Geometry.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10CG_CARTESIAN",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C10CG_DISTANCE",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10CG_SECTION_MIDPOINT",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10CG_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10CG_CARTESIAN",
+    "IND_C10CG_PLOTTING",
+    "IND_C10CG_DISTANCE",
+    "IND_C10CG_SECTION",
+    "IND_C10CG_FORMULA",
+    "IND_C10CG_APPLICATION"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10CG_CARTESIAN",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CG_AXES_QUADRANTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_ID_AXES",
+              "misconceptionCodes": [
+                "AXIS_IDENTIFICATION_ERROR",
+                "AXIS_LABEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_PLOT",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_ID_QUADRANTS",
+              "misconceptionCodes": [
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "SIGN_ERROR",
+                "XY_COORDINATE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_PLOT",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_ORDERED_PAIR",
+              "misconceptionCodes": [
+                "ORDERED_PAIR_ERROR",
+                "XY_COORDINATE_CONFUSION",
+                "INVALID_ORDERED_PAIR"
+              ],
+              "strengthCodes": [
+                "STR_ORDERED_PAIR_NOTATION",
+                "STR_C10CG_PLOT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10CG_PLOT_READ",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_PLOT_POINT",
+              "misconceptionCodes": [
+                "GRAPH_PLOTTING_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "AXIS_LABEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_PLOT",
+                "STR_GRAPH_LINEAR_SYSTEM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_READ_POINT",
+              "misconceptionCodes": [
+                "GRAPH_REPRESENTATION_ERROR",
+                "XY_COORDINATE_CONFUSION",
+                "ORDERED_PAIR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET",
+                "STR_C10CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_AXIS_POINTS",
+              "misconceptionCodes": [
+                "AXIS_IDENTIFICATION_ERROR",
+                "XY_COORDINATE_CONFUSION",
+                "ORDERED_PAIR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_PLOT",
+                "STR_GRAPH_INTERPRET"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CG_DISTANCE",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CG_DISTANCE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_DIST_FORMULA",
+              "misconceptionCodes": [
+                "DISTANCE_FORMULA_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_DISTANCE",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_DIST_SUBTRACT",
+              "misconceptionCodes": [
+                "COORDINATE_SUBTRACTION_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_DISTANCE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_DIST_SUBSTITUTE",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "ORDERED_PAIR_ERROR",
+                "XY_COORDINATE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_DISTANCE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_DIST_SIMPLIFY",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_ERROR",
+                "ARITHMETIC_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_DISTANCE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_DIST_INTERPRET",
+              "misconceptionCodes": [
+                "DISTANCE_INTERPRETATION_ERROR",
+                "ANSWER_INTERPRETATION_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_DISTANCE",
+                "STR_C10CG_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CG_SECTION_MIDPOINT",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CG_SECTION",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_SECTION_FORMULA",
+              "misconceptionCodes": [
+                "SECTION_FORMULA_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SECTION",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_SECTION_RATIO",
+              "misconceptionCodes": [
+                "RATIO_APPLICATION_ERROR",
+                "SECTION_FORMULA_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SECTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_SECTION_COMPUTE",
+              "misconceptionCodes": [
+                "NUMERATOR_DENOMINATOR_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SECTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_SECTION_FRACTION",
+              "misconceptionCodes": [
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SECTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10CG_MIDPOINT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_MIDPOINT_FORMULA",
+              "misconceptionCodes": [
+                "MIDPOINT_FORMULA_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_MIDPOINT",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_MIDPOINT_AVG",
+              "misconceptionCodes": [
+                "AVERAGING_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_MIDPOINT",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_MIDPOINT_AS_SECTION",
+              "misconceptionCodes": [
+                "SECTION_FORMULA_ERROR",
+                "RATIO_APPLICATION_ERROR",
+                "MIDPOINT_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_MIDPOINT",
+                "STR_C10CG_SECTION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CG_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CG_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CG_COLLINEAR",
+              "misconceptionCodes": [
+                "GEOMETRIC_INTERPRETATION_ERROR",
+                "DISTANCE_INTERPRETATION_ERROR",
+                "GEOMETRIC_PROOF_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SPATIAL",
+                "STR_C10CG_DISTANCE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_AREA_TRIANGLE",
+              "misconceptionCodes": [
+                "COORDINATE_AREA_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SPATIAL",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_MODEL_GEO",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10CG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CG_DIAGRAM_CONTEXT",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "FIGURE_INTERPRETATION_ERROR",
+                "ANSWER_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CG_SPATIAL",
+                "STR_GRAPH_INTERPRET"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: QUADRANT_IDENTIFICATION_ERROR (QUADRANT_ERROR), XY_COORDINATE_CONFUSION, ORDERED_PAIR_ERROR, AXIS_IDENTIFICATION_ERROR, DISTANCE_FORMULA_ERROR, SECTION_FORMULA_ERROR, MIDPOINT_FORMULA_ERROR. Procedural: COORDINATE_SUBTRACTION_ERROR, RATIO_APPLICATION_ERROR, NUMERATOR_DENOMINATOR_ERROR, WRONG_SUBSTITUTION, FORMULA_SELECTION_ERROR/APPLICATION_ERROR. Computational/reasoning: SIGN_ERROR, SQUARE_ROOT_ERROR (RADICAL_SIMPLIFICATION_ERROR), ARITHMETIC_ERROR (SQUARE_CALCULATION_ERROR), AVERAGING_ERROR, FRACTION_SIMPLIFICATION_ERROR. Applications: MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), GEOMETRIC_INTERPRETATION_ERROR, DIAGRAM_INTERPRETATION_ERROR (DIAGRAM_ANALYSIS_ERROR), FIGURE_INTERPRETATION_ERROR, DISTANCE_INTERPRETATION_ERROR, COORDINATE_AREA_ERROR.",
+    "codeReuse": "REUSED: GRAPH_PLOTTING_ERROR (POINT_PLOTTING_ERROR alias), GRAPH_REPRESENTATION_ERROR (GRAPH_READING_ERROR), AXIS_LABEL_ERROR, FORMULA_APPLICATION_ERROR, FORMULA_SELECTION_ERROR, WRONG_SUBSTITUTION, SIGN_ERROR, SQUARE_ROOT_ERROR (RADICAL_SIMPLIFICATION_ERROR), ARITHMETIC_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FRACTION_SIMPLIFICATION_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, ANSWER_INTERPRETATION_ERROR, QUADRANT_IDENTIFICATION_ERROR, DISTANCE_INTERPRETATION_ERROR, DIAGRAM_INTERPRETATION_ERROR, FIGURE_INTERPRETATION_ERROR, GEOMETRIC_PROOF_ERROR (GEOMETRIC_REASONING_ERROR soft), INVALID_ORDERED_PAIR. Strengths reused: STR_GRAPH_INTERPRET, STR_STRONG_ALGEBRA, STR_INEQ_MODELING, STR_SYMBOLIC_REASONING, STR_ORDERED_PAIR_NOTATION; created STR_GRAPH_LINEAR_SYSTEM (was missing).",
+    "chapterCodeAlignment": "C10-CH07-COORDINATE-GEOM-II matches ncert-chapters.ts (not C10-CH07-COORDINATE-GEOM)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 6,
+    "skills": 22,
+    "uniqueMisconceptionRefs": 32,
+    "uniqueStrengthRefs": 11,
+    "indicators": 6
+  }
+}

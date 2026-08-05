@@ -1,12 +1,14 @@
 import { WorksheetQuestionKind } from '@prisma/client';
 import {
   buildGradingSetupFromWorksheetQuestions,
+  gradeLevelToClassNumber,
   isExamHeaderPrompt,
   normalizeModelSolution,
   parseQuestionSolution,
   questionNumberForWorksheetQuestion,
   sanitizeGradingSetup,
   filterExamHeaderQuestions,
+  stripDiagramCaptionFromPrompt,
 } from '../assignment-grading/grading-setup.mapper';
 
 describe('grading-setup.mapper', () => {
@@ -82,6 +84,27 @@ describe('grading-setup.mapper', () => {
     expect(setup.questions).toHaveLength(1);
     expect(setup.marks[0]).toEqual({ questionNumber: '1', maxMarks: 1 });
     expect(setup.questions[0].question).toBe('What is 2+2?');
+  });
+
+  it('includes classLevel on grading setup when classroom grade is provided', () => {
+    expect(gradeLevelToClassNumber('CLASS_7')).toBe(7);
+    expect(gradeLevelToClassNumber(null)).toBeUndefined();
+    const marks = new Map([[baseQuestion.id, 1]]);
+    const setup = buildGradingSetupFromWorksheetQuestions([baseQuestion], marks, 7);
+    expect(setup.classLevel).toBe(7);
+    const { setup: sanitized } = sanitizeGradingSetup(setup);
+    expect(sanitized.classLevel).toBe(7);
+  });
+
+  it('strips trailing diagram captions from student-facing prompts', () => {
+    const caption = 'A ray from O with angle 140 degrees.';
+    expect(stripDiagramCaptionFromPrompt(`Draw 140°.\n\n${caption}`, caption)).toBe('Draw 140°.');
+    expect(stripDiagramCaptionFromPrompt(caption, caption)).toBe('');
+    expect(stripDiagramCaptionFromPrompt('Draw 140°.', caption)).toBe('Draw 140°.');
+    expect(stripDiagramCaptionFromPrompt('Draw 140°.', '')).toBe('Draw 140°.');
+    expect(stripDiagramCaptionFromPrompt(`Draw 140°.\n\n${caption}\n\nextra`, caption)).toBe(
+      `Draw 140°.\n\n${caption}\n\nextra`,
+    );
   });
 
   it('appends MCQ options to the grading-setup question text', () => {

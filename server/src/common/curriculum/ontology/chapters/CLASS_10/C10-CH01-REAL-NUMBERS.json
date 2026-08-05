@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH01-REAL-NUMBERS",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Real Numbers",
+  "titleShort": "Real Numbers",
+  "bigIdeaEn": "Every integer greater than 1 has a unique prime factorization (FTA); Euclid’s algorithm, HCF/LCM via prime powers, and terminating-decimal criteria all flow from that structure.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand the Euclidean Division Algorithm.",
+    "Find the Highest Common Factor (HCF) and Least Common Multiple (LCM).",
+    "Apply the Fundamental Theorem of Arithmetic.",
+    "Determine whether a decimal expansion is terminating or non-terminating recurring.",
+    "Solve application-based problems involving divisibility and prime factorization.",
+    "Develop logical reasoning about number systems and divisibility."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Natural Numbers → Factors & Multiples → Primes → Prime Factorization → Euclid / HCF-LCM / FTA / Decimals. Cross-grade: C9-CH01-NUMBER-SYSTEMS (from NCERT catalog) to be wired when Class 9 ontology exists.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_RN_EUCLID",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_RN_PRIME_FTA",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_RN_HCF_LCM",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_RN_DECIMAL_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_RN_DIVISION",
+    "IND_RN_PRIME_FLUENCY",
+    "IND_RN_HCF_LCM",
+    "IND_RN_FTA",
+    "IND_RN_DECIMAL",
+    "IND_RN_MODELING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_RN_EUCLID",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_RN_EUCLID_APPLY",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_DIV_PARTS",
+              "misconceptionCodes": [
+                "DIVISION_IDENTITY_ERROR",
+                "WRONG_QUOTIENT",
+                "REMAINDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_EUCLID_ALGORITHM"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_REPEATED_DIV",
+              "misconceptionCodes": [
+                "DIVISION_STEP_ERROR",
+                "TERMINATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_EUCLID_ALGORITHM"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_DIV_IDENTITY",
+              "misconceptionCodes": [
+                "DIVISION_IDENTITY_ERROR",
+                "REMAINDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DIVISIBILITY_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_EUCLID_HCF",
+              "misconceptionCodes": [
+                "HCF_ALGORITHM_ERROR",
+                "DIVISION_STEP_ERROR",
+                "TERMINATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_EUCLID_ALGORITHM",
+                "STR_HCF_COMPUTE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_RN_PRIME_FTA",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_RN_PRIME_FACTORIZE",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_PRIME_FACTORIZE",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "FACTORIZATION_ERROR",
+                "POWER_ERROR",
+                "MISSING_FACTOR",
+                "EXTRA_FACTOR"
+              ],
+              "strengthCodes": [
+                "STR_PRIME_FACTORIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_IDENTIFY_PRIME",
+              "misconceptionCodes": [
+                "PRIME_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PRIME_FACTORIZATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_RN_FTA_APPLY",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_FTA_UNIQUENESS",
+              "misconceptionCodes": [
+                "FTA_APPLICATION_ERROR",
+                "UNIQUENESS_CONFUSION",
+                "EXPONENT_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_NUMBER_THEORY_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_FTA_PROBLEMS",
+              "misconceptionCodes": [
+                "FTA_APPLICATION_ERROR",
+                "POWER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_NUMBER_THEORY_LOGIC",
+                "STR_PRIME_FACTORIZATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_RN_HCF_LCM",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_RN_HCF_PRIMES",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_HCF_MIN_POWERS",
+              "misconceptionCodes": [
+                "HCF_FACTOR_SELECTION_ERROR",
+                "MIN_POWER_ERROR",
+                "EXPONENT_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_HCF_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_HCF_COMPUTE",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "MIN_POWER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_HCF_COMPUTE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_RN_LCM_PRIMES",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_LCM_MAX_POWERS",
+              "misconceptionCodes": [
+                "LCM_FACTOR_SELECTION_ERROR",
+                "MAX_POWER_ERROR",
+                "EXPONENT_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LCM_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_LCM_COMPUTE",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "MAX_POWER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LCM_COMPUTE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_RN_HCF_LCM_RELATE",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_HCF_LCM_RELATION",
+              "misconceptionCodes": [
+                "HCF_LCM_RELATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_HCF_COMPUTE",
+                "STR_LCM_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_HCF_LCM_APPS",
+              "misconceptionCodes": [
+                "HCF_LCM_RELATION_ERROR",
+                "WORD_PROBLEM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_RN_DECIMAL_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_RN_DECIMAL_TYPE",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_DENOM_ANALYZE",
+              "misconceptionCodes": [
+                "FRACTION_REDUCTION_ERROR",
+                "DENOMINATOR_ANALYSIS_ERROR",
+                "PRIME_FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DECIMAL_CLASSIFY",
+                "STR_PRIME_FACTORIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_CLASSIFY_DECIMAL",
+              "misconceptionCodes": [
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "TERMINATING_DECIMAL_ERROR",
+                "RECURRING_DECIMAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DECIMAL_CLASSIFY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_RN_DIVISIBILITY_APPS",
+          "skills": [
+            {
+              "skillCode": "SKL_RN_WORD_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_RN_DIVISIBILITY_REASON",
+              "misconceptionCodes": [
+                "DIVISIBILITY_REASONING_ERROR",
+                "WORD_PROBLEM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_DIVISIBILITY_REASONING",
+                "STR_NUMBER_THEORY_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: PRIME_IDENTIFICATION_ERROR, FTA_APPLICATION_ERROR, DECIMAL_CLASSIFICATION_ERROR. Procedural: DIVISION_STEP_ERROR, HCF_FACTOR_SELECTION_ERROR, LCM_FACTOR_SELECTION_ERROR, PRIME_FACTORIZATION_ERROR. Computational/reasoning: ARITHMETIC_ERROR (COMPUTATION_ERROR), POWER_ERROR, MODEL_FORMULATION_ERROR, DIVISIBILITY_REASONING_ERROR.",
+    "observedFromCsv": "DIVISION_STEP_ERROR, REMAINDER_ERROR, PRIME_FACTORIZATION_ERROR, DECIMAL_CLASSIFICATION_ERROR.",
+    "codeReuse": "FACTORIZATION_ERROR, POWER_ERROR (+EXPONENT_ERROR), MODEL_FORMULATION_ERROR, EQUATION_SETUP_ERROR, ARITHMETIC_ERROR (+COMPUTATION_ERROR), STR_INEQ_MODELING. WRONG_REMAINDER → REMAINDER_ERROR.",
+    "chapterCodeAlignment": "Matches NCERT seed C10-CH01-REAL-NUMBERS. First Class 10 ontology chapter; uses Concept → LO → Skill nesting.",
+    "learningOutcomes": "8 explicit LOs; 18 skills (exponential-form folded into prime factorization).",
+    "codeOwnership": "Global registry owns codes; chapter wires weights and LO nesting."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 18,
+    "uniqueMisconceptionRefs": 30,
+    "uniqueStrengthRefs": 8,
+    "indicators": 6
+  }
+}

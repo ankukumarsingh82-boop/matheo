@@ -167,6 +167,8 @@ class QuestionMarks(BaseModel):
 class QuestionOnlySetup(BaseModel):
     questions: list[ExtractedQuestion]
     marks: list[QuestionMarks]
+    # NCERT class 1–12 from classroom gradeLevel; optional for older clients.
+    classLevel: Optional[int] = None
 
 
 class QuestionSetupResult(BaseModel):
@@ -296,6 +298,17 @@ class AiMarkingResult(BaseModel):
     missingSteps: list[str] = Field(default_factory=list)
 
 
+class CombinedMarkResult(AiMarkingResult):
+    """Single-pass method plan + marking (replaces separate align then mark calls)."""
+
+    methodId: str = "unknown"
+    methodLabel: str = "unknown"
+    canReachCorrectAnswer: bool = False
+    validityReason: str = ""
+    alignedSolution: QuestionSolution = Field(default_factory=QuestionSolution)
+    criteria: list[MarkingCriterion] = Field(default_factory=list)
+
+
 class MatchedQuestionAnswer(BaseModel):
     index: int
     questionNumber: str
@@ -306,6 +319,8 @@ class MatchedQuestionAnswer(BaseModel):
     orBranches: Optional[list[OrBranch]] = None
     hasInternalChoice: bool = False
     maxMarks: float
+    # NCERT class 1–12 copied from QuestionOnlySetup.classLevel when present.
+    classLevel: Optional[int] = None
     studentWork: Optional[str] = None
     studentAnswer: Optional[str] = None
     hasStudentWork: bool = False

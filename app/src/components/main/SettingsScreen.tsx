@@ -26,6 +26,7 @@ type ProfileForm = {
 };
 
 const gradeOptions: Array<{ value: GradeLevel; label: string }> = [
+  { value: 'CLASS_6', label: 'Class 6' },
   { value: 'CLASS_7', label: 'Class 7' },
   { value: 'CLASS_8', label: 'Class 8' },
   { value: 'CLASS_9', label: 'Class 9' },

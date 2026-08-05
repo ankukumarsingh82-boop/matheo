@@ -1,60 +1,90 @@
-"""Tests for AI marking with mocked LLM and prompt regressions."""
+"""Tests for single-pass combined method plan + AI marking."""
 
 import asyncio
 from unittest.mock import AsyncMock, patch
 
 from app.ai_marking import (
     AI_MARKING_PROMPT,
+    COMBINED_MARK_PROMPT,
+    _normalize_mark_ledger,
+    build_combined_mark_prompt,
     mark_with_ai,
+    render_class_level_for_prompt,
     render_internal_choice_rules,
     render_solution_for_prompt,
 )
-from app.method_align import AlignWithPrompt
+from app.method_align import METHOD_ALIGN_PROMPT
 from app.schemas import (
     AiMarkingResult,
+    CombinedMarkResult,
     ConceptualWeakness,
     MarkingCriterion,
     MarkingStepResult,
     MatchedQuestionAnswer,
-    MethodAlignmentResult,
     OrBranch,
+    QuestionReferenceImage,
     QuestionSolution,
     SolutionStep,
 )
 from app.utils import format_prompt_template
 
 
-def _alignment(
+def _combined(
     *,
     method_id: str = "direct",
     method_label: str = "direct method",
     can_reach: bool = True,
     criteria: list[MarkingCriterion] | None = None,
-    steps: list[SolutionStep] | None = None,
-) -> MethodAlignmentResult:
+    step_results: list[MarkingStepResult] | None = None,
+    awarded: float = 3.0,
+    total: float = 3.0,
+    **kwargs,
+) -> CombinedMarkResult:
     if criteria is None:
         criteria = [
             MarkingCriterion(stepId="s1", order=1, criterion="Correct approach", maxMarks=1.5),
             MarkingCriterion(stepId="s2", order=2, criterion="Final answer", maxMarks=1.5),
         ]
-    return MethodAlignmentResult(
+    if step_results is None:
+        step_results = [
+            MarkingStepResult(
+                stepId=c.stepId,
+                order=c.order,
+                criterion=c.criterion,
+                maxMarks=c.maxMarks,
+                awardedMarks=c.maxMarks if awarded >= total else 0,
+                status="AWARDED" if awarded >= total else "NOT_ATTEMPTED",
+                evidenceQuote="work",
+                reason="ok",
+                isSatisfied=awarded >= total,
+            )
+            for c in criteria
+        ]
+    defaults = dict(
         methodId=method_id,
         methodLabel=method_label,
         canReachCorrectAnswer=can_reach,
         validityReason="ok" if can_reach else "dead end",
         alignedSolution=QuestionSolution(
-            steps=steps
-            or [
-                SolutionStep(id="s1", text="Work the problem."),
-                SolutionStep(id="s2", text="Conclude."),
-            ],
+            steps=[SolutionStep(id="s1", text="Work the problem.")],
             finalAnswer="x = 2",
             keyIdea="Use the rule.",
         )
         if can_reach
         else QuestionSolution(),
         criteria=criteria,
+        awardedMarks=awarded,
+        totalMarks=total,
+        finalAnswerCorrect=awarded >= total,
+        overallFeedback="Good",
+        markingRationale="Correct",
+        strengths=["Correct method"],
+        conceptualWeaknesses=[],
+        improvementFocus="",
+        stepResults=step_results,
     )
+    defaults.update(kwargs)
+    return CombinedMarkResult(**defaults)
 
 
 def test_mark_with_ai_no_attempt():
@@ -73,6 +103,49 @@ def test_mark_with_ai_no_attempt():
     assert marked.rendered_prompt is None
 
 
+def test_combined_prompt_keeps_align_and_mark_continuity():
+    """Stitched prompt must still contain characteristic phrases from both old prompts."""
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="3",
+        questionLabel="Q3",
+        question="Find dy/dx",
+        maxMarks=5,
+        studentWork="implicit differentiation working",
+        studentAnswer="unsimplified",
+        hasStudentWork=True,
+        solution=QuestionSolution(
+            steps=[SolutionStep(id="s1", text="Square both sides.")],
+            finalAnswer="-1/(1+x)^2",
+            keyIdea="Square first",
+        ),
+    )
+    prompt = build_combined_mark_prompt(
+        item,
+        student_work="implicit differentiation working",
+        student_answer="unsimplified",
+    )
+    # Part A (align) continuity
+    assert "=== PART A: METHOD PLAN ===" in prompt
+    assert "preparing a marking plan" in prompt
+    assert "never force the official step order" in prompt.lower()
+    assert "Final answer: -1/(1+x)^2" in prompt
+    assert "Square both sides" not in prompt
+    # Part B (mark) continuity
+    assert "=== PART B: MARKING ===" in prompt
+    assert "error propagation" in prompt.lower() or "DEPEND" in prompt.upper()
+    assert "13-15" in prompt or "13–15" in prompt
+    assert "conceptualWeaknesses" in prompt
+    # 1A: no forced 9-D / Bloom schema
+    assert "problem_understanding" not in prompt
+    assert "bloomLevel" not in prompt
+    assert "Include ALL 9 reasoning dimensions" not in prompt
+    # Glue
+    assert "single JSON" in prompt.lower() or "ONE response" in prompt
+    assert "{question}" not in prompt
+    assert "{official_answer_key}" not in prompt
+
+
 def test_mark_with_ai_caps_awarded_marks():
     item = MatchedQuestionAnswer(
         index=0,
@@ -84,21 +157,11 @@ def test_mark_with_ai_caps_awarded_marks():
         studentAnswer="x = 2",
         hasStudentWork=True,
     )
-    alignment = _alignment(
+    mock_result = _combined(
         criteria=[
             MarkingCriterion(stepId="s1", order=1, criterion="Solve equation", maxMarks=3),
-        ]
-    )
-    mock_result = AiMarkingResult(
-        awardedMarks=10,
-        totalMarks=3,
-        finalAnswerCorrect=True,
-        overallFeedback="Good",
-        markingRationale="Correct",
-        strengths=["Correct method"],
-        conceptualWeaknesses=[],
-        improvementFocus="",
-        stepResults=[
+        ],
+        step_results=[
             MarkingStepResult(
                 stepId="s1",
                 order=1,
@@ -111,23 +174,58 @@ def test_mark_with_ai_caps_awarded_marks():
                 isSatisfied=True,
             )
         ],
+        awarded=10,
+        total=3,
     )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
         marked = asyncio.run(mark_with_ai(item))
     assert marked.result.awardedMarks == 3
     assert marked.rendered_prompt is not None
     assert "x = 2" in marked.rendered_prompt
     assert "Solve x^2 = 4" in marked.rendered_prompt
-    assert "=== METHOD ALIGNMENT PROMPT ===" in marked.rendered_prompt
-    assert "=== MARKING PROMPT ===" in marked.rendered_prompt
+    assert "=== PART A: METHOD PLAN ===" in marked.rendered_prompt
+    assert "=== PART B: MARKING ===" in marked.rendered_prompt
+    mock_structured.assert_awaited_once()
+    assert mock_structured.await_args.kwargs.get("images") in (None, [])
+
+
+def test_mark_with_ai_passes_reference_images():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Read the figure",
+        maxMarks=2,
+        studentWork="triangle ABC",
+        studentAnswer="60",
+        hasStudentWork=True,
+        referenceImages=[
+            QuestionReferenceImage(mimeType="image/png", dataBase64="AAAA", label="Fig 1"),
+        ],
+    )
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.return_value = _combined(
+            criteria=[MarkingCriterion(stepId="s1", order=1, criterion="Answer", maxMarks=2)],
+            step_results=[
+                MarkingStepResult(
+                    stepId="s1",
+                    order=1,
+                    criterion="Answer",
+                    maxMarks=2,
+                    awardedMarks=2,
+                    status="AWARDED",
+                    evidenceQuote="60",
+                    reason="ok",
+                    isSatisfied=True,
+                )
+            ],
+            awarded=2,
+            total=2,
+        )
+        asyncio.run(mark_with_ai(item))
+    images = mock_structured.await_args.kwargs.get("images")
+    assert images == [{"mimeType": "image/png", "dataBase64": "AAAA", "label": "Fig 1"}]
 
 
 def test_mark_with_ai_returns_weaknesses():
@@ -141,30 +239,12 @@ def test_mark_with_ai_returns_weaknesses():
         studentAnswer="(x+2)(x-3)",
         hasStudentWork=True,
     )
-    alignment = _alignment(
+    mock_result = _combined(
         criteria=[
             MarkingCriterion(stepId="s1", order=1, criterion="Factor pair", maxMarks=2),
             MarkingCriterion(stepId="s2", order=2, criterion="Final factors", maxMarks=2),
-        ]
-    )
-    mock_result = AiMarkingResult(
-        awardedMarks=2,
-        totalMarks=4,
-        finalAnswerCorrect=False,
-        overallFeedback="Partial credit",
-        markingRationale="Wrong factor pair",
-        strengths=["Attempted factorisation"],
-        conceptualWeaknesses=[
-            ConceptualWeakness(
-                area="factorisation",
-                description="Incorrect pair of factors",
-                severity="moderate",
-                evidence="(x+2)(x-3)",
-                remediation="Review difference of squares",
-            )
         ],
-        improvementFocus="Practice factorising quadratics",
-        stepResults=[
+        step_results=[
             MarkingStepResult(
                 stepId="s1",
                 order=1,
@@ -188,21 +268,31 @@ def test_mark_with_ai_returns_weaknesses():
                 isSatisfied=False,
             ),
         ],
+        awarded=2,
+        total=4,
+        overallFeedback="Partial credit",
+        markingRationale="Wrong factor pair",
+        strengths=["Attempted factorisation"],
+        conceptualWeaknesses=[
+            ConceptualWeakness(
+                area="factorisation",
+                description="Incorrect pair of factors",
+                severity="moderate",
+                evidence="(x+2)(x-3)",
+                remediation="Review difference of squares",
+            )
+        ],
+        improvementFocus="Practice factorising quadratics",
+        finalAnswerCorrect=False,
     )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
         marked = asyncio.run(mark_with_ai(item))
     assert len(marked.result.conceptualWeaknesses) == 1
     assert marked.result.conceptualWeaknesses[0].area == "factorisation"
-    assert marked.rendered_prompt is not None
-    assert "(x+2)(x-3)" in marked.rendered_prompt
+    assert marked.result.evidence is not None
+    assert marked.result.evidence.dimensions == []
+    assert marked.result.evidence.cognitive.strategyUsed == "direct method"
 
 
 def test_render_solution_for_prompt():
@@ -220,40 +310,121 @@ def test_render_solution_for_prompt():
     assert "none provided" in render_solution_for_prompt(None).lower()
 
 
-def test_marking_prompt_uses_fixed_criteria_not_invented_model_steps():
+def test_marking_prompt_part_b_keeps_examiner_rules_without_nine_d():
     rendered = format_prompt_template(
         AI_MARKING_PROMPT,
         max_marks=5,
         question_number="3",
         question="Find dy/dx",
         internal_choice_rules="",
-        aligned_solution="s1. Differentiate implicitly.",
-        fixed_criteria="s1 (order 1, max 2): Differentiate implicitly\ns2 (order 2, max 1.5): Isolate dy/dx\ns3 (order 3, max 1.5): Use given relation",
-        method_id="implicit_differentiation",
-        method_label="implicit differentiation",
-        can_reach="yes",
-        validity_reason="Valid path to the answer",
-        strategy_used="implicit differentiation",
         student_work="product rule ...",
         student_answer="unsimplified",
         ocr_slice="(none)",
         extraction_confidence=0.9,
-        evidence_model_version="test",
-        evidence_prompt_version="test",
+        class_level="Class 12 (NCERT)",
     )
-    assert "Fixed criteria (evaluate ONLY these" in rendered
     assert "Do not invent, rename, re-order, or re-split criteria" in rendered
-    assert "Prefer criteria from the model solution steps" not in rendered
-    assert "Model solution (answer key):" not in rendered
     assert "Method-aligned reference solution" in rendered
-    assert "s1 (order 1, max 2): Differentiate implicitly" in rendered
     assert "DEPEND" in rendered.upper() or "depend" in rendered
     assert "13-15" in rendered or "13–15" in rendered
-    assert "{fixed_criteria}" not in rendered
+    assert "problem_understanding" not in rendered
+    assert "bloomLevel" not in rendered
     assert "{student_work}" not in rendered
+    assert "{class_level}" not in rendered
+    # Align prompt still exists separately for Part A stitch
+    assert "preparing a marking plan" in METHOD_ALIGN_PROMPT
+    assert "PART A" in COMBINED_MARK_PROMPT
+    assert "First complete this method plan (Part A)" in COMBINED_MARK_PROMPT
 
 
-def test_mark_with_ai_valid_method_keeps_aligned_criteria():
+def test_normalize_self_consistent_ledger_scales_step_maxes():
+    """Extra / mis-scaled steps are normalized to the question max — no prior-plan rebind."""
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve",
+        maxMarks=3,
+        studentWork="work",
+        studentAnswer="ans",
+        hasStudentWork=True,
+    )
+    mock_result = _combined(
+        criteria=[
+            MarkingCriterion(stepId="s1", order=1, criterion="Setup", maxMarks=1),
+            MarkingCriterion(stepId="s2", order=2, criterion="Finish", maxMarks=2),
+            MarkingCriterion(stepId="extra", order=3, criterion="Invented", maxMarks=5),
+        ],
+        step_results=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="Setup",
+                maxMarks=1,
+                awardedMarks=1,
+                status="AWARDED",
+                evidenceQuote="setup",
+                reason="ok",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="s2",
+                order=2,
+                criterion="Finish",
+                maxMarks=2,
+                awardedMarks=2,
+                status="AWARDED",
+                evidenceQuote="finish",
+                reason="ok",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="extra",
+                order=3,
+                criterion="Invented",
+                maxMarks=5,
+                awardedMarks=5,
+                status="AWARDED",
+                evidenceQuote="no",
+                reason="invented",
+                isSatisfied=True,
+            ),
+        ],
+        awarded=8,
+        total=3,
+    )
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.return_value = mock_result
+        marked = asyncio.run(mark_with_ai(item))
+
+    assert marked.result.totalMarks == 3
+    assert abs(sum(s.maxMarks for s in marked.result.stepResults) - 3) < 0.02
+    assert marked.result.awardedMarks <= 3.0 + 1e-9
+    assert marked.result.awardedMarks == sum(s.awardedMarks for s in marked.result.stepResults)
+
+
+def test_mark_with_ai_fallback_on_llm_error():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve",
+        maxMarks=4,
+        studentWork="work",
+        studentAnswer="ans",
+        hasStudentWork=True,
+        solution=QuestionSolution(finalAnswer="2", keyIdea="idea"),
+    )
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.side_effect = RuntimeError("boom")
+        marked = asyncio.run(mark_with_ai(item))
+    assert marked.result.awardedMarks == 0
+    assert marked.rendered_prompt is not None
+    assert abs(sum(s.maxMarks for s in marked.result.stepResults) - 4) < 0.01
+    assert "teacher" in marked.result.overallFeedback.lower()
+
+
+def test_mark_with_ai_stamps_strategy_from_method_label():
     item = MatchedQuestionAnswer(
         index=0,
         questionNumber="3",
@@ -263,11 +434,6 @@ def test_mark_with_ai_valid_method_keeps_aligned_criteria():
         studentWork="implicit differentiation working",
         studentAnswer="unsimplified dy/dx",
         hasStudentWork=True,
-        solution=QuestionSolution(
-            steps=[SolutionStep(id="s1", text="Square both sides.")],
-            finalAnswer="-1/(1+x)^2",
-            keyIdea="Square first",
-        ),
     )
     criteria = [
         MarkingCriterion(
@@ -289,27 +455,12 @@ def test_mark_with_ai_valid_method_keeps_aligned_criteria():
             maxMarks=1.5,
         ),
     ]
-    alignment = _alignment(
+    mock_result = _combined(
         method_id="implicit_differentiation",
         method_label="implicit differentiation",
         can_reach=True,
         criteria=criteria,
-        steps=[
-            SolutionStep(id="s1", text="Differentiate both terms."),
-            SolutionStep(id="s2", text="Isolate dy/dx."),
-            SolutionStep(id="s3", text="Substitute the relation."),
-        ],
-    )
-    mock_result = AiMarkingResult(
-        awardedMarks=3.5,
-        totalMarks=5,
-        finalAnswerCorrect=False,
-        overallFeedback="Good start",
-        markingRationale="Stopped before substitution",
-        strengths=["Differentiated correctly"],
-        conceptualWeaknesses=[],
-        improvementFocus="Finish the substitution",
-        stepResults=[
+        step_results=[
             MarkingStepResult(
                 stepId="s1",
                 order=1,
@@ -344,185 +495,22 @@ def test_mark_with_ai_valid_method_keeps_aligned_criteria():
                 isSatisfied=False,
             ),
         ],
+        awarded=3.5,
+        total=5,
+        overallFeedback="Good start",
+        markingRationale="Stopped before substitution",
+        strengths=["Differentiated correctly"],
+        improvementFocus="Finish the substitution",
+        finalAnswerCorrect=False,
     )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
         marked = asyncio.run(mark_with_ai(item))
 
     assert marked.result.awardedMarks == 3.5
-    assert [s.criterion for s in marked.result.stepResults] == [c.criterion for c in criteria]
     assert marked.result.evidence is not None
     assert marked.result.evidence.cognitive.strategyUsed == "implicit differentiation"
-    assert "Differentiate implicitly and form equation with dy/dx" in marked.rendered_prompt
-    assert "Prefer criteria from the model solution steps" not in marked.rendered_prompt
-
-
-def test_mark_with_ai_invalid_method_uses_thin_criteria():
-    item = MatchedQuestionAnswer(
-        index=0,
-        questionNumber="2",
-        questionLabel="Q2",
-        question="Prove the identity",
-        maxMarks=4,
-        studentWork="random wrong theorem",
-        studentAnswer="?",
-        hasStudentWork=True,
-    )
-    criteria = [
-        MarkingCriterion(stepId="s1", order=1, criterion="Local technique attempt", maxMarks=1),
-        MarkingCriterion(
-            stepId="s2",
-            order=2,
-            criterion="Correct final answer / required outcome",
-            maxMarks=3,
-        ),
-    ]
-    alignment = _alignment(
-        method_id="invalid_approach",
-        method_label="invalid approach",
-        can_reach=False,
-        criteria=criteria,
-    )
-    mock_result = AiMarkingResult(
-        awardedMarks=0.5,
-        totalMarks=4,
-        finalAnswerCorrect=False,
-        overallFeedback="Method cannot reach the answer",
-        markingRationale="Thin credit only",
-        strengths=[],
-        conceptualWeaknesses=[],
-        improvementFocus="Use a valid method",
-        stepResults=[
-            MarkingStepResult(
-                stepId="s1",
-                order=1,
-                criterion="Local technique attempt",
-                maxMarks=1,
-                awardedMarks=0.5,
-                status="PARTIAL",
-                evidenceQuote="random wrong theorem",
-                reason="Some algebra",
-                isSatisfied=False,
-            ),
-            MarkingStepResult(
-                stepId="s2",
-                order=2,
-                criterion="Correct final answer / required outcome",
-                maxMarks=3,
-                awardedMarks=0,
-                status="NOT_ATTEMPTED",
-                evidenceQuote="(none)",
-                reason="Wrong",
-                isSatisfied=False,
-            ),
-        ],
-    )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
-        mock_structured.return_value = mock_result
-        marked = asyncio.run(mark_with_ai(item))
-
-    assert marked.result.awardedMarks == 0.5
-    assert [s.criterion for s in marked.result.stepResults] == [c.criterion for c in criteria]
-    assert "Method can reach correct answer: no" in marked.rendered_prompt
-    assert "thin / invalid-method rubric" in marked.rendered_prompt.lower()
-    assert marked.result.evidence.cognitive.strategyUsed == "invalid approach"
-
-
-def test_mark_with_ai_clamps_invented_steps_to_fixed_plan():
-    item = MatchedQuestionAnswer(
-        index=0,
-        questionNumber="1",
-        questionLabel="Q1",
-        question="Solve",
-        maxMarks=3,
-        studentWork="work",
-        studentAnswer="ans",
-        hasStudentWork=True,
-    )
-    criteria = [
-        MarkingCriterion(stepId="s1", order=1, criterion="Setup", maxMarks=1),
-        MarkingCriterion(stepId="s2", order=2, criterion="Finish", maxMarks=2),
-    ]
-    alignment = _alignment(can_reach=True, criteria=criteria)
-    # Marker invents a rival-method criterion and wrong labels.
-    mock_result = AiMarkingResult(
-        awardedMarks=3,
-        totalMarks=3,
-        finalAnswerCorrect=True,
-        overallFeedback="ok",
-        markingRationale="ok",
-        strengths=[],
-        conceptualWeaknesses=[],
-        improvementFocus="",
-        stepResults=[
-            MarkingStepResult(
-                stepId="s1",
-                order=1,
-                criterion="WRONG LABEL",
-                maxMarks=9,
-                awardedMarks=1,
-                status="AWARDED",
-                evidenceQuote="setup",
-                reason="ok",
-                isSatisfied=True,
-            ),
-            MarkingStepResult(
-                stepId="extra",
-                order=99,
-                criterion="Square first (invented)",
-                maxMarks=5,
-                awardedMarks=5,
-                status="AWARDED",
-                evidenceQuote="no",
-                reason="invented",
-                isSatisfied=True,
-            ),
-            MarkingStepResult(
-                stepId="s2",
-                order=2,
-                criterion="also wrong",
-                maxMarks=1,
-                awardedMarks=2,
-                status="AWARDED",
-                evidenceQuote="finish",
-                reason="ok",
-                isSatisfied=True,
-            ),
-        ],
-    )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
-        mock_structured.return_value = mock_result
-        marked = asyncio.run(mark_with_ai(item))
-
-    assert len(marked.result.stepResults) == 2
-    assert [s.stepId for s in marked.result.stepResults] == ["s1", "s2"]
-    assert [s.criterion for s in marked.result.stepResults] == ["Setup", "Finish"]
-    assert [s.maxMarks for s in marked.result.stepResults] == [1.0, 2.0]
-    assert marked.result.stepResults[0].awardedMarks == 1.0
-    assert marked.result.stepResults[1].awardedMarks == 2.0
-    assert marked.result.awardedMarks == 3.0
-    assert "Square first (invented)" not in [s.criterion for s in marked.result.stepResults]
+    assert marked.result.evidence.dimensions == []
 
 
 def _or_item(**overrides) -> MatchedQuestionAnswer:
@@ -563,23 +551,12 @@ def test_render_internal_choice_rules_present_only_for_or_questions():
 
 
 def test_mark_with_ai_injects_internal_choice_rules():
-    """Student attempting only branch B must be markable for full credit."""
     item = _or_item()
-    alignment = _alignment(
+    mock_result = _combined(
         criteria=[
             MarkingCriterion(stepId="s1", order=1, criterion="Solve system", maxMarks=5),
-        ]
-    )
-    mock_result = AiMarkingResult(
-        awardedMarks=5,
-        totalMarks=5,
-        finalAnswerCorrect=True,
-        overallFeedback="Counted alternative (B).",
-        markingRationale="Correct",
-        strengths=["Correct graph"],
-        conceptualWeaknesses=[],
-        improvementFocus="",
-        stepResults=[
+        ],
+        step_results=[
             MarkingStepResult(
                 stepId="s1",
                 order=1,
@@ -592,21 +569,15 @@ def test_mark_with_ai_injects_internal_choice_rules():
                 isSatisfied=True,
             )
         ],
+        awarded=5,
+        total=5,
+        overallFeedback="Counted alternative (B).",
     )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
         mock_structured.return_value = mock_result
         marked = asyncio.run(mark_with_ai(item))
 
-    # Full credit is possible for a single attempted branch.
     assert marked.result.awardedMarks == 5
-    # Best-of rules were injected into the rendered marking prompt.
     assert marked.rendered_prompt is not None
     assert "HIGHER of the two" in marked.rendered_prompt
     assert "Never add the two scores" in marked.rendered_prompt
@@ -624,52 +595,159 @@ def test_mark_with_ai_no_internal_choice_rules_for_plain_question():
         studentAnswer="x = 2",
         hasStudentWork=True,
     )
-    alignment = _alignment()
-    mock_result = AiMarkingResult(
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.return_value = _combined(awarded=3, total=3)
+        marked = asyncio.run(mark_with_ai(item))
+
+    assert marked.rendered_prompt is not None
+    assert "HIGHER of the two" not in marked.rendered_prompt
+    assert "{internal_choice_rules}" not in marked.rendered_prompt
+
+
+def test_combined_result_strips_to_ai_marking_result_type():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve",
+        maxMarks=3,
+        studentWork="x=2",
+        studentAnswer="x=2",
+        hasStudentWork=True,
+    )
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.return_value = _combined(awarded=3, total=3)
+        marked = asyncio.run(mark_with_ai(item))
+    assert isinstance(marked.result, AiMarkingResult)
+    assert not isinstance(marked.result, CombinedMarkResult)
+
+
+def test_combined_prompt_diagram_depth_class_level_and_diagram_passthrough():
+    diagram_work = (
+        "[DIAGRAM q=4]A ray from O through point A, angle marked 140 degrees.[/DIAGRAM]"
+    )
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="4",
+        questionLabel="Q4",
+        question="Draw an angle of 140°",
+        maxMarks=2,
+        classLevel=7,
+        studentWork=diagram_work,
+        studentAnswer="140°",
+        hasStudentWork=True,
+    )
+    prompt = build_combined_mark_prompt(
+        item,
+        student_work=diagram_work,
+        student_answer="140°",
+    )
+    assert "[DIAGRAM]" in prompt
+    assert "[/DIAGRAM]" in prompt
+    assert "real student working" in prompt
+    assert "Do NOT invent points" in prompt or "Do NOT invent" in prompt
+    assert "Award depth by mark weight" in prompt
+    assert "full marks even when" in prompt
+    assert "do NOT deduct for missing steps" in prompt.lower() or "Do NOT deduct for missing steps" in prompt
+    assert "Class-level rubric bound" in prompt
+    assert "Class 7 (NCERT)" in prompt
+    assert diagram_work in prompt
+    assert "First complete this method plan (Part A)" in prompt
+
+    unknown = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="1",
+        questionLabel="Q1",
+        question="Solve",
+        maxMarks=1,
+        classLevel=None,
+        studentWork="ans",
+        studentAnswer="ans",
+        hasStudentWork=True,
+    )
+    unknown_prompt = build_combined_mark_prompt(
+        unknown, student_work="ans", student_answer="ans"
+    )
+    assert "unknown — stay within the question stem" in unknown_prompt
+    assert render_class_level_for_prompt(None) == "unknown — stay within the question stem"
+    assert render_class_level_for_prompt(7) == "Class 7 (NCERT)"
+
+
+def test_normalize_mark_ledger_half_marks_scales_awards_and_deducted_status():
+    # Inflated rubric: maxes [2,2] awards [2,1] on a 2-mark question → 1.5 not 2.0.
+    inflated = AiMarkingResult(
         awardedMarks=3,
-        totalMarks=3,
-        finalAnswerCorrect=True,
-        overallFeedback="Good",
-        markingRationale="Correct",
-        strengths=[],
-        conceptualWeaknesses=[],
-        improvementFocus="",
+        totalMarks=2,
+        overallFeedback="ok",
+        markingRationale="ok",
         stepResults=[
             MarkingStepResult(
                 stepId="s1",
                 order=1,
-                criterion="Correct approach",
-                maxMarks=1.5,
-                awardedMarks=1.5,
+                criterion="Setup",
+                maxMarks=2,
+                awardedMarks=2,
                 status="AWARDED",
-                evidenceQuote="x = 2",
+                evidenceQuote="setup work",
                 reason="ok",
                 isSatisfied=True,
             ),
             MarkingStepResult(
                 stepId="s2",
                 order=2,
-                criterion="Final answer",
-                maxMarks=1.5,
-                awardedMarks=1.5,
+                criterion="Finish",
+                maxMarks=2,
+                awardedMarks=1,
+                status="PARTIAL",
+                evidenceQuote="finish work",
+                reason="partial",
+                isSatisfied=False,
+            ),
+        ],
+    )
+    out = _normalize_mark_ledger(inflated, 2.0)
+    assert abs(sum(s.maxMarks for s in out.stepResults) - 2.0) < 1e-9
+    assert all(abs(s.maxMarks * 2 - round(s.maxMarks * 2)) < 1e-9 for s in out.stepResults)
+    assert all(abs(s.awardedMarks * 2 - round(s.awardedMarks * 2)) < 1e-9 for s in out.stepResults)
+    assert abs(out.awardedMarks - 1.5) < 1e-9
+    assert out.awardedMarks == sum(s.awardedMarks for s in out.stepResults)
+
+    # Scale-down can zero a step that still has evidence → DEDUCTED (not NOT_ATTEMPTED).
+    over = AiMarkingResult(
+        awardedMarks=1,
+        totalMarks=0.5,
+        overallFeedback="ok",
+        markingRationale="ok",
+        stepResults=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="A",
+                maxMarks=0.5,
+                awardedMarks=0.5,
                 status="AWARDED",
-                evidenceQuote="x = 2",
+                evidenceQuote="evidence A",
+                reason="ok",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="s2",
+                order=2,
+                criterion="B",
+                maxMarks=0.5,
+                awardedMarks=0.5,
+                status="AWARDED",
+                evidenceQuote="evidence B",
                 reason="ok",
                 isSatisfied=True,
             ),
         ],
     )
-    with (
-        patch(
-            "app.ai_marking.align_method",
-            new_callable=AsyncMock,
-            return_value=AlignWithPrompt(result=alignment, rendered_prompt="ALIGN"),
-        ),
-        patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured,
-    ):
-        mock_structured.return_value = mock_result
-        marked = asyncio.run(mark_with_ai(item))
-
-    assert marked.rendered_prompt is not None
-    assert "HIGHER of the two" not in marked.rendered_prompt
-    assert "{internal_choice_rules}" not in marked.rendered_prompt
+    trimmed = _normalize_mark_ledger(over, 0.5)
+    assert abs(sum(s.maxMarks for s in trimmed.stepResults) - 0.5) < 1e-9
+    assert trimmed.awardedMarks <= 0.5 + 1e-9
+    zeroed = [s for s in trimmed.stepResults if s.awardedMarks <= 0]
+    assert zeroed, "expected at least one zeroed step after scale-down"
+    for step in zeroed:
+        assert step.status == "DEDUCTED"
+        assert step.evidenceQuote not in {"", "(none)"}

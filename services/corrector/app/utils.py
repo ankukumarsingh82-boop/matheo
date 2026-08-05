@@ -31,6 +31,12 @@ _OCR_SELECTED_LINE_RE = re.compile(
     r"(?:SELECTED|CIRCLED)\s*:\s*(?:\(?)?([A-Ea-e1-4])(?:\)?)?",
     re.IGNORECASE,
 )
+# Trailing context after an MCQ letter that marks the selection as rejected.
+_MCQ_REJECTED_CONTEXT_RE = re.compile(
+    r"(?:crossed\s*out|cancelled|canceled|struck|strike|rejected)",
+    re.IGNORECASE,
+)
+_MCQ_REJECTED_LOOKAHEAD_CHARS = 40
 _CIRCLED_OPTION_MAP = {"①": "1", "②": "2", "③": "3", "④": "4"}
 FILE_WRAPPER_RE = re.compile(r"^File\s+\d+:\s*[^\n]*\n?", re.MULTILINE)
 _TRIG_N_RE = re.compile(
@@ -103,6 +109,25 @@ def question_number_header_pattern(question_number: str) -> re.Pattern[str]:
     )
 
 
+def _last_non_rejected_mcq_match(
+    pattern: re.Pattern[str], text: str
+) -> str | None:
+    """Return the last MCQ letter whose trailing context is not crossed out."""
+    matches = list(pattern.finditer(text))
+    survivors: list[str] = []
+    for index, match in enumerate(matches):
+        # Only inspect context belonging to this selection, not the next one.
+        next_start = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        after_end = min(match.end() + _MCQ_REJECTED_LOOKAHEAD_CHARS, next_start)
+        after = text[match.end() : after_end]
+        if _MCQ_REJECTED_CONTEXT_RE.search(after):
+            continue
+        survivors.append(match.group(1).upper())
+    if not survivors:
+        return None
+    return survivors[-1]
+
+
 def extract_mcq_choice(text: str | None) -> str | None:
     if not text:
         return None
@@ -115,16 +140,20 @@ def extract_mcq_choice(text: str | None) -> str | None:
         match = pattern.match(stripped)
         if match:
             return match.group(1).upper()
-    selected = _MCQ_SELECTED_RE.search(stripped)
+    selected = _last_non_rejected_mcq_match(_MCQ_SELECTED_RE, stripped)
     if selected:
-        return selected.group(1).upper()
-    ocr_selected = _OCR_SELECTED_LINE_RE.search(stripped)
+        return selected
+    ocr_selected = _last_non_rejected_mcq_match(_OCR_SELECTED_LINE_RE, stripped)
     if ocr_selected:
-        return ocr_selected.group(1).upper()
+        return ocr_selected
     numeric = re.match(r"^\(([1-4])\)$", stripped)
     if numeric:
         return numeric.group(1)
     return None
+
+
+def _collapse_ws_for_compare(text: str) -> str:
+    return re.sub(r"\s+", "", text)
 
 
 def dedupe_text(text: str) -> str:
@@ -141,6 +170,12 @@ def dedupe_text(text: str) -> str:
     half = len(result) // 2
     if half > 0 and result[:half] == result[half:]:
         return result[:half]
+    # Same mirror check after whitespace collapse (OCR reruns with spacing drift).
+    if half > 0:
+        left, right = result[:half], result[half:]
+        left_key = _collapse_ws_for_compare(left)
+        if left_key and left_key == _collapse_ws_for_compare(right):
+            return left.rstrip()
     return result
 
 
@@ -260,10 +295,46 @@ def ensure_top_level_question_coverage(
     return sorted(merged, key=sort_key)
 
 
+def _normalize_answer_ocr_whitespace(text: str) -> str:
+    """Tabs → space; collapse runs of spaces; preserve newlines."""
+    if not text:
+        return text
+    lines: list[str] = []
+    for line in text.splitlines():
+        line = line.replace("\t", " ")
+        line = re.sub(r" {2,}", " ", line)
+        lines.append(line)
+    # Preserve a trailing newline if the original had one.
+    normalized = "\n".join(lines)
+    if text.endswith("\n") and not normalized.endswith("\n"):
+        normalized += "\n"
+    return normalized
+
+
 def prepare_answer_sheet_ocr_for_extraction(aggregate_text: str) -> str:
+    """Clean answer-sheet OCR for extract: tag-aware math repair.
+
+    ``[DIAGRAM]`` bodies are frozen (no LaTeX injection into prose).
+    ``[TEXT]`` / untagged ``raw`` segments get whitespace normalize + math repair
+    per segment so ``\\frac`` short-circuits do not span the whole aggregate.
+    """
+    from app.answer_ocr_blocks import (
+        parse_answer_sheet_ocr_blocks,
+        render_answer_sheet_ocr_blocks,
+    )
+
     text = strip_file_wrappers(aggregate_text)
-    text, _ = _repair_math_notation(text)
-    return text
+    if not text:
+        return text
+
+    blocks = parse_answer_sheet_ocr_blocks(text)
+    for block in blocks:
+        if block.kind == "diagram":
+            continue
+        body = _normalize_answer_ocr_whitespace(block.body)
+        body, _ = _repair_math_notation(body)
+        block.body = body
+    return render_answer_sheet_ocr_blocks(blocks)
 
 
 def parent_question_number(question_number: str) -> str:
@@ -814,7 +885,16 @@ def normalize_question_text(text: str) -> tuple[str, bool]:
 def looks_like_student_work(text: str | None) -> bool:
     if not text:
         return False
-    stripped = text.strip()
+    from app.answer_ocr_blocks import has_answer_sheet_ocr_tags, text_bodies_only
+
+    # When tagged OCR is present, score only [TEXT] interiors so diagram prose
+    # (or spurious \\frac injected into diagrams) cannot fake "student work".
+    if has_answer_sheet_ocr_tags(text):
+        stripped = text_bodies_only(text).strip()
+        if not stripped:
+            return False
+    else:
+        stripped = text.strip()
     if extract_mcq_choice(stripped):
         return False
     if _MCQ_ANSWER_LINE_RE.match(stripped):
@@ -843,6 +923,8 @@ def looks_like_student_work(text: str | None) -> bool:
 
 
 def normalize_extraction(item: ExtractedStudentAnswer) -> ExtractedStudentAnswer:
+    from app.answer_ocr_blocks import has_diagram_answer
+
     student_work = item.studentWork
     question = item.question or ""
     if student_work:
@@ -854,7 +936,12 @@ def normalize_extraction(item: ExtractedStudentAnswer) -> ExtractedStudentAnswer
     if student_work and question and student_work.strip() == question.strip():
         student_work = None
         item.hasStudentWork = False
-    if student_work and not looks_like_student_work(student_work) and len(student_work) < 40:
+    if (
+        student_work
+        and not looks_like_student_work(student_work)
+        and len(student_work) < 40
+        and not has_diagram_answer(student_work)
+    ):
         item.hasStudentWork = False
     item.studentWork = student_work
     if not item.hasStudentWork:
@@ -865,15 +952,18 @@ def normalize_extraction(item: ExtractedStudentAnswer) -> ExtractedStudentAnswer
                 item.studentAnswer = choice
                 item.studentWork = None
                 item.hasStudentWork = False
-            elif len(student_work.strip()) <= 60 and not looks_like_student_work(student_work):
+            elif (
+                len(student_work.strip()) <= 60
+                and not looks_like_student_work(student_work)
+                and not has_diagram_answer(student_work)
+            ):
                 item.studentAnswer = student_work.strip()
                 item.studentWork = None
     if not item.studentAnswer and student_work:
-        for line in student_work.splitlines():
-            choice = extract_mcq_choice(line.strip())
-            if choice:
-                item.studentAnswer = choice
-                break
+        # Prefer full-text last-non-rejected MCQ over first matching line.
+        choice = extract_mcq_choice(student_work)
+        if choice:
+            item.studentAnswer = choice
     if item.studentWork and item.studentWork.strip():
         item.hasStudentWork = True
     elif not item.studentWork and item.studentAnswer and extract_mcq_choice(item.studentAnswer):

@@ -25,6 +25,8 @@ export type PerQuestionMarking = {
   awardedMarks: number | null;
   maxMarks: number;
   prompt?: string;
+  /** Image sources for student UI to render (not shown as text). */
+  diagramImageUrls?: string[];
   studentWork?: string | null;
   extractedAnswer?: string | null;
   markingRationale?: string;
@@ -84,6 +86,8 @@ export type StudentGradingReport = {
     maxMarks: number;
     feedback: string;
     prompt?: string;
+    /** Image sources for student UI to render (not shown as text). */
+    diagramImageUrls?: string[];
     extractedAnswer?: string | null;
     studentWork?: string | null;
     markingRationale?: string;
@@ -132,6 +136,8 @@ export function buildRichStudentReportFromGrades(
     marking: unknown;
     /** WorksheetQuestion.position when available — preferred sort key. */
     position?: number | null;
+    /** Live diagram image sources from worksheet metadata when available. */
+    diagramImageUrls?: string[];
   }>,
 ): StudentGradingReport | null {
   if (!grades.length && !summary) return summary;
@@ -156,12 +162,17 @@ export function buildRichStudentReportFromGrades(
           };
           const summaryItem = summaryByNumber.get(grade.questionNumber);
           const modelSolution = marking.modelSolution ?? summaryItem?.modelSolution ?? null;
+          const diagramImageUrls =
+            grade.diagramImageUrls?.length
+              ? grade.diagramImageUrls
+              : summaryItem?.diagramImageUrls;
           return {
             questionNumber: grade.questionNumber,
             awardedMarks: grade.awardedMarks,
             maxMarks: grade.maxMarks,
             feedback: marking.overallFeedback || marking.markingRationale || '',
             prompt: grade.prompt,
+            ...(diagramImageUrls?.length ? { diagramImageUrls } : {}),
             extractedAnswer: grade.extractedAnswer,
             studentWork: grade.studentWork,
             markingRationale: marking.markingRationale,
@@ -343,6 +354,7 @@ export function buildGradingSummary(input: {
       maxMarks: item.maxMarks,
       feedback: item.overallFeedback || item.markingRationale || '',
       prompt: item.prompt,
+      ...(item.diagramImageUrls?.length ? { diagramImageUrls: item.diagramImageUrls } : {}),
       studentWork: item.studentWork ?? null,
       extractedAnswer: item.extractedAnswer ?? null,
       markingRationale: item.markingRationale,

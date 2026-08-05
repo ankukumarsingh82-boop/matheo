@@ -1,0 +1,493 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH09-DIFF-EQ",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Differential Equations",
+  "titleShort": "Diff. Equations",
+  "bigIdeaEn": "A DE relates a function to its rates of change; solving it recovers families of solutions—and models of growth, decay, and change.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 60,
+  "learningObjectives": [
+    "Classify DEs; determine order and degree.",
+    "Form DEs from families of curves; verify solutions.",
+    "Solve variable-separable equations and IVPs.",
+    "Solve homogeneous and first-order linear DEs (integrating factors).",
+    "Model exponential growth/decay and scientific applications."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12INT_INDEFINITE",
+    "CON_C12INT_APPLIED",
+    "CON_C12CD_ADV_DIFF"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH07-INTEGRALS",
+    "C12-CH05-CONTINUITY-DIFF"
+  ],
+  "prerequisiteNotes": "Hard: integration fluency (C12-CH07) and differentiation (C12-CH05). Soft: modeling habits from C12-CH06/CH08. Within chapter: Fundamentals → Separable/IVP → Homogeneous/Linear → Applications. Reuses DIFFERENTIAL_EQUATION_ERROR and OMIT_CONSTANT_OF_INTEGRATION from Integrals; mints DE-specific order/degree, separation, IF, homogeneous substitution, and growth-model codes. Did NOT reuse GP LOGARITHMIC/EXPONENTIAL_REASONING_ERROR as primary — minted DE_LOGARITHM_ERROR and EXPONENTIAL_MODEL_ERROR. Did NOT use SUBSTITUTION_ERROR (alias of WRONG_SUBSTITUTION) — minted HOMOGENEOUS_SUBSTITUTION_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12DE_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12DE_FIRST_ORDER",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C12DE_LINEAR_HOMO",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12DE_MODELING",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12DE_CONCEPT",
+    "IND_C12DE_SOLVE",
+    "IND_C12DE_IF",
+    "IND_C12DE_STRUCT",
+    "IND_C12DE_MODEL",
+    "IND_C12DE_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12DE_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DE_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_IDENTIFY",
+              "misconceptionCodes": [
+                "DIFFERENTIAL_EQUATION_ERROR",
+                "STRUCTURAL_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_ORDER",
+              "misconceptionCodes": [
+                "ORDER_DETERMINATION_ERROR",
+                "DEGREE_DETERMINATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_DEGREE",
+              "misconceptionCodes": [
+                "DEGREE_DETERMINATION_ERROR",
+                "ORDER_DETERMINATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_STRUCTURE",
+              "misconceptionCodes": [
+                "STRUCTURAL_ANALYSIS_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DE_FORM_VERIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_ELIM_CONST",
+              "misconceptionCodes": [
+                "CONSTANT_ELIMINATION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND",
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_FORM",
+              "misconceptionCodes": [
+                "CONSTANT_ELIMINATION_ERROR",
+                "DIFFERENTIAL_EQUATION_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND",
+                "STR_C12AOD_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_VERIFY",
+              "misconceptionCodes": [
+                "SOLUTION_VERIFICATION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ANSWER_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_GENERAL_PART",
+              "misconceptionCodes": [
+                "GENERAL_SOLUTION_ERROR",
+                "PARTICULAR_SOLUTION_ERROR",
+                "OMIT_CONSTANT_OF_INTEGRATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_FUND"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DE_FIRST_ORDER",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DE_SEPARABLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_SEPARATE",
+              "misconceptionCodes": [
+                "SEPARATION_OF_VARIABLES_ERROR",
+                "DIVISION_BY_ZERO_ERROR",
+                "VARIABLE_ISOLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_INTEGRATE",
+              "misconceptionCodes": [
+                "STANDARD_INTEGRAL_FORMULA_ERROR",
+                "OMIT_CONSTANT_OF_INTEGRATION",
+                "DE_LOGARITHM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE",
+                "STR_C12INT_TECHNIQUE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_ISOLATE",
+              "misconceptionCodes": [
+                "VARIABLE_ISOLATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "DE_LOGARITHM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_SOLVE_SEP",
+              "misconceptionCodes": [
+                "DIFFERENTIAL_EQUATION_ERROR",
+                "SEPARATION_OF_VARIABLES_ERROR",
+                "GENERAL_SOLUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DE_IVP",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_PLUS_C",
+              "misconceptionCodes": [
+                "OMIT_CONSTANT_OF_INTEGRATION",
+                "GENERAL_SOLUTION_ERROR",
+                "CONSTANT_DETERMINATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_IC",
+              "misconceptionCodes": [
+                "INITIAL_CONDITION_ERROR",
+                "WRONG_SUBSTITUTION",
+                "PARTICULAR_SOLUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_PARTICULAR",
+              "misconceptionCodes": [
+                "PARTICULAR_SOLUTION_ERROR",
+                "CONSTANT_DETERMINATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_IVP",
+              "misconceptionCodes": [
+                "INITIAL_CONDITION_ERROR",
+                "DIFFERENTIAL_EQUATION_ERROR",
+                "OMIT_CONSTANT_OF_INTEGRATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DE_LINEAR_HOMO",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DE_HOMOGENEOUS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_HOMO_ID",
+              "misconceptionCodes": [
+                "HOMOGENEITY_MISIDENTIFICATION",
+                "STRUCTURAL_ANALYSIS_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_HOMO_SUB",
+              "misconceptionCodes": [
+                "HOMOGENEOUS_SUBSTITUTION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR",
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_TRANSFORM",
+              "misconceptionCodes": [
+                "HOMOGENEOUS_SUBSTITUTION_ERROR",
+                "SEPARATION_OF_VARIABLES_ERROR",
+                "STRUCTURAL_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_HOMO_SOLVE",
+              "misconceptionCodes": [
+                "HOMOGENEITY_MISIDENTIFICATION",
+                "DIFFERENTIAL_EQUATION_ERROR",
+                "DE_LOGARITHM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR",
+                "STR_C12DE_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DE_LINEAR",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_LINEAR_ID",
+              "misconceptionCodes": [
+                "MISIDENTIFIED_LINEAR_FORM",
+                "STRUCTURAL_ANALYSIS_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_IF",
+              "misconceptionCodes": [
+                "INTEGRATING_FACTOR_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "STANDARD_INTEGRAL_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR",
+                "STR_C12INT_TECHNIQUE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_IF_APPLY",
+              "misconceptionCodes": [
+                "INTEGRATING_FACTOR_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_LINEAR_SOLVE",
+              "misconceptionCodes": [
+                "INTEGRATING_FACTOR_ERROR",
+                "MISIDENTIFIED_LINEAR_FORM",
+                "OMIT_CONSTANT_OF_INTEGRATION"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_LINEAR",
+                "STR_C12DE_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12DE_MODELING",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12DE_GROWTH",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_GROWTH",
+              "misconceptionCodes": [
+                "EXPONENTIAL_MODEL_ERROR",
+                "RATE_CONSTANT_ERROR",
+                "PROPORTIONALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL",
+                "STR_C12INT_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_DECAY",
+              "misconceptionCodes": [
+                "EXPONENTIAL_MODEL_ERROR",
+                "RATE_CONSTANT_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_POP",
+              "misconceptionCodes": [
+                "EXPONENTIAL_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12DE_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C12DE_CHEM",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "RATE_CONSTANT_ERROR",
+                "PROPORTIONALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "PROPORTIONALITY_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12DE_INTERPRET",
+              "misconceptionCodes": [
+                "PARAMETER_ESTIMATION_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "RATE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12DE_MODEL",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 9 Differential Equations: basics, formation, variable separable, homogeneous, linear first-order, applications.",
+    "conceptOwnership": "Class 12 owns CON_C12DE_*. Separable DE preview in Integrals remains shared via DIFFERENTIAL_EQUATION_ERROR.",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR (M0103), DIFFERENTIATION_ERROR, DIFFERENTIAL_EQUATION_ERROR, OMIT_CONSTANT_OF_INTEGRATION, VARIABLE_ISOLATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FORMULA_APPLICATION_ERROR, ARITHMETIC_ERROR, STANDARD_INTEGRAL_FORMULA_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, EQUATION_SETUP_ERROR, WRONG_SUBSTITUTION, INTEGRATION_SUBSTITUTION_ERROR, MISSING_JUSTIFICATION, LOGICAL_GAP, RATE_INTERPRETATION_ERROR, DIVISION_BY_ZERO_ERROR, DATA_INTERPRETATION_ERROR, ANSWER_VERIFICATION_ERROR (soft). Did NOT reuse GP LOGARITHMIC/EXPONENTIAL_REASONING_ERROR as primary. Did NOT mint SUBSTITUTION_ERROR (already alias of WRONG_SUBSTITUTION). NEW: ORDER/DEGREE_DETERMINATION_ERROR, CONSTANT_ELIMINATION_ERROR, GENERAL/PARTICULAR_SOLUTION_ERROR, SOLUTION_VERIFICATION_ERROR, SEPARATION_OF_VARIABLES_ERROR, INITIAL_CONDITION_ERROR, CONSTANT_DETERMINATION_ERROR, HOMOGENEITY_MISIDENTIFICATION, HOMOGENEOUS_SUBSTITUTION_ERROR, INTEGRATING_FACTOR_ERROR, MISIDENTIFIED_LINEAR_FORM, STRUCTURAL_ANALYSIS_ERROR, RATE_CONSTANT_ERROR, EXPONENTIAL_MODEL_ERROR, DE_LOGARITHM_ERROR, PROPORTIONALITY_ERROR, PARAMETER_ESTIMATION_ERROR.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 31 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH09-DIFF-EQ matches ncert-chapters.ts (NCERT Ch 9)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 31,
+    "uniqueMisconceptionRefs": 37,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

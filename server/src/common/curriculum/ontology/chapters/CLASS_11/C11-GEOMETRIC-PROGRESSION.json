@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-GEOMETRIC-PROGRESSION",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Geometric Progression",
+  "titleShort": "Geometric Progression",
+  "bigIdeaEn": "A geometric progression has constant common ratio r; a_n = a r^{n−1} and the finite/infinite sum formulas (with |r|<1 for S∞) model exponential growth and decay.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Understand sequences with a constant ratio.",
+    "Identify the common ratio.",
+    "Find the nth term of a GP.",
+    "Calculate the sum of a finite GP.",
+    "Determine the sum of an infinite GP.",
+    "Solve real-world exponential growth and decay problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_AP_FUNDAMENTALS",
+    "CON_AP_NTH_TERM",
+    "CON_AP_SUM"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-ARITHMETIC-PROGRESSION"
+  ],
+  "prerequisiteNotes": "Number systems → Sequences → AP → Geometric Progression → Infinite Series / Compound Interest / Logarithms / Calculus. Bridge: distinguish constant difference (AP) vs constant ratio (GP) via CONFUSE_AP_WITH_GP.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_GP_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_GP_NTH_TERM",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_GP_SUM",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_GP_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_GP_SEQUENCE",
+    "IND_GP_RATIO",
+    "IND_GP_FORMULA",
+    "IND_GP_INFINITE",
+    "IND_GP_MODELING",
+    "IND_GP_EXPONENTIAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_GP_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_GP_IDENTIFY",
+          "misconceptionCodes": [
+            "GP_IDENTIFICATION_ERROR",
+            "CONFUSE_AP_WITH_GP",
+            "RATIO_IDENTIFICATION_ERROR",
+            "SEQUENCE_PATTERN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_GP_IDENTIFICATION",
+            "STR_PATTERN_RECOGNITION"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_COMMON_RATIO",
+          "misconceptionCodes": [
+            "COMMON_RATIO_ERROR",
+            "ARITHMETIC_ERROR",
+            "SIGN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMMON_RATIO"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_FIRST_TERM",
+          "misconceptionCodes": [
+            "FIRST_TERM_ERROR",
+            "INDEX_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_GP_IDENTIFICATION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_GP_NTH_TERM",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_GP_NTH_TERM",
+          "misconceptionCodes": [
+            "GP_NTH_TERM_ERROR",
+            "POWER_ERROR",
+            "WRONG_SUBSTITUTION",
+            "COMMON_RATIO_ERROR",
+            "INDEX_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_NTH_TERM_GP"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_UNKNOWN_TERMS",
+          "misconceptionCodes": [
+            "EQUATION_SETUP_ERROR",
+            "EXPONENTIAL_REASONING_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_NTH_TERM_GP"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_POSITION",
+          "misconceptionCodes": [
+            "SEQUENCE_POSITION_ERROR",
+            "POWER_ERROR",
+            "LOGARITHMIC_REASONING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_NTH_TERM_GP"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_GP_SUM",
+      "chapterWeight": 0.35,
+      "skills": [
+        {
+          "skillCode": "SKL_GP_SUM_FINITE",
+          "misconceptionCodes": [
+            "SUM_FORMULA_ERROR",
+            "FORMULA_SELECTION_ERROR",
+            "WRONG_SUBSTITUTION",
+            "POWER_ERROR",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_GP_FINITE_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_SUM_INFINITE",
+          "misconceptionCodes": [
+            "INFINITE_GP_ERROR",
+            "CONVERGENCE_ERROR",
+            "MISUNDERSTAND_ABS_R_LESS_THAN_ONE"
+          ],
+          "strengthCodes": [
+            "STR_GP_INFINITE_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_MEANS",
+          "misconceptionCodes": [
+            "GEOMETRIC_MEAN_ERROR",
+            "COMMON_RATIO_ERROR",
+            "ROOT_CALCULATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_GEOMETRIC_MEANS",
+            "STR_COMMON_RATIO"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_GP_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_GP_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR",
+            "CONTEXT_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING",
+            "STR_EXPONENTIAL_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_COMPOUND",
+          "misconceptionCodes": [
+            "COMPOUND_INTEREST_ERROR",
+            "RATE_INTERPRETATION_ERROR",
+            "TIME_PERIOD_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_EXPONENTIAL_MODELING",
+            "STR_NTH_TERM_GP"
+          ]
+        },
+        {
+          "skillCode": "SKL_GP_GROWTH_DECAY",
+          "misconceptionCodes": [
+            "GROWTH_MODEL_ERROR",
+            "DECAY_MODEL_ERROR",
+            "EXPONENTIAL_REASONING_ERROR",
+            "GROWTH_PATTERN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_EXPONENTIAL_MODELING"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: GP_IDENTIFICATION_ERROR, CONFUSE_AP_WITH_GP (CONFUSE_GP_WITH_AP alias), RATIO_IDENTIFICATION_ERROR. Procedural: GP_NTH_TERM_ERROR, SUM_FORMULA_ERROR (GP_SUM_FORMULA_ERROR alias), FORMULA_SELECTION_ERROR, POWER_ERROR. Reasoning: CONVERGENCE_ERROR, MISUNDERSTAND_ABS_R_LESS_THAN_ONE, EXPONENTIAL_REASONING_ERROR, GROWTH_MODEL_ERROR.",
+    "observedFromCsv": "GP_IDENTIFICATION_ERROR, GP_NTH_TERM_ERROR, GP_SUM_FORMULA_ERROR (alias of SUM_FORMULA_ERROR).",
+    "codeReuse": "CONFUSE_AP_WITH_GP (+CONFUSE_GP_WITH_AP), FIRST_TERM_ERROR, INDEX_ERROR, SIGN_ERROR, POWER_ERROR (+EXPONENT_ERROR, EXPONENT_MISCOUNT), WRONG_SUBSTITUTION, EQUATION_SETUP_ERROR, SEQUENCE_POSITION_ERROR (+POSITION_ERROR), FORMULA_SELECTION_ERROR, ARITHMETIC_ERROR (+DIVISION_ERROR), ALGEBRAIC_SIMPLIFICATION_ERROR, MODEL_FORMULATION_ERROR, VARIABLE_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, SEQUENCE_PATTERN_ERROR (+PATTERN_RECOGNITION_ERROR), GROWTH_PATTERN_ERROR, SUM_FORMULA_ERROR (+GP_SUM_FORMULA_ERROR), STR_STRONG_ALGEBRA, STR_PATTERN_RECOGNITION, STR_INEQ_MODELING. RATIO_ERROR → COMMON_RATIO_ERROR.",
+    "chapterCodeAlignment": "Tracked as C11-GEOMETRIC-PROGRESSION (part of NCERT Sequences & Series C11-CH08); prerequisite C11-ARITHMETIC-PROGRESSION; Special Series remains deferred.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 33,
+    "uniqueStrengthRefs": 10,
+    "indicators": 6
+  }
+}

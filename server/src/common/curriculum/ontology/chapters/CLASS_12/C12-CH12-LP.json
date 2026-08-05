@@ -1,0 +1,521 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH12-LP",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Linear Programming",
+  "titleShort": "Linear Programming",
+  "bigIdeaEn": "Optimize a linear objective over a polygonal feasible region — optima live at corner points.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Formulate LPPs: variables, objective, constraints, non-negativity.",
+    "Graph feasible regions and identify corner points.",
+    "Optimize graphically; handle multiple, infeasible, and unbounded cases.",
+    "Explain convexity and apply LPP to real-world planning problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_INEQ_FUNDAMENTALS",
+    "CON_INEQ_SOLVING",
+    "CON_INEQ_GRAPHICAL",
+    "CON_INEQ_APPLICATIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH05-LINEAR-INEQ"
+  ],
+  "prerequisiteNotes": "Hard prereq: Linear Inequalities (C11-CH05). Soft: pairs of linear equations / coordinate geometry (C10). Within chapter: Formulation → Graphical feasible region → Corner-point optimization → Theory & apps. Did NOT reuse OPTIMIZATION_ERROR (quadratic), GRAPH_INTERPRETATION_ERROR (inv trig), GRAPH_SCALING_ERROR (trig), or DECISION_REASONING_ERROR (probability). Reused CONSTRAINT_ERROR, OBJECTIVE_FUNCTION_ERROR, FEASIBLE_REGION_ERROR, GRAPH_PLOTTING_ERROR, inequality symbol/transform codes. Minted LPP_OPTIMIZATION_ERROR for LPP-specific optimization.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12LP_FORM",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12LP_GRAPH",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12LP_OPT",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C12LP_THEORY",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12LP_FORMULATE",
+    "IND_C12LP_GRAPH",
+    "IND_C12LP_OPT",
+    "IND_C12LP_CONCEPT",
+    "IND_C12LP_DECISION",
+    "IND_C12LP_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12LP_FORM",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12LP_VARS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_VARS",
+              "misconceptionCodes": [
+                "DECISION_VARIABLE_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR",
+                "LPP_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_FORMULATE",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_OBJECTIVE",
+              "misconceptionCodes": [
+                "OBJECTIVE_FUNCTION_ERROR",
+                "OBJECTIVE_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_FORMULATE",
+                "STR_C12LP_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_MAXMIN",
+              "misconceptionCodes": [
+                "MAX_MIN_CONFUSION",
+                "OBJECTIVE_FUNCTION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_FORMULATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_SYMBOLIC",
+              "misconceptionCodes": [
+                "LPP_FORMULATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_MODEL",
+                "STR_C12LP_FORMULATE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12LP_CONSTRAINTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_CONSTRAINT",
+              "misconceptionCodes": [
+                "CONSTRAINT_ERROR",
+                "LPP_FORMULATION_ERROR",
+                "RESOURCE_MODELING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_FORMULATE",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_INEQ",
+              "misconceptionCodes": [
+                "INEQUALITY_SIGN_ERROR",
+                "MISUNDERSTAND_INEQUALITY_SYMBOL",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_SYMBOLS",
+                "STR_INEQ_REVERSAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_NONNEG",
+              "misconceptionCodes": [
+                "NON_NEGATIVITY_ERROR",
+                "CONSTRAINT_ERROR",
+                "FEASIBLE_REGION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_FORMULATE",
+                "STR_C12LP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_RESOURCE",
+              "misconceptionCodes": [
+                "RESOURCE_MODELING_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "INEQUALITY_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_MODEL",
+                "STR_LINSYS_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12LP_GRAPH",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12LP_PLOT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_PLOT",
+              "misconceptionCodes": [
+                "GRAPH_PLOTTING_ERROR",
+                "AXIS_INTERPRETATION_ERROR",
+                "GRAPHICAL_MISINTERPRETATION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_GRAPH",
+                "STR_GRAPH_LINEAR_SYSTEM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_HALFPLANE",
+              "misconceptionCodes": [
+                "REGION_SELECTION_ERROR",
+                "INEQUALITY_SIGN_ERROR",
+                "GRAPHICAL_MISINTERPRETATION"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_GRAPH",
+                "STR_C12LP_GRAPH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_FEASIBLE",
+              "misconceptionCodes": [
+                "FEASIBLE_REGION_ERROR",
+                "MISUNDERSTAND_INTERSECTION",
+                "GRAPHICAL_MISINTERPRETATION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_GRAPH",
+                "STR_INEQ_INTERPRETATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_BOUNDARY",
+              "misconceptionCodes": [
+                "AXIS_INTERPRETATION_ERROR",
+                "GRAPH_PLOTTING_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_GRAPH",
+                "STR_C12LP_ACCURACY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12LP_CORNERS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_CORNER",
+              "misconceptionCodes": [
+                "CORNER_POINT_ERROR",
+                "FEASIBILITY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_GRAPH",
+                "STR_C12LP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_BOUNDED",
+              "misconceptionCodes": [
+                "BOUNDED_REGION_ERROR",
+                "GRAPHICAL_MISINTERPRETATION",
+                "CONCEPTUAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_GRAPH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_UNBOUNDED",
+              "misconceptionCodes": [
+                "UNBOUNDED_REGION_ERROR",
+                "BOUNDED_REGION_ERROR",
+                "GRAPHICAL_MISINTERPRETATION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_CONVEX_GRAPH",
+              "misconceptionCodes": [
+                "CONVEX_SET_ERROR",
+                "FEASIBLE_REGION_ERROR",
+                "CONCEPTUAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_GRAPH"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12LP_OPT",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12LP_EVAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_VERTEX_EVAL",
+              "misconceptionCodes": [
+                "OBJECTIVE_EVALUATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "CORNER_POINT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_ACCURACY",
+                "STR_C12LP_OPT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_COMPARE",
+              "misconceptionCodes": [
+                "MAX_MIN_CONFUSION",
+                "OPTIMAL_VERTEX_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_OPT",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_OPTIMAL",
+              "misconceptionCodes": [
+                "OPTIMAL_VERTEX_ERROR",
+                "LPP_OPTIMIZATION_ERROR",
+                "FEASIBILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_OPT",
+                "STR_C12LP_DECISION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_GRAPH_OPT",
+              "misconceptionCodes": [
+                "LPP_OPTIMIZATION_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "GRAPHICAL_MISINTERPRETATION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_OPT",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12LP_CASES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_MULTI_OPT",
+              "misconceptionCodes": [
+                "MULTIPLE_OPTIMUM_ERROR",
+                "OPTIMAL_VERTEX_ERROR",
+                "CONCEPTUAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_OPT",
+                "STR_C12LP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_INFEASIBLE",
+              "misconceptionCodes": [
+                "FEASIBILITY_ERROR",
+                "FEASIBLE_REGION_ERROR",
+                "FEASIBLE_SOLUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_UNB_OPT",
+              "misconceptionCodes": [
+                "UNBOUNDED_REGION_ERROR",
+                "OPTIMAL_SOLUTION_ERROR",
+                "LPP_OPTIMIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_OPT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_DECISION",
+              "misconceptionCodes": [
+                "LPP_DECISION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_DECISION",
+                "STR_C12PROB_DECISION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12LP_THEORY",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12LP_THEORY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_CONVEX",
+              "misconceptionCodes": [
+                "CONVEX_SET_ERROR",
+                "CONCEPTUAL_REASONING_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_FEAS_SOL",
+              "misconceptionCodes": [
+                "FEASIBLE_SOLUTION_ERROR",
+                "FEASIBILITY_ERROR",
+                "OPTIMAL_SOLUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_OPT_SOL",
+              "misconceptionCodes": [
+                "OPTIMAL_SOLUTION_ERROR",
+                "FEASIBLE_SOLUTION_ERROR",
+                "CONCEPTUAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_OPT",
+                "STR_C12LP_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_BOUNDEDNESS",
+              "misconceptionCodes": [
+                "BOUNDED_REGION_ERROR",
+                "UNBOUNDED_REGION_ERROR",
+                "OPTIMAL_SOLUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_LOGIC",
+                "STR_C12LP_ANALYTICAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12LP_APPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12LP_MFG",
+              "misconceptionCodes": [
+                "APPLICATION_MODELING_ERROR",
+                "RESOURCE_MODELING_ERROR",
+                "LPP_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_TRANSPORT",
+              "misconceptionCodes": [
+                "APPLICATION_MODELING_ERROR",
+                "CONSTRAINT_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_MODEL",
+                "STR_C12LP_DECISION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_DIET",
+              "misconceptionCodes": [
+                "APPLICATION_MODELING_ERROR",
+                "INEQUALITY_SIGN_ERROR",
+                "MAX_MIN_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_MODEL",
+                "STR_C12LP_FORMULATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12LP_BUSINESS",
+              "misconceptionCodes": [
+                "LPP_DECISION_ERROR",
+                "APPLICATION_MODELING_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12LP_DECISION",
+                "STR_C12LP_MODEL"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 12 Linear Programming: formulation, graphical method, feasible region, corner-point theorem, bounded/unbounded cases, applications.",
+    "conceptOwnership": "Class 12 owns CON_C12LP_*. Builds on CON_INEQ_* from C11-CH05.",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR (M0103), CONSTRAINT_ERROR (+ CONSTRAINT_FORMULATION_ERROR/MISSED_CONSTRAINT), OBJECTIVE_FUNCTION_ERROR (AOD-compatible), FEASIBLE_REGION_ERROR, REGION_SELECTION_ERROR, GRAPH_PLOTTING_ERROR, MISUNDERSTAND_INEQUALITY_SYMBOL, INEQUALITY_TRANSFORMATION_ERROR, OBJECTIVE_CONFUSION, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, ARITHMETIC_ERROR (+ CALCULATION_MISTAKE). Did NOT reuse OPTIMIZATION_ERROR (quadratic), GRAPH_INTERPRETATION_ERROR (inv trig), GRAPH_SCALING_ERROR (trig), DECISION_REASONING_ERROR (probability). NEW: DECISION_VARIABLE_ERROR, LPP_FORMULATION_ERROR, INEQUALITY_SIGN_ERROR, NON_NEGATIVITY_ERROR, RESOURCE_MODELING_ERROR, MAX_MIN_CONFUSION, GRAPHICAL_MISINTERPRETATION, CORNER_POINT_ERROR, CONVEX_SET_ERROR, BOUNDED/UNBOUNDED_REGION_ERROR, AXIS_INTERPRETATION_ERROR, OBJECTIVE_EVALUATION_ERROR, OPTIMAL_VERTEX_ERROR, LPP_OPTIMIZATION_ERROR, FEASIBILITY_ERROR, MULTIPLE_OPTIMUM_ERROR, FEASIBLE/OPTIMAL_SOLUTION_ERROR, LPP_DECISION_ERROR, CONCEPTUAL_REASONING_ERROR, APPLICATION_MODELING_ERROR. Global M_LPP_001–006 aliased onto primaries.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 32 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH12-LP matches ncert-chapters.ts (NCERT Ch 12)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 32,
+    "uniqueMisconceptionRefs": 40,
+    "uniqueStrengthRefs": 17,
+    "indicators": 6
+  }
+}

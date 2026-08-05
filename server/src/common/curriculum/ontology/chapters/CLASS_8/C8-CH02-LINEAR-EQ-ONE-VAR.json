@@ -1,0 +1,520 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH02-LINEAR-EQ-ONE-VAR",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Fraction in Disguise",
+  "titleShort": "Fractions",
+  "bigIdeaEn": "Fractions hide in many forms — equivalence and operations make the disguise transparent.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand fractions and equivalent forms; simplify to lowest terms.",
+    "Add, subtract, multiply, and divide fractions.",
+    "Compare, order, convert, and represent fractions.",
+    "Solve contextual fraction word problems with justified reasoning."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C8NUM_PROP",
+    "CON_C8NUM_PROBLEMS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Hard-ish prereq: C8-CH01 number sense / proportional reasoning. Soft future: Class 7 fractions when ontology exists. Dataset is mostly contextual fraction word problems (sparse concept tags). Did NOT reuse MATRIX ADDITION_ERROR, segment SUBTRACTION_ERROR, poly FRACTION_ERROR, probability FRACTION_SIMPLIFICATION_ERROR, sector FRACTION_APPLICATION_ERROR, or complex REPRESENTATION_ERROR — minted fraction-native codes instead.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8FRAC_EQUIV",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8FRAC_OPS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8FRAC_COMPARE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8FRAC_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8FRAC_UNDERSTAND",
+    "IND_C8FRAC_OPS",
+    "IND_C8FRAC_COMPARE",
+    "IND_C8FRAC_CONTEXT",
+    "IND_C8FRAC_LOGIC",
+    "IND_C8FRAC_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8FRAC_EQUIV",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8FRAC_IDENTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_RECOGNIZE",
+              "misconceptionCodes": [
+                "FRACTION_IDENTIFICATION_ERROR",
+                "FRACTION_CONCEPT_ERROR",
+                "FRACTION_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8NUM_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_NUMDEN",
+              "misconceptionCodes": [
+                "NUMERATOR_DENOMINATOR_CONFUSION",
+                "FRACTION_CONCEPT_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_PARTWHOLE",
+              "misconceptionCodes": [
+                "FRACTION_MODEL_ERROR",
+                "FRACTION_CONCEPT_ERROR",
+                "VISUAL_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_COMM_CONCEPT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "FRACTION_REPRESENTATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_COMM",
+                "STR_C8FRAC_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8FRAC_EQUIV",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_EQUIV",
+              "misconceptionCodes": [
+                "EQUIVALENT_FRACTION_ERROR",
+                "NUMERATOR_DENOMINATOR_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_SIMPLIFY",
+              "misconceptionCodes": [
+                "FRACTION_LOWEST_TERMS_ERROR",
+                "COMMON_FACTOR_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_COMMON_FACTOR",
+              "misconceptionCodes": [
+                "COMMON_FACTOR_ERROR",
+                "FRACTION_LOWEST_TERMS_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8NUM_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_DISGUISE",
+              "misconceptionCodes": [
+                "EQUIVALENT_FRACTION_ERROR",
+                "FRACTION_REPRESENTATION_ERROR",
+                "PROPORTIONAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8FRAC_OPS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8FRAC_ADDSUB",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_LCD",
+              "misconceptionCodes": [
+                "COMMON_DENOMINATOR_ERROR",
+                "EQUIVALENT_FRACTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_ADD",
+              "misconceptionCodes": [
+                "FRACTION_ADDITION_ERROR",
+                "COMMON_DENOMINATOR_ERROR",
+                "FRACTION_OPERATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_SUB",
+              "misconceptionCodes": [
+                "FRACTION_SUBTRACTION_ERROR",
+                "COMMON_DENOMINATOR_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_ADDSUB_CHECK",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ESTIMATION_ERROR",
+                "FRACTION_LOWEST_TERMS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_ACCURACY",
+                "STR_C8FRAC_QUANT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8FRAC_MULDIV",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_MUL",
+              "misconceptionCodes": [
+                "FRACTION_MULTIPLICATION_ERROR",
+                "FRACTION_OPERATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_DIV",
+              "misconceptionCodes": [
+                "FRACTION_DIVISION_ERROR",
+                "RECIPROCAL_ERROR",
+                "FRACTION_OPERATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_RECIP",
+              "misconceptionCodes": [
+                "RECIPROCAL_ERROR",
+                "NUMERATOR_DENOMINATOR_CONFUSION",
+                "FRACTION_DIVISION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_OPS_CONTEXT",
+              "misconceptionCodes": [
+                "OPERATION_SELECTION_ERROR",
+                "FRACTION_OPERATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SOLVE",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8FRAC_COMPARE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8FRAC_COMPARE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_COMPARE",
+              "misconceptionCodes": [
+                "FRACTION_COMPARISON_ERROR",
+                "EQUIVALENT_FRACTION_ERROR",
+                "NUMBER_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_QUANT",
+                "STR_C8FRAC_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_ORDER",
+              "misconceptionCodes": [
+                "FRACTION_COMPARISON_ERROR",
+                "COMMON_DENOMINATOR_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_QUANT",
+                "STR_C8FRAC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_CROSS",
+              "misconceptionCodes": [
+                "CROSS_MULTIPLY_ERROR",
+                "FRACTION_COMPARISON_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_BENCHMARK",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "FRACTION_COMPARISON_ERROR",
+                "FRACTION_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_QUANT",
+                "STR_C8FRAC_SENSE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8FRAC_CONVERT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_MIXED",
+              "misconceptionCodes": [
+                "MIXED_FRACTION_ERROR",
+                "MIXED_FRACTION_CONVERSION_ERROR",
+                "FRACTION_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_IMPROPER",
+              "misconceptionCodes": [
+                "IMPROPER_FRACTION_ERROR",
+                "FRACTION_CONCEPT_ERROR",
+                "NUMERATOR_DENOMINATOR_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_CONVERT",
+              "misconceptionCodes": [
+                "MIXED_FRACTION_CONVERSION_ERROR",
+                "MIXED_FRACTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_FLUENCY",
+                "STR_C8FRAC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_VISUAL",
+              "misconceptionCodes": [
+                "VISUAL_MODEL_ERROR",
+                "FRACTION_MODEL_ERROR",
+                "FRACTION_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8FRAC_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8FRAC_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8FRAC_WORD",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "FRACTION_CONTEXT_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SOLVE",
+                "STR_C8NUM_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_TRANSLATE",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "FRACTION_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_MODEL",
+                "STR_C8FRAC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "FRACTION_MODEL_ERROR",
+                "FRACTION_CONTEXT_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_INTERPRET",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "FRACTION_CONTEXT_APPLICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_COMM",
+                "STR_C8FRAC_QUANT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8FRAC_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8FRAC_OP_SELECT",
+              "misconceptionCodes": [
+                "OPERATION_SELECTION_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "FRACTION_OPERATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_LOGIC",
+                "STR_C8FRAC_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "FRACTION_OPERATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_LOGIC",
+                "STR_C8FRAC_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "EQUIVALENT_FRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_LOGIC",
+                "STR_C8FRAC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8FRAC_CHECK",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ESTIMATION_ERROR",
+                "FRACTION_LOWEST_TERMS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_ACCURACY",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "Uploaded Class 8 Ch 2 “Fraction in Disguise”: equivalence, operations, comparison, contextual fraction word problems.",
+    "conceptOwnership": "Class 8 owns CON_C8FRAC_*. Builds on CON_C8NUM_* from CH01.",
+    "misconceptionPolicy": "REUSED: SIGN_ERROR (M0103), ARITHMETIC_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, MULTI_STEP_REASONING_ERROR, STRATEGY_SELECTION_ERROR, WORD_PROBLEM_INTERPRETATION_ERROR, NUMBER_COMPARISON_ERROR, PROPORTIONAL_REASONING_ERROR, COMMON_FACTOR_ERROR, ESTIMATION_ERROR. Did NOT reuse MATRIX ADDITION_ERROR, segment SUBTRACTION_ERROR, poly FRACTION_ERROR, probability FRACTION_SIMPLIFICATION_ERROR, sector FRACTION_APPLICATION_ERROR, complex REPRESENTATION_ERROR. NEW: FRACTION_IDENTIFICATION/CONCEPT, NUMERATOR_DENOMINATOR_CONFUSION, EQUIVALENT_FRACTION, FRACTION_LOWEST_TERMS, FRACTION_REPRESENTATION/MODEL, COMMON_DENOMINATOR, FRACTION_ADDITION/SUBTRACTION/MULTIPLICATION/DIVISION, RECIPROCAL, FRACTION_OPERATION, OPERATION_SELECTION, FRACTION_COMPARISON, CROSS_MULTIPLY, MIXED/IMPROPER + CONVERSION, VISUAL_MODEL, FRACTION_CONTEXT_APPLICATION. Global M_FRAC_001–006 aliased onto primaries.",
+    "learningOutcomes": "8 LOs; 32 skills. Dataset sparse — emphasis on contextual word problems.",
+    "chapterCodeAlignment": "C8-CH02-LINEAR-EQ-ONE-VAR matches ncert-chapters.ts code. Display titleEn = “Fraction in Disguise” per uploaded worksheet (classic NCERT title was Linear Equations in One Variable)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 32,
+    "uniqueMisconceptionRefs": 35,
+    "uniqueStrengthRefs": 12,
+    "indicators": 6
+  }
+}

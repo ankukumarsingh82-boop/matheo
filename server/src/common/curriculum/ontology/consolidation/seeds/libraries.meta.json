@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "vedora-global-libraries@1",
+  "generatedAt": "2026-08-02T00:02:32.004Z",
+  "grades": [
+    6,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "idMapRef": "consolidation/id-map.json",
+  "counts": {
+    "chapters": 65,
+    "concepts": 264,
+    "learningOutcomes": 561,
+    "skills": 1690,
+    "misconceptions": 1035,
+    "strengths": 417,
+    "indicators": 376,
+    "skillMisconceptionEdges": 4987,
+    "skillStrengthEdges": 3119,
+    "conceptPrerequisiteEdges": 686,
+    "chapterPrerequisiteEdges": 99
+  },
+  "hierarchy": "Chapter → Concept → LearningOutcome → Skill ↔ Misconception|Strength"
+}

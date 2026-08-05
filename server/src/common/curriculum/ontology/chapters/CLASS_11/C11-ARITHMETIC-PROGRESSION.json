@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-ARITHMETIC-PROGRESSION",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Arithmetic Progression",
+  "titleShort": "Arithmetic Progression",
+  "bigIdeaEn": "An arithmetic progression is a sequence with constant common difference d; the nth term a+(n−1)d and sum Sn = n/2[2a+(n−1)d] unlock most AP problems from missing terms to real-world linear growth.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand sequences and arithmetic progressions.",
+    "Identify the first term and common difference.",
+    "Find the nth term of an AP.",
+    "Calculate the sum of the first n terms.",
+    "Solve problems involving missing terms.",
+    "Model real-world situations using arithmetic progressions."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Number systems → Sequences → Arithmetic Progression → Geometric Progression / Special Series / Financial Math / Calculus. No prior Class 11 chapter is a hard prerequisite; algebraic fluency and sequence idea are assumed.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_AP_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_AP_NTH_TERM",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_AP_SUM",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_AP_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_AP_SEQUENCE",
+    "IND_AP_DIFFERENCE",
+    "IND_AP_FORMULA",
+    "IND_AP_ALGEBRA",
+    "IND_AP_MODELING",
+    "IND_AP_PATTERN"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_AP_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_AP_IDENTIFY",
+          "misconceptionCodes": [
+            "AP_IDENTIFICATION_ERROR",
+            "CONFUSE_AP_WITH_GP",
+            "DIFFERENCE_IDENTIFICATION_ERROR",
+            "SEQUENCE_PATTERN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_AP_IDENTIFICATION",
+            "STR_PATTERN_RECOGNITION"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_COMMON_DIFF",
+          "misconceptionCodes": [
+            "COMMON_DIFFERENCE_ERROR",
+            "SIGN_ERROR",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMMON_DIFFERENCE"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_FIRST_TERM",
+          "misconceptionCodes": [
+            "FIRST_TERM_ERROR",
+            "INDEX_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_AP_IDENTIFICATION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_AP_NTH_TERM",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_AP_NTH_TERM",
+          "misconceptionCodes": [
+            "NTH_TERM_FORMULA_ERROR",
+            "WRONG_SUBSTITUTION",
+            "INDEX_ERROR",
+            "SIGN_ERROR",
+            "COMMON_DIFFERENCE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_NTH_TERM_AP"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_UNKNOWN_TERMS",
+          "misconceptionCodes": [
+            "EQUATION_SETUP_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_NTH_TERM_AP"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_POSITION",
+          "misconceptionCodes": [
+            "SEQUENCE_POSITION_ERROR",
+            "NTH_TERM_FORMULA_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_NTH_TERM_AP"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_AP_SUM",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_AP_SUM_N",
+          "misconceptionCodes": [
+            "SUM_FORMULA_ERROR",
+            "FORMULA_SELECTION_ERROR",
+            "WRONG_SUBSTITUTION",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_AP_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_SUM_UNKNOWN",
+          "misconceptionCodes": [
+            "EQUATION_SETUP_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "WRONG_SUBSTITUTION"
+          ],
+          "strengthCodes": [
+            "STR_AP_SUM",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_MEANS",
+          "misconceptionCodes": [
+            "ARITHMETIC_MEAN_ERROR",
+            "COMMON_DIFFERENCE_ERROR",
+            "TERM_COUNT_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_ARITHMETIC_MEANS",
+            "STR_COMMON_DIFFERENCE"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_AP_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_AP_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR",
+            "CONTEXT_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_FINANCIAL",
+          "misconceptionCodes": [
+            "PAYMENT_MODEL_ERROR",
+            "GROWTH_PATTERN_ERROR",
+            "CONFUSE_AP_WITH_GP"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING",
+            "STR_AP_SUM"
+          ]
+        },
+        {
+          "skillCode": "SKL_AP_PATTERN",
+          "misconceptionCodes": [
+            "SEQUENCE_PATTERN_ERROR",
+            "AP_IDENTIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PATTERN_RECOGNITION",
+            "STR_AP_IDENTIFICATION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: AP_IDENTIFICATION_ERROR, CONFUSE_AP_WITH_GP, DIFFERENCE_IDENTIFICATION_ERROR. Procedural: NTH_TERM_FORMULA_ERROR, SUM_FORMULA_ERROR (AP_SUM_FORMULA_ERROR alias), SEQUENCE_POSITION_ERROR, WRONG_SUBSTITUTION. Computational: ARITHMETIC_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR.",
+    "observedFromCsv": "AP_IDENTIFICATION_ERROR, NTH_TERM_FORMULA_ERROR, AP_SUM_FORMULA_ERROR (alias of SUM_FORMULA_ERROR).",
+    "codeReuse": "SIGN_ERROR, ARITHMETIC_ERROR (+SUBTRACTION_ERROR), WRONG_SUBSTITUTION (+VALUE_SUBSTITUTION_ERROR, SUBSTITUTE_WRONG_VALUE), ALGEBRAIC_SIMPLIFICATION_ERROR (+ALGEBRAIC_ERROR, ALGEBRAIC_MANIPULATION_ERROR), INDEX_ERROR (+INDEX_CONFUSION), MODEL_FORMULATION_ERROR, VARIABLE_INTERPRETATION_ERROR (+VARIABLE_SELECTION_ERROR), CONTEXT_INTERPRETATION_ERROR, SUM_FORMULA_ERROR (+AP_SUM_FORMULA_ERROR), STR_PATTERN_RECOGNITION, STR_INEQ_MODELING, STR_STRONG_ALGEBRA. Narrative POSITION_ERROR → SEQUENCE_POSITION_ERROR (not MIDDLE_TERM_ERROR; POSITION_ERROR removed from binomial middle-term aliases). EQUATION_FORMULATION_ERROR → EQUATION_SETUP_ERROR; PATTERN_IDENTIFICATION_ERROR / WRONG_SEQUENCE_CLASSIFICATION → SEQUENCE_PATTERN_ERROR.",
+    "chapterCodeAlignment": "Tracked as C11-ARITHMETIC-PROGRESSION (part of NCERT Sequences & Series C11-CH08); sibling chapters GP and Special Series remain deferred.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 23,
+    "uniqueStrengthRefs": 8,
+    "indicators": 6
+  }
+}

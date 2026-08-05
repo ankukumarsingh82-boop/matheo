@@ -1,0 +1,400 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH06-TRIANGLES-III",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Triangles (Similarity)",
+  "titleShort": "Triangles",
+  "bigIdeaEn": "Similarity preserves shape; AA/SAS/SSS, BPT (and converse), and Pythagoras unlock proportional reasoning, proofs, and indirect measurement.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Understand the concepts of similarity and congruence of triangles.",
+    "Apply the criteria for similarity of triangles.",
+    "Use proportionality relationships in similar triangles.",
+    "Apply the Basic Proportionality Theorem (BPT) and its converse.",
+    "Apply the Pythagoras Theorem and its converse where appropriate.",
+    "Solve geometric proofs and real-world problems involving triangles.",
+    "Develop deductive reasoning, visualization, and proof-writing skills."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [
+    "C10-CH01-REAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Soft prerequisite: Class 9 Triangles (C9-CH07-TRIANGLES-II) and Lines & Angles — congruence, angle facts, basic triangle properties (not yet in Class 10 ontology graph). Hard chapter prereq: C10-CH01-REAL-NUMBERS for calculation fluency (roots, ratios). Within chapter: Similarity → BPT → Pythagoras → Proofs & Applications; feeds Coordinate Geometry, Trigonometry, Circles, Mensuration.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10TRI_SIMILARITY",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10TRI_BPT",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10TRI_PYTHAGORAS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C10TRI_PROOFS_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10TRI_VISUALIZATION",
+    "IND_C10TRI_SIMILARITY",
+    "IND_C10TRI_PROPORTION",
+    "IND_C10TRI_PROOF",
+    "IND_C10TRI_THEOREM",
+    "IND_C10TRI_SPATIAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10TRI_SIMILARITY",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRI_IDENTIFY_SIMILAR",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_CORRESPOND_VERTICES",
+              "misconceptionCodes": [
+                "CORRESPONDENCE_ERROR",
+                "INCORRECT_VERTEX_MATCHING",
+                "CORRESPONDING_ANGLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_SIMILARITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_VERIFY_CRITERIA",
+              "misconceptionCodes": [
+                "SIMILARITY_CRITERIA_ERROR",
+                "TRIANGLE_SIMILARITY_ERROR",
+                "SIMILARITY_CONGRUENCE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_SIMILARITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_MATCH_SIDES",
+              "misconceptionCodes": [
+                "CORRESPONDING_SIDE_ERROR",
+                "CORRESPONDENCE_ERROR",
+                "PROPORTION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_SIMILARITY",
+                "STR_C10TRI_PROPORTION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10TRI_APPLY_SIMILAR",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_PROP_SIDES",
+              "misconceptionCodes": [
+                "PROPORTION_SETUP_ERROR",
+                "CORRESPONDING_SIDE_ERROR",
+                "PROPORTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_RATIO_REL",
+              "misconceptionCodes": [
+                "RATIO_COMPARISON_ERROR",
+                "SCALE_FACTOR_ERROR",
+                "PROPORTION_REWRITE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_UNKNOWN_LEN",
+              "misconceptionCodes": [
+                "PROPORTION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_AREA_RATIO",
+              "misconceptionCodes": [
+                "AREA_RATIO_ERROR",
+                "SCALE_FACTOR_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRI_BPT",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRI_APPLY_BPT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_ID_PARALLEL",
+              "misconceptionCodes": [
+                "PARALLEL_LINE_IDENTIFICATION_ERROR",
+                "BPT_APPLICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_BPT_PROPORTION",
+              "misconceptionCodes": [
+                "BPT_APPLICATION_ERROR",
+                "PROPORTION_SETUP_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_BPT_SEGMENTS",
+              "misconceptionCodes": [
+                "SEGMENT_IDENTIFICATION_ERROR",
+                "PROPORTION_REWRITE_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10TRI_CONVERSE_BPT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_VERIFY_PROP",
+              "misconceptionCodes": [
+                "PROPORTION_ERROR",
+                "RATIO_COMPARISON_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_PROPORTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_PROVE_PARALLEL",
+              "misconceptionCodes": [
+                "CONVERSE_APPLICATION_ERROR",
+                "PARALLEL_LINE_CONCLUSION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_BPT_PROOF",
+              "misconceptionCodes": [
+                "MISUNDERSTAND_PROOF",
+                "INCOMPLETE_PROOF",
+                "GEOMETRIC_PROOF_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRI_PYTHAGORAS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRI_PYTHAGORAS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_ID_RIGHT",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_PYTH_SIDE",
+              "misconceptionCodes": [
+                "PYTHAGORAS_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "SQUARE_ROOT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_VERIFY_RIGHT",
+              "misconceptionCodes": [
+                "PYTHAGORAS_ERROR",
+                "CONVERSE_THEOREM_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_PYTH_CONVERSE",
+              "misconceptionCodes": [
+                "CONVERSE_THEOREM_ERROR",
+                "CONVERSE_APPLICATION_ERROR",
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRI_PROOFS_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRI_PROOFS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_PROOF_STEPS",
+              "misconceptionCodes": [
+                "GEOMETRIC_PROOF_ERROR",
+                "LOGICAL_GAP",
+                "INCOMPLETE_PROOF"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "MISUNDERSTAND_PROOF",
+                "CONCLUSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_THEOREM_REASON",
+              "misconceptionCodes": [
+                "THEOREM_SELECTION_ERROR",
+                "GEOMETRIC_PROOF_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10TRI_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRI_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "FIGURE_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_DIAGRAM",
+              "misconceptionCodes": [
+                "FIGURE_INTERPRETATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRI_VISUALIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRI_GEO_REASON",
+              "misconceptionCodes": [
+                "THEOREM_SELECTION_ERROR",
+                "PROPORTION_SETUP_ERROR",
+                "CONCLUSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_SPATIAL",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: SIMILARITY_CRITERIA_ERROR, SIMILARITY_CONGRUENCE_CONFUSION, BPT_APPLICATION_ERROR, RIGHT_TRIANGLE_IDENTIFICATION_ERROR. Procedural: PROPORTION_SETUP_ERROR, CORRESPONDING_SIDE_ERROR, PARALLEL_LINE_IDENTIFICATION_ERROR, CONVERSE_APPLICATION_ERROR, PYTHAGORAS_ERROR. Computational/reasoning: SQUARE_ROOT_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, LOGICAL_GAP (LOGICAL_REASONING_ERROR), MISSING_JUSTIFICATION (JUSTIFICATION_ERROR), MODEL_FORMULATION_ERROR.",
+    "observedFromCsv": "TRIANGLE_SIMILARITY_ERROR, CORRESPONDENCE_ERROR, BPT_APPLICATION_ERROR, PYTHAGORAS_ERROR, GEOMETRIC_PROOF_ERROR (narrative observed).",
+    "codeReuse": "Reused: ALGEBRAIC_SIMPLIFICATION_ERROR, SQUARE_ROOT_ERROR, ARITHMETIC_ERROR (+SQUARE_CALCULATION_ERROR alias), SIGN_ERROR (available), MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR (+CONTEXT_REASONING_ERROR), LOGICAL_GAP (+LOGICAL_REASONING_ERROR; LOGICAL_PROOF_ERROR soft), MISUNDERSTAND_PROOF (+LOGICAL_PROOF_ERROR), INCOMPLETE_PROOF, MISSING_JUSTIFICATION (+JUSTIFICATION_ERROR), RATIO_COMPARISON_ERROR. Strengths: STR_LOGICAL_PROOF, STR_STRONG_ALGEBRA, STR_INEQ_MODELING, STR_MATH_RIGOR. PARALLEL_LINE_CONFUSION kept for linear systems; geometry uses PARALLEL_LINE_IDENTIFICATION_ERROR. RATIO_ERROR remains alias of COMMON_RATIO_ERROR (GP); geometry uses PROPORTION_ERROR + RATIO_COMPARISON_ERROR.",
+    "chapterCodeAlignment": "C10-CH06-TRIANGLES-III matches ncert-chapters.ts (not C10-CH06-TRIANGLES).",
+    "learningOutcomes": "7 explicit LOs nested Concept→LO→Skill; 23 skills (AAA/SAS/SSS folded into SKL_C10TRI_VERIFY_CRITERIA; draw-diagram in proofs folded into justify/theorem skills; apps keep SKL_C10TRI_DIAGRAM).",
+    "knowledgeDependencies": "Soft Class 9 triangle/congruence gaps should lower confidence here. Weak similarity/proportion should reduce readiness for Trigonometry and Coordinate Geometry. Strong STR_LOGICAL_PROOF / STR_C10TRI_PROPORTION boosts later geometry chapters."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 7,
+    "skills": 23,
+    "uniqueMisconceptionRefs": 36,
+    "uniqueStrengthRefs": 9,
+    "indicators": 6
+  }
+}

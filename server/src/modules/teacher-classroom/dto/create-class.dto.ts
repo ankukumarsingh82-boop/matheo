@@ -17,7 +17,7 @@ export class CreateClassDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(40)
+  @MaxLength(20)
   section?: string;
 
   @IsOptional()

@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH03-TRIG-FUNCTIONS",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Trigonometric Functions",
+  "titleShort": "Trigonometry",
+  "bigIdeaEn": "Trigonometric functions live on the unit circle: angle measure, identities, equations, and graphs are different views of the same periodic relationships.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Understand trigonometric functions using the unit circle.",
+    "Convert between degree and radian measures.",
+    "Apply trigonometric identities.",
+    "Use transformation formulae.",
+    "Solve trigonometric equations.",
+    "Sketch and interpret trigonometric graphs.",
+    "Analyze periodic behavior and amplitude."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [
+    "C11-CH01-SETS",
+    "C11-CH02-RELATIONS-FUNCTIONS"
+  ],
+  "prerequisiteNotes": "Assumes comfort with real functions and angle intuition from earlier secondary maths. Sets / Relations-Functions listed as Class 11 sequence predecessors when those ontologies exist.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_TRIG_ANGLE_FOUNDATIONS",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_TRIG_IDENTITIES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_TRIG_EQUATIONS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_TRIG_GRAPHS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_TRIG_INTERPRETATION",
+        "weight": 0.1
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_ANGLE_MEASURE_FLUENCY",
+    "IND_TRIG_UNIT_CIRCLE",
+    "IND_TRIG_IDENTITY_FLUENCY",
+    "IND_TRIG_EQUATION_SOLVING",
+    "IND_TRIG_GRAPH_LITERACY",
+    "IND_SYMBOLIC_MANIP"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_TRIG_ANGLE_FOUNDATIONS",
+      "chapterWeight": 0.15,
+      "skills": [
+        {
+          "skillCode": "SKL_TRIG_MEASURE_ANGLES",
+          "misconceptionCodes": [
+            "CONFUSE_DEGREES_RADIANS",
+            "CONVERSION_FACTOR_ERROR",
+            "MISAPPLY_CONVERSION_FORMULA",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DEGREE_RADIAN_CONVERSION",
+            "STR_ANGLE_INTERPRETATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_UNIT_CIRCLE",
+          "misconceptionCodes": [
+            "UNIT_CIRCLE_ERROR",
+            "WRONG_IDENTITY_USAGE"
+          ],
+          "strengthCodes": [
+            "STR_UNIT_CIRCLE_REASONING",
+            "STR_COORDINATE_INTERPRETATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_PERIODICITY_FUND",
+          "misconceptionCodes": [
+            "PERIODICITY_MISUNDERSTANDING",
+            "MISINTERPRET_PERIOD"
+          ],
+          "strengthCodes": [
+            "STR_PERIOD_IDENTIFICATION",
+            "STR_PERIODIC_CYCLES"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_TRIG_IDENTITIES",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_TRIG_BASIC_IDENTITIES",
+          "misconceptionCodes": [
+            "WRONG_IDENTITY_USAGE",
+            "MISAPPLY_TRIGONOMETRIC_IDENTITY",
+            "FORMULA_APPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_SUM_DIFF",
+          "misconceptionCodes": [
+            "FORMULA_APPLICATION_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "WRONG_TRANSFORM_FORMULA"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_MULTI_PRODUCT",
+          "misconceptionCodes": [
+            "FORMULA_APPLICATION_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "WRONG_TRANSFORM_FORMULA"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_EFFICIENT_SIMPLIFICATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_SIMPLIFY",
+          "misconceptionCodes": [
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_EFFICIENT_SIMPLIFICATION",
+            "STR_IDENTITY_SELECTION",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_TRIG_EQUATIONS",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_TRIG_SOLVE_STANDARD",
+          "misconceptionCodes": [
+            "MISAPPLY_TRIGONOMETRIC_IDENTITY",
+            "MISAPPLY_GENERAL_SOLUTION"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_GENERAL_SOLUTION"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_GENERAL_SOLUTIONS",
+          "misconceptionCodes": [
+            "FORGET_PERIODICITY",
+            "MISAPPLY_GENERAL_SOLUTION"
+          ],
+          "strengthCodes": [
+            "STR_GENERAL_SOLUTION",
+            "STR_PERIODIC_CYCLES"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_EQUATION_REASONING",
+          "misconceptionCodes": [
+            "WRONG_IDENTITY_USAGE",
+            "FORMULA_APPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_TRIG_GRAPHS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_TRIG_SKETCH_GRAPHS",
+          "misconceptionCodes": [
+            "GRAPH_SCALING_ERROR",
+            "MISINTERPRET_PERIOD"
+          ],
+          "strengthCodes": [
+            "STR_TRIG_GRAPH_SKETCH",
+            "STR_PERIOD_IDENTIFICATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_AMPLITUDE",
+          "misconceptionCodes": [
+            "IGNORE_AMPLITUDE",
+            "GRAPH_SCALING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_TRIG_GRAPH_SKETCH"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_PERIOD",
+          "misconceptionCodes": [
+            "PERIODICITY_MISUNDERSTANDING",
+            "MISINTERPRET_PERIOD"
+          ],
+          "strengthCodes": [
+            "STR_PERIOD_IDENTIFICATION",
+            "STR_PERIODIC_CYCLES"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_GRAPH_TRANSFORMS",
+          "misconceptionCodes": [
+            "WRONG_TRANSFORM_FORMULA",
+            "FORMULA_APPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_TRIG_GRAPH_SKETCH",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_TRIG_INTERPRETATION",
+      "chapterWeight": 0.1,
+      "skills": [
+        {
+          "skillCode": "SKL_TRIG_FUNCTION_INTERPRET",
+          "misconceptionCodes": [
+            "DOMAIN_MISIDENTIFICATION",
+            "FUNCTION_MISINTERPRETATION"
+          ],
+          "strengthCodes": [
+            "STR_ANGLE_INTERPRETATION",
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_TRIG_MODEL_SELECT",
+          "misconceptionCodes": [
+            "WRONG_IDENTITY_USAGE",
+            "FORMULA_APPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_IDENTITY_SELECTION",
+            "STR_UNIT_CIRCLE_REASONING"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "csvConsolidation": "CSV listed Measurement of Angles, Trigonometric Functions, Sum/Difference, Multiples/Submultiples, Transformation Formulae, Equations, Graphs as separate concepts. Consolidated into 5 mastery concepts with 16 skills.",
+    "codeReuse": "CALCULATION_MISTAKE → ARITHMETIC_ERROR; SIMPLIFICATION_ERROR/SIMPLIFICATION_MISTAKE → ALGEBRAIC_SIMPLIFICATION_ERROR; MISAPPLY_FORMULA → FORMULA_APPLICATION_ERROR (alias).",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH03-TRIG-FUNCTIONS in ncert-chapters.ts.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 5,
+    "skills": 16,
+    "uniqueMisconceptionRefs": 18,
+    "uniqueStrengthRefs": 13,
+    "indicators": 6
+  }
+}

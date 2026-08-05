@@ -1,0 +1,508 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "description": "Vedora curriculum ontology storage. Global catalogs hold stable codes reused across chapters; chapter files only reference those codes and define chapter-local weights/skills wiring.",
+  "storageRules": {
+    "misconceptions": "Global only. Never mint chapter-prefixed duplicates for the same meaning. Reuse by semantic match against aliases + embeddingText.",
+    "strengths": "Global only. Same reuse rule as misconceptions.",
+    "indicators": "Prefer global. Chapter may reference a subset.",
+    "concepts": "Global ids; each has primaryChapterCode. Chapter file sets chapterWeight.",
+    "skills": "Global ids; each owned by one conceptCode.",
+    "observedVsCanonical": "Metadata on the same misconception code — never two codes for one meaning.",
+    "chapterExtraction": "If a source book mixes topics under one chapter heading, extract only the target topic; list other topics under deferredChapters.",
+    "learningOutcomes": "Global LO codes. Class 10+ chapters prefer Concept → LO → Skill nesting. Class 11 may keep flat skills; exporter synthesizes 1:1 LOs when loCode missing."
+  },
+  "paths": {
+    "globalRegistry": "global-registry.json",
+    "chaptersGlob": "chapters/{ncertClass}/{chapterCode}.json"
+  },
+  "classes": {
+    "CLASS_11": {
+      "grade": 11,
+      "chapters": [
+        {
+          "chapterCode": "C11-CH01-SETS",
+          "titleEn": "Sets",
+          "path": "chapters/CLASS_11/C11-CH01-SETS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH02-RELATIONS-FUNCTIONS",
+          "titleEn": "Relations and Functions",
+          "path": "chapters/CLASS_11/C11-CH02-RELATIONS-FUNCTIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-MATH-INDUCTION",
+          "titleEn": "Mathematical Induction",
+          "path": "chapters/CLASS_11/C11-MATH-INDUCTION.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH03-TRIG-FUNCTIONS",
+          "titleEn": "Trigonometric Functions",
+          "path": "chapters/CLASS_11/C11-CH03-TRIG-FUNCTIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH04-COMPLEX",
+          "titleEn": "Complex Numbers",
+          "path": "chapters/CLASS_11/C11-CH04-COMPLEX.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH05-LINEAR-INEQ",
+          "titleEn": "Linear Inequalities",
+          "path": "chapters/CLASS_11/C11-CH05-LINEAR-INEQ.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-QUADRATIC-EQ",
+          "titleEn": "Quadratic Equations",
+          "path": "chapters/CLASS_11/C11-QUADRATIC-EQ.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-PERMUTATIONS",
+          "titleEn": "Permutations",
+          "path": "chapters/CLASS_11/C11-PERMUTATIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-COMBINATIONS",
+          "titleEn": "Combinations",
+          "path": "chapters/CLASS_11/C11-COMBINATIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH07-BINOMIAL",
+          "titleEn": "Binomial Theorem",
+          "path": "chapters/CLASS_11/C11-CH07-BINOMIAL.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-ARITHMETIC-PROGRESSION",
+          "titleEn": "Arithmetic Progression",
+          "path": "chapters/CLASS_11/C11-ARITHMETIC-PROGRESSION.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-GEOMETRIC-PROGRESSION",
+          "titleEn": "Geometric Progression",
+          "path": "chapters/CLASS_11/C11-GEOMETRIC-PROGRESSION.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-SPECIAL-SERIES",
+          "titleEn": "Special Series",
+          "path": "chapters/CLASS_11/C11-SPECIAL-SERIES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C11-CH14-PROBABILITY-II",
+          "titleEn": "Probability",
+          "path": "chapters/CLASS_11/C11-CH14-PROBABILITY-II.json",
+          "status": "active"
+        }
+      ],
+      "deferredFromSources": [],
+      "nonChapterCsvItems": {
+        "note": "CSV labels that are concepts/skills under existing chapters — do not mint new chapters.",
+        "examples": [
+          "Equal Functions",
+          "Ordered Pairs",
+          "Polar Form",
+          "Transformation Formulae",
+          "Representation of Complex Numbers",
+          "Properties of Sets",
+          "Union & Intersection",
+          "Venn Diagrams"
+        ]
+      },
+      "ontologyStatus": {
+        "csvChaptersComplete": true,
+        "completedAt": "2026-07-26",
+        "note": "All Class 11 CSV-derived chapters ingested. Next: unified seed export (Postgres) and optional Neo4j graph.",
+        "consolidationPhase": 1,
+        "globalIds": true
+      }
+    },
+    "CLASS_10": {
+      "grade": 10,
+      "chapters": [
+        {
+          "chapterCode": "C10-CH01-REAL-NUMBERS",
+          "titleEn": "Real Numbers",
+          "path": "chapters/CLASS_10/C10-CH01-REAL-NUMBERS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH02-POLYNOMIALS",
+          "titleEn": "Polynomials",
+          "path": "chapters/CLASS_10/C10-CH02-POLYNOMIALS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH03-LINEAR-EQ-PAIRS",
+          "titleEn": "Pair of Linear Equations in Two Variables",
+          "path": "chapters/CLASS_10/C10-CH03-LINEAR-EQ-PAIRS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH04-QUADRATIC-EQ",
+          "titleEn": "Quadratic Equations",
+          "path": "chapters/CLASS_10/C10-CH04-QUADRATIC-EQ.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH05-AP",
+          "titleEn": "Arithmetic Progressions",
+          "path": "chapters/CLASS_10/C10-CH05-AP.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH06-TRIANGLES-III",
+          "titleEn": "Triangles (Similarity)",
+          "path": "chapters/CLASS_10/C10-CH06-TRIANGLES-III.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH07-COORDINATE-GEOM-II",
+          "titleEn": "Coordinate Geometry",
+          "path": "chapters/CLASS_10/C10-CH07-COORDINATE-GEOM-II.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH08-TRIG-INTRO",
+          "titleEn": "Introduction to Trigonometry",
+          "path": "chapters/CLASS_10/C10-CH08-TRIG-INTRO.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH09-TRIG-APPLICATIONS",
+          "titleEn": "Some Applications of Trigonometry",
+          "path": "chapters/CLASS_10/C10-CH09-TRIG-APPLICATIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH10-CIRCLES-II",
+          "titleEn": "Circles",
+          "path": "chapters/CLASS_10/C10-CH10-CIRCLES-II.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH11-AREAS-CIRCLES",
+          "titleEn": "Areas Related to Circles",
+          "path": "chapters/CLASS_10/C10-CH11-AREAS-CIRCLES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH12-SURFACE-VOLUME-II",
+          "titleEn": "Surface Areas and Volumes",
+          "path": "chapters/CLASS_10/C10-CH12-SURFACE-VOLUME-II.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH13-STATISTICS-II",
+          "titleEn": "Statistics",
+          "path": "chapters/CLASS_10/C10-CH13-STATISTICS-II.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C10-CH14-PROBABILITY",
+          "titleEn": "Probability",
+          "path": "chapters/CLASS_10/C10-CH14-PROBABILITY.json",
+          "status": "active"
+        }
+      ],
+      "deferredFromSources": [],
+      "ontologyStatus": {
+        "csvChaptersComplete": true,
+        "note": "Class 10 ontology complete (CH01–CH14).",
+        "completedAt": "2026-07-27"
+      }
+    },
+    "CLASS_12": {
+      "grade": 12,
+      "chapters": [
+        {
+          "chapterCode": "C12-CH01-RELATIONS-FUNCTIONS-II",
+          "titleEn": "Relations and Functions",
+          "path": "chapters/CLASS_12/C12-CH01-RELATIONS-FUNCTIONS-II.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH02-INV-TRIG",
+          "titleEn": "Inverse Trigonometric Functions",
+          "path": "chapters/CLASS_12/C12-CH02-INV-TRIG.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH03-MATRICES",
+          "titleEn": "Matrices",
+          "path": "chapters/CLASS_12/C12-CH03-MATRICES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH04-DETERMINANTS",
+          "titleEn": "Determinants",
+          "path": "chapters/CLASS_12/C12-CH04-DETERMINANTS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH05-CONTINUITY-DIFF",
+          "titleEn": "Continuity and Differentiability",
+          "path": "chapters/CLASS_12/C12-CH05-CONTINUITY-DIFF.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH06-APP-DERIVATIVES",
+          "titleEn": "Application of Derivatives",
+          "path": "chapters/CLASS_12/C12-CH06-APP-DERIVATIVES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH07-INTEGRALS",
+          "titleEn": "Integrals",
+          "path": "chapters/CLASS_12/C12-CH07-INTEGRALS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH08-APP-INTEGRALS",
+          "titleEn": "Application of Integrals",
+          "path": "chapters/CLASS_12/C12-CH08-APP-INTEGRALS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH09-DIFF-EQ",
+          "titleEn": "Differential Equations",
+          "path": "chapters/CLASS_12/C12-CH09-DIFF-EQ.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH10-VECTORS",
+          "titleEn": "Vector Algebra",
+          "path": "chapters/CLASS_12/C12-CH10-VECTORS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH11-3D-GEOM",
+          "titleEn": "Three Dimensional Geometry",
+          "path": "chapters/CLASS_12/C12-CH11-3D-GEOM.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH12-LP",
+          "titleEn": "Linear Programming",
+          "path": "chapters/CLASS_12/C12-CH12-LP.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C12-CH13-PROBABILITY-III",
+          "titleEn": "Probability",
+          "path": "chapters/CLASS_12/C12-CH13-PROBABILITY-III.json",
+          "status": "active"
+        }
+      ],
+      "deferredFromSources": [],
+      "ontologyStatus": {
+        "csvChaptersComplete": true,
+        "note": "Class 12 ontology complete (CH01–CH13)."
+      }
+    },
+    "CLASS_8": {
+      "grade": 8,
+      "chapters": [
+        {
+          "chapterCode": "C8-CH01-RATIONAL-NUMBERS",
+          "titleEn": "A Story of Numbers",
+          "path": "chapters/CLASS_8/C8-CH01-RATIONAL-NUMBERS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH02-LINEAR-EQ-ONE-VAR",
+          "titleEn": "Fraction in Disguise",
+          "path": "chapters/CLASS_8/C8-CH02-LINEAR-EQ-ONE-VAR.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH03-QUADRILATERALS",
+          "titleEn": "Proportional Reasoning – Part 1",
+          "path": "chapters/CLASS_8/C8-CH03-QUADRILATERALS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH04-DATA-HANDLING",
+          "titleEn": "Proportional Reasoning – Part 2",
+          "path": "chapters/CLASS_8/C8-CH04-DATA-HANDLING.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH05-SQUARES-ROOTS",
+          "titleEn": "Algebra Play",
+          "path": "chapters/CLASS_8/C8-CH05-SQUARES-ROOTS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH06-CUBES-ROOTS",
+          "titleEn": "Tales by Dots and Lines",
+          "path": "chapters/CLASS_8/C8-CH06-CUBES-ROOTS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH07-COMPARING-QUANTITIES",
+          "titleEn": "What's in a Name?",
+          "path": "chapters/CLASS_8/C8-CH07-COMPARING-QUANTITIES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH08-ALG-IDENTITIES",
+          "titleEn": "Area",
+          "path": "chapters/CLASS_8/C8-CH08-ALG-IDENTITIES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH09-MENSURATION",
+          "titleEn": "Exploring Some Geometric Themes",
+          "path": "chapters/CLASS_8/C8-CH09-MENSURATION.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH10-EXPONENTS",
+          "titleEn": "The Baudhāyana–Pythagoras Theorem",
+          "path": "chapters/CLASS_8/C8-CH10-EXPONENTS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH11-DIRECT-INVERSE",
+          "titleEn": "A Square and a Cube",
+          "path": "chapters/CLASS_8/C8-CH11-DIRECT-INVERSE.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH12-FACTORISATION",
+          "titleEn": "Power Play",
+          "path": "chapters/CLASS_8/C8-CH12-FACTORISATION.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH13-GRAPHS",
+          "titleEn": "Quadrilaterals",
+          "path": "chapters/CLASS_8/C8-CH13-GRAPHS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH14-NUMBER-PLAY",
+          "titleEn": "Number Play",
+          "path": "chapters/CLASS_8/C8-CH14-NUMBER-PLAY.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C8-CH15-DISTRIBUTE",
+          "titleEn": "We Distribute, Yet Things Multiply",
+          "path": "chapters/CLASS_8/C8-CH15-DISTRIBUTE.json",
+          "status": "active"
+        }
+      ],
+      "deferredFromSources": [],
+      "ontologyStatus": {
+        "csvChaptersComplete": true,
+        "note": "Class 8 Ganita Prakash ontology complete — 14/14 GP titles on CH01–CH13 remaps + C8-CH14-NUMBER-PLAY + C8-CH15-DISTRIBUTE. Extra non-GP title What's in a Name? remains on C8-CH07."
+      }
+    },
+    "CLASS_9": {
+      "grade": 9,
+      "chapters": [
+        {
+          "chapterCode": "C9-CH01-NUMBER-SYSTEMS",
+          "titleEn": "The World of Numbers",
+          "path": "chapters/CLASS_9/C9-CH01-NUMBER-SYSTEMS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C9-CH02-POLYNOMIALS",
+          "titleEn": "Polynomials",
+          "path": "chapters/CLASS_9/C9-CH02-POLYNOMIALS.json",
+          "status": "active",
+          "ontologyCoverage": "partial",
+          "note": "Micros: linear-polynomials-intro + algebraic-identities."
+        },
+        {
+          "chapterCode": "C9-CH03-COORDINATE-GEOM",
+          "titleEn": "Orienting Yourself – The Use of Coordinates",
+          "path": "chapters/CLASS_9/C9-CH03-COORDINATE-GEOM.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C9-CH09-CIRCLES",
+          "titleEn": "I'm Up and Down, and Round and Round",
+          "path": "chapters/CLASS_9/C9-CH09-CIRCLES.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C9-CH10-HERON",
+          "titleEn": "Measuring Space: Perimeter and Area",
+          "path": "chapters/CLASS_9/C9-CH10-HERON.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C9-CH13-PROBABILITY",
+          "titleEn": "The Mathematics of Maybe",
+          "path": "chapters/CLASS_9/C9-CH13-PROBABILITY.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C9-CH14-SEQUENCES",
+          "titleEn": "Predicting What Comes Next – Exploring Sequences and Progressions",
+          "path": "chapters/CLASS_9/C9-CH14-SEQUENCES.json",
+          "status": "active"
+        }
+      ],
+      "deferredFromSources": [],
+      "ontologyStatus": {
+        "csvChaptersComplete": false,
+        "note": "Class 9 in progress — Number Systems; Polynomials (partial); Coordinates; Circles; Measuring Space/Heron; Probability (CH13); Sequences (CH14). Remaining: Linear Equations in Two Variables; Euclid; Lines & Angles; Triangles; Quadrilaterals; Surface Areas & Volumes; Statistics; Polynomials remainder."
+      }
+    },
+    "CLASS_6": {
+      "grade": 6,
+      "chapters": [
+        {
+          "chapterCode": "C6-CH01-PATTERNS",
+          "titleEn": "Patterns in Mathematics",
+          "path": "chapters/CLASS_6/C6-CH01-PATTERNS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH03-NUMBER-PLAY",
+          "titleEn": "Number Play",
+          "path": "chapters/CLASS_6/C6-CH03-NUMBER-PLAY.json",
+          "status": "active"
+        }
+      ],
+      "ontologyStatus": {
+        "csvChaptersComplete": false,
+        "note": "Class 6 Ganita Prakash — Ch 1 Patterns + Ch 3 Number Play active. Ch 2 Lines and Angles slot reserved in ncert-chapters (ontology pending re-ingest after stash loss)."
+      }
+    }
+  },
+  "codePrefixes": {
+    "concept": "CON_",
+    "skill": "SKL_",
+    "misconception": "",
+    "strength": "STR_",
+    "indicator": "IND_",
+    "chapter": "C{grade}-…"
+  },
+  "updatedAt": "2026-08-02",
+  "consolidation": {
+    "phase": 1,
+    "status": "global_libraries_exported",
+    "path": "consolidation/",
+    "idMap": "consolidation/id-map.json",
+    "seeds": "consolidation/seeds/",
+    "postgresSchema": "consolidation/postgres/schema.sql",
+    "neo4jScaffold": "consolidation/neo4j/curriculum-graph.cypher",
+    "learningOutcomes": "explicit_LO_when_present_else_1to1_skill_synth",
+    "updatedAt": "2026-08-02"
+  }
+}

@@ -98,7 +98,18 @@ export type CorrectorExtractedQuestion = {
 export type CorrectorGradingSetup = {
   questions: CorrectorExtractedQuestion[];
   marks: CorrectorQuestionMarks[];
+  /** NCERT class 1–12 from classroom gradeLevel; optional for older clients. */
+  classLevel?: number | null;
 };
+
+/** Map Prisma GradeLevel (CLASS_7) to a numeric class level for the corrector. */
+export function gradeLevelToClassNumber(gradeLevel: string | null | undefined): number | undefined {
+  if (!gradeLevel) return undefined;
+  const match = String(gradeLevel).match(/CLASS_(\d+)/);
+  if (!match) return undefined;
+  const n = Number(match[1]);
+  return Number.isFinite(n) && n >= 1 && n <= 12 ? n : undefined;
+}
 
 const QUESTION_VERB_RE =
   /\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|if\s+.+\s+then)\b/i;
@@ -192,7 +203,11 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
 
   if (gradableIndices.length === setup.questions.length) {
     return {
-      setup: { questions: setup.questions, marks: setup.marks },
+      setup: {
+        questions: setup.questions,
+        marks: setup.marks,
+        ...(setup.classLevel != null ? { classLevel: setup.classLevel } : {}),
+      },
       questionNumberMap: new Map(
         setup.questions.map((question) => [question.questionNumber, question.questionNumber]),
       ),
@@ -222,12 +237,20 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
     questionNumberMap.set(originalNumber, originalNumber);
   }
 
-  return { setup: { questions, marks }, questionNumberMap };
+  return {
+    setup: {
+      questions,
+      marks,
+      ...(setup.classLevel != null ? { classLevel: setup.classLevel } : {}),
+    },
+    questionNumberMap,
+  };
 }
 
 export function buildGradingSetupFromWorksheetQuestions(
   questions: WorksheetQuestion[],
   marksByQuestionId: Map<string, number>,
+  classLevel?: number | null,
 ): CorrectorGradingSetup {
   const sorted = [...questions].sort((a, b) => a.position - b.position);
   const setupQuestions: CorrectorExtractedQuestion[] = [];
@@ -287,7 +310,11 @@ export function buildGradingSetupFromWorksheetQuestions(
     });
   }
 
-  return sanitizeGradingSetup({ questions: setupQuestions, marks }).setup;
+  return sanitizeGradingSetup({
+    questions: setupQuestions,
+    marks,
+    ...(classLevel != null ? { classLevel } : {}),
+  }).setup;
 }
 
 /** Parse metadata.orBranches persisted at worksheet-draft creation. */
@@ -343,4 +370,20 @@ export function collectReadyDiagramCaption(metadata: Record<string, unknown>): s
     : '';
   if (fromParts) return fromParts;
   return typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '';
+}
+
+/**
+ * Remove a marker-only diagram caption that was appended to a question stem.
+ * Safe no-op when caption is empty or not a trailing suffix of the prompt.
+ */
+export function stripDiagramCaptionFromPrompt(prompt: string, caption: string): string {
+  const text = (prompt ?? '').trim();
+  const cap = (caption ?? '').trim();
+  if (!text || !cap) return text;
+  if (text === cap) return '';
+  const suffix = `\n\n${cap}`;
+  if (text.endsWith(suffix)) {
+    return text.slice(0, -suffix.length).trim();
+  }
+  return text;
 }

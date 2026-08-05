@@ -185,20 +185,3 @@ def test_change3_rehydrate_and_strip_stem():
     assert "PQRS" not in (item.question or "")
     assert "Find all the other angles" in (item.question or "")
 
-
-def test_reject_blank_svg():
-    from app.diagram_generator import _reject_blank_svg
-
-    empty = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>'
-    try:
-        _reject_blank_svg(empty, None)
-        raise AssertionError("expected blank SVG rejection")
-    except ValueError as exc:
-        assert "drawable" in str(exc).lower()
-
-    with_shape = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
-        '<line x1="0" y1="0" x2="10" y2="10" stroke="black"/>'
-        "</svg>"
-    )
-    _reject_blank_svg(with_shape, None)

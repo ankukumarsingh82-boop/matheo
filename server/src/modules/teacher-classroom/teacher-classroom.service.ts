@@ -61,7 +61,12 @@ import { wrapAnswerCopyMetadata } from '../memory/memory-capture.util';
 import { versionedPayload } from '../memory/memory-payload.util';
 import { extractGradingError, sanitizeGradingErrorForStudent } from '../assignment-grading/grading-error.util';
 import { parseGradingProgress } from '../assignment-grading/grading-progress.util';
-import { buildGradingSetupFromWorksheetQuestions } from '../assignment-grading/grading-setup.mapper';
+import {
+  buildGradingSetupFromWorksheetQuestions,
+  collectDiagramImageUrls,
+  collectReadyDiagramCaption,
+  stripDiagramCaptionFromPrompt,
+} from '../assignment-grading/grading-setup.mapper';
 import {
   buildRichStudentReportFromGrades,
   formatGradingSummaryBrief,
@@ -1535,7 +1540,12 @@ export class TeacherClassroomService {
       }
     }
 
-    const gradingSetupPreview = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
+    const classLevel = this.gradeLevelToNumber(classRoom.gradeLevel) ?? null;
+    const gradingSetupPreview = buildGradingSetupFromWorksheetQuestions(
+      worksheet.questions,
+      marksByQuestionId,
+      classLevel,
+    );
     if (!gradingSetupPreview.questions.length) {
       throw new BadRequestException('Grading setup has no questions');
     }
@@ -1581,7 +1591,11 @@ export class TeacherClassroomService {
         question.options = normalized.options;
       }
 
-      const gradingSetup = buildGradingSetupFromWorksheetQuestions(worksheet.questions, marksByQuestionId);
+      const gradingSetup = buildGradingSetupFromWorksheetQuestions(
+        worksheet.questions,
+        marksByQuestionId,
+        classLevel,
+      );
       const totalMarks = worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0);
       const publishedAt = new Date();
       const assignmentData = {
@@ -1822,7 +1836,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
-            worksheetQuestion: { select: { position: true } },
+            worksheetQuestion: { select: { position: true, metadata: true } },
           },
         },
       },
@@ -1862,10 +1876,7 @@ export class TeacherClassroomService {
     const summary = submission.studentReport as StudentGradingReport | null;
     const report = buildRichStudentReportFromGrades(
       summary,
-      submission.questionGrades.map((grade) => ({
-        ...grade,
-        position: grade.worksheetQuestion?.position ?? null,
-      })),
+      submission.questionGrades.map((grade) => this.toStudentFacingGradeRow(grade)),
     );
 
     return {
@@ -2011,7 +2022,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
-            worksheetQuestion: { select: { position: true } },
+            worksheetQuestion: { select: { position: true, metadata: true } },
           },
         },
       },
@@ -2024,10 +2035,7 @@ export class TeacherClassroomService {
     const studentSummary = submission.studentReport as StudentGradingReport | null;
     const report = buildRichStudentReportFromGrades(
       studentSummary,
-      submission.questionGrades.map((grade) => ({
-        ...grade,
-        position: grade.worksheetQuestion?.position ?? null,
-      })),
+      submission.questionGrades.map((grade) => this.toStudentFacingGradeRow(grade)),
     );
 
     return {
@@ -2830,6 +2838,43 @@ export class TeacherClassroomService {
     if (!gradeLevel) return undefined;
     const match = gradeLevel.match(/CLASS_(\d+)/);
     return match ? Number(match[1]) : undefined;
+  }
+
+  /**
+   * Strip marker-only diagram captions from stored prompts and attach live
+   * diagram image sources for the graded-report UI to render.
+   */
+  private toStudentFacingGradeRow(grade: {
+    questionNumber: string;
+    prompt: string;
+    maxMarks: number;
+    awardedMarks: number | null;
+    extractedAnswer: string | null;
+    studentWork: string | null;
+    confidence: number | null;
+    marking: unknown;
+    worksheetQuestion?: { position: number | null; metadata?: unknown } | null;
+  }) {
+    const meta =
+      grade.worksheetQuestion?.metadata &&
+      typeof grade.worksheetQuestion.metadata === 'object' &&
+      !Array.isArray(grade.worksheetQuestion.metadata)
+        ? (grade.worksheetQuestion.metadata as Record<string, unknown>)
+        : {};
+    const caption = collectReadyDiagramCaption(meta);
+    const diagramImageUrls = collectDiagramImageUrls(meta);
+    return {
+      questionNumber: grade.questionNumber,
+      prompt: stripDiagramCaptionFromPrompt(grade.prompt, caption),
+      maxMarks: grade.maxMarks,
+      awardedMarks: grade.awardedMarks,
+      extractedAnswer: grade.extractedAnswer,
+      studentWork: grade.studentWork,
+      confidence: grade.confidence,
+      marking: grade.marking,
+      position: grade.worksheetQuestion?.position ?? null,
+      ...(diagramImageUrls.length ? { diagramImageUrls } : {}),
+    };
   }
 
   private async getAccessibleWorksheet(userId: string, classId: string, worksheetId: string) {

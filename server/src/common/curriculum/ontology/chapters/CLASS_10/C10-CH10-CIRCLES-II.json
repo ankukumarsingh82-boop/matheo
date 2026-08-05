@@ -1,0 +1,383 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH10-CIRCLES-II",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Circles",
+  "titleShort": "Circles (Tangents)",
+  "bigIdeaEn": "Tangent ⊥ radius at the point of contact — this single fact unlocks half the problems.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify center, radius, diameter, chord, arc, tangent, and secant.",
+    "Apply the tangent–radius perpendicular theorem and compute tangent lengths.",
+    "Apply the equal-tangents theorem from an external point.",
+    "Construct justified geometric proofs involving circle and tangent theorems.",
+    "Analyze diagrams relating tangents, radii, and chords.",
+    "Apply circle theorems to geometric and real-world situations."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10TRI_SIMILARITY",
+    "CON_C10TRI_PROOFS_APPS",
+    "CON_C10TRI_PYTHAGORAS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH06-TRIANGLES-III"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH06-TRIANGLES-III (proof fluency, Pythagoras for tangent length; CON_C10TRI_SIMILARITY, CON_C10TRI_PROOFS_APPS, CON_C10TRI_PYTHAGORAS). Soft/supporting: Class 9 Circles (C9-CH09-CIRCLES — basic circle language; not yet in Class 10 ontology graph). NCERT lists C9-CH09-CIRCLES as chapter prereq. Within chapter: Fundamentals → Tangents (properties → equal tangents) → Theorems & proofs → Applications. Feeds Areas Related to Circles, Conic Sections, Engineering Graphics.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10CIR_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C10CIR_TANGENTS",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10CIR_THEOREMS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10CIR_APPLICATIONS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10CIR_FUNDAMENTALS",
+    "IND_C10CIR_TANGENTS",
+    "IND_C10CIR_PROOFS",
+    "IND_C10CIR_APPLICATIONS",
+    "IND_C10TRI_PROOF",
+    "IND_C10TRI_VISUALIZATION",
+    "IND_C10TRI_SPATIAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10CIR_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CIR_COMPONENTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CIR_ID_CENTER",
+              "misconceptionCodes": [
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "CIRCLE_COMPONENT_ERROR",
+                "TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_ID_RADIUS_DIAMETER",
+              "misconceptionCodes": [
+                "RADIUS_DIAMETER_CONFUSION",
+                "CIRCLE_COMPONENT_ERROR",
+                "CHORD_DIAMETER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_ID_CHORD_ARC",
+              "misconceptionCodes": [
+                "ARC_CHORD_CONFUSION",
+                "CHORD_DIAMETER_CONFUSION",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10CIR_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_ID_TANGENT",
+              "misconceptionCodes": [
+                "TANGENT_SECANT_CONFUSION",
+                "TANGENT_IDENTIFICATION_ERROR",
+                "TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_ID_SECANT",
+              "misconceptionCodes": [
+                "TANGENT_SECANT_CONFUSION",
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CIR_TANGENTS",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CIR_TANGENT_PROPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CIR_RECOGNIZE_TANGENT",
+              "misconceptionCodes": [
+                "TANGENT_IDENTIFICATION_ERROR",
+                "TANGENT_SECANT_CONFUSION",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_TANGENT_RADIUS_THM",
+              "misconceptionCodes": [
+                "TANGENT_RADIUS_PERPENDICULAR_ERROR",
+                "TANGENT_PROPERTY_ERROR",
+                "PERPENDICULARITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_TANGENT_LENGTH",
+              "misconceptionCodes": [
+                "TANGENT_LENGTH_ERROR",
+                "PYTHAGORAS_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "SQUARE_ROOT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_PERPENDICULAR_REL",
+              "misconceptionCodes": [
+                "PERPENDICULARITY_ERROR",
+                "TANGENT_RADIUS_PERPENDICULAR_ERROR",
+                "GEOMETRIC_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_C10TRI_SPATIAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10CIR_EQUAL_TANGENTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CIR_ID_EXTERNAL_POINT",
+              "misconceptionCodes": [
+                "EXTERNAL_POINT_ERROR",
+                "TANGENT_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_COMPARE_TANGENT_LEN",
+              "misconceptionCodes": [
+                "EQUAL_TANGENT_ERROR",
+                "LENGTH_COMPARISON_ERROR",
+                "PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_SOLVE_TANGENT_LEN",
+              "misconceptionCodes": [
+                "EQUAL_TANGENT_ERROR",
+                "TANGENT_LENGTH_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_JUSTIFY_EQUAL",
+              "misconceptionCodes": [
+                "EQUAL_TANGENT_ERROR",
+                "MISSING_JUSTIFICATION",
+                "PROPERTY_APPLICATION_ERROR",
+                "EXTERNAL_POINT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_TANGENT",
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CIR_THEOREMS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CIR_PROOFS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CIR_APPLY_THEOREMS",
+              "misconceptionCodes": [
+                "THEOREM_SELECTION_ERROR",
+                "TANGENT_PROPERTY_ERROR",
+                "GEOMETRIC_PROPERTY_ERROR",
+                "PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_PROOF_STEPS",
+              "misconceptionCodes": [
+                "GEOMETRIC_PROOF_ERROR",
+                "PROOF_SEQUENCE_ERROR",
+                "LOGICAL_GAP",
+                "INCOMPLETE_PROOF"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_PROOF",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_JUSTIFY_GEO",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "MISUNDERSTAND_PROOF",
+                "CONCLUSION_ERROR",
+                "GEOMETRIC_PROOF_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_ANALYZE_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "FIGURE_INTERPRETATION_ERROR",
+                "TANGENT_IDENTIFICATION_ERROR",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRI_VISUALIZATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10CIR_APPLICATIONS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10CIR_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10CIR_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "EXTERNAL_POINT_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10CIR_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_DIAGRAM_ANALYSIS",
+              "misconceptionCodes": [
+                "FIGURE_INTERPRETATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_GEO_REASON",
+              "misconceptionCodes": [
+                "THEOREM_SELECTION_ERROR",
+                "PROPERTY_APPLICATION_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR",
+                "CONCLUSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10CIR_INTERPRET",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10CIR_REASONING",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 10: tangent as line meeting circle at one point; tangent ⊥ radius at point of contact; number of tangents from a point; tangents from an external point are equal; related proofs and length problems.",
+    "conceptOwnership": "Class 10 owns CON_C10CIR_*. Distinct from Class 9 C9-CH09-CIRCLES (not yet ingested). Does not claim Class 11/12 conic circle-equation concepts.",
+    "misconceptionPolicy": "REUSED: DIAGRAM_INTERPRETATION_ERROR, FIGURE_INTERPRETATION_ERROR (FIGURE_ANALYSIS_ERROR alias), MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), ANSWER_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR (CONTEXT_REASONING_ERROR), GEOMETRIC_PROOF_ERROR (PROOF_ERROR), THEOREM_SELECTION_ERROR, LOGICAL_GAP (LOGICAL_REASONING_ERROR), MISSING_JUSTIFICATION (JUSTIFICATION_ERROR), INCOMPLETE_PROOF, MISUNDERSTAND_PROOF, CONCLUSION_ERROR, GEOMETRIC_INTERPRETATION_ERROR, FORMULA_APPLICATION_ERROR, PYTHAGORAS_ERROR, ARITHMETIC_ERROR, SQUARE_ROOT_ERROR, SIGN_ERROR. Freed PROPERTY_APPLICATION_ERROR from INEQUALITY_TRANSFORMATION_ERROR soft alias and minted as geometry code. NEW: CIRCLE_PART_IDENTIFICATION_ERROR, CIRCLE_COMPONENT_ERROR, RADIUS_DIAMETER_CONFUSION, CHORD_DIAMETER_CONFUSION, ARC_CHORD_CONFUSION, TANGENT_SECANT_CONFUSION, TERMINOLOGY_ERROR, TANGENT_PROPERTY_ERROR, TANGENT_RADIUS_PERPENDICULAR_ERROR, TANGENT_IDENTIFICATION_ERROR, TANGENT_LENGTH_ERROR, PERPENDICULARITY_ERROR, GEOMETRIC_PROPERTY_ERROR, PROPERTY_APPLICATION_ERROR, EQUAL_TANGENT_ERROR, EXTERNAL_POINT_ERROR, LENGTH_COMPARISON_ERROR, PROOF_SEQUENCE_ERROR.",
+    "codeReuse": "Strengths: new STR_C10CIR_*; reused STR_LOGICAL_PROOF, STR_MATH_RIGOR, STR_C10TRI_DIAGRAM/VISUALIZATION/SPATIAL, STR_INEQ_MODELING, STR_STRONG_ALGEBRA. Indicators: new IND_C10CIR_*; reused IND_C10TRI_PROOF/VISUALIZATION/SPATIAL with crossChapter.",
+    "chapterCodeAlignment": "C10-CH10-CIRCLES-II matches ncert-chapters.ts (not C10-CH10-CIRCLES)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 5,
+    "skills": 21,
+    "uniqueMisconceptionRefs": 36,
+    "uniqueStrengthRefs": 10,
+    "indicators": 7
+  }
+}

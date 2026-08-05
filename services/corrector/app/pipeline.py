@@ -10,7 +10,6 @@ from app.answer_extractor import extract_answers
 from app.answer_slicer import build_slice_hints, slice_answer_sheet
 from app.concurrency_limits import clamp_int
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
-from app.fidelity_guard import apply_fidelity_guard
 from app.ocr import ocr_files, question_stems_for_ocr
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
@@ -59,14 +58,17 @@ async def _extract_answers(
         cleaned,
         questions,
         slice_hints=build_slice_hints(slices),
+        answer_slices=slices,
     )
     logger.info("extract stage: coverage check (%s items)", len(answers_result.items))
     items, retried = await ensure_coverage(answers_result.items, cleaned, questions)
     logger.info("extract stage: grounding merge (retried=%s)", retried)
     merged, grounding_failures = apply_grounding_and_merge(items, slices, cleaned, questions)
-    logger.info("extract stage: fidelity guard (grounding_failures=%s)", grounding_failures)
-    merged, fidelity_telemetry = apply_fidelity_guard(merged, slices, cleaned, questions)
-    logger.info("extract stage: complete (%s merged items)", len(merged))
+    logger.info(
+        "extract stage: complete (grounding_failures=%s, items=%s)",
+        grounding_failures,
+        len(merged),
+    )
 
     keys = [normalize_question_number(q.questionNumber) for q in questions]
     covered = sum(1 for key in keys if slices.get(key, "").strip())
@@ -74,7 +76,6 @@ async def _extract_answers(
         "extractionPath": "llm_retry" if retried else "llm",
         "sliceCoverage": round(covered / len(keys), 3) if keys else 0.0,
         "groundingFailures": grounding_failures,
-        **fidelity_telemetry,
     }
     return merged, slices, telemetry
 

@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH05-LINEAR-INEQ",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Linear Inequalities",
+  "titleShort": "Linear Inequalities",
+  "bigIdeaEn": "Inequalities describe ranges of values; solving them requires the same algebra as equations, plus careful handling of direction when multiplying or dividing by negatives, and clear graphs of solution sets.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand the meaning of linear inequalities.",
+    "Solve linear inequalities in one variable.",
+    "Represent solutions graphically on the number line.",
+    "Solve systems of linear inequalities.",
+    "Represent feasible regions graphically.",
+    "Apply inequalities to real-world optimization problems."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Informal chain: Real numbers → Algebraic expressions → Linear equations → Linear inequalities → systems / linear programming. Standalone chapter even if source CSV mixed entries with other topics.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_INEQ_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_INEQ_SOLVING",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_INEQ_GRAPHICAL",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_INEQ_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_INEQ_SYMBOLS",
+    "IND_INEQ_ALGEBRA",
+    "IND_INEQ_REVERSAL",
+    "IND_INEQ_GRAPH",
+    "IND_INEQ_MODELING",
+    "IND_INEQ_OPTIMIZATION"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_INEQ_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_INEQ_SYMBOLS",
+          "misconceptionCodes": [
+            "MISUNDERSTAND_INEQUALITY_SYMBOL"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_SYMBOLS"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_PROPERTIES",
+          "misconceptionCodes": [
+            "INEQUALITY_TRANSFORMATION_ERROR",
+            "MULTIPLICATION_RULE_ERROR",
+            "NEGATIVE_MULTIPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_REVERSAL",
+            "STR_STRONG_ALGEBRA"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_INEQ_SOLVING",
+      "chapterWeight": 0.35,
+      "skills": [
+        {
+          "skillCode": "SKL_INEQ_SOLVE_SINGLE",
+          "misconceptionCodes": [
+            "LINEAR_INEQUALITY_SOLVING_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "SIGN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_NEGATIVE_RULE",
+          "misconceptionCodes": [
+            "NEGATIVE_MULTIPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_REVERSAL"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_COMPOUND",
+          "misconceptionCodes": [
+            "MISINTERPRET_COMPOUND",
+            "MISUNDERSTAND_INTERSECTION",
+            "MISUNDERSTAND_UNION"
+          ],
+          "strengthCodes": [
+            "STR_SET_OPERATIONS",
+            "STR_INEQ_INTERPRETATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_INTERVAL",
+          "misconceptionCodes": [
+            "INTERVAL_NOTATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INTERVAL_NOTATION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_INEQ_GRAPHICAL",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_INEQ_NUMBER_LINE",
+          "misconceptionCodes": [
+            "NUMBER_LINE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_GRAPH",
+            "STR_INTERVAL_NOTATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_SYSTEMS",
+          "misconceptionCodes": [
+            "REGION_SELECTION_ERROR",
+            "GRAPH_SCALING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_GRAPH"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_FEASIBLE",
+          "misconceptionCodes": [
+            "FEASIBLE_REGION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FEASIBLE_REGION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_INEQ_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_INEQ_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_OPTIMIZATION",
+          "misconceptionCodes": [
+            "CONSTRAINT_ERROR",
+            "FEASIBLE_REGION_ERROR",
+            "OBJECTIVE_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_FEASIBLE_REGION",
+            "STR_INEQ_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_INEQ_CONTEXT",
+          "misconceptionCodes": [
+            "CONTEXT_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_INTERPRETATION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "extractionRule": "Standalone curriculum chapter even if CSV mixed linear-inequality items with other topics.",
+    "observedFromCsv": "MISUNDERSTAND_INEQUALITY_SYMBOL, LINEAR_INEQUALITY_SOLVING_ERROR marked observed; extended with canonical buckets (e.g. NEGATIVE_MULTIPLICATION_ERROR, INTERVAL_NOTATION_ERROR, FEASIBLE_REGION_ERROR).",
+    "codeReuse": "SIGN_ERROR; INEQUALITY_TRANSFORMATION_ERROR (properties); ALGEBRAIC_SIMPLIFICATION_ERROR (covers ALGEBRAIC_MANIPULATION_ERROR / distribution slips); MISUNDERSTAND_INTERSECTION / MISUNDERSTAND_UNION for compound and/or; GRAPH_SCALING_ERROR; VARIABLE_INTERPRETATION_ERROR. FAIL_TO_REVERSE_SIGN / WRONG_DIRECTION / NEGATIVE_DIVISION_ERROR → NEGATIVE_MULTIPLICATION_ERROR; BRACKET_ERROR / OPEN_CLOSED_INTERVAL_CONFUSION → INTERVAL_NOTATION_ERROR; OPEN_CIRCLE_ERROR / SHADE_WRONG_DIRECTION → NUMBER_LINE_ERROR; WRONG_HALF_PLANE → REGION_SELECTION_ERROR (GRAPH_PLOTTING_ERROR is now a primary code for plotting lines, owned by C10-CH03); BOUNDARY_CONFUSION / INTERSECTION_REGION_ERROR → FEASIBLE_REGION_ERROR; CONFUSE_LESS_GREATER / WRONG_INEQUALITY_SIGN / REVERSE_COMPARISON → MISUNDERSTAND_INEQUALITY_SYMBOL.",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH05-LINEAR-INEQ in ncert-chapters.ts.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 20,
+    "uniqueStrengthRefs": 10,
+    "indicators": 6
+  }
+}

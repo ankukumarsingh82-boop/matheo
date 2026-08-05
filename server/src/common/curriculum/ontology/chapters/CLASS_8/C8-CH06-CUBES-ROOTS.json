@@ -1,0 +1,572 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH06-CUBES-ROOTS",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Tales by Dots and Lines",
+  "titleShort": "Dots & Lines",
+  "bigIdeaEn": "Points and lines are the alphabet of plane geometry — name them, relate them, and reason from diagrams.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 40,
+  "learningObjectives": [
+    "Identify points, lines, segments, and rays; use correct notation.",
+    "Classify parallel, perpendicular, and intersecting lines.",
+    "Interpret diagrams and justify geometric observations.",
+    "Solve contextual geometry problems with verification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Soft prior: C7-CH05-LINES-ANGLES. Soft future: C9-CH06-LINES-ANGLES-II, C9-CH03-COORDINATE-GEOM, C8-CH13-GRAPHS. Classic NCERT CH06 is Cubes and Cube Roots — display title differs. Did NOT reuse PARALLEL_LINE_CONFUSION (linear systems), PERPENDICULARITY_ERROR / PROPERTY_APPLICATION_ERROR (circle tangents), SPATIAL_VISUALIZATION_ERROR / GEOMETRIC_REASONING_ERROR (3D), GEOMETRIC_MODEL_ERROR (AOI), set INTERSECTION / CURVE_INTERSECTION, function NOTATION_ERROR, elevation ANGLE_IDENTIFICATION_ERROR, or coordinate GEOMETRIC_INTERPRETATION_ERROR. Reused DIAGRAM_INTERPRETATION_ERROR and PARALLEL_LINE_IDENTIFICATION_ERROR (geometry parallel ID). Minted plane-native PERPENDICULAR_LINE_ERROR, LINE_INTERSECTION_ERROR, PLANE_SPATIAL_REASONING_ERROR, PLANE_GEOMETRIC_REASONING_ERROR, PLANE_GEOMETRIC_MODEL_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8GEO_BASICS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8GEO_LINES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8GEO_REASON",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8GEO_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8GEO_BASIC",
+    "IND_C8GEO_REL",
+    "IND_C8GEO_DIAGRAM",
+    "IND_C8GEO_SPATIAL",
+    "IND_C8GEO_LOGIC",
+    "IND_C8GEO_SOLVE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8GEO_BASICS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO_OBJECTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_POINT",
+              "misconceptionCodes": [
+                "POINT_IDENTIFICATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "GEOMETRIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SPATIAL",
+                "STR_C8GEO_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_LINE",
+              "misconceptionCodes": [
+                "LINE_SEGMENT_CONFUSION",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "GEOMETRIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_VISUAL",
+                "STR_C8GEO_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_SEGMENT",
+              "misconceptionCodes": [
+                "LINE_SEGMENT_CONFUSION",
+                "RAY_IDENTIFICATION_ERROR",
+                "POINT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_VISUAL",
+                "STR_C8GEO_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_RAY",
+              "misconceptionCodes": [
+                "RAY_IDENTIFICATION_ERROR",
+                "LINE_SEGMENT_CONFUSION",
+                "GEOMETRIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_VISUAL",
+                "STR_C8GEO_SPATIAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO_NOTATION",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_NOTATION",
+              "misconceptionCodes": [
+                "GEOMETRIC_NOTATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "LINE_SEGMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_COMM",
+                "STR_C8GEO_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_DIAGRAM_READ",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "POINT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_DIAGRAM",
+                "STR_C8GEO_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_DESCRIBE",
+              "misconceptionCodes": [
+                "LINE_RELATIONSHIP_ERROR",
+                "GEOMETRIC_NOTATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_COMM",
+                "STR_C8GEO_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_OBJECTS_COMM",
+              "misconceptionCodes": [
+                "GEOMETRIC_NOTATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_COMM",
+                "STR_C8GEO_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO_LINES",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO_REL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_PARALLEL",
+              "misconceptionCodes": [
+                "PARALLEL_LINE_IDENTIFICATION_ERROR",
+                "LINE_RELATIONSHIP_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_DIAGRAM",
+                "STR_C8GEO_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_PERP",
+              "misconceptionCodes": [
+                "PERPENDICULAR_LINE_ERROR",
+                "LINE_RELATIONSHIP_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_DIAGRAM",
+                "STR_C8GEO_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_INTERSECT",
+              "misconceptionCodes": [
+                "LINE_INTERSECTION_ERROR",
+                "LINE_RELATIONSHIP_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SPATIAL",
+                "STR_C8GEO_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_CLASSIFY",
+              "misconceptionCodes": [
+                "LINE_RELATIONSHIP_ERROR",
+                "PERPENDICULAR_LINE_ERROR",
+                "PARALLEL_LINE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_CRITICAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO_PROPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_ANGLE_AWARE",
+              "misconceptionCodes": [
+                "PERPENDICULAR_LINE_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "LINE_PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_VISUAL",
+                "STR_C8GEO_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_PROP_ID",
+              "misconceptionCodes": [
+                "LINE_PROPERTY_APPLICATION_ERROR",
+                "LINE_RELATIONSHIP_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_PROP_APPLY",
+              "misconceptionCodes": [
+                "LINE_PROPERTY_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_REL_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "LINE_RELATIONSHIP_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_DIAGRAM",
+                "STR_C8GEO_CRITICAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO_REASON",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO_DIAGRAM",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_DIAGRAM_REASON",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_SPATIAL",
+              "misconceptionCodes": [
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "LINE_INTERSECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SPATIAL",
+                "STR_C8GEO_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_PATTERN",
+              "misconceptionCodes": [
+                "GEOMETRIC_PATTERN_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_VISUAL",
+                "STR_C8GEO_CRITICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_OBSERVE",
+              "misconceptionCodes": [
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "PLANE_SPATIAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_DIAGRAM",
+                "STR_C8GEO_CRITICAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_DEDUCE",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_CRITICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_CLASSIFY_OBJ",
+              "misconceptionCodes": [
+                "LINE_RELATIONSHIP_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "GEOMETRIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_INFER",
+              "misconceptionCodes": [
+                "LOGICAL_INFERENCE_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_LOGIC",
+                "STR_C8GEO_CRITICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_JUSTIFY_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "GEOMETRIC_NOTATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_COMM",
+                "STR_C8GEO_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8GEO_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8GEO_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_MODEL",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "LINE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_MODEL",
+                "STR_C8GEO_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "PLANE_GEOMETRIC_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_MODEL",
+                "STR_C8GEO_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SOLVE",
+                "STR_C8GEO_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_DECIDE",
+              "misconceptionCodes": [
+                "LINE_RELATIONSHIP_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_CRITICAL",
+                "STR_C8GEO_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8GEO_VERIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8GEO_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SOLVE",
+                "STR_C8GEO_CRITICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_SOLVE",
+                "STR_C8GEO_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_CRITICAL",
+                "STR_C8GEO_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8GEO_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "GEOMETRIC_NOTATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8GEO_COMM",
+                "STR_C8GEO_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Shapes",
+    "Points",
+    "Lines",
+    "Line Relationships",
+    "Geometric Figures",
+    "Geometric Reasoning",
+    "Coordinate Geometry"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "BASIC_GEOMETRY_CONCEPT_ERROR",
+      "LINE_RELATIONSHIP_ERROR",
+      "PLANE_SPATIAL_REASONING_ERROR",
+      "DIAGRAM_INTERPRETATION_ERROR",
+      "PLANE_GEOMETRIC_MODEL_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR"
+    ],
+    "proceduralErrors": [
+      "GEOMETRIC_NOTATION_ERROR",
+      "LINE_RELATIONSHIP_ERROR",
+      "LINE_PROPERTY_APPLICATION_ERROR",
+      "DIAGRAM_INTERPRETATION_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "LOGICAL_GAP",
+      "MULTI_STEP_REASONING_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "PLANE_SPATIAL_REASONING_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "GEOMETRIC_APPLICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Point",
+      "Line",
+      "Line Segment",
+      "Ray",
+      "Parallel Lines",
+      "Perpendicular Lines",
+      "Intersecting Lines",
+      "Geometric Figure",
+      "Spatial Visualization",
+      "Geometric Reasoning"
+    ],
+    "reusableSkills": [
+      "Spatial Reasoning",
+      "Diagram Interpretation",
+      "Logical Reasoning",
+      "Geometric Visualization",
+      "Mathematical Communication",
+      "Critical Thinking",
+      "Problem Solving",
+      "Geometric Modeling"
+    ],
+    "globalMisconceptionIds": [
+      "M_GEO_001",
+      "M_GEO_002",
+      "M_GEO_003",
+      "M_GEO_004",
+      "M_GEO_005",
+      "M_GEO_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: DIAGRAM_INTERPRETATION_ERROR, PARALLEL_LINE_IDENTIFICATION_ERROR, CONTEXT_INTERPRETATION_ERROR, WORD_PROBLEM_INTERPRETATION_ERROR, STRATEGY_SELECTION_ERROR, MULTI_STEP_REASONING_ERROR, LOGICAL_INFERENCE_ERROR, VERIFICATION_ERROR, LOGICAL_GAP, MISSING_JUSTIFICATION, ARITHMETIC_ERROR. NEW plane stack: POINT_IDENTIFICATION, LINE_SEGMENT_CONFUSION, RAY_IDENTIFICATION, GEOMETRIC_NOTATION, BASIC_GEOMETRY_CONCEPT, PERPENDICULAR_LINE, LINE_INTERSECTION, LINE_RELATIONSHIP, LINE_PROPERTY_APPLICATION, PLANE_SPATIAL_REASONING, GEOMETRIC_PATTERN, GEOMETRIC_OBSERVATION, PLANE_GEOMETRIC_REASONING, PLANE_GEOMETRIC_MODEL, GEOMETRIC_APPLICATION. Global M_GEO_001–006 aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Dataset emphasizes geometric / coordinate-flavored reasoning, line–point relationships, diagrams, and contextual geometry problems; structured concept/misconception annotations sparse — ontology combines reasoning-graph evidence with chapter scope."
+}

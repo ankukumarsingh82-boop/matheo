@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH13-GRAPHS",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Quadrilaterals",
+  "titleShort": "Quadrilaterals",
+  "bigIdeaEn": "Four sides form a family tree — classify by properties, use the 360° angle sum, and let special quads inherit what they share.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Identify and classify quadrilaterals; name parts; justify classifications.",
+    "Apply interior angle sum and angle relationships.",
+    "Use properties of parallelograms, rectangles, squares, rhombuses, trapeziums.",
+    "Solve multi-step diagram problems with verification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8GEO2_PROPS",
+    "CON_C8GEO2_ANGLES",
+    "CON_C8GEO_BASICS",
+    "CON_C8GEO_LINES"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH09-MENSURATION",
+    "C8-CH06-CUBES-ROOTS"
+  ],
+  "prerequisiteNotes": "Builds on Exploring Some Geometric Themes (CH09) and points/lines (CH06). Soft future: C9-CH08-QUADRILATERALS. Note: classic code C8-CH03-QUADRILATERALS already holds Proportional Reasoning – Part 1; this Ganita Prakash Quadrilaterals chapter is stored on C8-CH13-GRAPHS. Classic NCERT CH13 is Graphs — display title differs. Heavy reuse of QUADRILATERAL_CONFUSION, ANGLE_SUM, PLANE_* property stack, DIAGRAM_INTERPRETATION. Minted hierarchy, visual-appearance, parts, rectangle/rhombus/square/parallelogram/trapezium/diagonal property codes.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8QUAD_CLASS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8QUAD_ANGLES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8QUAD_SPECIAL",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8QUAD_APPS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8QUAD_CONCEPT",
+    "IND_C8QUAD_PROC",
+    "IND_C8QUAD_ACCURACY",
+    "IND_C8QUAD_DIAGRAM",
+    "IND_C8QUAD_REASON",
+    "IND_C8QUAD_VERIFY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8QUAD_CLASS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8QUAD_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_ID",
+              "misconceptionCodes": [
+                "SHAPE_IDENTIFICATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR",
+                "QUADRILATERAL_PARTS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_CLASS",
+                "STR_C8QUAD_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_VS_POLY",
+              "misconceptionCodes": [
+                "POLYGON_CLASSIFICATION_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "BASIC_GEOMETRY_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_CLASS",
+                "STR_C8QUAD_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_PARTS",
+              "misconceptionCodes": [
+                "QUADRILATERAL_PARTS_ERROR",
+                "GEOMETRIC_NOTATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_DIAGRAM",
+                "STR_C8QUAD_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_DIAGRAM_READ",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "VISUAL_APPEARANCE_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_DIAGRAM",
+                "STR_C8QUAD_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8QUAD_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_CLASSIFY",
+              "misconceptionCodes": [
+                "QUADRILATERAL_CONFUSION",
+                "INCOMPLETE_PROPERTY_CHECK_ERROR",
+                "VISUAL_APPEARANCE_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_CLASS",
+                "STR_C8QUAD_PROP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_COMPARE",
+              "misconceptionCodes": [
+                "QUADRILATERAL_CONFUSION",
+                "QUADRILATERAL_HIERARCHY_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_HIERARCHY",
+              "misconceptionCodes": [
+                "QUADRILATERAL_HIERARCHY_ERROR",
+                "RHOMBUS_PROPERTY_ERROR",
+                "RECTANGLE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_JUSTIFY_CLASS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "INCOMPLETE_PROPERTY_CHECK_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_COMM",
+                "STR_C8QUAD_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8QUAD_ANGLES",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8QUAD_ANGLE_SUM",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_SUM",
+              "misconceptionCodes": [
+                "ANGLE_SUM_ERROR",
+                "ANGLE_CALCULATION_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_ANGLE",
+                "STR_C8QUAD_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_UNKNOWN",
+              "misconceptionCodes": [
+                "ANGLE_SUM_ERROR",
+                "ANGLE_CALCULATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_ANGLE",
+                "STR_C8QUAD_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_ALG",
+              "misconceptionCodes": [
+                "ANGLE_CALCULATION_ERROR",
+                "ANGLE_REASONING_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_ACCURACY",
+                "STR_C8QUAD_ANGLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_CALC",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ANGLE_CALCULATION_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_ACCURACY",
+                "STR_C8QUAD_VERIFY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8QUAD_ANGLE_REL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_ADJ_OPP",
+              "misconceptionCodes": [
+                "ANGLE_RELATIONSHIP_ERROR",
+                "PARALLELOGRAM_SIDE_ANGLE_ERROR",
+                "ANGLE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_ANGLE",
+                "STR_C8QUAD_PROP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "ANGLE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_DIAGRAM",
+                "STR_C8QUAD_ANGLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "ANGLE_SUM_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_VERIFY",
+                "STR_C8QUAD_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_ANGLE_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "ANGLE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_COMM",
+                "STR_C8QUAD_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8QUAD_SPECIAL",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8QUAD_PARA_RECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_PARA",
+              "misconceptionCodes": [
+                "PARALLELOGRAM_SIDE_ANGLE_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "QUADRILATERAL_DIAGONAL_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_RECT",
+              "misconceptionCodes": [
+                "RECTANGLE_PROPERTY_ERROR",
+                "QUADRILATERAL_HIERARCHY_ERROR",
+                "QUADRILATERAL_DIAGONAL_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_PROP_ID",
+              "misconceptionCodes": [
+                "PLANE_PROPERTY_IDENTIFICATION_ERROR",
+                "INCOMPLETE_PROPERTY_CHECK_ERROR",
+                "QUADRILATERAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_PROP_SELECT",
+              "misconceptionCodes": [
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8QUAD_RHOMB_SQ_TRAP",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_RHOMBUS",
+              "misconceptionCodes": [
+                "RHOMBUS_PROPERTY_ERROR",
+                "SQUARE_PROPERTY_ERROR",
+                "QUADRILATERAL_DIAGONAL_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_SQUARE",
+              "misconceptionCodes": [
+                "SQUARE_PROPERTY_ERROR",
+                "QUADRILATERAL_HIERARCHY_ERROR",
+                "RHOMBUS_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_TRAP",
+              "misconceptionCodes": [
+                "TRAPEZIUM_CLASSIFICATION_ERROR",
+                "QUADRILATERAL_CONFUSION",
+                "INCOMPLETE_PROPERTY_CHECK_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_CLASS",
+                "STR_C8QUAD_PROP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_DIAG_PROP",
+              "misconceptionCodes": [
+                "QUADRILATERAL_DIAGONAL_PROPERTY_ERROR",
+                "PLANE_GEOMETRIC_PROPERTY_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_PROP",
+                "STR_C8QUAD_DIAGRAM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8QUAD_APPS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8QUAD_SOLVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_REASON",
+                "STR_C8QUAD_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR",
+                "GEOMETRIC_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_REASON",
+                "STR_C8QUAD_PROP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_DIAGRAM_APP",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "VISUAL_APPEARANCE_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_DIAGRAM",
+                "STR_C8QUAD_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_REASON",
+                "STR_C8QUAD_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8QUAD_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8QUAD_ARGUMENT",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_REASON",
+                "STR_C8QUAD_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "INCOMPLETE_PROPERTY_CHECK_ERROR",
+                "ANGLE_SUM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_VERIFY",
+                "STR_C8QUAD_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_EVAL",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "PLANE_PROPERTY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_REASON",
+                "STR_C8QUAD_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8QUAD_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "GEOMETRIC_NOTATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8QUAD_COMM",
+                "STR_C8QUAD_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Basic Geometry",
+    "Lines & Angles",
+    "Polygons",
+    "Quadrilaterals",
+    "Classification",
+    "Interior Angle Sum",
+    "Special Properties",
+    "Unknown Angle Problems",
+    "Diagram Interpretation",
+    "Geometric Reasoning",
+    "Multi-step Applications"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "QUADRILATERAL_CONFUSION",
+      "QUADRILATERAL_HIERARCHY_ERROR",
+      "PLANE_GEOMETRIC_PROPERTY_ERROR",
+      "ANGLE_SUM_ERROR",
+      "QUADRILATERAL_DIAGONAL_PROPERTY_ERROR",
+      "VISUAL_APPEARANCE_CLASSIFICATION_ERROR"
+    ],
+    "proceduralErrors": [
+      "ANGLE_SUM_ERROR",
+      "PLANE_PROPERTY_APPLICATION_ERROR",
+      "ANGLE_CALCULATION_ERROR",
+      "DIAGRAM_INTERPRETATION_ERROR",
+      "ARITHMETIC_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "QUADRILATERAL_HIERARCHY_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "LOGICAL_GAP",
+      "MULTI_STEP_REASONING_ERROR",
+      "VISUAL_APPEARANCE_CLASSIFICATION_ERROR",
+      "INCOMPLETE_PROPERTY_CHECK_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Polygon",
+      "Quadrilateral",
+      "Interior Angle Sum",
+      "Parallelogram",
+      "Rectangle",
+      "Square",
+      "Rhombus",
+      "Trapezium",
+      "Diagonal",
+      "Angle Relationship",
+      "Geometric Reasoning",
+      "Application Problem"
+    ],
+    "reusableSkills": [
+      "Identify Quadrilaterals",
+      "Classify Shapes",
+      "Calculate Unknown Angles",
+      "Apply Interior Angle Sum",
+      "Recognize Properties",
+      "Interpret Diagrams",
+      "Compare Quadrilaterals",
+      "Logical Deduction",
+      "Problem Solving",
+      "Verification",
+      "Mathematical Communication",
+      "Visualization"
+    ],
+    "globalMisconceptionIds": [
+      "M_QUAD_001",
+      "M_QUAD_002",
+      "M_QUAD_003",
+      "M_QUAD_004",
+      "M_QUAD_005",
+      "M_QUAD_006",
+      "M_ANGLE_001",
+      "M_ANGLE_002",
+      "M_ANGLE_003",
+      "M_ANGLE_004",
+      "M_ANGLE_005",
+      "M_ANGLE_006",
+      "M_PROP_001",
+      "M_PROP_002",
+      "M_PROP_003",
+      "M_PROP_004",
+      "M_PROP_005",
+      "M_PROP_006",
+      "M_APP_001",
+      "M_APP_002",
+      "M_APP_003",
+      "M_APP_004",
+      "M_APP_005",
+      "M_APP_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED from CH09/CH06: QUADRILATERAL_CONFUSION, SHAPE_IDENTIFICATION, POLYGON_CLASSIFICATION, PLANE_GEOMETRIC_PROPERTY/IDENTIFICATION/APPLICATION, ANGLE_SUM/RELATIONSHIP/CALCULATION/REASONING, DIAGRAM_INTERPRETATION, GEOMETRIC_OBSERVATION, PLANE_GEOMETRIC/SPATIAL_REASONING, GEOMETRIC_APPLICATION, MULTI_STEP_REASONING, VERIFICATION, ARITHMETIC, STRATEGY, LOGICAL_GAP/INFERENCE, MISSING_JUSTIFICATION, WORD/CONTEXT/MODEL, GEOMETRIC_NOTATION, BASIC_GEOMETRY. NEW: QUADRILATERAL_HIERARCHY, VISUAL_APPEARANCE_CLASSIFICATION, QUADRILATERAL_PARTS, RECTANGLE/RHOMBUS/SQUARE_PROPERTY, PARALLELOGRAM_SIDE_ANGLE, TRAPEZIUM_CLASSIFICATION, QUADRILATERAL_DIAGONAL_PROPERTY, INCOMPLETE_PROPERTY_CHECK. Global M_QUAD/ANGLE/PROP/APP IDs aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash Quadrilaterals with RS/RD Understanding Quadrilaterals; classification, angle sum, special properties, diagram reasoning.",
+  "ganitaPrakash": {
+    "book": "Ganita Prakash",
+    "part": 1,
+    "chapterTitle": "Quadrilaterals"
+  }
+}

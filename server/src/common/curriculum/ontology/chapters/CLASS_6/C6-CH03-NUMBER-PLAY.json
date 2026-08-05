@@ -1,0 +1,710 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH03-NUMBER-PLAY",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Number Play",
+  "titleShort": "Number Play",
+  "bigIdeaEn": "Numbers encode relationships, structure, and algorithms — explore puzzles to build number sense, pattern discovery, and investigative reasoning.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 3: Number Play"
+    ],
+    "emphasis": [
+      "Taller-neighbour / relational encoding",
+      "Supercells (local maxima)",
+      "Number-line patterns",
+      "Playing with digits & digit sums",
+      "Palindromes, reverse-and-add, Kaprekar",
+      "Clock/calendar cycles",
+      "Mental mathematics & estimation",
+      "Collatz exploration",
+      "Operations as pattern systems"
+    ]
+  },
+  "learningObjectives": [
+    "Interpret numbers as local relationships; build and verify neighbour arrangements; identify supercells.",
+    "Use number lines and digit structure (place value, digit sums) to discover numerical patterns.",
+    "Execute iterative digit algorithms (palindromes, reverse-and-add, Kaprekar, Collatz) and observe invariants.",
+    "Apply cyclic reasoning, mental strategies, estimation, and operation patterns; communicate investigations."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PAT_THINK",
+    "CON_C6PAT_NUM"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH01-PATTERNS"
+  ],
+  "prerequisiteNotes": "Ganita Prakash Grade 6 Ch 3 Number Play (C6-CH03-NUMBER-PLAY). Soft prereq: C6-CH01-PATTERNS. Distinct from C8-CH14-NUMBER-PLAY (divisibility/primes). Nested weights: Relational/supercells 25%; Representation & digits 25%; Algorithmic play 30%; Mental/cyclic/estimation 20%. Codes CON_C6PLAY_*. Heavy reuse: LOCAL_VS_GLOBAL, PLACE_VALUE, NUMBER_LINE, NUMBER_PROPERTY/PATTERN/SENSE, pattern/generalization/overextension, OBSERVATION_PROOF, RECURSIVE_SEQUENCE, ESTIMATION, STRATEGY, ARITHMETIC, SIGN_ERROR M0103, VERIFICATION, JUSTIFICATION. Minted NR/SC/NL/DG/DS/PAL/ALG/KAP/COL/CLK/MM/EST/OP stacks. Did NOT reuse C8PLAY concept codes, AREA_ESTIMATION, PYTHAGORAS_DISTANCE_ESTIMATION, PARAMETER_ESTIMATION, CONVERGENCE (series), EVEN_ODD_SYMMETRY (integrals), HCF_ALGORITHM, LPP constraints, or probability COUNTING.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C6PLAY_REL",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C6PLAY_REP",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C6PLAY_ALG",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C6PLAY_FLEX",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6PLAY_REL",
+    "IND_C6PLAY_SUPER",
+    "IND_C6PLAY_REP",
+    "IND_C6PLAY_ALG",
+    "IND_C6PLAY_FLEX",
+    "IND_C6PLAY_INV"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6PLAY_REL",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PLAY_REL",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_REL_MEAN",
+              "misconceptionCodes": [
+                "RELATION_AS_QUANTITY_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REL",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_ADJ",
+              "misconceptionCodes": [
+                "GLOBAL_NEIGHBOUR_COUNT_ERROR",
+                "BOUNDARY_NEIGHBOUR_ERROR",
+                "NEIGHBOUR_OMISSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REL",
+                "STR_C6PLAY_GRID"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_BUILD",
+              "misconceptionCodes": [
+                "ARRANGEMENT_VERIFICATION_ERROR",
+                "LOGICAL_GAP",
+                "UNIQUE_ARRANGEMENT_ASSUMPTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REL",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_IMPOSS",
+              "misconceptionCodes": [
+                "INVALID_ARRANGEMENT_ASSUMPTION_ERROR",
+                "ARRANGEMENT_VERIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REL",
+                "STR_C6PLAY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PLAY_SUPER",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_LOCAL_MAX",
+              "misconceptionCodes": [
+                "GLOBAL_MAX_AS_LOCAL_ERROR",
+                "NEIGHBOUR_OMISSION_ERROR",
+                "DIAGONAL_NEIGHBOUR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_GRID",
+                "STR_C6PLAY_REL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_NBR_SET",
+              "misconceptionCodes": [
+                "BOUNDARY_NEIGHBOUR_ERROR",
+                "GRID_NEIGHBOURHOOD_CONFUSION",
+                "DIAGONAL_NEIGHBOUR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_GRID",
+                "STR_C6PLAY_REL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_GRID_OPT",
+              "misconceptionCodes": [
+                "SUPERCELL_OPTIMIZATION_ERROR",
+                "GLOBAL_MAX_AS_LOCAL_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_GRID",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_GRID_JUST",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "SUPERCELL_OPTIMIZATION_ERROR",
+                "NEIGHBOUR_OMISSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REASON",
+                "STR_C6PLAY_GRID"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PLAY_REP",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PLAY_NLINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_POS",
+              "misconceptionCodes": [
+                "NUMBER_LINE_ERROR",
+                "NUMBER_LINE_INTERVAL_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REP",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_DIST",
+              "misconceptionCodes": [
+                "NUMBER_LINE_INTERVAL_ERROR",
+                "NUMBER_LINE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REP",
+                "STR_C6PLAY_FLEX"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_MISS",
+              "misconceptionCodes": [
+                "NUMBER_LINE_INTERVAL_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "NUMBER_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REP",
+                "STR_C6PLAY_DIGIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_NL_PAT",
+              "misconceptionCodes": [
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_OVEREXTENSION_ERROR",
+                "NUMBER_LINE_INTERVAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REP",
+                "STR_C6PLAY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PLAY_DIGIT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_PLACE",
+              "misconceptionCodes": [
+                "PLACE_VALUE_ERROR",
+                "DIGIT_NUMBER_CONFUSION",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REP",
+                "STR_C6PLAY_DIGIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_REARR",
+              "misconceptionCodes": [
+                "DIGIT_NUMBER_CONFUSION",
+                "PLACE_VALUE_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_DIGIT",
+                "STR_C6PLAY_REP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_DSUM",
+              "misconceptionCodes": [
+                "DIGIT_SUM_PROCEDURE_ERROR",
+                "ARITHMETIC_ERROR",
+                "DIGIT_NUMBER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_DIGIT",
+                "STR_C6PLAY_ALG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_DINVAR",
+              "misconceptionCodes": [
+                "DIGIT_SUM_PROCEDURE_ERROR",
+                "PATTERN_GENERALIZATION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_DIGIT",
+                "STR_C6PLAY_INV"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PLAY_ALG",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PLAY_PAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_PAL_ID",
+              "misconceptionCodes": [
+                "PALINDROME_IDENTIFICATION_ERROR",
+                "DIGIT_NUMBER_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_DIGIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_PAL_MAKE",
+              "misconceptionCodes": [
+                "PALINDROME_IDENTIFICATION_ERROR",
+                "PLACE_VALUE_ERROR",
+                "DIGIT_NUMBER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_REP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_REVADD",
+              "misconceptionCodes": [
+                "REVERSE_ADD_ALGORITHM_ERROR",
+                "ARITHMETIC_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_DIGIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_REV_PAT",
+              "misconceptionCodes": [
+                "REVERSE_ADD_ALGORITHM_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR",
+                "PATTERN_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_INV"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PLAY_INV",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_KAP",
+              "misconceptionCodes": [
+                "KAPREKAR_PROCESS_ERROR",
+                "DIGIT_NUMBER_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_DIGIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_KAP_INV",
+              "misconceptionCodes": [
+                "KAPREKAR_PROCESS_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "PATTERN_GENERALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_INV",
+                "STR_C6PLAY_ALG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_COL",
+              "misconceptionCodes": [
+                "COLLATZ_PARITY_RULE_ERROR",
+                "NUMBER_PROPERTY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_ALG",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_COL_SEQ",
+              "misconceptionCodes": [
+                "COLLATZ_PARITY_RULE_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "RECURSIVE_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_INV",
+                "STR_C6PLAY_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PLAY_FLEX",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PLAY_CYCLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_CYCLE",
+              "misconceptionCodes": [
+                "CLOCK_LINEAR_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "NUMBER_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_PRED",
+              "misconceptionCodes": [
+                "CLOCK_LINEAR_ERROR",
+                "ARITHMETIC_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_INV"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_MENTAL",
+              "misconceptionCodes": [
+                "MENTAL_STRATEGY_NEGLECT_ERROR",
+                "ARITHMETIC_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_REP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_STRAT",
+              "misconceptionCodes": [
+                "MENTAL_STRATEGY_NEGLECT_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PLAY_EST",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PLAY_EST",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "ESTIMATION_EXACTNESS_CONFUSION",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_UNREAS",
+              "misconceptionCodes": [
+                "ESTIMATION_EXACTNESS_CONFUSION",
+                "VERIFICATION_ERROR",
+                "ESTIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_OP_PAT",
+              "misconceptionCodes": [
+                "OPERATION_AS_ISOLATED_PROCEDURE_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "NUMBER_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_FLEX",
+                "STR_C6PLAY_INV"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PLAY_GEN",
+              "misconceptionCodes": [
+                "GENERALIZATION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "PATTERN_OVEREXTENSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PLAY_REASON",
+                "STR_C6PLAY_INV"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Relationship Reasoning",
+    "Neighbour Comparison",
+    "Supercells / Local Maxima",
+    "Number Representation",
+    "Number Line",
+    "Digit Structure",
+    "Digit Algorithms",
+    "Palindrome / Reverse-and-Add",
+    "Kaprekar / Collatz",
+    "Cyclic & Mental Reasoning",
+    "Estimation & Operation Patterns",
+    "Mathematical Investigation"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "RELATION_AS_QUANTITY_ERROR",
+      "GLOBAL_MAX_AS_LOCAL_ERROR",
+      "DIGIT_NUMBER_CONFUSION",
+      "PALINDROME_IDENTIFICATION_ERROR",
+      "CLOCK_LINEAR_ERROR",
+      "OBSERVATION_PROOF_CONFUSION",
+      "ESTIMATION_EXACTNESS_CONFUSION",
+      "OPERATION_AS_ISOLATED_PROCEDURE_ERROR"
+    ],
+    "proceduralErrors": [
+      "GLOBAL_NEIGHBOUR_COUNT_ERROR",
+      "NEIGHBOUR_OMISSION_ERROR",
+      "DIGIT_SUM_PROCEDURE_ERROR",
+      "REVERSE_ADD_ALGORITHM_ERROR",
+      "KAPREKAR_PROCESS_ERROR",
+      "COLLATZ_PARITY_RULE_ERROR",
+      "NUMBER_LINE_INTERVAL_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "INVALID_ARRANGEMENT_ASSUMPTION_ERROR",
+      "SUPERCELL_OPTIMIZATION_ERROR",
+      "MENTAL_STRATEGY_NEGLECT_ERROR",
+      "PATTERN_GENERALIZATION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "VERIFICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Relationship Reasoning",
+      "Neighbour Comparison",
+      "Constraint Satisfaction",
+      "Local Maximum / Supercell",
+      "Number Line",
+      "Place Value",
+      "Digit Sum",
+      "Palindrome",
+      "Recursive Algorithms",
+      "Kaprekar Invariant",
+      "Collatz Exploration",
+      "Cyclic Reasoning",
+      "Mental Computation",
+      "Estimation",
+      "Mathematical Investigation"
+    ],
+    "reusableSkills": [
+      "Local Comparison",
+      "Constraint Satisfaction",
+      "Grid Analysis",
+      "Number Line Interpretation",
+      "Place Value Analysis",
+      "Digit Manipulation",
+      "Digit Reversal",
+      "Algorithm Execution",
+      "Recursive Thinking",
+      "Convergence Detection",
+      "Cyclic Reasoning",
+      "Mental Computation",
+      "Estimation",
+      "Pattern Discovery",
+      "Conjecture Formation",
+      "Verification",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "NR001",
+      "NR002",
+      "NR003",
+      "NR004",
+      "NR005",
+      "NR006",
+      "NR007",
+      "NR008",
+      "SC001",
+      "SC002",
+      "SC003",
+      "SC004",
+      "SC005",
+      "SC006",
+      "SC007",
+      "SC008",
+      "NL001",
+      "NL002",
+      "NL003",
+      "NL004",
+      "NL005",
+      "NL006",
+      "NL007",
+      "NL008",
+      "DG001",
+      "DG002",
+      "DG003",
+      "DG004",
+      "DG005",
+      "DG006",
+      "DG007",
+      "DG008",
+      "DS001",
+      "DS002",
+      "DS003",
+      "DS004",
+      "DS005",
+      "DS006",
+      "DS007",
+      "DS008",
+      "PAL001",
+      "PAL002",
+      "PAL003",
+      "PAL004",
+      "PAL005",
+      "PAL006",
+      "PAL007",
+      "PAL008",
+      "ALG001",
+      "ALG002",
+      "ALG003",
+      "ALG004",
+      "ALG005",
+      "ALG006",
+      "ALG007",
+      "ALG008",
+      "KAP001",
+      "KAP002",
+      "KAP003",
+      "KAP004",
+      "KAP005",
+      "KAP006",
+      "KAP007",
+      "KAP008",
+      "COL001",
+      "COL002",
+      "COL003",
+      "COL004",
+      "COL005",
+      "COL006",
+      "COL007",
+      "COL008",
+      "CLK001",
+      "CLK002",
+      "CLK003",
+      "CLK004",
+      "CLK005",
+      "CLK006",
+      "CLK007",
+      "CLK008",
+      "MM001",
+      "MM002",
+      "MM003",
+      "MM004",
+      "MM005",
+      "MM006",
+      "MM007",
+      "MM008",
+      "EST001",
+      "EST002",
+      "EST003",
+      "EST004",
+      "EST005",
+      "EST006",
+      "EST007",
+      "EST008",
+      "OP001",
+      "OP002",
+      "OP003",
+      "OP004",
+      "OP005",
+      "OP006",
+      "OP007",
+      "OP008"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: LOCAL_VS_GLOBAL_PATTERN, PLACE_VALUE, NUMBER_LINE, NUMBER_PROPERTY/PATTERN/SENSE, PATTERN_RECOGNITION/GENERALIZATION/OVEREXTENSION, OBSERVATION_PROOF_CONFUSION, GENERALIZATION, RECURSIVE_SEQUENCE, ESTIMATION, STRATEGY_SELECTION, ARITHMETIC, SIGN_ERROR (M0103), VERIFICATION, MISSING_JUSTIFICATION, LOGICAL_GAP, MULTI_STEP, CONTEXT. NEW: RELATION_AS_QUANTITY, GLOBAL_NEIGHBOUR_COUNT, BOUNDARY_NEIGHBOUR, INVALID_ARRANGEMENT_ASSUMPTION, ARRANGEMENT_VERIFICATION, UNIQUE_ARRANGEMENT_ASSUMPTION, GLOBAL_MAX_AS_LOCAL, NEIGHBOUR_OMISSION, DIAGONAL_NEIGHBOUR, GRID_NEIGHBOURHOOD_CONFUSION, SUPERCELL_OPTIMIZATION, NUMBER_LINE_INTERVAL, DIGIT_NUMBER_CONFUSION, DIGIT_SUM_PROCEDURE, PALINDROME_IDENTIFICATION, REVERSE_ADD_ALGORITHM, KAPREKAR_PROCESS, COLLATZ_PARITY_RULE, CLOCK_LINEAR, MENTAL_STRATEGY_NEGLECT, ESTIMATION_EXACTNESS_CONFUSION, OPERATION_AS_ISOLATED_PROCEDURE. Did NOT reuse C8PLAY concepts, AREA/PYTHAGORAS/PARAMETER estimation, series CONVERGENCE, integral EVEN_ODD_SYMMETRY, HCF_ALGORITHM, LPP constraints.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash Grade 6 Ch 3 Number Play (Parts 1–5 cognitive ontology): taller neighbours, supercells, number line, digits/digit sums, palindromes, reverse-and-add, Kaprekar, clock/calendar, mental math, operations-as-patterns, Collatz, estimation. Part 6 production wrap folded into personalizationDesign / knowledgeGraphIntegration."
+}

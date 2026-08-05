@@ -1,0 +1,277 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH02-RELATIONS-FUNCTIONS",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Relations and Functions",
+  "titleShort": "Relations & Functions",
+  "bigIdeaEn": "Relations are sets of ordered pairs; functions are relations where each input has exactly one output — the foundation for graphs, trigonometry, and calculus.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Understand relations and ordered pairs.",
+    "Represent relations in different forms.",
+    "Determine domain, codomain, and range.",
+    "Identify whether a relation is a function.",
+    "Compare and analyze functions.",
+    "Perform operations on functions.",
+    "Solve real-world problems involving functions."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_SET_FUNDAMENTALS",
+    "CON_SET_TYPES_RELATIONS",
+    "CON_SET_OPERATIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-CH01-SETS"
+  ],
+  "prerequisiteNotes": "Sets → Ordered pairs → Relations → Functions. Downstream consumers include graphs, trigonometric functions, calculus, and coordinate geometry.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_RELATIONS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_FUNCTIONS",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_FUNCTION_PROPERTIES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_FUNCTION_OPERATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_UNDERSTANDS_RELATIONS",
+    "IND_FUNCTION_DEFINITION",
+    "IND_DOMAIN_REASONING",
+    "IND_RANGE_REASONING",
+    "IND_GRAPH_REASONING",
+    "IND_FUNCTION_MANIPULATION"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_RELATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_REL_ORDERED_PAIRS",
+          "misconceptionCodes": [
+            "CONFUSE_ORDER_IN_PAIRS",
+            "FORGET_CARTESIAN_PRODUCT",
+            "INVALID_ORDERED_PAIR"
+          ],
+          "strengthCodes": [
+            "STR_ORDERED_PAIR_NOTATION",
+            "STR_SET_NOTATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_REL_CARTESIAN",
+          "misconceptionCodes": [
+            "FORGET_CARTESIAN_PRODUCT",
+            "MISSING_ORDERED_PAIRS",
+            "DUPLICATE_PAIRS",
+            "EXTRA_PAIRS"
+          ],
+          "strengthCodes": [
+            "STR_CARTESIAN_PRODUCT",
+            "STR_ORDERED_PAIR_NOTATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_REL_REPRESENT",
+          "misconceptionCodes": [
+            "MISREPRESENT_RELATION",
+            "GRAPH_REPRESENTATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_RELATION_REASONING",
+            "STR_GRAPH_INTERPRETATION"
+          ]
+        },
+        {
+          "skillCode": "SKL_REL_PROPERTIES",
+          "misconceptionCodes": [
+            "CONFUSE_REFLEXIVE_SYMMETRIC",
+            "FORGET_TRANSITIVE_CHECK",
+            "MISIDENTIFY_REFLEXIVE",
+            "MISIDENTIFY_SYMMETRIC",
+            "MISIDENTIFY_TRANSITIVE",
+            "MISIDENTIFY_EQUIVALENCE"
+          ],
+          "strengthCodes": [
+            "STR_RELATION_REASONING",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_FUNCTIONS",
+      "chapterWeight": 0.35,
+      "skills": [
+        {
+          "skillCode": "SKL_FN_IDENTIFY",
+          "misconceptionCodes": [
+            "FUNCTION_MISINTERPRETATION",
+            "MULTIPLE_OUTPUT_ERROR",
+            "MANY_TO_ONE_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_RECOGNITION"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_DOMAIN_RANGE",
+          "misconceptionCodes": [
+            "DOMAIN_MISIDENTIFICATION",
+            "RANGE_MISIDENTIFICATION",
+            "CODOMAIN_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_DOMAIN_ID",
+            "STR_RANGE_ID"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_EQUAL",
+          "misconceptionCodes": [
+            "DOMAIN_MISIDENTIFICATION",
+            "IGNORE_OUTPUT_COMPARISON",
+            "IGNORE_DOMAIN_RESTRICTION",
+            "SYMBOLIC_EQUIVALENCE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DOMAIN_ID",
+            "STR_FUNCTION_RECOGNITION",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_REPRESENT",
+          "misconceptionCodes": [
+            "GRAPH_REPRESENTATION_ERROR",
+            "NOTATION_ERROR",
+            "ALGEBRAIC_REPRESENTATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_GRAPH_INTERPRETATION",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_FUNCTION_PROPERTIES",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_FN_ONE_ONE",
+          "misconceptionCodes": [
+            "MANY_TO_ONE_CONFUSION",
+            "ONE_TO_ONE_TEST_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_PROPERTIES"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_ONTO",
+          "misconceptionCodes": [
+            "CODOMAIN_CONFUSION",
+            "MISIDENTIFY_ONTO"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_PROPERTIES",
+            "STR_RANGE_ID"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_BIJECTIVE",
+          "misconceptionCodes": [
+            "CONFUSE_ONE_ONE_ONTO",
+            "BIJECTION_IDENTIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_PROPERTIES"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_INVERSE",
+          "misconceptionCodes": [
+            "INVERSE_FUNCTION_ERROR",
+            "DOMAIN_RANGE_SWAP_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_PROPERTIES",
+            "STR_DOMAIN_ID",
+            "STR_RANGE_ID"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_FUNCTION_OPERATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_FN_COMPOSITION",
+          "misconceptionCodes": [
+            "FUNCTION_COMPOSITION_ERROR",
+            "WRONG_SUBSTITUTION",
+            "ORDER_OF_COMPOSITION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_COMPOSITION",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_ALGEBRA",
+          "misconceptionCodes": [
+            "ALGEBRAIC_OPERATION_ERROR",
+            "IGNORE_DOMAIN_RESTRICTION",
+            "DIVISION_DOMAIN_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_ALGEBRA_OF_FUNCTIONS",
+            "STR_DOMAIN_ID"
+          ]
+        },
+        {
+          "skillCode": "SKL_FN_APPLICATIONS",
+          "misconceptionCodes": [
+            "WRONG_FUNCTION_MODEL",
+            "VARIABLE_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FUNCTION_RECOGNITION",
+            "STR_CONDITION_INTERPRETATION"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "csvConsolidation": "Scattered CSV labels (Relations, Functions, Equal Functions, Ordered Pairs) normalized into 4 concepts / 15 skills.",
+    "codeReuse": "DOMAIN_MISIDENTIFICATION, FUNCTION_MISINTERPRETATION reused from prior chapters; WRONG_SUBSTITUTION reused for composition substitution; ALGEBRAIC_SIMPLIFICATION_ERROR reused in algebra of functions. CONFUSE_FUNCTION_DOMAIN → DOMAIN_MISIDENTIFICATION; SWAP_COORDINATES → CONFUSE_ORDER_IN_PAIRS; TABLE_MAPPING_ERROR → MISREPRESENT_RELATION; GRAPH_INTERPRETATION_ERROR → GRAPH_REPRESENTATION_ERROR; RANGE_CODOMAIN_CONFUSION → CODOMAIN_CONFUSION; DOMAIN_RESTRICTION_ERROR → IGNORE_DOMAIN_RESTRICTION; REAL_WORLD_MAPPING_ERROR → WRONG_FUNCTION_MODEL; SUBSTITUTE_WRONG_FUNCTION → WRONG_SUBSTITUTION.",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH02-RELATIONS-FUNCTIONS in ncert-chapters.ts.",
+    "sequenceNote": "Placed after Sets and before Trigonometric Functions in curriculum dependency order (not after Mathematical Induction).",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 15,
+    "uniqueMisconceptionRefs": 39,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

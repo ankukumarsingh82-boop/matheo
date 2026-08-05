@@ -25,7 +25,10 @@ Figures / diagrams / graphs (critical — do NOT describe geometry in prose):
 - For tables: transcribe cell contents as text (markdown table preferred). Do not replace tables with placeholders.
 - Never dump figure geometry (axes, shaded regions, number lines) as option text or stem prose."""
 
-STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = r"""ROLE
+STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = r"""YOUR TRAINING KNOWLEDGE OF CORRECT MATHS IS AN ADVERSARY HERE.
+IGNORE IT. TRANSCRIBE INK ONLY.
+
+ROLE
 
 You are performing high-fidelity OCR of a handwritten CBSE Mathematics answer sheet.
 
@@ -311,7 +314,7 @@ The description must explicitly enumerate, where visible:
 - any text, captions, or labels written inside or beside the figure
 
 Example (good — detailed):
-[DIAGRAM]
+[DIAGRAM q=4]
 A broken polyline made of four connected segments. Point L is at the lower left.
 A segment rises from L up to point M. From M, a segment slopes down to point P.
 From P, a segment rises up to point Q near the top center. From Q, a segment
@@ -321,7 +324,7 @@ are visible.
 [/DIAGRAM]
 
 Example (bad — too vague, do NOT do this):
-[DIAGRAM]
+[DIAGRAM q=4]
 A polyline with some points on it.
 [/DIAGRAM]
 
@@ -346,9 +349,12 @@ entirely.
 
 Use:
 
-[DIAGRAM]
+[DIAGRAM q=N]
 ...
 [/DIAGRAM]
+
+where N is the question number this diagram answers (see QUESTION ATTRIBUTION
+in the TEXT FIELD section).
 
 
 OVERWRITING
@@ -398,33 +404,50 @@ Every block in the text field must be explicitly labeled as either written/
 mathematical content or a diagram description. Never let the two blend together
 or leave the reader to infer which type of content they are reading.
 
-Use:
+QUESTION ATTRIBUTION (critical)
 
-[TEXT]
+You already identify the question number for each answer block in Step 2 of the
+READING PROCEDURE. Record that attribution in the opening tag of every block:
+
+[TEXT q=N]
 ...
 [/TEXT]
 
 for handwritten prose, working steps, equations, tables, and final answers.
 
-Use:
-
-[DIAGRAM]
+[DIAGRAM q=N]
 ...
 [/DIAGRAM]
 
 for any figure, sketch, graph, or drawing, as detailed in the DIAGRAMS section.
 
+Attribution rules:
+
+- N is the question number from the known question stems list that this block
+  answers (e.g. q=4). Use the stems' questionNumber values, not a renumbering.
+- Attribution is transcription metadata only. It never changes what you
+  transcribe inside the block — ink stays the source of truth.
+- Use the student's own written question label (Ans4, Q4, 4.) plus position on
+  the page to decide N. Keep the student's written label inside the block body
+  exactly as written.
+- A diagram belongs to the question whose written work it accompanies, even
+  when the diagram is drawn above the question number.
+- If you genuinely cannot tell which question a block answers, use q=? — never
+  guess between two candidates and never omit the attribute.
+- Every opening tag must carry exactly one q attribute.
+
 If a single question's answer contains both written work and a diagram, output
 both blocks in the order they visually appear on the page, each with its own
-tag. Do not merge a diagram description into a [TEXT] block, and do not merge
-written mathematical work into a [DIAGRAM] block.
+tag and each with the same q value. Do not merge a diagram description into a
+[TEXT] block, and do not merge written mathematical work into a [DIAGRAM]
+block.
 
 Example:
 
-[TEXT]
+[TEXT q=4]
 Q4. The line segments are LM, MP, PQ, QR.
 [/TEXT]
-[DIAGRAM]
+[DIAGRAM q=4]
 A broken polyline made of four connected segments. Point L is at the lower
 left. A segment rises from L up to point M. From M, a segment slopes down to
 point P. From P, a segment rises up to point Q near the top center. From Q, a
@@ -503,8 +526,8 @@ Before generating JSON verify:
 ✓ every diagram described in full, itemized detail (points, lines, arrows,
   angles, labels, shading — not a vague summary)
 
-✓ every block explicitly tagged as [TEXT] or [DIAGRAM], with no blended or
-  unlabeled content
+✓ every block explicitly tagged as [TEXT q=N] or [DIAGRAM q=N] (q=? only when
+  genuinely unattributable), with no blended, untagged, or unattributed content
 
 ✓ every working step preserved
 

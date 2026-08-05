@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BarChart3, Bot, ChevronLeft, ClipboardList, Library } from 'lucide-react';
+import { ArrowRight, BarChart3, ChevronLeft, ClipboardList, Library } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
@@ -44,13 +44,6 @@ export default function ClassDashboardPage() {
           {pendingCount ? <Badge variant="chip">{pendingCount} to submit</Badge> : null}
         </div>
       ),
-    },
-    {
-      key: 'corrector',
-      title: 'AI Corrector',
-      subtitle: 'Upload written work for AI review.',
-      icon: Bot,
-      segment: 'corrector',
     },
     {
       key: 'library',

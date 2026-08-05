@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-COMBINATIONS",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Combinations",
+  "titleShort": "Combinations",
+  "bigIdeaEn": "When order does not matter, count unordered selections with combinations; the hard part is often choosing the right model (P vs C), then computing C(n,r) carefully under constraints.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand the concept of combinations.",
+    "Distinguish between permutations and combinations.",
+    "Apply the combination formula correctly.",
+    "Solve problems involving repeated selection strategies.",
+    "Solve constrained selection problems.",
+    "Apply combinations in probability and counting applications."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_PERM_COUNTING",
+    "CON_PERM_LINEAR",
+    "CON_PERM_APPLICATIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C11-PERMUTATIONS"
+  ],
+  "prerequisiteNotes": "Counting principle → Factorials → Permutations → Combinations → Binomial Theorem / Probability. Bridge skill from permutations: SKL_PERM_VS_COMB; mirrored here as SKL_COMB_VS_PERM with shared PERMUTATION_COMBINATION_CONFUSION.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_COMB_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_COMB_FORMULA",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_COMB_ADVANCED",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_COMB_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_COMB_CONCEPT",
+    "IND_COMB_FORMULA",
+    "IND_COMB_FACTORIAL",
+    "IND_COMB_CONSTRAINTS",
+    "IND_COMB_MODELING",
+    "IND_COMB_ADVANCED"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_COMB_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_COMB_VS_PERM",
+          "misconceptionCodes": [
+            "PERMUTATION_COMBINATION_CONFUSION",
+            "MODEL_SELECTION_ERROR",
+            "MISIDENTIFY_SELECTION",
+            "ORDER_IRRELEVANCE_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_PERM_VS_COMB",
+            "STR_UNORDERED_SELECTION"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_UNORDERED",
+          "misconceptionCodes": [
+            "COUNT_ORDER_AS_DIFFERENT",
+            "DOUBLE_COUNTING"
+          ],
+          "strengthCodes": [
+            "STR_UNORDERED_SELECTION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMB_FORMULA",
+      "chapterWeight": 0.35,
+      "skills": [
+        {
+          "skillCode": "SKL_COMB_FORMULA",
+          "misconceptionCodes": [
+            "COMBINATION_FORMULA_ERROR",
+            "FACTORIAL_SIMPLIFICATION_ERROR",
+            "WRONG_SUBSTITUTION"
+          ],
+          "strengthCodes": [
+            "STR_COMBINATION_FORMULA",
+            "STR_FACTORIAL_FLUENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_FACTORIAL_SIMP",
+          "misconceptionCodes": [
+            "FACTORIAL_EXPANSION_ERROR",
+            "CANCELLATION_ERROR",
+            "ZERO_FACTORIAL_ERROR",
+            "FACTORIAL_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_FACTORIAL_FLUENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_LARGE",
+          "misconceptionCodes": [
+            "ARITHMETIC_ERROR",
+            "FACTORIAL_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMBINATION_FORMULA",
+            "STR_FACTORIAL_FLUENCY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMB_ADVANCED",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_COMB_RESTRICTED",
+          "misconceptionCodes": [
+            "RESTRICTION_ERROR",
+            "MISSING_CASES"
+          ],
+          "strengthCodes": [
+            "STR_CASE_ANALYSIS"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_GROUPS",
+          "misconceptionCodes": [
+            "GROUP_SELECTION_ERROR",
+            "DOUBLE_COUNTING",
+            "RESTRICTION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_CASE_ANALYSIS",
+            "STR_COMBINATORIAL_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_COMPLEMENT",
+          "misconceptionCodes": [
+            "COMPLEMENT_COUNTING_ERROR",
+            "OVERLAP_ERROR",
+            "MISSING_CASES"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEMENT_COUNTING"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMB_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_COMB_PROBABILITY",
+          "misconceptionCodes": [
+            "SAMPLE_SPACE_ERROR",
+            "FAVORABLE_OUTCOME_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMB_PROBABILITY"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR",
+            "CONTEXT_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMBINATORIAL_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_COMB_MIXED",
+          "misconceptionCodes": [
+            "MIXED_COUNTING_ERROR",
+            "WRONG_METHOD_SELECTION",
+            "PERMUTATION_COMBINATION_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_PERM_VS_COMB",
+            "STR_COUNTING_STRATEGY"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Separate concept error (PERMUTATION_COMBINATION_CONFUSION), procedural error (COMBINATION_FORMULA_ERROR), and computation error (FACTORIAL_SIMPLIFICATION_ERROR) for targeted remediation.",
+    "observedFromCsv": "PERMUTATION_COMBINATION_CONFUSION (reused), COMBINATION_FORMULA_ERROR marked observed.",
+    "codeReuse": "Heavy reuse from Permutations: PERMUTATION_COMBINATION_CONFUSION, ORDER_IRRELEVANCE_CONFUSION, FACTORIAL_SIMPLIFICATION_ERROR, ZERO_FACTORIAL_ERROR, ARITHMETIC_ERROR, DOUBLE_COUNTING, MODEL_SELECTION_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, VARIABLE_INTERPRETATION_ERROR, MISSING_CASES, WRONG_SUBSTITUTION, WRONG_METHOD_SELECTION. DUPLICATE_COUNTING / OVERCOUNT_SELECTIONS → DOUBLE_COUNTING; DENOMINATOR_ERROR / CANCELLATION soft → FACTORIAL_SIMPLIFICATION_ERROR / CANCELLATION_ERROR; SUBSTITUTION_ERROR → WRONG_SUBSTITUTION; METHOD_SELECTION_ERROR → WRONG_METHOD_SELECTION; MULTI_STAGE_COUNTING_ERROR → MIXED_COUNTING_ERROR; COMBINATION_SELECTION_ERROR → FAVORABLE_OUTCOME_ERROR.",
+    "chapterCodeAlignment": "C11-COMBINATIONS sibling to C11-PERMUTATIONS; together map to NCERT C11-CH06-PERMUTATIONS.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 11,
+    "uniqueMisconceptionRefs": 25,
+    "uniqueStrengthRefs": 9,
+    "indicators": 6
+  }
+}

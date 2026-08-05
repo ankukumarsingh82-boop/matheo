@@ -1,0 +1,606 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH11-DIRECT-INVERSE",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "A Square and a Cube",
+  "titleShort": "Squares & Cubes",
+  "bigIdeaEn": "Squares pair primes; cubes triple them — perfect powers are read from factorization, and roots undo those powers.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify perfect squares; recognize patterns; justify classifications.",
+    "Find square roots by prime factorization; estimate and verify.",
+    "Identify perfect cubes; distinguish from squares; justify.",
+    "Find cube roots; solve contextual square/cube problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SQUARES",
+    "CON_C8NUM_SENSE",
+    "CON_C8NUM_PROBLEMS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Deepens square/√ ideas from A Story of Numbers (CON_C8NUM_SQUARES). Soft overlap with classic NCERT C8-CH05-SQUARES-ROOTS / C8-CH06-CUBES-ROOTS (those codes already hold Algebra Play / Dots & Lines display titles). Classic NCERT CH11 is Direct & Inverse Proportion — display title differs (Ganita Prakash). Did NOT reuse complex SQUARE_ROOT_ERROR, proof FACTORIZATION_ERROR, or Pythagoras SQUARE_COMPUTATION_ERROR. Reused PERFECT_SQUARE, SQUARE_ROOT_CALCULATION/CONCEPT/APPROXIMATION, PRIME_FACTORIZATION, NUMBER_PATTERN, PATTERN_RECOGNITION. Minted cube stack + finer square misconceptions (halving, pairing, endings, multiples).",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8SC_SQUARES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8SC_SQRT",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8SC_CUBES",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8SC_CBRT",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8SC_CONCEPT",
+    "IND_C8SC_PROC",
+    "IND_C8SC_ACCURACY",
+    "IND_C8SC_REASON",
+    "IND_C8SC_APP",
+    "IND_C8SC_VERIFY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8SC_SQUARES",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8SC_SQ_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_SQ_ID",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_ERROR",
+                "MULTIPLE_AS_PERFECT_SQUARE_ERROR",
+                "SQUARE_ENDING_DIGIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SQUARE",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_CLASS",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_ERROR",
+                "SQUARE_NUMBER_PROPERTY_ERROR",
+                "SQUARE_CUBE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SQUARE",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_FACTOR",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "PREMATURE_FACTORIZATION_ERROR",
+                "PERFECT_SQUARE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_FLUENCY",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_ERROR",
+                "ARITHMETIC_ERROR",
+                "SQUARE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FLUENCY",
+                "STR_C8SC_SQUARE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8SC_SQ_PROP",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_SQ_PATTERN",
+              "misconceptionCodes": [
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "SQUARE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_PATTERN",
+                "STR_C8SC_SQUARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_PROP",
+              "misconceptionCodes": [
+                "SQUARE_NUMBER_PROPERTY_ERROR",
+                "MULTIPLE_AS_PERFECT_SQUARE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "PERFECT_SQUARE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQ_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "SQUARE_NUMBER_PROPERTY_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_COMM",
+                "STR_C8SC_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8SC_SQRT",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8SC_SQRT_COMP",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_SQRT_FACTOR",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "PREMATURE_FACTORIZATION_ERROR",
+                "MISSING_FACTOR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_PAIR",
+              "misconceptionCodes": [
+                "SQUARE_FACTOR_PAIRING_ERROR",
+                "PRIME_FACTORIZATION_ERROR",
+                "PREMATURE_FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_EXTRACT",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "SQUARE_ROOT_AS_HALVING_ERROR",
+                "SQUARE_ROOT_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FLUENCY",
+                "STR_C8SC_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_ARITH",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "ROOT_PROCEDURAL_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FLUENCY",
+                "STR_C8SC_FACTOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8SC_SQRT_VERIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_SQRT_EST",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "PERFECT_SQUARE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_PATTERN",
+                "STR_C8SC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_COMPARE",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "SQUARE_ROOT_CONCEPT_ERROR",
+                "ROOT_PROCEDURAL_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_SQRT_SOLVE",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_FLUENCY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8SC_CUBES",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8SC_CUBE_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_CUBE_ID",
+              "misconceptionCodes": [
+                "PERFECT_CUBE_CLASSIFICATION_ERROR",
+                "CUBE_PRIME_EXPONENT_ERROR",
+                "SQUARE_CUBE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_CUBE",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_CLASS",
+              "misconceptionCodes": [
+                "PERFECT_CUBE_CLASSIFICATION_ERROR",
+                "SQUARE_CUBE_CONFUSION",
+                "CUBE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_CUBE",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_FACTOR",
+              "misconceptionCodes": [
+                "CUBE_PRIME_EXPONENT_ERROR",
+                "PRIME_FACTORIZATION_ERROR",
+                "PERFECT_CUBE_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_CUBE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_FLUENCY",
+              "misconceptionCodes": [
+                "PERFECT_CUBE_CLASSIFICATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "CUBE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FLUENCY",
+                "STR_C8SC_CUBE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8SC_CUBE_PROP",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_CUBE_PATTERN",
+              "misconceptionCodes": [
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "CUBE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_PATTERN",
+                "STR_C8SC_CUBE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_VS_SQ",
+              "misconceptionCodes": [
+                "SQUARE_CUBE_CONFUSION",
+                "SQUARE_NUMBER_PROPERTY_ERROR",
+                "CUBE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "CUBE_NUMBER_PROPERTY_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CUBE_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "SQUARE_CUBE_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_COMM",
+                "STR_C8SC_CUBE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8SC_CBRT",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8SC_CBRT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_CBRT_FACTOR",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "PREMATURE_FACTORIZATION_ERROR",
+                "MISSING_FACTOR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CBRT_TRIPLE",
+              "misconceptionCodes": [
+                "CUBE_FACTOR_TRIPLE_ERROR",
+                "CUBE_ROOT_AS_SQUARE_ROOT_ERROR",
+                "CUBE_PRIME_EXPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FACTOR",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CBRT_EXTRACT",
+              "misconceptionCodes": [
+                "CUBE_ROOT_CALCULATION_ERROR",
+                "CUBE_ROOT_AS_SQUARE_ROOT_ERROR",
+                "SQUARE_CUBE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_FLUENCY",
+                "STR_C8SC_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_CBRT_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "CUBE_ROOT_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_LOGIC",
+                "STR_C8SC_FLUENCY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8SC_APPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8SC_APP_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "APPLICATION_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_APP_SOLVE",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "CUBE_ROOT_CALCULATION_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_APP_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "ROOT_PROCEDURAL_SEQUENCE_ERROR",
+                "SQUARE_CUBE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8SC_APP_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "ROOT_PROCEDURAL_SEQUENCE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8SC_SOLVE",
+                "STR_C8SC_FACTOR"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Natural Numbers",
+    "Multiplication",
+    "Prime Numbers",
+    "Prime Factorization",
+    "Perfect Squares",
+    "Perfect Cubes",
+    "Square Roots",
+    "Cube Roots",
+    "Verification & Applications",
+    "Multi-step Problem Solving"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "PERFECT_SQUARE_ERROR",
+      "PERFECT_CUBE_CLASSIFICATION_ERROR",
+      "SQUARE_ROOT_CONCEPT_ERROR",
+      "SQUARE_CUBE_CONFUSION",
+      "SQUARE_NUMBER_PROPERTY_ERROR",
+      "CUBE_NUMBER_PROPERTY_ERROR"
+    ],
+    "proceduralErrors": [
+      "PRIME_FACTORIZATION_ERROR",
+      "SQUARE_FACTOR_PAIRING_ERROR",
+      "CUBE_FACTOR_TRIPLE_ERROR",
+      "SQUARE_ROOT_CALCULATION_ERROR",
+      "CUBE_ROOT_CALCULATION_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ARITHMETIC_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "NUMBER_PATTERN_ERROR",
+      "SQUARE_CUBE_CONFUSION",
+      "MODEL_FORMULATION_ERROR",
+      "LOGICAL_INFERENCE_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Natural Number",
+      "Multiplication",
+      "Prime Number",
+      "Prime Factorization",
+      "Perfect Square",
+      "Square Number",
+      "Square Root",
+      "Perfect Cube",
+      "Cube Number",
+      "Cube Root",
+      "Verification",
+      "Application Problem"
+    ],
+    "reusableSkills": [
+      "Identify Perfect Squares",
+      "Identify Perfect Cubes",
+      "Prime Factorization",
+      "Extract Square Root",
+      "Extract Cube Root",
+      "Recognize Patterns",
+      "Verification",
+      "Problem Solving",
+      "Logical Reasoning",
+      "Computational Fluency",
+      "Classification",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_SQ_001",
+      "M_SQ_002",
+      "M_SQ_003",
+      "M_SQ_004",
+      "M_SQ_005",
+      "M_SQ_006",
+      "M_SQRT_001",
+      "M_SQRT_002",
+      "M_SQRT_003",
+      "M_SQRT_004",
+      "M_SQRT_005",
+      "M_SQRT_006",
+      "M_CUBE_001",
+      "M_CUBE_002",
+      "M_CUBE_003",
+      "M_CUBE_004",
+      "M_CUBE_005",
+      "M_CUBE_006",
+      "M_CBRT_001",
+      "M_CBRT_002",
+      "M_CBRT_003",
+      "M_CBRT_004",
+      "M_CBRT_005",
+      "M_CBRT_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: PERFECT_SQUARE_ERROR, SQUARE_ROOT_CALCULATION/CONCEPT/APPROXIMATION, PRIME_FACTORIZATION, MISSING_FACTOR, NUMBER_PATTERN, PATTERN_RECOGNITION, STRATEGY_SELECTION, ARITHMETIC, VERIFICATION, WORD/CONTEXT_INTERPRETATION, MODEL_FORMULATION, MULTI_STEP_REASONING, LOGICAL_INFERENCE/GAP, MISSING_JUSTIFICATION, APPLICATION_MODEL_ERROR. NEW: MULTIPLE_AS_PERFECT_SQUARE, SQUARE_ENDING_DIGIT, SQUARE_NUMBER_PROPERTY, SQUARE_ROOT_AS_HALVING, SQUARE_FACTOR_PAIRING, PREMATURE_FACTORIZATION, PERFECT_CUBE_CLASSIFICATION, CUBE_PRIME_EXPONENT, SQUARE_CUBE_CONFUSION, CUBE_NUMBER_PROPERTY, CUBE_ROOT_CALCULATION, CUBE_ROOT_AS_SQUARE_ROOT, CUBE_FACTOR_TRIPLE, ROOT_PROCEDURAL_SEQUENCE. Global M_SQ/SQRT/CUBE/CBRT IDs aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash A Square and a Cube with RS/RD square–cube patterns; dataset lightly annotated — organization inferred from chapter content and question patterns.",
+  "ganitaPrakash": {
+    "book": "Ganita Prakash",
+    "part": 1,
+    "chapterTitle": "A Square and a Cube"
+  }
+}

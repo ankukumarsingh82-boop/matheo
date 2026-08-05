@@ -101,7 +101,7 @@ export type ReportCurrent = {
 export type TimeVsAccuracy = Array<{ week: string; time: number; accuracy: number }>;
 export type FocusItem = { unit: string; area: string; priority: string; color: string; impact: string };
 export type Achievement = { icon: string; title: string; sub: string; color: string };
-export type GradeLevel = 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
+export type GradeLevel = 'CLASS_6' | 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
 export type UserRole = 'STUDENT' | 'PARENT' | 'TEACHER' | 'ADMIN';
 export type StudyGoal = 'BOARD' | 'JEE' | 'SCHOOL' | 'CATCHUP';
 export type Me = {
@@ -1070,6 +1070,8 @@ export type StudentGradingResult = {
       maxMarks: number;
       feedback: string;
       prompt?: string;
+      /** Image sources — render with AuthBlobImage; never show as text. */
+      diagramImageUrls?: string[];
       extractedAnswer?: string | null;
       studentWork?: string | null;
       markingRationale?: string;

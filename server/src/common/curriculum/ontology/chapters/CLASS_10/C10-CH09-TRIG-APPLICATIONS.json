@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH09-TRIG-APPLICATIONS",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Some Applications of Trigonometry",
+  "titleShort": "Trig Applications",
+  "bigIdeaEn": "Height/distance problems all start with one right triangle.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 40,
+  "learningObjectives": [
+    "Define angle of elevation and angle of depression from the horizontal and line of sight.",
+    "Distinguish elevation from depression in real-life viewing situations.",
+    "Model height–distance problems as labeled right triangles with observer, horizontal, and vertical.",
+    "Select sin, cos, or tan to find unknown heights or horizontal distances.",
+    "Solve single- and two-observation height–distance problems using standard angles.",
+    "Interpret answers with correct units and check reasonableness against the angle–tan relation."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10TRIG_RATIOS",
+    "CON_C10TRIG_APPLICATIONS",
+    "CON_C10TRI_PYTHAGORAS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH08-TRIG-INTRO",
+    "C10-CH06-TRIANGLES-III"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH08-TRIG-INTRO (ratios, standard values, elementary right-triangle solve — CON_C10TRIG_RATIOS, CON_C10TRIG_APPLICATIONS). Soft/supporting: C10-CH06-TRIANGLES-III (CON_C10TRI_PYTHAGORAS for missing sides / checks). Within chapter: Elevation & Depression → Right-triangle modeling → Solving heights & distances → Real-life reasoning.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10TRIGAPP_ELEVATION",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10TRIGAPP_MODELING",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10TRIGAPP_HEIGHTS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10TRIGAPP_REASONING",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10TRIGAPP_ELEVATION",
+    "IND_C10TRIGAPP_MODELING",
+    "IND_C10TRIGAPP_HEIGHTS",
+    "IND_C10TRIGAPP_REASONING",
+    "IND_C10TRIG_APPLICATIONS",
+    "IND_C10TRIG_DIAGRAM",
+    "IND_C10TRIG_RATIOS"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10TRIGAPP_ELEVATION",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIGAPP_ELEVATION",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIGAPP_DEFINE_ELEVATION",
+              "misconceptionCodes": [
+                "ELEVATION_DEPRESSION_CONFUSION",
+                "ANGLE_IDENTIFICATION_ERROR",
+                "HORIZONTAL_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_C10TRIG_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_DEFINE_DEPRESSION",
+              "misconceptionCodes": [
+                "ELEVATION_DEPRESSION_CONFUSION",
+                "ANGLE_IDENTIFICATION_ERROR",
+                "HORIZONTAL_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_C10TRIG_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_DISTINGUISH_ELEV_DEP",
+              "misconceptionCodes": [
+                "ELEVATION_DEPRESSION_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "OBSERVER_POSITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_HORIZONTAL_LINE",
+              "misconceptionCodes": [
+                "HORIZONTAL_LINE_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "ANGLE_LABELING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_LINE_OF_SIGHT",
+              "misconceptionCodes": [
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "ANGLE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRIG_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIGAPP_MODELING",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIGAPP_MODELING",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIGAPP_DRAW_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_CONSTRUCTION_ERROR",
+                "OBSERVER_POSITION_ERROR",
+                "HORIZONTAL_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRIG_MODELING",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_IDENTIFY_RT",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "TRIANGLE_CONSTRUCTION_ERROR",
+                "TRIANGLE_ORIENTATION_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_LABEL_SIDES",
+              "misconceptionCodes": [
+                "SIDE_IDENTIFICATION_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION",
+                "HYPOTENUSE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_PLACE_ANGLE",
+              "misconceptionCodes": [
+                "ANGLE_LABELING_ERROR",
+                "ANGLE_IDENTIFICATION_ERROR",
+                "ELEVATION_DEPRESSION_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_ANGLE_INTERPRETATION",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_ASSIGN_VARIABLES",
+              "misconceptionCodes": [
+                "VARIABLE_INTERPRETATION_ERROR",
+                "HEIGHT_DISTANCE_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIGAPP_HEIGHTS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIGAPP_HEIGHTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIGAPP_SELECT_RATIO",
+              "misconceptionCodes": [
+                "RATIO_SELECTION_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "OPPOSITE_ADJACENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_RATIO_FLUENCY",
+                "STR_C10TRIG_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_SETUP_EQUATION",
+              "misconceptionCodes": [
+                "EQUATION_SETUP_ERROR",
+                "TRIG_RATIO_ERROR",
+                "WRONG_SUBSTITUTION",
+                "HEIGHT_DISTANCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_SOLVE_HEIGHT",
+              "misconceptionCodes": [
+                "FORMULA_APPLICATION_ERROR",
+                "HEIGHT_DISTANCE_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_SOLVE_DISTANCE",
+              "misconceptionCodes": [
+                "FORMULA_APPLICATION_ERROR",
+                "HEIGHT_DISTANCE_ERROR",
+                "ARITHMETIC_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_TWO_POSITIONS",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "OBSERVER_POSITION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_INEQ_MODELING",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_COMPUTE_EXACT",
+              "misconceptionCodes": [
+                "STANDARD_VALUE_ERROR",
+                "ARITHMETIC_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_VALUE_RECALL",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10TRIGAPP_REASONING",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10TRIGAPP_REASONING",
+          "skills": [
+            {
+              "skillCode": "SKL_C10TRIGAPP_INTERPRET_ANSWER",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "HEIGHT_DISTANCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRIG_MODELING",
+                "STR_GRAPH_INTERPRET"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_CHECK_UNITS",
+              "misconceptionCodes": [
+                "UNIT_INTERPRETATION_ERROR",
+                "UNIT_CONVERSION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C10TRIG_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_VERIFY_REASONABLE",
+              "misconceptionCodes": [
+                "ANSWER_VERIFICATION_ERROR",
+                "ESTIMATION_ERROR",
+                "PYTHAGORAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C10TRIG_VALUE_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10TRIGAPP_PRACTICAL_CONTEXT",
+              "misconceptionCodes": [
+                "PRACTICAL_REASONING_ERROR",
+                "OBSERVER_POSITION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "GEOMETRIC_PROOF_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10TRI_SPATIAL",
+                "STR_C10TRIG_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 9: angles of elevation and depression; modeling line-of-sight right triangles; solving heights and distances (including two positions); interpreting answers in context.",
+    "conceptOwnership": "Class 10 owns CON_C10TRIGAPP_*. Builds on CON_C10TRIG_* from C10-CH08-TRIG-INTRO; does not reassign Class 11 CON_TRIG_*.",
+    "misconceptionPolicy": "REUSED from CH08/triangles/algebra: MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), EQUATION_SETUP_ERROR, DIAGRAM_INTERPRETATION_ERROR, RIGHT_TRIANGLE_IDENTIFICATION_ERROR, SIDE_IDENTIFICATION_ERROR, HYPOTENUSE_IDENTIFICATION_ERROR, RATIO_SELECTION_ERROR (TRIG_RATIO_SELECTION_ERROR alias), TRIG_RATIO_ERROR, FORMULA_APPLICATION_ERROR, FORMULA_SELECTION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, ARITHMETIC_ERROR (CALCULATION_ERROR alias), UNIT_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, ANSWER_INTERPRETATION_ERROR, VARIABLE_INTERPRETATION_ERROR (VARIABLE_ASSIGNMENT_ERROR), OPPOSITE_ADJACENT_CONFUSION, WRONG_SUBSTITUTION, PYTHAGORAS_ERROR, TRIANGLE_ORIENTATION_CONFUSION, FRACTION_SIMPLIFICATION_ERROR, STANDARD_VALUE_ERROR, GEOMETRIC_PROOF_ERROR, SIGN_ERROR. NEW: ANGLE_IDENTIFICATION_ERROR, ELEVATION_DEPRESSION_CONFUSION, HORIZONTAL_LINE_ERROR, OBSERVER_POSITION_ERROR, ANGLE_LABELING_ERROR, TRIANGLE_CONSTRUCTION_ERROR, DIAGRAM_CONSTRUCTION_ERROR, HEIGHT_DISTANCE_ERROR, UNIT_CONVERSION_ERROR, ANSWER_VERIFICATION_ERROR, PRACTICAL_REASONING_ERROR, ESTIMATION_ERROR.",
+    "codeReuse": "Strengths: STR_C10TRIG_*, STR_INEQ_MODELING, STR_C10TRI_*, STR_GRAPH_INTERPRET, STR_STRONG_ALGEBRA, STR_ANGLE_INTERPRETATION, STR_MATH_RIGOR. Indicators: new IND_C10TRIGAPP_*; reused IND_C10TRIG_APPLICATIONS, IND_C10TRIG_DIAGRAM, IND_C10TRIG_RATIOS with crossChapter.",
+    "chapterCodeAlignment": "C10-CH09-TRIG-APPLICATIONS matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 4,
+    "skills": 20,
+    "uniqueMisconceptionRefs": 36,
+    "uniqueStrengthRefs": 11,
+    "indicators": 7
+  }
+}

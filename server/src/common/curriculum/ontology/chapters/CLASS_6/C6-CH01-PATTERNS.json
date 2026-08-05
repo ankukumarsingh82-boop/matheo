@@ -1,0 +1,655 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH01-PATTERNS",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Patterns in Mathematics",
+  "titleShort": "Patterns",
+  "bigIdeaEn": "Mathematics is the search for patterns — and the reasons those patterns hold — in numbers, pictures, shapes, and recursive structures.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 1: Patterns in Mathematics"
+    ],
+    "emphasis": [
+      "Pattern observation and explanation",
+      "Number sequences (including Virahānka)",
+      "Figurate numbers",
+      "Relationships among sequences",
+      "Shape sequences",
+      "Regular polygons, complete graphs, Koch snowflake",
+      "Generalization and justification"
+    ]
+  },
+  "learningObjectives": [
+    "Treat mathematics as pattern discovery; distinguish observation from explanation; form and test conjectures.",
+    "Recognize, classify, and extend number sequences; interpret figurate numbers; relate sequence families.",
+    "Use diagrams and growing shapes; analyze polygons, complete graphs, and recursive fractals.",
+    "Generalize rules; justify why patterns hold; communicate with numbers and diagrams."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Ganita Prakash Grade 6 Ch 1 entry chapter (C6-CH01-PATTERNS). Soft future: later Class 6 GP chapters; soft Class 8 Number Play / Class 9 Sequences for formal AP–GP. Nested weights: Pattern thinking 15%; Number/figurate/relationships 40%; Visual/shape/geo structures 30%; Generalisation & reasoning 15%. Concept codes CON_C6PAT_*. Heavy reuse of pattern/sequence stack. Did NOT reuse induction recursion codes, AP-only SEQUENCE_EXTENSION as primary, probability COUNTING_ERROR, fraction VISUAL_MODEL, DE STRUCTURAL_ANALYSIS, parabola VERTEX, or GP001 as geometric-progression alias (graph edge mistakes → COMPLETE_GRAPH_STRUCTURE). Minted MATH_AS_CALCULATION_ONLY, PATTERN_EXPLANATION_GAP, OBSERVATION_PROOF_CONFUSION, FIGURATE_NUMBER, SHAPE_NUMBER_MAPPING, STRUCTURAL_COUNTING, SEQUENCE_RELATIONSHIP, SHAPE_SEQUENCE_EXTENSION, COMPLETE_GRAPH_STRUCTURE, FRACTAL_RECURSION, PATTERN_COMMUNICATION, VISUAL_EVIDENCE_NEGLECT.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C6PAT_THINK",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_C6PAT_NUM",
+        "weight": 0.4
+      },
+      {
+        "conceptCode": "CON_C6PAT_SHAPE",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C6PAT_GEN",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6PAT_THINK",
+    "IND_C6PAT_SEQ",
+    "IND_C6PAT_FIG",
+    "IND_C6PAT_VISUAL",
+    "IND_C6PAT_GEO",
+    "IND_C6PAT_GEN"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6PAT_THINK",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PAT_OBS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_IDENT",
+              "misconceptionCodes": [
+                "PATTERN_RECOGNITION_ERROR",
+                "NUMBER_PATTERN_ERROR",
+                "MATH_AS_CALCULATION_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_AWARE",
+                "STR_C6PAT_SEQ"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_OBS_VS",
+              "misconceptionCodes": [
+                "OBSERVATION_PROOF_CONFUSION",
+                "PATTERN_EXPLANATION_GAP_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_AWARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_CURIOSITY",
+              "misconceptionCodes": [
+                "MATH_AS_CALCULATION_ONLY_ERROR",
+                "PATTERN_RECOGNITION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_AWARE",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "MATH_AS_CALCULATION_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_AWARE",
+                "STR_C6PAT_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PAT_CONJ",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_CONJ",
+              "misconceptionCodes": [
+                "PATTERN_GENERALIZATION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "GENERALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_GEN",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_TEST",
+              "misconceptionCodes": [
+                "PATTERN_OVEREXTENSION_ERROR",
+                "VERIFICATION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_GEN",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_COINC",
+              "misconceptionCodes": [
+                "OBSERVATION_PROOF_CONFUSION",
+                "PATTERN_OVEREXTENSION_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_COUNTER",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "PATTERN_OVEREXTENSION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PAT_NUM",
+      "chapterWeight": 0.4,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PAT_SEQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_CLASS",
+              "misconceptionCodes": [
+                "SEQUENCE_PATTERN_ERROR",
+                "SPECIAL_SEQUENCE_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SEQ",
+                "STR_C6PAT_AWARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_RULE",
+              "misconceptionCodes": [
+                "SEQUENCE_RULE_ERROR",
+                "RECURSIVE_EXPLICIT_CONFUSION",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SEQ",
+                "STR_C6PAT_GEN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_EXT",
+              "misconceptionCodes": [
+                "SEQUENCE_RULE_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR",
+                "NUMBER_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SEQ",
+                "STR_C6PAT_AWARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_GROWTH",
+              "misconceptionCodes": [
+                "GROWTH_PATTERN_ERROR",
+                "SEQUENCE_PATTERN_ERROR",
+                "RECURSIVE_EXPLICIT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SEQ",
+                "STR_C6PAT_REL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PAT_FIG",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_FIG",
+              "misconceptionCodes": [
+                "FIGURATE_NUMBER_ERROR",
+                "SQUARE_NUMBER_PROPERTY_ERROR",
+                "CUBE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_FIG",
+                "STR_C6PAT_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_MAP",
+              "misconceptionCodes": [
+                "SHAPE_NUMBER_MAPPING_ERROR",
+                "STRUCTURAL_COUNTING_ERROR",
+                "FIGURATE_NUMBER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_FIG",
+                "STR_C6PAT_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_REL",
+              "misconceptionCodes": [
+                "SEQUENCE_RELATIONSHIP_ERROR",
+                "MISSING_JUSTIFICATION",
+                "GROWTH_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REL",
+                "STR_C6PAT_SEQ"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_DIFF",
+              "misconceptionCodes": [
+                "SEQUENCE_RELATIONSHIP_ERROR",
+                "ARITHMETIC_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REL",
+                "STR_C6PAT_SEQ"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PAT_SHAPE",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PAT_VIS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_DIAG",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "VISUAL_EVIDENCE_NEGLECT_ERROR",
+                "GEOMETRIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_VISUAL",
+                "STR_C6PAT_SHAPE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_DRAW",
+              "misconceptionCodes": [
+                "SHAPE_SEQUENCE_EXTENSION_ERROR",
+                "GEOMETRIC_PATTERN_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_COUNT",
+              "misconceptionCodes": [
+                "STRUCTURAL_COUNTING_ERROR",
+                "ARITHMETIC_ERROR",
+                "SHAPE_NUMBER_MAPPING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_FIG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_SHAPE_EXT",
+              "misconceptionCodes": [
+                "SHAPE_SEQUENCE_EXTENSION_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR",
+                "GEOMETRIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PAT_GEO",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_POLY",
+              "misconceptionCodes": [
+                "REGULAR_POLYGON_ERROR",
+                "POLYGON_CLASSIFICATION_ERROR",
+                "GEOMETRIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_GRAPH",
+              "misconceptionCodes": [
+                "COMPLETE_GRAPH_STRUCTURE_ERROR",
+                "STRUCTURAL_COUNTING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_REL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_FRACT",
+              "misconceptionCodes": [
+                "FRACTAL_RECURSION_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_SHAPE",
+                "STR_C6PAT_GEN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_SYM",
+              "misconceptionCodes": [
+                "GEOMETRIC_PATTERN_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "PLANE_SPATIAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_VISUAL",
+                "STR_C6PAT_SHAPE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PAT_GEN",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PAT_RULE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_GENERAL",
+              "misconceptionCodes": [
+                "PATTERN_GENERALIZATION_ERROR",
+                "GENERALIZATION_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_GEN",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_TRANSLATE",
+              "misconceptionCodes": [
+                "PATTERN_COMMUNICATION_ERROR",
+                "PATTERN_EXPLANATION_GAP_ERROR",
+                "GENERALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_GEN",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "PATTERN_OVEREXTENSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_GEN",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_LIMIT",
+              "misconceptionCodes": [
+                "PATTERN_OVEREXTENSION_ERROR",
+                "OBSERVATION_PROOF_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C6PAT_JUST",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PAT_EXPLAIN",
+              "misconceptionCodes": [
+                "PATTERN_EXPLANATION_GAP_ERROR",
+                "MISSING_JUSTIFICATION",
+                "OBSERVATION_PROOF_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_VPROOF",
+              "misconceptionCodes": [
+                "VISUAL_EVIDENCE_NEGLECT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_VISUAL",
+                "STR_C6PAT_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_COMM",
+              "misconceptionCodes": [
+                "PATTERN_COMMUNICATION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "PATTERN_EXPLANATION_GAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PAT_CRITIQUE",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "OBSERVATION_PROOF_CONFUSION",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PAT_REASON",
+                "STR_C6PAT_GEN"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Pattern Observation",
+    "Number Sequences",
+    "Relationships Among Sequences",
+    "Figurate Numbers",
+    "Shape Sequences",
+    "Regular Polygons",
+    "Complete Graphs",
+    "Recursive Fractals",
+    "Mathematical Generalization"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "MATH_AS_CALCULATION_ONLY_ERROR",
+      "PATTERN_RECOGNITION_ERROR",
+      "FIGURATE_NUMBER_ERROR",
+      "SEQUENCE_RELATIONSHIP_ERROR",
+      "OBSERVATION_PROOF_CONFUSION",
+      "FRACTAL_RECURSION_ERROR"
+    ],
+    "proceduralErrors": [
+      "SEQUENCE_RULE_ERROR",
+      "SHAPE_SEQUENCE_EXTENSION_ERROR",
+      "STRUCTURAL_COUNTING_ERROR",
+      "SHAPE_NUMBER_MAPPING_ERROR",
+      "COMPLETE_GRAPH_STRUCTURE_ERROR",
+      "LOCAL_VS_GLOBAL_PATTERN_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PATTERN_EXPLANATION_GAP_ERROR",
+      "PATTERN_GENERALIZATION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "VISUAL_EVIDENCE_NEGLECT_ERROR",
+      "PATTERN_COMMUNICATION_ERROR",
+      "VERIFICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Pattern Thinking",
+      "Number Sequences",
+      "Figurate Numbers",
+      "Visual Patterns",
+      "Relationships Among Sequences",
+      "Shape Sequences",
+      "Regular Polygons",
+      "Complete Graphs",
+      "Fractals",
+      "Pattern Generalization",
+      "Mathematical Reasoning"
+    ],
+    "reusableSkills": [
+      "Observe Pattern",
+      "Recognize Pattern",
+      "Extend Pattern",
+      "Classify Sequence",
+      "Interpret Diagram",
+      "Count Structures",
+      "Identify Relationships",
+      "Generalize Rule",
+      "Verify Rule",
+      "Explain Reasoning",
+      "Build Visual Proof",
+      "Communicate Mathematical Ideas"
+    ],
+    "globalMisconceptionIds": [
+      "PAT001",
+      "PAT002",
+      "PAT003",
+      "PAT004",
+      "PAT005",
+      "PAT006",
+      "PAT007",
+      "PAT008",
+      "NS001",
+      "NS002",
+      "NS003",
+      "NS004",
+      "NS005",
+      "NS006",
+      "NS007",
+      "NS008",
+      "FIG001",
+      "FIG002",
+      "FIG003",
+      "FIG004",
+      "FIG005",
+      "FIG006",
+      "FIG007",
+      "FIG008",
+      "VIS001",
+      "VIS002",
+      "VIS003",
+      "VIS004",
+      "VIS005",
+      "VIS006",
+      "VIS007",
+      "VIS008",
+      "REL001",
+      "REL002",
+      "REL003",
+      "REL004",
+      "REL005",
+      "REL006",
+      "REL007",
+      "REL008",
+      "SH001",
+      "SH002",
+      "SH003",
+      "SH004",
+      "SH005",
+      "SH006",
+      "SH007",
+      "SH008",
+      "GEN001",
+      "GEN002",
+      "GEN003",
+      "GEN004",
+      "GEN005",
+      "GEN006",
+      "GEN007",
+      "GEN008",
+      "PM001",
+      "PM002",
+      "PM003",
+      "PM004",
+      "PM005",
+      "PM006",
+      "PM007",
+      "PM008",
+      "PM009",
+      "PM010",
+      "PM011",
+      "PM012",
+      "PM013",
+      "PM014",
+      "PM015"
+    ]
+  },
+  "misconceptionPolicy": "REUSED pattern/sequence stack (PATTERN_RECOGNITION/GENERALIZATION/OVEREXTENSION, NUMBER_PATTERN, SEQUENCE_PATTERN/RULE, LOCAL_VS_GLOBAL, RECURSIVE_EXPLICIT/SEQUENCE, SPECIAL_SEQUENCE, GENERALIZATION, GEOMETRIC_PATTERN, GROWTH_PATTERN, DIAGRAM_INTERPRETATION, PLANE_SPATIAL/GEOMETRIC_REASONING, POLYGON_CLASSIFICATION, REGULAR_POLYGON, NUMBER/SQUARE/CUBE_PROPERTY, MISSING_JUSTIFICATION, LOGICAL_GAP, VERIFICATION, ARITHMETIC, SIGN_ERROR M0103, strategy/multi-step/context). NEW: MATH_AS_CALCULATION_ONLY, PATTERN_EXPLANATION_GAP, OBSERVATION_PROOF_CONFUSION, FIGURATE_NUMBER, SHAPE_NUMBER_MAPPING, STRUCTURAL_COUNTING, SEQUENCE_RELATIONSHIP, SHAPE_SEQUENCE_EXTENSION, COMPLETE_GRAPH_STRUCTURE, FRACTAL_RECURSION, PATTERN_COMMUNICATION, VISUAL_EVIDENCE_NEGLECT. Did NOT reuse induction recursion, AP SEQUENCE_EXTENSION as primary, probability COUNTING, fraction VISUAL_MODEL, DE STRUCTURAL_ANALYSIS, parabola VERTEX, or progression GP001 alias for graphs.",
+  "datasetEvidenceNotes": "Grounded in Ganita Prakash Grade 6 Ch 1 Patterns in Mathematics (Parts 1–3): pattern thinking, sequences, figurate numbers, relationships, shape sequences, polygons/complete graphs/Koch snowflake, generalization and justification."
+}

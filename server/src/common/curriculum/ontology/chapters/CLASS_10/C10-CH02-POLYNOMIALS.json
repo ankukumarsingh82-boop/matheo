@@ -1,0 +1,343 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH02-POLYNOMIALS",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Polynomials",
+  "titleShort": "Polynomials",
+  "bigIdeaEn": "Polynomials are finite sums of non-negative integer powers; their zeros link graphs, factorizations, and coefficient relations (sum/product) that unlock quadratics and beyond.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand the concept of polynomials and their degrees.",
+    "Classify polynomials based on degree and number of terms.",
+    "Find zeros of a polynomial graphically and algebraically.",
+    "Verify and apply the relationship between zeros and coefficients.",
+    "Factorize quadratic and cubic polynomials.",
+    "Solve application-based problems using polynomial identities and factorization."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_RN_PRIME_FTA",
+    "CON_RN_HCF_LCM"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH01-REAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Real Numbers → Algebraic Expressions → Polynomials → Factorization / Quadratics / Coordinate Geometry / Functions / Calculus. Cross-grade: C9-CH02-POLYNOMIALS when Class 9 ontology exists; Class 11 Functions/Binomial later consumers.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_POLY_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_POLY_ZEROS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_POLY_ZEROS_COEFF",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_POLY_FACTOR_APPS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_POLY_UNDERSTAND",
+    "IND_POLY_DEGREE",
+    "IND_POLY_ROOTS",
+    "IND_POLY_ALGEBRA",
+    "IND_POLY_FACTOR",
+    "IND_POLY_MODELING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_POLY_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_POLY_IDENTIFY_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_IDENTIFY",
+              "misconceptionCodes": [
+                "POLYNOMIAL_IDENTIFICATION_ERROR",
+                "NON_POLYNOMIAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_POLY_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_DEGREE",
+              "misconceptionCodes": [
+                "DEGREE_ERROR",
+                "VARIABLE_EXPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_COEFFICIENTS",
+              "misconceptionCodes": [
+                "COEFFICIENT_IDENTIFICATION_ERROR",
+                "CONSTANT_TERM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_CLASSIFY_DEGREE",
+              "misconceptionCodes": [
+                "DEGREE_ERROR",
+                "POLYNOMIAL_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_RECOGNITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_CLASSIFY_TERMS",
+              "misconceptionCodes": [
+                "POLYNOMIAL_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_RECOGNITION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_POLY_ZEROS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_POLY_ZEROS_GRAPH",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_X_INTERCEPT",
+              "misconceptionCodes": [
+                "X_INTERCEPT_CONFUSION",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET",
+                "STR_ROOT_IDENTIFICATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_GRAPH_ROOTS",
+              "misconceptionCodes": [
+                "ROOT_IDENTIFICATION_ERROR",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_GRAPH_INTERPRET",
+                "STR_ROOT_IDENTIFICATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_POLY_ZEROS_ALGEBRA",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_SOLVE_EQ",
+              "misconceptionCodes": [
+                "ROOT_CALCULATION_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ROOT_IDENTIFICATION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_SUBSTITUTE",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "SIGN_ERROR",
+                "ROOT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_ROOT_IDENTIFICATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_POLY_ZEROS_COEFF",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_POLY_SUM_PRODUCT",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_SUM_ZEROS",
+              "misconceptionCodes": [
+                "ZERO_COEFFICIENT_RELATION_ERROR",
+                "COEFFICIENT_SIGN_ERROR",
+                "FRACTION_ERROR",
+                "ROOT_SUM_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_PRODUCT_ZEROS",
+              "misconceptionCodes": [
+                "ZERO_COEFFICIENT_RELATION_ERROR",
+                "FRACTION_ERROR",
+                "ROOT_SUM_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_VERIFY_RELATION",
+              "misconceptionCodes": [
+                "ZERO_COEFFICIENT_RELATION_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "COEFFICIENT_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_SYMBOLIC_REASONING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_POLY_CONSTRUCT",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_FORM_QUADRATIC",
+              "misconceptionCodes": [
+                "POLYNOMIAL_CONSTRUCTION_ERROR",
+                "FORM_EQUATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_CONSTRUCTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_EXPAND_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "FACTORIZATION_REVERSAL_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_POLY_CONSTRUCTION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_POLY_FACTOR_APPS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_POLY_FACTORIZE",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_COMMON_FACTOR",
+              "misconceptionCodes": [
+                "COMMON_FACTOR_ERROR",
+                "FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FACTORIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_GROUP_IDENTITY",
+              "misconceptionCodes": [
+                "IDENTITY_SELECTION_ERROR",
+                "FACTORIZATION_ERROR",
+                "FACTORIZATION_REVERSAL_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FACTORIZATION",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_FACTOR_THEOREM",
+              "misconceptionCodes": [
+                "FACTORIZATION_ERROR",
+                "WRONG_SUBSTITUTION",
+                "ROOT_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_FACTORIZATION",
+                "STR_ROOT_IDENTIFICATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_POLY_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_POLY_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "ALGEBRA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_POLY_WORD",
+              "misconceptionCodes": [
+                "ALGEBRA_TRANSLATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_STRONG_ALGEBRA"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "personalizationDesign": "Concept: POLYNOMIAL_IDENTIFICATION_ERROR, NON_POLYNOMIAL_CONFUSION, GRAPH_REPRESENTATION_ERROR. Procedural: FACTORIZATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FORMULA_APPLICATION_ERROR, ROOT_CALCULATION_ERROR. Computational/reasoning: SIGN_ERROR, WRONG_SUBSTITUTION, COEFFICIENT_SIGN_ERROR, MODEL_FORMULATION_ERROR.",
+    "observedFromCsv": "POLYNOMIAL_IDENTIFICATION_ERROR, DEGREE_ERROR, GRAPH_INTERPRETATION_ERROR→GRAPH_REPRESENTATION_ERROR, ZERO_COEFFICIENT_RELATION_ERROR, FACTORIZATION_ERROR.",
+    "codeReuse": "FACTORIZATION_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR (+EXPANSION_ERROR), WRONG_SUBSTITUTION, MODEL_FORMULATION_ERROR, EQUATION_SETUP_ERROR, FORMULA_APPLICATION_ERROR, GRAPH_REPRESENTATION_ERROR, CONSTANT_TERM_ERROR (broadened), ROOT_CALCULATION_ERROR (broadened), ROOT_SUM_PRODUCT_ERROR, FORM_EQUATION_ERROR, STR_STRONG_ALGEBRA, STR_INEQ_MODELING.",
+    "chapterCodeAlignment": "Matches NCERT C10-CH02-POLYNOMIALS. Prerequisite: C10-CH01-REAL-NUMBERS.",
+    "learningOutcomes": "7 explicit LOs; 19 skills.",
+    "knowledgeDependencies": "Factorization weakness should lower confidence for Quadratic Equations and related algebra consumers."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 7,
+    "skills": 19,
+    "uniqueMisconceptionRefs": 27,
+    "uniqueStrengthRefs": 8,
+    "indicators": 6
+  }
+}

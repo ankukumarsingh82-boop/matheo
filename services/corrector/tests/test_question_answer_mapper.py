@@ -9,7 +9,11 @@ from app.schemas import (
 )
 
 
-def _setup(numbers: list[str], marks: float = 3) -> QuestionOnlySetup:
+def _setup(
+    numbers: list[str],
+    marks: float = 3,
+    class_level: int | None = None,
+) -> QuestionOnlySetup:
     return QuestionOnlySetup(
         questions=[
             ExtractedQuestion(
@@ -21,6 +25,7 @@ def _setup(numbers: list[str], marks: float = 3) -> QuestionOnlySetup:
             for number in numbers
         ],
         marks=[QuestionMarks(questionNumber=number, maxMarks=marks) for number in numbers],
+        classLevel=class_level,
     )
 
 
@@ -49,6 +54,12 @@ def test_map_questions_to_answers_by_number():
     assert matched[0].matchedBy == "number"
     assert matched[1].noAttempt is True
     assert matched[1].matchedBy == "none"
+
+
+def test_map_questions_to_answers_copies_class_level():
+    setup = _setup(["1"], class_level=7)
+    matched = map_questions_to_answers(setup, [_item("1", "work")])
+    assert matched[0].classLevel == 7
 
 
 def test_duplicate_key_prefers_content_bearing_item():

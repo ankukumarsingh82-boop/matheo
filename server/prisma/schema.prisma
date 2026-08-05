@@ -88,8 +88,9 @@ enum DistractorType {
 }
 
 /// Grade selected at signup. For unit mapping see Unit.gradeLevels.
-/// Indian NCERT class system — Class 7 through Class 12.
+/// Indian NCERT class system — Class 6 through Class 12.
 enum GradeLevel {
+  CLASS_6
   CLASS_7
   CLASS_8
   CLASS_9
@@ -101,6 +102,7 @@ enum GradeLevel {
 /// NCERT class — classification dimension for ConceptLesson.
 /// Separate from GradeLevel: the NCERT chapter tree uses the Indian class system as primary reference.
 enum NcertClass {
+  CLASS_6
   CLASS_7
   CLASS_8
   CLASS_9

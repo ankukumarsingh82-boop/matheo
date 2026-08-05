@@ -1,0 +1,372 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH14-PROBABILITY",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Probability",
+  "titleShort": "Probability",
+  "bigIdeaEn": "Probability = favourable / total — provided outcomes are equally likely.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 40,
+  "learningObjectives": [
+    "Understand probability as a measure of uncertainty for random experiments.",
+    "Identify sample spaces and events in simple experiments.",
+    "Calculate theoretical probability using favorable and total equally likely outcomes.",
+    "Apply probability to coins, dice, cards, and everyday random experiments.",
+    "Interpret probability values and compare likelihoods for decisions."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10STAT_INTERPRETATION",
+    "CON_RN_DECIMAL_APPS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH13-STATISTICS-II",
+    "C10-CH01-REAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Hard within Class 10: fraction fluency from C10-CH01-REAL-NUMBERS (CON_RN_DECIMAL_APPS); soft data-literacy link from C10-CH13-STATISTICS-II (CON_C10STAT_INTERPRETATION). NCERT also lists Class 8 Data Handling. Soft Class 9 probability exposure if present. Class 11 owns CON_PROB_* (events/rules/counting) — Class 10 owns CON_C10PROB_* for elementary theoretical probability. Within chapter: Sample space → Theoretical P → Problem solving → Applications. Feeds C11-CH14-PROBABILITY-II.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10PROB_SAMPLE_SPACE",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10PROB_THEORETICAL",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10PROB_PROBLEMS",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C10PROB_APPLICATIONS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10PROB_SAMPLE_SPACE",
+    "IND_C10PROB_COUNTING",
+    "IND_C10PROB_FORMULA",
+    "IND_C10PROB_LOGIC",
+    "IND_C10PROB_DECISION",
+    "IND_C10PROB_CONTEXT",
+    "IND_C10STAT_REASONING",
+    "IND_C10STAT_CONTEXT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10PROB_SAMPLE_SPACE",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10PROB_SAMPLE_SPACE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10PROB_ID_EXPERIMENT",
+              "misconceptionCodes": [
+                "RANDOM_EXPERIMENT_CONFUSION",
+                "SAMPLE_SPACE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_SAMPLE_SPACE",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_LIST_OUTCOMES",
+              "misconceptionCodes": [
+                "OUTCOME_OMISSION_ERROR",
+                "SAMPLE_SPACE_ERROR",
+                "COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_SAMPLE_SPACE",
+                "STR_COUNTING_STRATEGY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_SAMPLE_SPACE",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_ERROR",
+                "OUTCOME_OMISSION_ERROR",
+                "EQUALLY_LIKELY_ERROR",
+                "DOUBLE_COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_SAMPLE_SPACE",
+                "STR_COUNTING_STRATEGY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_SIMPLE_EVENT",
+              "misconceptionCodes": [
+                "EVENT_IDENTIFICATION_ERROR",
+                "PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_PROBABILITY_RULES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_CERTAIN_IMPOSSIBLE",
+              "misconceptionCodes": [
+                "CERTAIN_IMPOSSIBLE_EVENT_CONFUSION",
+                "PROBABILITY_RANGE_ERROR",
+                "COMPLEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_PROBABILITY_RULES"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10PROB_THEORETICAL",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10PROB_THEORETICAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C10PROB_EQUALLY_LIKELY",
+              "misconceptionCodes": [
+                "EQUALLY_LIKELY_ERROR",
+                "TOTAL_OUTCOME_ERROR",
+                "SAMPLE_SPACE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_SAMPLE_SPACE",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_FAVORABLE",
+              "misconceptionCodes": [
+                "FAVORABLE_OUTCOME_ERROR",
+                "MISSING_CASE_ERROR",
+                "COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_COUNTING_STRATEGY",
+                "STR_PROBABILITY_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_TOTAL",
+              "misconceptionCodes": [
+                "TOTAL_OUTCOME_ERROR",
+                "COUNTING_ERROR",
+                "DOUBLE_COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_COUNTING_STRATEGY",
+                "STR_C10PROB_SAMPLE_SPACE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_FORMULA",
+              "misconceptionCodes": [
+                "PROBABILITY_FORMULA_ERROR",
+                "FAVORABLE_OUTCOME_ERROR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_COMPUTE",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_SIMPLIFY",
+              "misconceptionCodes": [
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_PROBABILITY_COMPUTE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_VERIFY_RANGE",
+              "misconceptionCodes": [
+                "PROBABILITY_RANGE_ERROR",
+                "PROBABILITY_FORMULA_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_PROBABILITY_COMPUTE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10PROB_PROBLEMS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10PROB_PROBLEMS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10PROB_ANALYZE_EXP",
+              "misconceptionCodes": [
+                "PROBABILITY_APPLICATION_ERROR",
+                "RANDOM_EXPERIMENT_CONFUSION",
+                "PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_COMBINATORIAL_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_SELECT_CASES",
+              "misconceptionCodes": [
+                "CASE_ANALYSIS_ERROR",
+                "MISSING_CASE_ERROR",
+                "FAVORABLE_OUTCOME_ERROR",
+                "DOUBLE_COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_COUNTING_STRATEGY",
+                "STR_COMB_PROBABILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_COMPUTE",
+              "misconceptionCodes": [
+                "PROBABILITY_FORMULA_ERROR",
+                "COUNTING_ERROR",
+                "CASE_ANALYSIS_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_COMPUTE",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_COMPARE_PROBS",
+              "misconceptionCodes": [
+                "LIKELIHOOD_COMPARISON_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_PROBABILITY_DECISION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_INTERPRET_ANS",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_C10STAT_REASONING"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10PROB_APPLICATIONS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10PROB_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10PROB_COMPARE_LIKELIHOOD",
+              "misconceptionCodes": [
+                "LIKELIHOOD_COMPARISON_ERROR",
+                "DECISION_REASONING_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_DECISION",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_INTERPRET_VALUE",
+              "misconceptionCodes": [
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "CERTAIN_IMPOSSIBLE_EVENT_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10PROB_REASONING",
+                "STR_PROBABILITY_RULES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_DECIDE",
+              "misconceptionCodes": [
+                "DECISION_REASONING_ERROR",
+                "LIKELIHOOD_COMPARISON_ERROR",
+                "ESTIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_PROBABILITY_DECISION",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "PROBABILITY_APPLICATION_ERROR",
+                "PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10PROB_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10PROB_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "PROBABILITY_APPLICATION_ERROR",
+                "EQUALLY_LIKELY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_COMBINATORIAL_MODELING",
+                "STR_C10PROB_SAMPLE_SPACE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 14: probability of an event; complementary events; simple problems on single experiments (coins, dice, cards, everyday).",
+    "conceptOwnership": "Class 10 owns CON_C10PROB_*. Class 11 keeps CON_PROB_* (fundamentals, events/rules, counting, applications). Shared misconceptions/strengths reused by meaning.",
+    "misconceptionPolicy": "REUSED from C11 prob/combinatorics + Class 10: SAMPLE_SPACE_ERROR (SAMPLE_SPACE_INCOMPLETE alias), EVENT_IDENTIFICATION_ERROR, PROBABILITY_FORMULA_ERROR, FAVORABLE_OUTCOME_ERROR, FRACTION_SIMPLIFICATION_ERROR, PROBABILITY_INTERPRETATION_ERROR, DECISION_REASONING_ERROR, ANSWER_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, ESTIMATION_ERROR, MODEL_FORMULATION_ERROR (APPLICATION_ERROR / PROBABILITY_APPLICATION_ERROR soft), ARITHMETIC_ERROR, COMPLEMENT_ERROR. NEW: OUTCOME_OMISSION_ERROR, CERTAIN_IMPOSSIBLE_EVENT_CONFUSION, RANDOM_EXPERIMENT_CONFUSION, TOTAL_OUTCOME_ERROR, PROBABILITY_RANGE_ERROR, COUNTING_ERROR, PROBABILITY_APPLICATION_ERROR, CASE_ANALYSIS_ERROR, DOUBLE_COUNTING_ERROR, MISSING_CASE_ERROR, PROBLEM_INTERPRETATION_ERROR, LIKELIHOOD_COMPARISON_ERROR, EQUALLY_LIKELY_ERROR.",
+    "codeReuse": "Strengths: new STR_C10PROB_*; reused STR_PROBABILITY_*, STR_COUNTING_STRATEGY, STR_COMBINATORIAL_MODELING, STR_COMB_PROBABILITY, STR_INEQ_MODELING, STR_MATH_RIGOR, STR_STRONG_ALGEBRA, STR_C10STAT_REASONING. Indicators: new IND_C10PROB_*; crossChapter IND_C10STAT_REASONING/CONTEXT.",
+    "chapterCodeAlignment": "C10-CH14-PROBABILITY matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 4,
+    "skills": 21,
+    "uniqueMisconceptionRefs": 26,
+    "uniqueStrengthRefs": 12,
+    "indicators": 8
+  }
+}

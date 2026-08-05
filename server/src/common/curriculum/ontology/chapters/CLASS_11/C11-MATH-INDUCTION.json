@@ -1,0 +1,243 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-MATH-INDUCTION",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Mathematical Induction",
+  "titleShort": "PMI",
+  "bigIdeaEn": "To prove P(n) for all natural n, prove a true base case, assume P(k), then prove P(k+1) from that assumption without circular reasoning.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 40,
+  "learningObjectives": [
+    "Understand the Principle of Mathematical Induction (PMI).",
+    "Verify the base case correctly.",
+    "Formulate the induction hypothesis.",
+    "Perform the induction step rigorously.",
+    "Complete an induction proof logically.",
+    "Apply induction to algebraic identities, inequalities, divisibility, and summation formulas."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Informal chain: Algebra → Expressions → Equations → Logical Reasoning → Mathematical Induction. Concrete prerequisite concept codes will be linked when those chapter ontologies are added.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_PMI_PRINCIPLE",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_PMI_HYPOTHESIS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_PMI_STEP",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_PMI_APPLICATIONS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_UNDERSTANDS_PMI",
+    "IND_RELIABLE_BASE_CASE",
+    "IND_STRONG_HYPOTHESIS",
+    "IND_LOGICAL_PROOF",
+    "IND_SYMBOLIC_MANIP",
+    "IND_ADVANCED_PROOF"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_PMI_PRINCIPLE",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_PMI_IDENTIFY_PROBLEMS",
+          "misconceptionCodes": [
+            "MISAPPLY_INDUCTION",
+            "CHOOSE_WRONG_PROOF_METHOD",
+            "CONFUSE_RECURSION_WITH_INDUCTION"
+          ],
+          "strengthCodes": [
+            "STR_PROOF_METHOD_SELECT",
+            "STR_RECOGNIZES_RECURSIVE"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_VERIFY_BASE",
+          "misconceptionCodes": [
+            "BASE_CASE_ERROR",
+            "SKIP_BASE_CASE",
+            "WRONG_INITIAL_VALUE"
+          ],
+          "strengthCodes": [
+            "STR_COMPLETE_BASE_CASE",
+            "STR_CORRECT_SUBSTITUTION",
+            "STR_CORRECT_BASE_CASE"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PMI_HYPOTHESIS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_PMI_FORMULATE_HYP",
+          "misconceptionCodes": [
+            "MISUSE_INDUCTION_HYPOTHESIS",
+            "INCOMPLETE_HYPOTHESIS",
+            "WRONG_VARIABLE"
+          ],
+          "strengthCodes": [
+            "STR_ACCURATE_HYPOTHESIS"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_INTERPRET_HYP",
+          "misconceptionCodes": [
+            "ASSUME_RESULT_DIRECTLY",
+            "CIRCULAR_REASONING",
+            "INVALID_ASSUMPTION"
+          ],
+          "strengthCodes": [
+            "STR_USES_HYPOTHESIS"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PMI_STEP",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_PMI_APPLY_STEP",
+          "misconceptionCodes": [
+            "MISUSE_INDUCTION_STEP",
+            "MISAPPLY_INDUCTION",
+            "FAIL_TO_USE_HYPOTHESIS"
+          ],
+          "strengthCodes": [
+            "STR_USES_HYPOTHESIS",
+            "STR_PROOF_COMPLETION"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_ALGEBRA",
+          "misconceptionCodes": [
+            "ALGEBRAIC_SIMPLIFICATION_ERROR",
+            "SIGN_ERROR",
+            "FACTORIZATION_ERROR",
+            "ARITHMETIC_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_LOGICAL_CLOSE",
+          "misconceptionCodes": [
+            "LOGICAL_GAP",
+            "INVALID_TRANSFORMATION",
+            "MISSING_JUSTIFICATION"
+          ],
+          "strengthCodes": [
+            "STR_LOGICAL_PROOF",
+            "STR_MATH_RIGOR",
+            "STR_PROOF_COMPLETION"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_PMI_APPLICATIONS",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_PMI_SUMMATION",
+          "misconceptionCodes": [
+            "SUM_FORMULA_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_PROOF_COMPLETION"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_INEQUALITY",
+          "misconceptionCodes": [
+            "MISAPPLY_INDUCTION",
+            "INEQUALITY_TRANSFORMATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_MATH_RIGOR",
+            "STR_LOGICAL_PROOF"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_DIVISIBILITY",
+          "misconceptionCodes": [
+            "DIVISIBILITY_REASONING_ERROR",
+            "FACTORIZATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_MATH_RIGOR",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_PMI_RECURRENCE",
+          "misconceptionCodes": [
+            "RECURSION_CONFUSION",
+            "WRONG_SUBSTITUTION",
+            "CONFUSE_RECURSION_WITH_INDUCTION"
+          ],
+          "strengthCodes": [
+            "STR_RECOGNIZES_RECURSIVE",
+            "STR_CORRECT_SUBSTITUTION"
+          ]
+        }
+      ]
+    }
+  ],
+  "deferredChapters": [
+    {
+      "proposedChapterCode": "C11-CH04-COMPLEX",
+      "titleEn": "Complex Numbers",
+      "reason": "Appeared under induction chapter grouping in source book; extracted as standalone ontology.",
+      "status": "extracted",
+      "extractedPath": "chapters/CLASS_11/C11-CH04-COMPLEX.json"
+    },
+    {
+      "proposedChapterCode": "C11-CH05-LINEAR-INEQ",
+      "titleEn": "Linear Inequalities",
+      "reason": "Revision topic mixed into source chapter; extracted as standalone ontology.",
+      "status": "extracted",
+      "extractedPath": "chapters/CLASS_11/C11-CH05-LINEAR-INEQ.json"
+    },
+    {
+      "proposedChapterCode": "C11-PERMUTATIONS",
+      "titleEn": "Permutations",
+      "reason": "Revision topic mixed into source chapter; extracted as standalone ontology (Combinations sibling pending).",
+      "status": "extracted",
+      "extractedPath": "chapters/CLASS_11/C11-PERMUTATIONS.json"
+    }
+  ],
+  "sourceNotes": {
+    "bookChapterLabel": "Chapter 3 — Mathematical Induction (source book mixes revision topics)",
+    "extractionRule": "Keep Mathematical Induction only.",
+    "misconceptionPolicy": "LLM classifies only into closed global misconception codes referenced by this chapter's skills. Unknown patterns → UNKNOWN for human review.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 11,
+    "uniqueMisconceptionRefs": 26,
+    "uniqueStrengthRefs": 12,
+    "indicators": 6
+  }
+}

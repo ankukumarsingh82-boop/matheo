@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import AuthBlobImage from '../AuthBlobImage';
 import CorrectorMathText from '../CorrectorMathText';
 import { sortByQuestionNumber } from '../../lib/grading/compare-question-numbers';
 import type { StudentGradingResult } from '../../lib/queries';
@@ -169,10 +170,22 @@ function ResultCard({ item }: { item: ReportItem }) {
         </p>
       ) : null}
 
-      {item.prompt ? (
+      {item.prompt || item.diagramImageUrls?.length ? (
         <section>
           <h4>Problem</h4>
-          <CorrectorMathText mode="block" text={item.prompt} />
+          {item.prompt ? <CorrectorMathText mode="block" text={item.prompt} /> : null}
+          {item.diagramImageUrls?.length ? (
+            <div className="ws-diagrams">
+              {item.diagramImageUrls.map((src, index) => (
+                <AuthBlobImage
+                  key={`${src}-${index}`}
+                  alt="Question diagram"
+                  className="ws-diagram ws-diagram--image"
+                  src={src}
+                />
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 

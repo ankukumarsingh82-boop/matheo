@@ -1,0 +1,533 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH11-3D-GEOM",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Three Dimensional Geometry",
+  "titleShort": "3D Geometry",
+  "bigIdeaEn": "Lines and planes in space are vector equations; angles and shortest distances unlock spatial relationships.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 60,
+  "learningObjectives": [
+    "Represent lines via DRs/DCs and vector/Cartesian equations; test points and collinearity.",
+    "Formulate planes; determine parallel/perpendicular relationships and coplanarity.",
+    "Compute angles and shortest distances among lines and planes (including skew).",
+    "Model drones, satellites, navigation, engineering, and architecture in 3D."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12VEC_OPS",
+    "CON_C12VEC_DOT",
+    "CON_C12VEC_CROSS",
+    "CON_C12VEC_APPS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH10-VECTORS"
+  ],
+  "prerequisiteNotes": "Hard prereq: Vector Algebra (C12-CH10). Soft future: C11-CH11-3D-INTRO when ontology exists. Within chapter: Lines/DRs → Planes → Angles & distances → Applications. Heavy reuse of DOT/CROSS/COLLINEARITY/COPLANARITY/MAGNITUDE/UNIT_VECTOR from Vectors. UNIT_VECTOR_ERROR aliases VECTOR_NORMALIZATION_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C123DG_LINES",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C123DG_PLANES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C123DG_ANGLES",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C123DG_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C123DG_VECTOR",
+    "IND_C123DG_SPATIAL",
+    "IND_C123DG_PLANE",
+    "IND_C123DG_ANGLE",
+    "IND_C123DG_DISTANCE",
+    "IND_C123DG_MODEL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C123DG_LINES",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C123DG_DIR",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_VEC3D",
+              "misconceptionCodes": [
+                "VECTOR_REPRESENTATION_ERROR",
+                "POSITION_VECTOR_ERROR",
+                "COMPONENT_OPERATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_DISPLACEMENT",
+              "misconceptionCodes": [
+                "DISPLACEMENT_VECTOR_ERROR",
+                "SIGN_ERROR",
+                "VECTOR_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_DR",
+              "misconceptionCodes": [
+                "DIRECTION_RATIO_ERROR",
+                "VECTOR_DIRECTION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C123DG_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_DC",
+              "misconceptionCodes": [
+                "DIRECTION_COSINE_ERROR",
+                "UNIT_VECTOR_ERROR",
+                "MAGNITUDE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C123DG_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_NORMALIZE",
+              "misconceptionCodes": [
+                "UNIT_VECTOR_ERROR",
+                "MAGNITUDE_ERROR",
+                "DIVISION_BY_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_OPS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C123DG_LINE_EQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_LINE_VEC",
+              "misconceptionCodes": [
+                "VECTOR_EQUATION_ERROR",
+                "LINE_IN_3D_CONCEPT_ERROR",
+                "VECTOR_DIRECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C123DG_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_LINE_CART",
+              "misconceptionCodes": [
+                "CARTESIAN_CONVERSION_ERROR",
+                "VECTOR_EQUATION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_POINT_LINE",
+              "misconceptionCodes": [
+                "POINT_ON_LINE_ERROR",
+                "VECTOR_EQUATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C123DG_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_COLLINEAR",
+              "misconceptionCodes": [
+                "COLLINEARITY_ERROR",
+                "VECTOR_DIRECTION_ERROR",
+                "CROSS_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C12VEC_CROSS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C123DG_PLANES",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C123DG_PLANE_EQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_PLANE_EQ",
+              "misconceptionCodes": [
+                "PLANE_EQUATION_ERROR",
+                "PLANE_CONCEPT_ERROR",
+                "PLANE_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_VECTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_NORMAL",
+              "misconceptionCodes": [
+                "NORMAL_VECTOR_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "PLANE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PLANE_3PT",
+              "misconceptionCodes": [
+                "PLANE_FORMULATION_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "COLLINEARITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PLANE_PT_VEC",
+              "misconceptionCodes": [
+                "PLANE_FORMULATION_ERROR",
+                "NORMAL_VECTOR_ERROR",
+                "VECTOR_DIRECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_VECTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_NORMAL_FORM",
+              "misconceptionCodes": [
+                "NORMAL_FORM_ERROR",
+                "DIRECTION_COSINE_ERROR",
+                "UNIT_VECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_ACCURACY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C123DG_PLANE_REL",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_COPLANAR",
+              "misconceptionCodes": [
+                "COPLANARITY_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "DOT_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PARALLEL_PLANE",
+              "misconceptionCodes": [
+                "PLANE_RELATIONSHIP_ERROR",
+                "NORMAL_VECTOR_ERROR",
+                "PARALLEL_VECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C123DG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PERP_PLANE",
+              "misconceptionCodes": [
+                "PLANE_RELATIONSHIP_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "PERPENDICULAR_VECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C12VEC_DOT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C123DG_ANGLES",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C123DG_ANGLES",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_ANGLE_LINES",
+              "misconceptionCodes": [
+                "ANGLE_BETWEEN_LINES_ERROR",
+                "DOT_PRODUCT_ERROR",
+                "ANGLE_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_ANGLE_PLANES",
+              "misconceptionCodes": [
+                "ANGLE_BETWEEN_PLANES_ERROR",
+                "NORMAL_VECTOR_ERROR",
+                "ANGLE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C12VEC_DOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_ANGLE_LINE_PLANE",
+              "misconceptionCodes": [
+                "LINE_PLANE_ANGLE_ERROR",
+                "ANGLE_FORMULA_ERROR",
+                "DOT_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ANALYTICAL",
+                "STR_C123DG_VECTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PROJECTION",
+              "misconceptionCodes": [
+                "VECTOR_PROJECTION_ERROR",
+                "SCALAR_PROJECTION_ERROR",
+                "DOT_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_VECTOR",
+                "STR_C12VEC_DOT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C123DG_DIST",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_SKEW",
+              "misconceptionCodes": [
+                "SKEW_LINES_ERROR",
+                "SHORTEST_DISTANCE_ERROR",
+                "CROSS_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_SPATIAL",
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PT_PLANE",
+              "misconceptionCodes": [
+                "POINT_PLANE_DISTANCE_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "PLANE_EQUATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ACCURACY",
+                "STR_C123DG_ANALYTICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_PT_LINE",
+              "misconceptionCodes": [
+                "POINT_LINE_DISTANCE_ERROR",
+                "CROSS_PRODUCT_ERROR",
+                "MAGNITUDE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ACCURACY",
+                "STR_C12VEC_CROSS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_SHORTEST",
+              "misconceptionCodes": [
+                "SHORTEST_DISTANCE_ERROR",
+                "DISTANCE_CONCEPT_ERROR",
+                "LINE_PLANE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C123DG_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C123DG_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C123DG_TRAJ",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_DRONE",
+              "misconceptionCodes": [
+                "SPATIAL_VISUALIZATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "VECTOR_EQUATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_MODEL",
+                "STR_C123DG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_SAT",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_MODEL",
+                "STR_C12VEC_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_NAV",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "DIRECTION_RATIO_ERROR",
+                "SPATIAL_VISUALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_MODEL",
+                "STR_C123DG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_COLLISION",
+              "misconceptionCodes": [
+                "SKEW_LINES_ERROR",
+                "SHORTEST_DISTANCE_ERROR",
+                "GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ENG",
+                "STR_C123DG_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C123DG_ENG",
+          "skills": [
+            {
+              "skillCode": "SKL_C123DG_ENG",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "PLANE_FORMULATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ENG",
+                "STR_C123DG_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_ARCH",
+              "misconceptionCodes": [
+                "SPATIAL_VISUALIZATION_ERROR",
+                "GEOMETRIC_REASONING_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_ENG",
+                "STR_C123DG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C123DG_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C123DG_LOGIC",
+                "STR_C123DG_ENG"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 11 Three Dimensional Geometry: direction cosines/ratios, line & plane equations, angles, shortest distances, applications.",
+    "conceptOwnership": "Class 12 owns CON_C123DG_*. Hard dependency on CON_C12VEC_*. Soft future link to C11-CH11-3D-INTRO.",
+    "misconceptionPolicy": "REUSED from Vectors/shared: SIGN_ERROR (M0103), DOT/CROSS/COLLINEARITY/COPLANARITY, MAGNITUDE, UNIT_VECTOR (+ VECTOR_NORMALIZATION_ERROR alias), VECTOR_REPRESENTATION, COMPONENT_OPERATION, PROJECTION, PARALLEL/PERPENDICULAR_VECTOR, DISTANCE_FORMULA_ERROR, FORMULA_APPLICATION (+ FORMULA_MISUSE), ARITHMETIC (+ CALCULATION_ERROR), MODEL_FORMULATION, CONTEXT_INTERPRETATION. NEW 3D stack: DIRECTION_RATIO/COSINE, VECTOR_EQUATION, CARTESIAN_CONVERSION, POINT_ON_LINE, PLANE_EQUATION/FORMULATION, NORMAL_VECTOR, NORMAL_FORM, PLANE/LINE_PLANE_RELATIONSHIP, LINE_IN_3D/PLANE/ANGLE/DISTANCE_CONCEPT, ANGLE_BETWEEN_LINES/PLANES, LINE_PLANE_ANGLE, ANGLE_FORMULA, SHORTEST_DISTANCE, POINT_PLANE/LINE_DISTANCE, SKEW_LINES, VECTOR_DIRECTION, SPATIAL_VISUALIZATION, GEOMETRIC_REASONING, MULTI_STEP_REASONING. Global M_3DG_001–006 aliased onto primary buckets.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 33 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH11-3D-GEOM matches ncert-chapters.ts (NCERT Ch 11)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 33,
+    "uniqueMisconceptionRefs": 51,
+    "uniqueStrengthRefs": 13,
+    "indicators": 6
+  }
+}

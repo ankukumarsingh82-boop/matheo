@@ -235,6 +235,7 @@ def map_questions_to_answers(
             "orBranches": question.orBranches,
             "hasInternalChoice": bool(question.hasInternalChoice or question.orBranches),
             "maxMarks": max_marks,
+            "classLevel": setup.classLevel,
             "ocrSliceText": slice_text,
             "solution": question.solution,
             "referenceImages": list(question.referenceImages or []),

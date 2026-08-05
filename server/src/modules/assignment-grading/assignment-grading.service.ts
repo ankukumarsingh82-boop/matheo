@@ -10,11 +10,13 @@ import { CorrectorService } from './corrector.service';
 import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import {
+  collectDiagramImageUrls,
   collectReadyDiagramCaption,
   isExamHeaderPrompt,
   normalizeModelSolution,
   parseQuestionSolution,
   questionNumberForWorksheetQuestion,
+  gradeLevelToClassNumber,
   sanitizeGradingSetup,
 } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
@@ -335,6 +337,11 @@ export class AssignmentGradingService {
       return;
     }
     const { setup, questionNumberMap } = sanitizeGradingSetup(rawSetup);
+    // Older published setups may omit classLevel — fill from classroom at grade time.
+    if (setup.classLevel == null) {
+      const fromClassroom = gradeLevelToClassNumber(submission.assignment.classRoom?.gradeLevel);
+      if (fromClassroom != null) setup.classLevel = fromClassroom;
+    }
     const totalQuestions = setup.questions?.length ?? 0;
     const progressSeed = initialGradingProgress();
 
@@ -393,6 +400,11 @@ export class AssignmentGradingService {
         worksheetQuestions.map((q) => [questionNumberForWorksheetQuestion(q), q]),
       );
 
+      // Student-facing stems (no marker captions) + diagram image sources, keyed by
+      // worksheet question number. Captions are still injected into setup for the corrector.
+      const studentFacingPromptByNumber = new Map<string, string>();
+      const diagramImageUrlsByNumber = new Map<string, string[]>();
+
       // Inject stored model solutions into the setup so the marker uses them
       // as the answer key instead of re-deriving the answer per student.
       for (const question of setup.questions) {
@@ -412,8 +424,18 @@ export class AssignmentGradingService {
         question.referenceImageUrls = urls;
         question.referenceImages = await this.loadReferenceImages(urls);
 
-        // Inject publish-time captions into the stem for the marker (not shown to students).
         const liveMeta = (worksheetQuestion?.metadata ?? {}) as Record<string, unknown>;
+        const diagramUrls = liveUrls.length
+          ? liveUrls
+          : collectDiagramImageUrls(liveMeta);
+        if (diagramUrls.length) {
+          diagramImageUrlsByNumber.set(worksheetNumber, diagramUrls);
+        }
+
+        // Snapshot clean stem before caption injection for the student report.
+        studentFacingPromptByNumber.set(worksheetNumber, (question.question ?? '').trim());
+
+        // Inject publish-time captions into the stem for the marker (not shown to students).
         const caption = collectReadyDiagramCaption(liveMeta);
         if (caption) {
           const stem = (question.question ?? '').trim();
@@ -454,11 +476,16 @@ export class AssignmentGradingService {
         const modelSolution = parseQuestionSolution(
           questionByNumber.get(worksheetNumber)?.solution,
         );
+        const cleanPrompt =
+          studentFacingPromptByNumber.get(worksheetNumber)
+          ?? item.question;
+        const diagramImageUrls = diagramImageUrlsByNumber.get(worksheetNumber);
         return {
           questionNumber: worksheetNumber,
           awardedMarks: item.marking.awardedMarks,
           maxMarks: item.marking.totalMarks,
-          prompt: item.question,
+          prompt: cleanPrompt,
+          ...(diagramImageUrls?.length ? { diagramImageUrls } : {}),
           studentWork: item.extracted.studentWork,
           extractedAnswer: item.extracted.studentAnswer,
           markingRationale: item.marking.markingRationale,
@@ -507,12 +534,15 @@ export class AssignmentGradingService {
           // so the student report can render it without re-reading worksheets.
           const modelSolution = parseQuestionSolution(worksheetQuestion?.solution);
           // Postgres text/json rejects \\u0000; OCR/LLM payloads sometimes include them.
+          const cleanPrompt =
+            studentFacingPromptByNumber.get(worksheetNumber)
+            ?? item.question;
           await tx.assignmentQuestionGrade.create({
             data: stripNullBytesForJson({
               submissionId: submission.id,
               worksheetQuestionId: worksheetQuestion?.id,
               questionNumber: worksheetNumber,
-              prompt: item.question,
+              prompt: cleanPrompt,
               maxMarks: item.marking.totalMarks,
               awardedMarks: item.marking.awardedMarks,
               extractedAnswer: item.extracted.studentAnswer,

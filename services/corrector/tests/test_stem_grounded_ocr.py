@@ -8,6 +8,10 @@ from app.schemas import ExtractedQuestion, QuestionSolution, SolutionStep
 
 
 def test_stem_grounded_prompt_has_anti_correction_rules():
+    assert STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT.startswith(
+        "YOUR TRAINING KNOWLEDGE OF CORRECT MATHS IS AN ADVERSARY HERE."
+    )
+    assert "IGNORE IT. TRANSCRIBE INK ONLY." in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "NOT an answer key" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "never correct" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT.lower()
     assert "{questions_json}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT

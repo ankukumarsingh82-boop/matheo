@@ -1,0 +1,534 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH05-CONTINUITY-DIFF",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Continuity and Differentiability",
+  "titleShort": "Continuity & Diff",
+  "bigIdeaEn": "Differentiable ⇒ continuous, but not conversely; differentiation rules unlock the rest of calculus.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 60,
+  "learningObjectives": [
+    "Understand and test continuity and differentiability.",
+    "Analyze piecewise, absolute-value, and parameter continuity problems.",
+    "Apply chain, product, quotient, and logarithmic differentiation.",
+    "Differentiate inverse trig, exponential, and nested composites.",
+    "Verify Rolle's Theorem and Lagrange's MVT.",
+    "Differentiate implicitly and parametrically; compute second-order derivatives."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12ITF_PRINCIPAL",
+    "CON_C12RF_FUNCTIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH02-INV-TRIG",
+    "C12-CH01-RELATIONS-FUNCTIONS-II"
+  ],
+  "prerequisiteNotes": "Soft: C11 limits/derivatives fluency; C12 inverse trig formulas help special derivatives. Hard downstream: feeds C12-CH06-APP-DERIVATIVES. Narrative source labeled this Chapter 6; NCERT/ncert-chapters.ts numbering is Chapter 5 → C12-CH05-CONTINUITY-DIFF. Within chapter: Continuity/diffability → Advanced techniques → MVT → Implicit/parametric/higher-order. NOTE: SECOND_DERIVATIVE_ERROR (AOD) is the second-derivative *test*; this chapter uses SECOND_ORDER_DIFFERENTIATION_ERROR for computing y″. Did NOT reuse De Moivre POWER_RULE_ERROR — minted DIFFERENTIATION_POWER_RULE_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12CD_CONTINUITY_DIFF",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12CD_ADV_DIFF",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C12CD_MVT",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12CD_IMPLICIT_HIGHER",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12CD_CONTINUITY",
+    "IND_C12CD_DIFFABILITY",
+    "IND_C12CD_DIFF_FLUENCY",
+    "IND_C12CD_THEOREM",
+    "IND_C12CD_HIGHER",
+    "IND_C12CD_PROOF"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12CD_CONTINUITY_DIFF",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12CD_CONTINUITY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_LHL_RHL",
+              "misconceptionCodes": [
+                "LEFT_RIGHT_LIMIT_ERROR",
+                "LIMIT_EVALUATION_ERROR",
+                "PIECEWISE_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_CONT_POINT",
+              "misconceptionCodes": [
+                "CONTINUITY_DEFINITION_ERROR",
+                "LIMIT_EVALUATION_ERROR",
+                "LEFT_RIGHT_LIMIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_PIECEWISE",
+              "misconceptionCodes": [
+                "PIECEWISE_ANALYSIS_ERROR",
+                "LEFT_RIGHT_LIMIT_ERROR",
+                "CONTINUITY_DEFINITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_ABS_CONT",
+              "misconceptionCodes": [
+                "ABSOLUTE_VALUE_REASONING_ERROR",
+                "PIECEWISE_ANALYSIS_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_DISCONT",
+              "misconceptionCodes": [
+                "REMOVABLE_DISCONTINUITY_ERROR",
+                "CONTINUITY_DEFINITION_ERROR",
+                "LIMIT_EVALUATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12CD_DIFFABILITY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_FIRST_PRINCIPLES",
+              "misconceptionCodes": [
+                "LIMIT_EVALUATION_ERROR",
+                "DIFFERENTIABILITY_CONDITION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_DIFF_TEST",
+              "misconceptionCodes": [
+                "DIFFERENTIABILITY_CONDITION_ERROR",
+                "LEFT_RIGHT_LIMIT_ERROR",
+                "ABSOLUTE_VALUE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_CONT_DIFF_REL",
+              "misconceptionCodes": [
+                "DIFFERENTIABILITY_CONDITION_ERROR",
+                "CONTINUITY_DEFINITION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_PARAM_CONT",
+              "misconceptionCodes": [
+                "PARAMETER_SOLVING_ERROR",
+                "CONTINUITY_DEFINITION_ERROR",
+                "DIFFERENTIABILITY_CONDITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_CONT_PROOF",
+              "misconceptionCodes": [
+                "CONTINUITY_DEFINITION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_CONTINUITY",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12CD_ADV_DIFF",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12CD_RULES",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_CHAIN",
+              "misconceptionCodes": [
+                "CHAIN_RULE_ERROR",
+                "COMPOSITE_FUNCTION_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_FUNCTION_COMPOSITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_PRODUCT",
+              "misconceptionCodes": [
+                "PRODUCT_RULE_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_QUOTIENT",
+              "misconceptionCodes": [
+                "QUOTIENT_RULE_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_COMPOSITE",
+              "misconceptionCodes": [
+                "COMPOSITE_FUNCTION_ERROR",
+                "CHAIN_RULE_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_FUNCTION_COMPOSITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12CD_SPECIAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_LOG_DIFF",
+              "misconceptionCodes": [
+                "LOGARITHMIC_DIFFERENTIATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "PRODUCT_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_SYMBOLIC_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_EXP_DIFF",
+              "misconceptionCodes": [
+                "EXPONENTIAL_DIFFERENTIATION_ERROR",
+                "CHAIN_RULE_ERROR",
+                "DERIVATIVE_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_INV_TRIG",
+              "misconceptionCodes": [
+                "INVERSE_TRIGONOMETRIC_RULE_ERROR",
+                "CHAIN_RULE_ERROR",
+                "DERIVATIVE_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_C12ITF_PRINCIPAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_TRIG_DIFF",
+              "misconceptionCodes": [
+                "DERIVATIVE_FORMULA_ERROR",
+                "CHAIN_RULE_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_NESTED",
+              "misconceptionCodes": [
+                "COMPOSITE_FUNCTION_ERROR",
+                "CHAIN_RULE_ERROR",
+                "DIFFERENTIATION_POWER_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_DIFF",
+                "STR_FUNCTION_COMPOSITION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12CD_MVT",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12CD_ROLLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_ROLLE_COND",
+              "misconceptionCodes": [
+                "CONDITION_NOT_CHECKED",
+                "INTERVAL_ANALYSIS_ERROR",
+                "ROLLES_THEOREM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_ROLLE_APPLY",
+              "misconceptionCodes": [
+                "ROLLES_THEOREM_ERROR",
+                "CRITICAL_POINT_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM",
+                "STR_C12AOD_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_ROLLE_GEOM",
+              "misconceptionCodes": [
+                "MVT_GEOMETRIC_INTERPRETATION_ERROR",
+                "ROLLES_THEOREM_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12CD_LMVT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_LMVT_COND",
+              "misconceptionCodes": [
+                "CONDITION_NOT_CHECKED",
+                "INTERVAL_ANALYSIS_ERROR",
+                "LMVT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_LMVT_APPLY",
+              "misconceptionCodes": [
+                "LMVT_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_MVT_CRIT",
+              "misconceptionCodes": [
+                "CRITICAL_POINT_ERROR",
+                "LMVT_ERROR",
+                "MVT_GEOMETRIC_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_THEOREM",
+                "STR_C12AOD_ANALYSIS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12CD_IMPLICIT_HIGHER",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12CD_IMPLICIT_PARAM",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_IMPLICIT",
+              "misconceptionCodes": [
+                "IMPLICIT_DIFFERENTIATION_ERROR",
+                "CHAIN_RULE_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_PARAMETRIC",
+              "misconceptionCodes": [
+                "PARAMETRIC_DIFFERENTIATION_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "DIFFERENTIATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_ISOLATE",
+              "misconceptionCodes": [
+                "VARIABLE_ISOLATION_ERROR",
+                "IMPLICIT_DIFFERENTIATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_ALG_MANIP",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "VARIABLE_ISOLATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_DIFF_ID",
+              "misconceptionCodes": [
+                "DIFFERENTIAL_IDENTITY_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12CD_HIGHER",
+          "skills": [
+            {
+              "skillCode": "SKL_C12CD_SECOND",
+              "misconceptionCodes": [
+                "SECOND_ORDER_DIFFERENTIATION_ERROR",
+                "DIFFERENTIATION_ERROR",
+                "PRODUCT_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER",
+                "STR_C12CD_DIFF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_PARAM_SECOND",
+              "misconceptionCodes": [
+                "PARAMETRIC_DIFFERENTIATION_ERROR",
+                "SECOND_ORDER_DIFFERENTIATION_ERROR",
+                "QUOTIENT_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12CD_HIGHER",
+              "misconceptionCodes": [
+                "SECOND_ORDER_DIFFERENTIATION_ERROR",
+                "DIFFERENTIAL_IDENTITY_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12CD_HIGHER",
+                "STR_SYMBOLIC_EFFICIENCY"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 5 Continuity and Differentiability: continuity, differentiability, derivatives of composites/implicit/parametric, logarithmic differentiation, second derivatives, Rolle & LMVT.",
+    "conceptOwnership": "Class 12 owns CON_C12CD_*. Rolle/LMVT skills also appear in AOD applications; shared misconception codes (ROLLES_THEOREM_ERROR, LMVT_ERROR, CONDITION_NOT_CHECKED, CHAIN_RULE_ERROR, CRITICAL_POINT_ERROR) roll up globally.",
+    "misconceptionPolicy": "REUSED from AOD/global: SIGN_ERROR (M0103), CHAIN_RULE_ERROR, CONDITION_NOT_CHECKED, CRITICAL_POINT_ERROR, ROLLES_THEOREM_ERROR, LMVT_ERROR, DIFFERENTIATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, FORMULA_APPLICATION_ERROR, ARITHMETIC_ERROR, MISSING_JUSTIFICATION, LOGICAL_GAP, WRONG_SUBSTITUTION, VARIABLE_ISOLATION_ERROR. Did NOT reuse De Moivre POWER_RULE_ERROR, GP LOGARITHMIC/EXPONENTIAL_REASONING_ERROR, coord GEOMETRIC_INTERPRETATION_ERROR, or AOD SECOND_DERIVATIVE_ERROR (test). NEW CD stack includes LIMIT_*, CONTINUITY_DEFINITION_ERROR, PIECEWISE_ANALYSIS_ERROR, DIFFERENTIABILITY_CONDITION_ERROR, ABSOLUTE_VALUE_REASONING_ERROR, REMOVABLE_DISCONTINUITY_ERROR, PARAMETER_SOLVING_ERROR, PRODUCT/QUOTIENT_RULE_ERROR, DIFFERENTIATION_POWER_RULE_ERROR, LOG/EXP/INV_TRIG/COMPOSITE errors, INTERVAL_ANALYSIS_ERROR, MVT_GEOMETRIC_INTERPRETATION_ERROR, IMPLICIT/PARAMETRIC/SECOND_ORDER/DIFFERENTIAL_IDENTITY errors.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 34 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH05-CONTINUITY-DIFF matches ncert-chapters.ts (NCERT Ch 5). User narrative titled this Chapter 6."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 34,
+    "uniqueMisconceptionRefs": 36,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

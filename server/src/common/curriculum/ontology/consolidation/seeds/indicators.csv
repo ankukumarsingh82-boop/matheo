@@ -1,0 +1,377 @@
+indicator_id,indicator_code,label,description,evidence_hints,cross_chapter,status
+I0001,IND_UNDERSTANDS_PMI,Understands induction principle,Student selects induction appropriately and understands why PMI works.,Correct proof-method selection|Recognizes recursive statements,false,active
+I0002,IND_RELIABLE_BASE_CASE,Reliable base-case reasoning,Base cases are solved consistently and correctly.,Base case solved consistently|Complete base case,true,active
+I0003,IND_STRONG_HYPOTHESIS,Strong hypothesis formation,Hypothesis stated accurately and used legitimately.,Hypothesis stated accurately|Accurate induction hypothesis,false,active
+I0004,IND_LOGICAL_PROOF,Logical proof ability,Few reasoning gaps; proof structure is coherent.,Few reasoning gaps|Logical proof construction,true,active
+I0005,IND_SYMBOLIC_MANIP,Symbolic manipulation,Low algebraic error rate in symbolic work.,Low algebraic error rate|Strong algebraic manipulation,true,active
+I0006,IND_ADVANCED_PROOF,Advanced proof skills,Completes induction-style proofs independently with rigor.,Completes induction proofs independently|Correct proof completion,true,active
+I0007,IND_TRIG_UNIT_CIRCLE,Unit-circle fluency,Connects angle/ratio thinking toward unit-circle views (bridge to Class 11).,Consistent ratio meaning|Angle–ratio coherence,true,active
+I0008,IND_TRIG_IDENTITY_FLUENCY,Identity fluency,Selects and applies trigonometric identities correctly.,Pythagorean identity|Complementary relations|Algebraic simplification,true,active
+I0009,IND_TRIG_EQUATION_SOLVING,Equation solving with periodicity,Solves trig equations and writes complete general solutions.,Complete general solutions|Understands repeating cycles,false,active
+I0010,IND_TRIG_GRAPH_LITERACY,Trigonometric graph literacy,"Reads and sketches amplitude, period, and transformations correctly.",Accurate trigonometric graphs|Correct period identification,true,active
+I0011,IND_ANGLE_MEASURE_FLUENCY,Angle measure fluency,Converts and interprets degree/radian measures accurately.,Accurate degree–radian conversion|Correct angle interpretation,true,active
+I0012,IND_SET_FOUNDATIONS,Set foundation fluency,"Defines, represents, and tests membership reliably.",Correct roster/builder notation|Correct membership identification,false,active
+I0013,IND_SET_RELATIONS,Set relation fluency,"Handles equality, subsets, special sets, and cardinality.",Sound subset reasoning|Accurate cardinality,false,active
+I0014,IND_SET_OPERATIONS,Set operation fluency,"Computes ∪, ∩, −, complement and combinations accurately.",Accurate set operations,false,active
+I0015,IND_SET_LAWS_PROOF,Set laws and proof ability,Applies De Morgan/identities and completes set proofs.,Applies set laws correctly|Clear set proofs,true,active
+I0016,IND_SET_APPLICATIONS,Set application fluency,Uses Venn diagrams and inclusion–exclusion in word problems.,Accurate Venn diagrams|Correct inclusion–exclusion,false,active
+I0017,IND_UNDERSTANDS_RELATIONS,Understands relations,Represents relations and checks basic properties correctly.,Correct relation representation|Strong relation reasoning,true,active
+I0018,IND_FUNCTION_DEFINITION,Understands function definition,Distinguishes functions from relations using the one-output rule.,Correct function recognition,true,active
+I0019,IND_DOMAIN_REASONING,Domain reasoning,Consistent domain identification for relations and functions.,Accurate domain identification,true,active
+I0020,IND_RANGE_REASONING,Range reasoning,Correct range/image computation and codomain awareness.,Accurate range identification,true,active
+I0021,IND_GRAPH_REASONING,Graph reasoning,Correct graph interpretation for relations/functions.,Strong graphical interpretation,true,active
+I0022,IND_FUNCTION_MANIPULATION,Function manipulation,Correct composition and algebra of functions.,Correct function composition|Reliable algebra of functions,true,active
+I0023,IND_COMPLEX_STRUCTURE,Understands complex number structure,Correctly identifies real and imaginary parts and standard form.,Correct standard-form representation,false,active
+I0024,IND_COMPLEX_ALGEBRA_FLUENCY,Algebraic fluency with complexes,Few operational mistakes in +/−/×/÷.,Accurate algebraic manipulation,false,active
+I0025,IND_COMPLEX_CONJUGATE,Conjugate mastery,Correct division and identities using conjugates.,Proper use of conjugates,false,active
+I0026,IND_COMPLEX_POLAR,Polar reasoning,Accurate modulus and argument.,Correct modulus calculation|Correct argument determination,false,active
+I0027,IND_COMPLEX_GEOMETRY,Geometric reasoning on Argand plane,Correct Argand representation and geometric interpretations.,Strong geometric reasoning,true,active
+I0028,IND_COMPLEX_DEMOIVRE,Advanced symbolic reasoning (De Moivre),Correct use of De Moivre for powers and roots.,Reliable De Moivre application,false,active
+I0029,IND_INEQ_SYMBOLS,Symbol understanding,Correct interpretation of inequality signs.,Correct symbol interpretation,false,active
+I0030,IND_INEQ_ALGEBRA,Algebraic fluency with inequalities,Few solving errors on linear inequalities.,Strong algebraic manipulation,false,active
+I0031,IND_INEQ_REVERSAL,Sign-reversal mastery,Consistently reverses inequalities with negative multipliers.,Correct inequality reversal,false,active
+I0032,IND_INEQ_GRAPH,Graph reasoning for inequalities,Accurate number-line and coordinate graphs.,Correct graphical representation,true,active
+I0033,IND_INEQ_MODELING,Modeling ability,Correct formulation from word problems.,Correct mathematical modeling,true,active
+I0034,IND_INEQ_OPTIMIZATION,Optimization readiness,Correct feasible-region identification.,Strong feasible-region reasoning,false,active
+I0035,IND_QUAD_RECOGNITION,Quadratic recognition,Correctly identifies quadratic equations.,Recognizes ax²+bx+c=0,false,active
+I0036,IND_QUAD_ALGEBRA,Algebraic fluency with quadratics,Solves with minimal procedural errors.,Strong factorization|Accurate quadratic formula,false,active
+I0037,IND_QUAD_METHOD_FLEX,Method flexibility,Chooses efficient solving strategies.,Appropriate method selection,false,active
+I0038,IND_QUAD_ROOT_ANALYSIS,Root analysis,Correctly interprets discriminants and root relations.,Correct discriminant interpretation,true,active
+I0039,IND_QUAD_GRAPH,Graph reasoning for parabolas,Understands parabola properties.,Correct quadratic graph interpretation,true,active
+I0040,IND_QUAD_MODELING,Modeling ability with quadratics,Solves contextual quadratic problems.,Effective problem modeling,true,active
+I0041,IND_COUNTING_PRINCIPLE,Counting principle mastery,Correct use of multiplication/addition principles.,Correct counting strategy,true,active
+I0042,IND_FACTORIAL_FLUENCY,Factorial fluency,Accurate factorial computation and simplification.,Strong factorial manipulation,true,active
+I0043,IND_PERMUTATION_REASONING,Permutation reasoning,Correct arrangement counting.,Correct permutation formula application,false,active
+I0044,IND_PERM_CONSTRAINTS,Constraint handling,Correct treatment of positional restrictions.,Accurate restricted arrangement reasoning,false,active
+I0045,IND_CIRCULAR_PERM,Circular reasoning,Correct circular permutation solutions.,Correct circular arrangement reasoning,false,active
+I0046,IND_PERM_MODELING,Modeling ability (permutations),Correct translation of real-world problems into permutation models.,Strong combinatorial modeling,true,active
+I0047,IND_COMB_CONCEPT,Conceptual understanding of combinations,Correctly distinguishes combinations from permutations.,Strong permutation vs combination reasoning,true,active
+I0048,IND_COMB_FORMULA,Formula fluency (combinations),Accurate use of the combination formula.,Accurate combination formula application,false,active
+I0049,IND_COMB_FACTORIAL,Factorial fluency in combinations,Correct simplification and cancellation.,Strong factorial manipulation,true,active
+I0050,IND_COMB_CONSTRAINTS,Constraint handling (selections),Correct treatment of restricted selections.,Strong case analysis,false,active
+I0051,IND_COMB_MODELING,Modeling ability (combinations),Proper mathematical representation of word problems.,Strong combinatorial modeling,true,active
+I0052,IND_COMB_ADVANCED,Advanced counting,Correct multi-stage and complement counting.,Correct complementary counting|Effective combinatorial reasoning,false,active
+I0053,IND_BINOM_EXPANSION,Expansion mastery,Correctly expands binomial expressions.,Correct expansion of binomials,false,active
+I0054,IND_BINOM_COEFF,Coefficient fluency,"Accurate computation of C(n,r).",Accurate binomial coefficients,true,active
+I0055,IND_BINOM_GENERAL,General-term reasoning,Correctly derives and applies the general term.,Strong general-term reasoning,false,active
+I0056,IND_BINOM_SPECIAL,Special-term identification,"Finds middle, greatest, and independent terms accurately.",Correct special-term identification,false,active
+I0057,IND_BINOM_ALGEBRA,Algebraic fluency (binomial),Minimal symbolic manipulation errors.,Strong symbolic manipulation,true,active
+I0058,IND_BINOM_REASONING,Mathematical reasoning (binomial),Correct use of identities and proofs.,Effective binomial identity use,true,active
+I0059,IND_AP_SEQUENCE,Sequence understanding,Correctly identifies arithmetic progressions.,Checks constant difference|Rejects non-AP sequences,true,active
+I0060,IND_AP_DIFFERENCE,Difference reasoning,Consistently computes the common difference.,Correct d including sign|Consistent across consecutive pairs,true,active
+I0061,IND_AP_FORMULA,Formula fluency,Applies nth-term and sum formulas accurately.,Correct a_n|Correct Sn,true,active
+I0062,IND_AP_ALGEBRA,Algebraic reasoning,Solves unknown-term and unknown-sum problems correctly.,"Sets up correct equations|Solves for a, d, n",true,active
+I0063,IND_AP_MODELING,Modeling ability,Correctly formulates word problems as APs.,Maps context to a and d|Chooses AP only when appropriate,true,active
+I0064,IND_AP_PATTERN,Pattern recognition,Identifies APs in real-world contexts.,Spot constant increments|Distinguish from GP growth,true,active
+I0065,IND_GP_SEQUENCE,Sequence understanding (GP),Correctly identifies geometric progressions.,Checks constant ratio|Rejects non-GP sequences,false,active
+I0066,IND_GP_RATIO,Ratio reasoning,Consistently computes the common ratio.,Correct r including sign|Consistent across consecutive pairs,false,active
+I0067,IND_GP_FORMULA,Formula fluency (GP),Applies nth-term and sum formulas accurately.,Correct a_n|Correct finite Sn,false,active
+I0068,IND_GP_INFINITE,Infinite-series understanding,Correctly determines convergence and computes infinite sums.,|r|<1 check|Correct S∞,false,active
+I0069,IND_GP_MODELING,Modeling ability (GP),Correctly formulates GP word problems.,Maps context to a and r|Chooses GP when multiplicative,false,active
+I0070,IND_GP_EXPONENTIAL,Exponential reasoning,Solves growth and decay problems accurately.,Compound interest as GP|Growth/decay ratios,false,active
+I0071,IND_SERIES_FORMULA,Formula fluency (special series),Correct use of standard summation formulas.,"Σk, Σk², Σk³ applied correctly|Chooses matching formula",false,active
+I0072,IND_SERIES_PATTERN,Pattern recognition (series),Correct identification of the appropriate series type.,Classifies telescoping/HP/mixed/standard|Does not force wrong template,false,active
+I0073,IND_SERIES_ALGEBRA,Algebraic reasoning (series),Accurate simplification and cancellation.,Telescoping leftovers correct|Partial fractions correct,false,active
+I0074,IND_SERIES_PROOF,Proof ability (series),Correct justification of summation identities.,Algebraic or inductive proof complete|No unjustified jumps,false,active
+I0075,IND_SERIES_MODELING,Modeling ability (series),Successful translation of practical problems into series.,Maps context to sum type|Applies correct closed form,false,active
+I0076,IND_SERIES_COMPUTATIONAL,Computational reasoning,Efficient handling of summations in algorithmic contexts.,Loop counts → sums|Correct Σ notation,false,active
+I0077,IND_PROB_SAMPLE_SPACE,Sample-space reasoning,Correct enumeration of outcomes.,Complete S|Consistent with favorable model,false,active
+I0078,IND_PROB_EVENTS,Event understanding,Accurate representation of events.,Correct event sets|Clear notation,false,active
+I0079,IND_PROB_FLUENCY,Probability fluency,Correct application of probability formulas and rules.,Classical P|Complement/addition rules,false,active
+I0080,IND_PROB_COUNTING,Counting integration,Appropriate use of permutations and combinations.,P vs C model choice|Aligned numerator/denominator,false,active
+I0081,IND_PROB_MODELING,Modeling ability (probability),Correct translation of word problems.,Context → events|Assumptions stated,false,active
+I0082,IND_PROB_REASONING,Reasoning quality (probability),Sound interpretation of probabilistic results.,Sensible decisions|Correct meaning of P,false,active
+I0083,IND_RN_DIVISION,Division reasoning,Correct use of Euclid’s Algorithm.,Valid a=bq+r|Last non-zero remainder,false,active
+I0084,IND_RN_PRIME_FLUENCY,Prime factor fluency,Accurate factorization of composite numbers.,Complete primes|Correct exponents,false,active
+I0085,IND_RN_HCF_LCM,HCF/LCM mastery,Correct selection of prime powers.,Min for HCF|Max for LCM,false,active
+I0086,IND_RN_FTA,Number theory understanding,Correct application of the Fundamental Theorem.,Uniqueness used|Exponent comparisons,false,active
+I0087,IND_RN_DECIMAL,Decimal reasoning,Correct classification of decimal expansions.,Reduce first|2/5 criterion,false,active
+I0088,IND_RN_MODELING,Mathematical modeling,Successful solution of contextual problems.,HCF vs LCM choice|Clear model,false,active
+I0089,IND_POLY_UNDERSTAND,Polynomial understanding,Correct classification of polynomials.,Valid polynomial test|Type by degree/terms,false,active
+I0090,IND_POLY_DEGREE,Degree reasoning,Accurate degree identification.,Highest non-zero power,false,active
+I0091,IND_POLY_ROOTS,Root mastery,Correct determination of zeros.,Graph and algebra agree,false,active
+I0092,IND_POLY_ALGEBRA,Algebraic fluency,Correct simplification and substitution.,Verify p(root)=0,false,active
+I0093,IND_POLY_FACTOR,Factorization ability,Efficient decomposition of expressions.,Method matches structure,false,active
+I0094,IND_POLY_MODELING,Modeling ability,Correct algebraic formulation of problems.,Clear variable definition,false,active
+I0095,IND_LINSYS_ALGEBRA_REP,Algebraic representation,Correct equation formation for linear systems.,Correct equation formation|Standard form ax+by+c=0,false,active
+I0096,IND_LINSYS_PROCEDURAL,Procedural fluency,Efficient solution using different methods.,Substitution|Elimination|Cross-multiplication,false,active
+I0097,IND_LINSYS_GRAPH,Graph understanding,Accurate graphical interpretation of linear systems.,Correct plots|Intersection reading,false,active
+I0098,IND_LINSYS_SYMBOLIC,Symbolic reasoning,Correct algebraic simplification in linear systems.,Simplification accuracy|Coefficient handling,false,active
+I0099,IND_LINSYS_MODELING,Mathematical modeling,Correct translation of word problems into linear systems.,Variable choice|Equation setup,false,active
+I0100,IND_LINSYS_SOLUTION_INTERPRET,Solution interpretation,Correct identification of solution type and contextual meaning.,Unique/none/infinite|Contextual answer,false,active
+I0101,IND_C10TRI_VISUALIZATION,Geometric visualization,Correct identification of similar figures and key parts.,Finds similar triangles in a figure|Correct correspondence,true,active
+I0102,IND_C10TRI_SIMILARITY,Similarity reasoning,Accurate use of similarity criteria.,AA/SAS/SSS applied correctly|Congruence not confused with similarity,false,active
+I0103,IND_C10TRI_PROPORTION,Proportional reasoning,Correct ratio and proportion calculations including area scaling.,Valid proportions|Area ~ k²,false,active
+I0104,IND_C10TRI_PROOF,Proof construction,Logically valid geometric arguments with justifications.,Justified steps|Valid conclusion,true,active
+I0105,IND_C10TRI_THEOREM,Theorem application,Appropriate use of BPT and Pythagoras (and converses).,BPT when parallel|Pythagoras on right triangles,false,active
+I0106,IND_C10TRI_SPATIAL,Spatial reasoning,Accurate interpretation of diagrams and application figures.,Heights/shadows modeled|No unmarked assumptions,true,active
+I0107,IND_C10CG_CARTESIAN,Cartesian literacy,"Correct axes, quadrants, and ordered-pair use.",Correct quadrant from signs|Abscissa/ordinate named correctly,false,active
+I0108,IND_C10CG_PLOTTING,Point plotting,Accurate plotting and reading of points.,"Plots (x,y) not (y,x)|Reads graph points correctly",false,active
+I0109,IND_C10CG_DISTANCE,Distance computation,Correct distance formula application and simplification.,Correct formula|Valid radical simplification,false,active
+I0110,IND_C10CG_SECTION,Section & midpoint,Correct section and midpoint calculations.,Correct m:n weighting|Midpoint averages,false,active
+I0111,IND_C10CG_FORMULA,Formula selection,Chooses distance vs section vs midpoint appropriately.,Right formula for the ask|No formula confusion,false,active
+I0112,IND_C10CG_APPLICATION,Coordinate applications,"Collinearity, area, and modeling with coordinates.",Collinearity justified|Area formula correct|Model matches story,false,active
+I0113,IND_C10TRIG_RATIOS,Trig ratio literacy,Correct side labeling and sin/cos/tan/cosec/sec/cot definitions.,Opp/adj/hyp correct for angle|Primary and reciprocal ratios stated correctly,true,active
+I0114,IND_C10TRIG_STANDARD_VALUES,Standard value fluency,Accurate recall and use of 0°/30°/45°/60°/90° values.,Correct table values|Evaluates mixed expressions,false,active
+I0115,IND_C10TRIG_APPLICATIONS,Right-triangle trig applications,Selects ratios and solves sides/angles in right-triangle problems.,Appropriate ratio chosen|Correct unknown solved,true,active
+I0116,IND_C10TRIG_DIAGRAM,Trig diagram literacy,Reads right-triangle figures and contexts for trigonometry.,Reference angle identified|Model matches story,true,active
+I0117,IND_C10TRIGAPP_ELEVATION,Elevation & depression literacy,Defines and distinguishes angles of elevation and depression from the horizontal.,Correct elevation vs depression|Horizontal reference identified,false,active
+I0118,IND_C10TRIGAPP_MODELING,Height–distance triangle modeling,Builds a correctly labeled right-triangle model for height–distance problems.,Right triangle identified|Angle and sides labeled,false,active
+I0119,IND_C10TRIGAPP_HEIGHTS,Heights & distances solving,Selects ratios and solves for heights and distances accurately.,Correct ratio|Correct height or distance,false,active
+I0120,IND_C10TRIGAPP_REASONING,Trig application reasoning,"Interprets answers, units, and reasonableness in real-life trig contexts.",Units consistent|Reasonableness check,false,active
+I0121,IND_C10CIR_FUNDAMENTALS,Circle component literacy,"Correctly identifies center, radius, diameter, chord, arc, tangent, and secant.",Correct component labels|Radius vs diameter distinguished,true,active
+I0122,IND_C10CIR_TANGENTS,Tangent property fluency,Applies tangent–radius perpendicularity and equal tangents correctly.,OT ⊥ tangent|Equal tangents from external point,false,active
+I0123,IND_C10CIR_PROOFS,Circle proof ability,Produces logically valid proofs using circle and tangent theorems.,Justified steps|Correct theorem selection,false,active
+I0124,IND_C10CIR_APPLICATIONS,Circle application reasoning,Models and interprets contextual problems with circle/tangent properties.,Correct model|Realistic interpretation,false,active
+I0125,IND_C10AREA_FORMULAS,Circle formula fluency,Correct use of circumference and area formulas.,C = 2πr|A = πr²,true,active
+I0126,IND_C10AREA_PROPORTIONAL,Arc/sector proportional reasoning,Accurate θ/360° computation of arcs and sectors.,Correct central angle fraction|Arc vs sector formula distinguished,false,active
+I0127,IND_C10AREA_DIAGRAM,Sector/segment diagram reading,Correct identification of sectors and segments in figures.,Sector vs segment|Triangle in segment identified,false,active
+I0128,IND_C10AREA_MULTISTEP,Composite multi-step reasoning,Successful decomposition and combination for composite figures.,Correct decomposition|Correct add/subtract regions,true,active
+I0129,IND_C10AREA_UNITS,Mensuration unit fluency,Consistent use of length and area units.,Unit conversion|Square units for area,false,active
+I0130,IND_C10AREA_MODELING,Circle mensuration modeling,Correct solution of contextual circle mensuration problems.,Formula selection|Contextual interpretation,false,active
+I0131,IND_C10SAV_SOLID_ID,Solid recognition,Correct identification of 3D figures and composites.,Correct solid type|Composite parts named,false,active
+I0132,IND_C10SAV_FORMULAS,CSA/TSA/volume formula mastery,"Accurate selection of CSA, TSA, and volume formulas.",CSA vs TSA|Correct volume formula,false,active
+I0133,IND_C10SAV_SPATIAL,Composite spatial reasoning,Correct interpretation of composite solids and diagrams.,Joined faces handled|Hollow solids,false,active
+I0134,IND_C10SAV_QUANT,Quantitative solid computation,Accurate numerical computation of surface areas and volumes.,Correct substitution|Simplified result,false,active
+I0135,IND_C10SAV_UNITS,Square and cubic unit fluency,Correct use of square and cubic units.,cm² vs cm³|Unit conversion,false,active
+I0136,IND_C10SAV_MODELING,3D mensuration modeling,Successful solution of contextual surface-area and volume problems.,Model built|Answer interpreted,false,active
+I0137,IND_C10STAT_DATA_LIT,Grouped data literacy,Correct interpretation of grouped frequency data.,Class marks|Cumulative frequency,false,active
+I0138,IND_C10STAT_REASONING,Statistical measure selection,"Appropriate selection of mean, median, or mode.",Right average chosen|Context-aware,true,active
+I0139,IND_C10STAT_COMPUTE,Mean/median/mode computation,"Accurate calculation of mean, median, and mode.",Correct method|Correct arithmetic,false,active
+I0140,IND_C10STAT_FORMULAS,Statistics formula mastery,Correct application of statistical formulas.,Median formula|Mode formula|Step deviation,false,active
+I0141,IND_C10STAT_COMPARE,Analytical dataset comparison,Meaningful comparison of datasets using statistics.,Valid comparison|Justified conclusion,false,active
+I0142,IND_C10STAT_CONTEXT,Contextual statistical reasoning,Interpretation of statistical results in real-world contexts.,Contextual meaning|Realistic interpretation,true,active
+I0143,IND_C10PROB_SAMPLE_SPACE,Sample space understanding,Correct identification of outcomes and sample spaces.,Complete S|Equally likely listing,false,active
+I0144,IND_C10PROB_COUNTING,Favorable/total counting,Accurate counting of favorable and total outcomes.,Correct n(E)|Correct n(S),false,active
+I0145,IND_C10PROB_FORMULA,Probability formula fluency,Correct use of P(E)=n(E)/n(S) with valid range.,Correct ratio|0≤P≤1,false,active
+I0146,IND_C10PROB_LOGIC,Event logical reasoning,Correct interpretation of events and case structure.,Event wording|Case analysis,false,active
+I0147,IND_C10PROB_DECISION,Probability-based decision making,Appropriate comparison of probabilities for decisions.,Likelihood comparison|Justified choice,false,active
+I0148,IND_C10PROB_CONTEXT,Contextual probability reasoning,Accurate solution of real-life probability problems.,Correct model|Interpreted answer,false,active
+I0149,IND_C12RF_RELATIONS,Relation reasoning,Correct verification of relation properties.,RST checks|Equivalence,false,active
+I0150,IND_C12RF_FUNCTIONS,Function understanding,Correct analysis of mappings and function validity.,Is a function|1-1/onto,false,active
+I0151,IND_C12RF_ALGEBRA,Inverse/composite algebra,Accurate computation of inverse and composite functions.,fog/gof|Inverse verified,false,active
+I0152,IND_C12RF_BINARY,Binary operation reasoning,Correct analysis of binary operations.,Closure|Identity/inverse,false,active
+I0153,IND_C12RF_PROOF,Property proof ability,Logical mathematical justifications of properties.,Justified steps|General case,false,active
+I0154,IND_C12RF_STRUCTURE,Structural thinking,Recognition of mathematical structures in relations and operations.,Equivalence|Algebraic properties,false,active
+I0155,IND_C12ITF_PRINCIPAL,Principal value understanding,Correct selection of principal values.,Correct branch|Correct sign,false,active
+I0156,IND_C12ITF_DOMAIN_RANGE,Domain & range fluency,Accurate domain/range determination for inverse trig.,Domain inequality|Range of transform,false,active
+I0157,IND_C12ITF_IDENTITIES,Inverse trig identity mastery,Correct application of inverse trigonometric identities.,Addition formula|Complementary identity,false,active
+I0158,IND_C12ITF_SYMBOLIC,Symbolic inverse trig reasoning,Accurate algebraic simplification of inverse trig expressions.,Simplified form|Valid substitution,false,active
+I0159,IND_C12ITF_GRAPH,Inverse trig graph interpretation,Correct recognition of inverse trigonometric graphs.,Shape|Monotonicity,false,active
+I0160,IND_C12ITF_APPLIED,Applied inverse trig reasoning,Successful solution of contextual inverse trig problems.,Model|Interpreted angle,false,active
+I0161,IND_C12MAT_REPRESENT,Matrix representation,Correct construction and notation of matrices.,Correct order|Correct entries,false,active
+I0162,IND_C12MAT_COMPUTE,Matrix computational fluency,Accurate matrix operations.,Add/scalar|Multiply,false,active
+I0163,IND_C12MAT_ALGEBRA,Matrix algebraic reasoning,Correct manipulation of matrix expressions.,Powers/polynomials|Properties,false,active
+I0164,IND_C12MAT_STRUCTURE,Matrix structural understanding,Identification of transpose/symmetry properties.,Symmetric/skew|Transpose identities,false,active
+I0165,IND_C12MAT_INVERSE,Linear algebra inverse skills,Correct inverse and multiplication for solving systems of matrix form.,Inverse found|Verified,false,active
+I0166,IND_C12MAT_MODELING,Applied matrix modeling,Successful solution of contextual matrix problems.,Model setup|Interpreted result,false,active
+I0167,IND_C12DET_FLUENCY,Determinant fluency,Accurate determinant computation.,2×2/3×3|Triangular/diagonal,false,active
+I0168,IND_C12DET_PROPERTIES,Determinant property understanding,Correct use of determinant properties and row/column ops.,Property applied|Ops tracked,false,active
+I0169,IND_C12DET_LINEAR_ALG,Linear algebra reasoning (determinants),"Proper inverse, adjoint, and singularity reasoning.",adj/inverse|Singular vs not,false,active
+I0170,IND_C12DET_ACCURACY,Computational accuracy (determinants),Error-free symbolic and arithmetic manipulation.,Expansion|Cramer arithmetic,false,active
+I0171,IND_C12DET_PROOF,Mathematical proof (determinants),Correct determinant identity proofs.,Identity proved|Justification,false,active
+I0172,IND_C12DET_APPLICATIONS,Application skills (determinants),Effective modeling of real-world problems with determinants.,Area|Systems/modeling,false,active
+I0173,IND_C12AOD_DIFF,Differentiation fluency,Correct derivative computation for applications.,f′ correct|Rules applied,false,active
+I0174,IND_C12AOD_ANALYSIS,Function analysis,Correct interval and monotonicity reasoning.,Sign chart|Intervals,false,active
+I0175,IND_C12AOD_OPT,Optimization ability,Correct modeling and extrema identification in optimization.,Model|Justified extremum,false,active
+I0176,IND_C12AOD_THEOREM,Theorem understanding (Rolle/LMVT),Proper application of Rolle's Theorem and LMVT.,Conditions|c found,false,active
+I0177,IND_C12AOD_APPLIED,Applied reasoning (rates/differentials),Accurate related-rate and approximation solutions.,Related rates|dy approx,false,active
+I0178,IND_C12AOD_MODELING,Mathematical modeling (AOD),Converts real contexts into optimization/rate models.,Setup|Interpretation,false,active
+I0179,IND_C12CD_CONTINUITY,Continuity understanding,Correct continuity analysis.,Limits match value|Piecewise joins,false,active
+I0180,IND_C12CD_DIFFABILITY,Differentiability understanding,Accurate differentiability reasoning.,LHD=RHD|vs continuity,false,active
+I0181,IND_C12CD_DIFF_FLUENCY,Differentiation fluency,Correct application of differentiation techniques.,Chain/product|Log/special,false,active
+I0182,IND_C12CD_THEOREM,Theorem reasoning (Rolle/LMVT),Correct verification of Rolle and LMVT.,Conditions|c found,false,active
+I0183,IND_C12CD_HIGHER,Higher-order calculus,"Correct implicit, parametric, and second-order differentiation.",Implicit/param|y″,false,active
+I0184,IND_C12CD_PROOF,Mathematical proof (CD),Successful proof-based continuity/differentiability reasoning.,Definition used|Justification,false,active
+I0185,IND_C12INT_FLUENCY,Integration fluency,Correct use of integration techniques.,Standard forms|Technique executed,false,active
+I0186,IND_C12INT_TECHNIQUE,Technique selection,"Appropriate choice of substitution, parts, or partial fractions.",Right method|Clean setup,false,active
+I0187,IND_C12INT_DEFINITE,Definite integral reasoning,Correct handling of limits and properties.,Bounds|Properties/FTC,false,active
+I0188,IND_C12INT_GEOMETRIC,Geometric understanding (integrals),Accurate area calculations.,Region|Area value,false,active
+I0189,IND_C12INT_APPLIED,Applied calculus (integrals),Successful DEs and modeling tasks.,DE solved|Cost/model,false,active
+I0190,IND_C12INT_SYMBOLIC,Symbolic accuracy (integrals),Minimal algebraic and simplification errors.,Algebra clean|+C handled,false,active
+I0191,IND_C12AOI_AREA,Area calculation fluency,Correct evaluation of bounded regions.,Setup|Value,false,active
+I0192,IND_C12AOI_VISUAL,Region visualization,Correct identification of enclosed regions.,Upper/lower|Splits,false,active
+I0193,IND_C12AOI_COORD,Coordinate geometry understanding (AOI),Accurate intersection and curve analysis.,Intersections|dx/dy,false,active
+I0194,IND_C12AOI_CONCEPT,Conceptual understanding (area integrals),Correct explanation of definite integrals and signed area.,Signed vs area|Symmetry,false,active
+I0195,IND_C12AOI_MODEL,Mathematical modeling (AOI),Correct conversion of contextual problems into integrals.,Model|Interpretation,false,active
+I0196,IND_C12AOI_ACCURACY,Computational accuracy (AOI),"Accurate limits, integration, and simplification.",Limits|Evaluation,false,active
+I0197,IND_C12DE_CONCEPT,DE conceptual understanding,Correct identification and classification of differential equations.,Order/degree|Type,false,active
+I0198,IND_C12DE_SOLVE,DE solution fluency,Accurate solution of separable and IVP equations.,Separated|Solved,false,active
+I0199,IND_C12DE_IF,Integrating factor mastery,Correct computation and application of integrating factors.,μ found|Linear solved,false,active
+I0200,IND_C12DE_STRUCT,Structural reasoning (DE),Correct analysis of homogeneous/linear structure.,Homogeneous check|Standard form,false,active
+I0201,IND_C12DE_MODEL,Mathematical modeling (DE),Correct formulation of real-world DE models.,Model setup|Interpretation,false,active
+I0202,IND_C12DE_ACCURACY,Computational accuracy (DE),Minimal algebraic and integration errors.,Integrals|Constants,false,active
+I0203,IND_C12VEC_FLUENCY,Vector fluency,Accurate component operations and normalization.,Components|Unit vector,false,active
+I0204,IND_C12VEC_ALGEBRA,Algebraic accuracy (vectors),Correct symbolic and arithmetic manipulation.,Dot/cross calc|Simplification,false,active
+I0205,IND_C12VEC_GEOMETRIC,Geometric understanding (vectors),Correct interpretation of vector relationships.,⊥/∥|Angle,false,active
+I0206,IND_C12VEC_SPATIAL,Spatial reasoning (vectors),Correct use of projections and geometric applications.,Projection|Area/STP,false,active
+I0207,IND_C12VEC_MODEL,Mathematical modeling (vectors),Correct solution of contextual vector problems.,Setup|Interpretation,false,active
+I0208,IND_C12VEC_ACCURACY,Computational accuracy (vectors),"Minimal sign, magnitude, and formula errors.",Signs|Magnitudes,false,active
+I0209,IND_C123DG_VECTOR,Vector fluency,Correct manipulation of vectors and line/plane equations.,Direction ratios|Vector equation|Cartesian conversion,true,active
+I0210,IND_C123DG_SPATIAL,Spatial visualization,"Correct interpretation of 3D configurations (skew, intersect, parallel).",Skew recognition|Coplanarity|Configuration sketch,true,active
+I0211,IND_C123DG_PLANE,Plane reasoning,Accurate formulation and interpretation of plane equations.,Normal vector|Plane forms|Plane relationships,false,active
+I0212,IND_C123DG_ANGLE,Angular reasoning,Correct angle calculations between geometric objects in space.,Line–line angle|Plane–plane angle|Line–plane angle,false,active
+I0213,IND_C123DG_DISTANCE,Distance reasoning,Correct computation of shortest distances in 3D.,Skew distance|Point–plane|Point–line,false,active
+I0214,IND_C123DG_MODEL,Mathematical modeling,Successful application to engineering and navigation contexts.,Drone/satellite model|Navigation|Engineering structure,true,active
+I0215,IND_C12PROB_CONCEPT,Conceptual understanding,Correct identification of events and probability rules.,Sample space|Axioms|Complement/union,true,active
+I0216,IND_C12PROB_COND,Conditional reasoning,Accurate conditional probability and Bayes applications.,P(A|B)|Total probability|Bayes posterior,false,active
+I0217,IND_C12PROB_COUNT,Counting fluency,Correct use of combinations and counting principles.,nCr/nPr|With/without replacement|Cards/urns,true,active
+I0218,IND_C12PROB_MODEL,Modeling ability,Accurate translation of real-world scenarios into probability models.,Defect analysis|Reliability|Model choice,true,active
+I0219,IND_C12PROB_LOGIC,Logical reasoning,Correct interpretation of independence and mutual exclusivity.,Independence test|Exclusivity|Set relations,false,active
+I0220,IND_C12PROB_ACCURACY,Computational accuracy,"Minimal arithmetic, sign, decimal, and formula errors.",Arithmetic|Decimals|Formula selection,true,active
+I0221,IND_C12LP_FORMULATE,Problem formulation,Correct objective function and constraints.,Decision variables|Objective|Constraints,true,active
+I0222,IND_C12LP_GRAPH,Graphical understanding,Accurate feasible region and corner points.,Half-planes|Feasible region|Corners,true,active
+I0223,IND_C12LP_OPT,Optimization skill,Correct evaluation of the objective function.,Vertex evaluation|Optimal selection|Special cases,false,active
+I0224,IND_C12LP_CONCEPT,Conceptual understanding,Correct explanation of convexity and feasibility.,Convex set|Feasible vs optimal|Boundedness,false,active
+I0225,IND_C12LP_DECISION,Decision making,Correct interpretation of the optimal solution.,Business meaning|Recommended mix|Z* interpretation,true,active
+I0226,IND_C12LP_ACCURACY,Computational accuracy,Minimal algebraic or graphical errors.,Intercepts|Arithmetic|Plot accuracy,true,active
+I0227,IND_C8NUM_SENSE,Number sense,Correct understanding of numerical relationships.,Ordering|Reasonableness|Number kinds,true,active
+I0228,IND_C8NUM_SQRT,Square root fluency,Accurate identification and computation of square roots.,Perfect squares|Exact √|Estimation of √,true,active
+I0229,IND_C8NUM_PROP,Proportional reasoning,Correct use of multiplicative relationships.,Unit rate|Scaling|Ratio reading,true,active
+I0230,IND_C8NUM_SOLVE,Problem solving,Effective translation of word problems into mathematics.,Context extract|Model|Answer match,true,active
+I0231,IND_C8NUM_LOGIC,Logical reasoning,Sound reasoning across multi-step tasks.,Inference|Justification|Strategy,true,active
+I0232,IND_C8NUM_ACCURACY,Computational accuracy,Minimal arithmetic and estimation errors.,Arithmetic|Verification|Estimation check,true,active
+I0233,IND_C8FRAC_UNDERSTAND,Fraction understanding,Correct interpretation of fractions and equivalence.,Part–whole|Equivalence|Lowest terms,true,active
+I0234,IND_C8FRAC_OPS,Fraction operations,Accurate arithmetic with fractions.,+/− with LCD|×÷ with reciprocal|Simplification,true,active
+I0235,IND_C8FRAC_COMPARE,Fraction comparison,"Correct comparison, ordering, and form conversion.",Compare|Order|Mixed/improper,false,active
+I0236,IND_C8FRAC_CONTEXT,Contextual reasoning,Appropriate modeling of fraction word problems.,Translation|Operation choice|Answer meaning,true,active
+I0237,IND_C8FRAC_LOGIC,Logical reasoning,Sound multi-step fraction reasoning.,Justification|Multi-step|Strategy,true,active
+I0238,IND_C8FRAC_ACCURACY,Computational accuracy,Minimal arithmetic errors with fractions.,Arithmetic|Checks|Estimation,true,active
+I0239,IND_C8PROP_DIRECT,Direct proportion understanding,Correct identification of proportional relationships.,Direct vs not|Ratio setup|Verification,true,active
+I0240,IND_C8PROP_SCALE,Scaling ability,Appropriate use of scale factors and unitary method.,Unitary method|Scale factor|Unknown quantity,true,active
+I0241,IND_C8PROP_PERCENT,Percentage fluency,Accurate percentage calculations and conversions.,% of N|Increase/decrease|Form conversion,true,active
+I0242,IND_C8PROP_CONTEXT,Contextual reasoning,Correct mathematical modeling of word problems.,Translation|Model|Answer meaning,true,active
+I0243,IND_C8PROP_LOGIC,Logical reasoning,Sound multi-step reasoning.,Strategy|Justification|Multi-step,true,active
+I0244,IND_C8PROP_ACCURACY,Computational accuracy,Minimal arithmetic and calculation errors.,Arithmetic|Checks|Estimation,true,active
+I0245,IND_C8PROP2_PROP,Proportional understanding,Correct identification of proportional relationships in complex settings.,Multi-step direct proportion|Ratio chain|Generalization,true,active
+I0246,IND_C8PROP2_SCALE,Scaling ability,Accurate use of unitary and scaling methods in longer problems.,Unitary efficiency|Scale factor|Quantity compare,true,active
+I0247,IND_C8PROP2_MODEL,Mathematical modeling,Effective representation of contextual situations.,Model build|Method choice|Model critique,true,active
+I0248,IND_C8PROP2_CONTEXT,Contextual reasoning,Correct interpretation of multi-step word problems.,Measurement|Finance|Context extract,true,active
+I0249,IND_C8PROP2_LOGIC,Logical reasoning,Sound multi-step reasoning and justification.,Verification|Justification|Inference,true,active
+I0250,IND_C8PROP2_ACCURACY,Computational accuracy,Minimal arithmetic errors across proportion chains.,Arithmetic|Checks|Estimation,true,active
+I0251,IND_C8ALG_VAR,Variable understanding,Correct interpretation and use of variables.,Variable vs constant|Notation|Meaning in context,true,active
+I0252,IND_C8ALG_EXPR,Expression formation,"Accurate construction, simplification, and evaluation of expressions.",Form expression|Like terms|Substitution,true,active
+I0253,IND_C8ALG_PATTERN,Pattern recognition,Ability to identify and generalize mathematical patterns.,Pattern to rule|Prediction|Generalization,true,active
+I0254,IND_C8ALG_MODEL,Algebraic modeling,Correct translation of contextual situations into algebra.,Word to expression|Linear model|Context extract,true,active
+I0255,IND_C8ALG_LOGIC,Logical reasoning,Sound symbolic and multi-step reasoning.,Justification|Verification|Symbolic steps,true,active
+I0256,IND_C8ALG_ACCURACY,Computational accuracy,Minimal symbolic and arithmetic errors.,Arithmetic|Distribution|Substitution check,true,active
+I0257,IND_C8GEO_BASIC,Basic geometry understanding,"Correct identification of points, lines, rays, and segments.",Point vs line|Segment vs ray|Notation,true,active
+I0258,IND_C8GEO_REL,Line relationship recognition,"Accurate classification of parallel, perpendicular, and intersecting lines.",∥|⊥|Intersection,true,active
+I0259,IND_C8GEO_DIAGRAM,Diagram interpretation,Correct reading of geometric figures.,Marks|Labels|Given facts,true,active
+I0260,IND_C8GEO_SPATIAL,Spatial reasoning,Ability to visualize and analyze geometric configurations.,Extend lines|Compare orientations,true,active
+I0261,IND_C8GEO_LOGIC,Logical reasoning,Sound justification of geometric conclusions.,Definitions|No appearance-only claims,true,active
+I0262,IND_C8GEO_SOLVE,Problem solving,Appropriate application of geometry in contextual situations.,Model|Strategy|Verify,true,active
+I0263,IND_C8ALG2_VAR,Variable understanding,Correct interpretation of variables and constants.,Placeholder meaning|Constant vs variable,true,active
+I0264,IND_C8ALG2_EXPR,Expression formation,Accurate construction and simplification of expressions.,Form|Simplify|Like terms,true,active
+I0265,IND_C8ALG2_SYMBOL,Symbolic reasoning,Correct manipulation of algebraic symbols.,Notation|Substitution|Evaluation,true,active
+I0266,IND_C8ALG2_PATTERN,Pattern generalization,Ability to derive algebraic rules from patterns.,Pattern|Rule|Generalize,true,active
+I0267,IND_C8ALG2_LOGIC,Logical reasoning,Sound symbolic and multi-step reasoning.,Justify|Multi-step,true,active
+I0268,IND_C8ALG2_CONTEXT,Contextual application,Effective modeling of real-life situations.,Translate|Model|Verify,true,active
+I0269,IND_C8AREA_CONCEPT,Area concept,Correct understanding of area as surface measurement.,Vs perimeter|Square units,true,active
+I0270,IND_C8AREA_FORMULA,Formula selection,Appropriate formula chosen for each figure.,Shape → formula,true,active
+I0271,IND_C8AREA_ACCURACY,Computational accuracy,Correct numerical calculations.,Arithmetic|Substitution,true,active
+I0272,IND_C8AREA_UNIT,Unit understanding,Correct use and conversion of square units.,m²|Scale factor squared,true,active
+I0273,IND_C8AREA_GEO,Geometric reasoning,Accurate decomposition and interpretation of figures.,Composite|Base–height,true,active
+I0274,IND_C8AREA_CONTEXT,Contextual problem solving,Effective application in real-life situations.,Model|Strategy|Verify,true,active
+I0275,IND_C8GEO2_SHAPE,Shape recognition,Correct classification of geometric figures.,Triangle/quad type|Regular polygon,true,active
+I0276,IND_C8GEO2_PROP,Property understanding,Accurate use of geometric properties.,Parallelogram|Rectangle/rhombus/square,true,active
+I0277,IND_C8GEO2_ANGLE,Angle reasoning,Correct application of angle relationships.,Angle sum|Parallel + transversal,true,active
+I0278,IND_C8GEO2_POLYGON,Polygon understanding,Correct reasoning about polygons and diagonals.,Diagonals|Exterior angles,true,active
+I0279,IND_C8GEO2_SPATIAL,Spatial visualization,Accurate interpretation of diagrams.,Marks|Transversal pairs,true,active
+I0280,IND_C8GEO2_SOLVE,Geometric problem solving,Effective application of multiple geometric concepts.,Multi-property|Justify,true,active
+I0281,IND_C8PYTH_RIGHT,Right triangle recognition,Correct identification of right-angled triangles.,Right-angle mark|Hypotenuse,true,active
+I0282,IND_C8PYTH_THEOREM,Theorem understanding,Correct statement and interpretation of the theorem.,a² + b² = c²|Applicability,true,active
+I0283,IND_C8PYTH_FORMULA,Formula application,Accurate computation of unknown sides.,Hypotenuse|Leg,true,active
+I0284,IND_C8PYTH_MODEL,Geometric modeling,Correct representation of contextual situations.,Pole/wire|Path/garden,true,active
+I0285,IND_C8PYTH_ACCURACY,Computational accuracy,Correct squaring and square-root calculations.,Squares|√,true,active
+I0286,IND_C8PYTH_CONTEXT,Contextual problem solving,Effective application in real-life scenarios.,Word problem|Verify,true,active
+I0287,IND_C8SC_CONCEPT,Concept understanding,Understanding of square and cube concepts independent of arithmetic.,Perfect square/cube|Root meaning,true,active
+I0288,IND_C8SC_PROC,Procedural fluency,"Correct prime factorization, extraction, and simplification procedures.",Factorize|Pair/triple|Extract,true,active
+I0289,IND_C8SC_ACCURACY,Computational accuracy,Arithmetic correctness during calculations.,Squares|Cubes|Roots,true,active
+I0290,IND_C8SC_REASON,Reasoning quality,Ability to justify why a number is or is not a perfect square/cube.,Exponents|Patterns|Justify,true,active
+I0291,IND_C8SC_APP,Application ability,Ability to solve contextual problems involving squares and cubes.,Word problem|Model,true,active
+I0292,IND_C8SC_VERIFY,Verification habit,Whether students validate answers by squaring or cubing the result.,Square check|Cube check,true,active
+I0293,IND_C8EXP_CONCEPT,Concept understanding,Understands the meaning of exponents and powers.,Base/exponent|Repeated multiplication,true,active
+I0294,IND_C8EXP_PROC,Procedural fluency,Accurate application of exponent laws and notation.,Product/quotient/power laws,true,active
+I0295,IND_C8EXP_ACCURACY,Computational accuracy,Arithmetic correctness during exponential calculations.,Powers|Powers of 10,true,active
+I0296,IND_C8EXP_SYMBOL,Symbolic reasoning,Ability to manipulate algebraic expressions involving exponents.,Simplify|Equivalent forms,true,active
+I0297,IND_C8EXP_APP,Application ability,Transfer of exponent concepts to contextual problems.,Word problem|Scientific form,true,active
+I0298,IND_C8EXP_VERIFY,Verification habit,Checks answers using alternative methods or substitution.,Expand check|Reverse law,true,active
+I0299,IND_C8QUAD_CONCEPT,Concept understanding,Understands defining properties of quadrilaterals.,Types|Hierarchy,true,active
+I0300,IND_C8QUAD_PROC,Procedural fluency,Applies angle rules and geometric properties correctly.,Angle sum|Property use,true,active
+I0301,IND_C8QUAD_ACCURACY,Computational accuracy,Arithmetic accuracy during geometric calculations.,Unknown angles,true,active
+I0302,IND_C8QUAD_DIAGRAM,Diagram interpretation,Interprets and extracts information from geometric diagrams.,Marks|Labels,true,active
+I0303,IND_C8QUAD_REASON,Geometric reasoning,"Justifies classifications, angle relationships, and property conclusions.",Justify|Compare,true,active
+I0304,IND_C8QUAD_VERIFY,Verification habit,Checks that the final solution satisfies all geometric conditions.,Angle sum check|Property check,true,active
+I0305,IND_C8PLAY_PATTERN,Pattern recognition,"Identifies, extends, and justifies numerical patterns.",Sequences|Rules,true,active
+I0306,IND_C8PLAY_DIV,Divisibility fluency,Correct application of divisibility rules and reasoning.,Rules|Factors,true,active
+I0307,IND_C8PLAY_FACTOR,Factorization accuracy,Correctness and efficiency of prime factorization.,Factor trees|Prime factors,true,active
+I0308,IND_C8PLAY_PRIME,Prime number understanding,Conceptual understanding of prime and composite numbers.,1 not prime|Definitions,true,active
+I0309,IND_C8PLAY_REASON,Number reasoning,Solves unfamiliar numerical problems using appropriate strategies.,Puzzles|Transfer,true,active
+I0310,IND_C8PLAY_VERIFY,Verification habit,"Routinely verifies answers using factorization, divisibility, or alternative reasoning.",Check|Alternate method,true,active
+I0311,IND_C8DIST_CONCEPT,Concept understanding,Understands distributive property and algebraic identities.,Distribute|Identity form,true,active
+I0312,IND_C8DIST_PROC,Procedural fluency,"Correctly expands, multiplies, and simplifies expressions.",Expand|Simplify,true,active
+I0313,IND_C8DIST_SYMBOL,Symbolic accuracy,"Correctness in manipulating variables, coefficients, and signs.",Signs|Coefficients,true,active
+I0314,IND_C8DIST_PATTERN,Pattern recognition,Recognizes when an algebraic identity is applicable.,Identity match,true,active
+I0315,IND_C8DIST_REASON,Algebraic reasoning,Justifies transformations and chooses appropriate methods.,Why|Strategy,true,active
+I0316,IND_C8DIST_VERIFY,Verification habit,"Verifies equivalence using expansion, simplification, or substitution.",Expand both sides|Substitute,true,active
+I0317,IND_C9CG_SYSTEM,Coordinate system understanding,"Understands the Cartesian plane, axes, and the origin.",Origin|Axes,true,active
+I0318,IND_C9CG_FLUENCY,Coordinate fluency,"Accuracy in reading, writing, and plotting ordered pairs.",Plot|Read,true,active
+I0319,IND_C9CG_SPATIAL,Spatial reasoning,"Visualizes point locations, quadrants, and geometric relationships.",Quadrants|Shapes,true,active
+I0320,IND_C9CG_INTERP,Coordinate interpretation,Interprets coordinate descriptions and contextual information.,Abscissa|Descriptions,true,active
+I0321,IND_C9CG_REASON,Coordinate geometry reasoning,"Reasoning in distance, shapes, and coordinate-based problem solving.",Distance|Figures,true,active
+I0322,IND_C9CG_VERIFY,Verification habit,"Consistently verifies plotted points, distances, and geometric conclusions.",Check plot|Check distance,true,active
+I0323,IND_C9POLY_STRUCT,Polynomial structure understanding,"Understands variables, coefficients, constants, and linear form.",ax+b|Terms,true,active
+I0324,IND_C9POLY_DEGREE,Degree identification fluency,"Correctly determines degree, especially degree 1 for linear polynomials.",Degree 1,true,active
+I0325,IND_C9POLY_EVAL,Polynomial evaluation accuracy,Substitutes values into p(x) accurately.,p(a),true,active
+I0326,IND_C9POLY_ZERO,Zero identification accuracy,Finds and recognizes zeros of linear polynomials.,Find zero|Is −1 a zero?,true,active
+I0327,IND_C9POLY_REASON,Algebraic reasoning,"Connects evaluation, p(x)=0, and equation solving with justification.",Why zero,true,active
+I0328,IND_C9POLY_VERIFY,Verification habit,Substitutes back to confirm a candidate zero.,Check p(α),true,active
+I0329,IND_C9NS_CLASS,Classification competency,Identify numerical categories across mixed examples.,Rational/irrational|Real,true,active
+I0330,IND_C9NS_REPR,Representation competency,Convert and represent numbers in multiple forms.,Fraction↔decimal|Number line,true,active
+I0331,IND_C9NS_COMP,Computational competency,Execute arithmetic and simplification correctly.,Ops|Simplify,true,active
+I0332,IND_C9NS_IRR,Irrational & radical fluency,Identify irrationals; estimate and simplify roots; rationalize.,√2|Rationalize,true,active
+I0333,IND_C9NS_PROOF,Proof & reasoning,Justify claims; construct contradiction arguments.,Why|Contradiction,true,active
+I0334,IND_C9NS_VERIFY,Verification habit,"Checks classifications, conversions, and simplified results.",Check type|Check simplify,true,active
+I0335,IND_C9POLY_ID_RECOG,Identity recognition,Recognizes and selects applicable algebraic identities.,Pattern|Selection,true,active
+I0336,IND_C9POLY_EXPAND,Expansion fluency,Expands using identities/distributive property accurately.,(a+b)²|Cross terms,true,active
+I0337,IND_C9POLY_FACTOR_ID,Identity-based factorization,Factorizes via reverse identities and difference of squares.,a²−b²|Perfect square,true,active
+I0338,IND_C9POLY_CUBIC,Cubic identity fluency,Applies cubic identities correctly.,(a+b)³|a³±b³,true,active
+I0339,IND_C9POLY_ID_AREA,Area-model interpretation,Links geometric area models to algebraic identities.,Square diagram|Composite area,true,active
+I0340,IND_C9POLY_ID_VERIFY,Identity verification habit,Verifies expansions/factorizations by expansion or substitution.,Expand back|Check,true,active
+I0341,IND_C9CIRC_PARTS,Circle component fluency,"Identifies radius, diameter, chord, tangent, and related parts.",Parts|Diagram,true,active
+I0342,IND_C9CIRC_MEASURE,Circumference & area fluency,Applies π formulas with correct radius/diameter and units.,2πr|πr²,true,active
+I0343,IND_C9CIRC_CHORD,Chord reasoning,Applies chord properties and solves chord problems.,Equal chords|Perpendicular,true,active
+I0344,IND_C9CIRC_COORD,Coordinate–geometry integration,"Uses coordinates, distance, and lines with geometric figures.",Plot|Distance,true,active
+I0345,IND_C9CIRC_PYTH,Pythagoras in context,Applies Pythagoras in distance and circle-related right triangles.,Hypotenuse|Right triangle,true,active
+I0346,IND_C9CIRC_APP,Application & verification,Solves contextual/circular-motion problems and verifies results.,Motion|Check,true,active
+I0347,IND_C9HERON_PERIM,Perimeter mastery,Chooses perimeter formulas and accounts for all boundary edges.,2(l+b)|Fencing,true,active
+I0348,IND_C9HERON_AREA,Plane area mastery,Applies correct area formulas with base–height and units.,bh/2|Units,true,active
+I0349,IND_C9HERON_CIRCLE,Circle mensuration mastery,"Computes circumference, circle/sector/semicircle measures.",2πr|θ/360,true,active
+I0350,IND_C9HERON_COMPOSITE,Composite & path mastery,Decomposes figures; adds/subtracts; handles path width.,Outer−inner|Path,true,active
+I0351,IND_C9HERON_COST,Cost application mastery,Matches rates to length or area and computes total cost.,₹/m|₹/m²,true,active
+I0352,IND_C9HERON_REASON,Optimization & Heron mastery,Uses Heron and compares/optimizes perimeter–area relations.,s(s−a)…|Compare,true,active
+I0353,IND_C9PROB_FOUND,Probability foundations,Interprets 0–1 values; distinguishes outcomes and events.,0 to 1|Impossible/Certain,true,active
+I0354,IND_C9PROB_SAMPLE,Sample-space mastery,Lists complete sample spaces and favorable cases.,n(S)|Favorable,true,active
+I0355,IND_C9PROB_CALC,Classical probability mastery,Computes and simplifies P(E) = n(E)/n(S).,Fraction|Bounds check,true,active
+I0356,IND_C9PROB_EMPIRICAL,Experimental & data probability,Uses relative frequency and data tables appropriately.,Trials|Frequency,true,active
+I0357,IND_C9PROB_COMPLEMENT,Complement mastery,Applies complement rule and verifies sums to 1.,1 − P(A),true,active
+I0358,IND_C9PROB_APPS,Sets & real-life probability,Uses sets/Venn and contextual experiments soundly.,Venn|Dice/Cards,true,active
+I0359,IND_C9SEQ_PATTERN,Pattern & prediction mastery,Recognizes rules and predicts next terms with verification.,Next term|Justify,true,active
+I0360,IND_C9SEQ_AP,AP mastery,"Finds d, a_n, and solves AP problems.",d|a+(n-1)d,true,active
+I0361,IND_C9SEQ_SUM,AP sum mastery,Computes Sn for finite APs.,n/2(2a+(n-1)d),true,active
+I0362,IND_C9SEQ_GP,GP mastery,Finds r and GP terms; contrasts with AP.,r|ar^{n-1},true,active
+I0363,IND_C9SEQ_REC,Recursive & special sequences,Applies recurrences; recognizes special sequences.,Recurrence|Fibonacci,true,active
+I0364,IND_C9SEQ_APP,Modelling mastery,Models contexts with the correct progression type.,Savings|Growth,true,active
+I0365,IND_C6PAT_THINK,Pattern-thinking mastery,"Seeks structure, explains rules, verifies with cases.",Why?|Verify,true,active
+I0366,IND_C6PAT_SEQ,Number-sequence mastery,Classifies and extends sequences via generating rules.,Rule|Next term,true,active
+I0367,IND_C6PAT_FIG,Figurate & relationship mastery,Maps pictures to numbers; relates sequence families.,Dots|Odds→squares,true,active
+I0368,IND_C6PAT_VISUAL,Visual & shape-pattern mastery,Interprets/extends diagrams and shape sequences.,Diagram|Grow figure,true,active
+I0369,IND_C6PAT_GEO,Polygon/graph/fractal patterns,"Handles regular polygons, complete graphs, recursive fractals.",Edges|Koch,true,active
+I0370,IND_C6PAT_GEN,Generalization & justification,"Conjectures, verifies, and explains pattern rules.",Conjecture|Justify,true,active
+I0371,IND_C6PLAY_REL,Relational & constraint mastery,Interprets neighbour codes; builds/verifies arrangements.,Neighbour meaning|Impossible case,true,active
+I0372,IND_C6PLAY_SUPER,Supercell / local-max mastery,Identifies and optimizes local maxima on lines/grids.,Local max|Grid strategy,true,active
+I0373,IND_C6PLAY_REP,Representation & digit mastery,"Uses number line, place value, digit sums.",Place value|Digit sum,true,active
+I0374,IND_C6PLAY_ALG,Algorithmic play mastery,"Runs palindrome, reverse-add, Kaprekar, Collatz processes.",Iterate|Converge,true,active
+I0375,IND_C6PLAY_FLEX,Mental / cyclic / estimation mastery,"Handles cycles, mental strategies, estimation, op patterns.",Cycle|Estimate,true,active
+I0376,IND_C6PLAY_INV,Investigation & generalization,Forms conjectures; verifies; communicates findings.,Conjecture|Not a proof,true,active

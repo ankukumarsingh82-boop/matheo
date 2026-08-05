@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-CH04-COMPLEX",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Complex Numbers",
+  "titleShort": "Complex Numbers",
+  "bigIdeaEn": "A complex number a+bi extends the reals with i²=−1; algebra, geometry on the Argand plane, and polar form are one coherent language.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Understand the definition and structure of complex numbers.",
+    "Represent complex numbers in different forms.",
+    "Perform algebraic operations.",
+    "Compute modulus and argument.",
+    "Convert between Cartesian and Polar forms.",
+    "Apply De Moivre's theorem.",
+    "Solve equations involving complex numbers."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [],
+  "prerequisiteNotes": "Informal chain: Real numbers → Quadratic equations (discriminant) → Imaginary unit → Complex numbers. Quadratic roots skill links forward into applications. Not nested under Mathematical Induction despite some source-book grouping.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_COMPLEX_FUNDAMENTALS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_COMPLEX_ALGEBRA",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_COMPLEX_POLAR",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_COMPLEX_APPLICATIONS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_COMPLEX_STRUCTURE",
+    "IND_COMPLEX_ALGEBRA_FLUENCY",
+    "IND_COMPLEX_CONJUGATE",
+    "IND_COMPLEX_POLAR",
+    "IND_COMPLEX_GEOMETRY",
+    "IND_COMPLEX_DEMOIVRE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_COMPLEX_FUNDAMENTALS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_CX_DEFINITION",
+          "misconceptionCodes": [
+            "MISREPRESENT_COMPLEX_NUMBER",
+            "CONFUSE_REAL_IMAGINARY",
+            "INVALID_COMPLEX_FORM"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_STANDARD_FORM"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_STANDARD_FORM",
+          "misconceptionCodes": [
+            "STANDARD_FORM_ERROR",
+            "WRONG_IMAGINARY_COEFFICIENT",
+            "TERM_ORDER_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_STANDARD_FORM",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_ARGAND",
+          "misconceptionCodes": [
+            "ARGAND_PLANE_ERROR",
+            "AXIS_CONFUSION",
+            "PLOTTING_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_GEOMETRY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMPLEX_ALGEBRA",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_CX_ADD_SUB",
+          "misconceptionCodes": [
+            "ARITHMETIC_ERROR",
+            "SIGN_ERROR",
+            "LIKE_TERM_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_ALGEBRA",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_MULTIPLY",
+          "misconceptionCodes": [
+            "IMAGINARY_UNIT_ERROR",
+            "DISTRIBUTIVE_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_ALGEBRA",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_DIVIDE",
+          "misconceptionCodes": [
+            "MISUSE_COMPLEX_CONJUGATE",
+            "DENOMINATOR_SIMPLIFICATION_ERROR",
+            "CONJUGATE_SIGN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_CONJUGATE",
+            "STR_COMPLEX_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_CONJUGATE",
+          "misconceptionCodes": [
+            "MISUSE_COMPLEX_CONJUGATE",
+            "CONJUGATE_SIGN_ERROR",
+            "MODULUS_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_CONJUGATE"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMPLEX_POLAR",
+      "chapterWeight": 0.3,
+      "skills": [
+        {
+          "skillCode": "SKL_CX_MODULUS",
+          "misconceptionCodes": [
+            "MODULUS_FORMULA_ERROR",
+            "SQUARE_ROOT_ERROR",
+            "MODULUS_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_MODULUS"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_ARGUMENT",
+          "misconceptionCodes": [
+            "FORGET_ARGUMENT_ADJUSTMENT",
+            "QUADRANT_IDENTIFICATION_ERROR",
+            "PRINCIPAL_ARGUMENT_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_ARGUMENT",
+            "STR_UNIT_CIRCLE_REASONING"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_POLAR",
+          "misconceptionCodes": [
+            "MISCONVERT_POLAR_STANDARD",
+            "WRONG_POLAR_FORM",
+            "TRIGONOMETRIC_VALUE_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_POLAR_CONVERT",
+            "STR_COMPLEX_MODULUS",
+            "STR_COMPLEX_ARGUMENT"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_DEMOIVRE",
+          "misconceptionCodes": [
+            "POWER_RULE_ERROR",
+            "ROOT_DISTRIBUTION_ERROR",
+            "ARGUMENT_MULTIPLICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DE_MOIVRE",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_COMPLEX_APPLICATIONS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_CX_POLYNOMIAL",
+          "misconceptionCodes": [
+            "ROOT_SELECTION_ERROR",
+            "QUADRATIC_ROOT_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_ALGEBRA",
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_GEOMETRY_APP",
+          "misconceptionCodes": [
+            "DISTANCE_INTERPRETATION_ERROR",
+            "VECTOR_CONFUSION"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_GEOMETRY",
+            "STR_COMPLEX_MODULUS"
+          ]
+        },
+        {
+          "skillCode": "SKL_CX_ENGINEERING_APP",
+          "misconceptionCodes": [
+            "APPLICATION_MODEL_ERROR",
+            "MISREPRESENT_COMPLEX_NUMBER"
+          ],
+          "strengthCodes": [
+            "STR_COMPLEX_POLAR_CONVERT",
+            "STR_COMPLEX_ARGUMENT"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "extractionRule": "Promote Complex Numbers to its own chapter even if source CSV nested it under Mathematical Induction.",
+    "observedFromCsv": "MISREPRESENT_COMPLEX_NUMBER, MISUSE_COMPLEX_CONJUGATE, MISCONVERT_POLAR_STANDARD, FORGET_ARGUMENT_ADJUSTMENT marked observed.",
+    "codeReuse": "ARITHMETIC_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR (covers SIMPLIFICATION_ERROR), STR_STRONG_ALGEBRA, STR_SYMBOLIC_EFFICIENCY, STR_MATH_RIGOR, STR_UNIT_CIRCLE_REASONING. REPRESENTATION_ERROR → MISREPRESENT_COMPLEX_NUMBER.",
+    "chapterCodeAlignment": "Matches NCERT seed chapterCode C11-CH04-COMPLEX (Complex Numbers and Quadratic Equations) in ncert-chapters.ts; ontology title focuses on Complex Numbers core with quadratic roots under applications.",
+    "personalizationNote": "Repeated MISUSE_COMPLEX_CONJUGATE + CONJUGATE_SIGN_ERROR → weakness in CON_COMPLEX_ALGEBRA; repeated MISCONVERT_POLAR_STANDARD + FORGET_ARGUMENT_ADJUSTMENT → weakness in CON_COMPLEX_POLAR.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 14,
+    "uniqueMisconceptionRefs": 35,
+    "uniqueStrengthRefs": 12,
+    "indicators": 6
+  }
+}

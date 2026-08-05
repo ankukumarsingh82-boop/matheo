@@ -80,7 +80,6 @@ def test_extract_answers_runs_batches_concurrently(monkeypatch):
         batch,
         student_answer_override=None,
         slice_hints=None,
-        extra_instructions=None,
     ):
         nonlocal in_flight, max_in_flight
         in_flight += 1

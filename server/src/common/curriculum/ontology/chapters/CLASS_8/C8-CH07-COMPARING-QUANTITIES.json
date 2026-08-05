@@ -1,0 +1,576 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH07-COMPARING-QUANTITIES",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "What's in a Name?",
+  "titleShort": "Names & Symbols",
+  "bigIdeaEn": "A name (letter) stands for a quantity — expressions let you write relationships once and reuse them.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Treat variables as placeholders; distinguish constants; use algebraic notation.",
+    "Form, simplify, substitute, and evaluate algebraic expressions.",
+    "Generalize patterns into algebraic rules and explain relationships.",
+    "Model and solve contextual algebra problems with verification."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8ALG_EXPR",
+    "CON_C8ALG_PATTERN",
+    "CON_C8ALG_APPS",
+    "CON_C8NUM_SENSE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH05-SQUARES-ROOTS",
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Hard deepen of Algebra Play (CH05). Soft future overlap with classic NCERT C8-CH08-ALG-IDENTITIES / C8-CH12-FACTORISATION. Classic NCERT CH07 is Comparing Quantities — display title differs. Did NOT reuse WRONG_SUBSTITUTION, series GENERALIZATION_ERROR, OBJECTIVE_EVALUATION_ERROR (LPP), complex REPRESENTATION_ERROR, or function ALGEBRAIC_REPRESENTATION_ERROR. Reused CH05 algebra stack (VARIABLE_*, SYMBOLIC_*, ALGEBRAIC_EXPRESSION/SIMPLIFICATION, EXPRESSION_SUBSTITUTION, PATTERN_GENERALIZATION, ALGEBRAIC_MODEL, etc.). Minted EXPRESSION_EVALUATION_ERROR and SYMBOLIC_REPRESENTATION_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8ALG2_VARS",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8ALG2_EXPR",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C8ALG2_PATTERN",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8ALG2_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8ALG2_VAR",
+    "IND_C8ALG2_EXPR",
+    "IND_C8ALG2_SYMBOL",
+    "IND_C8ALG2_PATTERN",
+    "IND_C8ALG2_LOGIC",
+    "IND_C8ALG2_CONTEXT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8ALG2_VARS",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8ALG2_VARS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_VAR",
+              "misconceptionCodes": [
+                "VARIABLE_CONCEPT_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_CONST",
+              "misconceptionCodes": [
+                "CONSTANT_VARIABLE_CONFUSION",
+                "VARIABLE_CONCEPT_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_PLACEHOLDER",
+              "misconceptionCodes": [
+                "VARIABLE_CONCEPT_ERROR",
+                "CONSTANT_VARIABLE_CONFUSION",
+                "SYMBOLIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_INTERPRET",
+              "misconceptionCodes": [
+                "VARIABLE_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_COMM",
+                "STR_C8ALG2_SYMBOL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8ALG2_SYMBOL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_UNKNOWN",
+              "misconceptionCodes": [
+                "UNKNOWN_QUANTITY_ERROR",
+                "VARIABLE_CONCEPT_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_NOTATION",
+              "misconceptionCodes": [
+                "SYMBOLIC_NOTATION_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_REPRESENT",
+              "misconceptionCodes": [
+                "SYMBOLIC_REPRESENTATION_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SYMBOL",
+                "STR_C8ALG2_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_EXPLAIN_SYM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "VARIABLE_INTERPRETATION_ERROR",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_COMM",
+                "STR_C8ALG2_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8ALG2_EXPR",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8ALG2_FORM",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_FORM",
+              "misconceptionCodes": [
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_TRANSLATE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_MODEL",
+                "STR_C8ALG2_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_RELATE",
+              "misconceptionCodes": [
+                "VARIABLE_RELATIONSHIP_ERROR",
+                "FUNCTIONAL_REASONING_ERROR",
+                "SYMBOLIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_COMM_EXPR",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_COMM",
+                "STR_C8ALG2_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8ALG2_EVAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_SIMPLIFY",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "COMBINING_LIKE_TERMS_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_ACCURACY",
+                "STR_C8ALG2_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_SUBST",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_ACCURACY",
+                "STR_C8ALG2_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_EVAL",
+              "misconceptionCodes": [
+                "EXPRESSION_EVALUATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_ACCURACY",
+                "STR_C8ALG2_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_MANIP",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SYMBOLIC_REASONING_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8ALG2_PATTERN",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8ALG2_PATTERN",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_PATTERN",
+              "misconceptionCodes": [
+                "ALGEBRAIC_PATTERN_ERROR",
+                "NUMBER_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_PATTERN",
+                "STR_C8ALG2_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_GENERALIZE",
+              "misconceptionCodes": [
+                "PATTERN_GENERALIZATION_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "RULE_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_PATTERN",
+                "STR_C8ALG2_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_INDUCT",
+              "misconceptionCodes": [
+                "PATTERN_GENERALIZATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_LOGIC",
+                "STR_C8ALG2_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_ANALYZE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_PATTERN_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_LOGIC",
+                "STR_C8ALG2_PATTERN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8ALG2_RULES",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_RULE",
+              "misconceptionCodes": [
+                "RULE_FORMULATION_ERROR",
+                "PATTERN_GENERALIZATION_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_PREDICT",
+              "misconceptionCodes": [
+                "FUNCTIONAL_REASONING_ERROR",
+                "EXPRESSION_EVALUATION_ERROR",
+                "RULE_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_FUNCTIONAL",
+              "misconceptionCodes": [
+                "FUNCTIONAL_REASONING_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR",
+                "SYMBOLIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_REASON",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_EXPLAIN_RULE",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "RULE_FORMULATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_COMM",
+                "STR_C8ALG2_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8ALG2_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8ALG2_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "ALGEBRAIC_MODEL_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SOLVE",
+                "STR_C8ALG2_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_MODEL",
+              "misconceptionCodes": [
+                "ALGEBRAIC_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_MODEL",
+                "STR_C8ALG2_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_MODEL",
+                "STR_C8ALG2_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_DECIDE",
+              "misconceptionCodes": [
+                "UNKNOWN_QUANTITY_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "SYMBOLIC_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SOLVE",
+                "STR_C8ALG2_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8ALG2_VERIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8ALG2_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "ALGEBRAIC_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SOLVE",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "SYMBOLIC_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_SOLVE",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_EVALUATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_ACCURACY",
+                "STR_C8ALG2_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8ALG2_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "VARIABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8ALG2_COMM",
+                "STR_C8ALG2_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Number Patterns",
+    "Variables",
+    "Algebraic Expressions",
+    "Expression Evaluation",
+    "Pattern Generalization",
+    "Linear Equations",
+    "Functions"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "VARIABLE_CONCEPT_ERROR",
+      "SYMBOLIC_REPRESENTATION_ERROR",
+      "ALGEBRAIC_EXPRESSION_ERROR",
+      "PATTERN_GENERALIZATION_ERROR",
+      "ALGEBRAIC_MODEL_ERROR",
+      "SYMBOLIC_REASONING_ERROR"
+    ],
+    "proceduralErrors": [
+      "EXPRESSION_SUBSTITUTION_ERROR",
+      "ALGEBRAIC_SIMPLIFICATION_ERROR",
+      "EXPRESSION_EVALUATION_ERROR",
+      "SYMBOLIC_REASONING_ERROR",
+      "ARITHMETIC_ERROR",
+      "STRATEGY_SELECTION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ARITHMETIC_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "LOGICAL_INFERENCE_ERROR",
+      "PATTERN_GENERALIZATION_ERROR",
+      "VERIFICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Variable",
+      "Constant",
+      "Algebraic Expression",
+      "Symbol",
+      "Expression Evaluation",
+      "Pattern",
+      "Generalization",
+      "Mathematical Model",
+      "Unknown Quantity",
+      "Algebraic Rule"
+    ],
+    "reusableSkills": [
+      "Symbolic Thinking",
+      "Algebraic Reasoning",
+      "Pattern Recognition",
+      "Mathematical Modeling",
+      "Logical Reasoning",
+      "Computational Fluency",
+      "Problem Solving",
+      "Mathematical Communication"
+    ],
+    "globalMisconceptionIds": [
+      "M_ALG2_001",
+      "M_ALG2_002",
+      "M_ALG2_003",
+      "M_ALG2_004",
+      "M_ALG2_005",
+      "M_ALG2_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED from Algebra Play / shared: VARIABLE_CONCEPT, CONSTANT_VARIABLE_CONFUSION, VARIABLE_INTERPRETATION, SYMBOLIC_NOTATION/REASONING, ALGEBRAIC_EXPRESSION/SIMPLIFICATION, EXPRESSION_SUBSTITUTION, COMBINING_LIKE_TERMS, DISTRIBUTIVE_PROPERTY, ALGEBRAIC_PATTERN, PATTERN_GENERALIZATION, RULE_FORMULATION, FUNCTIONAL_REASONING, ALGEBRAIC_MODEL, MODEL_FORMULATION, CONTEXT/WORD_PROBLEM_INTERPRETATION, STRATEGY_SELECTION, MULTI_STEP_REASONING, VERIFICATION, ARITHMETIC, LOGICAL_INFERENCE/GAP, MISSING_JUSTIFICATION, UNKNOWN_QUANTITY, VARIABLE_RELATIONSHIP, NUMBER_PATTERN, PATTERN_RECOGNITION, SIGN_ERROR. NEW: EXPRESSION_EVALUATION_ERROR, SYMBOLIC_REPRESENTATION_ERROR. Global M_ALG2_001–006 aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Dataset emphasizes algebraic identities flavor, symbolic reasoning, pattern recognition, and contextual algebra; structured annotations sparse — ontology combines reasoning-graph evidence with chapter scope and CH05 reuse."
+}

@@ -214,4 +214,50 @@ describe('buildGradingSummary', () => {
 
     expect(studentReport.items.map((item) => item.questionNumber)).toEqual(['1', '2', '10']);
   });
+
+  it('includes clean prompt and diagramImageUrls on studentReport items', () => {
+    const { studentReport } = buildGradingSummary({
+      studentName: 'Ankit',
+      assignmentTitle: 'HW',
+      submittedAt: new Date('2026-07-31T10:00:00Z'),
+      autoRelease: true,
+      hasAnswerKey: true,
+      items: [
+        {
+          questionNumber: '4',
+          awardedMarks: 2,
+          maxMarks: 2,
+          prompt: 'Draw an angle of 140°',
+          diagramImageUrls: ['https://cdn.example/diagram-4.png'],
+        },
+      ],
+    });
+
+    expect(studentReport.items[0].prompt).toBe('Draw an angle of 140°');
+    expect(studentReport.items[0].prompt).not.toContain('degrees');
+    expect(studentReport.items[0].diagramImageUrls).toEqual([
+      'https://cdn.example/diagram-4.png',
+    ]);
+  });
+});
+
+describe('buildRichStudentReportFromGrades diagram fields', () => {
+  it('passes diagramImageUrls from grades through to the report', () => {
+    const report = buildRichStudentReportFromGrades(null, [
+      {
+        questionNumber: '4',
+        prompt: 'Draw an angle of 140°',
+        maxMarks: 2,
+        awardedMarks: 2,
+        extractedAnswer: null,
+        studentWork: null,
+        confidence: 0.9,
+        marking: { overallFeedback: 'Good' },
+        diagramImageUrls: ['https://cdn.example/diagram-4.png'],
+      },
+    ]);
+
+    expect(report!.items[0].prompt).toBe('Draw an angle of 140°');
+    expect(report!.items[0].diagramImageUrls).toEqual(['https://cdn.example/diagram-4.png']);
+  });
 });

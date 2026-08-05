@@ -1,8 +1,8 @@
 /**
- * NCERT Mathematics Class 7~12 — 챕터 마스터 데이터.
+ * NCERT Mathematics Class 6~12 — 챕터 마스터 데이터.
  *
- * 소스: NCERT Textbook Class VII~XII (Reprint 2024-25 / 2026-27, NCF 2005).
- * Class 9 는 PDF 동봉본 누락분으로 표준 NCERT IX 목차 기준 (학생용 핵심 12 챕터).
+ * 소스: NCERT Textbook Class VI~XII (Ganita Prakash / Reprint 2024-25 / 2026-27).
+ * Class 6–8 use Ganita Prakash titles where remapped; Class 9 는 표준 NCERT IX 목차 기준.
  *
  * 각 챕터는 ConceptLesson 1개로 시드된다. chapterCode 는 안정 식별자
  * (시드 재실행 시에도 동일성 보장). cognitiveLoad 는 시퀀스 선택과
@@ -10,7 +10,7 @@
  *
  * koUnit 은 한국어 사용자(수능)와의 매핑 — 가능한 경우만 채움. NULL 이면
  * 해당 챕터의 ConceptLesson 은 NCERT 전용으로 노출되고, 한국 사용자 단원
- * 트리에서는 표시되지 않는다.
+ * 트리에서는 표시되지 않는다. Class 6 has no KO twin.
  */
 
 import { NcertClass } from '@prisma/client';
@@ -37,6 +37,31 @@ export interface NcertChapter {
 }
 
 export const NCERT_CHAPTERS: NcertChapter[] = [
+  // ============================================================
+  // Class VI (Ganita Prakash)
+  // ============================================================
+  {
+    ncertClass: 'CLASS_6', chapterNumber: 1, chapterCode: 'C6-CH01-PATTERNS',
+    titleKo: '수학 속의 패턴', titleEn: 'Patterns in Mathematics',
+    bigIdeaKo: '수학은 패턴을 찾고 그 이유를 설명하는 학문이다.',
+    bigIdeaEn: 'Mathematics is the search for patterns — and the reasons those patterns hold.',
+    cognitiveLoad: 1, estimatedMin: 45, prerequisites: [],
+  },
+  {
+    ncertClass: 'CLASS_6', chapterNumber: 2, chapterCode: 'C6-CH02-LINES-ANGLES',
+    titleKo: '직선과 각', titleEn: 'Lines and Angles',
+    bigIdeaKo: '점·선분·직선·반직선에서 각과 선 관계로 — 기하의 기초 언어.',
+    bigIdeaEn: 'From points, segments, lines, and rays to angles and line relationships — geometry’s basic language.',
+    cognitiveLoad: 1, estimatedMin: 50, prerequisites: ['C6-CH01-PATTERNS'],
+  },
+  {
+    ncertClass: 'CLASS_6', chapterNumber: 3, chapterCode: 'C6-CH03-NUMBER-PLAY',
+    titleKo: '수의 놀이', titleEn: 'Number Play',
+    bigIdeaKo: '수는 관계·구조·알고리즘을 담고 있다 — 탐구로 수의 감각과 추론을 키운다.',
+    bigIdeaEn: 'Numbers encode relationships, structure, and algorithms — explore to build number sense and reasoning.',
+    cognitiveLoad: 2, estimatedMin: 55, prerequisites: ['C6-CH01-PATTERNS'],
+  },
+
   // ============================================================
   // Class VII (한국 중1 매핑 가능)
   // ============================================================
@@ -661,8 +686,10 @@ export const NCERT_BY_CLASS: Record<NcertClass, NcertChapter[]> = NCERT_CHAPTERS
   {} as Record<NcertClass, NcertChapter[]>,
 );
 
-/** NCERT Class → 한국 GradeLevel 매핑 (1:1) */
-export const NCERT_TO_KO_GRADE: Record<NcertClass, 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12'> = {
+/** NCERT Class → 한국 GradeLevel 매핑. Class 6 has no KO twin. */
+export const NCERT_TO_KO_GRADE: Partial<
+  Record<NcertClass, 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12'>
+> = {
   CLASS_7:  'CLASS_7',
   CLASS_8:  'CLASS_8',
   CLASS_9:  'CLASS_9',

@@ -1,0 +1,576 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH08-ALG-IDENTITIES",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Area",
+  "titleShort": "Area",
+  "bigIdeaEn": "Area counts how much surface a region covers — pick the right shape formula, keep square units honest, and build composites from parts.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Understand area; compute areas of squares, rectangles, triangles, parallelograms.",
+    "Select formulas, identify dimensions, substitute, and verify.",
+    "Decompose composites; convert square units; compare and estimate.",
+    "Solve contextual area problems, including proportion/unit-rate links."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8GEO_BASICS",
+    "CON_C8PROP_DIRECT",
+    "CON_C8NUM_SENSE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH06-CUBES-ROOTS",
+    "C8-CH03-QUADRILATERALS",
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Builds on points/lines (CH06) and proportion (CH03). Soft future overlap with classic NCERT C8-CH09-MENSURATION. Classic NCERT CH08 is Algebraic Identities — display title differs. Did NOT reuse circle AREA_FORMULA_ERROR / sector TRIANGLE_AREA_ERROR, series FORMULA_SELECTION_ERROR, trig FORMULA_APPLICATION_ERROR / ESTIMATION_ERROR, 3D SPATIAL_VISUALIZATION / GEOMETRIC_REASONING, expression/proof SUBSTITUTION, or linear-system UNIT_INTERPRETATION_ERROR. Reused COMPOSITE_FIGURE_ERROR, FIGURE_DECOMPOSITION_ERROR, MULTISTEP_REASONING_ERROR (mensuration), DIAGRAM_INTERPRETATION, PLANE_SPATIAL/GEOMETRIC_REASONING, proportion stack. Minted plane-area stack including AREA_CONCEPT, AREA_FORMULA_SELECTION/APPLICATION, PLANE_AREA_FORMULA, SQUARE_UNIT_CONVERSION, DIMENSION_IDENTIFICATION.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8AREA_BASIC",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C8AREA_FORMULA",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8AREA_COMPOSITE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8AREA_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8AREA_CONCEPT",
+    "IND_C8AREA_FORMULA",
+    "IND_C8AREA_ACCURACY",
+    "IND_C8AREA_UNIT",
+    "IND_C8AREA_GEO",
+    "IND_C8AREA_CONTEXT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8AREA_BASIC",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8AREA_CONCEPT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_CONCEPT",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "AREA_UNIT_ERROR",
+                "AREA_MEASUREMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MEASURE",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_REGION",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SPATIAL",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_SHAPE",
+              "misconceptionCodes": [
+                "SHAPE_IDENTIFICATION_ERROR",
+                "AREA_FORMULA_SELECTION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_GEO",
+                "STR_C8AREA_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_UNIT_REC",
+              "misconceptionCodes": [
+                "AREA_UNIT_ERROR",
+                "SQUARE_UNIT_CONVERSION_ERROR",
+                "AREA_UNIT_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MEASURE",
+                "STR_C8AREA_ACCURACY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8AREA_SHAPES",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_SQUARE",
+              "misconceptionCodes": [
+                "PLANE_AREA_FORMULA_ERROR",
+                "AREA_FORMULA_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_RECT",
+              "misconceptionCodes": [
+                "PLANE_AREA_FORMULA_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR",
+                "AREA_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_TRI",
+              "misconceptionCodes": [
+                "PLANE_AREA_FORMULA_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR",
+                "AREA_MEASUREMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_PARA",
+              "misconceptionCodes": [
+                "PLANE_AREA_FORMULA_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR",
+                "AREA_MEASUREMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_GEO"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8AREA_FORMULA",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8AREA_SELECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_SELECT",
+              "misconceptionCodes": [
+                "AREA_FORMULA_SELECTION_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "PLANE_AREA_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_DIM",
+              "misconceptionCodes": [
+                "DIMENSION_IDENTIFICATION_ERROR",
+                "AREA_MEASUREMENT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_GEO",
+                "STR_C8AREA_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_APPLY",
+              "misconceptionCodes": [
+                "AREA_FORMULA_APPLICATION_ERROR",
+                "AREA_VALUE_SUBSTITUTION_ERROR",
+                "PLANE_AREA_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_FORMULA",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR",
+                "AREA_MEASUREMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SPATIAL",
+                "STR_C8AREA_GEO"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8AREA_SUBST",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_SUBST",
+              "misconceptionCodes": [
+                "AREA_VALUE_SUBSTITUTION_ERROR",
+                "AREA_FORMULA_APPLICATION_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_ACCURACY",
+                "STR_C8AREA_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_COMPUTE",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "AREA_FORMULA_APPLICATION_ERROR",
+                "AREA_VALUE_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_ACCURACY",
+                "STR_C8AREA_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_UNIT_SUB",
+              "misconceptionCodes": [
+                "AREA_UNIT_SUBSTITUTION_ERROR",
+                "UNIT_CONVERSION_ERROR",
+                "AREA_UNIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MEASURE",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "AREA_ESTIMATION_ERROR",
+                "AREA_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8AREA_COMPOSITE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8AREA_COMPOSITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_DECOMP",
+              "misconceptionCodes": [
+                "FIGURE_DECOMPOSITION_ERROR",
+                "COMPOSITE_FIGURE_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SPATIAL",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_COMBINE",
+              "misconceptionCodes": [
+                "COMPOSITE_FIGURE_ERROR",
+                "ARITHMETIC_ERROR",
+                "AREA_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SOLVE",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_SPATIAL",
+              "misconceptionCodes": [
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "FIGURE_DECOMPOSITION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SPATIAL",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_GEO_REASON",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_GAP",
+                "AREA_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_GEO",
+                "STR_C8AREA_QUANT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8AREA_UNITS",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_CONVERT",
+              "misconceptionCodes": [
+                "SQUARE_UNIT_CONVERSION_ERROR",
+                "AREA_UNIT_ERROR",
+                "UNIT_CONVERSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MEASURE",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_COMPARE",
+              "misconceptionCodes": [
+                "AREA_COMPARISON_ERROR",
+                "SQUARE_UNIT_CONVERSION_ERROR",
+                "AREA_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_ESTIMATE",
+              "misconceptionCodes": [
+                "AREA_ESTIMATION_ERROR",
+                "AREA_COMPARISON_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_QUANT",
+              "misconceptionCodes": [
+                "LOGICAL_INFERENCE_ERROR",
+                "AREA_COMPARISON_ERROR",
+                "AREA_ESTIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_GEO"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8AREA_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8AREA_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "AREA_APPLICATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SOLVE",
+                "STR_C8AREA_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_CONTEXT",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "AREA_MEASUREMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MODEL",
+                "STR_C8AREA_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "AREA_APPLICATION_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_MODEL",
+                "STR_C8AREA_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_PROP",
+              "misconceptionCodes": [
+                "PROPORTIONAL_REASONING_ERROR",
+                "DIRECT_PROPORTION_ERROR",
+                "PROPORTION_SCALE_FACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8AREA_STRATEGY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8AREA_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "AREA_APPLICATION_ERROR",
+                "FIGURE_DECOMPOSITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SOLVE",
+                "STR_C8AREA_GEO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTISTEP_REASONING_ERROR",
+                "COMPOSITE_FIGURE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SOLVE",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_CHECK",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "AREA_ESTIMATION_ERROR",
+                "AREA_UNIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_QUANT",
+                "STR_C8AREA_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8AREA_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "AREA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8AREA_SOLVE",
+                "STR_C8AREA_GEO"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Length Measurement",
+    "Plane Figures",
+    "Area Concept",
+    "Area Formulae",
+    "Composite Figures",
+    "Mensuration",
+    "Surface Area & Volume"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "AREA_CONCEPT_ERROR",
+      "AREA_FORMULA_SELECTION_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "SQUARE_UNIT_CONVERSION_ERROR",
+      "MODEL_FORMULATION_ERROR",
+      "PLANE_SPATIAL_REASONING_ERROR"
+    ],
+    "proceduralErrors": [
+      "DIMENSION_IDENTIFICATION_ERROR",
+      "AREA_FORMULA_APPLICATION_ERROR",
+      "ARITHMETIC_ERROR",
+      "AREA_UNIT_SUBSTITUTION_ERROR",
+      "FIGURE_DECOMPOSITION_ERROR",
+      "STRATEGY_SELECTION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ARITHMETIC_ERROR",
+      "MULTISTEP_REASONING_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "AREA_ESTIMATION_ERROR",
+      "LOGICAL_INFERENCE_ERROR",
+      "VERIFICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Area",
+      "Square",
+      "Rectangle",
+      "Triangle",
+      "Parallelogram",
+      "Composite Figure",
+      "Square Units",
+      "Measurement",
+      "Formula",
+      "Unit Conversion"
+    ],
+    "reusableSkills": [
+      "Measurement Reasoning",
+      "Formula Application",
+      "Spatial Visualization",
+      "Geometric Reasoning",
+      "Computational Fluency",
+      "Mathematical Modeling",
+      "Problem Solving",
+      "Quantitative Reasoning"
+    ],
+    "globalMisconceptionIds": [
+      "M_AREA_001",
+      "M_AREA_002",
+      "M_AREA_003",
+      "M_AREA_004",
+      "M_AREA_005",
+      "M_AREA_006"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: COMPOSITE_FIGURE_ERROR, FIGURE_DECOMPOSITION_ERROR, MULTISTEP_REASONING_ERROR, UNIT_CONVERSION_ERROR (length soft), DIAGRAM_INTERPRETATION_ERROR, PLANE_SPATIAL/GEOMETRIC_REASONING, ARITHMETIC, VERIFICATION, STRATEGY, WORD/CONTEXT_INTERPRETATION, MODEL_FORMULATION, PROPORTIONAL/DIRECT_PROPORTION, LOGICAL_INFERENCE/GAP, MISSING_JUSTIFICATION, PROPORTION_SCALE_FACTOR. NEW plane-area stack: AREA_CONCEPT, AREA_FORMULA_SELECTION, PLANE_AREA_FORMULA, SHAPE_IDENTIFICATION, AREA_UNIT, AREA_MEASUREMENT, AREA_FORMULA_APPLICATION, DIMENSION_IDENTIFICATION, AREA_VALUE_SUBSTITUTION, AREA_UNIT_SUBSTITUTION, SQUARE_UNIT_CONVERSION, AREA_COMPARISON, AREA_ESTIMATION, AREA_APPLICATION. Global M_AREA_001–006 aliased onto primary buckets.",
+  "datasetEvidenceNotes": "Reasoning graph dominated by contextual area/measurement word problems with occasional unit-rate/direct proportion; structured annotations sparse."
+}

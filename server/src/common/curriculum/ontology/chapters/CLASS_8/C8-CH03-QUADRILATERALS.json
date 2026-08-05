@@ -1,0 +1,522 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C8-CH03-QUADRILATERALS",
+  "ncertClass": "CLASS_8",
+  "grade": 8,
+  "titleEn": "Proportional Reasoning – Part 1",
+  "titleShort": "Proportion I",
+  "bigIdeaEn": "Direct proportion is multiplicative: scale factors, unitary method, and percents speak the same language.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Identify and solve direct proportions; distinguish non-proportional cases.",
+    "Apply unitary method and scaling to find unknowns.",
+    "Use percentages and fraction/decimal/percent conversions in proportional contexts.",
+    "Model and justify real-life proportional reasoning problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_PROP",
+    "CON_C8FRAC_EQUIV",
+    "CON_C8FRAC_OPS",
+    "CON_C8FRAC_APPS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS",
+    "C8-CH02-LINEAR-EQ-ONE-VAR"
+  ],
+  "prerequisiteNotes": "Builds on C8-CH01 proportional/number sense and C8-CH02 fractions. Soft future overlap with C8-CH07-COMPARING-QUANTITIES and C8-CH11-DIRECT-INVERSE (classic NCERT homes for percent/direct-inverse). Did NOT reuse geometry SCALE_FACTOR_ERROR (similar solids), geometry PROPORTION_ERROR, or probability DECIMAL_INTERPRETATION_ERROR — minted PROPORTION_SCALE_FACTOR_ERROR and PERCENT_DECIMAL_CONVERSION_ERROR.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C8PROP_DIRECT",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C8PROP_SCALE",
+        "weight": 0.25
+      },
+      {
+        "conceptCode": "CON_C8PROP_PERCENT",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C8PROP_APPS",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C8PROP_DIRECT",
+    "IND_C8PROP_SCALE",
+    "IND_C8PROP_PERCENT",
+    "IND_C8PROP_CONTEXT",
+    "IND_C8PROP_LOGIC",
+    "IND_C8PROP_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C8PROP_DIRECT",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PROP_IDENTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_IDENTIFY",
+              "misconceptionCodes": [
+                "DIRECT_PROPORTION_ERROR",
+                "PROPORTIONAL_RELATIONSHIP_ERROR",
+                "PROPORTIONAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_REASON",
+                "STR_C8NUM_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_NONPROP",
+              "misconceptionCodes": [
+                "PROPORTIONAL_RELATIONSHIP_ERROR",
+                "MULTIPLICATIVE_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_RATIO",
+              "misconceptionCodes": [
+                "RATIO_INTERPRETATION_ERROR",
+                "DIRECT_PROPORTION_ERROR",
+                "PROPORTION_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_REASON",
+                "STR_C8FRAC_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_VARS",
+              "misconceptionCodes": [
+                "VARIABLE_RELATIONSHIP_ERROR",
+                "DIRECT_PROPORTION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_QUANT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PROP_SOLVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_SETUP",
+              "misconceptionCodes": [
+                "PROPORTION_REPRESENTATION_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR",
+                "CONSTANT_OF_PROPORTIONALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MODEL",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_SOLVE",
+              "misconceptionCodes": [
+                "DIRECT_PROPORTION_ERROR",
+                "CROSS_MULTIPLY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_REASON",
+                "STR_C8PROP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_VERIFY",
+              "misconceptionCodes": [
+                "CONSTANT_OF_PROPORTIONALITY_ERROR",
+                "PROPORTIONAL_RELATIONSHIP_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_MULT",
+              "misconceptionCodes": [
+                "MULTIPLICATIVE_REASONING_ERROR",
+                "SCALING_ERROR",
+                "PROPORTIONAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MULT",
+                "STR_C8PROP_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PROP_SCALE",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PROP_UNITARY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_UNITARY",
+              "misconceptionCodes": [
+                "UNITARY_METHOD_ERROR",
+                "PROPORTION_SCALE_FACTOR_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MULT",
+                "STR_C8PROP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_UNKNOWN",
+              "misconceptionCodes": [
+                "UNKNOWN_QUANTITY_ERROR",
+                "UNITARY_METHOD_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_SOLVE",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_COMPARE_Q",
+              "misconceptionCodes": [
+                "QUANTITATIVE_REASONING_ERROR",
+                "RATIO_INTERPRETATION_ERROR",
+                "UNITARY_METHOD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_UNIT_CHECK",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "UNITARY_METHOD_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_ACCURACY",
+                "STR_C8PROP_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PROP_SCALING",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_SCALE",
+              "misconceptionCodes": [
+                "SCALING_ERROR",
+                "PROPORTION_SCALE_FACTOR_ERROR",
+                "MULTIPLICATIVE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MULT",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_FACTOR",
+              "misconceptionCodes": [
+                "PROPORTION_SCALE_FACTOR_ERROR",
+                "SCALING_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MULT",
+                "STR_C8PROP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_GENERALIZE",
+              "misconceptionCodes": [
+                "PROPORTIONAL_RELATIONSHIP_ERROR",
+                "CONSTANT_OF_PROPORTIONALITY_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_EST",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "SCALING_ERROR",
+                "QUANTITATIVE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PROP_PERCENT",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PROP_PERCENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_PERCENT",
+              "misconceptionCodes": [
+                "PERCENTAGE_ERROR",
+                "QUANTITATIVE_REASONING_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_PCT_CALC",
+              "misconceptionCodes": [
+                "PERCENTAGE_CALCULATION_ERROR",
+                "PERCENTAGE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_ACCURACY",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_PCT_CHANGE",
+              "misconceptionCodes": [
+                "PERCENTAGE_INCREASE_ERROR",
+                "PERCENTAGE_CALCULATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_QUANT",
+              "misconceptionCodes": [
+                "QUANTITATIVE_REASONING_ERROR",
+                "PROPORTIONAL_REASONING_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_LOGIC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PROP_CONVERT",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_FRAC_PCT",
+              "misconceptionCodes": [
+                "FRACTION_PERCENTAGE_CONVERSION_ERROR",
+                "EQUIVALENT_FRACTION_ERROR",
+                "PERCENTAGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8FRAC_SENSE",
+                "STR_C8PROP_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_DEC_PCT",
+              "misconceptionCodes": [
+                "PERCENT_DECIMAL_CONVERSION_ERROR",
+                "PLACE_VALUE_ERROR",
+                "PERCENTAGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_ACCURACY",
+                "STR_C8PROP_QUANT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_TRIAD",
+              "misconceptionCodes": [
+                "FRACTION_PERCENTAGE_CONVERSION_ERROR",
+                "PERCENT_DECIMAL_CONVERSION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8FRAC_FLUENCY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_PCT_COMM",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "PERCENTAGE_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_COMM",
+                "STR_C8PROP_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C8PROP_APPS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C8PROP_WORD",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "PROPORTION_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_SOLVE",
+                "STR_C8FRAC_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_TRANSLATE",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "PROPORTION_REPRESENTATION_ERROR",
+                "VARIABLE_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MODEL",
+                "STR_C8PROP_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "PROPORTION_APPLICATION_ERROR",
+                "DIRECT_PROPORTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_INTERPRET",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "UNKNOWN_QUANTITY_ERROR",
+                "QUANTITATIVE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C8PROP_JUSTIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C8PROP_STRATEGY",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "OPERATION_SELECTION_ERROR",
+                "UNITARY_METHOD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_MULTISTEP",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "ARITHMETIC_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_INFERENCE_ERROR",
+                "PROPORTIONAL_RELATIONSHIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_LOGIC",
+                "STR_C8PROP_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C8PROP_REASONABLE",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "QUANTITATIVE_REASONING_ERROR",
+                "PROPORTION_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C8PROP_QUANT",
+                "STR_C8PROP_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "Uploaded Class 8 Ch 3 “Proportional Reasoning – Part 1”: direct proportion, scaling/unitary, percent applications, contextual word problems.",
+    "conceptOwnership": "Class 8 owns CON_C8PROP_*. Soft overlap later with C8-CH07 / C8-CH11 classic NCERT chapters.",
+    "misconceptionPolicy": "REUSED from C8-CH01/02: PROPORTIONAL_REASONING_ERROR, RATIO_INTERPRETATION_ERROR, MULTIPLICATIVE_REASONING_ERROR, SCALING_ERROR, CROSS_MULTIPLY_ERROR, EQUIVALENT_FRACTION_ERROR, WORD_PROBLEM_INTERPRETATION_ERROR, STRATEGY/OPERATION_SELECTION, LOGICAL_INFERENCE, shared arithmetic/model/context codes. Did NOT reuse geometry SCALE_FACTOR_ERROR or PROPORTION_ERROR, or probability DECIMAL_INTERPRETATION_ERROR. NEW: DIRECT_PROPORTION_ERROR, PROPORTIONAL_RELATIONSHIP_ERROR, VARIABLE_RELATIONSHIP_ERROR, CONSTANT_OF_PROPORTIONALITY_ERROR, UNITARY_METHOD_ERROR, PROPORTION_SCALE_FACTOR_ERROR, UNKNOWN_QUANTITY_ERROR, PERCENTAGE stack, FRACTION_PERCENTAGE_CONVERSION_ERROR, PERCENT_DECIMAL_CONVERSION_ERROR, QUANTITATIVE_REASONING_ERROR, PROPORTION_APPLICATION_ERROR, PROPORTION_REPRESENTATION_ERROR. Global M_PROP_001–006 aliased.",
+    "learningOutcomes": "8 LOs; 32 skills. Dataset sparse — emphasis on direct proportion, scaling, percent, word problems.",
+    "chapterCodeAlignment": "C8-CH03-QUADRILATERALS matches ncert-chapters.ts code. Display titleEn = “Proportional Reasoning – Part 1” per uploaded worksheet (classic NCERT title was Understanding Quadrilaterals)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 32,
+    "uniqueMisconceptionRefs": 34,
+    "uniqueStrengthRefs": 13,
+    "indicators": 6
+  }
+}

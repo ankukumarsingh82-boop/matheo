@@ -1,0 +1,491 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH08-APP-INTEGRALS",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Application of Integrals",
+  "titleShort": "App. of Integrals",
+  "bigIdeaEn": "Definite integrals measure geometry: choose strips, bounds, and |·| carefully to turn regions into numbers.",
+  "cognitiveLoad": 3,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Interpret definite integrals geometrically (signed vs actual area).",
+    "Compute area under a curve and between curves.",
+    "Choose dx vs dy; find intersections; apply symmetry.",
+    "Handle regions with parabolas, circles, ellipses, trig/exp/absolute-value graphs.",
+    "Model engineering, agricultural, architectural, and design area problems."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12INT_DEFINITE",
+    "CON_C12INT_AREA",
+    "CON_C12INT_INDEFINITE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH07-INTEGRALS"
+  ],
+  "prerequisiteNotes": "Hard: C12-CH07 Integrals (techniques + definite integrals). This chapter emphasizes geometry, visualization, and modeling over new integration techniques. Within chapter: Area under → Area between/coord → Interpretation/properties → Real-world modeling. Reuses INT area misconception stack; mints AOI-specific upper/lower, dx/dy, signed-area, multi-region, and conic-setup codes.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12AOI_AREA_UNDER",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12AOI_AREA_BETWEEN",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C12AOI_DEFINITE_INTERP",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12AOI_MODELING",
+        "weight": 0.2
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12AOI_AREA",
+    "IND_C12AOI_VISUAL",
+    "IND_C12AOI_COORD",
+    "IND_C12AOI_CONCEPT",
+    "IND_C12AOI_MODEL",
+    "IND_C12AOI_ACCURACY"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12AOI_AREA_UNDER",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12AOI_AREA_UNDER",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_AREA_AXIS",
+              "misconceptionCodes": [
+                "AREA_UNDER_CURVE_ERROR",
+                "INTEGRAL_SETUP_ERROR",
+                "INTEGRAL_BOUNDARY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12INT_AREA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_LIMITS",
+              "misconceptionCodes": [
+                "INTEGRAL_BOUNDARY_ERROR",
+                "CURVE_INTERSECTION_ERROR",
+                "LIMIT_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_EVAL",
+              "misconceptionCodes": [
+                "DEFINITE_INTEGRAL_EVALUATION_ERROR",
+                "STANDARD_INTEGRAL_FORMULA_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12INT_TECHNIQUE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_SIGN_AREA",
+              "misconceptionCodes": [
+                "SIGNED_AREA_ERROR",
+                "SIGN_ERROR",
+                "ABSOLUTE_VALUE_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_C12AOI_AREA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12AOI_INTEGRATE_FUNCS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_POLY",
+              "misconceptionCodes": [
+                "STANDARD_INTEGRAL_FORMULA_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "AREA_UNDER_CURVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_TRIG_EXP",
+              "misconceptionCodes": [
+                "STANDARD_INTEGRAL_FORMULA_ERROR",
+                "INTEGRATION_SUBSTITUTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12INT_TECHNIQUE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_ABS",
+              "misconceptionCodes": [
+                "ABSOLUTE_VALUE_AREA_ERROR",
+                "MULTI_REGION_ERROR",
+                "FUNCTION_VISUALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12AOI_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_VISUAL",
+              "misconceptionCodes": [
+                "FUNCTION_VISUALIZATION_ERROR",
+                "REGION_IDENTIFICATION_ERROR",
+                "AREA_UNDER_CURVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_VISUAL",
+                "STR_C10CG_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12AOI_AREA_BETWEEN",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12AOI_BETWEEN",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_INTERSECT",
+              "misconceptionCodes": [
+                "CURVE_INTERSECTION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_VISUAL",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_UPPER_LOWER",
+              "misconceptionCodes": [
+                "UPPER_LOWER_CURVE_ERROR",
+                "FUNCTION_VISUALIZATION_ERROR",
+                "REGION_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_BETWEEN",
+              "misconceptionCodes": [
+                "AREA_BETWEEN_CURVES_ERROR",
+                "UPPER_LOWER_CURVE_ERROR",
+                "INTEGRAL_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12INT_AREA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_MULTI",
+              "misconceptionCodes": [
+                "MULTI_REGION_ERROR",
+                "AREA_BETWEEN_CURVES_ERROR",
+                "INTEGRAL_BOUNDARY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_VISUAL",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12AOI_COORD",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_DX_DY",
+              "misconceptionCodes": [
+                "INTEGRATION_VARIABLE_SELECTION_ERROR",
+                "INTEGRAL_SETUP_ERROR",
+                "COORDINATE_GEOMETRY_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_VISUAL",
+                "STR_C10CG_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_PARABOLA",
+              "misconceptionCodes": [
+                "CONIC_REGION_SETUP_ERROR",
+                "INTEGRAL_SETUP_ERROR",
+                "CURVE_INTERSECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA",
+                "STR_C12AOI_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_CIRCLE",
+              "misconceptionCodes": [
+                "CONIC_REGION_SETUP_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "INTEGRATION_VARIABLE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_ELLIPSE",
+              "misconceptionCodes": [
+                "CONIC_REGION_SETUP_ERROR",
+                "INTEGRAL_SETUP_ERROR",
+                "STANDARD_INTEGRAL_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_AREA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12AOI_DEFINITE_INTERP",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12AOI_SIGNED",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_GEOM_INT",
+              "misconceptionCodes": [
+                "INTEGRAL_GEOMETRIC_INTERPRETATION_ERROR",
+                "DEFINITE_INTEGRAL_CONCEPT_ERROR",
+                "SIGNED_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_C12INT_DEFINITE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_SIGNED",
+              "misconceptionCodes": [
+                "SIGNED_AREA_ERROR",
+                "DEFINITE_INTEGRAL_CONCEPT_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_ABS_AREA",
+              "misconceptionCodes": [
+                "ABSOLUTE_VALUE_AREA_ERROR",
+                "SIGNED_AREA_ERROR",
+                "MULTI_REGION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_C12AOI_AREA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "DEFINITE_INTEGRAL_CONCEPT_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12AOI_SYMMETRY",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_SYMMETRY",
+              "misconceptionCodes": [
+                "EVEN_ODD_SYMMETRY_ERROR",
+                "DEFINITE_INTEGRAL_PROPERTY_ERROR",
+                "SIGNED_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_C12INT_DEFINITE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_PROPS",
+              "misconceptionCodes": [
+                "DEFINITE_INTEGRAL_PROPERTY_ERROR",
+                "SIGN_ERROR",
+                "INTEGRAL_BOUNDARY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_PROOF",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "INTEGRAL_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_CONCEPT",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12AOI_MODELING",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12AOI_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "GEOMETRIC_MODEL_ERROR",
+                "INTEGRAL_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_ENG",
+              "misconceptionCodes": [
+                "GEOMETRIC_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_AGRI",
+              "misconceptionCodes": [
+                "GEOMETRIC_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "AREA_UNDER_CURVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_ARCH",
+              "misconceptionCodes": [
+                "GEOMETRIC_MODEL_ERROR",
+                "CONIC_REGION_SETUP_ERROR",
+                "FUNCTION_VISUALIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_C12AOI_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12AOI_CONTEXT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12AOI_OPT",
+              "misconceptionCodes": [
+                "OPTIMIZATION_ERROR",
+                "OPTIMIZATION_REASONING_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_C12INT_APPLIED"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_DECOMPOSE",
+              "misconceptionCodes": [
+                "MULTI_REGION_ERROR",
+                "LOGICAL_GAP",
+                "INTEGRAL_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12AOI_WORD",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12AOI_MODEL",
+                "STR_C12AOD_APPLIED"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 8 Application of Integrals: area under curves, area between curves, standard curve families.",
+    "conceptOwnership": "Class 12 owns CON_C12AOI_*. Technique depth stays in CON_C12INT_*; this chapter owns geometric application & modeling.",
+    "misconceptionPolicy": "REUSED from Integrals/global: SIGN_ERROR (M0103), AREA_UNDER_CURVE_ERROR, CURVE_INTERSECTION_ERROR, REGION_IDENTIFICATION_ERROR, INTEGRAL_BOUNDARY_ERROR, INTEGRAL_GEOMETRIC_INTERPRETATION_ERROR, DEFINITE_INTEGRAL_CONCEPT_ERROR, EVEN_ODD_SYMMETRY_ERROR, DEFINITE_INTEGRAL_PROPERTY_ERROR, LIMIT_SUBSTITUTION_ERROR, FORMULA_APPLICATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, ARITHMETIC_ERROR, MODEL_FORMULATION_ERROR, CONTEXT_INTERPRETATION_ERROR, OPTIMIZATION_ERROR, OPTIMIZATION_REASONING_ERROR, EQUATION_SETUP_ERROR, MISSING_JUSTIFICATION, LOGICAL_GAP, STANDARD_INTEGRAL_FORMULA_ERROR, INTEGRATION_SUBSTITUTION_ERROR, VARIABLE_INTERPRETATION_ERROR (soft). Did NOT reuse CIRCLE_AREA_ERROR (πr²) or inverse-trig EQUATION_SOLVING_ERROR as primary; minted CONIC_REGION_SETUP_ERROR. Did NOT mint VARIABLE_SELECTION_ERROR (already alias of VARIABLE_INTERPRETATION_ERROR) — minted INTEGRATION_VARIABLE_SELECTION_ERROR for dx/dy. NEW: SIGNED_AREA_ERROR, ABSOLUTE_VALUE_AREA_ERROR, UPPER_LOWER_CURVE_ERROR, INTEGRAL_SETUP_ERROR, MULTI_REGION_ERROR, FUNCTION_VISUALIZATION_ERROR, AREA_BETWEEN_CURVES_ERROR, CONIC_REGION_SETUP_ERROR, COORDINATE_GEOMETRY_AREA_ERROR, GEOMETRIC_MODEL_ERROR, DEFINITE_INTEGRAL_EVALUATION_ERROR.",
+    "learningOutcomes": "8 LOs nesting the narrative outcome bullets; 30 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH08-APP-INTEGRALS matches ncert-chapters.ts (NCERT Ch 8)."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 30,
+    "uniqueMisconceptionRefs": 34,
+    "uniqueStrengthRefs": 14,
+    "indicators": 6
+  }
+}

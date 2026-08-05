@@ -1,0 +1,636 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH14-SEQUENCES",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Predicting What Comes Next – Exploring Sequences and Progressions",
+  "titleShort": "Sequences",
+  "bigIdeaEn": "A rule tells what comes next — patterns, arithmetic and geometric progressions, recursion, and real-world sequences.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "Predicting What Comes Next – Exploring Sequences and Progressions (284 assessment items)"
+    ],
+    "dominantConcepts": [
+      "Arithmetic Progression",
+      "Sequence Analysis",
+      "Geometric Progression",
+      "Summation",
+      "Pattern Recognition",
+      "Recursive Sequences",
+      "Fibonacci Sequences",
+      "Common Difference",
+      "Common Ratio",
+      "General Term Formulation"
+    ],
+    "dominantSkills": [
+      "sequence_analysis",
+      "pattern_recognition",
+      "arithmetic_progression",
+      "term_calculation",
+      "formula_application"
+    ]
+  },
+  "learningObjectives": [
+    "Recognize patterns; predict and verify terms; use recursive and special sequences.",
+    "Identify APs; find d and a_n; compute sums of finite APs.",
+    "Identify GPs; find r and a_n; derive and apply explicit formulas.",
+    "Model real-life situations with the correct progression type and justify reasoning."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C9NS_CLASS",
+    "CON_C9NS_RATIONAL",
+    "CON_C8NUM_SENSE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C9-CH01-NUMBER-SYSTEMS",
+    "C9-CH02-POLYNOMIALS",
+    "C8-CH14-NUMBER-PLAY"
+  ],
+  "prerequisiteNotes": "GP overflow C9-CH14-SEQUENCES (classic AP is C10-CH05-AP; deeper sequences/series at C11). Soft future: C10-CH05-AP / C11 sequences & GP. Nested: Pattern/recursive/special 22%; AP & sums 38%; GP & explicit formulas 22%; Modelling 18%. Concept codes CON_C9SEQ_* (not CON_C10AP_* / CON_AP_* / CON_GP_*). Heavy reuse of AP/GP stack (identification, d, r, nth term, sum, confuse AP/GP, sequence pattern/extension/position). Did NOT wire induction RECURSION_CONFUSION / CONFUSE_RECURSION_WITH_INDUCTION, optimization FORMULA_SUBSTITUTION_ERROR, binomial POWER_ERROR, or infinite GP. Minted LOCAL_VS_GLOBAL_PATTERN, RECURSIVE_EXPLICIT_CONFUSION, RECURSIVE_SEQUENCE, SPECIAL_SEQUENCE, GP_EXPONENT, PROGRESSION_SUM_PARAMETER, SEQUENCE_MODELLING.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9SEQ_PATTERN",
+        "weight": 0.22
+      },
+      {
+        "conceptCode": "CON_C9SEQ_AP",
+        "weight": 0.38
+      },
+      {
+        "conceptCode": "CON_C9SEQ_GP",
+        "weight": 0.22
+      },
+      {
+        "conceptCode": "CON_C9SEQ_APPS",
+        "weight": 0.18
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9SEQ_PATTERN",
+    "IND_C9SEQ_AP",
+    "IND_C9SEQ_SUM",
+    "IND_C9SEQ_GP",
+    "IND_C9SEQ_REC",
+    "IND_C9SEQ_APP"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9SEQ_PATTERN",
+      "chapterWeight": 0.22,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9SEQ_RECOG",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_COMPARE",
+              "misconceptionCodes": [
+                "DIFFERENCE_IDENTIFICATION_ERROR",
+                "COMMON_RATIO_ERROR",
+                "PATTERN_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_PATTERN",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_RECOG",
+              "misconceptionCodes": [
+                "SEQUENCE_PATTERN_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR",
+                "PATTERN_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_PATTERN",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_PREDICT",
+              "misconceptionCodes": [
+                "SEQUENCE_EXTENSION_ERROR",
+                "SEQUENCE_RULE_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_PATTERN",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "SEQUENCE_EXTENSION_ERROR",
+                "LOCAL_VS_GLOBAL_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_PATTERN",
+                "STR_C9SEQ_FORMULA"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9SEQ_REC",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_REC_ID",
+              "misconceptionCodes": [
+                "RECURSIVE_EXPLICIT_CONFUSION",
+                "SEQUENCE_RULE_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_RECURSIVE",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_REC_GEN",
+              "misconceptionCodes": [
+                "RECURSIVE_SEQUENCE_ERROR",
+                "ARITHMETIC_ERROR",
+                "SEQUENCE_EXTENSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_RECURSIVE",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_FIB",
+              "misconceptionCodes": [
+                "SPECIAL_SEQUENCE_ERROR",
+                "RECURSIVE_SEQUENCE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SPECIAL",
+                "STR_C9SEQ_RECURSIVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_SPECIAL",
+              "misconceptionCodes": [
+                "SPECIAL_SEQUENCE_ERROR",
+                "SEQUENCE_PATTERN_ERROR",
+                "SQUARE_NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SPECIAL",
+                "STR_C9SEQ_PATTERN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9SEQ_AP",
+      "chapterWeight": 0.38,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9SEQ_AP_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_AP_ID",
+              "misconceptionCodes": [
+                "AP_IDENTIFICATION_ERROR",
+                "CONFUSE_AP_WITH_GP",
+                "SEQUENCE_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_AP",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_D",
+              "misconceptionCodes": [
+                "COMMON_DIFFERENCE_ERROR",
+                "DIFFERENCE_IDENTIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_AP",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_AP_NTH",
+              "misconceptionCodes": [
+                "NTH_TERM_FORMULA_ERROR",
+                "WRONG_SUBSTITUTION",
+                "INDEX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_AP",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_AP_MISS",
+              "misconceptionCodes": [
+                "COMMON_DIFFERENCE_ERROR",
+                "SEQUENCE_EXTENSION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_AP",
+                "STR_C9SEQ_PATTERN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9SEQ_AP_SUM",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_SUM_F",
+              "misconceptionCodes": [
+                "SUM_FORMULA_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SUM",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_SUM_CALC",
+              "misconceptionCodes": [
+                "SUM_FORMULA_ERROR",
+                "WRONG_SUBSTITUTION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SUM",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_SUM_N",
+              "misconceptionCodes": [
+                "PROGRESSION_SUM_PARAMETER_ERROR",
+                "SEQUENCE_POSITION_ERROR",
+                "INDEX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SUM",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_SUM_WORD",
+              "misconceptionCodes": [
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "PROGRESSION_SUM_PARAMETER_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_SUM",
+                "STR_C9SEQ_MODEL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9SEQ_GP",
+      "chapterWeight": 0.22,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9SEQ_GP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_GP_ID",
+              "misconceptionCodes": [
+                "GP_IDENTIFICATION_ERROR",
+                "CONFUSE_AP_WITH_GP",
+                "SEQUENCE_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_GP",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_R",
+              "misconceptionCodes": [
+                "COMMON_RATIO_ERROR",
+                "ARITHMETIC_ERROR",
+                "GP_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_GP",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_GP_NTH",
+              "misconceptionCodes": [
+                "GP_NTH_TERM_ERROR",
+                "GP_EXPONENT_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_GP",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_APGP",
+              "misconceptionCodes": [
+                "CONFUSE_AP_WITH_GP",
+                "AP_IDENTIFICATION_ERROR",
+                "GP_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_GP",
+                "STR_C9SEQ_AP"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9SEQ_EXPLICIT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_DERIVE",
+              "misconceptionCodes": [
+                "NTH_TERM_FORMULA_ERROR",
+                "RECURSIVE_EXPLICIT_CONFUSION",
+                "SEQUENCE_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_FORMULA",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_APPLY_F",
+              "misconceptionCodes": [
+                "WRONG_SUBSTITUTION",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "NTH_TERM_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_FORMULA",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_INDEX",
+              "misconceptionCodes": [
+                "INDEX_ERROR",
+                "SEQUENCE_POSITION_ERROR",
+                "NTH_TERM_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_FORMULA",
+                "STR_C9SEQ_GP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_CHECK_F",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "NTH_TERM_FORMULA_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_FORMULA",
+                "STR_C9SEQ_PATTERN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9SEQ_APPS",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9SEQ_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_CHOOSE",
+              "misconceptionCodes": [
+                "SEQUENCE_MODELLING_ERROR",
+                "CONFUSE_AP_WITH_GP",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_TRANSLATE",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "FIRST_TERM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_AP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_INTERPRET",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "SEQUENCE_MODELLING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_SUM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_JUSTIFY",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "SEQUENCE_MODELLING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_PATTERN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9SEQ_SOLVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9SEQ_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_SETUP",
+              "misconceptionCodes": [
+                "EQUATION_SETUP_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_MODEL",
+                "STR_C9SEQ_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_CALC",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "GP_EXPONENT_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_AP",
+                "STR_C9SEQ_GP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9SEQ_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "SEQUENCE_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9SEQ_PATTERN",
+                "STR_C9SEQ_MODEL"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Pattern Recognition",
+    "Sequence Analysis",
+    "Sequence Classification",
+    "Arithmetic Progression",
+    "Geometric Progression",
+    "General Term",
+    "Formula Application",
+    "Summation",
+    "Real-life Modelling"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "SEQUENCE_PATTERN_ERROR",
+      "CONFUSE_AP_WITH_GP",
+      "RECURSIVE_EXPLICIT_CONFUSION",
+      "LOCAL_VS_GLOBAL_PATTERN_ERROR",
+      "SPECIAL_SEQUENCE_ERROR",
+      "SEQUENCE_MODELLING_ERROR"
+    ],
+    "proceduralErrors": [
+      "COMMON_DIFFERENCE_ERROR",
+      "COMMON_RATIO_ERROR",
+      "NTH_TERM_FORMULA_ERROR",
+      "GP_NTH_TERM_ERROR",
+      "SUM_FORMULA_ERROR",
+      "RECURSIVE_SEQUENCE_ERROR",
+      "WRONG_SUBSTITUTION",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PROGRESSION_SUM_PARAMETER_ERROR",
+      "GP_EXPONENT_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "VERIFICATION_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Sequence Recognition",
+      "Arithmetic Progression",
+      "Sum of AP",
+      "Geometric Progression",
+      "Formula Derivation",
+      "Recursive Sequences",
+      "Special Sequences",
+      "Sequence Modelling"
+    ],
+    "reusableSkills": [
+      "Analyze Sequence",
+      "Recognize Pattern",
+      "Predict Next Term",
+      "Find Common Difference",
+      "Find Common Ratio",
+      "Calculate nth Term",
+      "Calculate Sum",
+      "Derive Formula",
+      "Generate Recursive Terms",
+      "Model Real-life Situations"
+    ],
+    "globalMisconceptionIds": [
+      "SQ001",
+      "SQ002",
+      "SQ003",
+      "SQ004",
+      "SQ005",
+      "AP001",
+      "AP002",
+      "AP003",
+      "AP004",
+      "AP005",
+      "AS001",
+      "AS002",
+      "AS003",
+      "AS004",
+      "GP001",
+      "GP002",
+      "GP003",
+      "GP004",
+      "NT001",
+      "NT002",
+      "NT003",
+      "NT004",
+      "RC001",
+      "RC002",
+      "RC003",
+      "RC004",
+      "SP001",
+      "SP002",
+      "SP003",
+      "RM001",
+      "RM002",
+      "RM003",
+      "RM004",
+      "MISIDENTIFY_PATTERN",
+      "MISIDENTIFY_COMMON_DIFFERENCE",
+      "MISIDENTIFY_COMMON_RATIO",
+      "MISAPPLY_RECURSION",
+      "WRONG_TERM_FORMULA"
+    ]
+  },
+  "misconceptionPolicy": "REUSED AP/GP/sequence stack (PATTERN_RECOGNITION, SEQUENCE_PATTERN/RULE/EXTENSION/POSITION, AP_IDENTIFICATION, COMMON_DIFFERENCE, DIFFERENCE_IDENTIFICATION, NTH_TERM_FORMULA, FIRST_TERM, SUM_FORMULA, GP_IDENTIFICATION, COMMON_RATIO, CONFUSE_AP_WITH_GP, GP_NTH_TERM, FORMULA_APPLICATION/SELECTION, WRONG_SUBSTITUTION, EXPRESSION_SUBSTITUTION, INDEX, ARITHMETIC, SIGN_ERROR M0103, MODEL/CONTEXT/WORD_PROBLEM, EQUATION_SETUP, verification/reasoning, SQUARE_NUMBER_PROPERTY soft, ALGEBRAIC_SIMPLIFICATION). NEW: LOCAL_VS_GLOBAL_PATTERN, RECURSIVE_EXPLICIT_CONFUSION, RECURSIVE_SEQUENCE, SPECIAL_SEQUENCE, GP_EXPONENT, PROGRESSION_SUM_PARAMETER, SEQUENCE_MODELLING. Did NOT reuse induction recursion codes, optimization FORMULA_SUBSTITUTION, binomial POWER_ERROR, sets MISIDENTIFY_PATTERN as primary, or INFINITE_GP.",
+  "datasetEvidenceNotes": "Grounded in Predicting What Comes Next (284 items): sequence_analysis–dominant with AP/GP, sums, recursion, Fibonacci/special sequences, and modelling."
+}

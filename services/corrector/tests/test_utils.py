@@ -9,6 +9,7 @@ from app.schemas import (
 from app.utils import (
     dedupe_text,
     ensure_top_level_question_coverage,
+    extract_mcq_choice,
     is_title_or_header_question,
     normalize_extraction,
     normalize_question_number,
@@ -32,6 +33,17 @@ def test_dedupe_text():
     assert dedupe_text("hellohello") == "hello"
 
 
+def test_extract_mcq_choice_skips_crossed_out_and_takes_last():
+    assert (
+        extract_mcq_choice("selected option B (crossed out), selected option C") == "C"
+    )
+    assert extract_mcq_choice("SELECTED: B (crossed out)\nSELECTED: C") == "C"
+    assert extract_mcq_choice("selected C, selected B (crossed out)") == "C"
+    assert extract_mcq_choice("selected option B") == "B"
+    assert extract_mcq_choice("SELECTED: B") == "B"
+    assert extract_mcq_choice("selected B (crossed out)") is None
+
+
 def test_normalize_extraction_strips_question_copy():
     item = ExtractedStudentAnswer(
         questionNumber="1",
@@ -44,6 +56,38 @@ def test_normalize_extraction_strips_question_copy():
     )
     result = normalize_extraction(item)
     assert result.hasStudentWork is False
+
+
+def test_normalize_extraction_keeps_short_diagram_as_work():
+    work = "[DIAGRAM]\nPolyline L-M-P.\n[/DIAGRAM]"
+    item = ExtractedStudentAnswer(
+        questionNumber="7",
+        questionLabel="Q7",
+        question=None,
+        studentWork=work,
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.8,
+    )
+    result = normalize_extraction(item)
+    assert result.hasStudentWork is True
+    assert result.studentWork is not None
+    assert "[DIAGRAM]" in result.studentWork
+    assert "Polyline" in result.studentWork
+
+
+def test_normalize_extraction_mcq_reselection_final_choice():
+    item = ExtractedStudentAnswer(
+        questionNumber="11",
+        questionLabel="Q11",
+        question=None,
+        studentWork="selected option B (crossed out), selected option C",
+        studentAnswer=None,
+        hasStudentWork=False,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "C"
 
 
 def test_validate_question_only_setup():

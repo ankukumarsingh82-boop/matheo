@@ -172,19 +172,15 @@ def test_ocr_files_default_skips_prepare():
 
 
 def test_preprocess_survives_optional_step_failure(monkeypatch):
-    """Optional OpenCV step exceptions must not abort document enhance."""
+    """Optional OpenCV step exceptions must not abort the preprocess."""
 
     def boom(*_args, **_kwargs):
         raise RuntimeError("synthetic step failure")
 
-    monkeypatch.setattr("app.image_preprocess._whiten_background", boom)
-    monkeypatch.setattr("app.image_preprocess._attenuate_ruled_lines", boom)
-    monkeypatch.setattr("app.image_preprocess._restore_red_marks", boom)
+    monkeypatch.setattr("app.image_preprocess._scanner_whiten", boom)
 
     page = np.full((500, 400, 3), 240, dtype=np.uint8)
     cv2.rectangle(page, (50, 60), (350, 80), (20, 20, 20), -1)
     result = preprocess_student_image(_png_bytes(page), max_long_edge=800)
     assert result.png_bytes.startswith(b"\x89PNG")
-    assert "whiten_skipped" in result.meta["steps"]
-    assert "ruled_line_attenuation_skipped" in result.meta["steps"]
-    assert "red_restore_skipped" in result.meta["steps"]
+    assert "scanner_whiten_skipped" in result.meta["steps"]

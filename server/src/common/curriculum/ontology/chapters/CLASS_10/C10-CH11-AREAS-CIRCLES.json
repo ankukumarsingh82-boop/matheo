@@ -1,0 +1,400 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C10-CH11-AREAS-CIRCLES",
+  "ncertClass": "CLASS_10",
+  "grade": 10,
+  "titleEn": "Areas Related to Circles",
+  "titleShort": "Circle Areas",
+  "bigIdeaEn": "Sector = a fraction of a circle scaled by (angle / 360°).",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Distinguish arc, sector, segment, and concentric circles.",
+    "Calculate circumference and area of a circle.",
+    "Determine arc length using the central-angle fraction of the circumference.",
+    "Calculate sector and segment areas.",
+    "Solve problems involving composite geometric figures with circular parts.",
+    "Apply circle mensuration to real-life situations with correct units."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C10CIR_FUNDAMENTALS",
+    "CON_C10CIR_APPLICATIONS",
+    "CON_C10TRI_PYTHAGORAS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C10-CH10-CIRCLES-II"
+  ],
+  "prerequisiteNotes": "Hard: C10-CH10-CIRCLES-II (circle language — center, radius, chord, arc; CON_C10CIR_FUNDAMENTALS). Soft: triangle area fluency from C10-CH06 for segment calculations; Pythagoras occasionally for chord/triangle sides. Within chapter: Measurements → Arc & Sector → Segment & Composite → Applications. Feeds C10-CH12-SURFACE-VOLUME-II.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C10AREA_MEASUREMENTS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C10AREA_ARC_SECTOR",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C10AREA_SEGMENT_COMPOSITE",
+        "weight": 0.3
+      },
+      {
+        "conceptCode": "CON_C10AREA_APPLICATIONS",
+        "weight": 0.15
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C10AREA_FORMULAS",
+    "IND_C10AREA_PROPORTIONAL",
+    "IND_C10AREA_DIAGRAM",
+    "IND_C10AREA_MULTISTEP",
+    "IND_C10AREA_UNITS",
+    "IND_C10AREA_MODELING",
+    "IND_C10CIR_FUNDAMENTALS"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C10AREA_MEASUREMENTS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10AREA_CIRC_AREA",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_ID_RADIUS_DIAMETER",
+              "misconceptionCodes": [
+                "RADIUS_DIAMETER_CONFUSION",
+                "CIRCLE_COMPONENT_ERROR",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION",
+                "STR_C10CIR_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_CIRCUMFERENCE",
+              "misconceptionCodes": [
+                "CIRCUMFERENCE_ERROR",
+                "CIRCUMFERENCE_FORMULA_ERROR",
+                "PI_SUBSTITUTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_CIRCLE_AREA",
+              "misconceptionCodes": [
+                "CIRCLE_AREA_ERROR",
+                "AREA_FORMULA_ERROR",
+                "PI_SUBSTITUTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_SIMPLIFY_NUM",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "PI_SUBSTITUTION_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10AREA_ARC_SECTOR",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10AREA_ARC",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_CENTRAL_ANGLE",
+              "misconceptionCodes": [
+                "CENTRAL_ANGLE_ERROR",
+                "DEGREE_RATIO_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_ARC_LENGTH",
+              "misconceptionCodes": [
+                "ARC_LENGTH_ERROR",
+                "ARC_LENGTH_FORMULA_ERROR",
+                "SECTOR_AREA_ERROR",
+                "FORMULA_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION",
+                "STR_C10AREA_PROPORTIONAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_PROP_ARC",
+              "misconceptionCodes": [
+                "DEGREE_RATIO_ERROR",
+                "PROPORTION_ERROR",
+                "PROPORTION_SETUP_ERROR",
+                "FRACTION_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL",
+                "STR_C10TRI_PROPORTION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10AREA_SECTOR",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_SECTOR_AREA",
+              "misconceptionCodes": [
+                "SECTOR_AREA_ERROR",
+                "AREA_FORMULA_ERROR",
+                "ARC_LENGTH_ERROR",
+                "FORMULA_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION",
+                "STR_C10AREA_PROPORTIONAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_COMPARE_SECTORS",
+              "misconceptionCodes": [
+                "AREA_PROPORTIONALITY_ERROR",
+                "RATIO_COMPARISON_ERROR",
+                "DEGREE_RATIO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL",
+                "STR_C10TRI_PROPORTION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_PROP_SECTOR",
+              "misconceptionCodes": [
+                "AREA_PROPORTIONALITY_ERROR",
+                "FRACTION_APPLICATION_ERROR",
+                "PROPORTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_PROPORTIONAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10AREA_SEGMENT_COMPOSITE",
+      "chapterWeight": 0.3,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10AREA_SEGMENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_ID_SECTOR",
+              "misconceptionCodes": [
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10CIR_REASONING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_ID_TRIANGLE",
+              "misconceptionCodes": [
+                "TRIANGLE_AREA_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_VISUALIZATION",
+                "STR_C10TRI_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_SEGMENT_AREA",
+              "misconceptionCodes": [
+                "SEGMENT_AREA_ERROR",
+                "TRIANGLE_AREA_ERROR",
+                "SECTOR_AREA_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION",
+                "STR_C10AREA_COMPOSITE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_SUBTRACT",
+              "misconceptionCodes": [
+                "SUBTRACTION_ERROR",
+                "SEGMENT_AREA_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_COMPOSITE",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C10AREA_COMPOSITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_DECOMPOSE",
+              "misconceptionCodes": [
+                "FIGURE_DECOMPOSITION_ERROR",
+                "COMPOSITE_FIGURE_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_COMPOSITE",
+                "STR_C10TRI_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_COMBINE_FORMULAS",
+              "misconceptionCodes": [
+                "COMPOSITE_FIGURE_ERROR",
+                "MULTISTEP_REASONING_ERROR",
+                "FORMULA_SELECTION_ERROR",
+                "SUBTRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_COMPOSITE",
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_INTERPRET_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR",
+                "ARC_CHORD_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C10TRI_DIAGRAM",
+                "STR_C10TRI_VISUALIZATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_ESTIMATE",
+              "misconceptionCodes": [
+                "ESTIMATION_ERROR",
+                "COMPOSITE_FIGURE_ERROR",
+                "AREA_PROPORTIONALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_COMPOSITE",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C10AREA_APPLICATIONS",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C10AREA_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C10AREA_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "FIGURE_DECOMPOSITION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_SELECT_FORMULA",
+              "misconceptionCodes": [
+                "FORMULA_SELECTION_ERROR",
+                "AREA_FORMULA_ERROR",
+                "ARC_LENGTH_FORMULA_ERROR",
+                "SECTOR_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C10AREA_MENSURATION",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_UNIT_CONVERT",
+              "misconceptionCodes": [
+                "UNIT_CONVERSION_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_MATH_RIGOR",
+                "STR_C10AREA_MENSURATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C10AREA_INTERPRET",
+              "misconceptionCodes": [
+                "ANSWER_INTERPRETATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "UNIT_INTERPRETATION_ERROR",
+                "ESTIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_INEQ_MODELING",
+                "STR_C10AREA_MENSURATION"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 10 Ch 11: circumference and area review; length of an arc; area of a sector; area of a segment; areas of combinations of plane figures.",
+    "conceptOwnership": "Class 10 owns CON_C10AREA_*. Builds on CON_C10CIR_* from C10-CH10-CIRCLES-II; does not claim Class 11/12 calculus arc-length or conic area concepts.",
+    "misconceptionPolicy": "REUSED: RADIUS_DIAMETER_CONFUSION, CIRCLE_COMPONENT_ERROR, CIRCLE_PART_IDENTIFICATION_ERROR, ARC_CHORD_CONFUSION, FORMULA_SELECTION_ERROR, FORMULA_APPLICATION_ERROR, ARITHMETIC_ERROR (COMPUTATION_ERROR alias), FRACTION_SIMPLIFICATION_ERROR, PROPORTION_ERROR (PROPORTIONAL_REASONING_ERROR alias), PROPORTION_SETUP_ERROR, RATIO_COMPARISON_ERROR, SEGMENT_IDENTIFICATION_ERROR, DIAGRAM_INTERPRETATION_ERROR, MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), ANSWER_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR, UNIT_CONVERSION_ERROR, UNIT_INTERPRETATION_ERROR (UNIT_ERROR alias), ESTIMATION_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, SIGN_ERROR. NEW: CIRCLE_AREA_ERROR, CIRCUMFERENCE_ERROR, AREA_FORMULA_ERROR, CIRCUMFERENCE_FORMULA_ERROR, PI_SUBSTITUTION_ERROR, ARC_LENGTH_ERROR, CENTRAL_ANGLE_ERROR, ARC_LENGTH_FORMULA_ERROR, DEGREE_RATIO_ERROR, SECTOR_AREA_ERROR, FRACTION_APPLICATION_ERROR, AREA_PROPORTIONALITY_ERROR, SEGMENT_AREA_ERROR, TRIANGLE_AREA_ERROR, SUBTRACTION_ERROR, FIGURE_DECOMPOSITION_ERROR, COMPOSITE_FIGURE_ERROR, MULTISTEP_REASONING_ERROR.",
+    "codeReuse": "Strengths: new STR_C10AREA_*; reused STR_C10CIR_REASONING, STR_C10TRI_PROPORTION/DIAGRAM/SPATIAL/VISUALIZATION, STR_INEQ_MODELING, STR_STRONG_ALGEBRA, STR_MATH_RIGOR, STR_EFFICIENT_SIMPLIFICATION. Indicators: new IND_C10AREA_*; reused IND_C10CIR_FUNDAMENTALS with crossChapter.",
+    "chapterCodeAlignment": "C10-CH11-AREAS-CIRCLES matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 6,
+    "skills": 22,
+    "uniqueMisconceptionRefs": 39,
+    "uniqueStrengthRefs": 12,
+    "indicators": 7
+  }
+}

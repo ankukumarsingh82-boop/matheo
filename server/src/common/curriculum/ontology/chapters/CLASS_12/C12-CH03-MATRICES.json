@@ -1,0 +1,542 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C12-CH03-MATRICES",
+  "ncertClass": "CLASS_12",
+  "grade": 12,
+  "titleEn": "Matrices",
+  "titleShort": "Matrices",
+  "bigIdeaEn": "A matrix is both a table and a linear map; multiplication is composition (non-commutative).",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Represent and classify matrices; determine order and elements.",
+    "Perform addition, subtraction, and scalar multiplication.",
+    "Compute matrix multiplication and use its properties.",
+    "Find transpose; identify symmetric and skew-symmetric matrices.",
+    "Compute inverses using elementary row operations and adjoint.",
+    "Solve matrix equations and model real-world problems with matrices."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C12RF_BINARY_OPS",
+    "CON_C12RF_FUNCTIONS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C12-CH01-RELATIONS-FUNCTIONS-II"
+  ],
+  "prerequisiteNotes": "Hard: algebraic fluency; soft C12-CH01 binary-operation/identity ideas (CON_C12RF_BINARY_OPS). Feeds C12-CH04-DETERMINANTS. Class 12 owns CON_C12MAT_*. Within chapter: Basics → Multiplication → Transpose/structure → Inverse & applications.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C12MAT_BASIC",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12MAT_MULTIPLY",
+        "weight": 0.35
+      },
+      {
+        "conceptCode": "CON_C12MAT_TRANSPOSE",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_C12MAT_INVERSE_APPS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C12MAT_REPRESENT",
+    "IND_C12MAT_COMPUTE",
+    "IND_C12MAT_ALGEBRA",
+    "IND_C12MAT_STRUCTURE",
+    "IND_C12MAT_INVERSE",
+    "IND_C12MAT_MODELING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C12MAT_BASIC",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12MAT_REPRESENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_REPRESENT",
+              "misconceptionCodes": [
+                "MATRIX_REPRESENTATION_ERROR",
+                "MATRIX_ORDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_CONSTRUCT",
+              "misconceptionCodes": [
+                "MATRIX_CONSTRUCTION_ERROR",
+                "MATRIX_ELEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_ORDER",
+              "misconceptionCodes": [
+                "MATRIX_ORDER_ERROR",
+                "MATRIX_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_ELEMENTS",
+              "misconceptionCodes": [
+                "MATRIX_ELEMENT_ERROR",
+                "MATRIX_CONSTRUCTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_EQUALITY",
+              "misconceptionCodes": [
+                "MATRIX_EQUALITY_ERROR",
+                "MATRIX_ORDER_ERROR",
+                "MATRIX_ELEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12MAT_BASIC_OPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_ADD",
+              "misconceptionCodes": [
+                "MATRIX_ADDITION_ERROR",
+                "MATRIX_ORDER_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_SUBTRACT",
+              "misconceptionCodes": [
+                "MATRIX_SUBTRACTION_ERROR",
+                "MATRIX_ORDER_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_SCALAR",
+              "misconceptionCodes": [
+                "SCALAR_MULTIPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_BASIC_EQ",
+              "misconceptionCodes": [
+                "MATRIX_EQUATION_ERROR",
+                "EQUATION_SETUP_ERROR",
+                "MATRIX_EQUALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_ZERO_ID",
+              "misconceptionCodes": [
+                "IDENTITY_ELEMENT_ERROR",
+                "MATRIX_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12RF_BINARY_OPS",
+                "STR_C12MAT_OPS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12MAT_MULTIPLY",
+      "chapterWeight": 0.35,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12MAT_MULT_COMPUTE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_COMPAT",
+              "misconceptionCodes": [
+                "DIMENSION_COMPATIBILITY_ERROR",
+                "MATRIX_ORDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_MULTIPLY",
+              "misconceptionCodes": [
+                "MATRIX_MULTIPLICATION_ERROR",
+                "ROW_COLUMN_MULTIPLICATION_ERROR",
+                "DIMENSION_COMPATIBILITY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_POWERS",
+              "misconceptionCodes": [
+                "MATRIX_POWER_ERROR",
+                "MATRIX_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_POLY",
+              "misconceptionCodes": [
+                "MATRIX_POLYNOMIAL_ERROR",
+                "IDENTITY_ELEMENT_ERROR",
+                "WRONG_SUBSTITUTION"
+              ],
+              "strengthCodes": [
+                "STR_STRONG_ALGEBRA",
+                "STR_C12MAT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_PRODUCT_ORDER",
+              "misconceptionCodes": [
+                "MATRIX_ORDER_ERROR",
+                "DIMENSION_COMPATIBILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12MAT_MULT_PROPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_ASSOCIATIVE",
+              "misconceptionCodes": [
+                "ASSOCIATIVITY_ERROR",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_NONCOMMUTE",
+              "misconceptionCodes": [
+                "COMMUTATIVITY_ERROR",
+                "MULTIPLICATION_ORDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_OPS",
+                "STR_C12RF_BINARY_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_CONTEXT_MULT",
+              "misconceptionCodes": [
+                "CONTEXTUAL_MULTIPLICATION_ERROR",
+                "MULTIPLICATION_ORDER_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_MODELING",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_MULT_VERIFY",
+              "misconceptionCodes": [
+                "PROPERTY_VERIFICATION_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_MATH_RIGOR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12MAT_TRANSPOSE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12MAT_TRANSPOSE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_TRANSPOSE",
+              "misconceptionCodes": [
+                "TRANSPOSE_ERROR",
+                "MATRIX_ORDER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_TRANSPOSE_ID",
+              "misconceptionCodes": [
+                "TRANSPOSE_PROPERTY_ERROR",
+                "MULTIPLICATION_ORDER_ERROR",
+                "PROPERTY_VERIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE",
+                "STR_LOGICAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_TRANSPOSE_OPS",
+              "misconceptionCodes": [
+                "TRANSPOSE_ERROR",
+                "TRANSPOSE_PROPERTY_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE",
+                "STR_EFFICIENT_SIMPLIFICATION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12MAT_SYM_SKEW",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_SYMMETRIC",
+              "misconceptionCodes": [
+                "SYMMETRIC_MATRIX_ERROR",
+                "TRANSPOSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_SKEW",
+              "misconceptionCodes": [
+                "SKEW_SYMMETRIC_ERROR",
+                "TRANSPOSE_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_DECOMPOSE",
+              "misconceptionCodes": [
+                "MATRIX_DECOMPOSITION_ERROR",
+                "SYMMETRIC_MATRIX_ERROR",
+                "SKEW_SYMMETRIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_STRUCTURE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_STRUCT_VERIFY",
+              "misconceptionCodes": [
+                "PROPERTY_VERIFICATION_ERROR",
+                "SYMMETRIC_MATRIX_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_LOGICAL_PROOF",
+                "STR_C12MAT_STRUCTURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C12MAT_INVERSE_APPS",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C12MAT_INVERSE",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_ROW_OPS",
+              "misconceptionCodes": [
+                "ROW_OPERATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_ADJOINT",
+              "misconceptionCodes": [
+                "ADJOINT_ERROR",
+                "INVERSE_MATRIX_ERROR",
+                "DETERMINANT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_DET_INVERT",
+              "misconceptionCodes": [
+                "DETERMINANT_ERROR",
+                "INVERSE_MATRIX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_INV_VERIFY",
+              "misconceptionCodes": [
+                "INVERSE_MATRIX_ERROR",
+                "ANSWER_VERIFICATION_ERROR",
+                "MATRIX_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE",
+                "STR_MATH_RIGOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_INV_PROPS",
+              "misconceptionCodes": [
+                "INVERSE_MATRIX_ERROR",
+                "MULTIPLICATION_ORDER_ERROR",
+                "PROPERTY_VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE",
+                "STR_LOGICAL_PROOF"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C12MAT_APPLICATIONS",
+          "skills": [
+            {
+              "skillCode": "SKL_C12MAT_EQ_SOLVE",
+              "misconceptionCodes": [
+                "MATRIX_EQUATION_ERROR",
+                "MULTIPLICATION_ORDER_ERROR",
+                "INVERSE_MATRIX_ERROR",
+                "EQUATION_SETUP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_INVERSE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXTUAL_MULTIPLICATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_MODELING",
+                "STR_INEQ_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_COST",
+              "misconceptionCodes": [
+                "COST_ANALYSIS_ERROR",
+                "CONTEXTUAL_MULTIPLICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_DATA",
+              "misconceptionCodes": [
+                "DATA_INTERPRETATION_ERROR",
+                "MATRIX_ELEMENT_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_MODELING"
+              ]
+            },
+            {
+              "skillCode": "SKL_C12MAT_PRODUCTION",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "COST_ANALYSIS_ERROR",
+                "DIMENSION_COMPATIBILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C12MAT_MODELING",
+                "STR_INEQ_MODELING"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "ncertFocus": "NCERT Class 12 Ch 3: matrices, operations, multiplication, transpose, symmetric/skew-symmetric, elementary operations, invertible matrices.",
+    "conceptOwnership": "Class 12 owns CON_C12MAT_*. DETERMINANT_ERROR here is for invertibility; full determinants chapter is C12-CH04.",
+    "misconceptionPolicy": "REUSED: COMMUTATIVITY/ASSOCIATIVITY_ERROR, PROPERTY_VERIFICATION_ERROR, ARITHMETIC_ERROR, EQUATION_SETUP_ERROR, MODEL_FORMULATION_ERROR, DATA_INTERPRETATION_ERROR, SIGN_ERROR, WRONG_SUBSTITUTION, ALGEBRAIC_SIMPLIFICATION_ERROR, ANSWER_VERIFICATION_ERROR, CONTEXT_INTERPRETATION_ERROR, LOGICAL_GAP, MISSING_JUSTIFICATION, IDENTITY_ELEMENT_ERROR. Did NOT reuse segment SUBTRACTION_ERROR or relation MISIDENTIFY_SYMMETRIC. NEW matrix-specific stack including MATRIX_ADDITION/SUBTRACTION_ERROR, DIMENSION_COMPATIBILITY_ERROR, TRANSPOSE_*, SYMMETRIC/SKEW_*, INVERSE/ADJOINT/DETERMINANT_ERROR, etc.",
+    "learningOutcomes": "8 LOs nesting the ~20 narrative outcome bullets; 36 skills as in summary.",
+    "chapterCodeAlignment": "C12-CH03-MATRICES matches ncert-chapters.ts."
+  },
+  "counts": {
+    "concepts": 4,
+    "learningOutcomes": 8,
+    "skills": 36,
+    "uniqueMisconceptionRefs": 41,
+    "uniqueStrengthRefs": 10,
+    "indicators": 6
+  }
+}

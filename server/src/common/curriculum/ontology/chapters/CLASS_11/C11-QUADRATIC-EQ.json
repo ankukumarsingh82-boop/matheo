@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C11-QUADRATIC-EQ",
+  "ncertClass": "CLASS_11",
+  "grade": 11,
+  "titleEn": "Quadratic Equations",
+  "titleShort": "Quadratics",
+  "bigIdeaEn": "A quadratic equation ax²+bx+c=0 is solved by factoring, completing the square, or the quadratic formula; the discriminant governs the nature of roots, and the related parabola encodes max/min and graph behavior.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "learningObjectives": [
+    "Identify a quadratic equation.",
+    "Solve quadratic equations using multiple methods.",
+    "Analyze the nature of roots using the discriminant.",
+    "Form equations from given roots.",
+    "Apply quadratic equations to word problems.",
+    "Interpret quadratic equations graphically."
+  ],
+  "prerequisiteConceptCodes": [],
+  "prerequisiteChapterCodes": [
+    "C11-CH05-LINEAR-INEQ"
+  ],
+  "prerequisiteNotes": "Informal chain: Linear equations → Polynomial expressions → Factorization → Quadratic equations. Links forward to Complex Numbers (complex roots), coordinate geometry, calculus, and optimization. NCERT Class 11 often pairs quadratics with Complex Numbers (C11-CH04-COMPLEX); this ontology keeps Quadratic Equations as its own mastery chapter.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_QUAD_FUNDAMENTALS",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_QUAD_SOLVING",
+        "weight": 0.4
+      },
+      {
+        "conceptCode": "CON_QUAD_ROOTS",
+        "weight": 0.2
+      },
+      {
+        "conceptCode": "CON_QUAD_APPLICATIONS",
+        "weight": 0.25
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_QUAD_RECOGNITION",
+    "IND_QUAD_ALGEBRA",
+    "IND_QUAD_METHOD_FLEX",
+    "IND_QUAD_ROOT_ANALYSIS",
+    "IND_QUAD_GRAPH",
+    "IND_QUAD_MODELING"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_QUAD_FUNDAMENTALS",
+      "chapterWeight": 0.15,
+      "skills": [
+        {
+          "skillCode": "SKL_QUAD_IDENTIFY",
+          "misconceptionCodes": [
+            "MISIDENTIFY_QUADRATIC",
+            "STANDARD_FORM_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_MATH_RIGOR"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_STANDARD_FORM",
+          "misconceptionCodes": [
+            "STANDARD_FORM_ERROR",
+            "MISSING_CONSTANT_TERM",
+            "COEFFICIENT_IDENTIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_QUAD_SOLVING",
+      "chapterWeight": 0.4,
+      "skills": [
+        {
+          "skillCode": "SKL_QUAD_FACTOR",
+          "misconceptionCodes": [
+            "FACTORIZATION_ERROR",
+            "COMMON_FACTOR_ERROR",
+            "SIGN_ERROR",
+            "WRONG_FACTOR_PAIR"
+          ],
+          "strengthCodes": [
+            "STR_QUADRATIC_FACTOR",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_COMPLETE_SQUARE",
+          "misconceptionCodes": [
+            "COMPLETING_SQUARE_ERROR",
+            "HALF_COEFFICIENT_ERROR",
+            "ALGEBRAIC_SIMPLIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_STRONG_ALGEBRA",
+            "STR_SYMBOLIC_EFFICIENCY"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_FORMULA",
+          "misconceptionCodes": [
+            "QUADRATIC_FORMULA_ERROR",
+            "WRONG_SUBSTITUTION",
+            "ARITHMETIC_ERROR",
+            "SIGN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_QUADRATIC_FORMULA"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_METHOD_CHOICE",
+          "misconceptionCodes": [
+            "WRONG_METHOD_SELECTION"
+          ],
+          "strengthCodes": [
+            "STR_QUADRATIC_METHOD_SELECT"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_QUAD_ROOTS",
+      "chapterWeight": 0.2,
+      "skills": [
+        {
+          "skillCode": "SKL_QUAD_DISCRIMINANT",
+          "misconceptionCodes": [
+            "DISCRIMINANT_CALCULATION_ERROR",
+            "SIGN_ERROR",
+            "WRONG_ROOT_CLASSIFICATION",
+            "QUADRATIC_ROOT_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DISCRIMINANT"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_FORM_FROM_ROOTS",
+          "misconceptionCodes": [
+            "ROOT_SUM_PRODUCT_ERROR",
+            "FORM_EQUATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DISCRIMINANT",
+            "STR_STRONG_ALGEBRA"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_VIETA",
+          "misconceptionCodes": [
+            "ROOT_SUM_PRODUCT_ERROR",
+            "SIGN_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_DISCRIMINANT",
+            "STR_MATH_RIGOR"
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_QUAD_APPLICATIONS",
+      "chapterWeight": 0.25,
+      "skills": [
+        {
+          "skillCode": "SKL_QUAD_WORD",
+          "misconceptionCodes": [
+            "MODEL_FORMULATION_ERROR",
+            "VARIABLE_INTERPRETATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_INEQ_MODELING"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_GRAPH",
+          "misconceptionCodes": [
+            "PARABOLA_DIRECTION_ERROR",
+            "VERTEX_IDENTIFICATION_ERROR",
+            "AXIS_OF_SYMMETRY_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PARABOLA_GRAPH"
+          ]
+        },
+        {
+          "skillCode": "SKL_QUAD_MAXMIN",
+          "misconceptionCodes": [
+            "OPTIMIZATION_ERROR",
+            "VERTEX_IDENTIFICATION_ERROR"
+          ],
+          "strengthCodes": [
+            "STR_PARABOLA_GRAPH",
+            "STR_QUADRATIC_METHOD_SELECT"
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceNotes": {
+    "extractionRule": "Dedicated Quadratic Equations chapter; do not leave mixed under unrelated CSV buckets. Related to but separate from C11-CH04-COMPLEX (complex roots reuse QUADRATIC_ROOT_ERROR).",
+    "observedFromCsv": "FACTORIZATION_ERROR (reused), QUADRATIC_FORMULA_ERROR, DISCRIMINANT_CALCULATION_ERROR marked observed where applicable.",
+    "codeReuse": "FACTORIZATION_ERROR, SIGN_ERROR, ALGEBRAIC_SIMPLIFICATION_ERROR, ARITHMETIC_ERROR, STANDARD_FORM_ERROR, QUADRATIC_ROOT_ERROR, WRONG_SUBSTITUTION (covers SUBSTITUTE_WRONG_COEFFICIENT), MODEL_FORMULATION_ERROR, VARIABLE_INTERPRETATION_ERROR. VIETA_FORMULA_ERROR → ROOT_SUM_PRODUCT_ERROR; VERTEX_CALCULATION_ERROR → VERTEX_IDENTIFICATION_ERROR; INEFFICIENT_STRATEGY → WRONG_METHOD_SELECTION; DEGREE_IDENTIFICATION_ERROR → MISIDENTIFY_QUADRATIC.",
+    "chapterCodeAlignment": "C11-QUADRATIC-EQ (ontology id). NCERT Class 10 has a full Quadratic chapter; Class 11 NCERT nests some quadratic root work with Complex Numbers — mastery tracking still uses this dedicated chapter file.",
+    "codeOwnership": "All concept/skill/misconception/strength/indicator codes live in global-registry.json. This file only wires weights and attachments."
+  },
+  "counts": {
+    "concepts": 4,
+    "skills": 12,
+    "uniqueMisconceptionRefs": 26,
+    "uniqueStrengthRefs": 9,
+    "indicators": 6
+  }
+}
