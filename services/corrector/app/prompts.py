@@ -139,6 +139,23 @@ Do not split a single symbol into multiple symbols.
 Preserve spacing whenever it changes mathematical meaning.
 
 
+FRACTION BARS
+
+The length of the handwritten horizontal fraction bar (vinculum) decides the grouping.
+
+Everything sitting on that bar is the numerator. Everything under it is the denominator.
+
+A long bar under a whole sum or difference is one fraction. Do not split it.
+
+Example: bar under 2x+5 with 10 below → \frac{2x+5}{10}
+Not \frac{2x}{10}+5
+
+Example: bar under 2-(x^{2}-1)^{2} with 2 below → \frac{2-(x^{2}-1)^{2}}{2}
+Not 2-\frac{(x^{2}-1)^{2}}{2}
+
+A short bar under only one term stays a mixed expression. Transcribe that mixed form exactly.
+
+
 QUESTION STEMS
 
 The provided question JSON is a decoder prior only.
@@ -180,6 +197,10 @@ log → 1og
 0 → O
 
 5 → S
+
+\frac{2x+5}{10} misread as \frac{2x}{10}+5 (bar spanned the whole numerator)
+
+\frac{2-(x^{2}-1)^{2}}{2} misread as 2-\frac{(x^{2}-1)^{2}}{2} (bar spanned the whole numerator)
 
 Repair these.
 

@@ -11,6 +11,7 @@ from app.ocr import (
     reasoning_effort_for_ocr,
 )
 from app.prompts import STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+from app.fidelity_policy import FIDELITY_POLICY_PROMPT
 from app.schemas import ExtractedQuestion, QuestionSolution, SolutionStep
 
 
@@ -30,6 +31,19 @@ def test_stem_grounded_prompt_has_anti_correction_rules():
     assert "READING PROCEDURE" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "If stem and working conflict, keep the student's working version" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
     assert "rest of that block is consistent" not in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "FRACTION BARS" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "vinculum" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert r"\frac{2x+5}{10}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert r"\frac{2x}{10}+5" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert r"\frac{2-(x^{2}-1)^{2}}{2}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert r"2-\frac{(x^{2}-1)^{2}}{2}" in STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+
+
+def test_fraction_bar_grouping_is_ocr_only_not_extract_policy():
+    assert "FRACTION BARS" not in FIDELITY_POLICY_PROMPT
+    assert r"\frac{2x+5}{10}" not in FIDELITY_POLICY_PROMPT
+    assert r"\frac{2-(x^{2}-1)^{2}}{2}" not in FIDELITY_POLICY_PROMPT
+    assert r"2-\frac{(x^{2}-1)^{2}}{2}" not in FIDELITY_POLICY_PROMPT
 
 
 def test_question_stems_for_ocr_strips_solutions():
