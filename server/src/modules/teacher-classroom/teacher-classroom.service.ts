@@ -67,6 +67,7 @@ import {
   collectReadyDiagramCaption,
   stripDiagramCaptionFromPrompt,
 } from '../assignment-grading/grading-setup.mapper';
+import { buildHomeworkStructuredAnswers } from '../assignment-grading/homework-ui-answers';
 import {
   buildRichStudentReportFromGrades,
   formatGradingSummaryBrief,
@@ -1815,7 +1816,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
-            worksheetQuestion: { select: { position: true, metadata: true } },
+            worksheetQuestion: { select: { position: true, kind: true, metadata: true } },
           },
         },
       },
@@ -2001,7 +2002,7 @@ export class TeacherClassroomService {
             studentWork: true,
             confidence: true,
             marking: true,
-            worksheetQuestion: { select: { position: true, metadata: true } },
+            worksheetQuestion: { select: { position: true, kind: true, metadata: true } },
           },
         },
       },
@@ -2496,7 +2497,12 @@ export class TeacherClassroomService {
     userId: string,
     classId: string,
     assignmentId: string,
-    payload: { answerText?: string; files?: Express.Multer.File[]; pageNumbers?: number[] },
+    payload: {
+      answerText?: string;
+      files?: Express.Multer.File[];
+      pageNumbers?: number[];
+      mcqAnswers?: string;
+    },
   ) {
     const requester = await this.getRequester(userId);
     if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
@@ -2517,7 +2523,19 @@ export class TeacherClassroomService {
             title: true,
             questions: {
               orderBy: { position: 'asc' },
-              select: { position: true, prompt: true, answer: true, marks: true, sourceLabel: true },
+              select: {
+                id: true,
+                position: true,
+                prompt: true,
+                answer: true,
+                marks: true,
+                sourceLabel: true,
+                kind: true,
+                options: true,
+                questionRef: true,
+                metadata: true,
+                solution: true,
+              },
             },
           },
         },
@@ -2525,27 +2543,50 @@ export class TeacherClassroomService {
     });
     if (!assignment) throw new NotFoundException('Assignment not found');
 
+    // Older published homework may have gradingEnabled without a gradingSetup.
+    // Rebuild from the worksheet so submit can still queue AI grading.
+    let gradingSetup = assignment.gradingSetup;
+    if (assignment.gradingEnabled && !gradingSetup) {
+      gradingSetup = await this.ensureAssignmentGradingSetup(assignment);
+    }
+    const canQueueGrading = !!(assignment.gradingEnabled && gradingSetup);
     const answerText = payload.answerText?.trim() ?? '';
     const files = payload.files ?? [];
     if (!files.length) throw new BadRequestException('Answer sheet upload is required');
 
+    const structuredAnswers = buildHomeworkStructuredAnswers(
+      payload.mcqAnswers,
+      assignment.worksheetDraft?.questions ?? [],
+    );
     const savedFiles: Array<{ file: Express.Multer.File; pageNumber: number; saved: { key: string; url: string; sizeBytes: number } }> = [];
     for (const [index, file] of files.entries()) {
-      const isPdf = file.mimetype === 'application/pdf';
-      const isImage = /^image\/(png|jpeg|jpg|webp)$/i.test(file.mimetype);
+      const extension = `.${(file.originalname.split('.').pop() ?? '').toLowerCase()}`;
+      const isPdf =
+        file.mimetype === 'application/pdf'
+        || (!file.mimetype && extension === '.pdf')
+        || extension === '.pdf';
+      const isImage =
+        /^image\/(png|jpe?g|webp|heic|heif)$/i.test(file.mimetype || '')
+        || ['.png', '.jpg', '.jpeg', '.webp', '.heic', '.heif'].includes(extension);
       if (!isPdf && !isImage) throw new BadRequestException('Only PDF or image submissions are allowed');
       const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
       const blobKey = `student-submissions/${classId}/${assignmentId}/${userId}/${Date.now()}-${index}-${safeName}`;
-      const saved = await this.storage?.save(file.buffer, blobKey, { contentType: file.mimetype }) ?? null;
-      if (saved) {
-        savedFiles.push({
-          file,
-          pageNumber: payload.pageNumbers?.[index] ?? index + 1,
-          saved,
-        });
+      if (!this.storage) {
+        throw new ServiceUnavailableException('File storage is not configured');
       }
+      const saved = await this.storage.save(file.buffer, blobKey, {
+        contentType: file.mimetype
+          || (isPdf ? 'application/pdf' : extension === '.png' ? 'image/png' : extension === '.webp' ? 'image/webp' : 'image/jpeg'),
+      });
+      savedFiles.push({
+        file,
+        pageNumber: payload.pageNumbers?.[index] ?? index + 1,
+        saved,
+      });
     }
-
+    if (!savedFiles.length) {
+      throw new BadRequestException('Answer sheet upload is required');
+    }
     const saved = await this.prisma.$transaction(async (tx) => {
       const existing = await tx.assignmentSubmission.findUnique({
         where: { assignmentId_studentId: { assignmentId, studentId: userId } },
@@ -2574,18 +2615,24 @@ export class TeacherClassroomService {
           studentId: userId,
           status: AssignmentSubmissionStatus.SUBMITTED,
           answerText: answerText || null,
+          structuredAnswers: structuredAnswers
+            ? (structuredAnswers as unknown as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
           maxMarks: assignment.totalMarks,
           submittedAt: now,
           firstSubmittedAt: now,
           resubmitCount: 0,
           reopenedAfterReturn: false,
-          gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
+          gradingStatus: canQueueGrading
             ? AssignmentGradingStatus.QUEUED
             : AssignmentGradingStatus.NOT_SUBMITTED,
         },
         update: {
           status: AssignmentSubmissionStatus.SUBMITTED,
           answerText: answerText || undefined,
+          structuredAnswers: structuredAnswers
+            ? (structuredAnswers as unknown as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
           maxMarks: assignment.totalMarks,
           submittedAt: now,
           firstSubmittedAt,
@@ -2597,7 +2644,7 @@ export class TeacherClassroomService {
           studentReport: Prisma.JsonNull,
           gradingArtifacts: Prisma.JsonNull,
           releasedToStudentAt: null,
-          gradingStatus: assignment.gradingEnabled && assignment.gradingSetup
+          gradingStatus: canQueueGrading
             ? AssignmentGradingStatus.QUEUED
             : AssignmentGradingStatus.NOT_SUBMITTED,
         },
@@ -2640,7 +2687,7 @@ export class TeacherClassroomService {
     });
 
     const gradingWillRun =
-      !!(this.gradingQueue && assignment.gradingEnabled && assignment.gradingSetup && savedFiles.length);
+      !!(this.gradingQueue && canQueueGrading && savedFiles.length);
 
     let wrongNoteResult = { savedWrongNote: false };
     if (gradingWillRun) {
@@ -2681,6 +2728,7 @@ export class TeacherClassroomService {
 
     return {
       submission: this.formatStudentPortalSubmission(saved.row),
+      gradingQueued: gradingWillRun,
       savedWrongNote: wrongNoteResult.savedWrongNote,
       wrongNoteMessage: wrongNoteResult.savedWrongNote
         ? 'Wrong-note library updated from this submission.'
@@ -2688,6 +2736,62 @@ export class TeacherClassroomService {
     };
   }
 
+  /**
+   * Older homework may be gradingEnabled without gradingSetup (publish path changed).
+   * Rebuild from worksheet questions and persist so student submits can be graded.
+   */
+  private async ensureAssignmentGradingSetup(assignment: {
+    id: string;
+    gradingSetup: Prisma.JsonValue | null;
+    classRoom: { gradeLevel: GradeLevel | null };
+    worksheetDraft: {
+      questions: Array<{
+        id: string;
+        position: number;
+        prompt: string;
+        answer: string | null;
+        marks: number | null;
+        sourceLabel: string | null;
+        kind: WorksheetQuestionKind;
+        options: Prisma.JsonValue | null;
+        questionRef: string | null;
+        metadata: Prisma.JsonValue | null;
+        solution: Prisma.JsonValue | null;
+      }>;
+    } | null;
+  }): Promise<Prisma.JsonValue | null> {
+    const questions = assignment.worksheetDraft?.questions ?? [];
+    if (!questions.length) {
+      this.logger.warn(
+        `Cannot rebuild gradingSetup for assignment ${assignment.id}: worksheet has no questions`,
+      );
+      return null;
+    }
+
+    const marksByQuestionId = new Map(
+      questions.map((question) => [question.id, question.marks ?? 1]),
+    );
+    const classLevel = this.gradeLevelToNumber(assignment.classRoom.gradeLevel) ?? null;
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      questions as unknown as Parameters<typeof buildGradingSetupFromWorksheetQuestions>[0],
+      marksByQuestionId,
+      classLevel,
+    );
+    if (!setup.questions.length) {
+      this.logger.warn(`Rebuilt gradingSetup empty for assignment ${assignment.id}`);
+      return null;
+    }
+
+    const stored = this.jsonValue(setup) as Prisma.InputJsonValue;
+    await this.prisma.classAssignment.update({
+      where: { id: assignment.id },
+      data: { gradingSetup: stored },
+    });
+    this.logger.log(
+      `Backfilled gradingSetup for assignment ${assignment.id} (${setup.questions.length} question(s))`,
+    );
+    return stored as Prisma.JsonValue;
+  }
   private formatStudentPortalSubmission(submission: {
     id: string;
     status: AssignmentSubmissionStatus;
@@ -2832,7 +2936,11 @@ export class TeacherClassroomService {
     studentWork: string | null;
     confidence: number | null;
     marking: unknown;
-    worksheetQuestion?: { position: number | null; metadata?: unknown } | null;
+    worksheetQuestion?: {
+      position: number | null;
+      kind?: string | null;
+      metadata?: unknown;
+    } | null;
   }) {
     const meta =
       grade.worksheetQuestion?.metadata &&
@@ -2842,6 +2950,7 @@ export class TeacherClassroomService {
         : {};
     const caption = collectReadyDiagramCaption(meta);
     const diagramImageUrls = collectDiagramImageUrls(meta);
+    const questionType = typeof meta.questionType === 'string' ? meta.questionType : null;
     return {
       questionNumber: grade.questionNumber,
       prompt: stripDiagramCaptionFromPrompt(grade.prompt, caption),
@@ -2852,6 +2961,8 @@ export class TeacherClassroomService {
       confidence: grade.confidence,
       marking: grade.marking,
       position: grade.worksheetQuestion?.position ?? null,
+      kind: grade.worksheetQuestion?.kind ?? null,
+      questionType,
       ...(diagramImageUrls.length ? { diagramImageUrls } : {}),
     };
   }

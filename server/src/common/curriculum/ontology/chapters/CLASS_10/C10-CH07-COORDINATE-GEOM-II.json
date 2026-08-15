@@ -26,7 +26,7 @@
     "C10-CH01-REAL-NUMBERS",
     "C10-CH06-TRIANGLES-III"
   ],
-  "prerequisiteNotes": "Hard: C10-CH03-LINEAR-EQ-PAIRS (graphing ordered pairs; CON_LINSYS_REPRESENT, CON_LINSYS_METHODS). Soft: C10-CH01-REAL-NUMBERS (roots/radicals for distance); C10-CH06-TRIANGLES-III (geometric meaning, collinearity/area). Cross-grade: C9-CH03-COORDINATE-GEOM introduces the plane (not yet in Class 10 ontology graph). Within chapter: Cartesian → Distance → Section/Midpoint → Applications. Feeds Class 11 Straight Lines / 3D Geometry.",
+  "prerequisiteNotes": "Hard: C10-CH03-LINEAR-EQ-PAIRS (graphing ordered pairs; CON_LINSYS_REPRESENT, CON_LINSYS_METHODS). Soft: C10-CH01-REAL-NUMBERS (roots/radicals for distance); C10-CH06-TRIANGLES-III (geometric meaning, collinearity/area). Cross-grade: C9-CH01-COORDINATE-GEOM introduces the plane (not yet in Class 10 ontology graph). Within chapter: Cartesian → Distance → Section/Midpoint → Applications. Feeds Class 11 Straight Lines / 3D Geometry.",
   "masteryFormula": {
     "type": "weighted_sum",
     "terms": [
@@ -196,6 +196,18 @@
               ],
               "strengthCodes": [
                 "STR_C10CG_DISTANCE",
+                "STR_STRONG_ALGEBRA"
+              ]
+            },
+            {
+              "skillCode": "SKL_ARITHMETIC_ACCURACY",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_ARITHMETIC_ACCURACY",
                 "STR_STRONG_ALGEBRA"
               ]
             },

@@ -21,6 +21,7 @@ import {
 } from './grading-setup.mapper';
 import type { GradeSubmissionPayload } from './corrector.service';
 import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './grading-error.util';
+import { parseHomeworkStructuredAnswers } from './homework-ui-answers';
 import { HomeworkCaptureService } from '../memory/homework-capture.service';
 import { wrapHomeworkEvidenceEnvelope } from '../memory/homework-evidence.mapper';
 import {
@@ -404,7 +405,7 @@ export class AssignmentGradingService {
       );
 
       // Student-facing stems (no marker captions) + diagram image sources, keyed by
-      // worksheet question number. Captions are still injected into setup for the corrector.
+      // worksheet question number. Paper-figure captions stay on diagramCaption.
       const studentFacingPromptByNumber = new Map<string, string>();
       const diagramImageUrlsByNumber = new Map<string, string[]>();
 
@@ -435,23 +436,23 @@ export class AssignmentGradingService {
           diagramImageUrlsByNumber.set(worksheetNumber, diagramUrls);
         }
 
-        // Snapshot clean stem before caption injection for the student report.
+        // Snapshot clean stem for the student report. Captions stay off `question`
+        // so homework OCR never sees paper-figure prose as a decoder prior.
         studentFacingPromptByNumber.set(worksheetNumber, (question.question ?? '').trim());
 
-        // Inject publish-time captions into the stem for the marker (not shown to students).
+        // Marker/extract/solve still get the caption via a separate field.
         const caption = collectReadyDiagramCaption(liveMeta);
-        if (caption) {
-          const stem = (question.question ?? '').trim();
-          question.question = stem ? `${stem}\n\n${caption}` : caption;
-        }
+        if (caption) question.diagramCaption = caption;
       }
 
+      const structuredAnswers = parseHomeworkStructuredAnswers(submission.structuredAnswers);
       const result = await this.runCorrectorWithRetry(
         {
           setup,
           candidateId: submission.studentId,
           candidateName: submission.student.name ?? 'Student',
           files,
+          uiMcqAnswers: structuredAnswers?.mcq ?? null,
         },
         {
           onEvent: async (event) => {
@@ -461,9 +462,12 @@ export class AssignmentGradingService {
             const next = gradingProgressFromCorrectorEvent(latestProgress, event, totalQuestions);
             await persistProgress(next);
           },
-          onOcrCaptured: async (ocrText) => {
+          onOcrCaptured: async (ocr) => {
             await this.safePersistGradingArtifactsPatch(submission.id, {
-              rawAnswerSheetOcr: ocrText,
+              rawAnswerSheetOcr: ocr.text,
+              ocrRawText: ocr.rawText,
+              ocrLatex: ocr.latex,
+              ocrStems: ocr.stems,
               ocrCapturedAt: new Date().toISOString(),
             });
           },
@@ -641,6 +645,9 @@ export class AssignmentGradingService {
                 mappingCapturedAt: nowIso,
               }
             : {}),
+          ...(result.ocrRawText ? { ocrRawText: result.ocrRawText } : {}),
+          ...(result.ocrLatex ? { ocrLatex: result.ocrLatex } : {}),
+          ...(result.ocrStems?.length ? { ocrStems: result.ocrStems } : {}),
         });
 
         await tx.assignmentSubmission.update({

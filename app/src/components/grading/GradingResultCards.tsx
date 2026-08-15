@@ -13,6 +13,11 @@ export default function GradingResultCards({
   compact?: boolean;
 }) {
   return (
-    <StudentGradingReport compact={compact} report={report} teacherNote={teacherNote} />
+    <StudentGradingReport
+      compact={compact}
+      report={report}
+      showStudentAnswer="always"
+      teacherNote={teacherNote}
+    />
   );
 }

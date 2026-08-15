@@ -331,6 +331,35 @@ def test_q_attribute_labels_blocks_directly():
     assert "150" in slices["5"]
 
 
+def test_q_attribute_strips_ans_misread_as_10_prefix():
+    """Handwritten Ans N often OCRs as 10N; drop that label, not the answer."""
+    ocr = (
+        "[TEXT q=1]\n1010,1,2,3,4,5\n[/TEXT]\n"
+        "[TEXT q=2]\n102 2),3^4\n[/TEXT]\n"
+        "[TEXT q=5]\n105 111°\n[/TEXT]\n"
+        "[TEXT q=8]\n108) Ans\n[/TEXT]\n"
+        "[DIAGRAM q=8]\nTwo angle drawings labeled 140° and 95°.\n[/DIAGRAM]"
+    )
+    questions = [_q(str(i)) for i in range(1, 9)]
+    slices = slice_answer_sheet(ocr, questions)
+    assert slices["1"] == "0,1,2,3,4,5"
+    assert slices["2"] == "2),3^4"
+    assert slices["5"] == "111°"
+    assert slices["8"].startswith("108) Ans")
+    assert "140°" in slices["8"]
+
+
+def test_q_attribute_does_not_strip_10n_when_it_is_the_answer():
+    """10N is a real answer when nothing follows, or a unit/digit is glued on."""
+    questions = [_q("2"), _q("5")]
+    lone = slice_answer_sheet("[TEXT q=5]\n105\n[/TEXT]", questions)
+    assert lone["5"] == "105"
+    degree = slice_answer_sheet("[TEXT q=5]\n105°\n[/TEXT]", questions)
+    assert degree["5"] == "105°"
+    glued = slice_answer_sheet("[TEXT q=2]\n1024\n[/TEXT]", questions)
+    assert glued["2"] == "1024"
+
+
 def test_q_attribute_out_of_range_falls_through():
     """q= beyond the published range must not invent a question."""
     ocr = "[TEXT q=12]\nstray page marker work\n[/TEXT]\n[TEXT q=2]\nx=4\n[/TEXT]"

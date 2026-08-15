@@ -90,6 +90,10 @@ export type StudentGradingReport = {
     diagramImageUrls?: string[];
     extractedAnswer?: string | null;
     studentWork?: string | null;
+    /** WorksheetQuestion.kind when available (e.g. MCQ). */
+    kind?: string | null;
+    /** Worksheet metadata.questionType when available (e.g. mcq). */
+    questionType?: string | null;
     markingRationale?: string;
     strengths?: string[];
     conceptualWeaknesses?: ConceptualWeakness[];
@@ -136,6 +140,10 @@ export function buildRichStudentReportFromGrades(
     marking: unknown;
     /** WorksheetQuestion.position when available — preferred sort key. */
     position?: number | null;
+    /** WorksheetQuestion.kind when available (e.g. MCQ). */
+    kind?: string | null;
+    /** Worksheet metadata.questionType when available (e.g. mcq). */
+    questionType?: string | null;
     /** Live diagram image sources from worksheet metadata when available. */
     diagramImageUrls?: string[];
   }>,
@@ -175,6 +183,8 @@ export function buildRichStudentReportFromGrades(
             ...(diagramImageUrls?.length ? { diagramImageUrls } : {}),
             extractedAnswer: grade.extractedAnswer,
             studentWork: grade.studentWork,
+            kind: grade.kind ?? summaryItem?.kind ?? null,
+            questionType: grade.questionType ?? summaryItem?.questionType ?? null,
             markingRationale: marking.markingRationale,
             strengths: marking.strengths ?? [],
             conceptualWeaknesses: marking.conceptualWeaknesses ?? [],

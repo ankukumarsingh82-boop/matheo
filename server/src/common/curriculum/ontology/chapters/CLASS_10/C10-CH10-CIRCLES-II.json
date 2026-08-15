@@ -24,7 +24,7 @@
   "prerequisiteChapterCodes": [
     "C10-CH06-TRIANGLES-III"
   ],
-  "prerequisiteNotes": "Hard: C10-CH06-TRIANGLES-III (proof fluency, Pythagoras for tangent length; CON_C10TRI_SIMILARITY, CON_C10TRI_PROOFS_APPS, CON_C10TRI_PYTHAGORAS). Soft/supporting: Class 9 Circles (C9-CH09-CIRCLES — basic circle language; not yet in Class 10 ontology graph). NCERT lists C9-CH09-CIRCLES as chapter prereq. Within chapter: Fundamentals → Tangents (properties → equal tangents) → Theorems & proofs → Applications. Feeds Areas Related to Circles, Conic Sections, Engineering Graphics.",
+  "prerequisiteNotes": "Hard: C10-CH06-TRIANGLES-III (proof fluency, Pythagoras for tangent length; CON_C10TRI_SIMILARITY, CON_C10TRI_PROOFS_APPS, CON_C10TRI_PYTHAGORAS). Soft/supporting: Class 9 Circles (C9-CH05-CIRCLES — basic circle language; not yet in Class 10 ontology graph). NCERT lists C9-CH05-CIRCLES as chapter prereq. Within chapter: Fundamentals → Tangents (properties → equal tangents) → Theorems & proofs → Applications. Feeds Areas Related to Circles, Conic Sections, Engineering Graphics.",
   "masteryFormula": {
     "type": "weighted_sum",
     "terms": [
@@ -367,7 +367,7 @@
   ],
   "sourceNotes": {
     "ncertFocus": "NCERT Class 10 Ch 10: tangent as line meeting circle at one point; tangent ⊥ radius at point of contact; number of tangents from a point; tangents from an external point are equal; related proofs and length problems.",
-    "conceptOwnership": "Class 10 owns CON_C10CIR_*. Distinct from Class 9 C9-CH09-CIRCLES (not yet ingested). Does not claim Class 11/12 conic circle-equation concepts.",
+    "conceptOwnership": "Class 10 owns CON_C10CIR_*. Distinct from Class 9 C9-CH05-CIRCLES (not yet ingested). Does not claim Class 11/12 conic circle-equation concepts.",
     "misconceptionPolicy": "REUSED: DIAGRAM_INTERPRETATION_ERROR, FIGURE_INTERPRETATION_ERROR (FIGURE_ANALYSIS_ERROR alias), MODEL_FORMULATION_ERROR (APPLICATION_ERROR soft), ANSWER_INTERPRETATION_ERROR, CONTEXT_INTERPRETATION_ERROR (CONTEXT_REASONING_ERROR), GEOMETRIC_PROOF_ERROR (PROOF_ERROR), THEOREM_SELECTION_ERROR, LOGICAL_GAP (LOGICAL_REASONING_ERROR), MISSING_JUSTIFICATION (JUSTIFICATION_ERROR), INCOMPLETE_PROOF, MISUNDERSTAND_PROOF, CONCLUSION_ERROR, GEOMETRIC_INTERPRETATION_ERROR, FORMULA_APPLICATION_ERROR, PYTHAGORAS_ERROR, ARITHMETIC_ERROR, SQUARE_ROOT_ERROR, SIGN_ERROR. Freed PROPERTY_APPLICATION_ERROR from INEQUALITY_TRANSFORMATION_ERROR soft alias and minted as geometry code. NEW: CIRCLE_PART_IDENTIFICATION_ERROR, CIRCLE_COMPONENT_ERROR, RADIUS_DIAMETER_CONFUSION, CHORD_DIAMETER_CONFUSION, ARC_CHORD_CONFUSION, TANGENT_SECANT_CONFUSION, TERMINOLOGY_ERROR, TANGENT_PROPERTY_ERROR, TANGENT_RADIUS_PERPENDICULAR_ERROR, TANGENT_IDENTIFICATION_ERROR, TANGENT_LENGTH_ERROR, PERPENDICULARITY_ERROR, GEOMETRIC_PROPERTY_ERROR, PROPERTY_APPLICATION_ERROR, EQUAL_TANGENT_ERROR, EXTERNAL_POINT_ERROR, LENGTH_COMPARISON_ERROR, PROOF_SEQUENCE_ERROR.",
     "codeReuse": "Strengths: new STR_C10CIR_*; reused STR_LOGICAL_PROOF, STR_MATH_RIGOR, STR_C10TRI_DIAGRAM/VISUALIZATION/SPATIAL, STR_INEQ_MODELING, STR_STRONG_ALGEBRA. Indicators: new IND_C10CIR_*; reused IND_C10TRI_PROOF/VISUALIZATION/SPATIAL with crossChapter.",
     "chapterCodeAlignment": "C10-CH10-CIRCLES-II matches ncert-chapters.ts (not C10-CH10-CIRCLES)."

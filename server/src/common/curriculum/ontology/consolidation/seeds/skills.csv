@@ -31,38 +31,230 @@ S1655,SKL_C6PAT_EXPLAIN,Explain why a pattern holds,LO0553,LO_C6PAT_JUST,C0260,C
 S1656,SKL_C6PAT_VPROOF,Build a simple visual justification,LO0553,LO_C6PAT_JUST,C0260,CON_C6PAT_GEN,hard,Use a diagram to support a pattern claim.,active
 S1657,SKL_C6PAT_COMM,Communicate pattern reasoning,LO0553,LO_C6PAT_JUST,C0260,CON_C6PAT_GEN,hard,Explain the rule and justification clearly.,active
 S1658,SKL_C6PAT_CRITIQUE,Critique incorrect pattern reasoning,LO0553,LO_C6PAT_JUST,C0260,CON_C6PAT_GEN,hard,Spot flawed extensions or unjustified leaps.,active
-S1659,SKL_C6PLAY_REL_MEAN,Interpret relational number meaning,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Explain what a neighbour-code number encodes.,active
-S1660,SKL_C6PLAY_ADJ,Compare adjacent neighbours,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Compare only adjacent heights/values for local rules.,active
-S1661,SKL_C6PLAY_BUILD,Construct a valid arrangement,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Place objects to satisfy all neighbour constraints.,active
-S1662,SKL_C6PLAY_IMPOSS,Detect impossible arrangements,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Identify contradictory neighbour sequences.,active
-S1663,SKL_C6PLAY_LOCAL_MAX,Identify a local maximum / supercell,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,Decide if a cell beats all defined neighbours.,active
-S1664,SKL_C6PLAY_NBR_SET,Enumerate the correct neighbourhood,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,List edge vs interior neighbours under 1D/2D rules.,active
+S1702,SKL_C6LA_ID_POINT,Identify Point,LO0566,LO_C6LA_POINT,C0269,CON_C6LA_POINT,easy,Recognize a point as an exact location without size.,active
+S1703,SKL_C6LA_LABEL_POINT,Label Points,LO0566,LO_C6LA_POINT,C0269,CON_C6LA_POINT,easy,Use capital-letter point notation correctly in diagrams.,active
+S1691,SKL_C6LA_ID_SEGMENT,Identify Line Segment,LO0567,LO_C6LA_SEGMENT,C0270,CON_C6LA_SEGMENT,easy,Identify a finite segment with two endpoints as the shortest path.,active
+S1704,SKL_C6LA_ID_ENDPOINTS,Identify Endpoints,LO0567,LO_C6LA_SEGMENT,C0270,CON_C6LA_SEGMENT,easy,Locate and name the two endpoints of a segment.,active
+S1705,SKL_C6LA_ID_LINE,Identify Line,LO0568,LO_C6LA_LINE,C0271,CON_C6LA_LINE,medium,Identify a line with infinite extension in both directions.,active
+S1706,SKL_C6LA_UNIQUE_LINE,Recognize Unique Line Through Two Points,LO0568,LO_C6LA_LINE,C0271,CON_C6LA_LINE,medium,Justify that two distinct points determine exactly one line.,active
+S1707,SKL_C6LA_ID_RAY,Identify Ray,LO0569,LO_C6LA_RAY,C0272,CON_C6LA_RAY,medium,Identify a ray by endpoint and one-way infinite direction.,active
+S1708,SKL_C6LA_RAY_DIRECTION,Interpret Ray Direction,LO0569,LO_C6LA_RAY,C0272,CON_C6LA_RAY,medium,Read ray notation and direction without reversing endpoint.,active
+S1709,SKL_C6LA_ID_ANGLE,Identify Angle,LO0570,LO_C6LA_ANGLE_ID,C0273,CON_C6LA_ANGLE,medium,Identify an angle formed by two rays with a common vertex.,active
+S1710,SKL_C6LA_ID_VERTEX,Identify Vertex,LO0570,LO_C6LA_ANGLE_ID,C0273,CON_C6LA_ANGLE,medium,Locate the common endpoint (vertex) of an angle.,active
+S1711,SKL_C6LA_ID_ARMS,Identify Arms,LO0570,LO_C6LA_ANGLE_ID,C0273,CON_C6LA_ANGLE,medium,Identify both arms (rays) of an angle.,active
+S1712,SKL_C6LA_NAME_ANGLE,Name Angles,LO0570,LO_C6LA_ANGLE_ID,C0273,CON_C6LA_ANGLE,medium,Name an angle with the vertex letter in the middle.,active
+S1713,SKL_C6LA_DIAGRAM,Interpret Geometric Diagrams,LO0570,LO_C6LA_ANGLE_ID,C0273,CON_C6LA_ANGLE,medium,Read Class 6 lines-and-angles diagrams accurately.,active
+S1714,SKL_C6LA_INTERPRET_ROTATION,Interpret Rotation,LO0571,LO_C6LA_ROTATION,C0274,CON_C6LA_ROTATION,medium,Interpret an angle as amount of turn between rays.,active
+S1715,SKL_C6LA_CLOCK_ANGLE,Locate Angles on a Clock,LO0571,LO_C6LA_ROTATION,C0274,CON_C6LA_ROTATION,medium,"Find angles formed by clock hands using turn ideas, not linear clock reading.",active
+S1695,SKL_C6LA_PROTRACTOR,Read a Protractor,LO0571,LO_C6LA_ROTATION,C0274,CON_C6LA_ROTATION,medium,Align and read a protractor for degree measure when measurement is used.,active
+S1716,SKL_C6LA_COMPARE_ANGLES,Compare Angles,LO0572,LO_C6LA_COMPARE,C0275,CON_C6LA_COMPARE,medium,"Compare angles by opening/turn, ignoring arm length.",active
+S1717,SKL_C6LA_MENTAL_ROTATION,Mental Rotation,LO0572,LO_C6LA_COMPARE,C0275,CON_C6LA_COMPARE,medium,Mentally rotate/align figures to compare angles without physical overlay.,active
+S1718,SKL_C6LA_EQUAL_ANGLES,Recognize Equal Angles,LO0572,LO_C6LA_COMPARE,C0275,CON_C6LA_COMPARE,medium,Identify equal angles despite different drawings or orientations.,active
+S1719,SKL_C6LA_EXPLAIN,Explain Geometric Reasoning,LO0572,LO_C6LA_COMPARE,C0275,CON_C6LA_COMPARE,medium,Justify geometric observations with clear reasons.,active
+S1720,SKL_C6LA_SUPERIMPOSE,Superimpose Angles,LO0573,LO_C6LA_SUPER,C0276,CON_C6LA_SUPERIMPOSE,medium,Align vertex and one arm to compare openings.,active
+S1721,SKL_C6LA_ALIGN_COMPARE,Align and Verify Comparison,LO0573,LO_C6LA_SUPER,C0276,CON_C6LA_SUPERIMPOSE,medium,Verify equality or size after proper alignment.,active
+S1722,SKL_C6LA_ROTATE_ARMS,Rotate Angle Arms,LO0574,LO_C6LA_DYNAMIC,C0277,CON_C6LA_DYNAMIC,hard,Predict how rotating an arm increases or decreases the angle.,active
+S1723,SKL_C6LA_INVARIANCE,Recognize Angle Invariance,LO0574,LO_C6LA_DYNAMIC,C0277,CON_C6LA_DYNAMIC,hard,Recognize that rotating an entire angle does not change its size.,active
+S1724,SKL_C6LA_CLASSIFY_ANGLES,Classify Special Angles,LO0575,LO_C6LA_SPECIAL,C0278,CON_C6LA_SPECIAL,hard,Classify benchmark angle types by amount of turn.,active
+S1725,SKL_C6LA_BISECTOR,Identify Angle Bisector,LO0575,LO_C6LA_SPECIAL,C0278,CON_C6LA_SPECIAL,hard,Identify a ray that divides an angle into two equal angles (folding).,active
+S1726,SKL_C6LA_EQUAL_PARTITION,Verify Equal Partition,LO0575,LO_C6LA_SPECIAL,C0278,CON_C6LA_SPECIAL,hard,Verify equal division and conservation of the original angle.,active
+S1727,SKL_C6LA_CONSTRUCTION,Construction Readiness,LO0575,LO_C6LA_SPECIAL,C0278,CON_C6LA_SPECIAL,hard,Use folding/diagram actions as readiness for geometric construction.,active
+S1659,SKL_C6PLAY_REL_MEAN,Interpret numerical relationships,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Explain what a neighbour-code number encodes.,active
+S1660,SKL_C6PLAY_ADJ,Compare neighbouring values,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Compare only adjacent heights/values for local rules.,active
+S1661,SKL_C6PLAY_BUILD,Construct valid arrangements,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Place objects to satisfy all neighbour constraints.,active
+S1662,SKL_C6PLAY_IMPOSS,Judge possibility of configurations,LO0554,LO_C6PLAY_REL,C0261,CON_C6PLAY_REL,medium,Identify contradictory neighbour sequences.,active
+S1663,SKL_C6PLAY_LOCAL_MAX,Identify supercells / local maxima,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,Decide if a cell beats all defined neighbours.,active
+S1664,SKL_C6PLAY_NBR_SET,Enumerate correct neighbourhoods,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,List edge vs interior neighbours under 1D/2D rules.,active
 S1665,SKL_C6PLAY_GRID_OPT,Optimize supercell placements,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,Design grids to maximize valid supercells.,active
-S1666,SKL_C6PLAY_GRID_JUST,Justify supercell decisions,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,Explain why a candidate is or is not a supercell.,active
-S1667,SKL_C6PLAY_POS,Locate numbers on a number line,LO0556,LO_C6PLAY_NLINE,C0262,CON_C6PLAY_REP,medium,Place values using order and equal intervals.,active
-S1668,SKL_C6PLAY_DIST,Reason about distance on a number line,LO0556,LO_C6PLAY_NLINE,C0262,CON_C6PLAY_REP,medium,Compare distances and midpoints via intervals.,active
-S1669,SKL_C6PLAY_MISS,Predict missing number-line values,LO0556,LO_C6PLAY_NLINE,C0262,CON_C6PLAY_REP,medium,Use spacing patterns to find missing numbers.,active
-S1670,SKL_C6PLAY_NL_PAT,Extend number-line patterns,LO0556,LO_C6PLAY_NLINE,C0262,CON_C6PLAY_REP,medium,Recognize and continue spatial numeric patterns.,active
-S1671,SKL_C6PLAY_PLACE,Apply place value in construction,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Build/compare numbers from digit positions.,active
+S1666,SKL_C6PLAY_GRID_JUST,Justify relationship conclusions,LO0555,LO_C6PLAY_SUPER,C0261,CON_C6PLAY_REL,medium,Explain why a candidate is or is not a supercell.,active
+S1670,SKL_C6PLAY_NL_PAT,Recognize number-line patterns,LO0576,LO_C6PLAY_PATTERN,C0279,CON_C6PLAY_PATTERN,medium,Recognize and continue spatial numeric patterns.,active
+S1689,SKL_C6PLAY_OP_PAT,Recognize operation-generated patterns,LO0576,LO_C6PLAY_PATTERN,C0279,CON_C6PLAY_PATTERN,medium,See structural regularities across related calculations.,active
+S1678,SKL_C6PLAY_REV_PAT,Observe reverse-and-add patterns,LO0576,LO_C6PLAY_PATTERN,C0279,CON_C6PLAY_PATTERN,medium,Notice convergence/emerging palindromes across starts.,active
+S1690,SKL_C6PLAY_GEN,Generalize and verify rules,LO0576,LO_C6PLAY_PATTERN,C0279,CON_C6PLAY_PATTERN,medium,Form a conjecture from exploration and test it.,active
+S1671,SKL_C6PLAY_PLACE,Apply place value in digit work,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Build/compare numbers from digit positions.,active
 S1672,SKL_C6PLAY_REARR,Rearrange digits strategically,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Form greatest/smallest numbers under constraints.,active
-S1673,SKL_C6PLAY_DSUM,Compute repeated digit sums,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Sum digits and repeat per investigation rules.,active
+S1673,SKL_C6PLAY_DSUM,Compute digit sums,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Sum digits and repeat per investigation rules.,active
 S1674,SKL_C6PLAY_DINVAR,Spot digit-sum invariants,LO0557,LO_C6PLAY_DIGIT,C0262,CON_C6PLAY_REP,medium,Notice stable patterns from digit-sum experiments.,active
-S1675,SKL_C6PLAY_PAL_ID,Identify palindromic numbers,LO0558,LO_C6PLAY_PAL,C0263,CON_C6PLAY_ALG,hard,Compare a number with its digit reverse.,active
-S1676,SKL_C6PLAY_PAL_MAKE,Construct palindromes,LO0558,LO_C6PLAY_PAL,C0263,CON_C6PLAY_ALG,hard,Build even/odd-length palindromic numbers.,active
-S1677,SKL_C6PLAY_REVADD,Execute reverse-and-add steps,LO0558,LO_C6PLAY_PAL,C0263,CON_C6PLAY_ALG,hard,"Reverse, add, and record each iteration.",active
-S1678,SKL_C6PLAY_REV_PAT,Observe reverse-and-add patterns,LO0558,LO_C6PLAY_PAL,C0263,CON_C6PLAY_ALG,hard,Notice convergence/emerging palindromes across starts.,active
-S1679,SKL_C6PLAY_KAP,Execute Kaprekar’s process,LO0559,LO_C6PLAY_INV,C0263,CON_C6PLAY_ALG,hard,Form largest/smallest arrangements and subtract iteratively.,active
-S1680,SKL_C6PLAY_KAP_INV,Recognize Kaprekar convergence,LO0559,LO_C6PLAY_INV,C0263,CON_C6PLAY_ALG,hard,Identify the invariant/constant under stated conditions.,active
-S1681,SKL_C6PLAY_COL,Apply Collatz parity rules,LO0559,LO_C6PLAY_INV,C0263,CON_C6PLAY_ALG,hard,Choose ÷2 or 3n+1 correctly each step.,active
-S1682,SKL_C6PLAY_COL_SEQ,Generate and discuss Collatz sequences,LO0559,LO_C6PLAY_INV,C0263,CON_C6PLAY_ALG,hard,Record trajectories; separate evidence from proof.,active
-S1683,SKL_C6PLAY_CYCLE,Identify cycle length,LO0560,LO_C6PLAY_CYCLE,C0264,CON_C6PLAY_FLEX,medium,State the period of a clock/calendar system.,active
+S1675,SKL_C6PLAY_PAL_ID,Identify palindromes,LO0558,LO_C6PLAY_PAL,C0262,CON_C6PLAY_REP,medium,Compare a number with its digit reverse.,active
+S1676,SKL_C6PLAY_PAL_MAKE,Construct palindromes,LO0558,LO_C6PLAY_PAL,C0262,CON_C6PLAY_REP,medium,Build even/odd-length palindromic numbers.,active
+S1677,SKL_C6PLAY_REVADD,Execute reverse-and-add,LO0558,LO_C6PLAY_PAL,C0262,CON_C6PLAY_REP,medium,"Reverse, add, and record each iteration.",active
+S1679,SKL_C6PLAY_KAP,Execute Kaprekar's process,LO0558,LO_C6PLAY_PAL,C0262,CON_C6PLAY_REP,medium,Form largest/smallest arrangements and subtract iteratively.,active
+S1667,SKL_C6PLAY_POS,Locate numbers on a number line,LO0556,LO_C6PLAY_NLINE,C0264,CON_C6PLAY_FLEX,medium,Place values using order and equal intervals.,active
+S1668,SKL_C6PLAY_DIST,Compare magnitudes on a number line,LO0556,LO_C6PLAY_NLINE,C0264,CON_C6PLAY_FLEX,medium,Compare distances and midpoints via intervals.,active
+S1669,SKL_C6PLAY_MISS,Predict missing number-line values,LO0556,LO_C6PLAY_NLINE,C0264,CON_C6PLAY_FLEX,medium,Use spacing patterns to find missing numbers.,active
+S1683,SKL_C6PLAY_CYCLE,Identify clock/calendar cycle length,LO0560,LO_C6PLAY_CYCLE,C0264,CON_C6PLAY_FLEX,medium,State the period of a clock/calendar system.,active
 S1684,SKL_C6PLAY_PRED,Predict cyclic positions,LO0560,LO_C6PLAY_CYCLE,C0264,CON_C6PLAY_FLEX,medium,Forecast times/dates using modular wrap-around.,active
-S1685,SKL_C6PLAY_MENTAL,Compute with mental strategies,LO0560,LO_C6PLAY_CYCLE,C0264,CON_C6PLAY_FLEX,medium,Decompose/compensate using friendly numbers.,active
-S1686,SKL_C6PLAY_STRAT,Select an efficient mental strategy,LO0560,LO_C6PLAY_CYCLE,C0264,CON_C6PLAY_FLEX,medium,Choose and justify a mental method for a calculation.,active
+S1685,SKL_C6PLAY_MENTAL,Compute with mental strategies,LO0577,LO_C6PLAY_MENTAL,C0264,CON_C6PLAY_FLEX,medium,Decompose/compensate using friendly numbers.,active
+S1686,SKL_C6PLAY_STRAT,Choose efficient computation strategies,LO0577,LO_C6PLAY_MENTAL,C0264,CON_C6PLAY_FLEX,medium,Choose and justify a mental method for a calculation.,active
 S1687,SKL_C6PLAY_EST,Estimate for reasonableness,LO0561,LO_C6PLAY_EST,C0264,CON_C6PLAY_FLEX,medium,Use benchmarks to judge if an answer is sensible.,active
 S1688,SKL_C6PLAY_UNREAS,Detect unreasonable answers,LO0561,LO_C6PLAY_EST,C0264,CON_C6PLAY_FLEX,medium,Flag results that fail magnitude checks.,active
-S1689,SKL_C6PLAY_OP_PAT,Recognize operation-generated patterns,LO0561,LO_C6PLAY_EST,C0264,CON_C6PLAY_FLEX,medium,See structural regularities across related calculations.,active
-S1690,SKL_C6PLAY_GEN,Generalize and verify number-play findings,LO0561,LO_C6PLAY_EST,C0264,CON_C6PLAY_FLEX,medium,Form a conjecture from exploration and test it.,active
+S1681,SKL_C6PLAY_COL,Apply Collatz parity rules in investigations,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Choose ÷2 or 3n+1 correctly each step.,active
+S1682,SKL_C6PLAY_COL_SEQ,Generate and discuss Collatz sequences,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Record trajectories; separate evidence from proof.,active
+S1680,SKL_C6PLAY_KAP_INV,Explore Kaprekar convergence as conjecture evidence,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Identify the invariant/constant under stated conditions.,active
+S1728,SKL_C6PLAY_CONJECTURE,Form mathematical conjectures,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Propose a rule or claim from exploratory evidence.,active
+S1729,SKL_C6PLAY_TEST_EX,Test examples systematically,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Check a conjecture on multiple cases and look for counterexamples.,active
+S1730,SKL_C6PLAY_COMM_INV,Communicate investigation findings,LO0578,LO_C6PLAY_EXPLORE,C0263,CON_C6PLAY_ALG,hard,Explain what was found and the limits of the evidence.,active
+S1731,SKL_C6DH_COLLECT,Collect data systematically,LO0579,LO_C6DH_COLLECT,C0280,CON_C6DH_COLLECT,easy,Identify what to collect and gather observations carefully.,active
+S1732,SKL_C6DH_ORGANISE,Organise data into lists/tables,LO0579,LO_C6DH_COLLECT,C0280,CON_C6DH_COLLECT,easy,Arrange raw data into consistent categories or ordered lists.,active
+S1733,SKL_C6DH_CLASSIFY,Classify data into categories,LO0579,LO_C6DH_COLLECT,C0280,CON_C6DH_COLLECT,easy,Choose suitable categories for the data being organised.,active
+S1734,SKL_C6DH_TALLY,Record tally marks,LO0580,LO_C6DH_TALLY,C0281,CON_C6DH_TALLY,easy,Record observations using correct tally grouping of five.,active
+S1735,SKL_C6DH_FREQUENCY,Count frequencies,LO0580,LO_C6DH_TALLY,C0281,CON_C6DH_TALLY,easy,Convert tallies to numerical frequencies accurately.,active
+S1736,SKL_C6DH_FREQ_TABLE,Complete frequency tables,LO0580,LO_C6DH_TALLY,C0281,CON_C6DH_TALLY,easy,Fill and verify frequency tables from tallies or lists.,active
+S1737,SKL_C6DH_COMPARE_FREQ,Compare category frequencies,LO0580,LO_C6DH_TALLY,C0281,CON_C6DH_TALLY,easy,Compare which category is more/less frequent.,active
+S1738,SKL_C6DH_MAXMIN,Identify highest and lowest,LO0581,LO_C6DH_INTERPRET,C0282,CON_C6DH_INTERPRET,medium,Find maximum and minimum from organised data.,active
+S1739,SKL_C6DH_READ_TABLE,Read data tables,LO0581,LO_C6DH_INTERPRET,C0282,CON_C6DH_INTERPRET,medium,Extract information correctly from frequency/organised tables.,active
+S1740,SKL_C6DH_INFER,Draw simple inferences,LO0581,LO_C6DH_INTERPRET,C0282,CON_C6DH_INTERPRET,medium,Answer context questions using evidence from the data.,active
+S1741,SKL_C6DH_EXPLAIN_DATA,Explain data-based conclusions,LO0581,LO_C6DH_INTERPRET,C0282,CON_C6DH_INTERPRET,medium,Justify conclusions using the organised data as evidence.,active
+S1742,SKL_C6DH_PICTO_READ,Interpret pictographs,LO0582,LO_C6DH_PICTO,C0283,CON_C6DH_PICTO,medium,"Read pictographs using the key/scale, including half symbols.",active
+S1743,SKL_C6DH_PICTO_KEY,Interpret pictograph key/scale,LO0582,LO_C6DH_PICTO,C0283,CON_C6DH_PICTO,medium,Apply the key to convert symbols into frequencies.,active
+S1744,SKL_C6DH_PICTO_BUILD,Construct pictographs,LO0582,LO_C6DH_PICTO,C0283,CON_C6DH_PICTO,medium,Choose a suitable scale and draw a simple pictograph.,active
+S1745,SKL_C6DH_BAR_READ,Interpret bar graphs,LO0583,LO_C6DH_BAR,C0284,CON_C6DH_BAR,medium,Read bar heights/lengths using axes and scale.,active
+S1746,SKL_C6DH_BAR_SCALE,Read bar-graph scale and axes,LO0583,LO_C6DH_BAR,C0284,CON_C6DH_BAR,medium,Identify axes and apply the numerical scale correctly.,active
+S1747,SKL_C6DH_BAR_BUILD,Construct bar graphs,LO0583,LO_C6DH_BAR,C0284,CON_C6DH_BAR,medium,Draw bars with equal spacing and an appropriate scale.,active
+S1748,SKL_C6DH_BAR_COMPARE,Compare quantities on bar graphs,LO0583,LO_C6DH_BAR,C0284,CON_C6DH_BAR,medium,Compare categories using bar heights and justify the comparison.,active
+S1749,SKL_C6PT_GEN_MULT,Generate multiples systematically,LO0584,LO_C6PT_MULTIPLES,C0285,CON_C6PT_MULTIPLES,easy,List multiples of a number in order without skipping.,active
+S1750,SKL_C6PT_COMMON_MULT,Identify common multiples,LO0584,LO_C6PT_MULTIPLES,C0285,CON_C6PT_MULTIPLES,easy,Find common multiples and recognise the first/least common multiple in context.,active
+S1751,SKL_C6PT_COMPARE_MULT,Compare sets of multiples,LO0584,LO_C6PT_MULTIPLES,C0285,CON_C6PT_MULTIPLES,easy,Compare multiple sets to spot shared and non-shared multiples.,active
+S1752,SKL_C6PT_EXPLAIN_MULT,Explain common multiples with examples,LO0584,LO_C6PT_MULTIPLES,C0285,CON_C6PT_MULTIPLES,easy,Communicate why a number is a common multiple using examples.,active
+S1753,SKL_C6PT_GEN_FACT,Generate factors of a number,LO0585,LO_C6PT_FACTORS,C0286,CON_C6PT_FACTORS,easy,Find complete factor pairs systematically.,active
+S1754,SKL_C6PT_COMMON_FACT,Identify common factors,LO0585,LO_C6PT_FACTORS,C0286,CON_C6PT_FACTORS,easy,Find the intersection of factor sets; recognise greatest common factor informally.,active
+S1755,SKL_C6PT_DIVISIBILITY,Verify divisibility,LO0585,LO_C6PT_FACTORS,C0286,CON_C6PT_FACTORS,easy,Check whether one number divides another and explain why.,active
+S1756,SKL_C6PT_EXPLAIN_FACT,Explain why a number is a factor,LO0585,LO_C6PT_FACTORS,C0286,CON_C6PT_FACTORS,easy,Justify factor claims with division or pairing reasoning.,active
+S1757,SKL_C6PT_CLASSIFY_PRIME,Classify prime and composite,LO0586,LO_C6PT_PRIME,C0287,CON_C6PT_PRIME,medium,"Classify numbers as prime, composite, or neither (1) with the definition.",active
+S1758,SKL_C6PT_SIEVE,Apply the Sieve of Eratosthenes,LO0586,LO_C6PT_PRIME,C0287,CON_C6PT_PRIME,medium,Construct/use the sieve to identify primes in a range.,active
+S1759,SKL_C6PT_JUSTIFY_PRIME,Justify prime/composite classification,LO0586,LO_C6PT_PRIME,C0287,CON_C6PT_PRIME,medium,Explain classifications using factors or rectangular arrangements.,active
+S1760,SKL_C6PT_PRIME_PATTERN,Recognise prime number patterns,LO0586,LO_C6PT_PRIME,C0287,CON_C6PT_PRIME,medium,Notice patterns among primes found via listing or sieve.,active
+S1761,SKL_C6PT_ID_COPRIME,Identify co-prime pairs,LO0587,LO_C6PT_COPRIME,C0288,CON_C6PT_COPRIME,medium,Decide if two numbers share only the common factor 1.,active
+S1762,SKL_C6PT_EXPLAIN_COPRIME,Explain co-primality,LO0587,LO_C6PT_COPRIME,C0288,CON_C6PT_COPRIME,medium,Explain why two numbers are or are not co-prime; relate to common multiples when relevant.,active
+S1763,SKL_C6PT_VERIFY_COPRIME,Verify co-prime conclusions,LO0587,LO_C6PT_COPRIME,C0288,CON_C6PT_COPRIME,medium,Check co-prime claims against factor lists in context problems.,active
+S1764,SKL_C6PT_FACTOR_TREE,Construct factor trees,LO0588,LO_C6PT_FACTORISE,C0289,CON_C6PT_FACTORISE,medium,Build factor trees until every leaf is prime.,active
+S1765,SKL_C6PT_PRIME_DECOMP,Write prime factorisations,LO0588,LO_C6PT_FACTORISE,C0289,CON_C6PT_FACTORISE,medium,"Express a number as a product of primes, including repeated factors.",active
+S1766,SKL_C6PT_VERIFY_FACTORISE,Verify prime factorisations,LO0588,LO_C6PT_FACTORISE,C0289,CON_C6PT_FACTORISE,medium,Check a factorisation by multiplying primes back to the original number.,active
+S1767,SKL_C6PT_UNIQUENESS,Explain uniqueness of prime factorisation,LO0588,LO_C6PT_FACTORISE,C0289,CON_C6PT_FACTORISE,medium,Recognise that different factor trees yield the same primes (up to order).,active
+S1768,SKL_C6PT_HCF,Determine HCF,LO0589,LO_C6PT_HCFLCM,C0290,CON_C6PT_HCFLCM,medium,Find the highest common factor using common factors or prime factors.,active
+S1769,SKL_C6PT_LCM,Determine LCM,LO0589,LO_C6PT_HCFLCM,C0290,CON_C6PT_HCFLCM,medium,Find the least common multiple using common multiples or prime factors.,active
+S1770,SKL_C6PT_HCF_LCM_APP,Apply HCF/LCM in context,LO0589,LO_C6PT_HCFLCM,C0290,CON_C6PT_HCFLCM,medium,Solve sharing/grouping (HCF) and repeated-event (LCM) problems.,active
+S1771,SKL_C6PT_METHOD_CHOICE,Choose HCF/LCM method and justify,LO0589,LO_C6PT_HCFLCM,C0290,CON_C6PT_HCFLCM,medium,Select an appropriate method and justify the solution.,active
+S1772,SKL_C6PA_BOUNDARY,Identify the boundary,LO0590,LO_C6PA_PERIM,C0291,CON_C6PA_PERIM,easy,Recognise the closed path whose length is the perimeter.,active
+S1773,SKL_C6PA_SUM_SIDES,Sum side lengths for perimeter,LO0590,LO_C6PA_PERIM,C0291,CON_C6PA_PERIM,easy,Add all outer side lengths carefully with consistent units.,active
+S1774,SKL_C6PA_PERIM_FORMULA,Apply perimeter formulas,LO0590,LO_C6PA_PERIM,C0291,CON_C6PA_PERIM,easy,Use rectangle/square/triangle perimeter formulas appropriately.,active
+S1775,SKL_C6PA_UNKNOWN_SIDE,Find unknown side from perimeter,LO0590,LO_C6PA_PERIM,C0291,CON_C6PA_PERIM,easy,Solve for a missing side given perimeter and other lengths.,active
+S1776,SKL_C6PA_PERIM_CONTEXT,Solve perimeter in real-life contexts,LO0590,LO_C6PA_PERIM,C0291,CON_C6PA_PERIM,easy,"Model fencing, tracks, and boundary problems with perimeter.",active
+S1777,SKL_C6PA_ID_REGULAR,Identify regular polygons,LO0591,LO_C6PA_REGPERIM,C0292,CON_C6PA_REGPERIM,medium,Recognise equal-sided regular polygons before generalising perimeter.,active
+S1778,SKL_C6PA_REG_FORMULA,Generalise regular perimeter,LO0591,LO_C6PA_REGPERIM,C0292,CON_C6PA_REGPERIM,medium,Use n × side for regular n-gons instead of repeated addition.,active
+S1779,SKL_C6PA_COMPARE_PERIM,Compare perimeters after rearrangement,LO0591,LO_C6PA_REGPERIM,C0292,CON_C6PA_REGPERIM,medium,Explain how joining/rearranging pieces changes external boundary.,active
+S1780,SKL_C6PA_AREA_DEFINE,Interpret area as enclosed surface,LO0592,LO_C6PA_RECTAREA,C0293,CON_C6PA_RECTAREA,easy,Distinguish area from perimeter and use square units.,active
+S1781,SKL_C6PA_RECT_AREA,Apply rectangle/square area formulas,LO0592,LO_C6PA_RECTAREA,C0293,CON_C6PA_RECTAREA,easy,Compute ℓ×b and s² with correct dimensions.,active
+S1782,SKL_C6PA_COMPOSITE_AREA,Solve composite area problems,LO0592,LO_C6PA_RECTAREA,C0293,CON_C6PA_RECTAREA,easy,Combine or subtract rectangular regions for composite figures.,active
+S1783,SKL_C6PA_AREA_CONTEXT,Model real-life area situations,LO0592,LO_C6PA_RECTAREA,C0293,CON_C6PA_RECTAREA,easy,"Solve flooring, gardens, carpets, tiling, and land problems.",active
+S1784,SKL_C6PA_GRID_EST,Estimate area on grids,LO0593,LO_C6PA_ESTIMATE,C0294,CON_C6PA_ESTIMATE,medium,Count complete and partial squares to estimate area.,active
+S1785,SKL_C6PA_COMPARE_AREA,Compare areas visually,LO0593,LO_C6PA_ESTIMATE,C0294,CON_C6PA_ESTIMATE,medium,Compare regions on grids or by overlay without only using formulas.,active
+S1786,SKL_C6PA_CONSERVE,Explain area conservation,LO0593,LO_C6PA_ESTIMATE,C0294,CON_C6PA_ESTIMATE,medium,Justify that rearrangement preserves area while perimeter may change.,active
+S1787,SKL_C6PA_JUSTIFY_UNITS,Justify square units for area,LO0593,LO_C6PA_ESTIMATE,C0294,CON_C6PA_ESTIMATE,medium,Explain why square units measure enclosed region better than linear units.,active
+S1788,SKL_C6PA_HALF_RECT,Relate triangle area to half rectangle,LO0594,LO_C6PA_TRIANGLE,C0295,CON_C6PA_TRIANGLE,medium,Use the half-of-rectangle relationship to find triangle area.,active
+S1789,SKL_C6PA_DECOMPOSE,Decompose into rectangles and triangles,LO0594,LO_C6PA_TRIANGLE,C0295,CON_C6PA_TRIANGLE,medium,Divide figures into rectangles and triangles for area.,active
+S1790,SKL_C6PA_COMPARE_TRI,Compare triangle areas,LO0594,LO_C6PA_TRIANGLE,C0295,CON_C6PA_TRIANGLE,medium,Recognise equal-area triangles that look different.,active
+S1791,SKL_C6PA_EXPLAIN_GEO,Explain rectangle–triangle relationships,LO0594,LO_C6PA_TRIANGLE,C0295,CON_C6PA_TRIANGLE,medium,Communicate geometric relationships from decomposition/observation.,active
+S1792,SKL_C6FR_PARTITION,Partition a whole into equal shares,LO0595,LO_C6FR_UNIT,C0296,CON_C6FR_UNIT,easy,Create equal shares that define unit fractions.,active
+S1793,SKL_C6FR_UNIT_ID,Recognize unit fractions,LO0595,LO_C6FR_UNIT,C0296,CON_C6FR_UNIT,easy,Identify 1/n as one equal share of a whole.,active
+S1794,SKL_C6FR_COMPARE_UNIT,Compare unit fractions,LO0595,LO_C6FR_UNIT,C0296,CON_C6FR_UNIT,easy,Compare unit fractions by denominator meaning (more parts → smaller unit).,active
+S1795,SKL_C6FR_EXPLAIN_DEN,Explain denominator meaning,LO0595,LO_C6FR_UNIT,C0296,CON_C6FR_UNIT,easy,Explain that the denominator tells how many equal parts make the whole.,active
+S1796,SKL_C6FR_ID_WHOLE,Identify the reference whole,LO0596,LO_C6FR_PART,C0297,CON_C6FR_PART,easy,Name the whole being partitioned before writing a fraction.,active
+S1797,SKL_C6FR_EQUAL_PARTS,Recognize equal parts of a whole,LO0596,LO_C6FR_PART,C0297,CON_C6FR_PART,easy,Decide whether pieces are equal parts of the identified whole.,active
+S1798,SKL_C6FR_SHAPE_REP,Represent fractions of shapes,LO0596,LO_C6FR_PART,C0297,CON_C6FR_PART,easy,Shade/select equal parts and write the matching fraction.,active
+S1799,SKL_C6FR_SAME_AMOUNT,Recognize same fraction in different shapes,LO0596,LO_C6FR_PART,C0297,CON_C6FR_PART,easy,See that differently shaped equal portions can show the same fraction.,active
+S1800,SKL_C6FR_MEASURE_UNIT,Measure using unit fractions,LO0597,LO_C6FR_MEASURE,C0298,CON_C6FR_MEASURE,medium,Measure a quantity by laying off unit fractions repeatedly.,active
+S1801,SKL_C6FR_BUILD,Build fractions from unit fractions,LO0597,LO_C6FR_MEASURE,C0298,CON_C6FR_MEASURE,medium,Form a/b as a copies of 1/b.,active
+S1802,SKL_C6FR_READ_QTY,Read fractions as quantities,LO0597,LO_C6FR_MEASURE,C0298,CON_C6FR_MEASURE,medium,"Interpret a/b as a measured amount, not two unrelated numbers.",active
+S1803,SKL_C6FR_MARK_LINE,Mark fractions on a number line,LO0598,LO_C6FR_NUMLINE,C0299,CON_C6FR_NUMLINE,medium,Locate fractions by equal interval partitioning from 0.,active
+S1804,SKL_C6FR_PARTITION_LINE,Partition number-line intervals equally,LO0598,LO_C6FR_NUMLINE,C0299,CON_C6FR_NUMLINE,medium,Divide unit intervals into equal parts for denominator n.,active
+S1805,SKL_C6FR_ORDER_LINE,Compare fractions by position,LO0598,LO_C6FR_NUMLINE,C0299,CON_C6FR_NUMLINE,medium,Order fractions using their positions on the number line.,active
+S1806,SKL_C6FR_GT_ONE_LINE,Locate fractions greater than one,LO0598,LO_C6FR_NUMLINE,C0299,CON_C6FR_NUMLINE,medium,Mark improper fractions beyond 1 on the number line.,active
+S1807,SKL_C6FR_ID_IMPROPER,Identify improper fractions,LO0599,LO_C6FR_IMPROPER,C0300,CON_C6FR_IMPROPER,medium,Recognize fractions with numerator ≥ denominator as valid numbers >1.,active
+S1808,SKL_C6FR_TO_MIXED,Convert improper to mixed,LO0599,LO_C6FR_IMPROPER,C0300,CON_C6FR_IMPROPER,medium,Rewrite an improper fraction as wholes plus a remainder fraction.,active
+S1809,SKL_C6FR_TO_IMPROPER,Convert mixed to improper,LO0599,LO_C6FR_IMPROPER,C0300,CON_C6FR_IMPROPER,medium,Rewrite a mixed number as a single improper fraction.,active
+S1810,SKL_C6FR_INTERPRET_MIXED,Interpret mixed numbers,LO0599,LO_C6FR_IMPROPER,C0300,CON_C6FR_IMPROPER,medium,Explain mixed numbers as whole units plus remaining fractional units.,active
+S1811,SKL_C6FR_ID_EQUIV,Identify equivalent fractions,LO0600,LO_C6FR_EQUIV,C0301,CON_C6FR_EQUIV,medium,Decide whether two fractions name the same quantity.,active
+S1812,SKL_C6FR_BUILD_EQUIV,Build equivalent fractions,LO0600,LO_C6FR_EQUIV,C0301,CON_C6FR_EQUIV,medium,Generate equivalents by equal scaling of numerator and denominator.,active
+S1813,SKL_C6FR_WALL,Use fraction walls / equal lengths,LO0600,LO_C6FR_EQUIV,C0301,CON_C6FR_EQUIV,medium,Read fraction walls and equal lengths to see equivalence.,active
+S1814,SKL_C6FR_EXPLAIN_EQUIV,Explain equivalence conceptually,LO0600,LO_C6FR_EQUIV,C0301,CON_C6FR_EQUIV,medium,"Justify why two fractions are equivalent using shares, lengths, or scaling.",active
+S1815,SKL_C6PC_CIRCLE,Draw a circle with compass,LO0601,LO_C6PC_COMPASS,C0302,CON_C6PC_COMPASS,easy,Draw a circle from a centre with fixed radius.,active
+S1816,SKL_C6PC_ARC,Draw an arc with fixed radius,LO0601,LO_C6PC_COMPASS,C0302,CON_C6PC_COMPASS,easy,Draw arcs keeping the compass opening fixed.,active
+S1817,SKL_C6PC_FIXED_DIST,Explain fixed-distance from centre,LO0601,LO_C6PC_COMPASS,C0302,CON_C6PC_COMPASS,easy,Explain that every point on the circle is at equal distance from the centre.,active
+S1818,SKL_C6PC_PLAN,Plan a construction sequence,LO0602,LO_C6PC_CONSTRUCT,C0303,CON_C6PC_CONSTRUCT,medium,Decide the order of ruler/compass steps before drawing.,active
+S1819,SKL_C6PC_SEGMENT,Draw a line segment accurately,LO0602,LO_C6PC_CONSTRUCT,C0303,CON_C6PC_CONSTRUCT,medium,Draw and mark line segments with a ruler.,active
+S1820,SKL_C6PC_VERIFY,Verify a construction,LO0602,LO_C6PC_CONSTRUCT,C0303,CON_C6PC_CONSTRUCT,medium,Check equal lengths and right angles after constructing.,active
+S1821,SKL_C6PC_EXPLAIN_STEP,Explain why a construction step works,LO0602,LO_C6PC_CONSTRUCT,C0303,CON_C6PC_CONSTRUCT,medium,Justify each step using fixed distance or perpendicular meaning.,active
+S1822,SKL_C6PC_RECT_PROPS,Identify rectangle properties,LO0603,LO_C6PC_RECT,C0304,CON_C6PC_RECT,easy,Use opposite equal sides and four right angles.,active
+S1823,SKL_C6PC_NAME_RECT,Name and recognize rectangles,LO0603,LO_C6PC_RECT,C0304,CON_C6PC_RECT,easy,Name rectangles and recognize them under different orientations.,active
+S1824,SKL_C6PC_SQUARE_PROPS,Identify square properties,LO0604,LO_C6PC_SQUARE,C0305,CON_C6PC_SQUARE,easy,Use four equal sides and four right angles.,active
+S1825,SKL_C6PC_NAME_SQUARE,Name and recognize squares,LO0604,LO_C6PC_SQUARE,C0305,CON_C6PC_SQUARE,easy,Name squares and recognize them under different orientations.,active
+S1826,SKL_C6PC_ROTATE,Interpret rotation of squares/rectangles,LO0605,LO_C6PC_ROTATION,C0306,CON_C6PC_ROTATION,medium,Show that rotation does not change defining properties.,active
+S1827,SKL_C6PC_ORIENT,Separate orientation from properties,LO0605,LO_C6PC_ROTATION,C0306,CON_C6PC_ROTATION,medium,Classify by properties rather than tilt on the page.,active
+S1828,SKL_C6PC_PERP,Construct a perpendicular,LO0606,LO_C6PC_BUILD,C0307,CON_C6PC_BUILD,medium,Construct a right angle/perpendicular with compass and ruler.,active
+S1829,SKL_C6PC_TRANSFER,Transfer a length with compass,LO0606,LO_C6PC_BUILD,C0307,CON_C6PC_BUILD,medium,Copy a segment length accurately with the compass.,active
+S1830,SKL_C6PC_BUILD_SQUARE,Construct a square,LO0606,LO_C6PC_BUILD,C0307,CON_C6PC_BUILD,medium,Construct a square with equal sides and right angles; verify.,active
+S1831,SKL_C6PC_BUILD_RECT,Construct a rectangle,LO0606,LO_C6PC_BUILD,C0307,CON_C6PC_BUILD,medium,Construct a rectangle with opposite equal sides and right angles; verify.,active
+S1832,SKL_C6PC_PREDICT,Predict from a rectangle exploration,LO0607,LO_C6PC_EXPLORE,C0308,CON_C6PC_EXPLORE,medium,Predict nearest/farthest points or distance patterns before measuring.,active
+S1833,SKL_C6PC_MEASURE,Measure and compare distances,LO0607,LO_C6PC_EXPLORE,C0308,CON_C6PC_EXPLORE,medium,Measure lengths inside rectangles and compare systematically.,active
+S1834,SKL_C6PC_PATTERN,Observe patterns from investigation,LO0607,LO_C6PC_EXPLORE,C0308,CON_C6PC_EXPLORE,medium,Describe patterns found by construct–measure–compare cycles.,active
+S1835,SKL_C6PC_PARTITION,Partition rectangle into squares,LO0608,LO_C6PC_COMPOSITE,C0309,CON_C6PC_COMPOSITE,medium,Divide a rectangle into squares or place a square inside a rectangle.,active
+S1836,SKL_C6PC_NEST,Construct nested/composite figures,LO0608,LO_C6PC_COMPOSITE,C0309,CON_C6PC_COMPOSITE,medium,Build nested squares and artistic composite constructions.,active
+S1837,SKL_C6PC_PLAN_COMP,Plan before composite construction,LO0608,LO_C6PC_COMPOSITE,C0309,CON_C6PC_COMPOSITE,medium,Sketch/plan the sequence before constructing composites.,active
+S1838,SKL_C6PC_DRAW_DIAG,Draw diagonals of squares/rectangles,LO0609,LO_C6PC_DIAGONAL,C0310,CON_C6PC_DIAGONAL,easy,Draw both diagonals of a square or rectangle.,active
+S1839,SKL_C6PC_COMPARE_DIAG,Measure and compare diagonals,LO0609,LO_C6PC_DIAGONAL,C0310,CON_C6PC_DIAGONAL,easy,Measure diagonals and compare them within/across figures.,active
+S1840,SKL_C6SY_RECOGNIZE,Recognize symmetry,LO0610,LO_C6SY_SYMMETRY,C0311,CON_C6SY_SYMMETRY,easy,Spot balance/repetition that suggests symmetry.,active
+S1841,SKL_C6SY_DISTINGUISH,Distinguish symmetric vs asymmetric,LO0610,LO_C6SY_SYMMETRY,C0311,CON_C6SY_SYMMETRY,easy,Classify objects as symmetric or asymmetric with reasons.,active
+S1842,SKL_C6SY_PATTERN,Identify repeating patterns,LO0610,LO_C6SY_SYMMETRY,C0311,CON_C6SY_SYMMETRY,easy,"Notice repeated motifs in nature, art, and design.",active
+S1843,SKL_C6SY_ID_LINE,Identify a line of symmetry,LO0611,LO_C6SY_LINE,C0312,CON_C6SY_LINE,easy,Find a fold/mirror line with exact overlap.,active
+S1844,SKL_C6SY_FOLD,Use folding to test symmetry,LO0611,LO_C6SY_LINE,C0312,CON_C6SY_LINE,easy,Predict and check overlap by mental or physical folding.,active
+S1845,SKL_C6SY_REFLECT,Reflect a figure across a line,LO0612,LO_C6SY_REFLECT,C0313,CON_C6SY_REFLECT,medium,Produce the mirror image across a given axis.,active
+S1846,SKL_C6SY_MAP_POINTS,Map corresponding points,LO0612,LO_C6SY_REFLECT,C0313,CON_C6SY_REFLECT,medium,Match points to their images at equal distance across the mirror line.,active
+S1847,SKL_C6SY_PREDICT_IMAGE,Predict a reflected figure,LO0612,LO_C6SY_REFLECT,C0313,CON_C6SY_REFLECT,medium,Predict the transformed figure before drawing.,active
+S1848,SKL_C6SY_COUNT_LINES,Count lines of symmetry,LO0613,LO_C6SY_MULTI,C0314,CON_C6SY_MULTI,medium,Find all vertical/horizontal/diagonal symmetry lines and count them.,active
+S1849,SKL_C6SY_MULTI_DIR,Identify multi-direction symmetry lines,LO0613,LO_C6SY_MULTI,C0314,CON_C6SY_MULTI,medium,"Distinguish vertical, horizontal, and diagonal symmetry lines.",active
+S1850,SKL_C6SY_COMPARE_SHAPES,Compare symmetry of different shapes,LO0614,LO_C6SY_SHAPE,C0315,CON_C6SY_SHAPE,medium,Compare square vs rectangle (and similar) symmetry structures.,active
+S1851,SKL_C6SY_DIAG_RECT,Test diagonals as symmetry lines,LO0614,LO_C6SY_SHAPE,C0315,CON_C6SY_SHAPE,medium,Explain why a rectangle diagonal is not generally a line of symmetry.,active
+S1852,SKL_C6SY_INK_FOLD,Create fold/ink-blot symmetric designs,LO0615,LO_C6SY_CONSTRUCT,C0316,CON_C6SY_CONSTRUCT,medium,Generate symmetry by folding and ink blot.,active
+S1853,SKL_C6SY_CUT_PUNCH,Create cut/punch-hole symmetric patterns,LO0615,LO_C6SY_CONSTRUCT,C0316,CON_C6SY_CONSTRUCT,medium,Use paper cutting and punch holes to make symmetric designs.,active
+S1854,SKL_C6SY_DECORATE,Design decorative symmetric patterns,LO0615,LO_C6SY_CONSTRUCT,C0316,CON_C6SY_CONSTRUCT,medium,Plan decorative patterns that preserve intended symmetry.,active
+S1855,SKL_C6SY_GRID_COMPLETE,Complete missing halves on grids,LO0616,LO_C6SY_COMPLETE,C0317,CON_C6SY_COMPLETE,medium,Fill grid/dot-grid cells to complete a symmetric figure.,active
+S1856,SKL_C6SY_VERIFY_HALF,Verify a completed reflection,LO0616,LO_C6SY_COMPLETE,C0317,CON_C6SY_COMPLETE,medium,Check correspondence of completed parts across the axis.,active
+S1857,SKL_C6SY_ID_ROTATE,Recognize rotational symmetry,LO0617,LO_C6SY_ROTATE,C0318,CON_C6SY_ROTATE,medium,Decide whether a figure looks the same after a turn.,active
+S1858,SKL_C6SY_CENTRE,Identify centre of rotation,LO0617,LO_C6SY_ROTATE,C0318,CON_C6SY_ROTATE,medium,Locate the fixed point for rotational symmetry.,active
+S1859,SKL_C6SY_MENTAL_ROTATE,Mentally rotate a figure,LO0617,LO_C6SY_ROTATE,C0318,CON_C6SY_ROTATE,medium,Visualise turns about the centre to test overlap.,active
+S1860,SKL_C6SY_ANGLE,Determine angle of rotational symmetry,LO0618,LO_C6SY_ANGLE,C0319,CON_C6SY_ANGLE,medium,Find the smallest turn that maps the figure onto itself.,active
+S1861,SKL_C6SY_ORDER,Determine order of rotational symmetry,LO0618,LO_C6SY_ANGLE,C0319,CON_C6SY_ANGLE,medium,Count how many times the figure maps onto itself in a full turn.,active
+S1862,SKL_C6SY_TURN_TYPES,Identify quarter/half/full turns,LO0618,LO_C6SY_ANGLE,C0319,CON_C6SY_ANGLE,medium,"Relate quarter, half, three-quarter, and full turns to symmetry angles.",active
+S1863,SKL_C6SY_RADIAL_DESIGN,Design radially symmetric figures,LO0619,LO_C6SY_RADIAL,C0320,CON_C6SY_RADIAL,medium,Place equal radial arms about a centre with equal spacing.,active
+S1864,SKL_C6SY_RADIAL_MODIFY,Modify radial designs while keeping symmetry,LO0619,LO_C6SY_RADIAL,C0320,CON_C6SY_RADIAL,medium,Change a radial figure without breaking rotational symmetry.,active
+S1865,SKL_C6INT_ID_ZERO,Identify zero as reference,LO0620,LO_C6INT_ZERO,C0321,CON_C6INT_ZERO,easy,"Recognize 0 as ground/origin, neither + nor −.",active
+S1866,SKL_C6INT_EXPLAIN_REF,Explain the reference point,LO0620,LO_C6INT_ZERO,C0321,CON_C6INT_ZERO,easy,Explain why a reference separates above and below.,active
+S1867,SKL_C6INT_ID_POS,Identify positive numbers,LO0621,LO_C6INT_POS,C0322,CON_C6INT_POS,easy,Identify numbers above zero / upward movements as positive.,active
+S1868,SKL_C6INT_USE_PLUS,Use the positive sign meaningfully,LO0621,LO_C6INT_POS,C0322,CON_C6INT_POS,easy,Attach + to above-reference positions/movements when needed.,active
+S1869,SKL_C6INT_ID_NEG,Identify negative numbers,LO0622,LO_C6INT_NEG,C0323,CON_C6INT_NEG,easy,Identify numbers below zero / downward movements as negative.,active
+S1870,SKL_C6INT_USE_MINUS,Use the negative sign meaningfully,LO0622,LO_C6INT_NEG,C0323,CON_C6INT_NEG,easy,"Interpret − as directed position/movement, not only subtraction syntax.",active
+S1871,SKL_C6INT_RECOGNIZE,Recognize integers,LO0623,LO_C6INT_INTEGERS,C0324,CON_C6INT_INTEGERS,easy,Describe the set of integers including zero and both directions.,active
+S1872,SKL_C6INT_EXTEND,Describe infinite extension both ways,LO0623,LO_C6INT_INTEGERS,C0324,CON_C6INT_INTEGERS,easy,Explain that integers continue endlessly left and right of zero.,active
+S1873,SKL_C6INT_START_MOVE,Apply start + movement = target,LO0624,LO_C6INT_MOVE,C0325,CON_C6INT_MOVE,medium,Compute target position from start and directed movement.,active
+S1874,SKL_C6INT_DIRECTION,Interpret direction of movement,LO0624,LO_C6INT_MOVE,C0325,CON_C6INT_MOVE,medium,Choose up/down or left/right consistent with the sign.,active
+S1875,SKL_C6INT_STORY,Translate story to integer expression,LO0624,LO_C6INT_MOVE,C0325,CON_C6INT_MOVE,medium,Convert floor/lift/mine stories into signed expressions.,active
+S1876,SKL_C6INT_ADD,Add integers via movement,LO0625,LO_C6INT_ADD,C0326,CON_C6INT_ADD,medium,Combine directed movements to find the sum/net position.,active
+S1877,SKL_C6INT_NET,Find net movement,LO0625,LO_C6INT_ADD,C0326,CON_C6INT_ADD,medium,Resolve opposing movements into a single net movement.,active
+S1878,SKL_C6INT_VERIFY_ADD,Verify addition on the number line,LO0625,LO_C6INT_ADD,C0326,CON_C6INT_ADD,medium,Check an integer sum by walking on the number line.,active
+S1879,SKL_C6INT_INVERSE,Find the additive inverse,LO0626,LO_C6INT_INVERSE,C0327,CON_C6INT_INVERSE,medium,State the opposite that returns a number to zero.,active
+S1880,SKL_C6INT_CANCEL,Use cancellation to zero,LO0626,LO_C6INT_INVERSE,C0327,CON_C6INT_INVERSE,medium,Show that a number and its opposite neutralize.,active
+S1881,SKL_C6INT_COMPARE,Compare integers by position,LO0627,LO_C6INT_COMPARE,C0328,CON_C6INT_COMPARE,medium,Decide which integer is greater using floors/number line.,active
+S1882,SKL_C6INT_ORDER,Order integers,LO0627,LO_C6INT_COMPARE,C0328,CON_C6INT_COMPARE,medium,Arrange integers from least to greatest using position.,active
+S1883,SKL_C6INT_SUB,Subtract as missing movement,LO0628,LO_C6INT_SUB,C0329,CON_C6INT_SUB,medium,Compute target − start as the movement needed.,active
+S1884,SKL_C6INT_DIFF,Interpret integer difference,LO0628,LO_C6INT_SUB,C0329,CON_C6INT_SUB,medium,Explain what a difference means as required change of position.,active
+S1885,SKL_C6INT_VERIFY_SUB,Verify subtraction on the number line,LO0628,LO_C6INT_SUB,C0329,CON_C6INT_SUB,medium,Check a difference by walking from start to target.,active
+S1886,SKL_C6INT_PLACE,Place integers on the number line,LO0629,LO_C6INT_NUMLINE,C0330,CON_C6INT_NUMLINE,medium,Locate positive/negative integers and zero correctly.,active
+S1887,SKL_C6INT_WALK,Walk movements on the number line,LO0629,LO_C6INT_NUMLINE,C0330,CON_C6INT_NUMLINE,medium,Model operations as walks left/right from a start.,active
+S1888,SKL_C6INT_UNMARKED,Reason on an unmarked number line,LO0630,LO_C6INT_UNMARKED,C0331,CON_C6INT_UNMARKED,medium,Compare/compute with large integers using relative positions.,active
+S1889,SKL_C6INT_RELATIVE,Use relative positioning,LO0630,LO_C6INT_UNMARKED,C0331,CON_C6INT_UNMARKED,medium,Keep order and relative distance without tick marks.,active
+S1890,SKL_C6INT_TO_ADD,Rewrite subtraction as addition,LO0631,LO_C6INT_CONVERT,C0332,CON_C6INT_CONVERT,hard,Convert a subtraction into an equivalent missing-addend/addition form.,active
+S1891,SKL_C6INT_SUB_NEG,Interpret subtracting a negative,LO0631,LO_C6INT_CONVERT,C0332,CON_C6INT_CONVERT,hard,Explain subtracting a negative as adding the corresponding positive via movement.,active
 S0907,SKL_C8NUM_IDENTIFY,Identify kinds of numbers,LO0366,LO_C8NUM_TYPES,C0167,CON_C8NUM_SENSE,easy,"Classify natural, whole, integer (and related) numbers.",active
 S0908,SKL_C8NUM_ORDER,Order numbers,LO0366,LO_C8NUM_TYPES,C0167,CON_C8NUM_SENSE,easy,Order numbers on the number line / by magnitude.,active
 S0909,SKL_C8NUM_COMPARE,Compare numbers,LO0366,LO_C8NUM_TYPES,C0167,CON_C8NUM_SENSE,easy,Compare two or more numbers correctly.,active
@@ -543,14 +735,194 @@ S1383,SKL_C8DIST_SUBST,Verify by substitution,LO0485,LO_C8DIST_JUSTIFY,C0226,CON
 S1384,SKL_C8DIST_EXPLAIN,Explain algebraic reasoning,LO0485,LO_C8DIST_JUSTIFY,C0226,CON_C8DIST_APPS,hard,Explain transformations clearly.,active
 S1385,SKL_C8DIST_EVAL,Evaluate algebraic methods,LO0485,LO_C8DIST_JUSTIFY,C0226,CON_C8DIST_APPS,hard,Compare alternative algebraic solution paths.,active
 S1386,SKL_C8DIST_COMM,Communicate algebraic reasoning,LO0485,LO_C8DIST_JUSTIFY,C0226,CON_C8DIST_APPS,hard,Use precise algebra vocabulary in explanations.,active
+S1387,SKL_C9CG_PLANE,Identify the Cartesian plane,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,Recognize the coordinate plane as a reference setting for locating objects with ordered pairs.,active
+S1388,SKL_C9CG_AXES,Identify x-axis and y-axis,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,Name the horizontal and vertical axes as directed reference lines through the origin.,active
+S1389,SKL_C9CG_ORIGIN,Locate the origin,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,"Identify the origin as the reference point (0, 0) where the axes meet.",active
+S1390,SKL_C9CG_ORDERED,Represent points as ordered pairs,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,"Write (x, y) as perpendicular distances from the axes (horizontal and vertical displacement from the origin).",active
+S1391,SKL_C9CG_ORIENT,Explain horizontal and vertical axes,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,State which axis is horizontal/vertical and how direction is marked on each.,active
+S1392,SKL_C9CG_ORDER_WHY,Explain why coordinate order matters,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,"Justify that (a, b) and (b, a) generally name different positions.",active
+S1393,SKL_C9CG_TERMS,Use coordinate terminology,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,"Use abscissa, ordinate, origin, axes, and quadrant language correctly.",active
+S1394,SKL_C9CG_COMM_SYS,Communicate about the coordinate system,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,Explain the reference system clearly to another learner.,active
+S1892,SKL_C9CG_REF_FRAME,Describe a coordinate reference frame,LO0632,LO_C9CG_FRAME,C0227,CON_C9CG_PLANE,easy,Explain that location is measured relative to a chosen origin and directed axes.,active
+S1893,SKL_C9CG_PURPOSE,Explain the purpose of coordinates,LO0632,LO_C9CG_FRAME,C0227,CON_C9CG_PLANE,easy,State that coordinates uniquely identify position in the chosen reference system.,active
+S1894,SKL_C9CG_REL_POS,Describe relative position,LO0632,LO_C9CG_FRAME,C0227,CON_C9CG_PLANE,easy,Compare positions using left/right and above/below relative to the origin or another point.,active
+S1895,SKL_C9CG_HISTORY_SOFT,Recall Descartes motivation (soft),LO0632,LO_C9CG_FRAME,C0227,CON_C9CG_PLANE,easy,"Note that Cartesian coordinates link algebra and geometry (historical motivation, not a focus skill).",active
+S2004,SKL_C9CG_SCALE,Choose and read axis scale,LO0660,LO_C9CG_SCALE,C0227,CON_C9CG_PLANE,easy,Use a consistent scale on both axes when plotting/reading coordinates.,active
+S2005,SKL_C9CG_SCALE_INTERP,Interpret positions under a given scale,LO0660,LO_C9CG_SCALE,C0227,CON_C9CG_PLANE,easy,Convert between grid units and real units when a scale is stated (maps/floor plans).,active
+S1395,SKL_C9CG_READ,Read coordinates,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,Read the ordered pair for a plotted point.,active
+S1396,SKL_C9CG_ABSCISSA,Identify abscissa,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,Identify the x-coordinate (abscissa) of a point.,active
+S1397,SKL_C9CG_ORDINATE,Identify ordinate,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,Identify the y-coordinate (ordinate) of a point.,active
+S1398,SKL_C9CG_PLOT,Plot points accurately,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,"Plot (x, y) using correct signs and axis directions.",active
+S1399,SKL_C9CG_FROM_DESC,Coordinates from descriptions,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Convert a verbal location description into an ordered pair.,active
+S1400,SKL_C9CG_INTERP,Interpret coordinates in context,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Explain what a coordinate pair means in a stated situation.,active
+S1401,SKL_C9CG_EQUIV,Identify equivalent point representations,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Recognize when different descriptions name the same plotted point.,active
+S1402,SKL_C9CG_VERIFY_PLOT,Verify plotted points,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Check that a plotted point matches its ordered pair.,active
+S1896,SKL_C9CG_VERB_TO_COORD,Translate verbal description → coordinates,LO0633,LO_C9CG_TRANSLATE,C0228,CON_C9CG_POINTS,easy,Convert a real-world or verbal position into an ordered pair on a grid.,active
+S1897,SKL_C9CG_COORD_TO_VERB,Translate coordinates → verbal location,LO0633,LO_C9CG_TRANSLATE,C0228,CON_C9CG_POINTS,easy,Describe a location in words given its ordered pair (and context).,active
+S1898,SKL_C9CG_GRID_TO_PAIR,Translate grid → ordered pair,LO0633,LO_C9CG_TRANSLATE,C0228,CON_C9CG_POINTS,easy,Read a grid cell or mark as a precise ordered pair.,active
+S1899,SKL_C9CG_PAIR_TO_GEOM,Translate ordered pair → geometric interpretation,LO0633,LO_C9CG_TRANSLATE,C0228,CON_C9CG_POINTS,easy,Interpret an ordered pair as a geometric position/relationship on the plane.,active
+S1403,SKL_C9CG_QUAD_ID,Identify the four quadrants,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,easy,Name QI–QIV and their sign patterns.,active
+S1404,SKL_C9CG_QUAD_POINT,Determine the quadrant of a point,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,easy,Assign a point to the correct quadrant from its signs.,active
+S1405,SKL_C9CG_SIGNS,Analyze coordinate signs,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,easy,"Link (+/−, +/−) sign pairs to quadrant regions.",active
+S1406,SKL_C9CG_POS_INTERP,Interpret coordinate positions,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,easy,Describe where a point lies using signs and quadrant language.,active
+S1407,SKL_C9CG_ON_AXIS,Identify points on axes,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,easy,Recognize points that lie on the x-axis or y-axis.,active
+S1408,SKL_C9CG_ZERO,Use zero coordinates on axes,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,easy,Use x=0 or y=0 to place points on the axes.,active
+S1409,SKL_C9CG_CLASSIFY,Classify point location,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,easy,Classify a point as quadrant vs axis vs origin.,active
+S1410,SKL_C9CG_JUSTIFY_LOC,Justify a coordinate location,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,easy,Give a sign-/zero-based reason for a location claim.,active
+S1900,SKL_C9CG_SAME_X,Identify vertical alignment (same x),LO0634,LO_C9CG_PATTERNS,C0333,CON_C9CG_PATTERN,medium,Recognize that equal x-coordinates mean vertical alignment parallel to the y-axis.,active
+S1901,SKL_C9CG_SAME_Y,Identify horizontal alignment (same y),LO0634,LO_C9CG_PATTERNS,C0333,CON_C9CG_PATTERN,medium,Recognize that equal y-coordinates mean horizontal alignment parallel to the x-axis.,active
+S1902,SKL_C9CG_SIGN_PATTERN,Identify sign patterns,LO0634,LO_C9CG_PATTERNS,C0333,CON_C9CG_PATTERN,medium,Spot recurring sign patterns across a set of plotted points.,active
+S1903,SKL_C9CG_PATTERN_ID,Identify coordinate regularities,LO0634,LO_C9CG_PATTERNS,C0333,CON_C9CG_PATTERN,medium,Describe numerical or geometric regularities visible after plotting.,active
+S1904,SKL_C9CG_MOVE,Predict coordinate after movement,LO0635,LO_C9CG_MOVE_INV,C0333,CON_C9CG_PATTERN,medium,"Update (x, y) after a stated move right/left/up/down by a given amount.",active
+S1905,SKL_C9CG_DISPLACE,Describe horizontal and vertical displacement,LO0635,LO_C9CG_MOVE_INV,C0333,CON_C9CG_PATTERN,medium,Separate a change into horizontal (Δx) and vertical (Δy) displacements.,active
+S1906,SKL_C9CG_INV_H,Use horizontal-move invariant (y unchanged),LO0635,LO_C9CG_MOVE_INV,C0333,CON_C9CG_PATTERN,medium,State and use: moving horizontally changes x but leaves y unchanged.,active
+S1907,SKL_C9CG_INV_V,Use vertical-move invariant (x unchanged),LO0635,LO_C9CG_MOVE_INV,C0333,CON_C9CG_PATTERN,medium,State and use: moving vertically changes y but leaves x unchanged.,active
+S1411,SKL_C9CG_DIST_X,Distance from the x-axis,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,State that perpendicular distance from the x-axis equals |y| (non-negative).,active
+S1412,SKL_C9CG_DIST_Y,Distance from the y-axis,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,State that perpendicular distance from the y-axis equals |x| (non-negative).,active
+S1908,SKL_C9CG_DIST_ABS,Interpret axis distance via absolute value,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,Explain why axis distance uses absolute value and is never negative.,active
+S1413,SKL_C9CG_SHAPE,Identify polygons from plotted points,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,"Recognize triangles, rectangles, and other polygons from a set of plotted points.",active
+S1909,SKL_C9CG_ALIGN_H,Identify horizontal geometric alignment,LO0636,LO_C9CG_GEOM_REL,C0230,CON_C9CG_REASON,medium,Use equal y-values to justify that points/segments are horizontally aligned.,active
+S1910,SKL_C9CG_ALIGN_V,Identify vertical geometric alignment,LO0636,LO_C9CG_GEOM_REL,C0230,CON_C9CG_REASON,medium,Use equal x-values to justify that points/segments are vertically aligned.,active
+S1911,SKL_C9CG_COLLINEAR_SOFT,Recognize informal collinearity,LO0636,LO_C9CG_GEOM_REL,C0230,CON_C9CG_REASON,medium,"Notice when three plotted points appear to lie on one straight line (informal, not vector tests).",active
+S1912,SKL_C9CG_SYM_COORD,Recognize symmetry through coordinates,LO0636,LO_C9CG_GEOM_REL,C0230,CON_C9CG_REASON,medium,Spot reflective/sign-based symmetries; deepen with explicit axis reflections under CON_C9CG_TRANSFORM.,active
+S2006,SKL_C9CG_DELTA_X,Find horizontal difference between points,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Compute |x₂−x₁| as the horizontal leg between two points.,active
+S2007,SKL_C9CG_DELTA_Y,Find vertical difference between points,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Compute |y₂−y₁| as the vertical leg between two points.,active
+S2008,SKL_C9CG_RT_SETUP,Form a right triangle between two points,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Draw horizontal and vertical legs connecting two points to make a right triangle.,active
+S2009,SKL_C9CG_PYTHAG,Apply Baudhāyana–Pythagoras for coordinate distance,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Use a²+b²=c² (Baudhāyana–Pythagoras) with Δx and Δy to find the segment length.,active
+S2010,SKL_C9CG_DIST_FORMULA,Apply the distance formula,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Use √[(x₂−x₁)²+(y₂−y₁)²] to compute distance between two points.,active
+S2011,SKL_C9CG_DIST_VERIFY,Verify a computed distance,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Check distance results by re-computing Δx/Δy or comparing to a diagram.,active
+S2012,SKL_C9CG_DIST_COMPARE,Compare lengths using coordinates,LO0661,LO_C9CG_DIST_POINTS,C0343,CON_C9CG_MEASURE,medium,Compare two segment lengths computed from coordinates.,active
+S2013,SKL_C9CG_DIST_EXPLAIN,Explain distance via horizontal and vertical legs,LO0662,LO_C9CG_DIST_DERIVE,C0343,CON_C9CG_MEASURE,medium,Justify why distance combines Δx and Δy through a right triangle on the plane.,active
+S2014,SKL_C9CG_HYP_ID,Identify the hypotenuse in a coordinate right triangle,LO0662,LO_C9CG_DIST_DERIVE,C0343,CON_C9CG_MEASURE,medium,Recognize the segment joining two points as the hypotenuse of the Δx–Δy right triangle.,active
+S2015,SKL_C9CG_DIST_GEOM_TO_FORMULA,Connect geometric derivation to the distance formula,LO0662,LO_C9CG_DIST_DERIVE,C0343,CON_C9CG_MEASURE,medium,See the distance formula as the Pythagorean relation written in coordinates.,active
+S2016,SKL_C9CG_REFLECT_X,Reflect a point in the x-axis,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,"Map (x, y) → (x, −y) for reflection in the x-axis.",active
+S2017,SKL_C9CG_REFLECT_Y,Reflect a point in the y-axis,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,"Map (x, y) → (−x, y) for reflection in the y-axis.",active
+S2018,SKL_C9CG_SIGN_REFLECT,Track sign changes under axis reflection,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,Explain which coordinate’s sign flips under each axis reflection.,active
+S2019,SKL_C9CG_DIST_PRESERVE,Observe distance preservation under reflection,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,Check that distances between points are unchanged after axis reflections.,active
+S2020,SKL_C9CG_REFLECT_FIG,Reflect a simple figure across an axis,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,Reflect polygons/segments by reflecting vertices and reconnecting.,active
+S2021,SKL_C9CG_SYMMETRY_AXIS,Relate axis reflections to symmetry,LO0663,LO_C9CG_REFLECT,C0344,CON_C9CG_TRANSFORM,medium,Connect reflection images to symmetry across the coordinate axes.,active
+S1913,SKL_C9CG_AS_GEOM,Treat coordinates as a geometry tool,LO0637,LO_C9CG_AS_GEOMETRY,C0334,CON_C9CG_GEOM,medium,"Explain that coordinates let us study geometric location, shape, and distance with numbers.",active
+S1914,SKL_C9CG_MIDPOINT_SOFT,Use introductory midpoint idea,LO0637,LO_C9CG_AS_GEOMETRY,C0334,CON_C9CG_GEOM,medium,Find midpoints of segments using coordinate averages (horizontal/vertical first; soft general midpoint).,active
+S1414,SKL_C9CG_RELATE,Analyze relationships between points,LO0637,LO_C9CG_AS_GEOMETRY,C0334,CON_C9CG_GEOM,medium,Describe geometric relationships among several plotted points using coordinates.,active
+S1418,SKL_C9CG_EXPLAIN,Explain coordinate geometry reasoning,LO0637,LO_C9CG_AS_GEOMETRY,C0334,CON_C9CG_GEOM,medium,Give a coherent geometric argument that uses coordinates as evidence.,active
+S1915,SKL_C9CG_CONTEXT,Interpret coordinate context,LO0638,LO_C9CG_INQUIRY,C0334,CON_C9CG_GEOM,medium,"Read maps, city grids, game boards, treasure maps, navigation, or floor plans as coordinate situations.",active
+S1916,SKL_C9CG_INQUIRE,Follow the coordinate inquiry cycle,LO0638,LO_C9CG_INQUIRY,C0334,CON_C9CG_GEOM,medium,Observe → locate → represent → compare → reason → generalize on a coordinate task.,active
+S1917,SKL_C9CG_GENERALIZE,Generalize coordinate relationships,LO0638,LO_C9CG_INQUIRY,C0334,CON_C9CG_GEOM,medium,State a general rule from several coordinate examples (e.g. same-x ⇒ vertical line).,active
+S1417,SKL_C9CG_VERIFY,Verify coordinate placement and claims,LO0638,LO_C9CG_INQUIRY,C0334,CON_C9CG_GEOM,medium,"Check plots, movements, distances, and geometric claims against the coordinates.",active
+S2022,SKL_C9CG_MIDPOINT_GEN,Find midpoint of a general segment (soft),LO0664,LO_C9CG_EXPLORE,C0334,CON_C9CG_GEOM,medium,"Use ((x₁+x₂)/2, (y₁+y₂)/2) as an introductory midpoint for any segment.",active
+S2023,SKL_C9CG_CIRCLE_SOFT,Explore a circle from coordinates (soft),LO0664,LO_C9CG_EXPLORE,C0334,CON_C9CG_GEOM,medium,Investigate points at equal distance from a centre using coordinate distance (intro circle idea).,active
+S2024,SKL_C9CG_CONSTRUCT,Construct figures from coordinates,LO0664,LO_C9CG_EXPLORE,C0334,CON_C9CG_GEOM,medium,Plot given vertices and form geometric figures on the plane.,active
+S2025,SKL_C9CG_VERIFY_GEOM,Verify geometric relationships with coordinates,LO0664,LO_C9CG_EXPLORE,C0334,CON_C9CG_GEOM,medium,Use distances/alignments/reflections to verify claims about figures.,active
+S1419,SKL_C9POLY_DEFINE,Define a linear polynomial,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,State what makes an expression a linear polynomial (degree 1).,active
+S1420,SKL_C9POLY_RECOG,Recognize a linear polynomial,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,Identify linear polynomials among mixed expressions.,active
+S1421,SKL_C9POLY_VS_OTHER,Distinguish from non-linear expressions,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,Reject expressions that are not degree-1 polynomials.,active
+S1918,SKL_C9POLY_WHY_LINEAR,Explain why a polynomial is linear,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,Justify linearity from highest power / degree (not merely “has an x”).,active
+S1423,SKL_C9POLY_VAR,Identify the variable,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Name the variable letter in a linear polynomial.,active
+S1424,SKL_C9POLY_COEF,Identify coefficients,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Identify numerical coefficients of variable terms.,active
+S1425,SKL_C9POLY_CONST,Identify the constant term,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Identify the constant term and its role in the expression.,active
+S1426,SKL_C9POLY_DEGREE,Determine the degree,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Find the highest power (degree 0/1/2/3…) and use it to classify the polynomial.,active
+S1919,SKL_C9POLY_LIKE,Distinguish like vs unlike terms,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Separate like and unlike terms when reading polynomial structure.,active
+S1422,SKL_C9POLY_STRUCTURE,Explain algebraic structure,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Describe the anatomy of ax+b (or similar) as structured parts.,active
+S2094,SKL_C9POLY_TERM,Identify terms in an algebraic expression,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Name individual terms in a linear (or one-variable) expression and relate them to expression structure.,active
+S2095,SKL_C9POLY_NOTATION,Use algebraic notation correctly,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,"Write and read algebraic notation for variables, coefficients, constants, and products (e.g. 3x vs 3·x).",active
+S2096,SKL_C9POLY_SIMPLIFY,Simplify a linear algebraic expression,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Combine like terms and rewrite a linear expression in a simpler equivalent form (toward ax+b).,active
+S2026,SKL_C9POLY_ONE_VAR,Recognize a one-variable polynomial,LO0665,LO_C9POLY_CLASSIFY,C0231,CON_C9POLY_LINEAR,easy,Confirm the expression uses a single variable and its powers.,active
+S2027,SKL_C9POLY_STD_FORM,Write a linear polynomial in standard form ax+b,LO0665,LO_C9POLY_CLASSIFY,C0231,CON_C9POLY_LINEAR,easy,Rearrange a degree-1 one-variable polynomial into ax+b (a≠0).,active
+S2028,SKL_C9POLY_CLASS_CONST,Identify a constant polynomial,LO0665,LO_C9POLY_CLASSIFY,C0231,CON_C9POLY_LINEAR,easy,Recognize degree 0 (constant) polynomials.,active
+S2029,SKL_C9POLY_CLASS_QUAD,Identify a quadratic polynomial,LO0665,LO_C9POLY_CLASSIFY,C0231,CON_C9POLY_LINEAR,easy,Recognize degree 2 polynomials and contrast with linear.,active
+S2030,SKL_C9POLY_CLASS_CUBIC,Identify a cubic polynomial,LO0665,LO_C9POLY_CLASSIFY,C0231,CON_C9POLY_LINEAR,easy,Recognize degree 3 polynomials and contrast with linear.,active
+S1920,SKL_C9POLY_VAR_UNKNOWN,Interpret variable as unknown,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,Treat the letter as an unknown to solve for when finding zeros.,active
+S1921,SKL_C9POLY_VAR_CHANGE,Interpret variable as changing quantity,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,Treat the letter as a quantity that can take many values.,active
+S1922,SKL_C9POLY_VAR_PLACE,Interpret variable as placeholder,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,Use the letter as a slot for substitution / evaluation.,active
+S1923,SKL_C9POLY_VAR_GEN,Interpret variable as generalized number,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,See the letter as standing for a whole class of numbers in a rule.,active
+S2097,SKL_C9POLY_INDEP,Identify the independent quantity,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,Name which quantity is treated as independent (input) when a linear rule relates two changing quantities.,active
+S2098,SKL_C9POLY_SUBST,Substitute a value for a variable,LO0639,LO_C9POLY_VARROLE,C0335,CON_C9POLY_VARROLE,medium,Replace a variable with a given number and prepare the expression for evaluation (variable-as-placeholder).,active
+S1924,SKL_C9POLY_DEP,Identify dependent and independent quantities,LO0640,LO_C9POLY_RELATION,C0336,CON_C9POLY_RELATION,medium,Name which quantity depends on which in a linear situation.,active
+S1925,SKL_C9POLY_RATE,Recognize constant rate of change,LO0640,LO_C9POLY_RELATION,C0336,CON_C9POLY_RELATION,medium,Notice that equal input steps produce equal output steps for a linear rule.,active
+S1926,SKL_C9POLY_RULE,State the relationship rule,LO0640,LO_C9POLY_RELATION,C0336,CON_C9POLY_RELATION,medium,Express how two quantities change together in words or symbols.,active
+S1927,SKL_C9POLY_COMPARE_REL,Compare linear relationships,LO0640,LO_C9POLY_RELATION,C0336,CON_C9POLY_RELATION,medium,Compare two linear rules (rates/starting values) informally.,active
+S1928,SKL_C9POLY_IO,Use input→output thinking,LO0641,LO_C9POLY_FUNCTION,C0336,CON_C9POLY_RELATION,medium,Predict an output from an input using the linear rule.,active
+S1929,SKL_C9POLY_MACHINE,Use machine/mapping view of a rule,LO0641,LO_C9POLY_FUNCTION,C0336,CON_C9POLY_RELATION,medium,Describe the polynomial as a machine that maps inputs to outputs.,active
+S1930,SKL_C9POLY_DEPEND,Explain dependence between quantities,LO0641,LO_C9POLY_FUNCTION,C0336,CON_C9POLY_RELATION,medium,Explain how changing the independent quantity affects the dependent one.,active
+S1931,SKL_C9POLY_PREDICT,Predict outputs from a linear rule,LO0641,LO_C9POLY_FUNCTION,C0336,CON_C9POLY_RELATION,medium,Compute or reason to a new output without rebuilding the whole table.,active
+S2031,SKL_C9POLY_YAXB_WRITE,Write a relationship as y = ax + b,LO0666,LO_C9POLY_YAXB,C0336,CON_C9POLY_RELATION,medium,Express a two-variable linear relationship in the form y=ax+b.,active
+S2032,SKL_C9POLY_INTERPRET_A,Interpret a as constant rate of change,LO0666,LO_C9POLY_YAXB,C0336,CON_C9POLY_RELATION,medium,Explain a as the equal change in y per unit change in x.,active
+S2033,SKL_C9POLY_INTERPRET_B,Interpret b as fixed starting value / intercept,LO0666,LO_C9POLY_YAXB,C0336,CON_C9POLY_RELATION,medium,Explain b as the value when x=0 (fixed term / intercept).,active
+S2034,SKL_C9POLY_TWO_VAR,Relate two variables linearly,LO0666,LO_C9POLY_YAXB,C0336,CON_C9POLY_RELATION,medium,Identify which variable is independent/dependent in y=ax+b.,active
+S2035,SKL_C9POLY_GROWTH,Model linear growth,LO0667,LO_C9POLY_GROWTH_DECAY,C0336,CON_C9POLY_RELATION,medium,Model a quantity increasing by a constant amount over equal intervals.,active
+S2036,SKL_C9POLY_DECAY,Model linear decay,LO0667,LO_C9POLY_GROWTH_DECAY,C0336,CON_C9POLY_RELATION,medium,Model a quantity decreasing by a constant amount over equal intervals.,active
+S2037,SKL_C9POLY_GROWTH_VS_DECAY,Distinguish linear growth from decay,LO0667,LO_C9POLY_GROWTH_DECAY,C0336,CON_C9POLY_RELATION,medium,Use the sign of the rate to tell growth (+) from decay (−).,active
+S2038,SKL_C9POLY_TIME_MODEL,Model time-based linear change,LO0667,LO_C9POLY_GROWTH_DECAY,C0336,CON_C9POLY_RELATION,medium,"Build linear models for cost, population, water level, depreciation, and similar time contexts.",active
+S1932,SKL_C9POLY_OBS_PAT,Observe a growing pattern,LO0642,LO_C9POLY_PATTERN,C0337,CON_C9POLY_PATTERN,medium,Notice regularity in a numerical or pictorial growing pattern.,active
+S1933,SKL_C9POLY_CONST_DIFF,Identify constant difference,LO0642,LO_C9POLY_PATTERN,C0337,CON_C9POLY_PATTERN,medium,Find the constant difference between successive terms/values.,active
+S1934,SKL_C9POLY_PRED_PAT,Predict the next term from a pattern,LO0642,LO_C9POLY_PATTERN,C0337,CON_C9POLY_PATTERN,medium,Extend a pattern one or more steps before writing algebra.,active
+S1935,SKL_C9POLY_GEN_RULE,Generalise a pattern to an expression,LO0642,LO_C9POLY_PATTERN,C0337,CON_C9POLY_PATTERN,medium,Write an explicit algebraic / nth-term rule that fits the observed linear pattern.,active
+S2039,SKL_C9POLY_NTH,Write the nth-term rule of a linear pattern,LO0668,LO_C9POLY_NTH,C0337,CON_C9POLY_PATTERN,medium,Express the general term as a linear expression in n.,active
+S2040,SKL_C9POLY_NTH_USE,Use an nth-term rule to find a term,LO0668,LO_C9POLY_NTH,C0337,CON_C9POLY_PATTERN,medium,Substitute n to find a specific term or future value.,active
+S2041,SKL_C9POLY_NTH_FROM_DIFF,Build nth term from constant difference,LO0668,LO_C9POLY_NTH,C0337,CON_C9POLY_PATTERN,medium,Use the common difference and a starting term to form an+b.,active
+S1936,SKL_C9POLY_SIT_EXPR,Translate situation → expression,LO0643,LO_C9POLY_TRANSLATE,C0338,CON_C9POLY_REPR,medium,Write a linear expression from a real-life situation.,active
+S1937,SKL_C9POLY_TABLE_EXPR,Translate table → expression,LO0643,LO_C9POLY_TRANSLATE,C0338,CON_C9POLY_REPR,medium,Derive a linear expression from a table of values.,active
+S1938,SKL_C9POLY_EXPR_TABLE,Translate expression → table,LO0643,LO_C9POLY_TRANSLATE,C0338,CON_C9POLY_REPR,medium,Build a table of values from a linear expression.,active
+S1939,SKL_C9POLY_EXPR_GRAPH,Translate expression → graph,LO0643,LO_C9POLY_TRANSLATE,C0338,CON_C9POLY_REPR,medium,Plot points from a linear expression to form its graph.,active
+S1940,SKL_C9POLY_GRAPH_EXPR,Translate graph → expression (informal),LO0643,LO_C9POLY_TRANSLATE,C0338,CON_C9POLY_REPR,medium,"Propose a linear expression that fits a graphed relationship (informal, no formal slope formula).",active
+S1941,SKL_C9POLY_WORDS_ALG,Translate words → algebra,LO0644,LO_C9POLY_CONSTRUCT,C0338,CON_C9POLY_REPR,medium,Convert a verbal rule into an algebraic expression.,active
+S1942,SKL_C9POLY_BUILD_SIT,Construct expression from a situation,LO0644,LO_C9POLY_CONSTRUCT,C0338,CON_C9POLY_REPR,medium,Model age/money/distance/shape/measurement contexts with linear algebra.,active
+S1943,SKL_C9POLY_EXPLAIN_FIT,Explain why an expression represents a situation,LO0644,LO_C9POLY_CONSTRUCT,C0338,CON_C9POLY_REPR,medium,Justify each part of an expression against the context.,active
+S1944,SKL_C9POLY_READ_GRAPH,Read values from a linear graph,LO0645,LO_C9POLY_GRAPH_INTERP,C0339,CON_C9POLY_GRAPH,medium,Read input/output pairs from a plotted linear graph.,active
+S1945,SKL_C9POLY_INC_GRAPH,Interpret increasing linear relationships,LO0645,LO_C9POLY_GRAPH_INTERP,C0339,CON_C9POLY_GRAPH,medium,Describe increasing (growth) behaviour of a straight-line graph as input increases.,active
+S1946,SKL_C9POLY_RATE_GRAPH,Interpret constant rate on a graph (informal),LO0645,LO_C9POLY_GRAPH_INTERP,C0339,CON_C9POLY_GRAPH,medium,Link equal steps along the graph to constant rate (informal — not formal slope).,active
+S1947,SKL_C9POLY_COMPARE_GRAPH,Compare linear graphs visually,LO0645,LO_C9POLY_GRAPH_INTERP,C0339,CON_C9POLY_GRAPH,medium,Compare steepness/starting height of two linear graphs informally.,active
+S2042,SKL_C9POLY_ORDERED_PAIRS,Generate ordered pairs from a linear rule,LO0669,LO_C9POLY_STRAIGHT,C0339,CON_C9POLY_GRAPH,medium,"Build a table of (x, y) values from y=ax+b or a linear polynomial.",active
+S2043,SKL_C9POLY_PLOT_LINE,Plot points and draw the straight line,LO0669,LO_C9POLY_STRAIGHT,C0339,CON_C9POLY_GRAPH,medium,Plot ordered pairs and recognize/draw the straight-line graph.,active
+S2044,SKL_C9POLY_VERIFY_ON_GRAPH,Verify whether a point lies on the line,LO0669,LO_C9POLY_STRAIGHT,C0339,CON_C9POLY_GRAPH,medium,Check if an ordered pair satisfies the linear rule / lies on the graph.,active
+S2045,SKL_C9POLY_STRAIGHT_IDEA,State that a linear relationship graphs as a straight line,LO0669,LO_C9POLY_STRAIGHT,C0339,CON_C9POLY_GRAPH,medium,Articulate that every linear y=ax+b relationship appears as a straight line.,active
+S1427,SKL_C9POLY_ZERO_DEF,Define the zero of a polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,State that a zero makes p(x)=0.,active
+S1428,SKL_C9POLY_EVAL,Evaluate a polynomial by substitution,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Substitute a value into a linear polynomial correctly.,active
+S1429,SKL_C9POLY_SOLVE,Solve p(x)=0 for a linear polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Solve the related linear equation to find the zero.,active
+S1430,SKL_C9POLY_FIND,Find the zero of a linear polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Obtain the zero using evaluation/solving strategies.,active
+S1431,SKL_C9POLY_CHECK,Verify whether a value is a zero,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Test a candidate zero by substitution.,active
+S1432,SKL_C9POLY_VERIFY,Verify by substituting back,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Confirm the found zero satisfies p(x)=0.,active
+S1433,SKL_C9POLY_RELATE,Relate zero to the linear equation,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Connect the zero to solving ax+b=0.,active
+S1434,SKL_C9POLY_EXPLAIN,Explain why a value is a zero,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Give a clear reason that a value makes the polynomial zero.,active
+S2046,SKL_C9POLY_FORM_EQ,Form a linear equation from a polynomial/situation,LO0670,LO_C9POLY_EQ,C0232,CON_C9POLY_ZERO,medium,Write p(x)=k (or ax+b=c) from a word problem or condition.,active
+S2047,SKL_C9POLY_SOLVE_EQ,Solve a linear equation ax+b=c,LO0670,LO_C9POLY_EQ,C0232,CON_C9POLY_ZERO,medium,Solve for the unknown and obtain the solution value.,active
+S2048,SKL_C9POLY_VERIFY_EQ,Verify a linear-equation solution,LO0670,LO_C9POLY_EQ,C0232,CON_C9POLY_ZERO,medium,Substitute the solution back into the equation/context.,active
+S2049,SKL_C9POLY_EQ_FROM_POLY,Connect p(x)=k to solving a linear equation,LO0670,LO_C9POLY_EQ,C0232,CON_C9POLY_ZERO,medium,See equating a linear polynomial to a constant as forming a linear equation.,active
+S2099,SKL_C9POLY_WORD_EQ,Translate a word problem into a linear equation,LO0670,LO_C9POLY_EQ,C0232,CON_C9POLY_ZERO,medium,"From a verbal modelling situation, write p(x)=k (or ax+b=k) before solving.",active
+S2050,SKL_C9NS_COUNT_ORIGIN,Explain origin of counting,LO0671,LO_C9NS_COUNT_HIST,C0345,CON_C9NS_EVOLVE,easy,Describe counting via one-to-one correspondence with objects.,active
+S2051,SKL_C9NS_HIST_ARTIFACT,Interpret historical numeration artifacts,LO0671,LO_C9NS_COUNT_HIST,C0345,CON_C9NS_EVOLVE,easy,"Interpret early counting records (Lebombo Bone, Ishango Bone, tallies) as precursors to modern numeration.",active
+S2052,SKL_C9NS_PLACE_VALUE,Explain place value and Indian numerals,LO0671,LO_C9NS_COUNT_HIST,C0345,CON_C9NS_EVOLVE,easy,Explain decimal place value and the role of the Indian numeral system.,active
+S2053,SKL_C9NS_HIST_CONNECT,Connect history with modern numbers,LO0671,LO_C9NS_COUNT_HIST,C0345,CON_C9NS_EVOLVE,easy,"Link historical needs (counting, trade, measurement) to extensions of the number system.",active
+S2054,SKL_C9NS_ZERO_PLACE,Explain zero as placeholder,LO0672,LO_C9NS_ZERO,C0346,CON_C9NS_ZERO,easy,Explain how zero marks an empty place in decimal notation.,active
+S2055,SKL_C9NS_ZERO_NUMBER,Recognize zero as a number,LO0672,LO_C9NS_ZERO,C0346,CON_C9NS_ZERO,easy,Treat zero as a mathematical object in the number system (whole/integer).,active
+S2056,SKL_C9NS_ZERO_IDENTITY,Identify zero as additive identity,LO0672,LO_C9NS_ZERO,C0346,CON_C9NS_ZERO,easy,State and use a + 0 = a for integers/rationals.,active
+S2057,SKL_C9NS_ZERO_RULES,Apply arithmetic rules with zero,LO0672,LO_C9NS_ZERO,C0346,CON_C9NS_ZERO,easy,Apply school-level rules for operations involving zero (including caution with division).,active
+S2100,SKL_C9NS_BRAHMA,Apply Brahmagupta-style arithmetic laws,LO0672,LO_C9NS_ZERO,C0346,CON_C9NS_ZERO,easy,Connect zero and signed arithmetic rules to Brahmagupta’s school-level definitions (identity and sign laws).,active
+S2058,SKL_C9NS_ID_INT,Identify integers,LO0673,LO_C9NS_INT_CLASS,C0347,CON_C9NS_INTEGER,easy,"Classify positive integers, negative integers, and zero.",active
+S2059,SKL_C9NS_ADD_INV,Identify additive inverse,LO0673,LO_C9NS_INT_CLASS,C0347,CON_C9NS_INTEGER,easy,Name the additive inverse of an integer and verify sum zero.,active
+S2060,SKL_C9NS_INT_NLINE,Represent integers on the number line,LO0673,LO_C9NS_INT_CLASS,C0347,CON_C9NS_INTEGER,easy,Locate positive/negative integers relative to the origin.,active
+S2061,SKL_C9NS_INT_OPS,Perform integer operations,LO0674,LO_C9NS_INT_OPS,C0347,CON_C9NS_INTEGER,easy,"Add, subtract, multiply, and divide integers.",active
+S2062,SKL_C9NS_SIGN_RULES,Apply integer sign rules,LO0674,LO_C9NS_INT_OPS,C0347,CON_C9NS_INTEGER,easy,Apply sign rules for products/quotients and directed sums.,active
 S1435,SKL_C9NS_ID_TYPES,Identify number types,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Name natural/whole/integer/rational/irrational/real as appropriate.,active
 S1436,SKL_C9NS_DISTINGUISH,Distinguish rational vs irrational,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Tell rationals from irrationals in mixed lists.,active
-S1437,SKL_C9NS_REAL,Recognize real numbers,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Treat rationals ∪ irrationals as reals.,active
+S1437,SKL_C9NS_REAL,Recognize real numbers,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Recognize real numbers; deepen unity of Q and irrationals under CON_C9NS_REAL.,active
 S1438,SKL_C9NS_MIXED,Classify mixed examples,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Classify diverse numerical examples correctly.,active
+S2101,SKL_C9NS_ID_NATURAL,Identify natural numbers,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Recognize natural (counting) numbers and explain their origin in one-to-one counting.,active
+S2102,SKL_C9NS_ID_WHOLE,Identify whole numbers,LO0498,LO_C9NS_CLASSIFY,C0233,CON_C9NS_CLASS,easy,Recognize whole numbers as natural numbers together with zero; distinguish ℕ and whole numbers.,active
 S1439,SKL_C9NS_EXPLAIN_CLASS,Explain a classification,LO0499,LO_C9NS_JUSTIFY_CLASS,C0233,CON_C9NS_CLASS,easy,Explain why a number is rational or irrational.,active
 S1440,SKL_C9NS_VERIFY_CLASS,Verify a classification,LO0499,LO_C9NS_JUSTIFY_CLASS,C0233,CON_C9NS_CLASS,easy,Check a claimed type against the definition.,active
 S1441,SKL_C9NS_DEF_PQ,Apply the p/q definition,LO0499,LO_C9NS_JUSTIFY_CLASS,C0233,CON_C9NS_CLASS,easy,Use p/q with q≠0 to decide rationality.,active
 S1442,SKL_C9NS_COMM_CLASS,Communicate classification reasoning,LO0499,LO_C9NS_JUSTIFY_CLASS,C0233,CON_C9NS_CLASS,easy,Use precise number-system vocabulary.,active
+S1948,SKL_C9NS_REAL_UNIFY,Unify rationals and irrationals as reals,LO0646,LO_C9NS_REAL_SYSTEM,C0340,CON_C9NS_REAL,medium,State that every real number is either rational or irrational (exclusive partition).,active
+S1949,SKL_C9NS_SUBSETS,Describe subset relationships among number sets,LO0646,LO_C9NS_REAL_SYSTEM,C0340,CON_C9NS_REAL,medium,Relate N ⊂ W ⊂ Z ⊂ Q ⊂ R and irrationals as R\Q.,active
+S1950,SKL_C9NS_NLINE_COMPLETE,Explain number-line completeness for reals,LO0646,LO_C9NS_REAL_SYSTEM,C0340,CON_C9NS_REAL,medium,Explain why every real occupies a unique position on the number line.,active
+S1951,SKL_C9NS_POINT_REAL,Connect points on the line to real numbers,LO0646,LO_C9NS_REAL_SYSTEM,C0340,CON_C9NS_REAL,medium,Argue that each point corresponds to exactly one real number.,active
+S1952,SKL_C9NS_DENSITY_Q,Reason about density of rationals,LO0647,LO_C9NS_DENSITY,C0340,CON_C9NS_REAL,medium,Explain that between two rationals another rational exists.,active
+S1953,SKL_C9NS_DENSITY_IRR,Reason about density involving irrationals,LO0647,LO_C9NS_DENSITY,C0340,CON_C9NS_REAL,medium,Explain density ideas between irrationals and between rational and irrational.,active
+S1954,SKL_C9NS_DENSITY_INF,Explain infinitely many numbers between,LO0647,LO_C9NS_DENSITY,C0340,CON_C9NS_REAL,medium,State that infinitely many reals lie between two distinct reals.,active
+S1955,SKL_C9NS_DENSITY_NLINE,Use the number line to illustrate density,LO0647,LO_C9NS_DENSITY,C0340,CON_C9NS_REAL,medium,Show density ideas by placing numbers between marks on the line.,active
+S2063,SKL_C9NS_DENSITY_AVG,Find a rational by averaging,LO0675,LO_C9NS_DENSITY_METHOD,C0340,CON_C9NS_REAL,medium,Produce (p+q)/2 as a rational strictly between two distinct rationals.,active
+S2064,SKL_C9NS_NO_SUCCESSOR,Explain no immediate successor in ℚ,LO0675,LO_C9NS_DENSITY_METHOD,C0340,CON_C9NS_REAL,medium,Argue that rationals have no next number after a given rational.,active
 S1443,SKL_C9NS_ID_RAT,Identify rational numbers,LO0500,LO_C9NS_RAT_ID,C0234,CON_C9NS_RATIONAL,medium,Recognize rationals including negatives and decimals.,active
 S1444,SKL_C9NS_PROPS,Use properties of rationals,LO0500,LO_C9NS_RAT_ID,C0234,CON_C9NS_RATIONAL,medium,Apply closure/commutative/associative/distributive properties at school level.,active
 S1445,SKL_C9NS_COMPARE,Compare rational numbers,LO0500,LO_C9NS_RAT_ID,C0234,CON_C9NS_RATIONAL,medium,Order rationals including negatives.,active
@@ -559,46 +931,100 @@ S1447,SKL_C9NS_OPS,Perform rational arithmetic,LO0501,LO_C9NS_RAT_OPS,C0234,CON_
 S1448,SKL_C9NS_SIMP_FRAC,Simplify rational numbers,LO0501,LO_C9NS_RAT_OPS,C0234,CON_C9NS_RATIONAL,medium,Reduce fractions to simplest form.,active
 S1449,SKL_C9NS_CONVERT_RAT,Convert rational forms,LO0501,LO_C9NS_RAT_OPS,C0234,CON_C9NS_RATIONAL,medium,Move between fraction and decimal forms.,active
 S1450,SKL_C9NS_SIGNS_RAT,Handle signs with rationals,LO0501,LO_C9NS_RAT_OPS,C0234,CON_C9NS_RATIONAL,medium,Apply sign rules correctly in operations.,active
-S1451,SKL_C9NS_ID_IRR,Identify irrational numbers,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,hard,Recognize non-terminating non-recurring cases and classic irrationals.,active
-S1452,SKL_C9NS_SIMP_ROOT,Simplify square roots,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,hard,Simplify radicals using perfect-square factors.,active
-S1453,SKL_C9NS_EST_ROOT,Estimate square roots,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,hard,Approximate irrational roots between integers.,active
-S1454,SKL_C9NS_COMPARE_ROOT,Compare roots and irrationals,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,hard,Compare magnitudes of roots/irrationals.,active
-S1455,SKL_C9NS_ASSUME,Set up a contradiction assumption,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,hard,Assume the opposite claim correctly to start a proof.,active
-S1456,SKL_C9NS_DERIVE,Derive a contradiction,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,hard,Carry algebraic steps to an impossibility.,active
-S1457,SKL_C9NS_CONCLUDE,Conclude from contradiction,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,hard,State the theorem after reaching contradiction.,active
-S1458,SKL_C9NS_JUSTIFY_IRR,Justify irrationality,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,hard,Explain why a given number is irrational.,active
+S2103,SKL_C9NS_EQUAL_Q,Decide equality of two rationals,LO0501,LO_C9NS_RAT_OPS,C0234,CON_C9NS_RATIONAL,medium,Test whether two rationals are equal using cross-multiplication or equivalent forms.,active
+S2065,SKL_C9NS_FRAC_PART,Interpret fraction as part–whole,LO0676,LO_C9NS_FRAC_PART,C0234,CON_C9NS_RATIONAL,medium,Explain numerator/denominator via part–whole or division.,active
+S2104,SKL_C9NS_SIGNED_FRAC,Interpret signed and negative fractions,LO0676,LO_C9NS_FRAC_PART,C0234,CON_C9NS_RATIONAL,medium,Locate and interpret negative/signed fractions as part–whole or division with direction on the number line.,active
+S2066,SKL_C9NS_COPRIME_FORM,Write rationals in co-prime form,LO0677,LO_C9NS_COPRIME,C0234,CON_C9NS_RATIONAL,medium,"Reduce p/q so gcd(|p|,|q|)=1 with q≠0.",active
+S2067,SKL_C9NS_CLOSURE_Q,Verify closure on rationals,LO0678,LO_C9NS_PROP_DETAIL,C0234,CON_C9NS_RATIONAL,medium,Check whether sums/products of rationals remain rational.,active
+S2068,SKL_C9NS_IDENTITY_Q,Identify identity elements on rationals,LO0678,LO_C9NS_PROP_DETAIL,C0234,CON_C9NS_RATIONAL,medium,Identify 0 (additive) and 1 (multiplicative) identities on ℚ.,active
+S2069,SKL_C9NS_INVERSE_Q,Identify inverse elements on rationals,LO0678,LO_C9NS_PROP_DETAIL,C0234,CON_C9NS_RATIONAL,medium,Find additive inverses and multiplicative inverses (q≠0) in ℚ.,active
+S2070,SKL_C9NS_COMM_ASSOC_Q,Verify commutative and associative laws,LO0678,LO_C9NS_PROP_DETAIL,C0234,CON_C9NS_RATIONAL,medium,Check commutativity and associativity for + and × on rationals.,active
+S2071,SKL_C9NS_DISTRIB_Q,Verify distributivity on rationals,LO0678,LO_C9NS_PROP_DETAIL,C0234,CON_C9NS_RATIONAL,medium,Apply and verify a(b+c)=ab+ac on rationals.,active
+S1451,SKL_C9NS_ID_IRR,Identify irrational numbers,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,medium,Recognize non-terminating non-recurring cases and classic irrationals.,active
+S1452,SKL_C9NS_SIMP_ROOT,Simplify square roots,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,medium,Simplify radicals using perfect-square factors.,active
+S1453,SKL_C9NS_EST_ROOT,Estimate square roots,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,medium,Estimate square roots (strategy detail also under CON_C9NS_APPROX: nearest perfect square → bound → approximate → verify).,active
+S1454,SKL_C9NS_COMPARE_ROOT,Compare roots and irrationals,LO0502,LO_C9NS_IRR_ID,C0235,CON_C9NS_IRRATIONAL,medium,Compare magnitudes of roots/irrationals.,active
+S1455,SKL_C9NS_ASSUME,Set up a contradiction assumption,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,medium,Assume the opposite claim correctly to start a proof.,active
+S1456,SKL_C9NS_DERIVE,Derive a contradiction,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,medium,Carry algebraic steps to an impossibility.,active
+S1457,SKL_C9NS_CONCLUDE,Conclude from contradiction,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,medium,State the theorem after reaching contradiction.,active
+S1458,SKL_C9NS_JUSTIFY_IRR,Justify irrationality,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,medium,Explain why a given number is irrational.,active
+S2105,SKL_C9NS_DEDUCE,Make a logical deduction,LO0503,LO_C9NS_PROOF,C0235,CON_C9NS_IRRATIONAL,medium,State a valid next claim from given premises in a number-system argument (including proof steps).,active
+S2072,SKL_C9NS_UNIT_DIAG,Connect √2 to the unit-square diagonal,LO0679,LO_C9NS_GEOM_IRR,C0235,CON_C9NS_IRRATIONAL,medium,Derive diagonal length √2 of a unit square and link it to irrationality.,active
+S2073,SKL_C9NS_PROOF_COPRIME,Use co-prime assumption in √2 proof,LO0680,LO_C9NS_PROOF_DETAIL,C0235,CON_C9NS_IRRATIONAL,medium,Assume √2 = p/q in lowest terms (co-prime) to begin contradiction.,active
+S2074,SKL_C9NS_PROOF_EVEN,Use even–odd reasoning in √2 proof,LO0680,LO_C9NS_PROOF_DETAIL,C0235,CON_C9NS_IRRATIONAL,medium,Derive that p and q are both even and obtain a contradiction.,active
+S1956,SKL_C9NS_BOUND,Bound an irrational between perfect squares,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,"Find integers a,b with a² < n < b² to bound √n.",active
+S1957,SKL_C9NS_NEAR_INT,Approximate to the nearest integer,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,Give the nearest integer estimate for an irrational/root.,active
+S1958,SKL_C9NS_NEAR_DEC,Approximate to a nearby decimal,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,Give a one- or two-place decimal estimate with a strategy.,active
+S1959,SKL_C9NS_BENCHMARK,Use benchmark comparisons,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,"Compare an irrational to known benchmarks (e.g. √2≈1.4, √3≈1.7).",active
+S1960,SKL_C9NS_EST_NLINE,Estimate irrationals on the number line,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,Place an approximate mark for √n between integers.,active
+S1961,SKL_C9NS_VERIFY_APPROX,Verify an approximation,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,Check an estimate by squaring or by comparing bounds.,active
+S1962,SKL_C9NS_EXACT_VS_APPROX,Separate exact value from approximation,LO0648,LO_C9NS_APPROX,C0341,CON_C9NS_APPROX,medium,Keep √2 exact when required; treat 1.414… as approximate.,active
+S1963,SKL_C9NS_CONTEXT_IRR,Connect irrationals to measurement contexts,LO0649,LO_C9NS_CONTEXT,C0341,CON_C9NS_APPROX,medium,"Recognize √ arising in diagonals, area, and real measurements.",active
 S1459,SKL_C9NS_DEC_CLASS,Classify decimals,LO0504,LO_C9NS_DECIMAL_LINE,C0236,CON_C9NS_REPR,medium,Identify terminating vs recurring decimals.,active
 S1460,SKL_C9NS_DEC_CONVERT,Convert decimals and fractions,LO0504,LO_C9NS_DECIMAL_LINE,C0236,CON_C9NS_REPR,medium,"Convert in both directions, including recurring.",active
-S1461,SKL_C9NS_NLINE,Locate numbers on the number line,LO0504,LO_C9NS_DECIMAL_LINE,C0236,CON_C9NS_REPR,medium,Place rationals and approximate irrationals.,active
+S1461,SKL_C9NS_NLINE,Locate numbers on the number line,LO0504,LO_C9NS_DECIMAL_LINE,C0236,CON_C9NS_REPR,medium,"Locate numbers on the number line as part of a broader cognitive model (order, magnitude, density, approximation).",active
 S1462,SKL_C9NS_COMPARE_POS,Compare via number-line position,LO0504,LO_C9NS_DECIMAL_LINE,C0236,CON_C9NS_REPR,medium,Use positions to compare numbers.,active
 S1463,SKL_C9NS_SIMP_EXPR,Simplify numerical expressions,LO0505,LO_C9NS_SIMP_RATZ,C0236,CON_C9NS_REPR,medium,"Simplify fractions, radicals, and mixed expressions.",active
-S1464,SKL_C9NS_RATZ,Rationalize denominators,LO0505,LO_C9NS_SIMP_RATZ,C0236,CON_C9NS_REPR,medium,Clear irrational denominators fully.,active
+S1464,SKL_C9NS_RATZ,Rationalize denominators,LO0505,LO_C9NS_SIMP_RATZ,C0236,CON_C9NS_REPR,medium,"Rationalize denominators as a change to an equivalent, simpler representation (value unchanged).",active
 S1465,SKL_C9NS_CONJ,Apply conjugates in rationalization,LO0505,LO_C9NS_SIMP_RATZ,C0236,CON_C9NS_REPR,medium,Choose and apply the correct conjugate.,active
 S1466,SKL_C9NS_VERIFY_SIMP,Verify simplified results,LO0505,LO_C9NS_SIMP_RATZ,C0236,CON_C9NS_REPR,medium,Check simplification/rationalization for equivalence.,active
-S1419,SKL_C9POLY_DEFINE,Define a linear polynomial,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,State what a linear polynomial is (degree 1).,active
-S1420,SKL_C9POLY_RECOG,Recognize a linear polynomial,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,Identify which expressions are linear polynomials.,active
-S1421,SKL_C9POLY_VS_OTHER,Distinguish from non-linear expressions,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,"Reject quadratics, constants-only, and non-polynomials as linear.",active
-S1422,SKL_C9POLY_STRUCTURE,Interpret linear polynomial structure,LO0494,LO_C9POLY_RECOG,C0231,CON_C9POLY_LINEAR,easy,See ax+b form and its terms.,active
-S1423,SKL_C9POLY_VAR,Identify the variable,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Name the variable in a linear polynomial.,active
-S1424,SKL_C9POLY_COEF,Identify coefficients,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Identify numerical coefficients (including leading).,active
-S1425,SKL_C9POLY_CONST,Identify the constant term,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,Identify the constant term of ax+b.,active
-S1426,SKL_C9POLY_DEGREE,Determine the degree,LO0495,LO_C9POLY_PARTS,C0231,CON_C9POLY_LINEAR,easy,State that a linear polynomial has degree 1.,active
-S1427,SKL_C9POLY_ZERO_DEF,Define the zero of a polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,State that α is a zero iff p(α)=0.,active
-S1428,SKL_C9POLY_EVAL,Evaluate a polynomial by substitution,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Compute p(a) by substituting carefully.,active
-S1429,SKL_C9POLY_SOLVE,Solve p(x)=0 for a linear polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Solve ax+b=0 to find the zero.,active
-S1430,SKL_C9POLY_FIND,Find the zero of a linear polynomial,LO0496,LO_C9POLY_FIND_ZERO,C0232,CON_C9POLY_ZERO,medium,Find the zero of examples like 2x+4.,active
-S1431,SKL_C9POLY_CHECK,Verify whether a value is a zero,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Decide if a given number (e.g. −1) is a zero of 5x+5.,active
-S1432,SKL_C9POLY_VERIFY,Verify by substituting back,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Substitute the candidate into p(x) to confirm p(α)=0.,active
-S1433,SKL_C9POLY_RELATE,Relate zero to the linear equation,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Connect “find the zero” with solving p(x)=0.,active
-S1434,SKL_C9POLY_EXPLAIN,Explain why a value is a zero,LO0497,LO_C9POLY_VERIFY_ZERO,C0232,CON_C9POLY_ZERO,medium,Explain why the polynomial becomes zero at that value.,active
+S1964,SKL_C9NS_FRAC_DEC,Translate fraction → decimal,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,Convert a fraction to its decimal expansion.,active
+S1965,SKL_C9NS_DEC_FRAC,Translate decimal → fraction,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,Convert terminating/recurring decimals to fractions.,active
+S1966,SKL_C9NS_RAD_NLINE,Translate radical → number line,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,Place a radical (exact or approximate) on the number line.,active
+S1967,SKL_C9NS_MULTI_REPR,Represent a number in multiple forms,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,Give fraction/decimal/radical/line views of the same real when appropriate.,active
+S1968,SKL_C9NS_REPR_EQUIV,Recognize representation equivalence,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,Judge when two representations name the same number.,active
+S1969,SKL_C9NS_CHOOSE_REPR,Choose an appropriate representation,LO0650,LO_C9NS_TRANSLATE,C0236,CON_C9NS_REPR,medium,"Pick fraction, decimal, radical, or line form for the task at hand.",active
+S1970,SKL_C9NS_NLINE_ORDER,Order numbers using the number line,LO0651,LO_C9NS_NLINE_MODEL,C0236,CON_C9NS_REPR,medium,Use left/right position to order reals.,active
+S1971,SKL_C9NS_NLINE_MAG,Interpret magnitude on the number line,LO0651,LO_C9NS_NLINE_MODEL,C0236,CON_C9NS_REPR,medium,Read relative size from distance from the origin.,active
+S1972,SKL_C9NS_NLINE_DIST,Interpret distance on the number line,LO0651,LO_C9NS_NLINE_MODEL,C0236,CON_C9NS_REPR,medium,Relate segment length between marks to numerical distance.,active
+S1973,SKL_C9NS_NLINE_REASON,Reason using the number line model,LO0651,LO_C9NS_NLINE_MODEL,C0236,CON_C9NS_REPR,medium,"Use the line to support classification, density, or approximation arguments.",active
+S2106,SKL_C9NS_NLINE_DIR,Use origin and positive/negative directions,LO0651,LO_C9NS_NLINE_MODEL,C0236,CON_C9NS_REPR,medium,Identify the origin and positive/negative directions when placing or reading numbers on the line.,active
+S1974,SKL_C9NS_DEC_TERM,Interpret terminating decimals,LO0652,LO_C9NS_DEC_REASON,C0236,CON_C9NS_REPR,medium,Link terminating decimals to rational numbers.,active
+S1975,SKL_C9NS_DEC_RECUR,Interpret recurring decimals,LO0652,LO_C9NS_DEC_REASON,C0236,CON_C9NS_REPR,medium,Link non-terminating recurring decimals to rationals.,active
+S1976,SKL_C9NS_DEC_NONREC,Interpret non-terminating non-recurring decimals,LO0652,LO_C9NS_DEC_REASON,C0236,CON_C9NS_REPR,medium,Link non-terminating non-recurring decimals to irrationals.,active
+S1977,SKL_C9NS_DEC_CLASSIFY,Classify using decimal behaviour,LO0652,LO_C9NS_DEC_REASON,C0236,CON_C9NS_REPR,medium,Decide rational vs irrational from the decimal expansion pattern.,active
+S1978,SKL_C9NS_RATZ_EQUIV,Explain rationalization preserves value,LO0653,LO_C9NS_RATZ_REPR,C0236,CON_C9NS_REPR,medium,State that a rationalized form is equal to the original expression.,active
+S1979,SKL_C9NS_RATZ_STANDARD,Seek standard/simpler radical form,LO0653,LO_C9NS_RATZ_REPR,C0236,CON_C9NS_REPR,medium,Choose rationalization to reach a preferred mathematical representation.,active
+S2075,SKL_C9NS_ABS_VAL,Compute absolute value as distance from zero,LO0681,LO_C9NS_ABS,C0236,CON_C9NS_REPR,medium,Evaluate |x| as non-negative distance from the origin.,active
+S2076,SKL_C9NS_ABS_DIST,Use absolute value as distance between numbers,LO0681,LO_C9NS_ABS,C0236,CON_C9NS_REPR,medium,Interpret |a − b| as distance between a and b.,active
 S1467,SKL_C9POLY_ID_RECOG,Recognize an algebraic identity,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Recognize that an equation is an identity.,active
-S1468,SKL_C9POLY_ID_VS_EQ,Distinguish identity from equation,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Tell identities apart from equations to solve.,active
+S1468,SKL_C9POLY_ID_VS_EQ,Distinguish identity from equation,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Distinguish identity (universal equality for all permissible values) from an equation true only for specific values.,active
 S1469,SKL_C9POLY_ID_PATTERN,Match expression patterns to identities,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Detect perfect-square / DOS / cube patterns.,active
-S1470,SKL_C9POLY_ID_SELECT,Select the appropriate identity,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Choose the correct identity for a given expression.,active
+S1470,SKL_C9POLY_ID_SELECT,Select the appropriate identity,LO0506,LO_C9POLY_ID_RECOG,C0237,CON_C9POLY_ID,medium,Recognize pattern → choose identity → apply → verify (identity selection strategy).,active
 S1471,SKL_C9POLY_ID_APPLY,Apply a standard identity,LO0507,LO_C9POLY_ID_APPLY,C0237,CON_C9POLY_ID,medium,Substitute into a standard identity correctly.,active
-S1472,SKL_C9POLY_ID_REVERSE,Reverse an identity,LO0507,LO_C9POLY_ID_APPLY,C0237,CON_C9POLY_ID,medium,Rewrite an expanded form using an identity.,active
+S1472,SKL_C9POLY_ID_REVERSE,Reverse an identity,LO0507,LO_C9POLY_ID_APPLY,C0237,CON_C9POLY_ID,medium,Apply an identity in reverse: recognize expanded form and rewrite as factorised/identity form.,active
 S1473,SKL_C9POLY_ID_VERIFY,Verify an identity application,LO0507,LO_C9POLY_ID_APPLY,C0237,CON_C9POLY_ID,medium,Check equality after applying an identity.,active
 S1474,SKL_C9POLY_ID_EXPLAIN,Explain identity usage,LO0507,LO_C9POLY_ID_APPLY,C0237,CON_C9POLY_ID,medium,Explain why a chosen identity applies.,active
+S1980,SKL_C9POLY_ID_UNIVERSAL,State identity as true for all permissible values,LO0654,LO_C9POLY_ID_UNIVERSAL,C0237,CON_C9POLY_ID,medium,Articulate that a named identity holds for every allowed substitution of the variables.,active
+S1981,SKL_C9POLY_ID_MANY_CHECK,Verify identity by multiple substitutions,LO0654,LO_C9POLY_ID_UNIVERSAL,C0237,CON_C9POLY_ID,medium,Test an identity at several values as evidence of universality (not a full proof).,active
+S1982,SKL_C9POLY_ID_WHY_ALWAYS,Explain why an identity is always true,LO0654,LO_C9POLY_ID_UNIVERSAL,C0237,CON_C9POLY_ID,medium,Give a structural or area-based reason that the equality cannot fail for allowed values.,active
+S1983,SKL_C9POLY_ID_EQ_CONTRAST,Contrast identity with solve-for-x equations,LO0654,LO_C9POLY_ID_UNIVERSAL,C0237,CON_C9POLY_ID,medium,Show an equation that holds only for specific x versus an identity that holds for all x.,active
+S1984,SKL_C9POLY_DECOMPOSE,Decompose an expression into identity components,LO0655,LO_C9POLY_ID_DECOMPOSE,C0237,CON_C9POLY_ID,medium,Break a whole expression into parts that match a known identity pattern.,active
+S1985,SKL_C9POLY_REARRANGE,Rearrange terms to reveal identity structure,LO0655,LO_C9POLY_ID_DECOMPOSE,C0237,CON_C9POLY_ID,medium,Reorder/group terms so a perfect-square or difference-of-squares form appears.,active
+S1986,SKL_C9POLY_EQ_STRUCT,Recognize equivalent algebraic structure,LO0655,LO_C9POLY_ID_DECOMPOSE,C0237,CON_C9POLY_ID,medium,Judge when two writings are the same identity in different arrangement.,active
+S1987,SKL_C9POLY_PST_STRUCT,Recognize perfect-square structure in context,LO0655,LO_C9POLY_ID_DECOMPOSE,C0237,CON_C9POLY_ID,medium,Spot a²±2ab+b² patterns inside larger expressions before expanding/factoring.,active
+S2077,SKL_C9POLY_OBS_SQ_PAT,Observe consecutive-square patterns,LO0682,LO_C9POLY_ID_PATTERN_DISC,C0237,CON_C9POLY_ID,medium,Notice numerical regularities in consecutive or related square numbers.,active
+S2078,SKL_C9POLY_GEN_ID_CONJ,Generalise a pattern to an identity conjecture,LO0682,LO_C9POLY_ID_PATTERN_DISC,C0237,CON_C9POLY_ID,medium,Write an algebraic conjecture suggested by a numerical square pattern.,active
+S2079,SKL_C9POLY_VERIFY_PAT_ALG,Verify a pattern algebraically as an identity,LO0682,LO_C9POLY_ID_PATTERN_DISC,C0237,CON_C9POLY_ID,medium,Confirm a pattern-based conjecture by algebraic expansion or known identity.,active
+S2080,SKL_C9POLY_COUNTEREX_EQ,Use a counterexample against a false identity claim,LO0683,LO_C9POLY_ID_COUNTEREX,C0237,CON_C9POLY_ID,medium,Substitute a value that falsifies an equation claimed to be an identity.,active
+S1988,SKL_C9POLY_AREA_DECOMP,Decompose a figure into area regions,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,Split a square/rectangle into regions whose areas become identity terms.,active
+S1989,SKL_C9POLY_AREA_COMPOSE,Compose regions into a whole area,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,Combine rectangular/square pieces to rebuild a whole equal to (a±b)² or ab patterns.,active
+S1990,SKL_C9POLY_AREA_CONSERVE,Use area conservation in identity models,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,"Argue that rearranging pieces does not change total area, so algebraic forms stay equal.",active
+S1991,SKL_C9POLY_SQ_RECT_MODEL,Use square and rectangle models for identities,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,"Choose square vs rectangle tiles appropriately for (a+b)², (a−b)², a²−b² style identities.",active
+S2107,SKL_C9POLY_GEOM_PLUS,Derive (a+b)² from an area model,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,Build or read a square of side a+b and obtain a²+2ab+b² from the regions.,active
+S2108,SKL_C9POLY_GEOM_MINUS,Derive (a−b)² from an area model,LO0656,LO_C9POLY_GEOM_MODEL,C0342,CON_C9POLY_GEOM_ID,medium,Use a square/rectangle decomposition to justify a²−2ab+b² for (a−b)².,active
+S1992,SKL_C9POLY_DIAG_EXPR,Translate diagram → algebraic expression,LO0657,LO_C9POLY_GEOM_TRANSLATE,C0342,CON_C9POLY_GEOM_ID,medium,Write an area-sum expression from a labeled square/rectangle diagram.,active
+S1993,SKL_C9POLY_EXPR_DIAG,Translate expression → area model,LO0657,LO_C9POLY_GEOM_TRANSLATE,C0342,CON_C9POLY_GEOM_ID,medium,Sketch a square/rectangle decomposition that matches a given identity expression.,active
+S1994,SKL_C9POLY_DIAG_ID,Recognize the identity encoded by a diagram,LO0657,LO_C9POLY_GEOM_TRANSLATE,C0342,CON_C9POLY_GEOM_ID,medium,Name which standard identity a given area figure represents.,active
+S1995,SKL_C9POLY_ID_TO_FACTOR_FORM,Connect diagram identity to factorised/expanded forms,LO0657,LO_C9POLY_GEOM_TRANSLATE,C0342,CON_C9POLY_GEOM_ID,medium,"From a figure, write both the expanded area sum and the compact (a±b)² / (a−b)(a+b) form.",active
+S1996,SKL_C9POLY_VISUAL_PROOF,Justify an identity with an area argument,LO0658,LO_C9POLY_VISUAL_PROOF,C0342,CON_C9POLY_GEOM_ID,medium,Give a visual proof that two algebraic forms represent equal areas.,active
+S1997,SKL_C9POLY_REARRANGE_PROOF,Use rearrangement as geometric justification,LO0658,LO_C9POLY_VISUAL_PROOF,C0342,CON_C9POLY_GEOM_ID,medium,Rearrange tiles to show two expressions cover the same region.,active
+S1998,SKL_C9POLY_EQUAL_AREA,Argue equal-area equivalence,LO0658,LO_C9POLY_VISUAL_PROOF,C0342,CON_C9POLY_GEOM_ID,medium,State that equal total area implies algebraic identity of the corresponding expressions.,active
+S1999,SKL_C9POLY_VISUAL_VS_ALG,Distinguish visual proof from algebraic verification,LO0658,LO_C9POLY_VISUAL_PROOF,C0342,CON_C9POLY_GEOM_ID,medium,Contrast area/rearrangement justification with checking by expansion or substitution.,active
+S2109,SKL_C9POLY_GEOM_DOS,Justify a²−b² geometrically,LO0658,LO_C9POLY_VISUAL_PROOF,C0342,CON_C9POLY_GEOM_ID,medium,Give a geometric (area) justification of a²−b²=(a+b)(a−b).,active
+S2081,SKL_C9POLY_TILE_TYPES,"Select x², x, and unit algebra tiles",LO0684,LO_C9POLY_TILES,C0342,CON_C9POLY_GEOM_ID,medium,"Choose correct tile types for quadratic, linear, and constant terms.",active
+S2082,SKL_C9POLY_TILE_PRODUCT,Represent a product as a tile rectangle,LO0684,LO_C9POLY_TILES,C0342,CON_C9POLY_GEOM_ID,medium,Arrange tiles into a rectangle that models a binomial product.,active
+S2083,SKL_C9POLY_TILE_FACTOR,Factor by forming a tile rectangle,LO0684,LO_C9POLY_TILES,C0342,CON_C9POLY_GEOM_ID,medium,Rearrange tiles into a rectangle and read off linear factors from side lengths.,active
 S1475,SKL_C9POLY_EXP_BIN,Expand binomials,LO0508,LO_C9POLY_EXPAND_BIN,C0238,CON_C9POLY_EXPAND,medium,Expand binomial products systematically.,active
 S1476,SKL_C9POLY_EXP_DIST,Expand using distribution,LO0508,LO_C9POLY_EXPAND_BIN,C0238,CON_C9POLY_EXPAND,medium,Expand brackets via the distributive property.,active
 S1477,SKL_C9POLY_EXP_COEF,Handle coefficients in expansion,LO0508,LO_C9POLY_EXPAND_BIN,C0238,CON_C9POLY_EXPAND,medium,Multiply coefficients correctly while expanding.,active
@@ -607,14 +1033,30 @@ S1479,SKL_C9POLY_SQ_PLUS,Expand (a+b)²,LO0509,LO_C9POLY_EXPAND_SQ,C0238,CON_C9P
 S1480,SKL_C9POLY_SQ_MINUS,Expand (a−b)²,LO0509,LO_C9POLY_EXPAND_SQ,C0238,CON_C9POLY_EXPAND,medium,Apply (a−b)² with the correct middle-term sign.,active
 S1481,SKL_C9POLY_SQ_COEF,Expand squares with coefficients,LO0509,LO_C9POLY_EXPAND_SQ,C0238,CON_C9POLY_EXPAND,medium,Expand (kx±m)² carefully.,active
 S1482,SKL_C9POLY_SQ_VERIFY,Verify square expansions,LO0509,LO_C9POLY_EXPAND_SQ,C0238,CON_C9POLY_EXPAND,medium,Check a square expansion by multiplication or substitution.,active
+S2110,SKL_C9POLY_SUBST_ID,Substitute into an identity,LO0509,LO_C9POLY_EXPAND_SQ,C0238,CON_C9POLY_EXPAND,medium,"Replace a,b (or more variables) in a standard identity to expand or evaluate a specific expression.",active
+S2084,SKL_C9POLY_SQ_THREE,Expand (a+b+c)²,LO0685,LO_C9POLY_SQ_THREE,C0238,CON_C9POLY_EXPAND,medium,Write a²+b²+c²+2ab+2bc+2ca from (a+b+c)².,active
+S2085,SKL_C9POLY_SQ_THREE_REDUCE,Expand (a+b+c)² via binomial reduction,LO0685,LO_C9POLY_SQ_THREE,C0238,CON_C9POLY_EXPAND,medium,Treat (a+b+c) as ((a+b)+c) and expand in stages.,active
+S2086,SKL_C9POLY_COMPARE_SQ,Compare (a+b)² with a²+b²,LO0686,LO_C9POLY_COMPARE_2AB,C0238,CON_C9POLY_EXPAND,medium,Explain the difference as the cross term 2ab.,active
+S2087,SKL_C9POLY_SIGN_2AB,Analyse how sign of ab affects comparison,LO0686,LO_C9POLY_COMPARE_2AB,C0238,CON_C9POLY_EXPAND,medium,Determine which of (a+b)² and a²+b² is larger from the sign of ab.,active
+S2088,SKL_C9POLY_DIST_PROOF,Prove a square identity by distribution,LO0687,LO_C9POLY_DIST_PROOF,C0238,CON_C9POLY_EXPAND,medium,Expand (a±b)(a±b) distributively to derive the identity.,active
 S1483,SKL_C9POLY_FAC_COMMON,Factor out a common factor,LO0510,LO_C9POLY_FACTOR_PAT,C0239,CON_C9POLY_FACTOR,medium,Pull out the greatest common factor.,active
 S1484,SKL_C9POLY_FAC_PST,Factor perfect-square trinomials,LO0510,LO_C9POLY_FACTOR_PAT,C0239,CON_C9POLY_FACTOR,medium,Rewrite a²±2ab+b² as (a±b)².,active
 S1485,SKL_C9POLY_FAC_REV,Factor by reversing identities,LO0510,LO_C9POLY_FACTOR_PAT,C0239,CON_C9POLY_FACTOR,medium,Use reverse identity recognition to factor.,active
 S1486,SKL_C9POLY_FAC_COMPLETE,Factor completely,LO0510,LO_C9POLY_FACTOR_PAT,C0239,CON_C9POLY_FACTOR,medium,Continue until factorization is complete.,active
+S2111,SKL_C9POLY_PST_RECOG,Recognize a perfect-square trinomial,LO0510,LO_C9POLY_FACTOR_PAT,C0239,CON_C9POLY_FACTOR,medium,Spot forms like x²±2kx+k² structurally before factoring as (x±k)².,active
 S1487,SKL_C9POLY_DOS_RECOG,Recognize difference of squares,LO0511,LO_C9POLY_DOS,C0239,CON_C9POLY_FACTOR,medium,Spot a²−b² structure.,active
 S1488,SKL_C9POLY_DOS_FACTOR,Factor a²−b²,LO0511,LO_C9POLY_DOS,C0239,CON_C9POLY_FACTOR,medium,Write (a−b)(a+b).,active
 S1489,SKL_C9POLY_DOS_VERIFY,Verify difference-of-squares factors,LO0511,LO_C9POLY_DOS,C0239,CON_C9POLY_FACTOR,medium,Multiply factors to recover a²−b².,active
 S1490,SKL_C9POLY_DOS_APPLY,Apply difference of squares in problems,LO0511,LO_C9POLY_DOS,C0239,CON_C9POLY_FACTOR,medium,Use a²−b² in multi-step tasks.,active
+S2000,SKL_C9POLY_EXPAND_TO_FACTOR,Recognize expanded form ready to factor via identity,LO0659,LO_C9POLY_BIDIR,C0239,CON_C9POLY_FACTOR,medium,See an expanded polynomial as a candidate for reverse identity factorisation.,active
+S2001,SKL_C9POLY_FACTOR_TO_EXPAND,Expand a compact identity form deliberately,LO0659,LO_C9POLY_BIDIR,C0239,CON_C9POLY_FACTOR,medium,Start from (a±b)² or (a−b)(a+b) and produce the expanded equivalent on purpose.,active
+S2002,SKL_C9POLY_BIDIR_CHECK,Verify both directions of an identity use,LO0659,LO_C9POLY_BIDIR,C0239,CON_C9POLY_FACTOR,medium,Check that expanding a factored form recovers the original expanded expression (and vice versa).,active
+S2003,SKL_C9POLY_EFFICIENT_ID,Use identities for efficient computation,LO0659,LO_C9POLY_BIDIR,C0239,CON_C9POLY_FACTOR,medium,Choose an identity to compute or simplify faster than term-by-term expansion.,active
+S2089,SKL_C9POLY_SUM_PROD,Find a sum–product factor pair,LO0688,LO_C9POLY_SPLIT,C0239,CON_C9POLY_FACTOR,medium,"Find integers p,q with p+q equal to the linear coefficient and pq equal to the constant term.",active
+S2090,SKL_C9POLY_SPLIT_MID,Split the middle term of a quadratic,LO0688,LO_C9POLY_SPLIT,C0239,CON_C9POLY_FACTOR,medium,"Rewrite bx as px+qx using a correct sum–product pair, then factor by grouping.",active
+S2091,SKL_C9POLY_QUAD_LIN_FAC,Factor a quadratic into linear factors,LO0688,LO_C9POLY_SPLIT,C0239,CON_C9POLY_FACTOR,medium,Complete splitting/grouping to obtain a product of linear factors.,active
+S2112,SKL_C9POLY_COEF_MATCH,Match coefficients to a sum–product pair,LO0688,LO_C9POLY_SPLIT,C0239,CON_C9POLY_FACTOR,medium,"From the coefficient of x and the constant term, find a,b with a+b and ab matching (factor-tree / coefficient comparison).",active
+S2092,SKL_C9POLY_DOS_REARRANGE,Rearrange a²−b² for computation,LO0689,LO_C9POLY_DOS_REARR,C0239,CON_C9POLY_FACTOR,medium,Use a² = (a+b)(a−b)+b² (and related forms) in numerical or algebraic tasks.,active
 S1491,SKL_C9POLY_CUB_EXPAND,Expand with cubic identities,LO0512,LO_C9POLY_CUBIC,C0240,CON_C9POLY_IDAPPS,hard,Expand (a±b)³ correctly.,active
 S1492,SKL_C9POLY_CUB_FACTOR,Factor with a³±b³,LO0512,LO_C9POLY_CUBIC,C0240,CON_C9POLY_IDAPPS,hard,Factor sum/difference of cubes.,active
 S1493,SKL_C9POLY_ID_SIMP,Simplify identity results,LO0512,LO_C9POLY_CUBIC,C0240,CON_C9POLY_IDAPPS,hard,Simplify after expansion/factorization.,active
@@ -623,38 +1065,7 @@ S1495,SKL_C9POLY_AREA_READ,Interpret identity area models,LO0513,LO_C9POLY_AREA_
 S1496,SKL_C9POLY_AREA_CALC,Calculate composite areas from models,LO0513,LO_C9POLY_AREA_ID,C0240,CON_C9POLY_IDAPPS,hard,Sum region areas matching identity terms.,active
 S1497,SKL_C9POLY_AREA_DERIVE,Derive identities from area,LO0513,LO_C9POLY_AREA_ID,C0240,CON_C9POLY_IDAPPS,hard,Connect area partitions to identity expansions.,active
 S1498,SKL_C9POLY_AREA_TRANSLATE,Translate geometry to algebra,LO0513,LO_C9POLY_AREA_ID,C0240,CON_C9POLY_IDAPPS,hard,Write the algebraic identity from a geometric model.,active
-S1387,SKL_C9CG_PLANE,Identify the Cartesian plane,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,Recognize the coordinate plane as the setting for ordered pairs.,active
-S1388,SKL_C9CG_AXES,Identify x-axis and y-axis,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,Name the horizontal and vertical axes correctly.,active
-S1389,SKL_C9CG_ORIGIN,Locate the origin,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,"Identify the origin as (0,0).",active
-S1390,SKL_C9CG_ORDERED,Represent points as ordered pairs,LO0486,LO_C9CG_SYSTEM,C0227,CON_C9CG_PLANE,easy,"Write a point as (x,y) with correct order.",active
-S1391,SKL_C9CG_ORIENT,Explain horizontal and vertical axes,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,State which axis is horizontal/vertical.,active
-S1392,SKL_C9CG_ORDER_WHY,Explain why coordinate order matters,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,"Explain that (a,b) and (b,a) are different when a≠b.",active
-S1393,SKL_C9CG_TERMS,Use coordinate terminology,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,"Use origin, axis, abscissa, ordinate correctly.",active
-S1394,SKL_C9CG_COMM_SYS,Communicate about the coordinate system,LO0487,LO_C9CG_VOCAB,C0227,CON_C9CG_PLANE,easy,Explain the coordinate system in mathematical language.,active
-S1395,SKL_C9CG_READ,Read coordinates,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,"Read (x,y) from a diagram accurately.",active
-S1396,SKL_C9CG_ABSCISSA,Identify abscissa,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,State the x-coordinate (abscissa) of a point.,active
-S1397,SKL_C9CG_ORDINATE,Identify ordinate,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,State the y-coordinate (ordinate) of a point.,active
-S1398,SKL_C9CG_PLOT,Plot points accurately,LO0488,LO_C9CG_READ_PLOT,C0228,CON_C9CG_POINTS,easy,Plot a given ordered pair on the plane.,active
-S1399,SKL_C9CG_FROM_DESC,Coordinates from descriptions,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,"Convert verbal location descriptions into (x,y).",active
-S1400,SKL_C9CG_INTERP,Interpret coordinates in context,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Interpret coordinates in contextual situations.,active
-S1401,SKL_C9CG_EQUIV,Identify equivalent point representations,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Recognize when two descriptions name the same point.,active
-S1402,SKL_C9CG_VERIFY_PLOT,Verify plotted points,LO0489,LO_C9CG_INTERP,C0228,CON_C9CG_POINTS,easy,Check that a plotted point matches given coordinates.,active
-S1403,SKL_C9CG_QUAD_ID,Identify the four quadrants,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,medium,Name QI–QIV on the plane.,active
-S1404,SKL_C9CG_QUAD_POINT,Determine the quadrant of a point,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,medium,Assign a point with nonzero coordinates to its quadrant.,active
-S1405,SKL_C9CG_SIGNS,Analyze coordinate signs,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,medium,Use (+/−) signs to place a point in a quadrant.,active
-S1406,SKL_C9CG_POS_INTERP,Interpret coordinate positions,LO0490,LO_C9CG_QUAD,C0229,CON_C9CG_QUADRANTS,medium,Describe where a point lies from its coordinates.,active
-S1407,SKL_C9CG_ON_AXIS,Identify points on axes,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,medium,Decide whether a point lies on the x-axis or y-axis.,active
-S1408,SKL_C9CG_ZERO,Use zero coordinates on axes,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,medium,Use y=0 on x-axis and x=0 on y-axis.,active
-S1409,SKL_C9CG_CLASSIFY,Classify point location,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,medium,Classify a point as quadrant vs axis vs origin.,active
-S1410,SKL_C9CG_JUSTIFY_LOC,Justify a coordinate location,LO0491,LO_C9CG_AXIS_POS,C0229,CON_C9CG_QUADRANTS,medium,Explain why a point belongs to a quadrant or axis.,active
-S1411,SKL_C9CG_DIST_X,Distance from the x-axis,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,Find perpendicular distance from the x-axis (|y|).,active
-S1412,SKL_C9CG_DIST_Y,Distance from the y-axis,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,Find perpendicular distance from the y-axis (|x|).,active
-S1413,SKL_C9CG_SHAPE,Identify shapes from plotted points,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,Recognize figures formed by joining given points.,active
-S1414,SKL_C9CG_RELATE,Analyze relationships between points,LO0492,LO_C9CG_DIST_SHAPE,C0230,CON_C9CG_REASON,medium,Describe relationships among plotted points.,active
-S1415,SKL_C9CG_SOLVE,Solve coordinate reasoning problems,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,Apply coordinate facts to solve problems.,active
-S1416,SKL_C9CG_AREA,Use coordinates in area problems,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,Apply basic area ideas after plotting (as in worksheet).,active
-S1417,SKL_C9CG_VERIFY,Verify coordinate conclusions,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,"Check distances, plots, and geometric claims.",active
-S1418,SKL_C9CG_EXPLAIN,Explain coordinate geometry reasoning,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,Explain geometric conclusions using coordinates.,active
+S2093,SKL_C9POLY_MENTAL_SQ,Square numbers mentally with identities,LO0690,LO_C9POLY_MENTAL_SQ,C0240,CON_C9POLY_IDAPPS,hard,Compute squares such as (50+3)² using identities without full long multiplication.,active
 S1499,SKL_C9CIRC_CENTRE,Identify the centre,LO0514,LO_C9CIRC_PARTS,C0241,CON_C9CIRC_CIRCLE,medium,Locate the centre of a circle in a diagram.,active
 S1500,SKL_C9CIRC_RADIUS,Identify and use radius,LO0514,LO_C9CIRC_PARTS,C0241,CON_C9CIRC_CIRCLE,medium,Identify a radius and use it in formulas.,active
 S1501,SKL_C9CIRC_DIAM,Relate radius and diameter,LO0514,LO_C9CIRC_PARTS,C0241,CON_C9CIRC_CIRCLE,medium,Use d = 2r consistently.,active
@@ -663,6 +1074,20 @@ S1503,SKL_C9CIRC_CIRCUM,Calculate circumference,LO0515,LO_C9CIRC_MEASURE,C0241,C
 S1504,SKL_C9CIRC_AREA,Calculate circle area,LO0515,LO_C9CIRC_MEASURE,C0241,CON_C9CIRC_CIRCLE,medium,Compute A = πr² with correct radius.,active
 S1505,SKL_C9CIRC_PI,Apply π correctly,LO0515,LO_C9CIRC_MEASURE,C0241,CON_C9CIRC_CIRCLE,medium,Substitute π (or 22/7) appropriately.,active
 S1506,SKL_C9CIRC_UNITS,Use units in circle measures,LO0515,LO_C9CIRC_MEASURE,C0241,CON_C9CIRC_CIRCLE,medium,Keep length vs area units consistent.,active
+S2113,SKL_C9CIRC_LOCUS_DEF,Define circle as a locus,LO0691,LO_C9CIRC_LOCUS_DEF,C0348,CON_C9CIRC_LOCUS,medium,State the equidistant-from-centre definition of a circle.,active
+S2114,SKL_C9CIRC_EQUIDIST,Use equidistance from the centre,LO0691,LO_C9CIRC_LOCUS_DEF,C0348,CON_C9CIRC_LOCUS,medium,Explain that every point on the circle is the same distance (radius) from the centre.,active
+S2115,SKL_C9CIRC_LOCUS_CENTRE,Find valid centres for a locus condition,LO0692,LO_C9CIRC_LOCUS_REASON,C0348,CON_C9CIRC_LOCUS,medium,Determine which points can serve as centres given radius or equidistance constraints.,active
+S2116,SKL_C9CIRC_LOCUS_RAD,Relate locus to radius choice,LO0692,LO_C9CIRC_LOCUS_REASON,C0348,CON_C9CIRC_LOCUS,medium,Connect choice of radius to the resulting circle locus.,active
+S2117,SKL_C9CIRC_ROT_SYMM,Describe rotational symmetry of a circle,LO0693,LO_C9CIRC_SYMM,C0349,CON_C9CIRC_SYMM,medium,Explain infinite rotational symmetry about the centre.,active
+S2118,SKL_C9CIRC_REF_SYMM,Describe reflection symmetry of a circle,LO0693,LO_C9CIRC_SYMM,C0349,CON_C9CIRC_SYMM,medium,Explain infinite reflection symmetry; any diameter is a mirror line.,active
+S2119,SKL_C9CIRC_DIAM_AXIS,Use a diameter as a symmetry axis,LO0693,LO_C9CIRC_SYMM,C0349,CON_C9CIRC_SYMM,medium,Reflect points/chords across a diameter and preserve the circle.,active
+S2120,SKL_C9CIRC_TWO_INFINITE,Explain infinitely many circles through two points,LO0694,LO_C9CIRC_TWO_PTS,C0350,CON_C9CIRC_CONSTRUCT,hard,Argue that two points do not determine a unique circle.,active
+S2121,SKL_C9CIRC_PERP_BIS,Use the perpendicular bisector as locus of centres,LO0694,LO_C9CIRC_TWO_PTS,C0350,CON_C9CIRC_CONSTRUCT,hard,Show centres of circles through two points lie on the segment’s perpendicular bisector.,active
+S2122,SKL_C9CIRC_DRAW_PERP_BIS,Construct a perpendicular bisector,LO0694,LO_C9CIRC_TWO_PTS,C0350,CON_C9CIRC_CONSTRUCT,hard,Construct the perpendicular bisector of a segment for circle centres.,active
+S2123,SKL_C9CIRC_THREE_UNIQUE,Justify uniqueness through three non-collinear points,LO0695,LO_C9CIRC_THREE_PTS,C0350,CON_C9CIRC_CONSTRUCT,hard,Explain why three non-collinear points determine a unique circle.,active
+S2124,SKL_C9CIRC_CONSTRUCT_CIRCUM,Construct the circumcircle of a triangle,LO0695,LO_C9CIRC_THREE_PTS,C0350,CON_C9CIRC_CONSTRUCT,hard,Intersect perpendicular bisectors and draw the circumcircle.,active
+S2125,SKL_C9CIRC_FIND_CIRCUM,Locate the circumcentre,LO0696,LO_C9CIRC_CIRCUM,C0350,CON_C9CIRC_CONSTRUCT,hard,Find the circumcentre as intersection of perpendicular bisectors.,active
+S2126,SKL_C9CIRC_CIRCUM_TYPE,Relate circumcentre to triangle type,LO0696,LO_C9CIRC_CIRCUM,C0350,CON_C9CIRC_CONSTRUCT,hard,"State where the circumcentre lies for acute, right, and obtuse triangles.",active
 S1507,SKL_C9CIRC_CHORD_ID,Identify chords,LO0516,LO_C9CIRC_CHORD_ID,C0242,CON_C9CIRC_CHORD,medium,Recognize chords in a figure.,active
 S1508,SKL_C9CIRC_CHORD_VS,Distinguish chord from diameter,LO0516,LO_C9CIRC_CHORD_ID,C0242,CON_C9CIRC_CHORD,medium,Know only centre-through chords are diameters.,active
 S1509,SKL_C9CIRC_CHORD_CMP,Compare chord lengths,LO0516,LO_C9CIRC_CHORD_ID,C0242,CON_C9CIRC_CHORD,medium,Compare chords using geometric properties.,active
@@ -671,6 +1096,17 @@ S1511,SKL_C9CIRC_PERP,Apply perpendicular from centre,LO0517,LO_C9CIRC_CHORD_PRO
 S1512,SKL_C9CIRC_EQUAL,Use equal-chord properties,LO0517,LO_C9CIRC_CHORD_PROP,C0242,CON_C9CIRC_CHORD,medium,Apply equal chords ⇔ equal distance from centre.,active
 S1513,SKL_C9CIRC_CHORD_SOLVE,Solve chord problems,LO0517,LO_C9CIRC_CHORD_PROP,C0242,CON_C9CIRC_CHORD,medium,Solve multi-step chord length/distance problems.,active
 S1514,SKL_C9CIRC_CHORD_REASON,Justify chord conclusions,LO0517,LO_C9CIRC_CHORD_PROP,C0242,CON_C9CIRC_CHORD,medium,Explain chord-property reasoning.,active
+S2127,SKL_C9CIRC_EQ_CHORD_ANG,Apply equal chords → equal central angles,LO0697,LO_C9CIRC_EQ_ANG,C0242,CON_C9CIRC_CHORD,medium,Use Theorem 2: equal chords subtend equal angles at the centre.,active
+S2128,SKL_C9CIRC_EQ_ANG_CHORD,Apply equal central angles → equal chords,LO0697,LO_C9CIRC_EQ_ANG,C0242,CON_C9CIRC_CHORD,medium,Use Theorem 3 (converse): equal central angles imply equal chords.,active
+S2129,SKL_C9CIRC_PROOF_SSS,Prove chord–angle results with SSS,LO0697,LO_C9CIRC_EQ_ANG,C0242,CON_C9CIRC_CHORD,medium,Use SSS congruence of radii triangles in circle proofs.,active
+S2130,SKL_C9CIRC_PROOF_SAS,Prove chord–angle results with SAS,LO0697,LO_C9CIRC_EQ_ANG,C0242,CON_C9CIRC_CHORD,medium,Use SAS congruence for converse equal-angle/equal-chord proofs.,active
+S2131,SKL_C9CIRC_MID_PERP,Apply centre–midpoint line ⊥ chord,LO0698,LO_C9CIRC_MID_PERP,C0242,CON_C9CIRC_CHORD,medium,Use Theorem 4: line from centre to chord midpoint is perpendicular to the chord.,active
+S2132,SKL_C9CIRC_PERP_BISECTS,Apply perpendicular from centre bisects chord,LO0698,LO_C9CIRC_MID_PERP,C0242,CON_C9CIRC_CHORD,medium,Use Theorem 5: perpendicular from centre to a chord bisects the chord.,active
+S2133,SKL_C9CIRC_ISO_PROOF,Use isosceles radii in chord proofs,LO0698,LO_C9CIRC_MID_PERP,C0242,CON_C9CIRC_CHORD,medium,Exploit equal radii as isosceles triangle sides in midpoint/perpendicular proofs.,active
+S2134,SKL_C9CIRC_EQ_DIST,Apply equal chords ↔ equidistant from centre,LO0699,LO_C9CIRC_DIST_EQ,C0242,CON_C9CIRC_CHORD,medium,Use Theorems 6–7 relating equal chords and equal perpendicular distances from the centre.,active
+S2135,SKL_C9CIRC_PROOF_RHS,Prove distance–chord results with RHS,LO0699,LO_C9CIRC_DIST_EQ,C0242,CON_C9CIRC_CHORD,medium,Use RHS congruence in equidistant-chord proofs.,active
+S2136,SKL_C9CIRC_LONGER_NEAR,Relate chord length to distance from centre,LO0699,LO_C9CIRC_DIST_EQ,C0242,CON_C9CIRC_CHORD,medium,Use Theorem 8: longer chords are nearer the centre.,active
+S2137,SKL_C9CIRC_DIAM_LONGEST,Justify diameter as longest chord,LO0699,LO_C9CIRC_DIST_EQ,C0242,CON_C9CIRC_CHORD,medium,Explain why the diameter is the longest chord of a circle.,active
 S1515,SKL_C9CIRC_PLOT,Plot and read coordinates,LO0518,LO_C9CIRC_COORD,C0243,CON_C9CIRC_COORD,medium,Plot ordered pairs and read coordinates from graphs.,active
 S1516,SKL_C9CIRC_QUAD,Use quadrants in problems,LO0518,LO_C9CIRC_COORD,C0243,CON_C9CIRC_COORD,medium,Determine quadrant/position of points.,active
 S1517,SKL_C9CIRC_INTERCEPT,Find intercepts of a line,LO0518,LO_C9CIRC_COORD,C0243,CON_C9CIRC_COORD,medium,Find x- and y-intercepts from an equation.,active
@@ -695,6 +1131,17 @@ S1535,SKL_C9HERON_PCALC,Calculate perimeter,LO0523,LO_C9HERON_PERIM_CALC,C0245,C
 S1536,SKL_C9HERON_PCOMP,Calculate composite perimeter,LO0523,LO_C9HERON_PERIM_CALC,C0245,CON_C9HERON_PERIM,easy,Sum all outer edges of a composite outline.,active
 S1537,SKL_C9HERON_PWORD,Solve perimeter word problems,LO0523,LO_C9HERON_PERIM_CALC,C0245,CON_C9HERON_PERIM,easy,Solve fencing/boundary practical problems.,active
 S1538,SKL_C9HERON_PUNITS,Apply length units in perimeter,LO0523,LO_C9HERON_PERIM_CALC,C0245,CON_C9HERON_PERIM,easy,Keep perimeter units consistent and convert when needed.,active
+S2138,SKL_C9HERON_PI_CD,Define π as C/D,LO0700,LO_C9HERON_PI_RATIO,C0351,CON_C9HERON_PI,medium,State π=C/D and write C=πd=2πr.,active
+S2139,SKL_C9HERON_PI_SCALE,Explain scale invariance of π,LO0700,LO_C9HERON_PI_RATIO,C0351,CON_C9HERON_PI,medium,Argue that C/D is the same for all circles.,active
+S2140,SKL_C9HERON_PI_NEQ,Distinguish π from 22/7,LO0700,LO_C9HERON_PI_RATIO,C0351,CON_C9HERON_PI,medium,Use π≈22/7 or 3.14 without claiming equality.,active
+S2141,SKL_C9HERON_PI_APPROX,Use π approximations appropriately,LO0701,LO_C9HERON_PI_HIST,C0351,CON_C9HERON_PI,medium,"Choose 22/7, 3.14, or 355/113 for a computation context.",active
+S2142,SKL_C9HERON_PI_IRRAT,State that π is irrational,LO0701,LO_C9HERON_PI_HIST,C0351,CON_C9HERON_PI,medium,Explain π is non-terminating non-repeating; not exactly a fraction.,active
+S2143,SKL_C9HERON_PI_HIST,Recall historical π development,LO0701,LO_C9HERON_PI_HIST,C0351,CON_C9HERON_PI,medium,Mention Archimedes-style bounds and/or Mādhava-type series as refining π.,active
+S2144,SKL_C9HERON_ARC_FORM,Apply arc-length formula,LO0702,LO_C9HERON_ARC_LEN,C0352,CON_C9HERON_ARC,medium,Compute l=2πr·θ/360°.,active
+S2145,SKL_C9HERON_SEMI_DERIVE,Derive semicircle/quarter lengths,LO0702,LO_C9HERON_ARC_LEN,C0352,CON_C9HERON_ARC,medium,Obtain πr and ½πr from symmetry before the general fraction.,active
+S2146,SKL_C9HERON_CENTRAL_FRAC,Use central angle as circumference fraction,LO0702,LO_C9HERON_ARC_LEN,C0352,CON_C9HERON_ARC,medium,Relate θ/360° to the portion of the circle.,active
+S2147,SKL_C9HERON_TRACK,Model athletics-track stagger,LO0703,LO_C9HERON_CURVED_PERIM,C0352,CON_C9HERON_ARC,medium,Explain different lane radii ⇒ different curved distances ⇒ stagger.,active
+S2148,SKL_C9HERON_MIXED_PERIM,Compute mixed straight+curved perimeter,LO0703,LO_C9HERON_CURVED_PERIM,C0352,CON_C9HERON_ARC,medium,Add linear and arc segments for composite boundaries.,active
 S1539,SKL_C9HERON_AFORM,Select an area formula,LO0524,LO_C9HERON_AREA_STD,C0246,CON_C9HERON_AREA,medium,Choose the correct area formula for the figure.,active
 S1540,SKL_C9HERON_ABASE,Identify base and height,LO0524,LO_C9HERON_AREA_STD,C0246,CON_C9HERON_AREA,medium,Pair base with corresponding perpendicular height.,active
 S1541,SKL_C9HERON_ACALC,Calculate area of standard figures,LO0524,LO_C9HERON_AREA_STD,C0246,CON_C9HERON_AREA,medium,"Compute areas of rectangles, parallelograms, trapeziums, rhombi, etc.",active
@@ -703,6 +1150,20 @@ S1543,SKL_C9HERON_TRI,Apply triangle area formula,LO0525,LO_C9HERON_TRI,C0246,CO
 S1544,SKL_C9HERON_HERON,Apply Heron's formula,LO0525,LO_C9HERON_TRI,C0246,CON_C9HERON_AREA,medium,Compute triangle area from three sides via s and √[s(s−a)(s−b)(s−c)].,active
 S1545,SKL_C9HERON_HEIGHT,Find unknown height from area,LO0525,LO_C9HERON_TRI,C0246,CON_C9HERON_AREA,medium,Rearrange area formulas to find a missing height/dimension.,active
 S1546,SKL_C9HERON_TCOMP,Compare triangle areas,LO0525,LO_C9HERON_TRI,C0246,CON_C9HERON_AREA,medium,Compare triangle areas with common base/height reasoning.,active
+S2149,SKL_C9HERON_AREA_SPACE,Interpret area via unit squares,LO0704,LO_C9HERON_AREA_MEANING,C0246,CON_C9HERON_AREA,medium,Describe area as covering with unit squares (square units).,active
+S2150,SKL_C9HERON_AREA_VS_PERIM,Contrast area and perimeter,LO0704,LO_C9HERON_AREA_MEANING,C0246,CON_C9HERON_AREA,medium,Distinguish boundary length from region size.,active
+S2151,SKL_C9HERON_PARA_REARR,Derive parallelogram area by rearrangement,LO0705,LO_C9HERON_REARRANGE,C0246,CON_C9HERON_AREA,medium,Rearrange a parallelogram to a rectangle of area bh.,active
+S2152,SKL_C9HERON_THIN_PARA,Handle thin parallelogram height,LO0705,LO_C9HERON_REARRANGE,C0246,CON_C9HERON_AREA,medium,Use perpendicular height even when it falls outside a side.,active
+S2153,SKL_C9HERON_TRI_DERIVE,Derive triangle area from parallelogram/rectangle,LO0705,LO_C9HERON_REARRANGE,C0246,CON_C9HERON_AREA,medium,Obtain ½bh from two congruent triangles or enclosure.,active
+S2154,SKL_C9HERON_TRAP_DERIVE,Derive trapezium area,LO0705,LO_C9HERON_REARRANGE,C0246,CON_C9HERON_AREA,medium,Obtain ½(a+b)h via triangles or double-trapezium→parallelogram.,active
+S2155,SKL_C9HERON_MEDIAN_AREA,Apply median equal-area theorem,LO0706,LO_C9HERON_MEDIAN,C0246,CON_C9HERON_AREA,medium,Show a median splits a triangle into two equal areas.,active
+S2156,SKL_C9HERON_KITE_AREA,Apply kite area ½d₁d₂,LO0707,LO_C9HERON_KITE,C0246,CON_C9HERON_AREA,medium,Compute kite area from diagonals.,active
+S2157,SKL_C9HERON_SQUARE_SHAPE,Explain squaring a shape,LO0708,LO_C9HERON_SQUARE_SHAPE,C0246,CON_C9HERON_AREA,medium,Describe constructing a square of equal area (Baudhāyana-style idea).,active
+S2158,SKL_C9HERON_A_RS,Apply A=rs,LO0709,LO_C9HERON_RS_ABC,C0353,CON_C9HERON_CYCLIC,hard,Use inradius and semi-perimeter to find triangle area.,active
+S2159,SKL_C9HERON_A_ABC_R,Apply A=abc/(4R),LO0709,LO_C9HERON_RS_ABC,C0353,CON_C9HERON_CYCLIC,hard,Relate triangle area to circumradius R.,active
+S2160,SKL_C9HERON_BRAHMA,Apply Brahmagupta’s formula,LO0710,LO_C9HERON_BRAHMA,C0353,CON_C9HERON_CYCLIC,hard,Compute cyclic-quadrilateral area √((s-a)(s-b)(s-c)(s-d)).,active
+S2161,SKL_C9HERON_CYCLIC_REQ,Require cyclicity for Brahmagupta,LO0710,LO_C9HERON_BRAHMA,C0353,CON_C9HERON_CYCLIC,hard,Refuse Brahmagupta when the 4-gon is not cyclic; sides alone do not fix area.,active
+S2162,SKL_C9HERON_HERON_AS_BRAHMA,Relate Heron to Brahmagupta,LO0711,LO_C9HERON_HERON_BRAHMA,C0353,CON_C9HERON_CYCLIC,hard,Explain Heron as Brahmagupta with d=0.,active
 S1547,SKL_C9HERON_RD,Convert diameter and radius,LO0526,LO_C9HERON_CIRCLE,C0247,CON_C9HERON_COMP,medium,Use d = 2r in circle mensuration.,active
 S1548,SKL_C9HERON_CIRCUM,Calculate circumference,LO0526,LO_C9HERON_CIRCLE,C0247,CON_C9HERON_COMP,medium,Compute C = 2πr or πd.,active
 S1549,SKL_C9HERON_CAREA,Calculate circle and sector area,LO0526,LO_C9HERON_CIRCLE,C0247,CON_C9HERON_COMP,medium,Compute πr² and sector/quadrant areas with correct fractions.,active
@@ -711,6 +1172,10 @@ S1551,SKL_C9HERON_DECOMP,Decompose a composite figure,LO0527,LO_C9HERON_COMPOSIT
 S1552,SKL_C9HERON_ADD,Combine component areas,LO0527,LO_C9HERON_COMPOSITE,C0247,CON_C9HERON_COMP,medium,Add areas of non-overlapping components.,active
 S1553,SKL_C9HERON_SUB,Subtract enclosed or cut-out areas,LO0527,LO_C9HERON_COMPOSITE,C0247,CON_C9HERON_COMP,medium,Find shaded/remaining area by subtraction.,active
 S1554,SKL_C9HERON_PATH,Solve path and border problems,LO0527,LO_C9HERON_COMPOSITE,C0247,CON_C9HERON_COMP,medium,Use path width to find outer/inner dimensions and path area.,active
+S2163,SKL_C9HERON_CIRCLE_REARR,Explain πr² via sector rearrangement,LO0712,LO_C9HERON_CIRCLE_DERIVE,C0247,CON_C9HERON_COMP,medium,Argue base→πr and height r give A=πr².,active
+S2164,SKL_C9HERON_SEGMENT,Compute segment area,LO0713,LO_C9HERON_SEGMENT,C0247,CON_C9HERON_COMP,medium,Use sector − triangle for minor/major segment.,active
+S2165,SKL_C9HERON_SECTOR_PERIM,Compute sector perimeter,LO0714,LO_C9HERON_SECTOR_PERIM,C0247,CON_C9HERON_COMP,medium,Add arc length to two radii.,active
+S2166,SKL_C9HERON_SECTOR_FORM,Apply sector area formula,LO0714,LO_C9HERON_SECTOR_PERIM,C0247,CON_C9HERON_COMP,medium,Use πr²·θ/360° for minor/major sectors.,active
 S1555,SKL_C9HERON_RATE,Match rate to measure,LO0528,LO_C9HERON_COST,C0248,CON_C9HERON_APPS,hard,"Choose perimeter vs area for fencing, flooring, painting, tiling.",active
 S1556,SKL_C9HERON_COST,Calculate total cost,LO0528,LO_C9HERON_COST,C0248,CON_C9HERON_APPS,hard,Multiply measure by unit rate to find cost.,active
 S1557,SKL_C9HERON_CONV,Convert units for costing,LO0528,LO_C9HERON_COST,C0248,CON_C9HERON_APPS,hard,Align length/area units with the given rate.,active
@@ -727,6 +1192,11 @@ S1567,SKL_C9PROB_RAND,Recognize a random experiment,LO0531,LO_C9PROB_EXPERIMENT,
 S1568,SKL_C9PROB_OUTCOME,Identify outcomes,LO0531,LO_C9PROB_EXPERIMENT,C0249,CON_C9PROB_FOUND,easy,Name possible results of an experiment.,active
 S1569,SKL_C9PROB_MODEL,Model a simple experiment,LO0531,LO_C9PROB_EXPERIMENT,C0249,CON_C9PROB_FOUND,easy,Describe the experiment setup for probability.,active
 S1570,SKL_C9PROB_UNCERT,Explain uncertainty,LO0531,LO_C9PROB_EXPERIMENT,C0249,CON_C9PROB_FOUND,easy,Explain why a result is uncertain before the trial.,active
+S2167,SKL_C9PROB_FAIR,Identify a fair/unbiased experiment,LO0715,LO_C9PROB_FAIR,C0249,CON_C9PROB_FOUND,easy,Explain symmetry assumptions that make outcomes equally likely.,active
+S2168,SKL_C9PROB_TWO_NEQ,Reject two-outcomes⇒equally-likely,LO0715,LO_C9PROB_FAIR,C0249,CON_C9PROB_FOUND,easy,Give/recognize counterexamples where two outcomes are not equally likely.,active
+S2169,SKL_C9PROB_SCALE_CAT,Place events on impossible→certain scale,LO0715,LO_C9PROB_FAIR,C0249,CON_C9PROB_FOUND,easy,"Use impossible, less likely, even chance, more likely, certain.",active
+S2170,SKL_C9PROB_GAMBLER,Reject the gambler’s fallacy,LO0716,LO_C9PROB_GAMBLER,C0249,CON_C9PROB_FOUND,easy,Argue past independent outcomes do not change the next probability.,active
+S2171,SKL_C9PROB_NO_MEMORY,Explain a fair coin has no memory,LO0716,LO_C9PROB_GAMBLER,C0249,CON_C9PROB_FOUND,easy,State P(next H)=1/2 after any streak of heads on a fair coin.,active
 S1571,SKL_C9PROB_LIST,List a sample space,LO0532,LO_C9PROB_SAMPLE,C0250,CON_C9PROB_CLASSICAL,medium,Enumerate all outcomes systematically.,active
 S1572,SKL_C9PROB_COMPLETE,Verify sample-space completeness,LO0532,LO_C9PROB_SAMPLE,C0250,CON_C9PROB_CLASSICAL,medium,Check for missing or duplicate outcomes.,active
 S1573,SKL_C9PROB_FAV,Identify favorable outcomes,LO0532,LO_C9PROB_SAMPLE,C0250,CON_C9PROB_CLASSICAL,medium,Select outcomes belonging to the event.,active
@@ -735,6 +1205,10 @@ S1575,SKL_C9PROB_FORMULA,Apply the classical probability formula,LO0533,LO_C9PRO
 S1576,SKL_C9PROB_SIMP,Simplify probability fractions,LO0533,LO_C9PROB_CALC,C0250,CON_C9PROB_CLASSICAL,medium,Reduce probability fractions to lowest terms.,active
 S1577,SKL_C9PROB_BOUNDS,Check probability bounds,LO0533,LO_C9PROB_CALC,C0250,CON_C9PROB_CLASSICAL,medium,"Verify results lie in [0,1].",active
 S1578,SKL_C9PROB_EQUAL,Use equally likely reasoning,LO0533,LO_C9PROB_CALC,C0250,CON_C9PROB_CLASSICAL,medium,Apply classical probability only when outcomes are equally likely.,active
+S2172,SKL_C9PROB_N_S,Compute sample size n(S),LO0717,LO_C9PROB_GRANULAR,C0250,CON_C9PROB_CLASSICAL,medium,Count distinct elements of a sample space.,active
+S2173,SKL_C9PROB_GRANULAR,Choose sample-space granularity,LO0717,LO_C9PROB_GRANULAR,C0250,CON_C9PROB_CLASSICAL,medium,Match outcome detail to the question (e.g. rain intensity).,active
+S2174,SKL_C9PROB_NO_DUP,Avoid duplicate outcomes in S,LO0717,LO_C9PROB_GRANULAR,C0250,CON_C9PROB_CLASSICAL,medium,List each outcome once in a valid sample space.,active
+S2175,SKL_C9PROB_EQUAL_JUSTIFY,Justify equally likely assumption,LO0718,LO_C9PROB_EQUAL_NUANCE,C0250,CON_C9PROB_CLASSICAL,medium,State when classical P(E)=n(E)/n(S) is valid.,active
 S1579,SKL_C9PROB_REL,Calculate relative frequency,LO0534,LO_C9PROB_EXP,C0251,CON_C9PROB_EMPIRICAL,medium,Compute experimental probability from trials.,active
 S1580,SKL_C9PROB_CONTRAST,Contrast experimental and theoretical,LO0534,LO_C9PROB_EXP,C0251,CON_C9PROB_EMPIRICAL,medium,Explain differences and long-run behaviour.,active
 S1581,SKL_C9PROB_TRIALS,Account for number of trials,LO0534,LO_C9PROB_EXP,C0251,CON_C9PROB_EMPIRICAL,medium,Interpret how sample size affects experimental estimates.,active
@@ -743,6 +1217,22 @@ S1583,SKL_C9PROB_TABLE,Read frequency tables for probability,LO0535,LO_C9PROB_DA
 S1584,SKL_C9PROB_TOTAL,Identify the correct data total,LO0535,LO_C9PROB_DATA,C0251,CON_C9PROB_EMPIRICAL,medium,Choose the right denominator from a dataset.,active
 S1585,SKL_C9PROB_EMP,Estimate empirical probability,LO0535,LO_C9PROB_DATA,C0251,CON_C9PROB_EMPIRICAL,medium,Form P ≈ frequency/total from data.,active
 S1586,SKL_C9PROB_SURVEY,Interpret survey probability,LO0535,LO_C9PROB_DATA,C0251,CON_C9PROB_EMPIRICAL,medium,Translate survey results into probability statements.,active
+S2176,SKL_C9PROB_LLN,Apply the law of large numbers idea,LO0719,LO_C9PROB_LLN,C0251,CON_C9PROB_EMPIRICAL,medium,Explain that more trials stabilize relative frequency toward theory.,active
+S2177,SKL_C9PROB_STABLE,Interpret fluctuating short-run frequencies,LO0719,LO_C9PROB_LLN,C0251,CON_C9PROB_EMPIRICAL,medium,Expect larger deviations with few trials; smaller with many.,active
+S2178,SKL_C9PROB_POP,Identify a population,LO0720,LO_C9PROB_POP_SAMPLE,C0354,CON_C9PROB_STAT,medium,Name the full group about which a claim is made.,active
+S2179,SKL_C9PROB_SAMPLE,Identify a sample,LO0720,LO_C9PROB_POP_SAMPLE,C0354,CON_C9PROB_STAT,medium,Name the observed subset used for evidence.,active
+S2180,SKL_C9PROB_EST_POP,Estimate a population quantity from a sample,LO0720,LO_C9PROB_POP_SAMPLE,C0354,CON_C9PROB_STAT,medium,Scale sample proportions/frequencies to the population carefully.,active
+S2181,SKL_C9PROB_REPRESENT,Evaluate sample representativeness,LO0721,LO_C9PROB_SAMPLING,C0354,CON_C9PROB_STAT,medium,Judge whether a sample fairly reflects the population.,active
+S2182,SKL_C9PROB_BIAS,Detect sampling bias,LO0721,LO_C9PROB_SAMPLING,C0354,CON_C9PROB_STAT,medium,Identify biased samples that distort probability estimates.,active
+S2183,SKL_C9PROB_SAMPLE_SIZE,Reason about sample size,LO0721,LO_C9PROB_SAMPLING,C0354,CON_C9PROB_STAT,medium,Explain why larger representative samples improve estimates.,active
+S2184,SKL_C9PROB_MULTI,Identify a multi-step experiment,LO0722,LO_C9PROB_TREE,C0355,CON_C9PROB_MULTI,hard,Recognize experiments with sequential stages.,active
+S2185,SKL_C9PROB_TREE_DRAW,Construct a tree diagram,LO0722,LO_C9PROB_TREE,C0355,CON_C9PROB_MULTI,hard,"Draw stages, branches, and complete paths.",active
+S2186,SKL_C9PROB_TREE_PATH,List path outcomes from a tree,LO0722,LO_C9PROB_TREE,C0355,CON_C9PROB_MULTI,hard,Read end-points as elements of the sample space.,active
+S2187,SKL_C9PROB_TREE_PROB,Compute probability from a tree,LO0722,LO_C9PROB_TREE,C0355,CON_C9PROB_MULTI,hard,Use labelled branch probabilities / equally likely paths to find P(E).,active
+S2188,SKL_C9PROB_INDEP,Recognize independent trials,LO0723,LO_C9PROB_INDEP,C0355,CON_C9PROB_MULTI,hard,State that previous outcomes do not change next-stage probabilities.,active
+S2189,SKL_C9PROB_WITH_REP,Model with-replacement draws,LO0724,LO_C9PROB_REPLACE,C0355,CON_C9PROB_MULTI,hard,Keep composition unchanged across draws.,active
+S2190,SKL_C9PROB_WITHOUT_REP,Model without-replacement draws,LO0724,LO_C9PROB_REPLACE,C0355,CON_C9PROB_MULTI,hard,Update remaining outcomes after each draw.,active
+S2191,SKL_C9PROB_COMPARE_REP,Compare replacement vs no replacement,LO0724,LO_C9PROB_REPLACE,C0355,CON_C9PROB_MULTI,hard,Contrast sample spaces/trees for the two schemes.,active
 S1587,SKL_C9PROB_COMPID,Identify a complementary event,LO0536,LO_C9PROB_COMP,C0252,CON_C9PROB_EXTEND,medium,Name the complement of a given event.,active
 S1588,SKL_C9PROB_COMPCALC,Calculate complement probability,LO0536,LO_C9PROB_COMP,C0252,CON_C9PROB_EXTEND,medium,Compute P(not A)=1−P(A).,active
 S1589,SKL_C9PROB_SUM1,Verify probabilities sum to one,LO0536,LO_C9PROB_COMP,C0252,CON_C9PROB_EXTEND,medium,Check P(A)+P(A′)=1 for complementary pairs.,active
@@ -759,6 +1249,12 @@ S1599,SKL_C9SEQ_REC_ID,Identify a recursive rule,LO0539,LO_C9SEQ_REC,C0253,CON_C
 S1600,SKL_C9SEQ_REC_GEN,Generate terms recursively,LO0539,LO_C9SEQ_REC,C0253,CON_C9SEQ_PATTERN,easy,Iterate a recurrence to produce terms in order.,active
 S1601,SKL_C9SEQ_FIB,Work with Fibonacci-type sequences,LO0539,LO_C9SEQ_REC,C0253,CON_C9SEQ_PATTERN,easy,Generate and recognize Fibonacci-style sequences.,active
 S1602,SKL_C9SEQ_SPECIAL,Classify special sequences,LO0539,LO_C9SEQ_REC,C0253,CON_C9SEQ_PATTERN,easy,"Recognize square, triangular, cube, or exponential patterns.",active
+S2192,SKL_C9SEQ_NOTATION,Use t_n sequence notation,LO0725,LO_C9SEQ_NOTATION,C0253,CON_C9SEQ_PATTERN,easy,"Read/write t₁,t₂,…,t_n linking position to value.",active
+S2193,SKL_C9SEQ_POSITION,Identify term position,LO0725,LO_C9SEQ_NOTATION,C0253,CON_C9SEQ_PATTERN,easy,State which position a listed term occupies.,active
+S2194,SKL_C9SEQ_FINITE,Distinguish finite and infinite sequences,LO0725,LO_C9SEQ_NOTATION,C0253,CON_C9SEQ_PATTERN,easy,Classify sequences as finite or infinite.,active
+S2195,SKL_C9SEQ_EXPL_VS_REC,Contrast explicit and recursive rules,LO0726,LO_C9SEQ_REC_EXPL,C0253,CON_C9SEQ_PATTERN,easy,Explain when each needs previous terms vs direct n.,active
+S2196,SKL_C9SEQ_HIGHER_REC,Apply higher-order recursion,LO0726,LO_C9SEQ_REC_EXPL,C0253,CON_C9SEQ_PATTERN,easy,Generate terms using two or three previous terms.,active
+S2197,SKL_C9SEQ_VIRAH,Recognize Virahānka–Fibonacci recurrence,LO0726,LO_C9SEQ_REC_EXPL,C0253,CON_C9SEQ_PATTERN,easy,Identify V_n=V_{n-1}+V_{n-2} (Virahānka–Fibonacci).,active
 S1603,SKL_C9SEQ_AP_ID,Identify an arithmetic progression,LO0540,LO_C9SEQ_AP_ID,C0254,CON_C9SEQ_AP,medium,Decide whether a sequence is an AP.,active
 S1604,SKL_C9SEQ_D,Find the common difference,LO0540,LO_C9SEQ_AP_ID,C0254,CON_C9SEQ_AP,medium,Compute and verify constant d.,active
 S1605,SKL_C9SEQ_AP_NTH,Calculate the nth term of an AP,LO0540,LO_C9SEQ_AP_ID,C0254,CON_C9SEQ_AP,medium,Use a_n = a+(n−1)d.,active
@@ -767,6 +1263,13 @@ S1607,SKL_C9SEQ_SUM_F,Select an AP sum formula,LO0541,LO_C9SEQ_AP_SUM,C0254,CON_
 S1608,SKL_C9SEQ_SUM_CALC,Calculate the sum of an AP,LO0541,LO_C9SEQ_AP_SUM,C0254,CON_C9SEQ_AP,medium,Compute Sn with correct parameters.,active
 S1609,SKL_C9SEQ_SUM_N,Identify n in a sum problem,LO0541,LO_C9SEQ_AP_SUM,C0254,CON_C9SEQ_AP,medium,Determine how many terms are being summed.,active
 S1610,SKL_C9SEQ_SUM_WORD,Solve AP sum word problems,LO0541,LO_C9SEQ_AP_SUM,C0254,CON_C9SEQ_AP,medium,Interpret and solve contextual AP sums.,active
+S2198,SKL_C9SEQ_AP_DEC,Identify decreasing APs,LO0727,LO_C9SEQ_AP_LINEAR,C0254,CON_C9SEQ_AP,medium,Accept negative common difference as a valid AP.,active
+S2199,SKL_C9SEQ_AP_REC,Write an AP recursively,LO0727,LO_C9SEQ_AP_LINEAR,C0254,CON_C9SEQ_AP,medium,State t₁=a and t_n=t_{n-1}+d.,active
+S2200,SKL_C9SEQ_AP_LINEAR,Connect AP to a straight-line graph,LO0727,LO_C9SEQ_AP_LINEAR,C0254,CON_C9SEQ_AP,medium,"Explain that (n,t_n) for an AP lies on a straight line.",active
+S2201,SKL_C9SEQ_AP_EXPL,Write AP explicit formula a+(n−1)d,LO0727,LO_C9SEQ_AP_LINEAR,C0254,CON_C9SEQ_AP,medium,Form and use t_n=a+(n−1)d (not a+nd).,active
+S2202,SKL_C9SEQ_SUM_NAT,Sum the first n natural numbers,LO0728,LO_C9SEQ_NAT_TRI,C0254,CON_C9SEQ_AP,medium,Apply/derive S_n=n(n+1)/2 via pairing or reversal.,active
+S2203,SKL_C9SEQ_PAIRING,Use pairing/reversal for sums,LO0728,LO_C9SEQ_NAT_TRI,C0254,CON_C9SEQ_AP,medium,Pair first+last terms to justify the natural-sum formula.,active
+S2204,SKL_C9SEQ_TRIANGULAR,Identify triangular numbers,LO0728,LO_C9SEQ_NAT_TRI,C0254,CON_C9SEQ_AP,medium,Relate T_n=n(n+1)/2 to cumulative natural sums.,active
 S1611,SKL_C9SEQ_GP_ID,Identify a geometric progression,LO0542,LO_C9SEQ_GP,C0255,CON_C9SEQ_GP,medium,Decide whether a sequence is a GP.,active
 S1612,SKL_C9SEQ_R,Find the common ratio,LO0542,LO_C9SEQ_GP,C0255,CON_C9SEQ_GP,medium,Compute and verify constant r.,active
 S1613,SKL_C9SEQ_GP_NTH,Calculate the nth term of a GP,LO0542,LO_C9SEQ_GP,C0255,CON_C9SEQ_GP,medium,Use a_n = a·r^{n−1}.,active
@@ -775,6 +1278,13 @@ S1615,SKL_C9SEQ_DERIVE,Derive an explicit formula,LO0543,LO_C9SEQ_EXPLICIT,C0255
 S1616,SKL_C9SEQ_APPLY_F,Apply an explicit formula,LO0543,LO_C9SEQ_EXPLICIT,C0255,CON_C9SEQ_GP,medium,Substitute n into a_n to find terms.,active
 S1617,SKL_C9SEQ_INDEX,Handle term indexing,LO0543,LO_C9SEQ_EXPLICIT,C0255,CON_C9SEQ_GP,medium,Use correct n (including n−1 shifts).,active
 S1618,SKL_C9SEQ_CHECK_F,Verify a general-term formula,LO0543,LO_C9SEQ_EXPLICIT,C0255,CON_C9SEQ_GP,medium,Check a_n against known terms.,active
+S2205,SKL_C9SEQ_MEMBER,Test if a number is a term,LO0729,LO_C9SEQ_MEMBER,C0255,CON_C9SEQ_GP,medium,Solve t_n=value to decide membership in a sequence.,active
+S2206,SKL_C9SEQ_FIND_N,Find position n from a term,LO0729,LO_C9SEQ_MEMBER,C0255,CON_C9SEQ_GP,medium,Solve the explicit formula for n given t_n.,active
+S2207,SKL_C9SEQ_GP_GROWTH,Model GP growth (r>1),LO0730,LO_C9SEQ_GP_GROWTH,C0255,CON_C9SEQ_GP,medium,Describe multiplicative growth with common ratio >1.,active
+S2208,SKL_C9SEQ_GP_DECAY,Model GP decay (0<r<1),LO0730,LO_C9SEQ_GP_GROWTH,C0255,CON_C9SEQ_GP,medium,Describe multiplicative decay with ratio between 0 and 1.,active
+S2209,SKL_C9SEQ_GP_REC,Write a GP recursively,LO0730,LO_C9SEQ_GP_GROWTH,C0255,CON_C9SEQ_GP,medium,State t₁=a and t_n=r·t_{n-1}.,active
+S2210,SKL_C9SEQ_FRACTAL,Model fractal stage counts/areas as GPs,LO0730,LO_C9SEQ_GP_GROWTH,C0255,CON_C9SEQ_GP,medium,Use Sierpiński-style growth of pieces and decay of area.,active
+S2211,SKL_C9SEQ_BOUNCE,Model a bouncing ball as a GP,LO0730,LO_C9SEQ_GP_GROWTH,C0255,CON_C9SEQ_GP,medium,Apply constant fractional height ratio across bounces.,active
 S1619,SKL_C9SEQ_CHOOSE,Choose the progression model,LO0544,LO_C9SEQ_MODEL,C0256,CON_C9SEQ_APPS,hard,"Select AP, GP, or recursive model for a context.",active
 S1620,SKL_C9SEQ_TRANSLATE,Translate context into a sequence,LO0544,LO_C9SEQ_MODEL,C0256,CON_C9SEQ_APPS,hard,"Extract a, d/r, and n from a story.",active
 S1621,SKL_C9SEQ_INTERPRET,Interpret sequence results,LO0544,LO_C9SEQ_MODEL,C0256,CON_C9SEQ_APPS,hard,Explain computed terms/sums in context.,active
@@ -783,6 +1293,8 @@ S1623,SKL_C9SEQ_MULTI,Solve multi-step progression problems,LO0545,LO_C9SEQ_SOLV
 S1624,SKL_C9SEQ_SETUP,Set up progression equations,LO0545,LO_C9SEQ_SOLVE,C0256,CON_C9SEQ_APPS,hard,Form equations from sequence conditions.,active
 S1625,SKL_C9SEQ_CALC,Compute progression results accurately,LO0545,LO_C9SEQ_SOLVE,C0256,CON_C9SEQ_APPS,hard,Carry out arithmetic/powers without slips.,active
 S1626,SKL_C9SEQ_EXPLAIN,Explain sequence reasoning,LO0545,LO_C9SEQ_SOLVE,C0256,CON_C9SEQ_APPS,hard,Communicate pattern and formula reasoning clearly.,active
+S2212,SKL_C9SEQ_TAXI,Model taxi fare as an AP,LO0731,LO_C9SEQ_TAXI,C0256,CON_C9SEQ_APPS,hard,"Translate fixed fee + per-km charge into a,d and t_n.",active
+S2213,SKL_C9SEQ_LINEAR_CTX,Model linear real-world change as AP,LO0731,LO_C9SEQ_TAXI,C0256,CON_C9SEQ_APPS,hard,Map constant increment contexts to arithmetic progressions.,active
 S0182,SKL_RN_DIV_PARTS,Identify division parts,LO0182,LO_RN_EUCLID_APPLY,C0059,CON_RN_EUCLID,medium,"Identify dividend, divisor, quotient, and remainder.",active
 S0183,SKL_RN_REPEATED_DIV,Apply repeated division,LO0182,LO_RN_EUCLID_APPLY,C0059,CON_RN_EUCLID,medium,Apply repeated division in Euclid’s algorithm.,active
 S0184,SKL_RN_DIV_IDENTITY,Express division identity,LO0182,LO_RN_EUCLID_APPLY,C0059,CON_RN_EUCLID,medium,Express the division identity a = bq + r.,active
@@ -903,7 +1415,7 @@ S0298,SKL_C10TRI_ID_RIGHT,Identify right triangles,LO0221,LO_C10TRI_PYTHAGORAS,C
 S0299,SKL_C10TRI_PYTH_SIDE,Compute unknown sides with Pythagoras,LO0221,LO_C10TRI_PYTHAGORAS,C0081,CON_C10TRI_PYTHAGORAS,medium,Find a missing side using a² + b² = c².,active
 S0300,SKL_C10TRI_VERIFY_RIGHT,Verify right triangles,LO0221,LO_C10TRI_PYTHAGORAS,C0081,CON_C10TRI_PYTHAGORAS,medium,Check whether given side lengths satisfy a right triangle.,active
 S0301,SKL_C10TRI_PYTH_CONVERSE,Apply converse of Pythagoras,LO0221,LO_C10TRI_PYTHAGORAS,C0081,CON_C10TRI_PYTHAGORAS,medium,Use the converse to classify a triangle as right-angled.,active
-S0302,SKL_C10TRI_PROOF_STEPS,Write logical proof steps,LO0222,LO_C10TRI_PROOFS,C0082,CON_C10TRI_PROOFS_APPS,hard,Organize a geometric argument as an ordered chain of statements.,active
+S0302,SKL_C10TRI_PROOF_STEPS,Construct Geometric Proofs,LO0222,LO_C10TRI_PROOFS,C0082,CON_C10TRI_PROOFS_APPS,hard,"Develop logically valid geometric proofs using definitions, theorems, and deductive reasoning.",active
 S0303,SKL_C10TRI_JUSTIFY,Justify each proof statement,LO0222,LO_C10TRI_PROOFS,C0082,CON_C10TRI_PROOFS_APPS,hard,"Cite givens, criteria, or theorems for each step.",active
 S0304,SKL_C10TRI_THEOREM_REASON,Use theorem-based reasoning,LO0222,LO_C10TRI_PROOFS,C0082,CON_C10TRI_PROOFS_APPS,hard,Select and apply the appropriate geometric theorem in a proof.,active
 S0305,SKL_C10TRI_MODEL,Mathematical modeling with triangles,LO0223,LO_C10TRI_APPLICATIONS,C0082,CON_C10TRI_PROOFS_APPS,hard,Translate height/shadow/distance stories into similar-triangle models.,active
@@ -911,14 +1423,15 @@ S0306,SKL_C10TRI_DIAGRAM,Interpret application diagrams,LO0223,LO_C10TRI_APPLICA
 S0307,SKL_C10TRI_GEO_REASON,Geometric reasoning in context,LO0223,LO_C10TRI_APPLICATIONS,C0082,CON_C10TRI_PROOFS_APPS,hard,Combine similarity/BPT/Pythagoras to solve contextual problems.,active
 S0308,SKL_C10CG_ID_AXES,Identify axes and origin,LO0224,LO_C10CG_AXES_QUADRANTS,C0083,CON_C10CG_CARTESIAN,easy,"Name the x-axis, y-axis, and origin on the Cartesian plane.",active
 S0309,SKL_C10CG_ID_QUADRANTS,Identify quadrants from signs,LO0224,LO_C10CG_AXES_QUADRANTS,C0083,CON_C10CG_CARTESIAN,easy,Determine the quadrant of a point from the signs of x and y.,active
-S0310,SKL_C10CG_ORDERED_PAIR,Interpret ordered pairs,LO0224,LO_C10CG_AXES_QUADRANTS,C0083,CON_C10CG_CARTESIAN,easy,"State abscissa and ordinate correctly for an ordered pair (x, y).",active
+S0310,SKL_C10CG_ORDERED_PAIR,Use Ordered Pairs Correctly,LO0224,LO_C10CG_AXES_QUADRANTS,C0083,CON_C10CG_CARTESIAN,easy,"Write, interpret, and plot ordered pairs in the correct (x, y) order.",active
 S0311,SKL_C10CG_PLOT_POINT,Plot a point,LO0225,LO_C10CG_PLOT_READ,C0083,CON_C10CG_CARTESIAN,easy,"Plot (x, y) accurately on graph paper or a sketched plane.",active
-S0312,SKL_C10CG_READ_POINT,Read coordinates of a point,LO0225,LO_C10CG_PLOT_READ,C0083,CON_C10CG_CARTESIAN,easy,Read the ordered pair of a marked point from a graph.,active
+S0312,SKL_C10CG_READ_POINT,Read and Interpret Coordinates,LO0225,LO_C10CG_PLOT_READ,C0083,CON_C10CG_CARTESIAN,easy,Correctly identify and use x- and y-coordinates on the Cartesian plane.,active
 S0313,SKL_C10CG_AXIS_POINTS,Recognize axis points,LO0225,LO_C10CG_PLOT_READ,C0083,CON_C10CG_CARTESIAN,easy,"Recognize forms (x, 0) and (0, y) as points on the axes.",active
 S0314,SKL_C10CG_DIST_FORMULA,Recall distance formula,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,State and select d = √[(x2−x1)²+(y2−y1)²] when appropriate.,active
 S0315,SKL_C10CG_DIST_SUBTRACT,Compute coordinate differences,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,Form consistent Δx and Δy for the distance formula.,active
 S0316,SKL_C10CG_DIST_SUBSTITUTE,Substitute into distance formula,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,Substitute given coordinates correctly into the distance formula.,active
 S0317,SKL_C10CG_DIST_SIMPLIFY,Simplify distance radicals,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,Simplify squares and square roots arising in distance calculations.,active
+S1701,SKL_ARITHMETIC_ACCURACY,Arithmetic Computation,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,Perform arithmetic operations accurately while solving mathematical problems.,active
 S0318,SKL_C10CG_DIST_INTERPRET,Interpret distance results,LO0226,LO_C10CG_DISTANCE,C0084,CON_C10CG_DISTANCE,medium,Interpret the numeric result as length between two plane points.,active
 S0319,SKL_C10CG_SECTION_FORMULA,Recall section formula,LO0227,LO_C10CG_SECTION,C0085,CON_C10CG_SECTION_MIDPOINT,medium,Select the internal section formula for a point dividing AB in m:n.,active
 S0320,SKL_C10CG_SECTION_RATIO,Apply division ratio m:n,LO0227,LO_C10CG_SECTION,C0085,CON_C10CG_SECTION_MIDPOINT,medium,Assign m and n correctly for the given division ratio.,active
@@ -928,8 +1441,8 @@ S0323,SKL_C10CG_MIDPOINT_FORMULA,Apply midpoint formula,LO0228,LO_C10CG_MIDPOINT
 S0324,SKL_C10CG_MIDPOINT_AVG,Average coordinates,LO0228,LO_C10CG_MIDPOINT,C0085,CON_C10CG_SECTION_MIDPOINT,medium,Average each coordinate without arithmetic slips.,active
 S0325,SKL_C10CG_MIDPOINT_AS_SECTION,Relate midpoint to section 1:1,LO0228,LO_C10CG_MIDPOINT,C0085,CON_C10CG_SECTION_MIDPOINT,medium,Recognize midpoint as the section formula with m:n = 1:1.,active
 S0326,SKL_C10CG_COLLINEAR,Test collinearity with distance,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Use distances (or area zero) to decide if three points are collinear.,active
-S0327,SKL_C10CG_AREA_TRIANGLE,Compute triangle area from coordinates,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Apply the coordinate formula for the area of a triangle.,active
-S0328,SKL_C10CG_MODEL_GEO,Model geometry with coordinates,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Translate geometric conditions into coordinates and formulae.,active
+S0327,SKL_C10CG_AREA_TRIANGLE,Apply Coordinate Area Formula,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Compute the area of geometric figures using coordinate geometry formulas correctly.,active
+S0328,SKL_C10CG_MODEL_GEO,Interpret Geometry from Algebra,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Relate algebraic or coordinate results to their geometric meaning and properties.,active
 S0329,SKL_C10CG_DIAGRAM_CONTEXT,Interpret diagrams and contexts,LO0229,LO_C10CG_APPLICATIONS,C0086,CON_C10CG_APPLICATIONS,medium,Read figures and word contexts to set up coordinate solutions.,active
 S0330,SKL_C10TRIG_ID_SIDES,"Identify opposite, adjacent, hypotenuse",LO0230,LO_C10TRIG_DEFINE_RATIOS,C0087,CON_C10TRIG_RATIOS,medium,"Label opposite, adjacent, and hypotenuse relative to a given acute angle.",active
 S0331,SKL_C10TRIG_DEFINE_SIN,Define sine ratio,LO0230,LO_C10TRIG_DEFINE_RATIOS,C0087,CON_C10TRIG_RATIOS,medium,State and use sin θ = opposite / hypotenuse.,active
@@ -1070,7 +1583,7 @@ S0465,SKL_C10PROB_SAMPLE_SPACE,Construct sample spaces,LO0261,LO_C10PROB_SAMPLE_
 S0466,SKL_C10PROB_SIMPLE_EVENT,Identify simple events,LO0261,LO_C10PROB_SAMPLE_SPACE,C0111,CON_C10PROB_SAMPLE_SPACE,easy,Identify an event as a subset of the sample space.,active
 S0467,SKL_C10PROB_CERTAIN_IMPOSSIBLE,Identify certain and impossible events,LO0261,LO_C10PROB_SAMPLE_SPACE,C0111,CON_C10PROB_SAMPLE_SPACE,easy,Recognize certain (P=1) and impossible (P=0) events.,active
 S0468,SKL_C10PROB_EQUALLY_LIKELY,Use equally likely outcomes,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,Recognize when outcomes are equally likely and choose an appropriate sample space.,active
-S0469,SKL_C10PROB_FAVORABLE,Count favorable outcomes,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,"Count n(E), the number of favorable outcomes for an event.",active
+S0469,SKL_C10PROB_FAVORABLE,Count Sample Space and Outcomes,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,Correctly determine favorable and total outcomes using systematic counting methods.,active
 S0470,SKL_C10PROB_TOTAL,Count total outcomes,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,"Count n(S), the total number of equally likely outcomes.",active
 S0471,SKL_C10PROB_FORMULA,Apply probability formula,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,Compute P(E) = n(E)/n(S).,active
 S0472,SKL_C10PROB_SIMPLIFY,Simplify probability fractions,LO0262,LO_C10PROB_THEORETICAL,C0112,CON_C10PROB_THEORETICAL,medium,Simplify probability results to lowest terms.,active
@@ -1165,7 +1678,7 @@ S0077,SKL_INEQ_PROPERTIES,Properties of Inequalities,LO0077,LO_INEQ_PROPERTIES,C
 S0078,SKL_INEQ_SOLVE_SINGLE,Solve Single Variable Inequalities,LO0078,LO_INEQ_SOLVE_SINGLE,C0024,CON_INEQ_SOLVING,medium,Solve ax+b ○ c type inequalities.,active
 S0079,SKL_INEQ_NEGATIVE_RULE,Negative Multiplication Rule,LO0079,LO_INEQ_NEGATIVE_RULE,C0024,CON_INEQ_SOLVING,medium,Reverse the inequality when multiplying or dividing by a negative number.,active
 S0080,SKL_INEQ_COMPOUND,Compound Inequalities,LO0080,LO_INEQ_COMPOUND,C0024,CON_INEQ_SOLVING,medium,Solve inequalities involving multiple conditions.,active
-S0081,SKL_INEQ_INTERVAL,Interval Notation,LO0081,LO_INEQ_INTERVAL,C0024,CON_INEQ_SOLVING,medium,Express solutions using interval notation.,active
+S0081,SKL_INEQ_INTERVAL,Express Solution Sets Using Interval Notation,LO0081,LO_INEQ_INTERVAL,C0024,CON_INEQ_SOLVING,medium,Represent solution sets correctly using interval notation.,active
 S0082,SKL_INEQ_NUMBER_LINE,Number Line Representation,LO0082,LO_INEQ_NUMBER_LINE,C0025,CON_INEQ_GRAPHICAL,medium,Represent solutions graphically on the number line.,active
 S0083,SKL_INEQ_SYSTEMS,Systems of Inequalities,LO0083,LO_INEQ_SYSTEMS,C0025,CON_INEQ_GRAPHICAL,medium,Solve two-variable inequalities graphically.,active
 S0084,SKL_INEQ_FEASIBLE,Feasible Region,LO0084,LO_INEQ_FEASIBLE,C0025,CON_INEQ_GRAPHICAL,medium,Determine the feasible solution region.,active
@@ -1689,3 +2202,13 @@ S0871,SKL_C12PROB_DECISION,Support decisions with probability,LO0357,LO_C12PROB_
 S0872,SKL_C12PROB_CASE,Interpret case-study scenarios,LO0357,LO_C12PROB_DECISION,C0162,CON_C12PROB_MODELS,hard,Extract events and structure from probability case studies.,active
 S0873,SKL_C12PROB_CONTEXT,Translate context to events,LO0357,LO_C12PROB_DECISION,C0162,CON_C12PROB_MODELS,hard,Map narrative context onto sample space and events accurately.,active
 S0874,SKL_C12PROB_MULTISTEP,Multi-step probability reasoning,LO0357,LO_C12PROB_DECISION,C0162,CON_C12PROB_MODELS,hard,Carry multi-step probability arguments without dropping constraints.,active
+S1415,SKL_C9CG_SOLVE,Solve coordinate reasoning problems,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,Apply coordinate facts to solve problems.,active
+S1416,SKL_C9CG_AREA,Use coordinates in area problems,LO0493,LO_C9CG_JUSTIFY,C0230,CON_C9CG_REASON,medium,Apply basic area ideas after plotting (as in worksheet).,active
+S1692,SKL_C6LA_ID_LINE_RAY,"Distinguish line, ray, and segment",LO0562,LO_C6LA_INCIDENCE,C0265,CON_C6LA_POINTS_LINES,easy,"Choose the correct term for an unbounded line, a ray, or a finite segment.",deprecated
+S1693,SKL_C6LA_POINT_ON_SEGMENT,Decide which points lie on a segment,LO0562,LO_C6LA_INCIDENCE,C0265,CON_C6LA_POINTS_LINES,easy,Say which marked points lie on exactly one (or more) given line segments.,deprecated
+S1694,SKL_C6LA_ANGLE_MEANING,Interpret an angle as a turn,LO0563,LO_C6LA_MEASURE,C0266,CON_C6LA_ANGLES,medium,Explain an angle as a turn between two rays with a common vertex.,deprecated
+S1696,SKL_C6LA_DEGREE_MEASURE,State an angle in degrees,LO0563,LO_C6LA_MEASURE,C0266,CON_C6LA_ANGLES,medium,Report the degree measure of an angle from a diagram or measurement.,deprecated
+S1697,SKL_C6LA_CLOCK_LOCATE,Locate angles on a clock,LO0564,LO_C6LA_CLOCK,C0267,CON_C6LA_CLOCK_ANGLES,medium,Find where angles appear on a clock face for a given time or marked hands.,deprecated
+S1698,SKL_C6LA_CLOCK_TURN,Relate clock turns to degrees,LO0564,LO_C6LA_CLOCK,C0267,CON_C6LA_CLOCK_ANGLES,medium,Connect fractions of a clock turn to degree measure without treating the clock as a linear number line.,deprecated
+S1699,SKL_C6LA_DIAGRAM_READ,Read a lines-and-angles diagram,LO0565,LO_C6LA_RELATE,C0268,CON_C6LA_RELATIONSHIPS,medium,"Extract points, segments, and angles from a Class 6 geometry figure.",deprecated
+S1700,SKL_C6LA_SIMPLE_RELATE,Apply simple line-angle relationships,LO0565,LO_C6LA_RELATE,C0268,CON_C6LA_RELATIONSHIPS,medium,Use basic adjacency/straight-line ideas appropriate to Ganita Prakash Ch 2.,deprecated

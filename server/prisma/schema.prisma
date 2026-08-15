@@ -471,6 +471,17 @@ model User {
   memorySummaries         MemorySummary[]
   studentMemoryChunks     StudentMemoryChunk[]
   evidenceObservations    StudentEvidenceObservation[]
+  studentConceptMasteries StudentConceptMastery[]
+  studentSkillMasteries   StudentSkillMastery[]
+  studentMisconceptionStates StudentMisconceptionState[]
+  studentStrengthStates   StudentStrengthState[]
+  studentOntologyEvidenceLinks StudentOntologyEvidenceLink[]
+  studentBucketDeltas     StudentBucketDelta[]
+  ontologyTagReviews      OntologyTagReview[]
+  consolidationCursors    ConsolidationCursor[]
+  consolidatedPatterns    StudentConsolidatedPattern[]
+  studentMemoryNotes      StudentMemoryNote[]
+  studentWorkingMemory    StudentWorkingMemory?
 
   @@index([examDate])
   @@index([deletedAt])
@@ -1570,6 +1581,8 @@ model AssignmentSubmission {
   studentId    String
   status       AssignmentSubmissionStatus @default(NOT_STARTED)
   answerText   String?                    @db.Text
+  /// Student UI answers (e.g. MCQ taps) — preferred over OCR for those questions at mark time.
+  structuredAnswers Json?
   marksScored  Float?
   maxMarks     Float?
   gradedById   String?
@@ -1616,7 +1629,6 @@ model StudentEvidenceObservation {
   attemptId           String
   submissionId        String?
   worksheetQuestionId String?
-  conceptId           String?
   family              String
   dimension           String
   value               String
@@ -1634,13 +1646,11 @@ model StudentEvidenceObservation {
   attempt           Attempt                @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   submission        AssignmentSubmission?  @relation(fields: [submissionId], references: [id], onDelete: SetNull)
   worksheetQuestion WorksheetQuestion?     @relation(fields: [worksheetQuestionId], references: [id], onDelete: SetNull)
-  concept           Concept?               @relation(fields: [conceptId], references: [id], onDelete: SetNull)
 
   @@index([userId, dimension, createdAt])
   @@index([attemptId])
   @@index([submissionId])
   @@index([family, dimension])
-  @@index([conceptId, createdAt])
 }
 
 model StudentAnswerCopy {
@@ -1869,7 +1879,6 @@ model Concept {
   doubtThreads        DoubtThread[]
   learningEvents      LearningEvent[]
   memoryChunks        StudentMemoryChunk[]
-  evidenceObservations StudentEvidenceObservation[]
   relationshipsFrom   ConceptRelationship[] @relation("ConceptRelFrom")
   relationshipsTo     ConceptRelationship[] @relation("ConceptRelTo")
 
@@ -2289,4 +2298,486 @@ model ContentDraft {
   @@index([status, createdAt])
   @@index([ingestJobId, status])
   @@index([conceptLessonId, status])
+}
+
+// =============================================================================
+// Vedora curriculum ontology (runtime catalog) + evidence-linked student profile
+// =============================================================================
+
+enum OntologyBucketType {
+  CONCEPT
+  SKILL
+  MISCONCEPTION
+  STRENGTH
+}
+
+enum OntologyEvidencePolarity {
+  support
+  refute
+}
+
+enum OntologyTagReviewStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EDITED
+}
+
+enum MisconceptionActivationStatus {
+  ACTIVE
+  IMPROVING
+  RESOLVED
+}
+
+enum OntologyGraphGapStatus {
+  OPEN
+  PROMOTED
+  RESOLVED
+  DISMISSED
+}
+
+enum OntologyGraphGapEvidenceKind {
+  MISCONCEPTION
+  STRENGTH
+}
+
+enum OntologyGraphGapSuggestedAction {
+  LINK_EXISTING_SKILL
+  CREATE_SKILL
+}
+
+model OntologyChapter {
+  chapterCode    String  @id @map("chapter_code")
+  titleEn        String  @map("title_en")
+  grade          Int
+  ncertClass     String  @map("ncert_class")
+  sortOrder      Int     @map("sort_order")
+  cognitiveLoad  Int?    @map("cognitive_load")
+  estimatedMin   Int?    @map("estimated_min")
+  bigIdeaEn      String? @map("big_idea_en") @db.Text
+  status         String  @default("active")
+
+  concepts         OntologyConcept[]
+  chapterConcepts  OntologyChapterConcept[]
+
+  @@map("ontology_chapters")
+}
+
+model OntologyConcept {
+  conceptId         String  @id @map("concept_id")
+  conceptCode       String  @unique @map("concept_code")
+  conceptName       String  @map("concept_name")
+  description       String? @db.Text
+  chapterCode       String? @map("chapter_code")
+  grade             Int?
+  difficulty        String?
+  importanceWeight  Float?  @map("importance_weight")
+  bloomLevel        String? @map("bloom_level")
+  status            String  @default("active")
+  aliases           String? @db.Text
+
+  chapter           OntologyChapter? @relation(fields: [chapterCode], references: [chapterCode], onDelete: SetNull)
+  learningOutcomes  OntologyLearningOutcome[]
+  skills            OntologySkill[]
+  chapterConcepts   OntologyChapterConcept[]
+  studentMasteries  StudentConceptMastery[]
+  graphGaps         OntologyGraphGap[]
+
+  @@index([chapterCode])
+  @@map("ontology_concepts")
+}
+
+model OntologyLearningOutcome {
+  loId         String @id @map("lo_id")
+  loCode       String @unique @map("lo_code")
+  conceptId    String @map("concept_id")
+  conceptCode  String @map("concept_code")
+  loStatement  String @map("lo_statement") @db.Text
+  bloomLevel   String? @map("bloom_level")
+  status       String @default("active")
+
+  concept OntologyConcept @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  skills  OntologySkill[]
+
+  @@index([conceptId])
+  @@map("ontology_learning_outcomes")
+}
+
+model OntologySkill {
+  skillId              String  @id @map("skill_id")
+  skillCode            String  @unique @map("skill_code")
+  skillName            String  @map("skill_name")
+  loId                 String  @map("lo_id")
+  loCode               String  @map("lo_code")
+  conceptId            String  @map("concept_id")
+  conceptCode          String  @map("concept_code")
+  difficulty           String?
+  learningOutcomeText  String? @map("learning_outcome_text") @db.Text
+  status               String  @default("active")
+
+  lo               OntologyLearningOutcome @relation(fields: [loId], references: [loId], onDelete: Cascade)
+  concept          OntologyConcept         @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  misconceptions   OntologySkillMisconception[]
+  strengths        OntologySkillStrength[]
+  studentMasteries StudentSkillMastery[]
+
+  @@index([conceptId])
+  @@index([loId])
+  @@map("ontology_skills")
+}
+
+model OntologyMisconception {
+  misconceptionId   String  @id @map("misconception_id")
+  misconceptionCode String  @unique @map("misconception_code")
+  label             String
+  description       String? @db.Text
+  severityDefault   String? @map("severity_default")
+  mapsToErrorCode   String? @map("maps_to_error_code")
+  source            String?
+  aliases           String? @db.Text
+  embeddingText     String? @map("embedding_text") @db.Text
+  firstSeenChapters String? @map("first_seen_chapters") @db.Text
+  status            String  @default("active")
+
+  skills            OntologySkillMisconception[]
+  studentStates     StudentMisconceptionState[]
+
+  @@index([mapsToErrorCode])
+  @@map("ontology_misconceptions")
+}
+
+model OntologyStrength {
+  strengthId        String  @id @map("strength_id")
+  strengthCode      String  @unique @map("strength_code")
+  label             String
+  description       String? @db.Text
+  aliases           String? @db.Text
+  embeddingText     String? @map("embedding_text") @db.Text
+  firstSeenChapters String? @map("first_seen_chapters") @db.Text
+  status            String  @default("active")
+
+  skills        OntologySkillStrength[]
+  studentStates StudentStrengthState[]
+
+  @@map("ontology_strengths")
+}
+
+model OntologyChapterConcept {
+  chapterCode       String @map("chapter_code")
+  conceptId         String @map("concept_id")
+  conceptCode       String @map("concept_code")
+  importanceWeight  Float  @map("importance_weight")
+
+  chapter OntologyChapter @relation(fields: [chapterCode], references: [chapterCode], onDelete: Cascade)
+  concept OntologyConcept @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+
+  @@id([chapterCode, conceptId])
+  @@map("ontology_chapter_concepts")
+}
+
+model OntologySkillMisconception {
+  skillId          String @map("skill_id")
+  misconceptionId  String @map("misconception_id")
+
+  skill         OntologySkill         @relation(fields: [skillId], references: [skillId], onDelete: Cascade)
+  misconception OntologyMisconception @relation(fields: [misconceptionId], references: [misconceptionId], onDelete: Cascade)
+
+  @@id([skillId, misconceptionId])
+  @@map("ontology_skill_misconceptions")
+}
+
+model OntologySkillStrength {
+  skillId     String @map("skill_id")
+  strengthId  String @map("strength_id")
+
+  skill    OntologySkill    @relation(fields: [skillId], references: [skillId], onDelete: Cascade)
+  strength OntologyStrength @relation(fields: [strengthId], references: [strengthId], onDelete: Cascade)
+
+  @@id([skillId, strengthId])
+  @@map("ontology_skill_strengths")
+}
+
+/// Per-student ontology concept mastery (homework cognitive spine authority).
+model StudentConceptMastery {
+  id            String   @id @default(uuid())
+  userId        String
+  conceptId     String
+  mastery       Float    @default(0.5)
+  confidence    Float    @default(0)
+  evidenceCount Int      @default(0)
+  supportCount  Int      @default(0)
+  refuteCount   Int      @default(0)
+  lastReason    String?
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept OntologyConcept @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+
+  @@unique([userId, conceptId])
+  @@index([userId, mastery])
+  @@map("student_concept_mastery")
+}
+
+model StudentSkillMastery {
+  id            String   @id @default(uuid())
+  userId        String
+  skillId       String
+  mastery       Float    @default(0.5)
+  confidence    Float    @default(0)
+  evidenceCount Int      @default(0)
+  lastReason    String?
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill OntologySkill @relation(fields: [skillId], references: [skillId], onDelete: Cascade)
+
+  @@unique([userId, skillId])
+  @@index([userId, mastery])
+  @@map("student_skill_mastery")
+}
+
+model StudentMisconceptionState {
+  id              String                       @id @default(uuid())
+  userId          String
+  misconceptionId String
+  activation      Float                        @default(0)
+  evidenceCount   Int                          @default(0)
+  status          MisconceptionActivationStatus @default(ACTIVE)
+  lastReason      String?
+  updatedAt       DateTime                     @updatedAt
+  createdAt       DateTime                     @default(now())
+
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  misconception OntologyMisconception @relation(fields: [misconceptionId], references: [misconceptionId], onDelete: Cascade)
+
+  @@unique([userId, misconceptionId])
+  @@index([userId, status])
+  @@map("student_misconception_state")
+}
+
+model StudentStrengthState {
+  id            String   @id @default(uuid())
+  userId        String
+  strengthId    String
+  activation    Float    @default(0)
+  evidenceCount Int      @default(0)
+  lastReason    String?
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  strength OntologyStrength @relation(fields: [strengthId], references: [strengthId], onDelete: Cascade)
+
+  @@unique([userId, strengthId])
+  @@index([userId, activation])
+  @@map("student_strength_state")
+}
+
+/// Links SEO observation facts to ontology buckets for one graded question episode.
+model StudentOntologyEvidenceLink {
+  id                   String                   @id @default(uuid())
+  userId               String
+  attemptId            String?
+  submissionId         String?
+  worksheetQuestionId  String?
+  seoIds               String[]                 @default([])
+  conceptId            String?
+  skillId              String?
+  misconceptionId      String?
+  strengthId           String?
+  polarity             OntologyEvidencePolarity
+  confidence           Float                    @default(0.5)
+  deltaHint            Float                    @default(0)
+  reasonCode           String
+  reasonText           String                   @db.Text
+  difficulty           String?
+  bloomLevel           String?
+  needsReview          Boolean                  @default(false)
+  applied              Boolean                  @default(false)
+  classifierVersion    String                   @default("ontology-tagger@1")
+  createdAt            DateTime                 @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([attemptId])
+  @@index([submissionId])
+  @@index([needsReview, applied])
+  @@map("student_ontology_evidence_link")
+}
+
+/// Append-only ledger: every number change on an ontology bucket.
+model StudentBucketDelta {
+  id               String             @id @default(uuid())
+  userId           String
+  bucketType       OntologyBucketType
+  bucketId         String
+  beforeValue      Float
+  afterValue       Float
+  delta            Float
+  reasonCode       String
+  reasonText       String             @db.Text
+  description      String             @db.Text
+  evidenceLinkIds  String[]           @default([])
+  attemptId        String?
+  submissionId     String?
+  difficulty       String?
+  bloomLevel       String?
+  modelVersion     String             @default("ontology-mastery@1")
+  createdAt        DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, bucketType, createdAt])
+  @@index([attemptId])
+  @@map("student_bucket_delta")
+}
+
+/// Human review queue for UNKNOWN / low-confidence ontology tags.
+model OntologyTagReview {
+  id           String                  @id @default(uuid())
+  userId       String
+  attemptId    String?
+  submissionId String?
+  proposedJson Json
+  status       OntologyTagReviewStatus @default(PENDING)
+  reviewerNote String?                 @db.Text
+  reviewedAt   DateTime?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  graphGaps OntologyGraphGap[]
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@map("ontology_tag_review")
+}
+
+/// Missing skill↔misc/strength edges inferred from question-level mastery fallbacks.
+/// Humans wire catalog JSON; export + seed closes the loop. Never auto-mutates catalog.
+model OntologyGraphGap {
+  id                 String                         @id @default(uuid())
+  conceptId          String                         @map("concept_id")
+  evidenceKind       OntologyGraphGapEvidenceKind   @map("evidence_kind")
+  evidenceId         String                         @map("evidence_id")
+  suggestedSkillId   String?                        @map("suggested_skill_id")
+  suggestedAction    OntologyGraphGapSuggestedAction @map("suggested_action")
+  occurrenceCount    Int                            @default(1) @map("occurrence_count")
+  lastSubmissionId   String?                        @map("last_submission_id")
+  lastAttemptId      String?                        @map("last_attempt_id")
+  lastQuestionNumber String?                        @map("last_question_number")
+  samplePrompt       String?                        @map("sample_prompt") @db.Text
+  sampleRationale    String?                        @map("sample_rationale") @db.Text
+  status             OntologyGraphGapStatus         @default(OPEN)
+  reviewId           String?                        @map("review_id")
+  createdAt          DateTime                       @default(now()) @map("created_at")
+  updatedAt          DateTime                       @updatedAt @map("updated_at")
+
+  concept OntologyConcept     @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  review  OntologyTagReview?  @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  @@unique([conceptId, evidenceKind, evidenceId])
+  @@index([status, occurrenceCount])
+  @@index([lastSubmissionId])
+  @@map("ontology_graph_gaps")
+}
+
+// =============================================================================
+// Consolidation memory + Tier-2 narrative notes (personalization context)
+// =============================================================================
+
+enum ConsolidationPatternType {
+  repeated_misconception
+  co_occurrence
+  streak
+  position_effect
+  concept_correlation
+}
+
+enum MemoryNoteTier {
+  chapter
+  global
+}
+
+/// Per (student, chapter) progress meter for heavy consolidation scans.
+model ConsolidationCursor {
+  id                      String    @id @default(uuid())
+  userId                  String    @map("user_id")
+  chapterCode             String    @map("chapter_code")
+  lastScanAt              DateTime? @map("last_scan_at")
+  episodesSinceLastScan   Int       @default(0) @map("episodes_since_last_scan")
+  lastEpisodeAt           DateTime? @map("last_episode_at")
+  /// Prevents double-counting cursor when the same submission is regraded/replayed.
+  lastCountedSubmissionId String?   @map("last_counted_submission_id")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterCode])
+  @@index([episodesSinceLastScan])
+  @@map("consolidation_cursor")
+}
+
+/// Upserted multi-episode patterns, chapter-scoped.
+model StudentConsolidatedPattern {
+  id                String                   @id @default(uuid())
+  userId            String                   @map("user_id")
+  chapterCode       String                   @map("chapter_code")
+  patternType       ConsolidationPatternType @map("pattern_type")
+  /// Stable key: patternType + sorted relatedIds (for upsert).
+  patternKey        String                   @map("pattern_key")
+  relatedIds        String[]                 @default([]) @map("related_ids")
+  conceptScope      String[]                 @default([]) @map("concept_scope")
+  occurrenceCount   Int                      @default(1) @map("occurrence_count")
+  confidence        Float                    @default(0.5)
+  windowStart       DateTime?                @map("window_start")
+  windowEnd         DateTime?                @map("window_end")
+  sourceEpisodeIds  String[]                 @default([]) @map("source_episode_ids")
+  sourceSeoIds      String[]                 @default([]) @map("source_seo_ids")
+  detectedAt        DateTime                 @default(now()) @map("detected_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterCode, patternKey])
+  @@index([userId, chapterCode, patternType])
+  @@map("student_consolidated_patterns")
+}
+
+/// Versioned narrative notes for LLM personalization (Tier 2 chapter / Tier 1 global).
+model StudentMemoryNote {
+  id                      String         @id @default(uuid())
+  userId                  String         @map("user_id")
+  tier                    MemoryNoteTier
+  chapterCode             String?        @map("chapter_code")
+  noteText                String         @map("note_text") @db.Text
+  generatedAt             DateTime       @default(now()) @map("generated_at")
+  isCurrent               Boolean        @default(true) @map("is_current")
+  sourceConsolidationIds  String[]       @default([]) @map("source_consolidation_ids")
+  metadata                Json?
+  createdAt               DateTime       @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tier, chapterCode, isCurrent])
+  @@map("student_memory_notes")
+}
+
+/// Bounded current student state (Working Memory). One global blob per student.
+model StudentWorkingMemory {
+  id                 String   @id @default(uuid())
+  userId             String   @unique @map("user_id")
+  stateJson          Json     @map("state_json")
+  sourceSubmissionId String?  @map("source_submission_id")
+  version            String   @default("working-memory@1")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("student_working_memory")
 }

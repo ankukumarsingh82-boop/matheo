@@ -171,6 +171,45 @@ def test_ocr_files_default_skips_prepare():
     prepare_mock.assert_not_called()
 
 
+def test_ocr_files_mathpix_skips_prepare(monkeypatch):
+    """Mathpix path must use original uploads — no OpenCV preprocess."""
+    monkeypatch.setenv("OCR_PROVIDER", "mathpix")
+    # Reload settings-backed helper after env change.
+    from app import llm as llm_mod
+
+    monkeypatch.setattr(llm_mod.settings, "ocr_provider", "mathpix")
+
+    upload = UploadFileMeta(
+        filename="sheet.png",
+        content_type="image/png",
+        data=_png_bytes(np.full((100, 80, 3), 255, dtype=np.uint8)),
+    )
+    fake_ocr = OcrFileResult(text="mathpix raw", latex="", confidence=0.95)
+
+    with (
+        patch(
+            "app.answer_sheet_preprocess.prepare_answer_sheet_files_for_ocr",
+            new_callable=AsyncMock,
+        ) as prepare_mock,
+        patch(
+            "app.ocr.ocr_single_file",
+            new_callable=AsyncMock,
+            return_value=fake_ocr,
+        ) as ocr_mock,
+    ):
+        results, aggregate = asyncio.run(
+            ocr_files([upload], document_type="answer_sheet")
+        )
+
+    prepare_mock.assert_not_called()
+    ocr_mock.assert_awaited_once()
+    called_file = ocr_mock.await_args.args[0]
+    assert called_file.filename == "sheet.png"
+    assert results[0].source == "mathpix"
+    assert results[0].fileName == "sheet.png"
+    assert "mathpix raw" in aggregate.text
+
+
 def test_preprocess_survives_optional_step_failure(monkeypatch):
     """Optional OpenCV step exceptions must not abort the preprocess."""
 

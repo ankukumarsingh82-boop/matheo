@@ -63,6 +63,7 @@ import { LearningEventsModule } from './modules/learning-events/learning-events.
 import { EvidenceModule } from './modules/evidence/evidence.module';
 import { MemoryModule } from './modules/memory/memory.module';
 import { DoubtsModule } from './modules/doubts/doubts.module';
+import { CognitiveModule } from './modules/cognitive/cognitive.module';
 
 const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [LlmAnalysisModule];
 
@@ -87,6 +88,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     LearningEventsModule,
     EvidenceModule,
     MemoryModule,
+    CognitiveModule,
     DoubtsModule,
 
     // 도메인 (의존성 방향: 위 → 아래)

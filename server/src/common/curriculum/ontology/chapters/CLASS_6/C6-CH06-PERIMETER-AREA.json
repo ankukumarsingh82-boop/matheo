@@ -1,0 +1,440 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH06-PERIMETER-AREA",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Perimeter and Area",
+  "titleShort": "Perimeter & Area",
+  "bigIdeaEn": "Perimeter measures boundary length and area measures enclosed surface — grids, rearrangements, and half-rectangle reasoning show how shape, perimeter, and area relate.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 6: Perimeter and Area"
+    ],
+    "emphasis": [
+      "Perimeter of closed figures and real-life fencing/tracks",
+      "Regular polygon perimeter and rearrangement",
+      "Rectangle and square area with square units",
+      "Grid estimation and area conservation",
+      "Triangle as half a rectangle",
+      "No circle mensuration / Heron in this chapter"
+    ]
+  },
+  "learningObjectives": [
+    "Define and compute perimeter of closed figures; find unknown sides and solve fencing contexts.",
+    "Generalise perimeter for regular polygons and explain how rearrangement changes boundary.",
+    "Apply rectangle and square area formulas with square units; solve composite/real-life area problems.",
+    "Estimate area on grids; explain area conservation under rearrangement.",
+    "Relate triangle area to half a rectangle through decomposition and comparison."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6LA_POINT",
+    "CON_C6PLAY_REL",
+    "CON_C6PT_MULTIPLES"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH02-LINES-ANGLES",
+    "C6-CH05-PRIME-TIME"
+  ],
+  "prerequisiteNotes": "Production concise ontology grounded only in Ganita Prakash Grade 6 Ch 6 Perimeter and Area. Five pillars: Closed Perimeter 25%, Regular Perimeter 15%, Rect/Square Area 20%, Estimation & Conservation 20%, Triangle Area 20%. Soft prior: Lines & Angles + Prime Time. Distinct from C7-CH09-PERIMETER-AREA and C9-CH06-MEASURING-SPACE (circles/Heron/cost). Reused AREA_CONCEPT, PERIMETER_* stack, AREA_UNIT/FORMULA/ESTIMATION/COMPOSITE, DIMENSION_IDENTIFICATION. Minted PA001–PA025 / M_PA_* stacks. No circle area or Heron.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6PA_PERIM", "weight": 0.25 },
+      { "conceptCode": "CON_C6PA_REGPERIM", "weight": 0.15 },
+      { "conceptCode": "CON_C6PA_RECTAREA", "weight": 0.2 },
+      { "conceptCode": "CON_C6PA_ESTIMATE", "weight": 0.2 },
+      { "conceptCode": "CON_C6PA_TRIANGLE", "weight": 0.2 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6PA_SELECT",
+    "IND_C6PA_FORMULA",
+    "IND_C6PA_UNITS",
+    "IND_C6PA_COMPOSITE",
+    "IND_C6PA_GRID",
+    "IND_C6PA_TRIANGLE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6PA_PERIM",
+      "chapterWeight": 0.25,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PA_PERIM",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PA_BOUNDARY",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "PERIMETER_OMITTED_SIDE_ERROR",
+                "SHARED_EDGE_AS_BOUNDARY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_DISTINGUISH",
+                "STR_C6PA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_SUM_SIDES",
+              "misconceptionCodes": [
+                "PERIMETER_OMITTED_SIDE_ERROR",
+                "PERIMETER_CALCULATION_ERROR",
+                "INCONSISTENT_LENGTH_UNITS_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_MEASURE",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_PERIM_FORMULA",
+              "misconceptionCodes": [
+                "PERIMETER_FORMULA_ERROR",
+                "AREA_CONCEPT_ERROR",
+                "AREA_FORMULA_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_FORMULA",
+                "STR_C6PA_DISTINGUISH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_UNKNOWN_SIDE",
+              "misconceptionCodes": [
+                "PERIMETER_FORMULA_ERROR",
+                "PERIMETER_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_FORMULA",
+                "STR_C6PA_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_PERIM_CONTEXT",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "INCONSISTENT_LENGTH_UNITS_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_MODEL",
+                "STR_C6PA_MEASURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PA_REGPERIM",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PA_REGPERIM",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PA_ID_REGULAR",
+              "misconceptionCodes": [
+                "ASSUME_ALL_POLYGONS_REGULAR_ERROR",
+                "REGULAR_POLYGON_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_SPATIAL",
+                "STR_C6PA_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_REG_FORMULA",
+              "misconceptionCodes": [
+                "WRONG_EQUAL_SIDE_COUNT_ERROR",
+                "SIDE_COUNT_AS_PERIMETER_ERROR",
+                "PERIMETER_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_FORMULA",
+                "STR_C6PA_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_COMPARE_PERIM",
+              "misconceptionCodes": [
+                "REARRANGEMENT_NEVER_CHANGES_PERIMETER_ERROR",
+                "SHARED_EDGE_AS_BOUNDARY_ERROR",
+                "EQUAL_PERIMETER_EQUAL_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_SPATIAL",
+                "STR_C6PA_DISTINGUISH"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PA_RECTAREA",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PA_RECTAREA",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PA_AREA_DEFINE",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "LINEAR_VS_SQUARE_UNIT_CONFUSION",
+                "AREA_UNIT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_DISTINGUISH",
+                "STR_C6PA_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_RECT_AREA",
+              "misconceptionCodes": [
+                "AREA_FORMULA_SELECTION_ERROR",
+                "PLANE_AREA_FORMULA_ERROR",
+                "WRONG_DIMENSION_MULTIPLY_ERROR",
+                "AREA_FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_FORMULA",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_COMPOSITE_AREA",
+              "misconceptionCodes": [
+                "COMPOSITE_AREA_SUBTRACTION_ERROR",
+                "FIGURE_DECOMPOSITION_ERROR",
+                "DECOMPOSITION_AREA_ADD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_VISUAL",
+                "STR_C6PA_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_AREA_CONTEXT",
+              "misconceptionCodes": [
+                "AREA_CONCEPT_ERROR",
+                "INCONSISTENT_LENGTH_UNITS_ERROR",
+                "LINEAR_VS_SQUARE_UNIT_CONFUSION",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_MODEL",
+                "STR_C6PA_MEASURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PA_ESTIMATE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PA_ESTIMATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PA_GRID_EST",
+              "misconceptionCodes": [
+                "GRID_BOUNDARY_AS_AREA_ERROR",
+                "PARTIAL_SQUARE_COUNT_ERROR",
+                "IRREGULAR_AREA_ESTIMATE_ERROR",
+                "AREA_ESTIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_ESTIMATE",
+                "STR_C6PA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_COMPARE_AREA",
+              "misconceptionCodes": [
+                "EQUAL_PERIMETER_EQUAL_AREA_ERROR",
+                "AREA_COMPARISON_ERROR",
+                "DIFFERENT_SHAPE_DIFFERENT_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_VISUAL",
+                "STR_C6PA_DISTINGUISH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_CONSERVE",
+              "misconceptionCodes": [
+                "REARRANGEMENT_CHANGES_AREA_ERROR",
+                "REARRANGEMENT_NEVER_CHANGES_PERIMETER_ERROR",
+                "EQUAL_PERIMETER_EQUAL_AREA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_LOGIC",
+                "STR_C6PA_DISTINGUISH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_JUSTIFY_UNITS",
+              "misconceptionCodes": [
+                "LINEAR_VS_SQUARE_UNIT_CONFUSION",
+                "AREA_UNIT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_MEASURE",
+                "STR_C6PA_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PA_TRIANGLE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PA_TRIANGLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PA_HALF_RECT",
+              "misconceptionCodes": [
+                "TRIANGLE_HALF_RECTANGLE_IGNORED_ERROR",
+                "PLANE_AREA_FORMULA_ERROR",
+                "BASE_VS_SIDE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_VISUAL",
+                "STR_C6PA_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_DECOMPOSE",
+              "misconceptionCodes": [
+                "FIGURE_DECOMPOSITION_ERROR",
+                "DECOMPOSITION_AREA_ADD_ERROR",
+                "COMPOSITE_AREA_SUBTRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_VISUAL",
+                "STR_C6PA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_COMPARE_TRI",
+              "misconceptionCodes": [
+                "DIFFERENT_SHAPE_DIFFERENT_AREA_ERROR",
+                "AREA_COMPARISON_ERROR",
+                "TRIANGLE_HALF_RECTANGLE_IGNORED_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_LOGIC",
+                "STR_C6PA_DISTINGUISH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PA_EXPLAIN_GEO",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "TRIANGLE_HALF_RECTANGLE_IGNORED_ERROR",
+                "DIMENSION_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PA_LOGIC",
+                "STR_C6PA_MODEL"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Boundary of Closed Figures",
+    "Perimeter",
+    "Regular Polygon Perimeter",
+    "Area Concept",
+    "Rectangle & Square Area",
+    "Area Estimation",
+    "Area Conservation",
+    "Area of Triangles"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "AREA_CONCEPT_ERROR",
+      "LINEAR_VS_SQUARE_UNIT_CONFUSION",
+      "REARRANGEMENT_CHANGES_AREA_ERROR",
+      "TRIANGLE_HALF_RECTANGLE_IGNORED_ERROR",
+      "EQUAL_PERIMETER_EQUAL_AREA_ERROR"
+    ],
+    "proceduralErrors": [
+      "PERIMETER_FORMULA_ERROR",
+      "AREA_FORMULA_SELECTION_ERROR",
+      "PARTIAL_SQUARE_COUNT_ERROR",
+      "FIGURE_DECOMPOSITION_ERROR",
+      "COMPOSITE_AREA_SUBTRACTION_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "REARRANGEMENT_NEVER_CHANGES_PERIMETER_ERROR",
+      "EQUAL_PERIMETER_EQUAL_AREA_ERROR",
+      "DIFFERENT_SHAPE_DIFFERENT_AREA_ERROR",
+      "MISSING_JUSTIFICATION",
+      "SHARED_EDGE_AS_BOUNDARY_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Perimeter",
+      "Boundary",
+      "Rectangle",
+      "Square",
+      "Triangle",
+      "Regular Polygon",
+      "Area",
+      "Square Units",
+      "Area Estimation",
+      "Area Conservation",
+      "Composite Figures"
+    ],
+    "reusableSkills": [
+      "Measure",
+      "Calculate",
+      "Estimate",
+      "Compare",
+      "Decompose",
+      "Generalise",
+      "Apply",
+      "Reason",
+      "Verify",
+      "Explain"
+    ],
+    "globalMisconceptionIds": [
+      "M_PA_001",
+      "M_PA_002",
+      "M_PA_003",
+      "M_PA_004",
+      "M_PA_005",
+      "M_PA_006",
+      "M_PA_007",
+      "M_PA_008",
+      "M_PA_009",
+      "M_PA_010",
+      "PA001",
+      "PA006",
+      "PA011",
+      "PA018",
+      "PA022"
+    ]
+  },
+  "misconceptionPolicy": "REUSED AREA_CONCEPT, PERIMETER_OMITTED_SIDE/FORMULA/CALCULATION, AREA_UNIT, AREA_FORMULA_SELECTION/APPLICATION, PLANE_AREA_FORMULA, COMPOSITE_AREA_SUBTRACTION, AREA_ESTIMATION/COMPARISON, DIMENSION_IDENTIFICATION, REGULAR_POLYGON, ARITHMETIC, MISSING_JUSTIFICATION, SHAPE_IDENTIFICATION. NEW PA stack: INCONSISTENT_LENGTH_UNITS, ASSUME_ALL_POLYGONS_REGULAR, SHARED_EDGE_AS_BOUNDARY, REARRANGEMENT_NEVER_CHANGES_PERIMETER, WRONG_EQUAL_SIDE_COUNT, SIDE_COUNT_AS_PERIMETER, LINEAR_VS_SQUARE_UNIT, WRONG_DIMENSION_MULTIPLY, GRID_BOUNDARY_AS_AREA, PARTIAL_SQUARE_COUNT, REARRANGEMENT_CHANGES_AREA, EQUAL_PERIMETER_EQUAL_AREA, IRREGULAR_AREA_ESTIMATE, DIFFERENT_SHAPE_DIFFERENT_AREA, TRIANGLE_HALF_RECTANGLE_IGNORED, FIGURE_DECOMPOSITION, BASE_VS_SIDE, DECOMPOSITION_AREA_ADD. Aliases PA001–PA025 and M_PA_001–010. Did NOT reuse sector TRIANGLE_AREA_ERROR.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 6 Perimeter and Area — perimeter, regular polygons, rectangle/square area, grid estimation/conservation, triangle half-rectangle (no circles/Heron)."
+}

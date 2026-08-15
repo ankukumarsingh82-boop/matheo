@@ -9,6 +9,8 @@ import { AdminReviewWorksheetsScreen } from '../components/admin/review/AdminRev
 import { AdminReviewWorksheetDetailScreen } from '../components/admin/review/AdminReviewWorksheetDetailScreen';
 import { AdminReviewStudentsScreen } from '../components/admin/review/AdminReviewStudentsScreen';
 import { AdminReviewSubmissionScreen } from '../components/admin/review/AdminReviewSubmissionScreen';
+import { AdminCognitiveStudentsScreen } from '../components/admin/cognitive/AdminCognitiveStudentsScreen';
+import { AdminCognitiveStudentScreen } from '../components/admin/cognitive/AdminCognitiveStudentScreen';
 import { CustomQuestionPaperScreen } from '../components/main/CustomQuestionPaperScreen';
 import { GeneratedAssessmentScreen } from '../components/main/GeneratedAssessmentScreen';
 import { AssessmentPlayScreen } from '../components/main/AssessmentPlayScreen';
@@ -152,6 +154,22 @@ export default function MainAppPage() {
               <Route path="admin/ingest" element={<AdminIngestScreen />} />
               <Route path="admin/drafts" element={<AdminDraftListScreen />} />
               <Route path="admin/drafts/:id" element={<AdminDraftEditorScreen />} />
+              <Route
+                path="admin/cognitive"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminCognitiveStudentsScreen />
+                  </AdminConsoleGate>
+                )}
+              />
+              <Route
+                path="admin/cognitive/students/:userId"
+                element={(
+                  <AdminConsoleGate>
+                    <AdminCognitiveStudentScreen />
+                  </AdminConsoleGate>
+                )}
+              />
               <Route
                 path="admin/review"
                 element={(

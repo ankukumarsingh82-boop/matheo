@@ -1,5 +1,28 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import '../../../styles/admin-review.css';
+
+function AdminConsoleNav() {
+  const { pathname } = useLocation();
+  const onCognitive = pathname.startsWith('/app/admin/cognitive');
+  const onReview = pathname.startsWith('/app/admin/review');
+
+  return (
+    <nav className="admin-review__console-nav" aria-label="Admin dashboards">
+      <Link
+        to="/app/admin/review"
+        className={`admin-review__console-link${onReview ? ' admin-review__console-link--active' : ''}`}
+      >
+        Pilot review
+      </Link>
+      <Link
+        to="/app/admin/cognitive"
+        className={`admin-review__console-link${onCognitive ? ' admin-review__console-link--active' : ''}`}
+      >
+        Cognitive / Personalization
+      </Link>
+    </nav>
+  );
+}
 
 export function ReviewShell({
   crumbs,
@@ -12,6 +35,7 @@ export function ReviewShell({
 }) {
   return (
     <div className="admin-review">
+      <AdminConsoleNav />
       <nav className="admin-review__crumbs" aria-label="Breadcrumb">
         {crumbs.map((crumb, index) => (
           <span key={`${crumb.label}-${index}`} className="admin-review__crumb">

@@ -1,0 +1,569 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH09-SYMMETRY",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Symmetry",
+  "titleShort": "Symmetry",
+  "bigIdeaEn": "Symmetry is invariance under transformation — mirror halves across a line, and turns about a centre, discovered by observing, folding, reflecting, rotating, constructing, and verifying.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 9: Symmetry"
+    ],
+    "emphasis": [
+      "Symmetry in nature, art, architecture",
+      "Line of symmetry via folding and mirror halves",
+      "Reflection and corresponding points",
+      "Multiple lines of symmetry",
+      "Shape-dependent symmetry (square vs rectangle diagonals)",
+      "Constructing symmetric figures (ink blot, fold, cut, punch)",
+      "Completing symmetric figures on grids/dot grids",
+      "Rotational symmetry (pinwheel/windmill)",
+      "Angle/order of rotational symmetry",
+      "Radial designs",
+      "No coordinate reflections/rotations or congruence criteria"
+    ]
+  },
+  "learningObjectives": [
+    "Distinguish symmetric and asymmetric figures in real-world contexts.",
+    "Identify lines of symmetry by fold/mirror overlap.",
+    "Reflect figures and map corresponding points across a line.",
+    "Count multiple lines of symmetry and relate them to shape.",
+    "Construct and complete symmetric designs; verify the result.",
+    "Analyze rotational symmetry using centre, angle, and order; design radial figures."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PC_SQUARE",
+    "CON_C6PC_RECT",
+    "CON_C6PC_ROTATION",
+    "CON_C6LA_ANGLE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH08-PLAYING-CONSTRUCTIONS",
+    "C6-CH02-LINES-ANGLES"
+  ],
+  "prerequisiteNotes": "Production ontology grounded only in Ganita Prakash Grade 6 Ch 9 Symmetry — symmetry as invariance under reflection/rotation, not mere line spotting. Ten pillars: Symmetry 8%, Line 12%, Reflection 12%, Multiple lines 10%, Shape-dependent 10%, Construct 12%, Complete 10%, Rotational 12%, Angle 8%, Radial 6%. Soft prior: Playing with Constructions + Lines & Angles. Soft future: transformations, tessellations, congruence, coordinate reflections/rotations. Reused square/rectangle property, appearance/orientation, rotation-changes-shape, missing justification, shape ID. Did NOT reuse binomial SYMMETRY_PROPERTY_ERROR. Minted SY001–SY022 / M_SY_* stacks.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6SY_SYMMETRY", "weight": 0.08 },
+      { "conceptCode": "CON_C6SY_LINE", "weight": 0.12 },
+      { "conceptCode": "CON_C6SY_REFLECT", "weight": 0.12 },
+      { "conceptCode": "CON_C6SY_MULTI", "weight": 0.1 },
+      { "conceptCode": "CON_C6SY_SHAPE", "weight": 0.1 },
+      { "conceptCode": "CON_C6SY_CONSTRUCT", "weight": 0.12 },
+      { "conceptCode": "CON_C6SY_COMPLETE", "weight": 0.1 },
+      { "conceptCode": "CON_C6SY_ROTATE", "weight": 0.12 },
+      { "conceptCode": "CON_C6SY_ANGLE", "weight": 0.08 },
+      { "conceptCode": "CON_C6SY_RADIAL", "weight": 0.06 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6SY_RECOGNIZE",
+    "IND_C6SY_LINE",
+    "IND_C6SY_REFLECT",
+    "IND_C6SY_COUNT",
+    "IND_C6SY_SHAPE",
+    "IND_C6SY_CONSTRUCT",
+    "IND_C6SY_COMPLETE",
+    "IND_C6SY_ROTATE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6SY_SYMMETRY",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_SYMMETRY",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_RECOGNIZE",
+              "misconceptionCodes": [
+                "SYMMETRIC_ASYMMETRIC_CONFUSION",
+                "SYMMETRY_AS_REPETITION_ONLY_ERROR",
+                "APPEARANCE_OVER_PROPERTIES_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_OBSERVE",
+                "STR_C6SY_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_DISTINGUISH",
+              "misconceptionCodes": [
+                "SYMMETRIC_ASYMMETRIC_CONFUSION",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_OBSERVE",
+                "STR_C6SY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_PATTERN",
+              "misconceptionCodes": [
+                "SYMMETRY_AS_REPETITION_ONLY_ERROR",
+                "SYMMETRIC_ASYMMETRIC_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_OBSERVE",
+                "STR_C6SY_COMPARE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_LINE",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_LINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_ID_LINE",
+              "misconceptionCodes": [
+                "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR",
+                "APPROXIMATE_FOLD_AS_SYMMETRY_ERROR",
+                "DIAGONAL_AS_RECTANGLE_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_REFLECT",
+                "STR_C6SY_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_FOLD",
+              "misconceptionCodes": [
+                "APPROXIMATE_FOLD_AS_SYMMETRY_ERROR",
+                "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_SPATIAL",
+                "STR_C6SY_REFLECT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_REFLECT",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_REFLECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_REFLECT",
+              "misconceptionCodes": [
+                "REFLECTION_MAPPING_ERROR",
+                "MIRROR_IMAGE_FLIP_ERROR",
+                "CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_REFLECT",
+                "STR_C6SY_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_MAP_POINTS",
+              "misconceptionCodes": [
+                "REFLECTION_MAPPING_ERROR",
+                "MIRROR_IMAGE_FLIP_ERROR",
+                "APPROXIMATE_FOLD_AS_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_REFLECT",
+                "STR_C6SY_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_PREDICT_IMAGE",
+              "misconceptionCodes": [
+                "MIRROR_IMAGE_FLIP_ERROR",
+                "REFLECTION_MAPPING_ERROR",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_SPATIAL",
+                "STR_C6SY_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_MULTI",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_MULTI",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_COUNT_LINES",
+              "misconceptionCodes": [
+                "COUNTS_SYMMETRY_LINES_ERROR",
+                "ALL_FIGURES_SAME_SYMMETRY_ERROR",
+                "SQUARE_RECTANGLE_SYMMETRY_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_COMPARE",
+                "STR_C6SY_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_MULTI_DIR",
+              "misconceptionCodes": [
+                "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR",
+                "COUNTS_SYMMETRY_LINES_ERROR",
+                "DIAGONAL_AS_RECTANGLE_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_REFLECT",
+                "STR_C6SY_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_SHAPE",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_SHAPE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_COMPARE_SHAPES",
+              "misconceptionCodes": [
+                "SQUARE_RECTANGLE_SYMMETRY_CONFUSION",
+                "ALL_FIGURES_SAME_SYMMETRY_ERROR",
+                "SQUARE_PROPERTY_ERROR",
+                "RECTANGLE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_COMPARE",
+                "STR_C6SY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_DIAG_RECT",
+              "misconceptionCodes": [
+                "DIAGONAL_AS_RECTANGLE_SYMMETRY_ERROR",
+                "SQUARE_RECTANGLE_SYMMETRY_CONFUSION",
+                "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_COMPARE",
+                "STR_C6SY_REFLECT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_CONSTRUCT",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_CONSTRUCT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_INK_FOLD",
+              "misconceptionCodes": [
+                "CONSTRUCTION_NOT_SYMMETRIC_ERROR",
+                "FOLD_CUT_SEQUENCE_ERROR",
+                "APPROXIMATE_FOLD_AS_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_CONSTRUCT",
+                "STR_C6SY_REFLECT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_CUT_PUNCH",
+              "misconceptionCodes": [
+                "FOLD_CUT_SEQUENCE_ERROR",
+                "CONSTRUCTION_NOT_SYMMETRIC_ERROR",
+                "VERIFICATION_SKIPPED_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_CONSTRUCT",
+                "STR_C6SY_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_DECORATE",
+              "misconceptionCodes": [
+                "CONSTRUCTION_NOT_SYMMETRIC_ERROR",
+                "SYMMETRY_AS_REPETITION_ONLY_ERROR",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_CONSTRUCT",
+                "STR_C6SY_OBSERVE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_COMPLETE",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_COMPLETE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_GRID_COMPLETE",
+              "misconceptionCodes": [
+                "MISSING_HALF_COMPLETION_ERROR",
+                "REFLECTION_MAPPING_ERROR",
+                "MIRROR_IMAGE_FLIP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_COMPLETE",
+                "STR_C6SY_REFLECT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_VERIFY_HALF",
+              "misconceptionCodes": [
+                "VERIFICATION_SKIPPED_SYMMETRY_ERROR",
+                "MISSING_HALF_COMPLETION_ERROR",
+                "APPROXIMATE_FOLD_AS_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_COMPLETE",
+                "STR_C6SY_COMPARE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_ROTATE",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_ROTATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_ID_ROTATE",
+              "misconceptionCodes": [
+                "NO_ROTATIONAL_SYMMETRY_RECOGNITION_ERROR",
+                "CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY",
+                "FULL_TURN_ONLY_AS_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_ROTATE",
+                "STR_C6SY_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_CENTRE",
+              "misconceptionCodes": [
+                "CENTRE_OF_ROTATION_ERROR",
+                "NO_ROTATIONAL_SYMMETRY_RECOGNITION_ERROR",
+                "ROTATION_CHANGES_SHAPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_ROTATE",
+                "STR_C6SY_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_MENTAL_ROTATE",
+              "misconceptionCodes": [
+                "ORIENTATION_DEFINES_SHAPE_ERROR",
+                "CENTRE_OF_ROTATION_ERROR",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_SPATIAL",
+                "STR_C6SY_ROTATE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_ANGLE",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_ANGLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_ANGLE",
+              "misconceptionCodes": [
+                "ANGLE_OF_SYMMETRY_ERROR",
+                "FULL_TURN_ONLY_AS_SYMMETRY_ERROR",
+                "ORDER_OF_ROTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_ROTATE",
+                "STR_C6SY_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_ORDER",
+              "misconceptionCodes": [
+                "ORDER_OF_ROTATION_ERROR",
+                "ANGLE_OF_SYMMETRY_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_ROTATE",
+                "STR_C6SY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_TURN_TYPES",
+              "misconceptionCodes": [
+                "ANGLE_OF_SYMMETRY_ERROR",
+                "FULL_TURN_ONLY_AS_SYMMETRY_ERROR",
+                "CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_ROTATE",
+                "STR_C6SY_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6SY_RADIAL",
+      "chapterWeight": 0.06,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6SY_RADIAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C6SY_RADIAL_DESIGN",
+              "misconceptionCodes": [
+                "RADIAL_ARMS_UNEQUAL_ERROR",
+                "CENTRE_OF_ROTATION_ERROR",
+                "ANGLE_OF_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_CONSTRUCT",
+                "STR_C6SY_ROTATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6SY_RADIAL_MODIFY",
+              "misconceptionCodes": [
+                "RADIAL_ARMS_UNEQUAL_ERROR",
+                "NO_ROTATIONAL_SYMMETRY_RECOGNITION_ERROR",
+                "UNSUPPORTED_SYMMETRY_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6SY_CONSTRUCT",
+                "STR_C6SY_COMPARE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Symmetry",
+    "Line of Symmetry",
+    "Reflection Symmetry",
+    "Multiple Lines of Symmetry",
+    "Shape-dependent Symmetry",
+    "Constructing Symmetric Figures",
+    "Completing Symmetric Figures",
+    "Rotational Symmetry",
+    "Angle of Rotational Symmetry",
+    "Radial Symmetry"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "SYMMETRIC_ASYMMETRIC_CONFUSION",
+      "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR",
+      "DIAGONAL_AS_RECTANGLE_SYMMETRY_ERROR",
+      "CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY",
+      "NO_ROTATIONAL_SYMMETRY_RECOGNITION_ERROR",
+      "ANGLE_OF_SYMMETRY_ERROR"
+    ],
+    "proceduralErrors": [
+      "REFLECTION_MAPPING_ERROR",
+      "MISSING_HALF_COMPLETION_ERROR",
+      "FOLD_CUT_SEQUENCE_ERROR",
+      "CONSTRUCTION_NOT_SYMMETRIC_ERROR",
+      "CENTRE_OF_ROTATION_ERROR",
+      "RADIAL_ARMS_UNEQUAL_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "SQUARE_RECTANGLE_SYMMETRY_CONFUSION",
+      "FULL_TURN_ONLY_AS_SYMMETRY_ERROR",
+      "UNSUPPORTED_SYMMETRY_CLAIM_ERROR",
+      "SYMMETRY_AS_REPETITION_ONLY_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Symmetry",
+      "Symmetric Figure",
+      "Asymmetric Figure",
+      "Line of Symmetry",
+      "Reflection",
+      "Mirror Image",
+      "Multiple Lines",
+      "Rotational Symmetry",
+      "Centre of Rotation",
+      "Angle of Symmetry",
+      "Radial Arms",
+      "Symmetric Construction"
+    ],
+    "reusableSkills": [
+      "Observe",
+      "Identify",
+      "Fold",
+      "Reflect",
+      "Rotate",
+      "Construct",
+      "Complete",
+      "Verify",
+      "Compare",
+      "Generalize"
+    ],
+    "globalMisconceptionIds": [
+      "M_SY_001",
+      "M_SY_002",
+      "M_SY_003",
+      "M_SY_004",
+      "M_SY_005",
+      "M_SY_006",
+      "M_SY_007",
+      "M_SY_008",
+      "M_SY_009",
+      "M_SY_010",
+      "SY001",
+      "SY003",
+      "SY008",
+      "SY015",
+      "SY019"
+    ]
+  },
+  "misconceptionPolicy": "REUSED RECTANGLE_PROPERTY, SQUARE_PROPERTY, APPEARANCE_OVER_PROPERTIES, ORIENTATION_DEFINES_SHAPE, ROTATION_CHANGES_SHAPE, MISSING_JUSTIFICATION, SHAPE_IDENTIFICATION. Did NOT reuse binomial SYMMETRY_PROPERTY_ERROR. NEW SY stack: SYMMETRIC_ASYMMETRIC_CONFUSION, SYMMETRY_AS_REPETITION_ONLY, LINE_OF_SYMMETRY_MISIDENTIFY, APPROXIMATE_FOLD_AS_SYMMETRY, REFLECTION_MAPPING, MIRROR_IMAGE_FLIP, COUNTS_SYMMETRY_LINES, DIAGONAL_AS_RECTANGLE_SYMMETRY, ALL_FIGURES_SAME_SYMMETRY, SQUARE_RECTANGLE_SYMMETRY_CONFUSION, CONSTRUCTION_NOT_SYMMETRIC, FOLD_CUT_SEQUENCE, MISSING_HALF_COMPLETION, VERIFICATION_SKIPPED_SYMMETRY, NO_ROTATIONAL_SYMMETRY_RECOGNITION, CENTRE_OF_ROTATION, ANGLE_OF_SYMMETRY, ORDER_OF_ROTATION, CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY, RADIAL_ARMS_UNEQUAL, FULL_TURN_ONLY_AS_SYMMETRY, UNSUPPORTED_SYMMETRY_CLAIM. Aliases SY001–SY022 and M_SY_001–010.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 9 Symmetry — real-world recognition, line/reflection symmetry, construction/completion, rotational symmetry and radial design (no coordinate transformations)."
+}

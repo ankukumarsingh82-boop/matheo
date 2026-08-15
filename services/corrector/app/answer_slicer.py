@@ -171,6 +171,33 @@ def _parent_int(key: str) -> int | None:
         return None
 
 
+def _strip_ans_misread_as_10_prefix(body: str, q_key: str) -> str:
+    """Drop a leading ``10N`` that is OCR's misread of handwritten ``Ans N``.
+
+    Vision often transcribes the margin label ``Ans 2`` as ``102``. The existing
+    header stripper treats ``102`` as question 102 (out of published range) and
+    leaves it in the slice. Only strip when ``q=N`` is already attributed and
+    the remainder looks like a label separator, never when ``10N`` is the answer.
+    """
+    n = _parent_int(q_key)
+    if n is None or not body:
+        return body
+    stripped = body.lstrip()
+    token = f"10{n}"
+    if not stripped.startswith(token):
+        return body
+    rest = stripped[len(token) :]
+    if rest.startswith(")"):
+        return body
+    if not rest.strip():
+        return body
+    if rest[0].isspace() or rest[0] == ",":
+        return rest.lstrip(" \t,")
+    if re.match(r"^\d,", rest):
+        return rest
+    return body
+
+
 def _extract_block_header(
     body: str,
     *,
@@ -546,6 +573,8 @@ def _slice_tagged_answer_sheet(
             header_key, body_after = _extract_block_header(body, max_parent=max_parent)
             if header_key is not None and _parent_int(header_key) == _parent_int(q_key):
                 body = body_after
+            if kind != "diagram":
+                body = _strip_ans_misread_as_10_prefix(body, q_key)
             expanded.append((kind, body, q_key, is_raw))
             parent = _parent_int(q_key)
             last_parent = parent if parent is not None else last_parent

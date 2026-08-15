@@ -200,7 +200,9 @@ async def run(page_paths: list[Path]) -> None:
 
     text_parts: list[str] = []
     for i, ocr in enumerate(per_file_results):
-        combined = dedupe_text(_prefer_ocr_text(ocr.text, ocr.latex))
+        combined = dedupe_text(
+            _prefer_ocr_text(ocr.text, ocr.latex, document_type="answer_sheet")
+        )
         text_parts.append(f"File {i + 1}: {prep_paths[i].name}\n{combined}")
     aggregate_raw = "\n\n".join(text_parts)
 

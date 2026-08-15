@@ -9,6 +9,10 @@ import {
   sanitizeGradingSetup,
   filterExamHeaderQuestions,
   stripDiagramCaptionFromPrompt,
+  appendDiagramCaptionToStem,
+  toExtractSetupQuestions,
+  toMarkingSetup,
+  toOcrSetupQuestions,
 } from '../assignment-grading/grading-setup.mapper';
 
 describe('grading-setup.mapper', () => {
@@ -252,5 +256,51 @@ describe('grading-setup.mapper', () => {
         'A teacher asked 20 students how they come to school. The data is:\nBus – 8, Bicycle – 5, Walking – 4, Car – 3',
       ),
     ).toBe(false);
+  });
+
+  it('keeps paper-figure captions off OCR stems and on extract/mark payloads', () => {
+    const caption =
+      'The figure shows one broken polyline made of four connected line segments.';
+    const stem = 'Name the line segments in Figure.';
+    expect(appendDiagramCaptionToStem(stem, caption)).toBe(`${stem}\n\n${caption}`);
+    expect(appendDiagramCaptionToStem(stem, '')).toBe(stem);
+    expect(appendDiagramCaptionToStem('', caption)).toBe(caption);
+
+    const questions = [
+      {
+        questionNumber: '4',
+        questionLabel: 'Q4',
+        question: stem,
+        confidence: 1,
+        diagramCaption: caption,
+        referenceImages: [
+          { mimeType: 'image/png', dataBase64: 'aaaa', label: 'fig-1' },
+        ],
+        solution: { steps: [{ id: 's1', text: 'LM' }], finalAnswer: 'LM' },
+      },
+    ];
+
+    const ocrQuestions = toOcrSetupQuestions(questions);
+    expect(ocrQuestions).toHaveLength(1);
+    expect(ocrQuestions[0].question).toBe(stem);
+    expect(ocrQuestions[0].question).not.toContain('broken polyline');
+    expect(ocrQuestions[0]).not.toHaveProperty('diagramCaption');
+    expect(ocrQuestions[0]).not.toHaveProperty('solution');
+    expect(ocrQuestions[0]).not.toHaveProperty('referenceImages');
+
+    const extractQuestions = toExtractSetupQuestions(questions);
+    expect(extractQuestions[0].question).toContain(stem);
+    expect(extractQuestions[0].question).toContain('broken polyline');
+    expect(extractQuestions[0]).not.toHaveProperty('diagramCaption');
+    expect(extractQuestions[0]).not.toHaveProperty('referenceImages');
+
+    const marking = toMarkingSetup({
+      questions,
+      marks: [{ questionNumber: '4', maxMarks: 1 }],
+    });
+    expect(marking.questions[0].question).toContain(stem);
+    expect(marking.questions[0].question).toContain('broken polyline');
+    expect(marking.questions[0].referenceImages).toEqual(questions[0].referenceImages);
+    expect(marking.questions[0]).not.toHaveProperty('diagramCaption');
   });
 });

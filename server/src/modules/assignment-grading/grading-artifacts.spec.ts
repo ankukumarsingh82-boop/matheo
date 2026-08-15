@@ -4,9 +4,15 @@ describe('grading-artifacts', () => {
   it('parses and merges OCR then prompts without dropping OCR', () => {
     const afterOcr = mergeGradingArtifacts(null, {
       rawAnswerSheetOcr: 'raw sheet text',
+      ocrRawText: 'raw text field',
+      ocrLatex: 'raw latex field',
+      ocrStems: [{ questionNumber: '6', question: 'Draw a line PQ' }],
       ocrCapturedAt: '2026-07-18T00:00:00.000Z',
     });
     expect(afterOcr.rawAnswerSheetOcr).toBe('raw sheet text');
+    expect(afterOcr.ocrRawText).toBe('raw text field');
+    expect(afterOcr.ocrLatex).toBe('raw latex field');
+    expect(afterOcr.ocrStems).toEqual([{ questionNumber: '6', question: 'Draw a line PQ' }]);
 
     const afterMark = mergeGradingArtifacts(afterOcr, {
       markingPrompts: [{ questionNumber: '1', prompt: 'FULL PROMPT with student work' }],

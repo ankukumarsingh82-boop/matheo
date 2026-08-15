@@ -99,6 +99,7 @@
               "skillCode": "SKL_C12ITF_NOTATION",
               "misconceptionCodes": [
                 "FUNCTION_NOTATION_ERROR",
+                "INCONSISTENT_VARIABLE_NOTATION_DIFF",
                 "PRINCIPAL_VALUE_ERROR"
               ],
               "strengthCodes": [
@@ -110,6 +111,7 @@
               "skillCode": "SKL_C12ITF_BASIC_ID",
               "misconceptionCodes": [
                 "IDENTITY_APPLICATION_ERROR",
+                "INCONSISTENT_VARIABLE_NOTATION_DIFF",
                 "SIGN_CONVENTION_ERROR",
                 "WRONG_IDENTITY_USAGE"
               ],
@@ -229,6 +231,7 @@
               "skillCode": "SKL_C12ITF_SIMPLIFY",
               "misconceptionCodes": [
                 "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "INCORRECT_EXPONENT_RADICAL_SIMPLIFICATION",
                 "WRONG_IDENTITY_USAGE",
                 "SIGN_ERROR"
               ],
@@ -283,6 +286,8 @@
               "skillCode": "SKL_C12ITF_SUBSTITUTE",
               "misconceptionCodes": [
                 "WRONG_SUBSTITUTION",
+                "INCONSISTENT_VARIABLE_NOTATION_DIFF",
+                "INCORRECT_EXPONENT_RADICAL_SIMPLIFICATION",
                 "EQUATION_SOLVING_ERROR",
                 "SIGN_ERROR"
               ],

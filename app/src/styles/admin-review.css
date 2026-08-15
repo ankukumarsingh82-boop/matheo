@@ -5,6 +5,37 @@
   color: var(--p-ink, #1a1a1a);
 }
 
+.admin-review__console-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.admin-review__console-link {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.admin-review__console-link:hover {
+  border-color: #999;
+  text-decoration: none;
+}
+
+.admin-review__console-link--active {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
 .admin-review__crumbs {
   display: flex;
   flex-wrap: wrap;

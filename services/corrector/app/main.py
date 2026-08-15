@@ -413,8 +413,13 @@ async def homework_ocr(
 
     try:
         async with asyncio.timeout(timeout_seconds):
-            text = await run_homework_ocr_stage(answer_files, questions=stem_questions)
-        return {"text": text}
+            ocr = await run_homework_ocr_stage(answer_files, questions=stem_questions)
+        return {
+            "text": ocr.text,
+            "latex": ocr.latex,
+            "rawText": ocr.rawText,
+            "stems": ocr.stems,
+        }
     except TimeoutError:
         return JSONResponse(
             {"error": "OCR timed out. Try fewer or smaller images."},

@@ -417,6 +417,8 @@
               "skillCode": "SKL_C12CD_IMPLICIT",
               "misconceptionCodes": [
                 "IMPLICIT_DIFFERENTIATION_ERROR",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
+                "IMPLICIT_RELATION_SQUARING_OMISSION",
                 "CHAIN_RULE_ERROR",
                 "DIFFERENTIATION_ERROR"
               ],
@@ -428,6 +430,8 @@
               "skillCode": "SKL_C12CD_PARAMETRIC",
               "misconceptionCodes": [
                 "PARAMETRIC_DIFFERENTIATION_ERROR",
+                "INCONSISTENT_VARIABLE_NOTATION_DIFF",
+                "INCORRECT_EXPONENT_RADICAL_SIMPLIFICATION",
                 "FORMULA_APPLICATION_ERROR",
                 "DIFFERENTIATION_ERROR"
               ],
@@ -440,6 +444,7 @@
               "misconceptionCodes": [
                 "VARIABLE_ISOLATION_ERROR",
                 "IMPLICIT_DIFFERENTIATION_ERROR",
+                "IMPLICIT_RELATION_SQUARING_OMISSION",
                 "ALGEBRAIC_SIMPLIFICATION_ERROR"
               ],
               "strengthCodes": [
@@ -451,6 +456,8 @@
               "skillCode": "SKL_C12CD_ALG_MANIP",
               "misconceptionCodes": [
                 "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "INCORRECT_EXPONENT_RADICAL_SIMPLIFICATION",
+                "IMPLICIT_RELATION_SQUARING_OMISSION",
                 "VARIABLE_ISOLATION_ERROR",
                 "ARITHMETIC_ERROR"
               ],
@@ -463,6 +470,8 @@
               "skillCode": "SKL_C12CD_DIFF_ID",
               "misconceptionCodes": [
                 "DIFFERENTIAL_IDENTITY_ERROR",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
+                "IMPLICIT_RELATION_SQUARING_OMISSION",
                 "ALGEBRAIC_SIMPLIFICATION_ERROR",
                 "LOGICAL_GAP"
               ],
@@ -480,6 +489,7 @@
               "skillCode": "SKL_C12CD_SECOND",
               "misconceptionCodes": [
                 "SECOND_ORDER_DIFFERENTIATION_ERROR",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
                 "DIFFERENTIATION_ERROR",
                 "PRODUCT_RULE_ERROR"
               ],
@@ -503,6 +513,7 @@
               "skillCode": "SKL_C12CD_HIGHER",
               "misconceptionCodes": [
                 "SECOND_ORDER_DIFFERENTIATION_ERROR",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
                 "DIFFERENTIAL_IDENTITY_ERROR",
                 "ALGEBRAIC_SIMPLIFICATION_ERROR"
               ],

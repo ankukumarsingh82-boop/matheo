@@ -54,19 +54,22 @@ function loadTeacherAuth() {
   return {
     accessToken: bag.teacher.accessToken,
     refreshToken: bag.teacher.refreshToken ?? null,
+    // Must match the deviceId used at login/prefetch (fingerprint), not a monitor-only id.
+    deviceId: bag.teacher.deviceId || 'loadtest-k6-teacher',
+    email: bag.teacher.email || process.env.LOADTEST_TEACHER_EMAIL || 'loadtest.teacher@vedora.load',
   };
 }
 
-async function refreshAuth(auth) {
-  if (!auth.refreshToken) return auth;
-  const res = await fetch(`${BASE_URL}/auth/refresh`, {
+async function loginTeacher(auth) {
+  const password = process.env.LOADTEST_PASSWORD || 'LoadTestPass1234';
+  const res = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      'X-Device-Id': 'loadtest-live-monitor',
+      'X-Device-Id': auth.deviceId || 'loadtest-k6-teacher',
     },
-    body: JSON.stringify({ refreshToken: auth.refreshToken }),
+    body: JSON.stringify({ email: auth.email, password }),
   });
   if (!res.ok) return auth;
   const body = await res.json().catch(() => ({}));
@@ -78,16 +81,51 @@ async function refreshAuth(auth) {
   return auth;
 }
 
+async function refreshAuth(auth) {
+  if (!auth.refreshToken) return loginTeacher(auth);
+  const res = await fetch(`${BASE_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Device-Id': auth.deviceId || 'loadtest-k6-teacher',
+    },
+    body: JSON.stringify({ refreshToken: auth.refreshToken }),
+  });
+  if (!res.ok) {
+    // Refresh fingerprint mismatch / expired refresh → re-login so monitor keeps working.
+    return loginTeacher(auth);
+  }
+  const body = await res.json().catch(() => ({}));
+  const data = body.data ?? body;
+  if (data.accessToken) {
+    auth.accessToken = data.accessToken;
+    if (data.refreshToken) auth.refreshToken = data.refreshToken;
+  }
+  return auth;
+}
+
 async function apiGet(auth, path) {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const deviceId = auth.deviceId || 'loadtest-k6-teacher';
+  let res = await fetch(`${BASE_URL}${path}`, {
     headers: {
       Authorization: `Bearer ${auth.accessToken}`,
       Accept: 'application/json',
-      'X-Device-Id': 'loadtest-live-monitor',
+      'X-Device-Id': deviceId,
     },
   });
+  if (res.status === 401) {
+    auth = await refreshAuth(auth);
+    res = await fetch(`${BASE_URL}${path}`, {
+      headers: {
+        Authorization: `Bearer ${auth.accessToken}`,
+        Accept: 'application/json',
+        'X-Device-Id': deviceId,
+      },
+    });
+  }
   const body = await res.json().catch(() => ({}));
-  return { status: res.status, body };
+  return { status: res.status, body, auth };
 }
 
 function metricLatest(metricName) {
@@ -259,10 +297,12 @@ async function enrichReports(auth, submissions) {
   for (const row of submissions.slice(0, 20)) {
     const sid = row.id;
     if (!sid) continue;
-    const { status, body } = await apiGet(
+    const result = await apiGet(
       auth,
       `/teacher/classes/${CLASS_ID}/assignments/${ASSIGNMENT_ID}/submissions/${sid}/grading-result`,
     );
+    auth = result.auth || auth;
+    const { status, body } = result;
     const data = body.data ?? body;
     out.push({
       submissionId: sid,
@@ -281,7 +321,7 @@ async function enrichReports(auth, submissions) {
       gradingError: data.gradingError ?? null,
     });
   }
-  return out;
+  return { auth, out };
 }
 
 function printTable(snapshot) {
@@ -321,9 +361,12 @@ async function tick(auth) {
     auth,
     `/teacher/classes/${CLASS_ID}/assignments/${ASSIGNMENT_ID}/grading`,
   );
+  auth = hubRes.auth || auth;
   const hubData = hubRes.body.data ?? hubRes.body;
   const hub = summarizeHub(hubData);
-  const reports = await enrichReports(auth, hub.submissions);
+  const enriched = await enrichReports(auth, hub.submissions);
+  auth = enriched.auth;
+  const reports = enriched.out;
 
   const snapshot = {
     generatedAt: new Date().toISOString(),

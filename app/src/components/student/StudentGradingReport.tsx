@@ -14,6 +14,12 @@ const SEVERITY_CLASS: Record<string, string> = {
   major: 'severity-major',
 };
 
+function isMcqReportItem(item: Pick<ReportItem, 'kind' | 'questionType'>) {
+  return [item.kind, item.questionType].some(
+    (value) => String(value ?? '').trim().toLowerCase() === 'mcq',
+  );
+}
+
 function CollapsibleSection({
   title,
   children,
@@ -143,10 +149,19 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
   );
 }
 
-function ResultCard({ item }: { item: ReportItem }) {
+function ResultCard({
+  item,
+  showStudentAnswer,
+}: {
+  item: ReportItem;
+  showStudentAnswer: 'always' | 'mcq-only';
+}) {
   const lowConfidence = item.confidence != null && item.confidence < 0.8;
   const studentWork = item.studentWork;
   const studentAnswer = item.extractedAnswer;
+  const showAnswer =
+    Boolean(studentAnswer) &&
+    (showStudentAnswer === 'always' || isMcqReportItem(item));
 
   return (
     <article className="result-card">
@@ -189,10 +204,10 @@ function ResultCard({ item }: { item: ReportItem }) {
         </section>
       ) : null}
 
-      {studentAnswer ? (
+      {showAnswer ? (
         <section>
           <h4>Student answer</h4>
-          <CorrectorMathText mode="inline" text={studentAnswer} />
+          <CorrectorMathText mode="inline" text={studentAnswer ?? ''} />
         </section>
       ) : null}
 
@@ -261,10 +276,12 @@ export default function StudentGradingReport({
   report,
   teacherNote,
   compact = false,
+  showStudentAnswer = 'always',
 }: {
   report: Report;
   teacherNote?: string | null;
   compact?: boolean;
+  showStudentAnswer?: 'always' | 'mcq-only';
 }) {
   return (
     <div className={`student-grading-report corrector-report${compact ? ' student-grading-report--compact' : ''}`}>
@@ -280,7 +297,7 @@ export default function StudentGradingReport({
 
       <div className="candidate-items">
         {sortByQuestionNumber(report.items).map((item) => (
-          <ResultCard item={item} key={item.questionNumber} />
+          <ResultCard item={item} key={item.questionNumber} showStudentAnswer={showStudentAnswer} />
         ))}
       </div>
 

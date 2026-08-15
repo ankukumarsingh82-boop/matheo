@@ -93,6 +93,11 @@ export type CorrectorExtractedQuestion = {
   }>;
   /** Injected model solution the marker uses as the answer key. */
   solution?: QuestionSolution | null;
+  /**
+   * Publish-time paper-figure caption for extract/mark/solve only.
+   * Never concatenated into `question` before homework OCR.
+   */
+  diagramCaption?: string;
 };
 
 export type CorrectorGradingSetup = {
@@ -382,6 +387,56 @@ export function collectReadyDiagramCaption(metadata: Record<string, unknown>): s
     : '';
   if (fromParts) return fromParts;
   return typeof metadata.diagramText === 'string' ? metadata.diagramText.trim() : '';
+}
+
+/** Marker/extract/solve: printed stem plus publish-time figure caption. */
+export function appendDiagramCaptionToStem(
+  stem: string,
+  caption?: string | null,
+): string {
+  const text = (stem ?? '').trim();
+  const cap = (caption ?? '').trim();
+  if (!cap) return text;
+  return text ? `${text}\n\n${cap}` : cap;
+}
+
+/** Homework OCR payload — printed stems only, never diagramCaption or solutions. */
+export function toOcrSetupQuestions(questions: CorrectorExtractedQuestion[]) {
+  return questions.map((question) => ({
+    questionNumber: question.questionNumber,
+    questionLabel: question.questionLabel,
+    question: question.question,
+    ...(question.passage != null ? { passage: question.passage } : {}),
+    ...(question.hasInternalChoice ? { hasInternalChoice: true } : {}),
+    ...(question.orBranches?.length ? { orBranches: question.orBranches } : {}),
+  }));
+}
+
+/** Extract pairing payload — stem + caption, no base64 diagram refs or solutions. */
+export function toExtractSetupQuestions(questions: CorrectorExtractedQuestion[]) {
+  return questions.map((question) => ({
+    questionNumber: question.questionNumber,
+    questionLabel: question.questionLabel,
+    question: appendDiagramCaptionToStem(question.question, question.diagramCaption),
+    confidence: question.confidence,
+    ...(question.passage != null ? { passage: question.passage } : {}),
+    ...(question.hasInternalChoice ? { hasInternalChoice: true } : {}),
+    ...(question.orBranches?.length ? { orBranches: question.orBranches } : {}),
+  }));
+}
+
+/** Mark payload — caption folded into question; keep referenceImages. */
+export function toMarkingSetup(setup: CorrectorGradingSetup): CorrectorGradingSetup {
+  return {
+    ...setup,
+    questions: setup.questions.map((question) => {
+      const { diagramCaption, ...rest } = question;
+      return {
+        ...rest,
+        question: appendDiagramCaptionToStem(question.question, diagramCaption),
+      };
+    }),
+  };
 }
 
 /**

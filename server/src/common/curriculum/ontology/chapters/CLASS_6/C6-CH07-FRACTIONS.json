@@ -1,0 +1,489 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH07-FRACTIONS",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Fractions",
+  "titleShort": "Fractions",
+  "bigIdeaEn": "Fractions grow from equal sharing and unit fractions into numbers on the line — improper/mixed forms and equivalent names describe the same quantities without requiring fraction arithmetic.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 60,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 7: Fractions"
+    ],
+    "emphasis": [
+      "Equal sharing and unit fractions",
+      "Fractions as parts of a whole",
+      "Measuring with fractional units",
+      "Fractions on the number line",
+      "Improper and mixed fractions",
+      "Equivalent fractions / fraction walls",
+      "No fraction + − × ÷ operations in this chapter"
+    ]
+  },
+  "learningObjectives": [
+    "Explain equal sharing and compare unit fractions using denominator meaning.",
+    "Identify the whole and represent the same fraction across different shapes.",
+    "Measure by iterating unit fractions and read a/b as a quantity.",
+    "Locate and compare fractions on the number line, including values greater than one.",
+    "Convert between improper and mixed fractions with meaning.",
+    "Recognize and build equivalent fractions conceptually (walls, lengths, equal scaling)."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PLAY_REL",
+    "CON_C6PLAY_REP",
+    "CON_C6PA_PERIM"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH03-NUMBER-PLAY",
+    "C6-CH06-PERIMETER-AREA"
+  ],
+  "prerequisiteNotes": "Production concise ontology grounded only in Ganita Prakash Grade 6 Ch 7 Fractions. Six pillars: Unit/Sharing 18%, Parts of Whole 15%, Measuring 15%, Number Line 15%, Improper/Mixed 18%, Equivalent 19%. Soft prior: Number Play + Perimeter/Area (partition sense). Meaning-focused — does NOT include fraction arithmetic. Reused FRACTION_CONCEPT/COMPARISON/REPRESENTATION/MODEL, NUMERATOR_DENOMINATOR_CONFUSION, EQUIVALENT_FRACTION, IMPROPER/MIXED stacks, NUMBER_LINE_INTERVAL. Minted FR001–FR030 / M_FR_* stacks. Distinct from later fraction-operations chapters.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6FR_UNIT", "weight": 0.18 },
+      { "conceptCode": "CON_C6FR_PART", "weight": 0.15 },
+      { "conceptCode": "CON_C6FR_MEASURE", "weight": 0.15 },
+      { "conceptCode": "CON_C6FR_NUMLINE", "weight": 0.15 },
+      { "conceptCode": "CON_C6FR_IMPROPER", "weight": 0.18 },
+      { "conceptCode": "CON_C6FR_EQUIV", "weight": 0.19 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6FR_WHOLE",
+    "IND_C6FR_EQUAL",
+    "IND_C6FR_ND",
+    "IND_C6FR_LINE",
+    "IND_C6FR_CONVERT",
+    "IND_C6FR_EQUIV",
+    "IND_C6FR_SIZE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6FR_UNIT",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_UNIT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_PARTITION",
+              "misconceptionCodes": [
+                "UNEQUAL_PARTS_ACCEPTED_ERROR",
+                "COUNTS_PIECES_NOT_EQUAL_SHARES_ERROR",
+                "FRACTION_MODEL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_SHARE",
+                "STR_C6FR_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_UNIT_ID",
+              "misconceptionCodes": [
+                "NUMERATOR_DENOMINATOR_CONFUSION",
+                "FRACTION_AS_TWO_UNRELATED_NUMBERS_ERROR",
+                "FRACTION_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_UNIT",
+                "STR_C6FR_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_COMPARE_UNIT",
+              "misconceptionCodes": [
+                "LARGER_DENOMINATOR_LARGER_FRACTION_ERROR",
+                "FRACTION_COMPARISON_ERROR",
+                "FRACTION_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_SENSE",
+                "STR_C6FR_UNIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_EXPLAIN_DEN",
+              "misconceptionCodes": [
+                "NUMERATOR_DENOMINATOR_CONFUSION",
+                "FRACTION_DEPENDS_ON_SHAPE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_SHARE",
+                "STR_C6FR_TRANSLATE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6FR_PART",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_PART",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_ID_WHOLE",
+              "misconceptionCodes": [
+                "IGNORES_REFERENCE_WHOLE_ERROR",
+                "FRACTION_MODEL_ERROR",
+                "FRACTION_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_SENSE",
+                "STR_C6FR_SHARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_EQUAL_PARTS",
+              "misconceptionCodes": [
+                "UNEQUAL_PARTS_ACCEPTED_ERROR",
+                "COUNTS_PIECES_NOT_EQUAL_SHARES_ERROR",
+                "FRACTION_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_VISUAL",
+                "STR_C6FR_SHARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_SHAPE_REP",
+              "misconceptionCodes": [
+                "NUMERATOR_COUNTS_ALL_PIECES_ERROR",
+                "FRACTION_REPRESENTATION_ERROR",
+                "NUMERATOR_DENOMINATOR_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_VISUAL",
+                "STR_C6FR_TRANSLATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_SAME_AMOUNT",
+              "misconceptionCodes": [
+                "DIFFERENT_SHAPES_UNEQUAL_FRACTIONS_ERROR",
+                "FRACTION_DEPENDS_ON_SHAPE_ERROR",
+                "FRACTION_DEPENDS_ON_ORIENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_VISUAL",
+                "STR_C6FR_SENSE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6FR_MEASURE",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_MEASURE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_MEASURE_UNIT",
+              "misconceptionCodes": [
+                "PARTITION_COUNT_ERROR",
+                "NUMERATOR_CHANGES_UNIT_SIZE_ERROR",
+                "FRACTION_READING_WITHOUT_QUANTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_MEASURE",
+                "STR_C6FR_UNIT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_BUILD",
+              "misconceptionCodes": [
+                "CANNOT_BUILD_FROM_UNIT_FRACTIONS_ERROR",
+                "NUMERATOR_CHANGES_UNIT_SIZE_ERROR",
+                "FRACTION_AS_TWO_UNRELATED_NUMBERS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_UNIT",
+                "STR_C6FR_MULTI"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_READ_QTY",
+              "misconceptionCodes": [
+                "FRACTION_READING_WITHOUT_QUANTITY_ERROR",
+                "FRACTION_AS_TWO_UNRELATED_NUMBERS_ERROR",
+                "FRACTION_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_NUMBER",
+                "STR_C6FR_MEASURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6FR_NUMLINE",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_NUMLINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_MARK_LINE",
+              "misconceptionCodes": [
+                "FRACTIONS_NOT_BETWEEN_WHOLES_ERROR",
+                "FRACTION_AS_POINT_COUNT_ERROR",
+                "DENOMINATOR_AS_LOCATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_NUMBER",
+                "STR_C6FR_TRANSLATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_PARTITION_LINE",
+              "misconceptionCodes": [
+                "UNEQUAL_INTERVAL_PARTITION_ERROR",
+                "NUMBER_LINE_INTERVAL_ERROR",
+                "PARTITION_COUNT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_MEASURE",
+                "STR_C6FR_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_ORDER_LINE",
+              "misconceptionCodes": [
+                "FRACTION_COMPARISON_ERROR",
+                "LARGER_DENOMINATOR_LARGER_FRACTION_ERROR",
+                "DENOMINATOR_AS_LOCATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_NUMBER",
+                "STR_C6FR_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_GT_ONE_LINE",
+              "misconceptionCodes": [
+                "FRACTIONS_NOT_BETWEEN_WHOLES_ERROR",
+                "IMPROPER_FRACTION_ERROR",
+                "FRACTION_AS_POINT_COUNT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_NUMBER",
+                "STR_C6FR_TRANSLATE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6FR_IMPROPER",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_IMPROPER",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_ID_IMPROPER",
+              "misconceptionCodes": [
+                "IMPROPER_FRACTION_ERROR",
+                "FRACTIONS_NOT_BETWEEN_WHOLES_ERROR",
+                "FRACTION_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_NUMBER",
+                "STR_C6FR_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_TO_MIXED",
+              "misconceptionCodes": [
+                "MIXED_FRACTION_CONVERSION_ERROR",
+                "MIXED_LOSES_REMAINDER_ERROR",
+                "MIXED_RECONSTRUCTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_UNIT",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_TO_IMPROPER",
+              "misconceptionCodes": [
+                "MIXED_FRACTION_CONVERSION_ERROR",
+                "MIXED_RECONSTRUCTION_ERROR",
+                "WHOLE_AND_FRACTION_SEPARATE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_MULTI",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_INTERPRET_MIXED",
+              "misconceptionCodes": [
+                "MIXED_FRACTION_ERROR",
+                "WHOLE_AND_FRACTION_SEPARATE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_TRANSLATE",
+                "STR_C6FR_SENSE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6FR_EQUIV",
+      "chapterWeight": 0.19,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6FR_EQUIV",
+          "skills": [
+            {
+              "skillCode": "SKL_C6FR_ID_EQUIV",
+              "misconceptionCodes": [
+                "EQUIVALENT_AS_DIFFERENT_QUANTITIES_ERROR",
+                "EQUIVALENCE_REQUIRES_EQUAL_DENOMINATORS_ERROR",
+                "EQUIVALENT_FRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_SENSE",
+                "STR_C6FR_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_BUILD_EQUIV",
+              "misconceptionCodes": [
+                "SCALE_NUMERATOR_ONLY_ERROR",
+                "SCALE_DENOMINATOR_ONLY_ERROR",
+                "LARGER_NUMBERS_LARGER_FRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_MULTI",
+                "STR_C6FR_NUMBER"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_WALL",
+              "misconceptionCodes": [
+                "EQUIVALENT_AS_DIFFERENT_QUANTITIES_ERROR",
+                "LARGER_NUMBERS_LARGER_FRACTION_ERROR",
+                "FRACTION_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_VISUAL",
+                "STR_C6FR_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6FR_EXPLAIN_EQUIV",
+              "misconceptionCodes": [
+                "EQUIVALENT_FRACTION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "EQUIVALENCE_REQUIRES_EQUAL_DENOMINATORS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6FR_TRANSLATE",
+                "STR_C6FR_MULTI"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Equal Sharing",
+    "Unit Fractions",
+    "Fractions as Parts of Whole",
+    "Fraction Measurement",
+    "Fraction on Number Line",
+    "Improper Fractions",
+    "Mixed Fractions",
+    "Equivalent Fractions"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "LARGER_DENOMINATOR_LARGER_FRACTION_ERROR",
+      "UNEQUAL_PARTS_ACCEPTED_ERROR",
+      "IGNORES_REFERENCE_WHOLE_ERROR",
+      "FRACTIONS_NOT_BETWEEN_WHOLES_ERROR",
+      "EQUIVALENT_AS_DIFFERENT_QUANTITIES_ERROR",
+      "IMPROPER_FRACTION_ERROR"
+    ],
+    "proceduralErrors": [
+      "UNEQUAL_INTERVAL_PARTITION_ERROR",
+      "MIXED_FRACTION_CONVERSION_ERROR",
+      "SCALE_NUMERATOR_ONLY_ERROR",
+      "SCALE_DENOMINATOR_ONLY_ERROR",
+      "PARTITION_COUNT_ERROR",
+      "MIXED_LOSES_REMAINDER_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "DIFFERENT_SHAPES_UNEQUAL_FRACTIONS_ERROR",
+      "FRACTION_READING_WITHOUT_QUANTITY_ERROR",
+      "FRACTION_AS_TWO_UNRELATED_NUMBERS_ERROR",
+      "LARGER_NUMBERS_LARGER_FRACTION_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Fraction",
+      "Whole",
+      "Equal Share",
+      "Fractional Unit",
+      "Unit Fraction",
+      "Numerator",
+      "Denominator",
+      "Number Line",
+      "Improper Fraction",
+      "Mixed Fraction",
+      "Equivalent Fraction",
+      "Fraction Wall"
+    ],
+    "reusableSkills": [
+      "Partition",
+      "Represent",
+      "Measure",
+      "Compare",
+      "Locate",
+      "Convert",
+      "Scale",
+      "Explain",
+      "Generalise",
+      "Reason"
+    ],
+    "globalMisconceptionIds": [
+      "M_FR_001",
+      "M_FR_002",
+      "M_FR_003",
+      "M_FR_004",
+      "M_FR_005",
+      "M_FR_006",
+      "M_FR_007",
+      "M_FR_008",
+      "M_FR_009",
+      "M_FR_010",
+      "FR001",
+      "FR004",
+      "FR016",
+      "FR021",
+      "FR028"
+    ]
+  },
+  "misconceptionPolicy": "REUSED FRACTION_CONCEPT/COMPARISON/REPRESENTATION/MODEL/IDENTIFICATION, NUMERATOR_DENOMINATOR_CONFUSION, EQUIVALENT_FRACTION, IMPROPER_FRACTION, MIXED_FRACTION, MIXED_FRACTION_CONVERSION, NUMBER_LINE_INTERVAL, MISSING_JUSTIFICATION. NEW FR stack: LARGER_DENOMINATOR_LARGER_FRACTION, UNEQUAL_PARTS_ACCEPTED, COUNTS_PIECES_NOT_EQUAL_SHARES, FRACTION_DEPENDS_ON_SHAPE, DIFFERENT_SHAPES_UNEQUAL_FRACTIONS, NUMERATOR_COUNTS_ALL_PIECES, IGNORES_REFERENCE_WHOLE, FRACTION_DEPENDS_ON_ORIENTATION, NUMERATOR_CHANGES_UNIT_SIZE, FRACTION_AS_TWO_UNRELATED_NUMBERS, CANNOT_BUILD_FROM_UNIT_FRACTIONS, FRACTION_READING_WITHOUT_QUANTITY, PARTITION_COUNT, FRACTIONS_NOT_BETWEEN_WHOLES, UNEQUAL_INTERVAL_PARTITION, FRACTION_AS_POINT_COUNT, DENOMINATOR_AS_LOCATION, MIXED_LOSES_REMAINDER, WHOLE_AND_FRACTION_SEPARATE, MIXED_RECONSTRUCTION, EQUIVALENCE_REQUIRES_EQUAL_DENOMINATORS, LARGER_NUMBERS_LARGER_FRACTION, EQUIVALENT_AS_DIFFERENT_QUANTITIES, SCALE_NUMERATOR_ONLY, SCALE_DENOMINATOR_ONLY. Aliases FR001–FR030 and M_FR_001–010. Did NOT wire fraction +/−/×/÷ operation codes.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 7 Fractions — equal sharing, unit fractions, parts of a whole, measuring with units, number line, improper/mixed, equivalence (no fraction arithmetic operations)."
+}

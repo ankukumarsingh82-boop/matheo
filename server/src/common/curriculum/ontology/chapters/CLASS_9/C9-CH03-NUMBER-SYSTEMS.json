@@ -1,0 +1,1785 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH03-NUMBER-SYSTEMS",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "The World of Numbers",
+  "titleShort": "Number Systems",
+  "bigIdeaEn": "The number system grows from natural numbers through whole numbers, integers, rationals, and irrationals to a complete real continuum — shaped by history, algebraic properties, the number line, and proof.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "items": 272,
+    "sources": [
+      "The World of Numbers Class 9 Worksheet",
+      "NCERT Ganita Manjari Class 9",
+      "NCERT Ganita Manjari Class 9 Chapter 3 The World of Numbers"
+    ],
+    "note": "Weights and skills derived from uploaded dataset emphasis (Response 1–2). Nine source-topic weights nested into four production concepts. GM Ch3 enrich 2026-08-11 nested evolution/zero/integers/properties into production concepts without deleting prior skills."
+  },
+  "learningObjectives": [
+    "Classify numbers; distinguish rational, irrational, and real numbers with justification.",
+    "Work with rational numbers: properties, operations, ordering, and equivalent forms.",
+    "Identify irrationals; simplify/estimate square roots; prove irrationality by contradiction.",
+    "Convert decimals; use the number line; simplify expressions; rationalize denominators.",
+    "Explain the real number system (subsets, uniqueness on the number line) and density ideas.",
+    "Move fluently among fraction, decimal, radical, and number-line representations; recognize equivalence.",
+    "Use the number line as a cognitive model (order, magnitude, distance, density, approximation).",
+    "Estimate and bound irrationals/square roots; separate exact values from approximations.",
+    "Use decimal behaviour to classify; treat rationalization as equivalent-form change.",
+    "Trace the evolution of counting and place-value numeration (including Indian numerals and zero).",
+    "Explain zero (Śhūnya) as placeholder, number, and additive identity.",
+    "Classify and operate on integers with sign rules and additive inverses.",
+    "Verify arithmetic properties (closure, identity, inverse, laws) on rationals; use absolute value as distance.",
+    "Construct rationals between rationals (average method); prove √2 irrational via co-prime even–odd reasoning rooted in the unit square.",
+    "Distinguish natural numbers and whole numbers; explain zero’s role in that extension.",
+    "Use origin and positive/negative directions on the number line; interpret signed fractions.",
+    "Apply Brahmagupta-linked rules for zero and signed arithmetic; decide equality of rationals; make logical deductions in proofs."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C8SC_SQRT",
+    "CON_C8NUM_SQUARES"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH01-RATIONAL-NUMBERS",
+    "C8-CH11-DIRECT-INVERSE",
+    "C8-CH05-SQUARES-ROOTS"
+  ],
+  "prerequisiteNotes": "Builds on Class 8 number sense (CH01 Story of Numbers) and square/cube roots (CH11 A Square and a Cube). Soft future: C10-CH01-REAL-NUMBERS (Euclid/FTA/terminating decimals). Nested source weights: Classification 15% → CON_C9NS_CLASS; Rational 22% → CON_C9NS_RATIONAL; Irrational 20% + Square Roots 5% + Proof 2% → CON_C9NS_IRRATIONAL (27%); Decimal 12% + Simplification 10% + Rationalization 8% + Number Line 6% → CON_C9NS_REPR (36%). Did NOT reuse inequality NUMBER_LINE_ERROR, complex SQUARE_ROOT_ERROR/CONJUGATE_SIGN_ERROR, or probability DECIMAL_INTERPRETATION_ERROR. Enrichment 2026-08-10 (ADD-ONLY): Real Number System + Approximation concepts; representation translation; number-line cognitive model; decimal-behaviour reasoning; rationalization-as-equivalence; density; inquiry workflow. Did NOT reuse inequality NUMBER_LINE_ERROR, complex SQUARE_ROOT_ERROR, or binomial APPROXIMATION_ERROR. Soft-reused RATIONAL_NUMBER_LINE_ERROR, SQUARE_ROOT_APPROXIMATION_ERROR, APPROXIMATION_EQUALITY_ERROR. Enrichment 2026-08-11 (ADD-ONLY, Ganita Manjari Ch3): Evolution/numeration history; Zero (Śhūnya); Integers + sign rules; arithmetic properties (identity/inverse/closure detail); absolute value as distance; density average/no-successor; √2 unit-square origin + co-prime even-odd proof framing. Soft-reused PLACE_VALUE, ADDITIVE_INVERSE, FRACTION_MODEL/CONCEPT, CLOSURE/COMMUTATIVITY/ASSOCIATIVITY/IDENTITY/INVERSE element errors, COPRIME_PRIME_CONFUSION, INTEGER_ADDITION_AS_UNSIGNED, DENSITY_MISCONCEPTION, SIGN_ERROR (M0103). NEW: ZERO_ONLY_PLACEHOLDER_ERROR, NUMBER_ABS_VALUE_ERROR (not Class-12 ABSOLUTE_VALUE_REASONING_ERROR), HIST_NUMERATION_DISCONNECT, UNIT_DIAGONAL_IRRATIONAL_GAP, DISTRIBUTIVITY_PROPERTY_ERROR. Soft prereqs from GM Ch3 ontology: basic arithmetic, fractions, factors/multiples/HCF-LCM (Class 7–8), number line. Soft future: algebra, linear equations, C9-CH02-LINEAR-POLYNOMIALS, C9-CH01-COORDINATE-GEOM, exponents/surds, C10-CH01-REAL-NUMBERS, functions.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9NS_EVOLVE",
+        "weight": 0.08
+      },
+      {
+        "conceptCode": "CON_C9NS_ZERO",
+        "weight": 0.05
+      },
+      {
+        "conceptCode": "CON_C9NS_INTEGER",
+        "weight": 0.08
+      },
+      {
+        "conceptCode": "CON_C9NS_CLASS",
+        "weight": 0.1
+      },
+      {
+        "conceptCode": "CON_C9NS_REAL",
+        "weight": 0.08
+      },
+      {
+        "conceptCode": "CON_C9NS_RATIONAL",
+        "weight": 0.15
+      },
+      {
+        "conceptCode": "CON_C9NS_IRRATIONAL",
+        "weight": 0.16
+      },
+      {
+        "conceptCode": "CON_C9NS_APPROX",
+        "weight": 0.08
+      },
+      {
+        "conceptCode": "CON_C9NS_REPR",
+        "weight": 0.22
+      }
+    ],
+    "sourceTopicWeights": {
+      "Rational Numbers": 0.22,
+      "Irrational Numbers": 0.2,
+      "Number Classification": 0.15,
+      "Decimal Representation": 0.12,
+      "Simplification": 0.1,
+      "Rationalization": 0.08,
+      "Number Line": 0.06,
+      "Square Roots": 0.05,
+      "Mathematical Proof": 0.02,
+      "Real number system & density": 0.1,
+      "Approximation": 0.1,
+      "Representation translation & number-line model": 0.3,
+      "Evolution of numbers & numeration": 0.08,
+      "Zero (Śhūnya)": 0.05,
+      "Integers & integer arithmetic": 0.08,
+      "Arithmetic properties / absolute value / density methods": 0.12,
+      "√2 geometric origin & proof detail": 0.06
+    }
+  },
+  "indicatorCodes": [
+    "IND_C9NS_CLASS",
+    "IND_C9NS_REPR",
+    "IND_C9NS_COMP",
+    "IND_C9NS_IRR",
+    "IND_C9NS_PROOF",
+    "IND_C9NS_VERIFY",
+    "IND_C9NS_REAL",
+    "IND_C9NS_TRANSLATE",
+    "IND_C9NS_NLINE",
+    "IND_C9NS_APPROX",
+    "IND_C9NS_DEC_REASON",
+    "IND_C9NS_HISTORY",
+    "IND_C9NS_ZERO",
+    "IND_C9NS_INTEGER",
+    "IND_C9NS_PROPERTIES",
+    "IND_C9NS_ABS",
+    "IND_C9NS_NAT_WHOLE",
+    "IND_C9NS_NLINE_DIR"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9NS_EVOLVE",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_COUNT_HIST",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_COUNT_ORIGIN",
+              "misconceptionCodes": [
+                "HIST_NUMERATION_DISCONNECT",
+                "NUMBER_SENSE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_HISTORY",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_HIST_ARTIFACT",
+              "misconceptionCodes": [
+                "HIST_NUMERATION_DISCONNECT",
+                "NUMBER_SENSE_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_HISTORY",
+                "STR_C9NS_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_PLACE_VALUE",
+              "misconceptionCodes": [
+                "PLACE_VALUE_ERROR",
+                "HIST_NUMERATION_DISCONNECT",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_HISTORY",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_HIST_CONNECT",
+              "misconceptionCodes": [
+                "HIST_NUMERATION_DISCONNECT",
+                "LOGICAL_INFERENCE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_HISTORY",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_ZERO",
+      "chapterWeight": 0.05,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_ZERO",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ZERO_PLACE",
+              "misconceptionCodes": [
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "PLACE_VALUE_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ZERO",
+                "STR_C9NS_HISTORY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ZERO_NUMBER",
+              "misconceptionCodes": [
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "NUMBER_IDENTIFICATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ZERO",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ZERO_IDENTITY",
+              "misconceptionCodes": [
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "IDENTITY_ELEMENT_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ZERO",
+                "STR_C9NS_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ZERO_RULES",
+              "misconceptionCodes": [
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ZERO",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_BRAHMA",
+              "misconceptionCodes": [
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "IDENTITY_ELEMENT_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ZERO",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_INTEGER",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_INT_CLASS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ID_INT",
+              "misconceptionCodes": [
+                "NUMBER_IDENTIFICATION_ERROR",
+                "SIGN_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_INTEGER",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ADD_INV",
+              "misconceptionCodes": [
+                "ADDITIVE_INVERSE_ERROR",
+                "SIGN_ERROR",
+                "INVERSE_ELEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_INTEGER",
+                "STR_C9NS_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_INT_NLINE",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "SIGN_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_INTEGER",
+                "STR_C9NS_NLINE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_INT_OPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_INT_OPS",
+              "misconceptionCodes": [
+                "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_INTEGER",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SIGN_RULES",
+              "misconceptionCodes": [
+                "SIGN_ERROR",
+                "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_INTEGER",
+                "STR_C9NS_OPS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_CLASS",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ID_TYPES",
+              "misconceptionCodes": [
+                "NUMBER_IDENTIFICATION_ERROR",
+                "RATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DISTINGUISH",
+              "misconceptionCodes": [
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "RECURRING_DECIMAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_REAL",
+              "misconceptionCodes": [
+                "NUMBER_IDENTIFICATION_ERROR",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "NUMBER_SENSE_ERROR",
+                "REAL_NLINE_COMPLETENESS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_MIXED",
+              "misconceptionCodes": [
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_TRANSFORM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ID_NATURAL",
+              "misconceptionCodes": [
+                "NATURAL_WHOLE_CONFUSION",
+                "DECIMAL_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS_SET",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ID_WHOLE",
+              "misconceptionCodes": [
+                "NATURAL_WHOLE_CONFUSION",
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "DECIMAL_CLASSIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS_SET",
+                "STR_C9NS_CLASS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_JUSTIFY_CLASS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_EXPLAIN_CLASS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REASON",
+                "STR_C9NS_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_VERIFY_CLASS",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DECIMAL_FORM_TYPE_ERROR",
+                "DENOMINATOR_ZERO_RATIONAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEF_PQ",
+              "misconceptionCodes": [
+                "DENOMINATOR_ZERO_RATIONAL_ERROR",
+                "RATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_COMM_CLASS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "NUMBER_IDENTIFICATION_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REASON",
+                "STR_C9NS_CLASS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_REAL",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_REAL_SYSTEM",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_REAL_UNIFY",
+              "misconceptionCodes": [
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "NUMBER_IDENTIFICATION_ERROR",
+                "REAL_NLINE_COMPLETENESS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SUBSETS",
+              "misconceptionCodes": [
+                "NUMBER_IDENTIFICATION_ERROR",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE_COMPLETE",
+              "misconceptionCodes": [
+                "REAL_NLINE_COMPLETENESS_GAP",
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_NLINE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_POINT_REAL",
+              "misconceptionCodes": [
+                "REAL_NLINE_COMPLETENESS_GAP",
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_NLINE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_DENSITY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_DENSITY_Q",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "NUMBER_SENSE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DENSITY_IRR",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DENSITY_INF",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "LOGICAL_INFERENCE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DENSITY_NLINE",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "REAL_NLINE_COMPLETENESS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_REAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_DENSITY_METHOD",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_DENSITY_AVG",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "ARITHMETIC_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NO_SUCCESSOR",
+              "misconceptionCodes": [
+                "DENSITY_MISCONCEPTION",
+                "LOGICAL_INFERENCE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REAL",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_RATIONAL",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_RAT_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ID_RAT",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "DENOMINATOR_ZERO_RATIONAL_ERROR",
+                "DECIMAL_FORM_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_PROPS",
+              "misconceptionCodes": [
+                "NUMBER_PROPERTY_ERROR",
+                "RATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_COMPARE",
+              "misconceptionCodes": [
+                "FRACTION_COMPARISON_ERROR",
+                "NUMBER_COMPARISON_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_EQUIV",
+              "misconceptionCodes": [
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "DECIMAL_FORM_TYPE_ERROR",
+                "RATIONAL_NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_TRANSFORM",
+                "STR_C9NS_SIMP"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_RAT_OPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_OPS",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SIMP_FRAC",
+              "misconceptionCodes": [
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_CONVERT_RAT",
+              "misconceptionCodes": [
+                "FRACTION_DECIMAL_CONVERSION_ERROR",
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "DECIMAL_FORM_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_TRANSFORM",
+                "STR_C9NS_REPR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SIGNS_RAT",
+              "misconceptionCodes": [
+                "SIGN_ERROR",
+                "FRACTION_COMPARISON_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_EQUAL_Q",
+              "misconceptionCodes": [
+                "EQUIVALENT_FRACTION_ERROR",
+                "FRACTION_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_FRAC_PART",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_FRAC_PART",
+              "misconceptionCodes": [
+                "FRACTION_CONCEPT_ERROR",
+                "FRACTION_MODEL_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_OPS",
+                "STR_C9NS_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SIGNED_FRAC",
+              "misconceptionCodes": [
+                "SIGNED_FRACTION_ERROR",
+                "FRACTION_MODEL_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR",
+                "STR_C9NS_NLINE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_COPRIME",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_COPRIME_FORM",
+              "misconceptionCodes": [
+                "COPRIME_PRIME_CONFUSION",
+                "FRACTION_SIMPLIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_OPS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_PROP_DETAIL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_CLOSURE_Q",
+              "misconceptionCodes": [
+                "CLOSURE_ERROR",
+                "NUMBER_PROPERTY_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROPERTIES",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_IDENTITY_Q",
+              "misconceptionCodes": [
+                "IDENTITY_ELEMENT_ERROR",
+                "ZERO_ONLY_PLACEHOLDER_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROPERTIES",
+                "STR_C9NS_ZERO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_INVERSE_Q",
+              "misconceptionCodes": [
+                "INVERSE_ELEMENT_ERROR",
+                "ADDITIVE_INVERSE_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROPERTIES",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_COMM_ASSOC_Q",
+              "misconceptionCodes": [
+                "COMMUTATIVITY_ERROR",
+                "ASSOCIATIVITY_ERROR",
+                "NUMBER_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROPERTIES",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DISTRIB_Q",
+              "misconceptionCodes": [
+                "DISTRIBUTIVITY_PROPERTY_ERROR",
+                "NUMBER_PROPERTY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROPERTIES",
+                "STR_C9NS_OPS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_IRRATIONAL",
+      "chapterWeight": 0.16,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_IRR_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ID_IRR",
+              "misconceptionCodes": [
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "RECURRING_DECIMAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_CLASS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_SIMP_ROOT",
+              "misconceptionCodes": [
+                "RADICAL_SUM_PRODUCT_ERROR",
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_EST_ROOT",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR",
+                "SQUARE_ROOT_CONCEPT_ERROR",
+                "APPROX_WITHOUT_BOUNDING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_VISUAL",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_COMPARE_ROOT",
+              "misconceptionCodes": [
+                "NUMBER_COMPARISON_ERROR",
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "RADICAL_SUM_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REASON",
+                "STR_C9NS_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_PROOF",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ASSUME",
+              "misconceptionCodes": [
+                "PROOF_BY_CONTRADICTION_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DERIVE",
+              "misconceptionCodes": [
+                "PROOF_BY_CONTRADICTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_CONCLUDE",
+              "misconceptionCodes": [
+                "PROOF_BY_CONTRADICTION_ERROR",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_JUSTIFY_IRR",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "PROOF_BY_CONTRADICTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEDUCE",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_GEOM_IRR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_UNIT_DIAG",
+              "misconceptionCodes": [
+                "UNIT_DIAGONAL_IRRATIONAL_GAP",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_PROOF_DETAIL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_PROOF_COPRIME",
+              "misconceptionCodes": [
+                "PROOF_BY_CONTRADICTION_ERROR",
+                "COPRIME_PRIME_CONFUSION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_PROOF_EVEN",
+              "misconceptionCodes": [
+                "PROOF_BY_CONTRADICTION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_APPROX",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_APPROX",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_BOUND",
+              "misconceptionCodes": [
+                "APPROX_WITHOUT_BOUNDING_ERROR",
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NEAR_INT",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR",
+                "APPROX_WITHOUT_BOUNDING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NEAR_DEC",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_BENCHMARK",
+              "misconceptionCodes": [
+                "APPROX_WITHOUT_BOUNDING_ERROR",
+                "NUMBER_SENSE_ERROR",
+                "SQUARE_ROOT_APPROXIMATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_EST_NLINE",
+              "misconceptionCodes": [
+                "IRRATIONAL_NLINE_ESTIMATE_ERROR",
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "APPROX_WITHOUT_BOUNDING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_NLINE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_VERIFY_APPROX",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_EXACT_VS_APPROX",
+              "misconceptionCodes": [
+                "APPROXIMATION_EQUALITY_ERROR",
+                "RATIONALIZATION_CHANGES_VALUE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_APPROX",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_CONTEXT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_CONTEXT_IRR",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_PROOF",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9NS_REPR",
+      "chapterWeight": 0.22,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9NS_DECIMAL_LINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_DEC_CLASS",
+              "misconceptionCodes": [
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "TERMINATING_DECIMAL_ERROR",
+                "RECURRING_DECIMAL_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEC_CONVERT",
+              "misconceptionCodes": [
+                "FRACTION_DECIMAL_CONVERSION_ERROR",
+                "ARITHMETIC_ERROR",
+                "RECURRING_DECIMAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_TRANSFORM",
+                "STR_C9NS_REPR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "SQUARE_ROOT_APPROXIMATION_ERROR",
+                "NUMBER_COMPARISON_ERROR",
+                "REAL_NLINE_COMPLETENESS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_VISUAL",
+                "STR_C9NS_REPR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_COMPARE_POS",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "NUMBER_COMPARISON_ERROR",
+                "FRACTION_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_VISUAL",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_SIMP_RATZ",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_SIMP_EXPR",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "ORDER_OF_OPERATIONS_NUMBER_ERROR",
+                "RADICAL_SUM_PRODUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_RATZ",
+              "misconceptionCodes": [
+                "RATIONALIZATION_ERROR",
+                "PARTIAL_RATIONALIZATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "RATIONALIZATION_CHANGES_VALUE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_TRANSFORM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_CONJ",
+              "misconceptionCodes": [
+                "RATIONALIZATION_CONJUGATE_ERROR",
+                "RATIONALIZATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_TRANSFORM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_VERIFY_SIMP",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "PARTIAL_RATIONALIZATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_SIMP",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_TRANSLATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_FRAC_DEC",
+              "misconceptionCodes": [
+                "FRACTION_DECIMAL_CONVERSION_ERROR",
+                "NUMBER_REPRESENTATION_DISCONNECT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_TRANSFORM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEC_FRAC",
+              "misconceptionCodes": [
+                "FRACTION_DECIMAL_CONVERSION_ERROR",
+                "RECURRING_DECIMAL_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_TRANSFORM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_RAD_NLINE",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "IRRATIONAL_NLINE_ESTIMATE_ERROR",
+                "NUMBER_REPRESENTATION_DISCONNECT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_REPR_TRANS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_MULTI_REPR",
+              "misconceptionCodes": [
+                "NUMBER_REPRESENTATION_DISCONNECT_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR",
+                "EQUIVALENT_FRACTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_REPR_EQUIV",
+              "misconceptionCodes": [
+                "NUMBER_REPRESENTATION_DISCONNECT_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_CHOOSE_REPR",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "NUMBER_REPRESENTATION_DISCONNECT_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_NLINE_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_NLINE_ORDER",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "NUMBER_SENSE_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE_MAG",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "NUMBER_SENSE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE_DIST",
+              "misconceptionCodes": [
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "ARITHMETIC_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE_REASON",
+              "misconceptionCodes": [
+                "REAL_NLINE_COMPLETENESS_GAP",
+                "DENSITY_MISCONCEPTION",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_NLINE_DIR",
+              "misconceptionCodes": [
+                "NUMBER_LINE_DIRECTION_ERROR",
+                "RATIONAL_NUMBER_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_NLINE_ORIENT",
+                "STR_C9NS_NLINE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_DEC_REASON",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_DEC_TERM",
+              "misconceptionCodes": [
+                "TERMINATING_DECIMAL_ERROR",
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_DEC_REASON",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEC_RECUR",
+              "misconceptionCodes": [
+                "RECURRING_DECIMAL_ERROR",
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_DEC_REASON",
+                "STR_C9NS_CLASS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEC_NONREC",
+              "misconceptionCodes": [
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "RATIONAL_VS_IRRATIONAL_CONFUSION",
+                "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_DEC_REASON",
+                "STR_C9NS_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_DEC_CLASSIFY",
+              "misconceptionCodes": [
+                "DECIMAL_CLASSIFICATION_ERROR",
+                "DECIMAL_CHANGES_NUMBER_TYPE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_DEC_REASON",
+                "STR_C9NS_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_RATZ_REPR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_RATZ_EQUIV",
+              "misconceptionCodes": [
+                "RATIONALIZATION_CHANGES_VALUE_ERROR",
+                "RATIONALIZATION_ERROR",
+                "APPROXIMATION_EQUALITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_REPR_TRANS",
+                "STR_C9NS_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_RATZ_STANDARD",
+              "misconceptionCodes": [
+                "RATIONALIZATION_ERROR",
+                "RATIONALIZATION_CONJUGATE_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_TRANSFORM",
+                "STR_C9NS_REPR_TRANS"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9NS_ABS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9NS_ABS_VAL",
+              "misconceptionCodes": [
+                "NUMBER_ABS_VALUE_ERROR",
+                "SIGN_ERROR",
+                "RATIONAL_NUMBER_LINE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ABS",
+                "STR_C9NS_NLINE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9NS_ABS_DIST",
+              "misconceptionCodes": [
+                "NUMBER_ABS_VALUE_ERROR",
+                "RATIONAL_NUMBER_LINE_ERROR",
+                "NUMBER_SENSE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9NS_ABS",
+                "STR_C9NS_NLINE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Observe / Classify Numbers",
+    "Rational Numbers (p/q, fractions)",
+    "Decimal Behaviour (terminating / recurring / non-recurring)",
+    "Irrational Numbers & Radicals",
+    "Real Number System (Q ∪ irrationals)",
+    "Number Line Completeness & Density",
+    "Representation Translation (frac ↔ dec ↔ radical ↔ line)",
+    "Approximation (bound → estimate → verify)",
+    "Rationalization as Equivalent Form",
+    "Proof of Irrationality",
+    "Contexts (measurement, diagonals, area)"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "RATIONAL_NUMBER_IDENTIFICATION_ERROR",
+      "IRRATIONAL_NUMBER_IDENTIFICATION_ERROR",
+      "RATIONAL_VS_IRRATIONAL_CONFUSION",
+      "DENOMINATOR_ZERO_RATIONAL_ERROR",
+      "DECIMAL_CLASSIFICATION_ERROR",
+      "PROOF_BY_CONTRADICTION_ERROR",
+      "DECIMAL_CHANGES_NUMBER_TYPE_ERROR",
+      "NUMBER_REPRESENTATION_DISCONNECT_ERROR",
+      "APPROX_WITHOUT_BOUNDING_ERROR",
+      "IRRATIONAL_NLINE_ESTIMATE_ERROR",
+      "RATIONALIZATION_CHANGES_VALUE_ERROR",
+      "REAL_NLINE_COMPLETENESS_GAP",
+      "DENSITY_MISCONCEPTION",
+      "APPROXIMATION_EQUALITY_ERROR",
+      "ZERO_ONLY_PLACEHOLDER_ERROR",
+      "NUMBER_ABS_VALUE_ERROR",
+      "HIST_NUMERATION_DISCONNECT",
+      "UNIT_DIAGONAL_IRRATIONAL_GAP",
+      "DISTRIBUTIVITY_PROPERTY_ERROR",
+      "IDENTITY_ELEMENT_ERROR",
+      "INVERSE_ELEMENT_ERROR",
+      "CLOSURE_ERROR",
+      "NATURAL_WHOLE_CONFUSION",
+      "NUMBER_LINE_DIRECTION_ERROR",
+      "SIGNED_FRACTION_ERROR"
+    ],
+    "proceduralErrors": [
+      "FRACTION_DECIMAL_CONVERSION_ERROR",
+      "RATIONALIZATION_ERROR",
+      "FRACTION_SIMPLIFICATION_ERROR",
+      "SIGN_ERROR",
+      "ARITHMETIC_ERROR",
+      "PARTIAL_RATIONALIZATION_ERROR",
+      "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+      "PLACE_VALUE_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PROOF_BY_CONTRADICTION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "LOGICAL_GAP",
+      "APPROXIMATION_EQUALITY_ERROR",
+      "RADICAL_SUM_PRODUCT_ERROR",
+      "LOGICAL_INFERENCE_ERROR",
+      "COPRIME_PRIME_CONFUSION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Evolution of Numbers",
+      "Zero (Śhūnya)",
+      "Natural Numbers",
+      "Integers",
+      "Rational Numbers",
+      "Irrational Numbers",
+      "Real Number System",
+      "Absolute Value",
+      "Density of Rationals",
+      "Proof by Contradiction",
+      "Number Line",
+      "Place Value"
+    ],
+    "reusableSkills": [
+      "Count",
+      "Classify",
+      "Operate",
+      "Represent",
+      "Prove",
+      "Compare",
+      "Estimate",
+      "Reason"
+    ],
+    "globalMisconceptionIds": [
+      "RN001",
+      "RN002",
+      "RN003",
+      "RN004",
+      "RN005",
+      "RN006",
+      "RN007",
+      "RN008",
+      "IR001",
+      "IR002",
+      "IR003",
+      "IR004",
+      "IR005",
+      "IR006",
+      "DEC001",
+      "DEC002",
+      "DEC003",
+      "DEC004",
+      "NL001",
+      "NL002",
+      "NL003",
+      "NL004",
+      "SIM001",
+      "SIM002",
+      "SIM003",
+      "RAT001",
+      "RAT002",
+      "RAT003",
+      "RAT004",
+      "SQ001",
+      "SQ002",
+      "SQ003",
+      "PB001",
+      "PB002",
+      "PB003",
+      "PB004"
+    ],
+    "proposedNeo4jEdges": [
+      "RealNumber -HAS_SUBTYPE→ RationalNumber",
+      "RealNumber -HAS_SUBTYPE→ IrrationalNumber",
+      "RealNumber -REPRESENTED_ON→ NumberLine",
+      "Fraction -CONVERTS_TO→ Decimal",
+      "Fraction -REPRESENTS→ RationalNumber",
+      "Decimal -TERMINATING→ RationalNumber",
+      "Decimal -RECURRING→ RationalNumber",
+      "Decimal -NON_RECURRING→ IrrationalNumber",
+      "SquareRoot -ESTIMATED_BY→ Approximation",
+      "SquareRoot -REPRESENTED_ON→ NumberLine",
+      "SquareRoot -MAY_BE→ Irrational",
+      "Approximation -USES→ PerfectSquares",
+      "Approximation -PRODUCES→ EstimatedValue",
+      "NumberLine -REPRESENTS→ RealNumbers",
+      "Rationalization -PRODUCES→ EquivalentExpression",
+      "Counting -EVOLVES_TO→ NaturalNumbers",
+      "NaturalNumbers -EXTENDS_TO→ WholeNumbers",
+      "WholeNumbers -EXTENDS_TO→ Integers",
+      "Zero -IS→ AdditiveIdentity",
+      "Integers -EXTENDS_TO→ RationalNumbers",
+      "RationalNumbers -UNION→ IrrationalNumbers → RealNumbers",
+      "AbsoluteValue -MEASURES→ DistanceOnNumberLine",
+      "UnitSquareDiagonal -HAS_LENGTH→ Sqrt2",
+      "Sqrt2 -PROVED_IRRATIONAL_BY→ Contradiction",
+      "RationalNumbers -UNION→ RealNumbers",
+      "IrrationalNumbers -UNION→ RealNumbers",
+      "NumberLine -HAS→ OriginAndDirections",
+      "AbsoluteValue -MEASURES→ Distance"
+    ],
+    "inquiryWorkflow": [
+      "Observe Quantity",
+      "Count Objects",
+      "Represent Numbers",
+      "Extend Number System",
+      "Operate Algebraically",
+      "Represent Geometrically",
+      "Reason Logically",
+      "Prove Mathematical Results"
+    ],
+    "contexts": [
+      "Measurement",
+      "Geometry",
+      "Diagonal Length",
+      "Area",
+      "Real-life Measurements",
+      "Scientific Quantities",
+      "Historical Artifacts",
+      "Pebble Counting",
+      "Tally Marks",
+      "Debts and Gains",
+      "Unit Square Diagonal"
+    ],
+    "learningDomains": [
+      "Evolution of Numbers",
+      "Number Systems",
+      "Arithmetic Properties",
+      "Number Representation",
+      "Mathematical Proof"
+    ],
+    "bigIdeas": [
+      "Numbers evolved to solve increasingly complex human problems.",
+      "Zero is both a number and the additive identity.",
+      "Integers extend counting numbers to represent gains and losses.",
+      "Rational numbers represent ratios of integers.",
+      "Rational numbers are dense on the number line.",
+      "Absolute value represents distance, not direction.",
+      "Some lengths cannot be represented as fractions.",
+      "Irrational numbers require rigorous mathematical proof.",
+      "The real number system combines rational and irrational numbers into a complete continuum."
+    ],
+    "representations": [
+      "Pebble counting",
+      "Tally marks",
+      "Historical artifacts (Lebombo, Ishango)",
+      "Decimal notation",
+      "Fractions",
+      "Number line",
+      "Distance diagrams",
+      "Unit square",
+      "Geometric constructions"
+    ],
+    "supportsFuture": [
+      "Algebra",
+      "Linear equations",
+      "Polynomials",
+      "Coordinate geometry",
+      "Exponents",
+      "Surds",
+      "Real analysis foundations",
+      "Functions",
+      "C10-CH01-REAL-NUMBERS"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: NUMBER_IDENTIFICATION/COMPARISON/PROPERTY/SENSE, DECIMAL_CLASSIFICATION, TERMINATING/RECURRING_DECIMAL, FRACTION_COMPARISON/SIMPLIFICATION, SIGN_ERROR (M0103), SQUARE_ROOT_CALCULATION/CONCEPT/APPROXIMATION (Class 8 — not complex modulus), ALGEBRAIC_SIMPLIFICATION, ARITHMETIC, VERIFICATION, MISSING_JUSTIFICATION, LOGICAL_GAP/INFERENCE, MULTI_STEP, STRATEGY, WORD/CONTEXT. NEW: RATIONAL/IRRATIONAL identification, DENOMINATOR_ZERO_RATIONAL, RATIONAL_VS_IRRATIONAL, DECIMAL_FORM_TYPE, FRACTION_DECIMAL_CONVERSION, RATIONAL_NUMBER_LINE (not inequality NUMBER_LINE_ERROR), RATIONALIZATION (+ conjugate/partial), RADICAL_SUM_PRODUCT, APPROXIMATION_EQUALITY, PROOF_BY_CONTRADICTION, ORDER_OF_OPERATIONS_NUMBER. Avoided complex conjugate/modulus and probability decimal codes. NEW: DECIMAL_CHANGES_NUMBER_TYPE_ERROR, NUMBER_REPRESENTATION_DISCONNECT_ERROR, APPROX_WITHOUT_BOUNDING_ERROR, IRRATIONAL_NLINE_ESTIMATE_ERROR, RATIONALIZATION_CHANGES_VALUE_ERROR, REAL_NLINE_COMPLETENESS_GAP, DENSITY_MISCONCEPTION. GM-Ch3 ADD: ZERO_ONLY_PLACEHOLDER_ERROR, NUMBER_ABS_VALUE_ERROR, HIST_NUMERATION_DISCONNECT, UNIT_DIAGONAL_IRRATIONAL_GAP, DISTRIBUTIVITY_PROPERTY_ERROR. Avoided Class-12 ABSOLUTE_VALUE_REASONING_ERROR.",
+  "datasetEvidenceNotes": "Grounded in 272 items from World of Numbers worksheet + Ganita Manjari Class 9; emphasis on rational/irrational classification, decimals, simplification, rationalization, square roots, contradiction proofs.",
+  "enrichmentNotes": {
+    "date": "2026-08-11",
+    "source": "Ganita Manjari Grade 9 Ch3 The World of Numbers full ontology",
+    "mode": "add-only (no full regenerate)",
+    "priorEnrichment": "2026-08-10 NCERT pedagogy (REAL/APPROX/REPR)",
+    "focus": "history/zero/integers/properties/absolute value/density methods/√2 geometric proof detail",
+    "ganitaManjariCh3FullOntologyReview": {
+      "date": "2026-08-11",
+      "mode": "add-only",
+      "source": "User general ontology paste — Ganita Manjari Grade 9 Ch3",
+      "coverageVerdict": "C1–C14 core concepts already present under 9 chapter concepts; micro-gaps only.",
+      "mapping": {
+        "C1_NaturalNumbers": "CON_C9NS_EVOLVE + CON_C9NS_CLASS (+ ID_NATURAL)",
+        "C2_EvolutionNumeration": "CON_C9NS_EVOLVE",
+        "C3_Zero": "CON_C9NS_ZERO (+ BRAHMA)",
+        "C4_Integers": "CON_C9NS_INTEGER",
+        "C5_IntegerArithmetic": "LO_C9NS_INT_OPS",
+        "C6_Fractions": "LO_C9NS_FRAC_PART (+ SIGNED_FRAC)",
+        "C7_Rational": "CON_C9NS_RATIONAL",
+        "C8_RationalArithmetic": "LO_C9NS_RAT_OPS / LO_C9NS_PROP_DETAIL",
+        "C9_NumberLine": "CON_C9NS_REPR / LO_C9NS_NLINE_MODEL (+ NLINE_DIR)",
+        "C10_AbsoluteValue": "LO_C9NS_ABS",
+        "C11_Density": "LO_C9NS_DENSITY / LO_C9NS_DENSITY_METHOD",
+        "C12_Irrational": "CON_C9NS_IRRATIONAL",
+        "C13_Proof": "LO_C9NS_PROOF / LO_C9NS_PROOF_DETAIL (+ DEDUCE)",
+        "C14_Real": "CON_C9NS_REAL"
+      },
+      "added": {
+        "skills": [
+          "SKL_C9NS_ID_NATURAL",
+          "SKL_C9NS_ID_WHOLE",
+          "SKL_C9NS_BRAHMA",
+          "SKL_C9NS_SIGNED_FRAC",
+          "SKL_C9NS_EQUAL_Q",
+          "SKL_C9NS_NLINE_DIR",
+          "SKL_C9NS_DEDUCE"
+        ],
+        "misconceptions": [
+          "NATURAL_WHOLE_CONFUSION",
+          "NUMBER_LINE_DIRECTION_ERROR",
+          "SIGNED_FRACTION_ERROR"
+        ],
+        "strengths": [
+          "STR_C9NS_CLASS_SET",
+          "STR_C9NS_NLINE_ORIENT"
+        ],
+        "indicators": [
+          "IND_C9NS_NAT_WHOLE",
+          "IND_C9NS_NLINE_DIR"
+        ]
+      }
+    }
+  },
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 3,
+    "chapterTitle": "The World of Numbers"
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 3,
+    "bookChapterTitle": "The World of Numbers",
+    "academicYear": "2026-27"
+  }
+}

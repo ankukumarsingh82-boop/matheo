@@ -1,0 +1,608 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH02-LINES-ANGLES",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Lines and Angles",
+  "titleShort": "Lines & Angles",
+  "bigIdeaEn": "Geometry grows by progressive abstraction: from real objects to points, segments, lines, rays, and angles understood as turns — then comparison, invariance, special angles, and bisectors.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 2: Lines and Angles"
+    ],
+    "emphasis": [
+      "Point as location (no size)",
+      "Line segment as shortest path with endpoints",
+      "Line infinite both ways; unique through two points",
+      "Ray: one endpoint, one direction",
+      "Angle as turn; vertex and arms; naming",
+      "Angle comparison without arm-length bias",
+      "Superimposition and mental comparison",
+      "Rotating arms; invariance under whole-angle rotation",
+      "Special/benchmark angles; paper-fold bisector; equal partition",
+      "Clock/door turning as angle contexts"
+    ]
+  },
+  "learningObjectives": [
+    "Identify points, segments, lines, and rays; use correct notation and diagrams.",
+    "Identify angles (vertex, arms), name them correctly, and interpret angle as rotation.",
+    "Compare angles by opening (including superimposition and mental rotation), ignoring arm length.",
+    "Explore dynamic turns and invariance; classify special angles; recognize bisectors and equal partitions."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PAT_THINK"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH01-PATTERNS"
+  ],
+  "prerequisiteNotes": "Rich ontology grounded only in Ganita Prakash Grade 6 Ch 2. Weights normalized from chapter cognitive table (Point/Segment/Line/Ray/Angle/Rotation/Compare/Superimpose/Dynamic/Special). Soft future: C6-CH03-NUMBER-PLAY (clock cycles), C7-CH05-LINES-ANGLES. Reused LINE_SEGMENT_CONFUSION, RAY_IDENTIFICATION, ANGLE_* labeling/concept, DIAGRAM_INTERPRETATION, PROTRACTOR_READING, CLOCK_LINEAR. Minted LA/PT/LS/LN/RAY/ANG/CMP/ROT/SUP/SPA/BIS stacks as POINT_*, SEGMENT_*, LINE_*, RAY_*, ANGLE_* rich codes.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6LA_POINT", "weight": 0.07 },
+      { "conceptCode": "CON_C6LA_SEGMENT", "weight": 0.11 },
+      { "conceptCode": "CON_C6LA_LINE", "weight": 0.11 },
+      { "conceptCode": "CON_C6LA_RAY", "weight": 0.09 },
+      { "conceptCode": "CON_C6LA_ANGLE", "weight": 0.18 },
+      { "conceptCode": "CON_C6LA_ROTATION", "weight": 0.11 },
+      { "conceptCode": "CON_C6LA_COMPARE", "weight": 0.11 },
+      { "conceptCode": "CON_C6LA_SUPERIMPOSE", "weight": 0.07 },
+      { "conceptCode": "CON_C6LA_DYNAMIC", "weight": 0.07 },
+      { "conceptCode": "CON_C6LA_SPECIAL", "weight": 0.08 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6LA_EMERGING",
+    "IND_C6LA_DEVELOPING",
+    "IND_C6LA_PROFICIENT",
+    "IND_C6LA_ADVANCED"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6LA_POINT",
+      "chapterWeight": 0.07,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_POINT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ID_POINT",
+              "misconceptionCodes": [
+                "POINT_HAS_SIZE_ERROR",
+                "POINT_AS_OBJECT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SPATIAL",
+                "STR_C6LA_REPRESENT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_LABEL_POINT",
+              "misconceptionCodes": [
+                "POINT_NOTATION_ERROR",
+                "POINT_AS_OBJECT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMM",
+                "STR_C6LA_REPRESENT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_SEGMENT",
+      "chapterWeight": 0.11,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_SEGMENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ID_SEGMENT",
+              "misconceptionCodes": [
+                "LINE_SEGMENT_CONFUSION",
+                "SEGMENT_INFINITE_ERROR",
+                "SEGMENT_CURVED_PATH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_ID_ENDPOINTS",
+              "misconceptionCodes": [
+                "SEGMENT_ENDPOINT_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR",
+                "LINE_SEGMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_REPRESENT",
+                "STR_C6LA_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_LINE",
+      "chapterWeight": 0.11,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_LINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ID_LINE",
+              "misconceptionCodes": [
+                "LINE_HAS_ENDPOINTS_ERROR",
+                "LINE_SEGMENT_CONFUSION",
+                "LINE_ARROW_AS_ENDPOINT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_UNIQUE_LINE",
+              "misconceptionCodes": [
+                "LINE_NOT_UNIQUE_ERROR",
+                "LINE_HAS_ENDPOINTS_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_PROOF",
+                "STR_C6LA_STRUCTURE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_RAY",
+      "chapterWeight": 0.09,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_RAY",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ID_RAY",
+              "misconceptionCodes": [
+                "RAY_IDENTIFICATION_ERROR",
+                "RAY_TWO_ENDPOINTS_ERROR",
+                "LINE_SEGMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_RAY_DIRECTION",
+              "misconceptionCodes": [
+                "RAY_NOTATION_REVERSED_ERROR",
+                "RAY_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_REPRESENT",
+                "STR_C6LA_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_ANGLE",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_ANGLE_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ID_ANGLE",
+              "misconceptionCodes": [
+                "ANGLE_CONCEPT_ERROR",
+                "ANGLE_AS_REGION_ERROR",
+                "ANGLE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_ROTATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_ID_VERTEX",
+              "misconceptionCodes": [
+                "ANGLE_VERTEX_ERROR",
+                "ANGLE_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_ID_ARMS",
+              "misconceptionCodes": [
+                "ANGLE_VERTEX_ERROR",
+                "RAY_IDENTIFICATION_ERROR",
+                "ANGLE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_STRUCTURE",
+                "STR_C6LA_REPRESENT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_NAME_ANGLE",
+              "misconceptionCodes": [
+                "ANGLE_NAMING_ERROR",
+                "ANGLE_LABELING_ERROR",
+                "ANGLE_VERTEX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMM",
+                "STR_C6LA_REPRESENT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_DIAGRAM",
+              "misconceptionCodes": [
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "ANGLE_NAMING_ERROR",
+                "SEGMENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SPATIAL",
+                "STR_C6LA_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_ROTATION",
+      "chapterWeight": 0.11,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_ROTATION",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_INTERPRET_ROTATION",
+              "misconceptionCodes": [
+                "ANGLE_ROTATION_MISREAD_ERROR",
+                "ANGLE_AS_REGION_ERROR",
+                "ANGLE_ARM_LENGTH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_ROTATION",
+                "STR_C6LA_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_CLOCK_ANGLE",
+              "misconceptionCodes": [
+                "CLOCK_LINEAR_ERROR",
+                "ANGLE_ROTATION_MISREAD_ERROR",
+                "ANGLE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_ROTATION",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_PROTRACTOR",
+              "misconceptionCodes": [
+                "PROTRACTOR_READING_ERROR",
+                "DEGREE_DETERMINATION_ERROR",
+                "ANGLE_CALCULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_REPRESENT",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_COMPARE",
+      "chapterWeight": 0.11,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_COMPARE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_COMPARE_ANGLES",
+              "misconceptionCodes": [
+                "ANGLE_ARM_LENGTH_ERROR",
+                "ANGLE_AS_REGION_ERROR",
+                "ANGLE_ORIENTATION_SIZE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMPARE",
+                "STR_C6LA_ROTATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_MENTAL_ROTATION",
+              "misconceptionCodes": [
+                "MENTAL_ROTATION_FAILURE",
+                "ANGLE_ORIENTATION_SIZE_ERROR",
+                "ANGLE_ARM_LENGTH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SPATIAL",
+                "STR_C6LA_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_EQUAL_ANGLES",
+              "misconceptionCodes": [
+                "ANGLE_ORIENTATION_SIZE_ERROR",
+                "ANGLE_ARM_LENGTH_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMPARE",
+                "STR_C6LA_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_EXPLAIN",
+              "misconceptionCodes": [
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION",
+                "ANGLE_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMM",
+                "STR_C6LA_PROOF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_SUPERIMPOSE",
+      "chapterWeight": 0.07,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_SUPER",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_SUPERIMPOSE",
+              "misconceptionCodes": [
+                "SUPERIMPOSITION_ALIGN_ERROR",
+                "ANGLE_VERTEX_ERROR",
+                "ANGLE_ARM_LENGTH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_COMPARE",
+                "STR_C6LA_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_ALIGN_COMPARE",
+              "misconceptionCodes": [
+                "SUPERIMPOSITION_ALIGN_ERROR",
+                "MENTAL_ROTATION_FAILURE",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_PROOF",
+                "STR_C6LA_COMPARE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_DYNAMIC",
+      "chapterWeight": 0.07,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_DYNAMIC",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_ROTATE_ARMS",
+              "misconceptionCodes": [
+                "ANGLE_ROTATION_MISREAD_ERROR",
+                "ANGLE_INVARIANCE_ERROR",
+                "ANGLE_VERTEX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_ROTATION",
+                "STR_C6LA_STRUCTURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_INVARIANCE",
+              "misconceptionCodes": [
+                "ANGLE_INVARIANCE_ERROR",
+                "ANGLE_ORIENTATION_SIZE_ERROR",
+                "ANGLE_ARM_LENGTH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_PROOF",
+                "STR_C6LA_ROTATION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6LA_SPECIAL",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6LA_SPECIAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C6LA_CLASSIFY_ANGLES",
+              "misconceptionCodes": [
+                "SPECIAL_ANGLE_CLASSIFY_ERROR",
+                "ANGLE_ORIENTATION_SIZE_ERROR",
+                "ANGLE_AS_REGION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_ROTATION",
+                "STR_C6LA_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_BISECTOR",
+              "misconceptionCodes": [
+                "ANGLE_BISECTOR_ERROR",
+                "ANGLE_FOLDING_ERROR",
+                "ANGLE_VERTEX_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SYMMETRY",
+                "STR_C6LA_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_EQUAL_PARTITION",
+              "misconceptionCodes": [
+                "ANGLE_PARTITION_ERROR",
+                "ANGLE_BISECTOR_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SYMMETRY",
+                "STR_C6LA_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6LA_CONSTRUCTION",
+              "misconceptionCodes": [
+                "ANGLE_FOLDING_ERROR",
+                "ANGLE_BISECTOR_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6LA_SYMMETRY",
+                "STR_C6LA_REPRESENT"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Point",
+    "Line Segment",
+    "Line",
+    "Ray",
+    "Angle",
+    "Angle as Rotation",
+    "Angle Comparison",
+    "Superimposition",
+    "Dynamic Angles & Invariance",
+    "Special Angles & Bisector"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "POINT_HAS_SIZE_ERROR",
+      "LINE_SEGMENT_CONFUSION",
+      "LINE_HAS_ENDPOINTS_ERROR",
+      "RAY_IDENTIFICATION_ERROR",
+      "ANGLE_ARM_LENGTH_ERROR",
+      "ANGLE_AS_REGION_ERROR",
+      "ANGLE_INVARIANCE_ERROR",
+      "ANGLE_BISECTOR_ERROR"
+    ],
+    "proceduralErrors": [
+      "PROTRACTOR_READING_ERROR",
+      "SUPERIMPOSITION_ALIGN_ERROR",
+      "ANGLE_FOLDING_ERROR",
+      "ANGLE_NAMING_ERROR",
+      "RAY_NOTATION_REVERSED_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "MENTAL_ROTATION_FAILURE",
+      "LOGICAL_GAP",
+      "MISSING_JUSTIFICATION",
+      "ANGLE_ROTATION_MISREAD_ERROR",
+      "SPECIAL_ANGLE_CLASSIFY_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Point",
+      "Line Segment",
+      "Line",
+      "Ray",
+      "Angle",
+      "Angle Naming",
+      "Angle Comparison",
+      "Angle Rotation",
+      "Superimposition",
+      "Special Angles",
+      "Angle Bisector",
+      "Angle Partition"
+    ],
+    "reusableSkills": [
+      "Identify Point",
+      "Identify Segment",
+      "Identify Line",
+      "Identify Ray",
+      "Identify Angle",
+      "Identify Vertex",
+      "Identify Arms",
+      "Name Angles",
+      "Compare Angles",
+      "Interpret Rotation",
+      "Mental Rotation",
+      "Classify Angles",
+      "Identify Angle Bisector",
+      "Verify Equal Angles",
+      "Interpret Diagrams",
+      "Explain Reasoning",
+      "Recognize Invariance",
+      "Construction Readiness"
+    ],
+    "globalMisconceptionIds": [
+      "LA001",
+      "LA002",
+      "LA003",
+      "LA004",
+      "LA005",
+      "LA006",
+      "LA007",
+      "LA008",
+      "LA009",
+      "LA010",
+      "LA011",
+      "LA012",
+      "LA013",
+      "LA014",
+      "LA015",
+      "LA016",
+      "LA017",
+      "LA018",
+      "LA019",
+      "LA020"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: LINE_SEGMENT_CONFUSION, SEGMENT_IDENTIFICATION, RAY_IDENTIFICATION, ANGLE_IDENTIFICATION/LABELING/CONCEPT/CALCULATION/RELATIONSHIP/REASONING, DEGREE_DETERMINATION, DIAGRAM_INTERPRETATION, PROTRACTOR_READING, CLOCK_LINEAR, LOGICAL_GAP, MISSING_JUSTIFICATION, ARITHMETIC. NEW rich LA stack: POINT_HAS_SIZE/AS_OBJECT/NOTATION; SEGMENT_INFINITE/ENDPOINT/CURVED_PATH; LINE_HAS_ENDPOINTS/NOT_UNIQUE/ARROW_AS_ENDPOINT; RAY_TWO_ENDPOINTS/NOTATION_REVERSED; ANGLE_ARM_LENGTH/AS_REGION/VERTEX/NAMING/ORIENTATION_SIZE/ROTATION_MISREAD/INVARIANCE/BISECTOR/FOLDING/PARTITION; MENTAL_ROTATION_FAILURE; SUPERIMPOSITION_ALIGN; SPECIAL_ANGLE_CLASSIFY. Aliases carry PT*/LS*/LN*/RAY*/ANG*/CMP*/ROT*/SUP*/SPA*/BIS*/EQP*/INV*/LA0**. Did NOT reuse Class 10 coordinate XY stack or Class 12 LP codes as primary.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 2 Lines and Angles (Parts 1–6 rich ontology): foundations → rays/angles → comparison/rotation → dynamic invariance → special angles/bisectors/partition."
+}

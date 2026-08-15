@@ -150,8 +150,11 @@ async def run_inspect(args: argparse.Namespace) -> Path:
     print(f"[inspect] OCR ({len(files)} file(s))…")
     with trace_label("ocr"):
         ocr_raw = await run_homework_ocr_stage(files)
-    cleaned = prepare_answer_sheet_ocr_for_extraction(ocr_raw)
+    cleaned = prepare_answer_sheet_ocr_for_extraction(ocr_raw.text)
     (out / "01-ocr.txt").write_text(cleaned, encoding="utf-8")
+    (out / "01-ocr-raw-text.txt").write_text(ocr_raw.rawText, encoding="utf-8")
+    (out / "01-ocr-latex.txt").write_text(ocr_raw.latex, encoding="utf-8")
+    _write_json(out / "01-ocr-stems.json", ocr_raw.stems)
 
     print("[inspect] Regex slice…")
     slices = slice_answer_sheet(cleaned, setup.questions)

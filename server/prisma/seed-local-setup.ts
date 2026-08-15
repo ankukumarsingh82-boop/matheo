@@ -26,6 +26,66 @@ const studentSeeds = [
   { id: 'local-student-4', email: 'student4@vedora.local', name: 'Isha Patel' },
 ];
 
+const extraClass6Students = [
+  { id: 'local-student-5', email: 'student5@vedora.local', name: 'Kabir Singh' },
+  { id: 'local-student-6', email: 'student6@vedora.local', name: 'Diya Reddy' },
+];
+
+async function upsertStudent(
+  student: { id: string; email: string; name: string },
+  passwordHash: string,
+  examDate: Date,
+  gradeLevel: GradeLevel,
+  studyGoal: 'JEE' | 'SCHOOL',
+) {
+  await prisma.user.upsert({
+    where: { email: student.email },
+    update: {
+      id: student.id,
+      name: student.name,
+      passwordHash,
+      role: UserRole.STUDENT,
+      gradeLevel,
+      studyGoal,
+      emailVerifiedAt: new Date(),
+      examDate,
+      targetGrade: 1,
+    },
+    create: {
+      id: student.id,
+      email: student.email,
+      name: student.name,
+      passwordHash,
+      role: UserRole.STUDENT,
+      gradeLevel,
+      studyGoal,
+      emailVerifiedAt: new Date(),
+      examDate,
+      targetGrade: 1,
+    },
+  });
+}
+
+async function enroll(classId: string, studentId: string) {
+  await prisma.classEnrollment.upsert({
+    where: {
+      classId_studentId: {
+        classId,
+        studentId,
+      },
+    },
+    update: {
+      status: ClassEnrollmentStatus.ACTIVE,
+      archivedAt: null,
+    },
+    create: {
+      classId,
+      studentId,
+      status: ClassEnrollmentStatus.ACTIVE,
+    },
+  });
+}
+
 async function main() {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== '1') {
     console.error('Refusing to seed in production. Set ALLOW_PROD_SEED=1 to override.');
@@ -64,32 +124,10 @@ async function main() {
   });
 
   for (const student of studentSeeds) {
-    await prisma.user.upsert({
-      where: { email: student.email },
-      update: {
-        id: student.id,
-        name: student.name,
-        passwordHash,
-        role: UserRole.STUDENT,
-        gradeLevel: GradeLevel.CLASS_12,
-        studyGoal: 'JEE',
-        emailVerifiedAt: new Date(),
-        examDate,
-        targetGrade: 1,
-      },
-      create: {
-        id: student.id,
-        email: student.email,
-        name: student.name,
-        passwordHash,
-        role: UserRole.STUDENT,
-        gradeLevel: GradeLevel.CLASS_12,
-        studyGoal: 'JEE',
-        emailVerifiedAt: new Date(),
-        examDate,
-        targetGrade: 1,
-      },
-    });
+    await upsertStudent(student, passwordHash, examDate, GradeLevel.CLASS_12, 'JEE');
+  }
+  for (const student of extraClass6Students) {
+    await upsertStudent(student, passwordHash, examDate, GradeLevel.CLASS_6, 'SCHOOL');
   }
 
   const classRoom = await prisma.teacherClass.upsert({
@@ -122,24 +160,18 @@ async function main() {
     },
   });
 
-  for (const student of studentSeeds) {
-    await prisma.classEnrollment.upsert({
-      where: {
-        classId_studentId: {
-          classId: classRoom.id,
-          studentId: student.id,
-        },
-      },
-      update: {
-        status: ClassEnrollmentStatus.ACTIVE,
-        archivedAt: null,
-      },
-      create: {
-        classId: classRoom.id,
-        studentId: student.id,
-        status: ClassEnrollmentStatus.ACTIVE,
-      },
-    });
+  for (const student of [...studentSeeds, ...extraClass6Students]) {
+    await enroll(classRoom.id, student.id);
+  }
+
+  const class6 = await prisma.teacherClass.findFirst({
+    where: { joinCode: 'MAT-FX9R' },
+    select: { id: true, name: true, joinCode: true },
+  });
+  if (class6) {
+    for (const student of extraClass6Students) {
+      await enroll(class6.id, student.id);
+    }
   }
 
   const walkthroughStudent = await prisma.user.findUnique({
@@ -195,11 +227,17 @@ async function main() {
   for (const [index, student] of studentSeeds.entries()) {
     console.log(`Student${index + 1}: ${student.email} / ${LOCAL_PASSWORD}`);
   }
+  for (const [index, student] of extraClass6Students.entries()) {
+    console.log(`Student${index + 5}: ${student.email} / ${LOCAL_PASSWORD}`);
+  }
   if (walkthroughStudent) {
     console.log(`Walkthrough student enrolled: ${walkthroughStudent.email}`);
   }
   console.log(`Class:    Class 12A (${CLASS_ID})`);
   console.log(`Join code: ${JOIN_CODE}`);
+  if (class6) {
+    console.log(`Also enrolled student5/student6 in ${class6.name} (join ${class6.joinCode})`);
+  }
 }
 
 main()

@@ -23,7 +23,7 @@
   "prerequisiteChapterCodes": [
     "C10-CH01-REAL-NUMBERS"
   ],
-  "prerequisiteNotes": "Real Numbers → Algebraic Expressions → Polynomials → Factorization / Quadratics / Coordinate Geometry / Functions / Calculus. Cross-grade: C9-CH02-POLYNOMIALS when Class 9 ontology exists; Class 11 Functions/Binomial later consumers.",
+  "prerequisiteNotes": "Real Numbers → Algebraic Expressions → Polynomials → Factorization / Quadratics / Coordinate Geometry / Functions / Calculus. Cross-grade soft: C9-CH02-LINEAR-POLYNOMIALS + C9-CH04-ALG-IDENTITIES (Ganita Manjari); Class 11 Functions/Binomial later consumers.",
   "masteryFormula": {
     "type": "weighted_sum",
     "terms": [

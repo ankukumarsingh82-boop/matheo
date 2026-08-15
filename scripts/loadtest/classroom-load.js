@@ -270,6 +270,9 @@ export function studentFlow() {
     const stagger = Math.max(0, (__VU - 1) * SUBMIT_STAGGER_SEC);
     if (stagger > 0) sleep(stagger);
 
+    // Prefetched access tokens expire (~15m) before late staggered VUs submit.
+    // Force a refresh immediately before the first submit attempt.
+    lastRefreshAt = 0;
     const sol = pickSolution(__VU);
     let ok = false;
     for (let attempt = 1; attempt <= SUBMIT_MAX_ATTEMPTS; attempt += 1) {

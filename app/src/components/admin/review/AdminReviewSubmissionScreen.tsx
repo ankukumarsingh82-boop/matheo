@@ -335,6 +335,7 @@ export function AdminReviewSubmissionScreen() {
               'items' in (data.studentReport as object) ? (
                 <StudentGradingReport
                   report={data.studentReport as Parameters<typeof StudentGradingReport>[0]['report']}
+                  showStudentAnswer="always"
                 />
               ) : (
                 <NotCaptured message="No student report yet." />

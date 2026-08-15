@@ -41,6 +41,11 @@ export class MasteryTrajectoryListener {
   async onAttemptCompleted(payload: AttemptCompletedPayload): Promise<void> {
     if (payload.isRetry) return;
 
+    // Homework cognitive spine uses ontology StudentConceptMastery only.
+    if (payload.context === SessionContext.HOMEWORK) {
+      return;
+    }
+
     const problem = await this.prisma.problem.findUnique({
       where: { id: payload.problemId },
       select: {

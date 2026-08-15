@@ -33,6 +33,9 @@ export type QuestionMappingArtifact = {
 
 export type GradingArtifacts = {
   rawAnswerSheetOcr?: string;
+  ocrRawText?: string;
+  ocrLatex?: string;
+  ocrStems?: unknown[];
   ocrCapturedAt?: string;
 
   cleanedAnswerSheetOcr?: string;
@@ -134,6 +137,15 @@ export function parseGradingArtifacts(raw: unknown): GradingArtifacts {
   const artifacts: GradingArtifacts = {};
   if (typeof obj.rawAnswerSheetOcr === 'string') {
     artifacts.rawAnswerSheetOcr = obj.rawAnswerSheetOcr;
+  }
+  if (typeof obj.ocrRawText === 'string') {
+    artifacts.ocrRawText = obj.ocrRawText;
+  }
+  if (typeof obj.ocrLatex === 'string') {
+    artifacts.ocrLatex = obj.ocrLatex;
+  }
+  if (Array.isArray(obj.ocrStems)) {
+    artifacts.ocrStems = obj.ocrStems;
   }
   if (typeof obj.ocrCapturedAt === 'string') {
     artifacts.ocrCapturedAt = obj.ocrCapturedAt;

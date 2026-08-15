@@ -1,0 +1,1184 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH05-CIRCLES",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "I'm Up and Down, and Round and Round",
+  "titleShort": "Circles",
+  "bigIdeaEn": "A circle is a locus of equidistant points — its symmetries, constructions (circumcircle), and chord theorems (with converses) turn observation into proof.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "I'm Up and Down, and Round and Round chapter dataset"
+    ],
+    "topicCounts": {
+      "Circle Geometry": 33,
+      "Coordinate Geometry": 28,
+      "Chord Properties": 14,
+      "Distance Formula": 11,
+      "Geometry": 10,
+      "Pythagoras Theorem": 9,
+      "Circular Motion": 8,
+      "Circle": 8,
+      "Geometry of Circles": 7,
+      "Quadrants": 6,
+      "Equation of a Line": 6
+    }
+  },
+  "learningObjectives": [
+    "Identify circle parts; compute circumference and area with correct radius/diameter and π.",
+    "Apply chord properties (including perpendicular from centre and equal chords).",
+    "Use coordinates, distance formula, and line intercepts in geometric problems.",
+    "Apply Pythagoras; analyze circular-motion and multi-step applications.",
+    "Define a circle as a locus; use equidistance and locus reasoning about centres.",
+    "Describe infinite rotational and reflection symmetry; use diameters as symmetry axes.",
+    "Construct circles through two points (perp. bisector locus) and the unique circumcircle through three non-collinear points; locate circumcentres by triangle type.",
+    "Prove and apply chord theorems: equal chords ↔ equal central angles; midpoint ↔ perpendicular from centre; equal chords ↔ equal distance; longer chords nearer centre (diameter longest).",
+    "Use SSS, SAS, RHS congruence and isosceles radii in circle proofs."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C9CG_PLANE",
+    "CON_C9CG_POINTS",
+    "CON_C9CG_QUADRANTS",
+    "CON_C8SC_SQRT"
+  ],
+  "prerequisiteChapterCodes": [
+    "C9-CH01-COORDINATE-GEOM",
+    "C9-CH03-NUMBER-SYSTEMS"
+  ],
+  "prerequisiteNotes": "Ganita Manjari Ch5. Soft prereqs: points/segments, angles, triangles, congruence (SSS/SAS/RHS), perpendicular bisectors, isosceles triangles, locus; C9-CH01 coordinates (measurement soft). Soft future: C10 angles in circles, cyclic quads, tangents/secants, constructions, trig, Euclidean proofs.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9CIRC_CIRCLE",
+        "weight": 0.14
+      },
+      {
+        "conceptCode": "CON_C9CIRC_LOCUS",
+        "weight": 0.1
+      },
+      {
+        "conceptCode": "CON_C9CIRC_SYMM",
+        "weight": 0.08
+      },
+      {
+        "conceptCode": "CON_C9CIRC_CONSTRUCT",
+        "weight": 0.18
+      },
+      {
+        "conceptCode": "CON_C9CIRC_CHORD",
+        "weight": 0.26
+      },
+      {
+        "conceptCode": "CON_C9CIRC_COORD",
+        "weight": 0.14
+      },
+      {
+        "conceptCode": "CON_C9CIRC_APPS",
+        "weight": 0.1
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9CIRC_PARTS",
+    "IND_C9CIRC_MEASURE",
+    "IND_C9CIRC_CHORD",
+    "IND_C9CIRC_COORD",
+    "IND_C9CIRC_PYTH",
+    "IND_C9CIRC_APP",
+    "IND_C9CIRC_LOCUS",
+    "IND_C9CIRC_SYMM",
+    "IND_C9CIRC_CONSTRUCT",
+    "IND_C9CIRC_THEOREM",
+    "IND_C9CIRC_PROOF"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9CIRC_CIRCLE",
+      "chapterWeight": 0.14,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_PARTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_CENTRE",
+              "misconceptionCodes": [
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "CIRCLE_COMPONENT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_VISUAL",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_RADIUS",
+              "misconceptionCodes": [
+                "RADIUS_DIAMETER_CONFUSION",
+                "CIRCLE_COMPONENT_ERROR",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_REASON",
+                "STR_C9CIRC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIAM",
+              "misconceptionCodes": [
+                "RADIUS_DIAMETER_CONFUSION",
+                "ARITHMETIC_ERROR",
+                "CIRCLE_COMPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_FORMULA",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PARTS",
+              "misconceptionCodes": [
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "TANGENT_SECANT_CONFUSION",
+                "ARC_CHORD_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_VISUAL",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_MEASURE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_CIRCUM",
+              "misconceptionCodes": [
+                "CIRCUMFERENCE_ERROR",
+                "CIRCUMFERENCE_FORMULA_ERROR",
+                "CIRCUMFERENCE_AREA_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_FORMULA",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_AREA",
+              "misconceptionCodes": [
+                "CIRCLE_AREA_ERROR",
+                "CIRCUMFERENCE_AREA_SWAP_ERROR",
+                "RADIUS_DIAMETER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_FORMULA",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PI",
+              "misconceptionCodes": [
+                "PI_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_FORMULA",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_UNITS",
+              "misconceptionCodes": [
+                "UNIT_CONVERSION_ERROR",
+                "CIRCLE_AREA_ERROR",
+                "CIRCUMFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_FORMULA",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_LOCUS",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_LOCUS_DEF",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_LOCUS_DEF",
+              "misconceptionCodes": [
+                "CIRCLE_LOCUS_DEFINITION_GAP",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_LOCUS",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_EQUIDIST",
+              "misconceptionCodes": [
+                "CIRCLE_LOCUS_DEFINITION_GAP",
+                "CHORD_RADIUS_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_LOCUS",
+                "STR_C9CIRC_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_LOCUS_REASON",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_LOCUS_CENTRE",
+              "misconceptionCodes": [
+                "PERP_BISECTOR_CENTRE_LOCUS_GAP",
+                "CIRCLE_LOCUS_DEFINITION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_LOCUS",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_LOCUS_RAD",
+              "misconceptionCodes": [
+                "RADIUS_DIAMETER_CONFUSION",
+                "CIRCLE_LOCUS_DEFINITION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_LOCUS",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_SYMM",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_SYMM",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_ROT_SYMM",
+              "misconceptionCodes": [
+                "CIRCLE_FINITE_SYMMETRY_ERROR",
+                "NO_ROTATIONAL_SYMMETRY_RECOGNITION_ERROR",
+                "ORDER_OF_ROTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_SYMM",
+                "STR_C9CIRC_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_REF_SYMM",
+              "misconceptionCodes": [
+                "CIRCLE_FINITE_SYMMETRY_ERROR",
+                "LINE_OF_SYMMETRY_MISIDENTIFY_ERROR",
+                "CONFUSES_LINE_AND_ROTATIONAL_SYMMETRY"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_SYMM",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIAM_AXIS",
+              "misconceptionCodes": [
+                "CIRCLE_FINITE_SYMMETRY_ERROR",
+                "AXIS_OF_SYMMETRY_ERROR",
+                "CHORD_DIAMETER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_SYMM",
+                "STR_C9CIRC_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_CONSTRUCT",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_TWO_PTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_TWO_INFINITE",
+              "misconceptionCodes": [
+                "TWO_POINTS_UNIQUE_CIRCLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PERP_BIS",
+              "misconceptionCodes": [
+                "PERP_BISECTOR_CENTRE_LOCUS_GAP",
+                "ANGLE_BISECTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_LOCUS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DRAW_PERP_BIS",
+              "misconceptionCodes": [
+                "PERP_BISECTOR_CENTRE_LOCUS_GAP",
+                "CONSTRUCTION_NOT_SYMMETRIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_THREE_PTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_THREE_UNIQUE",
+              "misconceptionCodes": [
+                "THREE_POINTS_ALWAYS_CIRCLE_ERROR",
+                "TWO_POINTS_UNIQUE_CIRCLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CONSTRUCT_CIRCUM",
+              "misconceptionCodes": [
+                "THREE_POINTS_ALWAYS_CIRCLE_ERROR",
+                "CIRCUMCENTRE_LOCATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_CIRCUM",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_FIND_CIRCUM",
+              "misconceptionCodes": [
+                "CIRCUMCENTRE_LOCATION_ERROR",
+                "PERP_BISECTOR_CENTRE_LOCUS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CIRCUM_TYPE",
+              "misconceptionCodes": [
+                "CIRCUMCENTRE_LOCATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONSTRUCT",
+                "STR_C9CIRC_THEOREM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_CHORD",
+      "chapterWeight": 0.26,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_CHORD_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_ID",
+              "misconceptionCodes": [
+                "CHORD_RADIUS_CONFUSION",
+                "CIRCLE_PART_IDENTIFICATION_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_VS",
+              "misconceptionCodes": [
+                "CHORD_DIAMETER_CONFUSION",
+                "CHORD_RADIUS_CONFUSION",
+                "CIRCLE_COMPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_CMP",
+              "misconceptionCodes": [
+                "CHORD_PROPERTY_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_RAD",
+              "misconceptionCodes": [
+                "CHORD_RADIUS_CONFUSION",
+                "RADIUS_DIAMETER_CONFUSION",
+                "PYTHAGORAS_APPLICABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_DIST"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_CHORD_PROP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_PERP",
+              "misconceptionCodes": [
+                "CHORD_PROPERTY_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_EQUAL",
+              "misconceptionCodes": [
+                "CHORD_PROPERTY_ERROR",
+                "LOGICAL_GAP",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_SOLVE",
+              "misconceptionCodes": [
+                "CHORD_PROPERTY_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CHORD",
+                "STR_C9CIRC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CHORD_REASON",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "CHORD_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_REASON",
+                "STR_C9CIRC_CHORD"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_EQ_ANG",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_EQ_CHORD_ANG",
+              "misconceptionCodes": [
+                "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR",
+                "CENTRAL_ANGLE_ERROR",
+                "CHORD_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_CHORD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_EQ_ANG_CHORD",
+              "misconceptionCodes": [
+                "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR",
+                "CENTRAL_ANGLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PROOF_SSS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_PROOF",
+                "STR_C9CIRC_THEOREM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PROOF_SAS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_PROOF",
+                "STR_C9CIRC_THEOREM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_MID_PERP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_MID_PERP",
+              "misconceptionCodes": [
+                "CHORD_MIDPOINT_PERP_CONVERSE_GAP",
+                "CHORD_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_CHORD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PERP_BISECTS",
+              "misconceptionCodes": [
+                "CHORD_MIDPOINT_PERP_CONVERSE_GAP",
+                "CHORD_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_ISO_PROOF",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_PROOF",
+                "STR_C9CIRC_THEOREM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_DIST_EQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_EQ_DIST",
+              "misconceptionCodes": [
+                "CHORD_DISTANCE_LENGTH_SWAP",
+                "CHORD_PROPERTY_ERROR",
+                "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_CHORD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PROOF_RHS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_PROOF",
+                "STR_C9CIRC_THEOREM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_LONGER_NEAR",
+              "misconceptionCodes": [
+                "CHORD_DISTANCE_LENGTH_SWAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIAM_LONGEST",
+              "misconceptionCodes": [
+                "CHORD_DISTANCE_LENGTH_SWAP",
+                "CHORD_DIAMETER_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_THEOREM",
+                "STR_C9CIRC_VISUAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_COORD",
+      "chapterWeight": 0.14,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_COORD",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_PLOT",
+              "misconceptionCodes": [
+                "CARTESIAN_PLOTTING_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "COORDINATE_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_COORD",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_QUAD",
+              "misconceptionCodes": [
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "COORDINATE_SIGN_ERROR",
+                "AXIS_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_COORD",
+                "STR_C9CIRC_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_INTERCEPT",
+              "misconceptionCodes": [
+                "LINEAR_INTERCEPT_ERROR",
+                "SLOPE_INTERCEPT_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_COORD",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_SLOPE",
+              "misconceptionCodes": [
+                "SLOPE_INTERCEPT_CONFUSION",
+                "LINEAR_INTERCEPT_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_COORD",
+                "STR_C9CIRC_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_DIST",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_DIST_APPLY",
+              "misconceptionCodes": [
+                "DISTANCE_FORMULA_ERROR",
+                "COORDINATE_SUBTRACTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_COORD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIST_SUB",
+              "misconceptionCodes": [
+                "COORDINATE_SUBTRACTION_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "DISTANCE_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_COORD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIST_SIMP",
+              "misconceptionCodes": [
+                "SQUARE_ROOT_CALCULATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "DISTANCE_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_DIST_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CIRC_APPS",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CIRC_PYTH",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_RT",
+              "misconceptionCodes": [
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR",
+                "PLANE_SPATIAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_HYP",
+              "misconceptionCodes": [
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "PYTHAGORAS_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PYTH",
+              "misconceptionCodes": [
+                "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+                "PYTHAGORAS_VALUE_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_FORMULA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_PYTH_DIST",
+              "misconceptionCodes": [
+                "DISTANCE_FORMULA_ERROR",
+                "PYTHAGORAS_APPLICABILITY_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_DIST",
+                "STR_C9CIRC_COORD"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CIRC_MOTION",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CIRC_MOTION",
+              "misconceptionCodes": [
+                "CIRCULAR_MOTION_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "CIRCLE_COMPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONTEXT",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_CONTEXT",
+              "misconceptionCodes": [
+                "GEOMETRIC_APPLICATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "CIRCULAR_MOTION_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_CONTEXT",
+                "STR_C9CIRC_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "FORMULA_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_REASON",
+                "STR_C9CIRC_DIST"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CIRC_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CIRC_REASON",
+                "STR_C9CIRC_DIAGRAM"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Observe Circle",
+    "Identify Parts (centre, radius, diameter, chord)",
+    "Define as Locus (equidistant points)",
+    "Explore Symmetry (rotation / reflection / diameter axis)",
+    "Construct: two points → perp. bisector locus of centres",
+    "Construct: three non-collinear points → unique circumcircle",
+    "Locate Circumcentre by triangle type",
+    "Equal chords ↔ equal central angles (Thm 2–3)",
+    "Midpoint ↔ perpendicular from centre (Thm 4–5)",
+    "Equal chords ↔ equal distance; longer nearer; diameter longest (Thm 6–8)",
+    "Soft: coordinates, distance, Pythagoras, circular motion"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "RADIUS_DIAMETER_CONFUSION",
+      "CIRCLE_PART_IDENTIFICATION_ERROR",
+      "CHORD_PROPERTY_ERROR",
+      "ORDERED_PAIR_ERROR",
+      "DISTANCE_FORMULA_ERROR",
+      "CIRCULAR_MOTION_CONFUSION",
+      "CIRCLE_LOCUS_DEFINITION_GAP",
+      "CIRCLE_FINITE_SYMMETRY_ERROR",
+      "TWO_POINTS_UNIQUE_CIRCLE_ERROR",
+      "THREE_POINTS_ALWAYS_CIRCLE_ERROR",
+      "CIRCUMCENTRE_LOCATION_ERROR",
+      "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR",
+      "CHORD_MIDPOINT_PERP_CONVERSE_GAP",
+      "CHORD_DISTANCE_LENGTH_SWAP",
+      "PERP_BISECTOR_CENTRE_LOCUS_GAP"
+    ],
+    "proceduralErrors": [
+      "CIRCUMFERENCE_AREA_SWAP_ERROR",
+      "CIRCLE_AREA_ERROR",
+      "CIRCUMFERENCE_ERROR",
+      "PI_SUBSTITUTION_ERROR",
+      "CARTESIAN_PLOTTING_ERROR",
+      "PYTHAGORAS_FORMULA_APPLICATION_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "HYPOTENUSE_IDENTIFICATION_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "STRATEGY_SELECTION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "CHORD_PROPERTY_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Circle as Locus",
+      "Centre",
+      "Radius",
+      "Diameter",
+      "Chord",
+      "Central Angle",
+      "Rotational Symmetry",
+      "Reflection Symmetry",
+      "Perpendicular Bisector",
+      "Circumcircle",
+      "Circumcentre",
+      "Equal Chords",
+      "Equidistant Chords",
+      "Longest Chord = Diameter",
+      "SSS / SAS / RHS",
+      "Isosceles Radii",
+      "Coordinate Distance (soft)",
+      "Pythagoras (soft)"
+    ],
+    "reusableSkills": [
+      "Define circle as locus",
+      "Use symmetry of the circle",
+      "Construct perpendicular bisectors",
+      "Construct circumcircle / locate circumcentre",
+      "Apply equal chord ↔ equal central angle",
+      "Apply midpoint ↔ perpendicular from centre",
+      "Relate chord length to distance from centre",
+      "Prove with SSS/SAS/RHS"
+    ],
+    "globalMisconceptionIds": [
+      "CG001",
+      "CG002",
+      "CG003",
+      "CG004",
+      "CG005",
+      "CG006",
+      "CG007",
+      "CG008",
+      "CO001",
+      "CO002",
+      "CO003",
+      "CO004",
+      "CO005",
+      "DF001",
+      "DF002",
+      "DF003",
+      "DF004",
+      "DF005",
+      "CH001",
+      "CH002",
+      "CH003",
+      "CH004",
+      "AC001",
+      "AC002",
+      "AC003",
+      "AC004",
+      "AC005",
+      "LINE001",
+      "LINE002",
+      "LINE003",
+      "LINE004",
+      "PY001",
+      "PY002",
+      "PY003",
+      "PY004",
+      "CM001",
+      "CM002",
+      "CM003",
+      "CONFUSE_RADIUS_DIAMETER",
+      "WRONG_DISTANCE_FORMULA",
+      "MISINTERPRET_COORDINATES"
+    ],
+    "learningDomains": [
+      "Circle Fundamentals",
+      "Symmetry",
+      "Geometric Construction",
+      "Chord Geometry",
+      "Proof & Deduction"
+    ],
+    "bigIdeas": [
+      "A circle is fundamentally a locus.",
+      "Symmetry explains many geometric properties of circles.",
+      "Perpendicular bisectors determine the centres of circles.",
+      "Three non-collinear points uniquely determine a circle.",
+      "Congruent triangles are the foundation of circle proofs.",
+      "Chords, central angles, and distances from the centre are deeply interconnected.",
+      "Many circle theorems occur in converse pairs.",
+      "Longer chords lie closer to the centre, and the diameter is the longest chord."
+    ],
+    "representations": [
+      "Circles",
+      "Chords",
+      "Radii",
+      "Diameters",
+      "Perpendicular bisectors",
+      "Triangles",
+      "Circumcircles",
+      "Circumcentres",
+      "Central angles",
+      "Midpoints",
+      "Perpendicular distances",
+      "Geometric constructions"
+    ],
+    "inquiryWorkflow": [
+      "Observe Circle",
+      "Identify Properties",
+      "Define Formally",
+      "Construct Figures",
+      "Recognise Locus",
+      "Apply Congruence",
+      "Prove Theorems",
+      "Compare Chords",
+      "Deduce New Properties",
+      "Solve Geometric Problems"
+    ],
+    "supportsFuture": [
+      "Angles in circles",
+      "Cyclic quadrilaterals",
+      "Tangents",
+      "Secants",
+      "Coordinate geometry",
+      "Constructions",
+      "Trigonometry",
+      "Euclidean proofs",
+      "C10-CH10-CIRCLES-II"
+    ],
+    "proposedNeo4jEdges": [
+      "Circle -DEFINED_AS→ LocusOfEquidistantPoints",
+      "Diameter -IS→ ReflectionSymmetryAxis",
+      "TwoPoints -HAVE→ InfiniteCircles",
+      "PerpendicularBisector -IS→ LocusOfCentres",
+      "ThreeNonCollinearPoints -DETERMINE→ UniqueCircumcircle",
+      "EqualChords -IFF→ EqualCentralAngles",
+      "CentreToMidpoint -IMPLIES→ PerpendicularToChord",
+      "PerpendicularFromCentre -IMPLIES→ ChordBisected",
+      "EqualChords -IFF→ EquidistantFromCentre",
+      "LongerChord -IMPLIES→ NearerCentre",
+      "Diameter -IS→ LongestChord"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: RADIUS_DIAMETER, CHORD_DIAMETER, CHORD_PROPERTY, CHORD_RADIUS, CENTRAL_ANGLE, ANGLE_BISECTOR, symmetry stack (NO_ROTATIONAL, LINE_OF_SYMMETRY, CONFUSES_LINE_AND_ROTATIONAL, ORDER_OF_ROTATION, AXIS_OF_SYMMETRY), MISSING_JUSTIFICATION, LOGICAL_GAP. NEW GM Ch5: CIRCLE_LOCUS_DEFINITION_GAP, CIRCLE_FINITE_SYMMETRY_ERROR, TWO_POINTS_UNIQUE_CIRCLE_ERROR, THREE_POINTS_ALWAYS_CIRCLE_ERROR, CIRCUMCENTRE_LOCATION_ERROR, EQUAL_CHORD_ANGLE_ONE_WAY_ERROR, CHORD_MIDPOINT_PERP_CONVERSE_GAP, CHORD_DISTANCE_LENGTH_SWAP, PERP_BISECTOR_CENTRE_LOCUS_GAP.",
+  "datasetEvidenceNotes": "Ganita Manjari Grade 9 Chapter 5 — I'm Up and Down, and Round and Round.",
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 5,
+    "chapterTitle": "I'm Up and Down, and Round and Round"
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 5,
+    "bookChapterTitle": "I'm Up and Down, and Round and Round",
+    "academicYear": "2026-27"
+  },
+  "enrichmentNotes": {
+    "date": "2026-08-11",
+    "mode": "add-only",
+    "source": "User general ontology paste — Ganita Manjari Grade 9 Ch5",
+    "coverageBefore": "Measurement/coords/apps present; locus, symmetry, circumcircle, Theorems 2–8 largely missing",
+    "added": {
+      "concepts": [
+        "CON_C9CIRC_LOCUS",
+        "CON_C9CIRC_SYMM",
+        "CON_C9CIRC_CONSTRUCT"
+      ],
+      "los": [
+        "LO_C9CIRC_LOCUS_DEF",
+        "LO_C9CIRC_LOCUS_REASON",
+        "LO_C9CIRC_SYMM",
+        "LO_C9CIRC_TWO_PTS",
+        "LO_C9CIRC_THREE_PTS",
+        "LO_C9CIRC_CIRCUM",
+        "LO_C9CIRC_EQ_ANG",
+        "LO_C9CIRC_MID_PERP",
+        "LO_C9CIRC_DIST_EQ"
+      ],
+      "skills": [
+        "SKL_C9CIRC_LOCUS_DEF",
+        "SKL_C9CIRC_EQUIDIST",
+        "SKL_C9CIRC_LOCUS_CENTRE",
+        "SKL_C9CIRC_LOCUS_RAD",
+        "SKL_C9CIRC_ROT_SYMM",
+        "SKL_C9CIRC_REF_SYMM",
+        "SKL_C9CIRC_DIAM_AXIS",
+        "SKL_C9CIRC_TWO_INFINITE",
+        "SKL_C9CIRC_PERP_BIS",
+        "SKL_C9CIRC_DRAW_PERP_BIS",
+        "SKL_C9CIRC_THREE_UNIQUE",
+        "SKL_C9CIRC_CONSTRUCT_CIRCUM",
+        "SKL_C9CIRC_FIND_CIRCUM",
+        "SKL_C9CIRC_CIRCUM_TYPE",
+        "SKL_C9CIRC_EQ_CHORD_ANG",
+        "SKL_C9CIRC_EQ_ANG_CHORD",
+        "SKL_C9CIRC_PROOF_SSS",
+        "SKL_C9CIRC_PROOF_SAS",
+        "SKL_C9CIRC_MID_PERP",
+        "SKL_C9CIRC_PERP_BISECTS",
+        "SKL_C9CIRC_ISO_PROOF",
+        "SKL_C9CIRC_EQ_DIST",
+        "SKL_C9CIRC_PROOF_RHS",
+        "SKL_C9CIRC_LONGER_NEAR",
+        "SKL_C9CIRC_DIAM_LONGEST"
+      ],
+      "misconceptions": [
+        "CIRCLE_LOCUS_DEFINITION_GAP",
+        "CIRCLE_FINITE_SYMMETRY_ERROR",
+        "TWO_POINTS_UNIQUE_CIRCLE_ERROR",
+        "THREE_POINTS_ALWAYS_CIRCLE_ERROR",
+        "CIRCUMCENTRE_LOCATION_ERROR",
+        "EQUAL_CHORD_ANGLE_ONE_WAY_ERROR",
+        "CHORD_MIDPOINT_PERP_CONVERSE_GAP",
+        "CHORD_DISTANCE_LENGTH_SWAP",
+        "PERP_BISECTOR_CENTRE_LOCUS_GAP"
+      ],
+      "strengths": [
+        "STR_C9CIRC_LOCUS",
+        "STR_C9CIRC_SYMM",
+        "STR_C9CIRC_CONSTRUCT",
+        "STR_C9CIRC_THEOREM",
+        "STR_C9CIRC_PROOF"
+      ],
+      "indicators": [
+        "IND_C9CIRC_LOCUS",
+        "IND_C9CIRC_SYMM",
+        "IND_C9CIRC_CONSTRUCT",
+        "IND_C9CIRC_THEOREM",
+        "IND_C9CIRC_PROOF"
+      ]
+    },
+    "mapping": {
+      "C1_Locus": "CON_C9CIRC_LOCUS",
+      "C2_BasicElements": "CON_C9CIRC_CIRCLE",
+      "C3_Symmetry": "CON_C9CIRC_SYMM",
+      "C4_TwoPoints": "LO_C9CIRC_TWO_PTS",
+      "C5_ThreePoints": "LO_C9CIRC_THREE_PTS",
+      "C6_Circumcentre": "LO_C9CIRC_CIRCUM",
+      "C7_C8_EqualChordAngle": "LO_C9CIRC_EQ_ANG",
+      "C9_C10_MidPerp": "LO_C9CIRC_MID_PERP",
+      "C11_C13_DistanceLength": "LO_C9CIRC_DIST_EQ"
+    },
+    "keptPrior": "circumference/area, coordinate distance, Pythagoras, circular motion"
+  }
+}

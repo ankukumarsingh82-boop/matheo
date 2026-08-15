@@ -1,0 +1,561 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH08-PLAYING-CONSTRUCTIONS",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Playing with Constructions",
+  "titleShort": "Constructions",
+  "bigIdeaEn": "Geometry is discovered by constructing — a compass fixes distance from a centre; squares and rectangles are defined by properties (not orientation); exploration and verification reveal relationships such as equal diagonals.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 60,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 8: Playing with Constructions"
+    ],
+    "emphasis": [
+      "Compass artwork and fixed-radius circles/arcs",
+      "Ruler-and-compass construction sequences",
+      "Rectangle and square properties",
+      "Rotation invariance / properties over appearance",
+      "Constructing squares and rectangles",
+      "Exploration of distances inside rectangles",
+      "Composite/nested square–rectangle constructions",
+      "Diagonals (Section 8.5)",
+      "Observe–predict–construct–measure–compare–generalize cycle",
+      "No congruence criteria, parallel-line theorems, or higher-grade construction algorithms"
+    ]
+  },
+  "learningObjectives": [
+    "Use a compass as a fixed-distance tool to draw circles and arcs from a centre.",
+    "Plan, carry out, and verify ruler-and-compass constructions; explain why steps work.",
+    "Apply rectangle and square properties (equal sides / right angles) rather than appearance.",
+    "Explain that rotating a square or rectangle does not change the figure.",
+    "Construct squares and rectangles using perpendiculars and length transfer.",
+    "Investigate distances inside rectangles and describe patterns from measurement.",
+    "Plan and construct composite nested/partitioned figures.",
+    "Measure and compare diagonals of rectangles and squares."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6LA_POINT",
+    "CON_C6LA_SEGMENT",
+    "CON_C6LA_ANGLE",
+    "CON_C6LA_SPECIAL"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH02-LINES-ANGLES"
+  ],
+  "prerequisiteNotes": "Production ontology grounded only in Ganita Prakash Grade 6 Ch 8 Playing with Constructions — exploratory ruler-and-compass chapter, not a facts chapter. Nine pillars: Compass 12%, Construction 15%, Rectangle props 12%, Square props 12%, Rotation invariance 8%, Build sq/rect 15%, Explore inside 10%, Composite 10%, Diagonals 6%. Soft prior: Lines & Angles. Soft future: perpendiculars/parallels, triangles, symmetry, higher constructions, congruence. Reused circle component/radius, perpendicular, rectangle/square property, shape ID, symmetry, missing justification. Minted PC001–PC022 / M_PC_* stacks. Distinct from CON_C6LA_ROTATION (angle rotation) and higher-grade construction theorem chapters.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6PC_COMPASS", "weight": 0.12 },
+      { "conceptCode": "CON_C6PC_CONSTRUCT", "weight": 0.15 },
+      { "conceptCode": "CON_C6PC_RECT", "weight": 0.12 },
+      { "conceptCode": "CON_C6PC_SQUARE", "weight": 0.12 },
+      { "conceptCode": "CON_C6PC_ROTATION", "weight": 0.08 },
+      { "conceptCode": "CON_C6PC_BUILD", "weight": 0.15 },
+      { "conceptCode": "CON_C6PC_EXPLORE", "weight": 0.1 },
+      { "conceptCode": "CON_C6PC_COMPOSITE", "weight": 0.1 },
+      { "conceptCode": "CON_C6PC_DIAGONAL", "weight": 0.06 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6PC_COMPASS",
+    "IND_C6PC_SEQUENCE",
+    "IND_C6PC_PROPS",
+    "IND_C6PC_ROTATION",
+    "IND_C6PC_BUILD",
+    "IND_C6PC_EXPLORE",
+    "IND_C6PC_COMPOSITE",
+    "IND_C6PC_DIAGONAL"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6PC_COMPASS",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_COMPASS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_CIRCLE",
+              "misconceptionCodes": [
+                "COMPASS_RADIUS_NOT_FIXED_ERROR",
+                "CENTRE_POINT_CONFUSION",
+                "CIRCLE_COMPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_ARC",
+              "misconceptionCodes": [
+                "ARC_WITHOUT_FIXED_RADIUS_ERROR",
+                "COMPASS_RADIUS_NOT_FIXED_ERROR",
+                "RULER_COMPASS_ROLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_FIXED_DIST",
+              "misconceptionCodes": [
+                "CENTRE_POINT_CONFUSION",
+                "RADIUS_DIAMETER_CONFUSION",
+                "CIRCLE_PART_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_CONSTRUCT",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_CONSTRUCT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_PLAN",
+              "misconceptionCodes": [
+                "CONSTRUCTION_SEQUENCE_ERROR",
+                "COMPOSITE_CONSTRUCTION_PLAN_ERROR",
+                "RULER_COMPASS_ROLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PLAN",
+                "STR_C6PC_CONSTRUCT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_SEGMENT",
+              "misconceptionCodes": [
+                "LENGTH_TRANSFER_ERROR",
+                "RULER_COMPASS_ROLE_CONFUSION",
+                "CONSTRUCTION_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_VERIFY",
+              "misconceptionCodes": [
+                "CONSTRUCTION_VERIFICATION_SKIPPED_ERROR",
+                "SIDE_EQUALITY_NOT_ENFORCED_ERROR",
+                "RIGHT_ANGLE_MISSED_IN_QUAD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_MEASURE",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_EXPLAIN_STEP",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "UNSUPPORTED_CONSTRUCTION_CLAIM_ERROR",
+                "APPEARANCE_OVER_PROPERTIES_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_COMM",
+                "STR_C6PC_PROPERTIES"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_RECT",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_RECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_RECT_PROPS",
+              "misconceptionCodes": [
+                "RECTANGLE_PROPERTY_ERROR",
+                "RECTANGLE_ALL_SIDES_EQUAL_ERROR",
+                "RIGHT_ANGLE_MISSED_IN_QUAD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_NAME_RECT",
+              "misconceptionCodes": [
+                "SQUARE_RECTANGLE_CONFUSION",
+                "ORIENTATION_DEFINES_SHAPE_ERROR",
+                "APPEARANCE_OVER_PROPERTIES_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_SQUARE",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_SQUARE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_SQUARE_PROPS",
+              "misconceptionCodes": [
+                "SQUARE_PROPERTY_ERROR",
+                "RIGHT_ANGLE_MISSED_IN_QUAD_ERROR",
+                "SQUARE_RECTANGLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_NAME_SQUARE",
+              "misconceptionCodes": [
+                "ORIENTATION_DEFINES_SHAPE_ERROR",
+                "APPEARANCE_OVER_PROPERTIES_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_SPATIAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_ROTATION",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_ROTATION",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_ROTATE",
+              "misconceptionCodes": [
+                "ROTATION_CHANGES_SHAPE_ERROR",
+                "ORIENTATION_DEFINES_SHAPE_ERROR",
+                "SYMMETRY_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_SPATIAL",
+                "STR_C6PC_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_ORIENT",
+              "misconceptionCodes": [
+                "APPEARANCE_OVER_PROPERTIES_ERROR",
+                "ORIENTATION_DEFINES_SHAPE_ERROR",
+                "ROTATION_CHANGES_SHAPE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PROPERTIES",
+                "STR_C6PC_EXPLORE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_BUILD",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_BUILD",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_PERP",
+              "misconceptionCodes": [
+                "PERPENDICULAR_CONSTRUCTION_ERROR",
+                "PERPENDICULAR_LINE_ERROR",
+                "RIGHT_ANGLE_MISSED_IN_QUAD_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_TRANSFER",
+              "misconceptionCodes": [
+                "LENGTH_TRANSFER_ERROR",
+                "COMPASS_RADIUS_NOT_FIXED_ERROR",
+                "SIDE_EQUALITY_NOT_ENFORCED_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_BUILD_SQUARE",
+              "misconceptionCodes": [
+                "SIDE_EQUALITY_NOT_ENFORCED_ERROR",
+                "PERPENDICULAR_CONSTRUCTION_ERROR",
+                "CONSTRUCTION_VERIFICATION_SKIPPED_ERROR",
+                "SQUARE_PROPERTY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_PROPERTIES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_BUILD_RECT",
+              "misconceptionCodes": [
+                "LENGTH_TRANSFER_ERROR",
+                "RECTANGLE_ALL_SIDES_EQUAL_ERROR",
+                "PERPENDICULAR_CONSTRUCTION_ERROR",
+                "CONSTRUCTION_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_PROPERTIES"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_EXPLORE",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_EXPLORE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_PREDICT",
+              "misconceptionCodes": [
+                "EXPLORATION_WITHOUT_MEASURE_ERROR",
+                "NEAREST_FARTHEST_POINT_ERROR",
+                "UNSUPPORTED_CONSTRUCTION_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_EXPLORE",
+                "STR_C6PC_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_MEASURE",
+              "misconceptionCodes": [
+                "EXPLORATION_WITHOUT_MEASURE_ERROR",
+                "NEAREST_FARTHEST_POINT_ERROR",
+                "LENGTH_TRANSFER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_MEASURE",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_PATTERN",
+              "misconceptionCodes": [
+                "UNSUPPORTED_CONSTRUCTION_CLAIM_ERROR",
+                "MISSING_JUSTIFICATION",
+                "APPEARANCE_OVER_PROPERTIES_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_EXPLORE",
+                "STR_C6PC_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_COMPOSITE",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_COMPOSITE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_PARTITION",
+              "misconceptionCodes": [
+                "NESTED_FIGURE_EQUALITY_LOST_ERROR",
+                "SIDE_EQUALITY_NOT_ENFORCED_ERROR",
+                "SQUARE_RECTANGLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_SPATIAL",
+                "STR_C6PC_CONSTRUCT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_NEST",
+              "misconceptionCodes": [
+                "NESTED_FIGURE_EQUALITY_LOST_ERROR",
+                "COMPOSITE_CONSTRUCTION_PLAN_ERROR",
+                "CONSTRUCTION_SEQUENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_SPATIAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_PLAN_COMP",
+              "misconceptionCodes": [
+                "COMPOSITE_CONSTRUCTION_PLAN_ERROR",
+                "CONSTRUCTION_SEQUENCE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_PLAN",
+                "STR_C6PC_EXPLORE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PC_DIAGONAL",
+      "chapterWeight": 0.06,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PC_DIAGONAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PC_DRAW_DIAG",
+              "misconceptionCodes": [
+                "RECTANGLE_DIAGONALS_UNEQUAL_ERROR",
+                "SQUARE_DIAGONALS_PROPERTY_ERROR",
+                "CONSTRUCTION_VERIFICATION_SKIPPED_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_CONSTRUCT",
+                "STR_C6PC_OBSERVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PC_COMPARE_DIAG",
+              "misconceptionCodes": [
+                "RECTANGLE_DIAGONALS_UNEQUAL_ERROR",
+                "SQUARE_DIAGONALS_PROPERTY_ERROR",
+                "EXPLORATION_WITHOUT_MEASURE_ERROR",
+                "UNSUPPORTED_CONSTRUCTION_CLAIM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PC_MEASURE",
+                "STR_C6PC_EXPLORE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Compass",
+    "Geometric Construction",
+    "Rectangle Properties",
+    "Square Properties",
+    "Rotation Invariance",
+    "Construct Squares & Rectangles",
+    "Exploration Inside Rectangles",
+    "Composite Figures",
+    "Diagonals"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "COMPASS_RADIUS_NOT_FIXED_ERROR",
+      "RECTANGLE_ALL_SIDES_EQUAL_ERROR",
+      "SQUARE_RECTANGLE_CONFUSION",
+      "ROTATION_CHANGES_SHAPE_ERROR",
+      "APPEARANCE_OVER_PROPERTIES_ERROR",
+      "RECTANGLE_DIAGONALS_UNEQUAL_ERROR"
+    ],
+    "proceduralErrors": [
+      "CONSTRUCTION_SEQUENCE_ERROR",
+      "LENGTH_TRANSFER_ERROR",
+      "PERPENDICULAR_CONSTRUCTION_ERROR",
+      "SIDE_EQUALITY_NOT_ENFORCED_ERROR",
+      "COMPOSITE_CONSTRUCTION_PLAN_ERROR",
+      "CONSTRUCTION_VERIFICATION_SKIPPED_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ORIENTATION_DEFINES_SHAPE_ERROR",
+      "EXPLORATION_WITHOUT_MEASURE_ERROR",
+      "NEAREST_FARTHEST_POINT_ERROR",
+      "UNSUPPORTED_CONSTRUCTION_CLAIM_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Compass",
+      "Centre",
+      "Radius",
+      "Circle",
+      "Arc",
+      "Construction",
+      "Perpendicular",
+      "Length Transfer",
+      "Rectangle",
+      "Square",
+      "Rotation",
+      "Diagonals",
+      "Composite Figures",
+      "Exploration"
+    ],
+    "reusableSkills": [
+      "Draw",
+      "Plan",
+      "Construct",
+      "Transfer",
+      "Measure",
+      "Verify",
+      "Predict",
+      "Compare",
+      "Generalize",
+      "Explain"
+    ],
+    "globalMisconceptionIds": [
+      "M_PC_001",
+      "M_PC_002",
+      "M_PC_003",
+      "M_PC_004",
+      "M_PC_005",
+      "M_PC_006",
+      "M_PC_007",
+      "M_PC_008",
+      "M_PC_009",
+      "M_PC_010",
+      "PC001",
+      "PC004",
+      "PC010",
+      "PC016",
+      "PC018"
+    ]
+  },
+  "misconceptionPolicy": "REUSED CIRCLE_PART_IDENTIFICATION, CIRCLE_COMPONENT, RADIUS_DIAMETER_CONFUSION, PERPENDICULAR_LINE, RECTANGLE_PROPERTY, SQUARE_PROPERTY, SHAPE_IDENTIFICATION, SYMMETRY_PROPERTY, MISSING_JUSTIFICATION. NEW PC stack: COMPASS_RADIUS_NOT_FIXED, CENTRE_POINT_CONFUSION, ARC_WITHOUT_FIXED_RADIUS, CONSTRUCTION_SEQUENCE, CONSTRUCTION_VERIFICATION_SKIPPED, LENGTH_TRANSFER, RECTANGLE_ALL_SIDES_EQUAL, RIGHT_ANGLE_MISSED_IN_QUAD, SQUARE_RECTANGLE_CONFUSION, ROTATION_CHANGES_SHAPE, ORIENTATION_DEFINES_SHAPE, PERPENDICULAR_CONSTRUCTION, SIDE_EQUALITY_NOT_ENFORCED, EXPLORATION_WITHOUT_MEASURE, NEAREST_FARTHEST_POINT, COMPOSITE_CONSTRUCTION_PLAN, NESTED_FIGURE_EQUALITY_LOST, RECTANGLE_DIAGONALS_UNEQUAL, SQUARE_DIAGONALS_PROPERTY, APPEARANCE_OVER_PROPERTIES, RULER_COMPASS_ROLE_CONFUSION, UNSUPPORTED_CONSTRUCTION_CLAIM. Aliases PC001–PC022 and M_PC_001–010. Did NOT reuse diagonal-count polygon formulas, congruence criteria, or parallel-line theorem codes.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 8 Playing with Constructions — compass artwork, constructions, square/rectangle properties, rotation invariance, exploration, composites, diagonals (inquiry cycle; no higher-grade theorems)."
+}

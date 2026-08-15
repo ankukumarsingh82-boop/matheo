@@ -1,0 +1,1424 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH02-LINEAR-POLYNOMIALS",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Introduction to Linear Polynomials",
+  "titleShort": "Linear Polynomials",
+  "bigIdeaEn": "Linear polynomials model quantities that change at a constant rate — connecting algebraic expressions, evaluation, linear equations, patterns, growth/decay, functional relationships, and straight-line graphs.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Treat linear polynomials as relationships between varying quantities with informal input→output thinking.",
+    "Generalise patterns; translate among situation, verbal rule, table, expression, and graph; construct expressions from context.",
+    "Interpret variable roles; explain polynomial anatomy and why degree 1 means linear; interpret linear graphs informally.",
+    "Find and verify zeros of linear polynomials.",
+    "Classify one-variable polynomials by degree (constant/linear/quadratic/cubic); write linear polynomials in form ax+b.",
+    "Write nth-term rules for linear patterns; express relationships as y=ax+b; model linear growth and decay.",
+    "Form and solve linear equations by equating a linear polynomial to a constant; verify solutions.",
+    "Generate ordered pairs, plot straight-line graphs of linear relationships, and verify points on the line.",
+    "Simplify linear expressions toward standard form ax+b using correct algebraic notation.",
+    "Translate modelling word problems into linear equations p(x)=k and identify independent vs dependent quantities."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8ALG_EXPR",
+    "CON_C8DIST_DIST",
+    "CON_C8ALG2_EXPR",
+    "CON_C8DIST_MULT"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH05-SQUARES-ROOTS",
+    "C8-CH07-COMPARING-QUANTITIES",
+    "C8-CH01-RATIONAL-NUMBERS",
+    "C9-CH01-COORDINATE-GEOM"
+  ],
+  "prerequisiteNotes": "Ganita Manjari Ch2. Soft prereqs: integers/rationals (C8-CH01), algebraic expressions/distribute (C8), coordinate plane (C9-CH01). Soft future: C9-CH04-ALG-IDENTITIES; C9-CH08-SEQUENCES; C10-CH02-POLYNOMIALS; functions / systems / slope.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9POLY_LINEAR",
+        "weight": 0.143
+      },
+      {
+        "conceptCode": "CON_C9POLY_VARROLE",
+        "weight": 0.095
+      },
+      {
+        "conceptCode": "CON_C9POLY_RELATION",
+        "weight": 0.214
+      },
+      {
+        "conceptCode": "CON_C9POLY_PATTERN",
+        "weight": 0.143
+      },
+      {
+        "conceptCode": "CON_C9POLY_REPR",
+        "weight": 0.143
+      },
+      {
+        "conceptCode": "CON_C9POLY_GRAPH",
+        "weight": 0.143
+      },
+      {
+        "conceptCode": "CON_C9POLY_ZERO",
+        "weight": 0.119
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9POLY_STRUCT",
+    "IND_C9POLY_DEGREE",
+    "IND_C9POLY_VARROLE",
+    "IND_C9POLY_RELATION",
+    "IND_C9POLY_PATTERN",
+    "IND_C9POLY_REPR",
+    "IND_C9POLY_GRAPH",
+    "IND_C9POLY_EVAL",
+    "IND_C9POLY_ZERO",
+    "IND_C9POLY_REASON",
+    "IND_C9POLY_VERIFY",
+    "IND_C9POLY_CLASSIFY",
+    "IND_C9POLY_NTH",
+    "IND_C9POLY_GROWTH",
+    "IND_C9POLY_YAXB",
+    "IND_C9POLY_EQ",
+    "IND_C9POLY_STRAIGHT",
+    "IND_C9POLY_SIMPLIFY",
+    "IND_C9POLY_NOTATION",
+    "IND_C9POLY_WORD_EQ"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9POLY_LINEAR",
+      "chapterWeight": 0.143,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_RECOG",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DEFINE",
+              "misconceptionCodes": [
+                "LINEAR_POLYNOMIAL_IDENTIFICATION_ERROR",
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "DEGREE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RECOG",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_RECOG",
+              "misconceptionCodes": [
+                "LINEAR_POLYNOMIAL_IDENTIFICATION_ERROR",
+                "POLYNOMIAL_IDENTIFICATION_ERROR",
+                "EVERY_X_IS_LINEAR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RECOG",
+                "STR_C9POLY_STRUCT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VS_OTHER",
+              "misconceptionCodes": [
+                "LINEAR_POLYNOMIAL_IDENTIFICATION_ERROR",
+                "NON_POLYNOMIAL_CONFUSION",
+                "EVERY_X_IS_LINEAR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RECOG",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_WHY_LINEAR",
+              "misconceptionCodes": [
+                "EVERY_X_IS_LINEAR_ERROR",
+                "DEGREE_ERROR",
+                "MISSING_JUSTIFICATION",
+                "POLY_CLASSIFICATION_BY_DEGREE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REASON",
+                "STR_C9POLY_STRUCT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_PARTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_VAR",
+              "misconceptionCodes": [
+                "VARIABLE_CONCEPT_ERROR",
+                "COEFFICIENT_VARIABLE_CONFUSION",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_VARROLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_COEF",
+              "misconceptionCodes": [
+                "COEFFICIENT_IDENTIFICATION_ERROR",
+                "COEFFICIENT_VARIABLE_CONFUSION",
+                "POLYNOMIAL_STRUCTURE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CONST",
+              "misconceptionCodes": [
+                "CONSTANT_TERM_ERROR",
+                "CONSTANT_TERM_CONTEXT_ERROR",
+                "COEFFICIENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_RECOG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DEGREE",
+              "misconceptionCodes": [
+                "DEGREE_ERROR",
+                "EVERY_X_IS_LINEAR_ERROR",
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "POLY_CLASSIFICATION_BY_DEGREE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_RECOG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_LIKE",
+              "misconceptionCodes": [
+                "COMBINING_LIKE_TERMS_ERROR",
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_STRUCTURE",
+              "misconceptionCodes": [
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TERM",
+              "misconceptionCodes": [
+                "TERM_IDENTIFICATION_ERROR",
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRUCT",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_NOTATION",
+              "misconceptionCodes": [
+                "SYMBOLIC_NOTATION_ERROR",
+                "COEFFICIENT_VARIABLE_CONFUSION",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_NOTATION",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SIMPLIFY",
+              "misconceptionCodes": [
+                "LINEAR_EXPR_SIMPLIFY_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "COMBINING_LIKE_TERMS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_SIMPLIFY",
+                "STR_C9POLY_STRUCT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_CLASSIFY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ONE_VAR",
+              "misconceptionCodes": [
+                "POLYNOMIAL_IDENTIFICATION_ERROR",
+                "NON_POLYNOMIAL_CONFUSION",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_CLASSIFY",
+                "STR_C9POLY_STRUCT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_STD_FORM",
+              "misconceptionCodes": [
+                "POLYNOMIAL_STRUCTURE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_CLASSIFY",
+                "STR_C9POLY_STRUCT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CLASS_CONST",
+              "misconceptionCodes": [
+                "POLY_CLASSIFICATION_BY_DEGREE_ERROR",
+                "DEGREE_ERROR",
+                "EVERY_X_IS_LINEAR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_CLASSIFY",
+                "STR_C9POLY_RECOG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CLASS_QUAD",
+              "misconceptionCodes": [
+                "POLY_CLASSIFICATION_BY_DEGREE_ERROR",
+                "EVERY_X_IS_LINEAR_ERROR",
+                "DEGREE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_CLASSIFY",
+                "STR_C9POLY_RECOG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CLASS_CUBIC",
+              "misconceptionCodes": [
+                "POLY_CLASSIFICATION_BY_DEGREE_ERROR",
+                "DEGREE_ERROR",
+                "LINEAR_POLYNOMIAL_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_CLASSIFY",
+                "STR_C9POLY_RECOG"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_VARROLE",
+      "chapterWeight": 0.095,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_VARROLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_VAR_UNKNOWN",
+              "misconceptionCodes": [
+                "VARIABLE_CONCEPT_ERROR",
+                "VARIABLE_AS_LABEL_ONLY_ERROR",
+                "VARIABLE_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VAR_CHANGE",
+              "misconceptionCodes": [
+                "VARIABLE_AS_LABEL_ONLY_ERROR",
+                "VARIABLE_CONCEPT_ERROR",
+                "INPUT_OUTPUT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VAR_PLACE",
+              "misconceptionCodes": [
+                "VARIABLE_INTERPRETATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "VARIABLE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VAR_GEN",
+              "misconceptionCodes": [
+                "VARIABLE_AS_LABEL_ONLY_ERROR",
+                "PATTERN_WITHOUT_ALGEBRA_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_INDEP",
+              "misconceptionCodes": [
+                "INDEPENDENT_DEPENDENT_SWAP_ERROR",
+                "INPUT_OUTPUT_CONFUSION",
+                "VARIABLE_AS_LABEL_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SUBST",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "WRONG_SUBSTITUTION",
+                "VARIABLE_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VARROLE",
+                "STR_C9POLY_EVAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_RELATION",
+      "chapterWeight": 0.214,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_RELATION",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DEP",
+              "misconceptionCodes": [
+                "INPUT_OUTPUT_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "VARIABLE_AS_LABEL_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_RATE",
+              "misconceptionCodes": [
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_RULE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_REPRESENTATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_REPR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_COMPARE_REL",
+              "misconceptionCodes": [
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_FUNCTION",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_IO",
+              "misconceptionCodes": [
+                "INPUT_OUTPUT_CONFUSION",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "LINEAR_CONSTANT_RATE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_MACHINE",
+              "misconceptionCodes": [
+                "INPUT_OUTPUT_CONFUSION",
+                "VARIABLE_AS_LABEL_ONLY_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DEPEND",
+              "misconceptionCodes": [
+                "INPUT_OUTPUT_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_PREDICT",
+              "misconceptionCodes": [
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "ARITHMETIC_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_RELATION",
+                "STR_C9POLY_EVAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_YAXB",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_YAXB_WRITE",
+              "misconceptionCodes": [
+                "ALGEBRAIC_REPRESENTATION_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "INPUT_OUTPUT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_YAXB",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_INTERPRET_A",
+              "misconceptionCodes": [
+                "INTERCEPT_RATE_SWAP_ERROR",
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_YAXB",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_INTERPRET_B",
+              "misconceptionCodes": [
+                "INTERCEPT_RATE_SWAP_ERROR",
+                "CONSTANT_TERM_CONTEXT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_YAXB",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TWO_VAR",
+              "misconceptionCodes": [
+                "INPUT_OUTPUT_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "VARIABLE_AS_LABEL_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_YAXB",
+                "STR_C9POLY_VARROLE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_GROWTH_DECAY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_GROWTH",
+              "misconceptionCodes": [
+                "GROWTH_DECAY_SIGN_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "LINEAR_CONSTANT_RATE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GROWTH",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DECAY",
+              "misconceptionCodes": [
+                "GROWTH_DECAY_SIGN_ERROR",
+                "SIGN_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GROWTH",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GROWTH_VS_DECAY",
+              "misconceptionCodes": [
+                "GROWTH_DECAY_SIGN_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GROWTH",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TIME_MODEL",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "CONSTANT_TERM_CONTEXT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GROWTH",
+                "STR_C9POLY_REPR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_PATTERN",
+      "chapterWeight": 0.143,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_PATTERN",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_OBS_PAT",
+              "misconceptionCodes": [
+                "ALGEBRAIC_PATTERN_ERROR",
+                "SEQUENCE_PATTERN_ERROR",
+                "PATTERN_WITHOUT_ALGEBRA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_RECOG"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CONST_DIFF",
+              "misconceptionCodes": [
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_PRED_PAT",
+              "misconceptionCodes": [
+                "ALGEBRAIC_PATTERN_ERROR",
+                "RECURSIVE_ONLY_PATTERN_ERROR",
+                "SEQUENCE_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GEN_RULE",
+              "misconceptionCodes": [
+                "PATTERN_WITHOUT_ALGEBRA_ERROR",
+                "RECURSIVE_ONLY_PATTERN_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR",
+                "NTH_TERM_RULE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_REPR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_NTH",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_NTH",
+              "misconceptionCodes": [
+                "NTH_TERM_RULE_ERROR",
+                "PATTERN_WITHOUT_ALGEBRA_ERROR",
+                "RECURSIVE_ONLY_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_NTH",
+                "STR_C9POLY_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_NTH_USE",
+              "misconceptionCodes": [
+                "NTH_TERM_RULE_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_NTH",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_NTH_FROM_DIFF",
+              "misconceptionCodes": [
+                "NTH_TERM_RULE_ERROR",
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_NTH",
+                "STR_C9POLY_PATTERN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_REPR",
+      "chapterWeight": 0.143,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_TRANSLATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_SIT_EXPR",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "ALGEBRAIC_REPRESENTATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TABLE_EXPR",
+              "misconceptionCodes": [
+                "TABLE_TO_EXPRESSION_ERROR",
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "ALGEBRAIC_EXPRESSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXPR_TABLE",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR",
+                "EVAL_WITHOUT_CONSTRUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXPR_GRAPH",
+              "misconceptionCodes": [
+                "GRAPH_REPRESENTATION_ERROR",
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_GRAPH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GRAPH_EXPR",
+              "misconceptionCodes": [
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "TABLE_TO_EXPRESSION_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_GRAPH"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_CONSTRUCT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_WORDS_ALG",
+              "misconceptionCodes": [
+                "ALGEBRAIC_REPRESENTATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR",
+                "EVAL_WITHOUT_CONSTRUCT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_BUILD_SIT",
+              "misconceptionCodes": [
+                "MODEL_FORMULATION_ERROR",
+                "CONSTANT_TERM_CONTEXT_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "GROWTH_DECAY_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REPR",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXPLAIN_FIT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "CONSTANT_TERM_CONTEXT_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_COMM",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_GRAPH",
+      "chapterWeight": 0.143,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_GRAPH_INTERP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_READ_GRAPH",
+              "misconceptionCodes": [
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "GRAPH_REPRESENTATION_ERROR",
+                "COORDINATE_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GRAPH",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_INC_GRAPH",
+              "misconceptionCodes": [
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP",
+                "MISSING_JUSTIFICATION",
+                "GROWTH_DECAY_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GRAPH",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_RATE_GRAPH",
+              "misconceptionCodes": [
+                "LINEAR_CONSTANT_RATE_ERROR",
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GRAPH",
+                "STR_C9POLY_RELATION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_COMPARE_GRAPH",
+              "misconceptionCodes": [
+                "LINEAR_GRAPH_INTERPRETATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GRAPH",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_STRAIGHT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ORDERED_PAIRS",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRAIGHT",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_PLOT_LINE",
+              "misconceptionCodes": [
+                "GRAPH_REPRESENTATION_ERROR",
+                "CARTESIAN_PLOTTING_ERROR",
+                "NOT_ALL_LINEAR_ARE_STRAIGHT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRAIGHT",
+                "STR_C9POLY_GRAPH"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VERIFY_ON_GRAPH",
+              "misconceptionCodes": [
+                "POINT_ON_LINE_CHECK_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRAIGHT",
+                "STR_C9POLY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_STRAIGHT_IDEA",
+              "misconceptionCodes": [
+                "NOT_ALL_LINEAR_ARE_STRAIGHT_ERROR",
+                "LINEAR_GRAPH_RELATION_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_STRAIGHT",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_ZERO",
+      "chapterWeight": 0.119,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_FIND_ZERO",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ZERO_DEF",
+              "misconceptionCodes": [
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+                "ROOT_IDENTIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ZERO",
+                "STR_C9POLY_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EVAL",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EVAL",
+                "STR_C9POLY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SOLVE",
+              "misconceptionCodes": [
+                "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_SOLVE",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_FIND",
+              "misconceptionCodes": [
+                "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR",
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ZERO",
+                "STR_C9POLY_SOLVE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_VERIFY_ZERO",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_CHECK",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EVAL",
+                "STR_C9POLY_ZERO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VERIFY",
+                "STR_C9POLY_EVAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_RELATE",
+              "misconceptionCodes": [
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REASON",
+                "STR_C9POLY_ZERO"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REASON",
+                "STR_C9POLY_COMM"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_EQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_FORM_EQ",
+              "misconceptionCodes": [
+                "LINEAR_EQ_SETUP_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EQ",
+                "STR_C9POLY_REPR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SOLVE_EQ",
+              "misconceptionCodes": [
+                "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EQ",
+                "STR_C9POLY_SOLVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VERIFY_EQ",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EQ",
+                "STR_C9POLY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EQ_FROM_POLY",
+              "misconceptionCodes": [
+                "LINEAR_EQ_SETUP_ERROR",
+                "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EQ",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_WORD_EQ",
+              "misconceptionCodes": [
+                "LINEAR_EQ_SETUP_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EQ",
+                "STR_C9POLY_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Observe Real Situation",
+    "Represent Using Variables / Algebraic Expression",
+    "Terms, Coefficients, Constants",
+    "One-variable Polynomial & Degree",
+    "Linear Polynomial ax+b",
+    "Evaluate (input→output) & Solve Linear Equations p(x)=k",
+    "Linear Patterns → nth-term Rule",
+    "Linear Growth & Decay Models",
+    "Linear Relationship y=ax+b",
+    "Ordered Pairs → Straight-line Graph",
+    "Verify & Generalize"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "EVERY_X_IS_LINEAR_ERROR",
+      "VARIABLE_AS_LABEL_ONLY_ERROR",
+      "VARIABLE_CONCEPT_ERROR",
+      "PATTERN_WITHOUT_ALGEBRA_ERROR",
+      "TABLE_TO_EXPRESSION_ERROR",
+      "EVAL_WITHOUT_CONSTRUCT_ERROR",
+      "COEFFICIENT_VARIABLE_CONFUSION",
+      "CONSTANT_TERM_CONTEXT_ERROR",
+      "LINEAR_CONSTANT_RATE_ERROR",
+      "INPUT_OUTPUT_CONFUSION",
+      "LINEAR_POLYNOMIAL_IDENTIFICATION_ERROR",
+      "POLYNOMIAL_ZERO_CONCEPT_ERROR",
+      "EXPRESSION_DECOMPOSITION_ERROR",
+      "POLY_CLASSIFICATION_BY_DEGREE_ERROR",
+      "NTH_TERM_RULE_ERROR",
+      "GROWTH_DECAY_SIGN_ERROR",
+      "INTERCEPT_RATE_SWAP_ERROR",
+      "LINEAR_EQ_SETUP_ERROR",
+      "NOT_ALL_LINEAR_ARE_STRAIGHT_ERROR",
+      "POINT_ON_LINE_CHECK_ERROR",
+      "INDEPENDENT_DEPENDENT_SWAP_ERROR",
+      "TERM_IDENTIFICATION_ERROR"
+    ],
+    "proceduralErrors": [
+      "DEGREE_ERROR",
+      "EXPRESSION_SUBSTITUTION_ERROR",
+      "ALGEBRAIC_EXPRESSION_ERROR",
+      "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR",
+      "GRAPH_REPRESENTATION_ERROR",
+      "LINEAR_GRAPH_INTERPRETATION_ERROR",
+      "RECURSIVE_ONLY_PATTERN_ERROR",
+      "VERIFICATION_ERROR",
+      "SIGN_ERROR",
+      "ARITHMETIC_ERROR",
+      "LINEAR_EXPR_SIMPLIFY_ERROR",
+      "SYMBOLIC_NOTATION_ERROR",
+      "ALGEBRAIC_SIMPLIFICATION_ERROR",
+      "COMBINING_LIKE_TERMS_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ALGEBRAIC_PATTERN_ERROR",
+      "LINEAR_GRAPH_RELATION_GAP",
+      "MODEL_FORMULATION_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "LOGICAL_GAP",
+      "COUNTEREXAMPLE_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Algebraic Expression",
+      "Variable",
+      "Term",
+      "Coefficient",
+      "Constant",
+      "One-variable Polynomial",
+      "Degree",
+      "Polynomial Classification",
+      "Linear Polynomial",
+      "Evaluation / Input-output",
+      "Linear Equation",
+      "Linear Pattern",
+      "nth-term Rule",
+      "Linear Growth",
+      "Linear Decay",
+      "Linear Relationship y=ax+b",
+      "Constant Rate of Change",
+      "Straight-line Graph",
+      "Ordered Pairs",
+      "Representation Translation"
+    ],
+    "reusableSkills": [
+      "Identify variables, terms, coefficients, constants",
+      "Use algebraic notation",
+      "Determine degree and classify polynomials",
+      "Write and simplify linear polynomials",
+      "Substitute and evaluate",
+      "Form and solve linear equations from word problems",
+      "Extend patterns; write nth-term rules",
+      "Model linear growth and decay",
+      "Express relationships as y=ax+b",
+      "Generate ordered pairs; plot straight lines; verify points"
+    ],
+    "proposedNeo4jEdges": [
+      "LinearPolynomial -REPRESENTS→ LinearRelationship",
+      "LinearPolynomial -HAS_PART→ Variable",
+      "LinearPolynomial -HAS_PART→ Coefficient",
+      "LinearPolynomial -HAS_PART→ Constant",
+      "LinearPolynomial -HAS_PROPERTY→ Degree1",
+      "Pattern -GENERALISES_TO→ LinearPolynomial",
+      "Pattern -PRODUCES→ Rule",
+      "Table -REPRESENTS→ LinearRelationship",
+      "Table -CONVERTS_TO→ Expression",
+      "Table -CONVERTS_TO→ Graph",
+      "Graph -REPRESENTS→ LinearRelationship",
+      "Graph -DERIVED_FROM→ Polynomial",
+      "Graph -SUPPORTS→ Interpretation",
+      "Variable -REPRESENTS→ Unknown",
+      "Variable -REPRESENTS→ ChangingQuantity",
+      "Variable -REPRESENTS→ GeneralisedNumber",
+      "Expression -TRANSFORMS_TO→ EquivalentExpression",
+      "Polynomial -CLASSIFIED_BY→ Degree",
+      "Degree1 -DEFINES→ LinearPolynomial",
+      "LinearPolynomial -EVALUATES_AS→ InputOutput",
+      "LinearPolynomial -EQUALS_CONSTANT→ LinearEquation",
+      "LinearPattern -HAS→ ConstantDifference",
+      "LinearPattern -HAS→ NthTermRule",
+      "LinearRelationship -EXPRESSED_AS→ YEqualsAxPlusB",
+      "LinearGrowth -USES→ PositiveRate",
+      "LinearDecay -USES→ NegativeRate",
+      "LinearRelationship -GRAPHS_AS→ StraightLine",
+      "StraightLine -BUILT_FROM→ OrderedPairs",
+      "AlgebraicExpression -HAS_PART→ Variable",
+      "AlgebraicExpression -HAS_PART→ Term",
+      "Term -HAS→ Coefficient",
+      "WordProblem -TRANSLATES_TO→ LinearEquation",
+      "Variable -MAY_BE→ IndependentQuantity"
+    ],
+    "inquiryWorkflow": [
+      "Observe Real Situation",
+      "Represent Using Variables",
+      "Form Algebraic Expression",
+      "Identify Linear Polynomial",
+      "Evaluate and Solve",
+      "Generalise Pattern",
+      "Model Relationship",
+      "Represent Graphically"
+    ],
+    "learningDomainsLinear": [
+      "Algebraic Expressions",
+      "Polynomial Foundations",
+      "Linear Functions",
+      "Linear Patterns",
+      "Linear Modelling"
+    ],
+    "bigIdeasLinear": [
+      "Variables represent unknown and changing quantities.",
+      "A polynomial is classified by its highest power (degree).",
+      "Linear polynomials have degree one and represent constant rates of change.",
+      "Evaluating a polynomial is an input-output (function) process.",
+      "Linear equations arise by equating linear polynomials to constants.",
+      "Linear patterns have a constant difference; nth-term rules generalize them.",
+      "Linear growth and decay model equal change over equal intervals.",
+      "A linear relationship between two variables is y=ax+b.",
+      "Every linear relationship graphs as a straight line."
+    ],
+    "representationsLinear": [
+      "Algebraic expressions",
+      "Tables",
+      "Input-output machines",
+      "Growing tile patterns",
+      "Real-world contexts",
+      "Linear equations",
+      "Coordinate graphs",
+      "Straight-line graphs",
+      "Function tables"
+    ],
+    "inquiryWorkflowLinear": [
+      "Observe Real Situation",
+      "Represent Using Variables",
+      "Form Algebraic Expression",
+      "Identify Linear Polynomial",
+      "Evaluate and Solve",
+      "Generalise Pattern",
+      "Model Relationship",
+      "Represent Graphically"
+    ],
+    "supportsFutureLinear": [
+      "Linear equations in one variable",
+      "Graphs of linear equations",
+      "Coordinate geometry",
+      "Sequences and progressions",
+      "Functions",
+      "Systems of linear equations",
+      "Slope and intercept",
+      "Analytical geometry"
+    ],
+    "contexts": [
+      "Growing tile patterns",
+      "Input-output machines",
+      "Fare / cost / population growth",
+      "Water level / depreciation decay",
+      "Coordinate-plane straight lines",
+      "Function tables"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: TERM_IDENTIFICATION, SYMBOLIC_NOTATION, ALGEBRAIC_SIMPLIFICATION, COMBINING_LIKE, EXPRESSION_SUBSTITUTION, WRONG_SUBSTITUTION, ALGEBRAIC_EXPRESSION, VARIABLE_*, COEFFICIENT_*, DEGREE, LINEAR_*, INPUT_OUTPUT, MODEL_FORMULATION, CONTEXT_INTERPRETATION. NEW 2026-08-11 review: LINEAR_EXPR_SIMPLIFY_ERROR, INDEPENDENT_DEPENDENT_SWAP_ERROR. Identity diagnostics live on C9-CH04-ALG-IDENTITIES only.",
+  "datasetEvidenceNotes": "Ganita Manjari Grade 9 Chapter 2 — Introduction to Linear Polynomials.",
+  "enrichmentNotes": {
+    "date": "2026-08-10",
+    "source": "NCERT Ch2 Introduction to Linear Polynomials incremental gap review",
+    "coverageBefore": "~91-93% technical coverage of linear micro",
+    "focus": "Pedagogical progression, representation fluency, functional thinking",
+    "identitiesMicro": {
+      "date": "2026-08-10",
+      "source": "NCERT Ch4 Exploring Algebraic Identities incremental gap review",
+      "mode": "add-only",
+      "coverageBefore": "~92-94%",
+      "focus": "Area models as foundation, visual proof, pattern/structure recognition, bidirectional expand↔factor, universal equality"
+    },
+    "ganitaManjariCh2": {
+      "date": "2026-08-11",
+      "mode": "add-only linear micro vs Ganita Manjari Grade 9 Ch2",
+      "added": "degree classification, nth-term, y=ax+b, growth/decay, linear equations p(x)=k, straight-line graphs"
+    },
+    "ganitaManjariCh4": {
+      "date": "2026-08-11",
+      "source": "Ganita Manjari Grade 9 Ch4 Exploring Algebraic Identities",
+      "mode": "add-only (identities micro; linear micro preserved)",
+      "added": "consecutive-square pattern discovery, counterexamples, 2ab comparison, (a+b+c)², algebra tiles, split middle term, DOS rearrange, mental squaring"
+    },
+    "ganitaManjariCh2FullOntologyReview": {
+      "date": "2026-08-11",
+      "mode": "add-only",
+      "source": "User general ontology paste — Ganita Manjari Grade 9 Ch2",
+      "coverageVerdict": "C1–C13 core concepts already present under 7 chapter concepts; micro-gaps only.",
+      "mapping": {
+        "C1_AlgebraicExpression": "CON_C9POLY_REPR + LO_C9POLY_PARTS/CONSTRUCT",
+        "C2_Variables": "CON_C9POLY_VARROLE (+ INDEP/SUBST skills)",
+        "C3_TermsCoefConst": "LO_C9POLY_PARTS (+ TERM/NOTATION/SIMPLIFY)",
+        "C4_OneVarPoly": "LO_C9POLY_CLASSIFY / SKL_ONE_VAR",
+        "C5_Degree": "SKL_C9POLY_DEGREE",
+        "C6_Classification": "LO_C9POLY_CLASSIFY",
+        "C7_LinearPolynomial": "CON_C9POLY_LINEAR",
+        "C8_Evaluation": "CON_C9POLY_ZERO + LO_FUNCTION",
+        "C9_LinearEquation": "LO_C9POLY_EQ (+ WORD_EQ)",
+        "C10_LinearPatterns": "CON_C9POLY_PATTERN",
+        "C11_GrowthDecay": "LO_C9POLY_GROWTH_DECAY",
+        "C12_LinearRelationship": "CON_C9POLY_RELATION / LO_YAXB",
+        "C13_Graph": "CON_C9POLY_GRAPH"
+      },
+      "added": {
+        "skills": [
+          "SKL_C9POLY_TERM",
+          "SKL_C9POLY_NOTATION",
+          "SKL_C9POLY_SIMPLIFY",
+          "SKL_C9POLY_INDEP",
+          "SKL_C9POLY_SUBST",
+          "SKL_C9POLY_WORD_EQ"
+        ],
+        "misconceptions": [
+          "LINEAR_EXPR_SIMPLIFY_ERROR",
+          "INDEPENDENT_DEPENDENT_SWAP_ERROR"
+        ],
+        "strengths": [
+          "STR_C9POLY_SIMPLIFY",
+          "STR_C9POLY_NOTATION"
+        ],
+        "indicators": [
+          "IND_C9POLY_SIMPLIFY",
+          "IND_C9POLY_NOTATION",
+          "IND_C9POLY_WORD_EQ"
+        ]
+      },
+      "cleaned": "Removed identity indicators/KG/personalization leftovers after Ch2↔Ch4 split"
+    }
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 2,
+    "bookChapterTitle": "Introduction to Linear Polynomials",
+    "academicYear": "2026-27"
+  },
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 2,
+    "chapterTitle": "Introduction to Linear Polynomials"
+  }
+}

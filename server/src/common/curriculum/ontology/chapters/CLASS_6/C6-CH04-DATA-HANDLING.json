@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH04-DATA-HANDLING",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Data Handling and Presentation",
+  "titleShort": "Data Handling",
+  "bigIdeaEn": "Data is collected, organised, and presented — tallies, pictographs, and bar graphs help us compare and draw evidence-based conclusions from real-life observations.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 4: Data Handling and Presentation"
+    ],
+    "emphasis": [
+      "Data collection and organisation",
+      "Tally marks and frequency",
+      "Interpreting tables",
+      "Pictographs and keys/scales",
+      "Bar graphs (axes, spacing, scale)",
+      "No mean/median/probability in this chapter"
+    ]
+  },
+  "learningObjectives": [
+    "Collect data systematically and organise it into lists or tables.",
+    "Record tallies and convert them to frequencies.",
+    "Interpret organised data for max/min, comparisons, and simple inferences.",
+    "Read and construct pictographs using an appropriate key.",
+    "Read and construct bar graphs with correct axes, spacing, and scale."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PLAY_REL",
+    "CON_C6PAT_THINK"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH03-NUMBER-PLAY",
+    "C6-CH01-PATTERNS"
+  ],
+  "prerequisiteNotes": "Production concise ontology grounded only in Ganita Prakash Grade 6 Ch 4. Five equal 20% pillars. Soft prior: Number Play / Patterns. Soft future: C7-CH03-DATA-HANDLING (averages). Reused FREQUENCY_*, DATA_INTERPRETATION, GRAPH_INTERPRETATION, SCALE_SELECTION, GRAPH_REPRESENTATION. Minted DH001–DH025 / M_DH_* stacks as DATA_/TALLY_/PICTOGRAPH_/BAR_* codes. Does not include mean, median, mode, or probability.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6DH_COLLECT", "weight": 0.2 },
+      { "conceptCode": "CON_C6DH_TALLY", "weight": 0.2 },
+      { "conceptCode": "CON_C6DH_INTERPRET", "weight": 0.2 },
+      { "conceptCode": "CON_C6DH_PICTO", "weight": 0.2 },
+      { "conceptCode": "CON_C6DH_BAR", "weight": 0.2 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6DH_COLLECT",
+    "IND_C6DH_COUNT",
+    "IND_C6DH_TABLE",
+    "IND_C6DH_GRAPH",
+    "IND_C6DH_REPRESENT",
+    "IND_C6DH_REASON"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6DH_COLLECT",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6DH_COLLECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6DH_COLLECT",
+              "misconceptionCodes": [
+                "DATA_AS_OPINION_ERROR",
+                "INCOMPLETE_DATA_COLLECTION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_OBSERVE",
+                "STR_C6DH_LITERACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_ORGANISE",
+              "misconceptionCodes": [
+                "INCONSISTENT_DATA_ORGANISATION_ERROR",
+                "UNORDERED_DATA_CONCLUSION_ERROR",
+                "INCORRECT_DATA_CATEGORY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_ORGANISE",
+                "STR_C6DH_LITERACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_CLASSIFY",
+              "misconceptionCodes": [
+                "INCORRECT_DATA_CATEGORY_ERROR",
+                "INCONSISTENT_DATA_ORGANISATION_ERROR",
+                "DATA_AS_OPINION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_ORGANISE",
+                "STR_C6DH_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6DH_TALLY",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6DH_TALLY",
+          "skills": [
+            {
+              "skillCode": "SKL_C6DH_TALLY",
+              "misconceptionCodes": [
+                "TALLY_GROUPING_ERROR",
+                "TALLY_COUNT_ERROR",
+                "FREQUENCY_OMISSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_OBSERVE",
+                "STR_C6DH_ORGANISE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_FREQUENCY",
+              "misconceptionCodes": [
+                "TALLY_FREQUENCY_CONFUSION",
+                "TALLY_COUNT_ERROR",
+                "FREQUENCY_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_COMPARE",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_FREQ_TABLE",
+              "misconceptionCodes": [
+                "FREQUENCY_TABLE_ERROR",
+                "FREQUENCY_CATEGORY_MISASSIGN_ERROR",
+                "FREQUENCY_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_ORGANISE",
+                "STR_C6DH_LITERACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_COMPARE_FREQ",
+              "misconceptionCodes": [
+                "FREQUENCY_VALUE_CONFUSION",
+                "MAX_MIN_MISIDENTIFY_ERROR",
+                "BAR_COMPARISON_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_COMPARE",
+                "STR_C6DH_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6DH_INTERPRET",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6DH_INTERPRET",
+          "skills": [
+            {
+              "skillCode": "SKL_C6DH_MAXMIN",
+              "misconceptionCodes": [
+                "MAX_MIN_MISIDENTIFY_ERROR",
+                "FREQUENCY_VALUE_CONFUSION",
+                "TABLE_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_COMPARE",
+                "STR_C6DH_LOGIC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_READ_TABLE",
+              "misconceptionCodes": [
+                "TABLE_READING_ERROR",
+                "FREQUENCY_READING_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_LITERACY",
+                "STR_C6DH_GRAPH_READ"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_INFER",
+              "misconceptionCodes": [
+                "UNSUPPORTED_DATA_CONCLUSION_ERROR",
+                "DATA_CONTEXT_IGNORED_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_LOGIC",
+                "STR_C6DH_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_EXPLAIN_DATA",
+              "misconceptionCodes": [
+                "DATA_REASONING_COMMUNICATION_ERROR",
+                "UNSUPPORTED_DATA_CONCLUSION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_COMM",
+                "STR_C6DH_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6DH_PICTO",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6DH_PICTO",
+          "skills": [
+            {
+              "skillCode": "SKL_C6DH_PICTO_READ",
+              "misconceptionCodes": [
+                "PICTOGRAPH_KEY_IGNORED_ERROR",
+                "PICTOGRAPH_HALF_SYMBOL_ERROR",
+                "PICTOGRAPH_SYMBOL_VALUE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_GRAPH_READ",
+                "STR_C6DH_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_PICTO_KEY",
+              "misconceptionCodes": [
+                "PICTOGRAPH_KEY_IGNORED_ERROR",
+                "PICTOGRAPH_SCALE_CHOICE_ERROR",
+                "SCALE_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_GRAPH_READ",
+                "STR_C6DH_LITERACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_PICTO_BUILD",
+              "misconceptionCodes": [
+                "PICTOGRAPH_SCALE_CHOICE_ERROR",
+                "PICTOGRAPH_HALF_SYMBOL_ERROR",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_REPRESENT",
+                "STR_C6DH_ORGANISE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6DH_BAR",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6DH_BAR",
+          "skills": [
+            {
+              "skillCode": "SKL_C6DH_BAR_READ",
+              "misconceptionCodes": [
+                "BAR_AXIS_READING_ERROR",
+                "BAR_SCALE_MISREAD_ERROR",
+                "GRAPH_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_GRAPH_READ",
+                "STR_C6DH_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_BAR_SCALE",
+              "misconceptionCodes": [
+                "BAR_SCALE_MISREAD_ERROR",
+                "SCALE_SELECTION_ERROR",
+                "BAR_AXIS_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_GRAPH_READ",
+                "STR_C6DH_LITERACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_BAR_BUILD",
+              "misconceptionCodes": [
+                "BAR_SPACING_ERROR",
+                "SCALE_SELECTION_ERROR",
+                "GRAPH_REPRESENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_REPRESENT",
+                "STR_C6DH_ORGANISE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6DH_BAR_COMPARE",
+              "misconceptionCodes": [
+                "BAR_COMPARISON_ERROR",
+                "BAR_HEIGHT_LABEL_CONFUSION",
+                "UNSUPPORTED_DATA_CONCLUSION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6DH_COMPARE",
+                "STR_C6DH_LOGIC"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Data Collection",
+    "Data Organisation",
+    "Frequency & Tally",
+    "Data Interpretation",
+    "Pictographs",
+    "Bar Graphs"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "DATA_AS_OPINION_ERROR",
+      "TALLY_FREQUENCY_CONFUSION",
+      "FREQUENCY_VALUE_CONFUSION",
+      "PICTOGRAPH_KEY_IGNORED_ERROR",
+      "BAR_SCALE_MISREAD_ERROR"
+    ],
+    "proceduralErrors": [
+      "TALLY_GROUPING_ERROR",
+      "TALLY_COUNT_ERROR",
+      "PICTOGRAPH_SCALE_CHOICE_ERROR",
+      "BAR_SPACING_ERROR",
+      "INCONSISTENT_DATA_ORGANISATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "UNSUPPORTED_DATA_CONCLUSION_ERROR",
+      "BAR_COMPARISON_ERROR",
+      "DATA_CONTEXT_IGNORED_ERROR",
+      "DATA_REASONING_COMMUNICATION_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Data",
+      "Data Collection",
+      "Data Organisation",
+      "Frequency",
+      "Tally Marks",
+      "Tables",
+      "Pictographs",
+      "Scale/Key",
+      "Bar Graphs",
+      "Data Interpretation"
+    ],
+    "reusableSkills": [
+      "Collect",
+      "Organise",
+      "Record",
+      "Count",
+      "Represent",
+      "Interpret",
+      "Compare",
+      "Construct",
+      "Infer",
+      "Communicate"
+    ],
+    "globalMisconceptionIds": [
+      "M_DH_001",
+      "M_DH_002",
+      "M_DH_003",
+      "M_DH_004",
+      "M_DH_005",
+      "M_DH_006",
+      "M_DH_007",
+      "M_DH_008",
+      "M_DH_009",
+      "M_DH_010",
+      "DH001",
+      "DH006",
+      "DH016",
+      "DH021"
+    ]
+  },
+  "misconceptionPolicy": "REUSED FREQUENCY_TABLE/READING/IDENTIFICATION, DATA_INTERPRETATION, GRAPH_INTERPRETATION, SCALE_SELECTION, GRAPH_REPRESENTATION, ARITHMETIC, MISSING_JUSTIFICATION, CONTEXT. NEW DH stack: DATA_AS_OPINION, INCOMPLETE_COLLECTION, INCONSISTENT_ORGANISATION, INCORRECT_CATEGORY, UNORDERED_CONCLUSION, TALLY_GROUPING/COUNT/FREQUENCY_CONFUSION, FREQUENCY_OMISSION/MISASSIGN, MAX_MIN_MISIDENTIFY, FREQUENCY_VALUE_CONFUSION, UNSUPPORTED_CONCLUSION, DATA_CONTEXT_IGNORED, TABLE_READING, PICTOGRAPH_KEY/HALF/SCALE/SYMBOL, BAR_AXIS/SCALE/SPACING/HEIGHT_LABEL/COMPARISON, DATA_REASONING_COMMUNICATION. Aliases DH001–DH025 and M_DH_001–010.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 4 Data Handling and Presentation — collection, tally/frequency, interpretation, pictographs, bar graphs (no averages/probability)."
+}

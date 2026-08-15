@@ -464,6 +464,8 @@
               "skillCode": "SKL_C12RF_COMP_SIMPLIFY",
               "misconceptionCodes": [
                 "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "INCORRECT_EXPONENT_RADICAL_SIMPLIFICATION",
+                "INCONSISTENT_VARIABLE_NOTATION_DIFF",
                 "WRONG_SUBSTITUTION",
                 "SIGN_ERROR",
                 "FUNCTION_COMPOSITION_ERROR"

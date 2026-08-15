@@ -411,56 +411,83 @@
     },
     "CLASS_9": {
       "grade": 9,
+      "curriculumSource": {
+        "board": "NCERT",
+        "bookLabel": "Ganita Manjari",
+        "academicYear": "2026-27",
+        "note": "Class 9 Maths follows Ganita Manjari 8-chapter book. chapterCode == book order (C9-CH01…C9-CH08)."
+      },
       "chapters": [
         {
-          "chapterCode": "C9-CH01-NUMBER-SYSTEMS",
-          "titleEn": "The World of Numbers",
-          "path": "chapters/CLASS_9/C9-CH01-NUMBER-SYSTEMS.json",
-          "status": "active"
-        },
-        {
-          "chapterCode": "C9-CH02-POLYNOMIALS",
-          "titleEn": "Polynomials",
-          "path": "chapters/CLASS_9/C9-CH02-POLYNOMIALS.json",
+          "chapterCode": "C9-CH01-COORDINATE-GEOM",
+          "titleEn": "Orienting Yourself: The Use of Coordinates",
+          "path": "chapters/CLASS_9/C9-CH01-COORDINATE-GEOM.json",
           "status": "active",
-          "ontologyCoverage": "partial",
-          "note": "Micros: linear-polynomials-intro + algebraic-identities."
+          "bookChapterNumber": 1
         },
         {
-          "chapterCode": "C9-CH03-COORDINATE-GEOM",
-          "titleEn": "Orienting Yourself – The Use of Coordinates",
-          "path": "chapters/CLASS_9/C9-CH03-COORDINATE-GEOM.json",
-          "status": "active"
+          "chapterCode": "C9-CH02-LINEAR-POLYNOMIALS",
+          "titleEn": "Introduction to Linear Polynomials",
+          "path": "chapters/CLASS_9/C9-CH02-LINEAR-POLYNOMIALS.json",
+          "status": "active",
+          "bookChapterNumber": 2
         },
         {
-          "chapterCode": "C9-CH09-CIRCLES",
+          "chapterCode": "C9-CH03-NUMBER-SYSTEMS",
+          "titleEn": "The World of Numbers",
+          "path": "chapters/CLASS_9/C9-CH03-NUMBER-SYSTEMS.json",
+          "status": "active",
+          "bookChapterNumber": 3
+        },
+        {
+          "chapterCode": "C9-CH04-ALG-IDENTITIES",
+          "titleEn": "Exploring Algebraic Identities",
+          "path": "chapters/CLASS_9/C9-CH04-ALG-IDENTITIES.json",
+          "status": "active",
+          "bookChapterNumber": 4
+        },
+        {
+          "chapterCode": "C9-CH05-CIRCLES",
           "titleEn": "I'm Up and Down, and Round and Round",
-          "path": "chapters/CLASS_9/C9-CH09-CIRCLES.json",
-          "status": "active"
+          "path": "chapters/CLASS_9/C9-CH05-CIRCLES.json",
+          "status": "active",
+          "bookChapterNumber": 5
         },
         {
-          "chapterCode": "C9-CH10-HERON",
+          "chapterCode": "C9-CH06-MEASURING-SPACE",
           "titleEn": "Measuring Space: Perimeter and Area",
-          "path": "chapters/CLASS_9/C9-CH10-HERON.json",
-          "status": "active"
+          "path": "chapters/CLASS_9/C9-CH06-MEASURING-SPACE.json",
+          "status": "active",
+          "bookChapterNumber": 6
         },
         {
-          "chapterCode": "C9-CH13-PROBABILITY",
-          "titleEn": "The Mathematics of Maybe",
-          "path": "chapters/CLASS_9/C9-CH13-PROBABILITY.json",
-          "status": "active"
+          "chapterCode": "C9-CH07-PROBABILITY",
+          "titleEn": "The Mathematics of Maybe: Introduction to Probability",
+          "path": "chapters/CLASS_9/C9-CH07-PROBABILITY.json",
+          "status": "active",
+          "bookChapterNumber": 7
         },
         {
-          "chapterCode": "C9-CH14-SEQUENCES",
-          "titleEn": "Predicting What Comes Next – Exploring Sequences and Progressions",
-          "path": "chapters/CLASS_9/C9-CH14-SEQUENCES.json",
-          "status": "active"
+          "chapterCode": "C9-CH08-SEQUENCES",
+          "titleEn": "Predicting What Comes Next: Exploring Sequences and Progressions",
+          "path": "chapters/CLASS_9/C9-CH08-SEQUENCES.json",
+          "status": "active",
+          "bookChapterNumber": 8
         }
       ],
       "deferredFromSources": [],
       "ontologyStatus": {
-        "csvChaptersComplete": false,
-        "note": "Class 9 in progress — Number Systems; Polynomials (partial); Coordinates; Circles; Measuring Space/Heron; Probability (CH13); Sequences (CH14). Remaining: Linear Equations in Two Variables; Euclid; Lines & Angles; Triangles; Quadrilaterals; Surface Areas & Volumes; Statistics; Polynomials remainder."
+        "curriculumBook": "Ganita Manjari",
+        "bookChapterCount": 8,
+        "ingestedOntologyChapters": 8,
+        "csvChaptersComplete": true,
+        "note": "Migrated 2026-08-11 to Ganita Manjari codes C9-CH01…C9-CH08. Linear Polynomials and Algebraic Identities are separate chapter codes.",
+        "lastAlignedAt": "2026-08-11",
+        "migration": {
+          "from": "classic/mixed C9-CH01/02/03/09/10/13/14",
+          "to": "Ganita Manjari C9-CH01…C9-CH08",
+          "split": "C9-CH02-POLYNOMIALS → C9-CH02-LINEAR-POLYNOMIALS + C9-CH04-ALG-IDENTITIES"
+        }
       }
     },
     "CLASS_6": {
@@ -473,15 +500,63 @@
           "status": "active"
         },
         {
+          "chapterCode": "C6-CH02-LINES-ANGLES",
+          "titleEn": "Lines and Angles",
+          "path": "chapters/CLASS_6/C6-CH02-LINES-ANGLES.json",
+          "status": "active"
+        },
+        {
           "chapterCode": "C6-CH03-NUMBER-PLAY",
           "titleEn": "Number Play",
           "path": "chapters/CLASS_6/C6-CH03-NUMBER-PLAY.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH04-DATA-HANDLING",
+          "titleEn": "Data Handling and Presentation",
+          "path": "chapters/CLASS_6/C6-CH04-DATA-HANDLING.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH05-PRIME-TIME",
+          "titleEn": "Prime Time",
+          "path": "chapters/CLASS_6/C6-CH05-PRIME-TIME.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH06-PERIMETER-AREA",
+          "titleEn": "Perimeter and Area",
+          "path": "chapters/CLASS_6/C6-CH06-PERIMETER-AREA.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH07-FRACTIONS",
+          "titleEn": "Fractions",
+          "path": "chapters/CLASS_6/C6-CH07-FRACTIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH08-PLAYING-CONSTRUCTIONS",
+          "titleEn": "Playing with Constructions",
+          "path": "chapters/CLASS_6/C6-CH08-PLAYING-CONSTRUCTIONS.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH09-SYMMETRY",
+          "titleEn": "Symmetry",
+          "path": "chapters/CLASS_6/C6-CH09-SYMMETRY.json",
+          "status": "active"
+        },
+        {
+          "chapterCode": "C6-CH10-OTHER-SIDE-ZERO",
+          "titleEn": "The Other Side of Zero",
+          "path": "chapters/CLASS_6/C6-CH10-OTHER-SIDE-ZERO.json",
           "status": "active"
         }
       ],
       "ontologyStatus": {
         "csvChaptersComplete": false,
-        "note": "Class 6 Ganita Prakash — Ch 1 Patterns + Ch 3 Number Play active. Ch 2 Lines and Angles slot reserved in ncert-chapters (ontology pending re-ingest after stash loss)."
+        "note": "Class 6 Ganita Prakash — Ch 1–10 active (full Ganita Prakash Grade 6 set through Integers)."
       }
     }
   },
@@ -503,6 +578,6 @@
     "postgresSchema": "consolidation/postgres/schema.sql",
     "neo4jScaffold": "consolidation/neo4j/curriculum-graph.cypher",
     "learningOutcomes": "explicit_LO_when_present_else_1to1_skill_synth",
-    "updatedAt": "2026-08-02"
+    "updatedAt": "2026-08-11"
   }
 }

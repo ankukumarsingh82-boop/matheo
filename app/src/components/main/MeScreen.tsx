@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, ClipboardList, Download, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { BarChart3, Brain, ClipboardList, Download, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -113,6 +113,18 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
                     </div>
                     <div className="app-shortcut-card__title">Pilot review</div>
                     <div className="app-shortcut-card__description">Monitor worksheets, OCR, and grading artifacts.</div>
+                  </button>
+                ) : null}
+
+                {me.data?.adminConsoleAccess ? (
+                  <button className="app-shortcut-card" onClick={() => navigate('/app/admin/cognitive')} type="button">
+                    <div className="app-shortcut-card__icon">
+                      <Brain size={18} />
+                    </div>
+                    <div className="app-shortcut-card__title">Cognitive explorer</div>
+                    <div className="app-shortcut-card__description">
+                      Inspect per-student mastery deltas, evidence, and chapter memory notes.
+                    </div>
                   </button>
                 ) : null}
               </div>

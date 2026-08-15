@@ -31,6 +31,13 @@ import {
   type CorrectorEvidenceBlock,
   type HomeworkMarkingWithEvidence,
 } from './homework-evidence.mapper';
+import {
+  OntologyEvidencePipelineService,
+  type PipelineQuestionInput,
+} from '../cognitive/ontology-evidence-pipeline.service';
+import { ConsolidationJobAService } from './consolidation/consolidation-job-a.service';
+import { ConsolidationJobBService } from './consolidation/consolidation-job-b.service';
+import { WorkingMemoryJobAService } from './working-memory/working-memory-job-a.service';
 
 type GradedQuestionItem = {
   questionNumber: string;
@@ -55,6 +62,10 @@ export class HomeworkCaptureService {
     private readonly orchestrator: LearningCaptureOrchestrator,
     private readonly conceptResolver: ConceptResolverService,
     private readonly events: EventEmitter2,
+    private readonly ontologyPipeline: OntologyEvidencePipelineService,
+    private readonly consolidationJobA: ConsolidationJobAService,
+    private readonly consolidationJobB: ConsolidationJobBService,
+    private readonly workingMemoryJobA: WorkingMemoryJobAService,
   ) {}
 
   async afterHomeworkGraded(input: {
@@ -110,6 +121,8 @@ export class HomeworkCaptureService {
         }),
       });
 
+      const ontologyQuestions: PipelineQuestionInput[] = [];
+
       for (const item of input.items) {
         const worksheetQuestion = input.questionByNumber.get(item.questionNumber);
         if (!worksheetQuestion) continue;
@@ -145,6 +158,21 @@ export class HomeworkCaptureService {
           excludeSubmissionId: input.submissionId,
         });
 
+        // Chapter-scoped prior errors (fixes error_repeated never flipping true across chapter).
+        const chapterPriorCodes = input.chapterLabel?.trim()
+          ? await this.consolidationJobA.loadChapterPriorErrorCodes({
+              userId: input.studentId,
+              chapterLabel: input.chapterLabel.trim(),
+              excludeSubmissionId: input.submissionId,
+            })
+          : [];
+        const priorErrorCodes = [
+          ...new Set([
+            ...prior.errorCodes.map((c) => String(c).toUpperCase()),
+            ...chapterPriorCodes,
+          ]),
+        ];
+
         const behavioral = deriveBehavioralFromSubmission({
           dueAt: submission?.assignment.dueAt ?? null,
           submittedAt: submission?.submittedAt ?? null,
@@ -153,7 +181,7 @@ export class HomeworkCaptureService {
           reopenedAfterReturn: submission?.reopenedAfterReturn ?? false,
           priorPerformanceRatio: prior.performanceRatio,
           currentPerformanceRatio: performanceRatio,
-          priorErrorCodes: prior.errorCodes,
+          priorErrorCodes,
           currentErrorCodes: errorCodes,
         });
 
@@ -253,6 +281,8 @@ export class HomeworkCaptureService {
         await this.prisma.studentEvidenceObservation.deleteMany({
           where: { attemptId: attempt.id },
         });
+        let seoIds: string[] = [];
+        let seoSummary = '';
         if (observationRows.length) {
           await this.prisma.studentEvidenceObservation.createMany({
             data: observationRows.map((row) => ({
@@ -260,7 +290,6 @@ export class HomeworkCaptureService {
               attemptId: attempt.id,
               submissionId: input.submissionId,
               worksheetQuestionId: worksheetQuestion.id,
-              conceptId: conceptIds[0] ?? null,
               family: row.family,
               dimension: row.dimension,
               value: row.value,
@@ -275,7 +304,52 @@ export class HomeworkCaptureService {
               promptVersion: EVIDENCE_PROMPT_VERSION,
             })),
           });
+          const seoRows = await this.prisma.studentEvidenceObservation.findMany({
+            where: { attemptId: attempt.id },
+            select: {
+              id: true,
+              family: true,
+              dimension: true,
+              value: true,
+              confidence: true,
+            },
+          });
+          // Quality gate: drop very low-confidence / unknown dims from ontology tagging input
+          const usable = seoRows.filter(
+            (r) =>
+              r.confidence >= 0.35 &&
+              r.value.toLowerCase() !== 'unknown' &&
+              r.dimension !== 'skill',
+          );
+          seoIds = usable.map((r) => r.id);
+          seoSummary = usable
+            .slice(0, 24)
+            .map((r) => `${r.family}.${r.dimension}=${r.value}`)
+            .join('; ');
         }
+
+        ontologyQuestions.push({
+          questionNumber: item.questionNumber,
+          worksheetQuestionId: worksheetQuestion.id,
+          prompt: worksheetQuestion.prompt,
+          attemptId: attempt.id,
+          performanceRatio,
+          errorCodes: errorCodes.map(String),
+          studentWork: item.extracted.studentWork ?? item.extracted.studentAnswer ?? null,
+          markingSummary: [
+            item.marking.markingRationale,
+            item.marking.overallFeedback,
+            item.marking.improvementFocus,
+            ...(item.marking.conceptualWeaknesses ?? []).map(
+              (w) => `${w.area ?? ''}: ${w.description ?? ''}`,
+            ),
+          ]
+            .filter(Boolean)
+            .join(' | ')
+            .slice(0, 1500),
+          seoIds,
+          seoSummary,
+        });
 
         if (!isCorrect && errorCodes.length) {
           await this.prisma.wrongNote.upsert({
@@ -430,8 +504,190 @@ export class HomeworkCaptureService {
       }
 
       await this.linkAnswerCopiesToQuestions(input.submissionId, input.items, input.answerCopies ?? []);
+
+      const gradeNum =
+        typeof input.classLevel === 'number'
+          ? input.classLevel
+          : input.gradeLevel
+            ? Number(String(input.gradeLevel).replace(/\D/g, '')) || null
+            : null;
+
+      let questionChapters: Array<{
+        attemptId: string;
+        questionNumber: string;
+        chapterCode: string | null;
+        chapterTitle: string | null;
+        resolveStatus: string;
+      }> = [];
+
+      if (ontologyQuestions.length) {
+        try {
+          const result = await this.ontologyPipeline.processHomeworkSubmission({
+            userId: input.studentId,
+            submissionId: input.submissionId,
+            chapterLabel: input.chapterLabel,
+            grade: gradeNum,
+            ncertClass: gradeNum != null ? `CLASS_${gradeNum}` : null,
+            questions: ontologyQuestions,
+          });
+          questionChapters = result.questionChapters;
+          this.logger.log(
+            `Ontology profile update for ${input.submissionId}: processed=${result.processed} applied=${result.applied} reviews=${result.reviews} chapters=${result.questionChapters.filter((c) => c.chapterCode).length}`,
+          );
+
+          await this.backfillQuestionChapterMetadata(result.questionChapters);
+        } catch (ontErr) {
+          this.logger.error(
+            `Ontology pipeline failed for ${input.submissionId}: ${(ontErr as Error).message}`,
+          );
+        }
+      }
+
+      // Frequency Job A (internal signals) per chapter, Job B if due, then Working Memory update.
+      // Tier 2 prose notes are no longer treated as memory (generation removed).
+      if (ontologyQuestions.length && questionChapters.length) {
+        try {
+          const byChapter = new Map<
+            string,
+            {
+              chapterTitle: string | null;
+              attempts: Array<{
+                attemptId: string;
+                errorCodes: string[];
+                questionNumber: string;
+              }>;
+            }
+          >();
+          const qByAttempt = new Map(ontologyQuestions.map((q) => [q.attemptId, q]));
+          for (const ch of questionChapters) {
+            if (!ch.chapterCode || ch.resolveStatus !== 'ok') continue;
+            const q = qByAttempt.get(ch.attemptId);
+            if (!q) continue;
+            const bucket = byChapter.get(ch.chapterCode) ?? {
+              chapterTitle: ch.chapterTitle,
+              attempts: [],
+            };
+            bucket.attempts.push({
+              attemptId: q.attemptId,
+              errorCodes: q.errorCodes,
+              questionNumber: q.questionNumber,
+            });
+            byChapter.set(ch.chapterCode, bucket);
+          }
+
+          for (const [chapterCode, bucket] of byChapter) {
+            const jobA = await this.consolidationJobA.processSubmission({
+              userId: input.studentId,
+              submissionId: input.submissionId,
+              chapterCode,
+              chapterLabel: bucket.chapterTitle,
+              grade: gradeNum,
+              attempts: bucket.attempts,
+            });
+            this.logger.log(
+              `Consolidation Job A for ${input.submissionId}: chapter=${chapterCode} patterns=${jobA.patternsUpserted} cursor=${jobA.episodesSinceLastScan} jobB=${jobA.shouldRunJobB}`,
+            );
+            if (jobA.shouldRunJobB) {
+              const jobB = await this.consolidationJobB.scanStudentChapter({
+                userId: input.studentId,
+                chapterCode,
+                chapterLabel: bucket.chapterTitle,
+              });
+              this.logger.log(
+                `Consolidation Job B for ${input.submissionId}: chapter=${chapterCode} upserts=${jobB.patternsUpserted} changed=${jobB.patternsChanged}`,
+              );
+            }
+          }
+
+          const wm = await this.workingMemoryJobA.processSubmission({
+            userId: input.studentId,
+            submissionId: input.submissionId,
+            chapters: [...byChapter.entries()].map(([chapterCode, bucket]) => ({
+              chapterCode,
+              chapterTitle: bucket.chapterTitle,
+              attemptIds: bucket.attempts.map((a) => a.attemptId),
+            })),
+          });
+          this.logger.log(
+            `Working Memory for ${input.submissionId}: updated=${wm.updated} items=${wm.itemCount}`,
+          );
+        } catch (consErr) {
+          this.logger.error(
+            `Consolidation / Working Memory failed for ${input.submissionId}: ${(consErr as Error).message}`,
+          );
+        }
+      }
     } catch (err) {
       this.logger.error(`Homework capture failed for ${input.submissionId}: ${(err as Error).message}`);
+    }
+  }
+
+  /**
+   * Pipeline resolves chapter per question after SEO rows exist — rewrite
+   * metadata.chapter / metadata.chapter_code so Job A/B chapter lookups work.
+   */
+  private async backfillQuestionChapterMetadata(
+    questionChapters: Array<{
+      attemptId: string;
+      chapterCode: string | null;
+      chapterTitle: string | null;
+    }>,
+  ) {
+    for (const ch of questionChapters) {
+      if (!ch.chapterCode) continue;
+      const title = ch.chapterTitle?.trim() || ch.chapterCode;
+      await this.prisma.studentEvidenceObservation.updateMany({
+        where: {
+          attemptId: ch.attemptId,
+          family: 'metadata',
+          dimension: 'chapter',
+        },
+        data: {
+          value: title,
+          confidence: 0.9,
+        },
+      });
+
+      const existingCode = await this.prisma.studentEvidenceObservation.findFirst({
+        where: {
+          attemptId: ch.attemptId,
+          family: 'metadata',
+          dimension: 'chapter_code',
+        },
+        select: { id: true, userId: true, submissionId: true, worksheetQuestionId: true },
+      });
+      if (existingCode) {
+        await this.prisma.studentEvidenceObservation.update({
+          where: { id: existingCode.id },
+          data: { value: ch.chapterCode, confidence: 0.95 },
+        });
+      } else {
+        const seed = await this.prisma.studentEvidenceObservation.findFirst({
+          where: { attemptId: ch.attemptId },
+          select: {
+            userId: true,
+            submissionId: true,
+            worksheetQuestionId: true,
+            modelVersion: true,
+          },
+        });
+        if (!seed) continue;
+        await this.prisma.studentEvidenceObservation.create({
+          data: {
+            userId: seed.userId,
+            attemptId: ch.attemptId,
+            submissionId: seed.submissionId,
+            worksheetQuestionId: seed.worksheetQuestionId,
+            family: 'metadata',
+            dimension: 'chapter_code',
+            value: ch.chapterCode,
+            confidence: 0.95,
+            schemaVersion: MEMORY_SCHEMA_VERSIONS.studentEvidenceObservation,
+            modelVersion: seed.modelVersion,
+            promptVersion: EVIDENCE_PROMPT_VERSION,
+          },
+        });
+      }
     }
   }
 

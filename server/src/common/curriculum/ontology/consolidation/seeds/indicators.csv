@@ -315,18 +315,18 @@ I0313,IND_C8DIST_SYMBOL,Symbolic accuracy,"Correctness in manipulating variables
 I0314,IND_C8DIST_PATTERN,Pattern recognition,Recognizes when an algebraic identity is applicable.,Identity match,true,active
 I0315,IND_C8DIST_REASON,Algebraic reasoning,Justifies transformations and chooses appropriate methods.,Why|Strategy,true,active
 I0316,IND_C8DIST_VERIFY,Verification habit,"Verifies equivalence using expansion, simplification, or substitution.",Expand both sides|Substitute,true,active
-I0317,IND_C9CG_SYSTEM,Coordinate system understanding,"Understands the Cartesian plane, axes, and the origin.",Origin|Axes,true,active
-I0318,IND_C9CG_FLUENCY,Coordinate fluency,"Accuracy in reading, writing, and plotting ordered pairs.",Plot|Read,true,active
-I0319,IND_C9CG_SPATIAL,Spatial reasoning,"Visualizes point locations, quadrants, and geometric relationships.",Quadrants|Shapes,true,active
-I0320,IND_C9CG_INTERP,Coordinate interpretation,Interprets coordinate descriptions and contextual information.,Abscissa|Descriptions,true,active
-I0321,IND_C9CG_REASON,Coordinate geometry reasoning,"Reasoning in distance, shapes, and coordinate-based problem solving.",Distance|Figures,true,active
-I0322,IND_C9CG_VERIFY,Verification habit,"Consistently verifies plotted points, distances, and geometric conclusions.",Check plot|Check distance,true,active
-I0323,IND_C9POLY_STRUCT,Polynomial structure understanding,"Understands variables, coefficients, constants, and linear form.",ax+b|Terms,true,active
-I0324,IND_C9POLY_DEGREE,Degree identification fluency,"Correctly determines degree, especially degree 1 for linear polynomials.",Degree 1,true,active
-I0325,IND_C9POLY_EVAL,Polynomial evaluation accuracy,Substitutes values into p(x) accurately.,p(a),true,active
-I0326,IND_C9POLY_ZERO,Zero identification accuracy,Finds and recognizes zeros of linear polynomials.,Find zero|Is −1 a zero?,true,active
-I0327,IND_C9POLY_REASON,Algebraic reasoning,"Connects evaluation, p(x)=0, and equation solving with justification.",Why zero,true,active
-I0328,IND_C9POLY_VERIFY,Verification habit,Substitutes back to confirm a candidate zero.,Check p(α),true,active
+I0317,IND_C9CG_SYSTEM,Reference-system competency,"Treats the plane as a reference framework, not only a plotting canvas.",explains origin/axes purpose|relative position language,false,active
+I0318,IND_C9CG_FLUENCY,Plotting fluency,Reads and plots ordered pairs accurately.,"correct (x,y) order|accurate grid placement",false,active
+I0319,IND_C9CG_SPATIAL,Spatial / quadrant competency,Uses signs and zeros for quadrants and axis points.,quadrant from signs|on-axis classification,false,active
+I0320,IND_C9CG_INTERP,Context & inquiry competency,Interprets maps/grids and follows the chapter inquiry cycle.,map/grid context|generalizes from examples,false,active
+I0321,IND_C9CG_REASON,Geometric relationship competency,"Justifies distance, alignment, shapes, and soft collinearity/symmetry.",|x|/|y| distance|polygon from points|alignment justification,false,active
+I0322,IND_C9CG_VERIFY,Verification habit,Checks placements and coordinate claims.,re-reads plot|checks after movement,false,active
+I0323,IND_C9POLY_STRUCT,Polynomial structure understanding,Identifies parts and uses degree to justify linearity.,names ax+b parts|explains degree 1,false,active
+I0324,IND_C9POLY_DEGREE,Degree / linearity fluency,Does not treat “has an x” as sufficient for linearity.,rejects x²+…|cites highest power,false,active
+I0325,IND_C9POLY_EVAL,Polynomial evaluation accuracy,Substitutes correctly.,correct p(a),false,active
+I0326,IND_C9POLY_ZERO,Zero identification accuracy,Finds and verifies zeros.,solves ax+b=0|substitutes back,false,active
+I0327,IND_C9POLY_REASON,Algebraic reasoning,Justifies constructions and linearity claims.,explains fit to context,false,active
+I0328,IND_C9POLY_VERIFY,Verification habit,Checks expressions and zeros against tables/graphs/context.,checks a table row|verifies zero,false,active
 I0329,IND_C9NS_CLASS,Classification competency,Identify numerical categories across mixed examples.,Rational/irrational|Real,true,active
 I0330,IND_C9NS_REPR,Representation competency,Convert and represent numbers in multiple forms.,Fraction↔decimal|Number line,true,active
 I0331,IND_C9NS_COMP,Computational competency,Execute arithmetic and simplification correctly.,Ops|Simplify,true,active
@@ -375,3 +375,128 @@ I0373,IND_C6PLAY_REP,Representation & digit mastery,"Uses number line, place val
 I0374,IND_C6PLAY_ALG,Algorithmic play mastery,"Runs palindrome, reverse-add, Kaprekar, Collatz processes.",Iterate|Converge,true,active
 I0375,IND_C6PLAY_FLEX,Mental / cyclic / estimation mastery,"Handles cycles, mental strategies, estimation, op patterns.",Cycle|Estimate,true,active
 I0376,IND_C6PLAY_INV,Investigation & generalization,Forms conjectures; verifies; communicates findings.,Conjecture|Not a proof,true,active
+I0377,IND_C6LA_SEGMENTS,Segment & incidence fluency,Correctly names segments and incidence of points.,Names segment|Point on segment,false,deprecated
+I0378,IND_C6LA_PROTRACTOR,Protractor fluency,Aligns and reads a protractor to a sensible degree measure.,Protractor alignment|Degree reading,false,deprecated
+I0379,IND_C6LA_CLOCK,Clock-angle fluency,Finds angles on a clock without linear-clock mistakes.,Clock angle|Turn to degrees,false,deprecated
+I0380,IND_C6LA_DIAGRAM,Diagram reading (lines & angles),Reads Class 6 line/angle diagrams accurately.,Diagram labels|Angle vertex,false,deprecated
+I0381,IND_C6LA_EMERGING,Lines & Angles — Emerging,Identifies familiar diagrams but relies on appearance; notation errors.,Appearance-based|Notation slips,false,active
+I0382,IND_C6LA_DEVELOPING,Lines & Angles — Developing,Identifies objects and compares simple angles with occasional conceptual errors.,Partial justification,false,active
+I0383,IND_C6LA_PROFICIENT,Lines & Angles — Proficient,Explains angles as rotations; compares/classifies accurately; justifies reasoning.,Turn-based comparison,false,active
+I0384,IND_C6LA_ADVANCED,Lines & Angles — Advanced,Mentally rotates figures; finds bisectors/invariants; transfers to unfamiliar diagrams.,Mental rotation|Transfer,false,active
+I0385,IND_C6PLAY_CONCEPT,Conceptual Understanding,"Interprets relationships, digits, and representations correctly.",Relationships|Digits,false,active
+I0386,IND_C6PLAY_PATTERN_DISC,Pattern Discovery Ability,Finds and extends numerical patterns.,Pattern|Generalise,false,active
+I0387,IND_C6PLAY_COMPUTE,Computational Accuracy,Digit algorithms and mental calc accuracy.,Digit sum|Kaprekar,false,active
+I0388,IND_C6PLAY_LOGIC,Logical Reasoning,Justifies arrangements and constraints.,Justify|Constraints,false,active
+I0389,IND_C6PLAY_INVEST,Investigation Skills,Explores conjectures and tests examples.,Collatz|Conjecture,false,active
+I0390,IND_C6PLAY_COMM,Mathematical Communication,Explains findings and evidence limits.,Explain,false,active
+I0391,IND_C6DH_COLLECT,Accuracy of data collection,"Collects complete, relevant observations.",Collection completeness,false,active
+I0392,IND_C6DH_COUNT,Frequency counting accuracy,Tallies and frequencies are accurate.,Tally|Frequency,false,active
+I0393,IND_C6DH_TABLE,Table interpretation,Reads organised tables correctly.,Table reading,false,active
+I0394,IND_C6DH_GRAPH,Graph reading ability,Interprets pictographs and bar graphs with scale/key.,Pictograph|Bar graph,false,active
+I0395,IND_C6DH_REPRESENT,Representation accuracy,Constructs graphs with suitable scale and spacing.,Construction,false,active
+I0396,IND_C6DH_REASON,Reasoning from data,Justifies conclusions using data evidence.,Inference,false,active
+I0397,IND_C6PT_MULTIPLES,Multiples identification accuracy,Accuracy listing multiples and common multiples.,,false,active
+I0398,IND_C6PT_FACTORS,Factor generation accuracy,Accuracy generating factors and common factors.,,false,active
+I0399,IND_C6PT_PRIME,Prime classification ability,Ability to classify primes/composites and use the sieve.,,false,active
+I0400,IND_C6PT_FACTORISE,Prime factorisation correctness,Correctness of prime factorisations and factor trees.,,false,active
+I0401,IND_C6PT_HCFLCM,HCF/LCM problem-solving accuracy,Accuracy computing and applying HCF and LCM.,,false,active
+I0402,IND_C6PT_REASON,Mathematical reasoning quality,Quality of justification in factor/multiple/prime arguments.,,false,active
+I0403,IND_C6PA_SELECT,Correct selection of perimeter vs area,Chooses perimeter or area appropriately for the question.,,false,active
+I0404,IND_C6PA_FORMULA,Accuracy of formula application,Applies perimeter/area formulas correctly.,,false,active
+I0405,IND_C6PA_UNITS,Unit consistency,Uses consistent linear vs square units.,,false,active
+I0406,IND_C6PA_COMPOSITE,Composite figure reasoning,Handles composite boundaries and areas correctly.,,false,active
+I0407,IND_C6PA_GRID,Grid estimation accuracy,Estimates area on grids including partial squares.,,false,active
+I0408,IND_C6PA_TRIANGLE,Triangle decomposition reasoning,Uses half-rectangle and decomposition reasoning for triangles.,,false,active
+I0409,IND_C6FR_WHOLE,Identifies the reference whole,Correctly names the whole being partitioned.,,false,active
+I0410,IND_C6FR_EQUAL,Recognizes equal partitions,Requires equal parts when forming fractions.,,false,active
+I0411,IND_C6FR_ND,Interprets numerator and denominator,Uses numerator as count and denominator as unit size.,,false,active
+I0412,IND_C6FR_LINE,Places fractions on number line,Marks fractions with equal intervals accurately.,,false,active
+I0413,IND_C6FR_CONVERT,Converts mixed and improper fractions,Converts between mixed and improper forms correctly.,,false,active
+I0414,IND_C6FR_EQUIV,Detects equivalent fractions,Recognizes and generates equivalent fractions.,,false,active
+I0415,IND_C6FR_SIZE,Explains fraction size conceptually,Explains relative size without relying only on digit size.,,false,active
+I0416,IND_C6PC_COMPASS,Fixed-radius compass use,Keeps compass opening fixed and identifies centre/radius.,,false,active
+I0417,IND_C6PC_SEQUENCE,Construction sequence accuracy,Follows a logical construction sequence and verifies.,,false,active
+I0418,IND_C6PC_PROPS,Property-based figure identification,Uses equal sides/right angles rather than appearance.,,false,active
+I0419,IND_C6PC_ROTATION,Rotation invariance understanding,Recognizes orientation does not change the figure.,,false,active
+I0420,IND_C6PC_BUILD,Square/rectangle construction accuracy,Constructs squares/rectangles with correct properties.,,false,active
+I0421,IND_C6PC_EXPLORE,Investigation quality,"Predicts, measures, compares, and generalizes in explorations.",,false,active
+I0422,IND_C6PC_COMPOSITE,Composite construction planning,Plans and builds nested/partitioned figures.,,false,active
+I0423,IND_C6PC_DIAGONAL,Diagonal measurement accuracy,Measures and compares diagonals correctly.,,false,active
+I0424,IND_C6SY_RECOGNIZE,Symmetric vs asymmetric recognition,Correctly distinguishes symmetric and asymmetric figures.,,false,active
+I0425,IND_C6SY_LINE,Line-of-symmetry accuracy,Identifies valid fold/mirror lines with exact overlap.,,false,active
+I0426,IND_C6SY_REFLECT,Reflection mapping accuracy,Maps corresponding points and images correctly.,,false,active
+I0427,IND_C6SY_COUNT,Symmetry-line counting accuracy,Counts lines of symmetry correctly for common figures.,,false,active
+I0428,IND_C6SY_SHAPE,Shape-dependent symmetry reasoning,Compares square/rectangle (and similar) symmetry structures.,,false,active
+I0429,IND_C6SY_CONSTRUCT,Symmetric construction quality,Produces genuinely symmetric fold/cut/punch designs.,,false,active
+I0430,IND_C6SY_COMPLETE,Grid completion accuracy,Completes missing halves correctly and verifies.,,false,active
+I0431,IND_C6SY_ROTATE,Rotational symmetry analysis,"Finds centre, angle, and order of rotational symmetry.",,false,active
+I0432,IND_C6INT_REF,Reference-point understanding,"Treats zero as neutral reference, not +/−.",,false,active
+I0433,IND_C6INT_SIGN,Signed interpretation accuracy,Uses +/− for position/movement correctly.,,false,active
+I0434,IND_C6INT_MOVE,Position–movement modelling,Applies start + movement = target reliably.,,false,active
+I0435,IND_C6INT_ADD,Integer addition accuracy,Adds via combined/net directed movements.,,false,active
+I0436,IND_C6INT_SUB,Integer subtraction accuracy,Finds missing movement as target − start.,,false,active
+I0437,IND_C6INT_COMPARE,Integer comparison accuracy,"Orders by position, not digit size.",,false,active
+I0438,IND_C6INT_LINE,Number-line representation accuracy,Places and walks integers correctly on the line.,,false,active
+I0439,IND_C6INT_CONVERT,Operation-conversion reasoning,Converts subtraction/negatives via movement meaning.,,false,active
+I0440,IND_C9CG_TRANSLATE,Representation translation,"Moves among real-world, verbal, grid, pair, and geometric forms.",verbal↔pair|grid↔pair|pair→geometry,false,active
+I0441,IND_C9CG_PATTERN,Pattern & movement competency,"Sees alignments, predicts moves, uses invariants.",same x/y|Δx/Δy|unchanged coordinate,false,active
+I0442,IND_C9POLY_VARROLE,Variable-role flexibility,Matches variable meaning to the task.,unknown vs changing quantity,false,active
+I0443,IND_C9POLY_RELATION,Relationship / functional thinking,Uses input–output and constant-rate language.,predicts output|equal steps,false,active
+I0444,IND_C9POLY_PATTERN,Pattern generalisation,Moves observe→predict→generalise→expression.,constant difference|explicit rule,false,active
+I0445,IND_C9POLY_REPR,Representation translation,Translates among situation/table/expression/graph.,table→expr|expr→graph,false,active
+I0446,IND_C9POLY_GRAPH,Informal graph interpretation,Reads and compares linear graphs without formal slope.,reads a point|compares steepness informally,false,active
+I0447,IND_C9NS_REAL,Real-system competency,Unifies Q and irrationals; uses completeness/density language.,every real is Q or irrational|unique point on line,false,active
+I0448,IND_C9NS_TRANSLATE,Representation translation,Converts among fraction/decimal/radical/line forms.,frac↔dec|radical on line|equivalence,false,active
+I0449,IND_C9NS_NLINE,Number-line model competency,Uses line beyond mere plotting.,order|magnitude|density sketch,false,active
+I0450,IND_C9NS_APPROX,Approximation competency,Bounds/estimates with verification; exact ≠ approx.,perfect-square bounds|checks by squaring,false,active
+I0451,IND_C9NS_DEC_REASON,Decimal-behaviour competency,Classifies from decimal expansion type.,terminating|recurring|non-recurring,false,active
+I0452,IND_C9POLY_ID_UNIVERSAL,Universal-equality competency,Distinguishes identities from equations; explains always-true.,all values language|contrast with solve-for-x,false,active
+I0453,IND_C9POLY_GEOM,Geometric identity competency,Uses area models as a primary representation of identities.,diagram→expression|area conservation,false,active
+I0454,IND_C9POLY_VISUAL_PROOF,Visual-proof competency,"Justifies identities geometrically, not only by expansion.",rearrangement argument|equal area,false,active
+I0455,IND_C9POLY_DECOMPOSE,Structure-decomposition competency,Finds identity patterns inside larger expressions.,groups terms|spots a²±2ab+b²,false,active
+I0456,IND_C9POLY_BIDIR,Bidirectional identity competency,Expands and factors via the same identity family.,reverse recognition|round-trip verify,false,active
+I0457,IND_C9CG_MEASURE,Distance-measurement competency,Sets up Δx/Δy right triangles and computes distances correctly.,Δx Δy|√(Δx²+Δy²)|verifies length,false,active
+I0458,IND_C9CG_TRANSFORM,Reflection competency,Reflects across axes with correct sign changes.,"(x,y)→(x,−y)|distance preserved",false,active
+I0459,IND_C9CG_SCALE,Scale competency,Uses consistent scale when plotting/interpreting.,equal unit spacing|map scale,false,active
+I0460,IND_C9POLY_CLASSIFY,Degree-classification competency,Classifies polys by degree; uses ax+b standard form for linear.,names degree|rejects x² as linear,false,active
+I0461,IND_C9POLY_NTH,nth-term competency,Forms and uses linear nth-term rules.,writes an+b|finds 10th term,false,active
+I0462,IND_C9POLY_GROWTH,Growth/decay modelling competency,Models equal-step increase/decrease over intervals.,+rate vs −rate|time context,false,active
+I0463,IND_C9POLY_YAXB,y=ax+b competency,Writes/interprets two-variable linear relationships.,states a and b meanings,false,active
+I0464,IND_C9POLY_EQ,Linear-equation competency,Forms and solves p(x)=k / ax+b=c.,sets up equation|verifies,false,active
+I0465,IND_C9POLY_STRAIGHT,Straight-line graph competency,Plots linear rules as straight lines and verifies points.,table→plot|point on line check,false,active
+I0466,IND_C9NS_HISTORY,Historical understanding,Explains counting origins and place-value numeration evolution.,one-to-one correspondence|place value / Indian numerals,false,active
+I0467,IND_C9NS_ZERO,Zero competency,"Treats Śhūnya as placeholder, number, and identity.",additive identity|arithmetic with zero,false,active
+I0468,IND_C9NS_INTEGER,Integer competency,Classifies and operates on integers with sign rules.,additive inverse|signed arithmetic,false,active
+I0469,IND_C9NS_PROPERTIES,Property competency,"Checks closure, identity, inverse, and related properties.",identity element|inverse element|closure on ℚ,false,active
+I0470,IND_C9NS_ABS,Absolute-value competency,Uses absolute value as distance from zero / between numbers.,|x| = distance from 0||a−b|,false,active
+I0471,IND_C9POLY_ID_PATTERN_DISC,Pattern→identity competency,Generalises numerical patterns into identity conjectures and checks them.,consecutive squares|algebraic conjecture,false,active
+I0472,IND_C9POLY_TILES,Algebra-tile competency,Models multiplication/factorisation with algebra tiles.,x²/x/unit tiles|rectangle formation,false,active
+I0473,IND_C9POLY_SPLIT,Split-middle-term competency,Factors quadratics via sum-product splitting.,p+q = b|pq = c|linear factors,false,active
+I0474,IND_C9POLY_COMPARE_ID,Identity comparison competency,Uses 2ab and sign analysis to compare related square expressions.,(a+b)² vs a²+b²|sign of ab,false,active
+I0475,IND_C9POLY_SIMPLIFY,Simplify-to-ax+b competency,Student simplifies linear expressions toward standard form.,,false,active
+I0476,IND_C9POLY_NOTATION,Algebraic notation competency,Student uses and interprets algebraic notation correctly.,,false,active
+I0477,IND_C9POLY_WORD_EQ,Word-to-equation competency,Student translates modelling word problems into p(x)=k.,,false,active
+I0478,IND_C9NS_NAT_WHOLE,Natural/whole classification competency,Student distinguishes natural and whole numbers consistently.,,false,active
+I0479,IND_C9NS_NLINE_DIR,Number-line orientation competency,Student uses origin and directions correctly on the number line.,,false,active
+I0480,IND_C9POLY_COEF_MATCH,Coefficient matching competency,Student matches a+b and ab to quadratic coefficients correctly.,,false,active
+I0481,IND_C9CIRC_LOCUS,Locus definition competency,Locus definition competency,,false,active
+I0482,IND_C9CIRC_SYMM,Circle symmetry competency,Circle symmetry competency,,false,active
+I0483,IND_C9CIRC_CONSTRUCT,Circumcircle construction competency,Circumcircle construction competency,,false,active
+I0484,IND_C9CIRC_THEOREM,Chord theorem competency,Chord theorem competency,,false,active
+I0485,IND_C9CIRC_PROOF,Circle proof competency,Circle proof competency,,false,active
+I0486,IND_C9HERON_PI,π competency,π competency,,false,active
+I0487,IND_C9HERON_ARC,Arc-length competency,Arc-length competency,,false,active
+I0488,IND_C9HERON_DERIVE,Area-derivation competency,Area-derivation competency,,false,active
+I0489,IND_C9HERON_CYCLIC,Heron/Brahmagupta competency,Heron/Brahmagupta competency,,false,active
+I0490,IND_C9HERON_SEGMENT,Segment/sector competency,Segment/sector competency,,false,active
+I0491,IND_C9PROB_FAIR,Fairness / equal-likelihood competency,Fairness / equal-likelihood competency,,false,active
+I0492,IND_C9PROB_LLN,Law of large numbers competency,Law of large numbers competency,,false,active
+I0493,IND_C9PROB_STAT,Sampling competency,Sampling competency,,false,active
+I0494,IND_C9PROB_TREE,Tree-diagram competency,Tree-diagram competency,,false,active
+I0495,IND_C9PROB_REPLACE,Replacement competency,Replacement competency,,false,active
+I0496,IND_C9SEQ_NOTATION,Sequence notation competency,Sequence notation competency,,false,active
+I0497,IND_C9SEQ_MEMBER,Membership / find-n competency,Membership / find-n competency,,false,active
+I0498,IND_C9SEQ_LINEAR_AP,AP-as-linear competency,AP-as-linear competency,,false,active
+I0499,IND_C9SEQ_NAT_TRI,Natural sum / triangular competency,Natural sum / triangular competency,,false,active
+I0500,IND_C9SEQ_GP_GROWTH,GP growth/decay competency,GP growth/decay competency,,false,active
+I0501,IND_C9SEQ_FRACTAL,Fractal/bounce modelling competency,Fractal/bounce modelling competency,,false,active

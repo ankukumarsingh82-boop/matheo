@@ -1,0 +1,492 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH05-PRIME-TIME",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "Prime Time",
+  "titleShort": "Prime Time",
+  "bigIdeaEn": "Multiples, factors, primes, co-primes, and prime factorisation build toward HCF and LCM — explored through games like Idli–Vada, Jump Jackpot, and the Sieve of Eratosthenes.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 60,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 5: Prime Time"
+    ],
+    "emphasis": [
+      "Idli–Vada Game and common multiples",
+      "Jump Jackpot and factors",
+      "Prime, composite, and 1",
+      "Sieve of Eratosthenes",
+      "Co-prime numbers",
+      "Prime factorisation and factor trees",
+      "HCF and LCM applications"
+    ]
+  },
+  "learningObjectives": [
+    "Generate multiples and identify common multiples, including the first common multiple.",
+    "Find factors and common factors; verify divisibility with reasons.",
+    "Classify primes and composites; explain why 1 is neither; apply the sieve.",
+    "Decide whether two numbers are co-prime and justify using common factors.",
+    "Perform prime factorisation with factor trees and recognise uniqueness.",
+    "Compute and apply HCF and LCM in numerical and real-life contexts."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PLAY_REL",
+    "CON_C6PLAY_REP",
+    "CON_C6DH_INTERPRET"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH03-NUMBER-PLAY",
+    "C6-CH04-DATA-HANDLING"
+  ],
+  "prerequisiteNotes": "Production concise ontology grounded only in Ganita Prakash Grade 6 Ch 5 Prime Time. Six cognitive pillars: Multiples 15%, Factors 20%, Prime/Composite 20%, Co-prime 15%, Prime Factorisation 20%, HCF/LCM 10%. Soft prior: Number Play + Data Handling. Reused FACTOR_MULTIPLE_CONFUSION, FACTOR_LISTING_ERROR, PRIME_IDENTIFICATION_ERROR, PRIME_FACTORIZATION_ERROR, FACTOR_TREE_ERROR, MISSING_FACTOR, HCF/LCM selection errors, ARITHMETIC_ERROR. Minted PT001–PT030 / M_PT_* stacks. Distinct from C10 Real Numbers Euclid/HCF–LCM relation depth and C8 Number Play.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6PT_MULTIPLES", "weight": 0.15 },
+      { "conceptCode": "CON_C6PT_FACTORS", "weight": 0.2 },
+      { "conceptCode": "CON_C6PT_PRIME", "weight": 0.2 },
+      { "conceptCode": "CON_C6PT_COPRIME", "weight": 0.15 },
+      { "conceptCode": "CON_C6PT_FACTORISE", "weight": 0.2 },
+      { "conceptCode": "CON_C6PT_HCFLCM", "weight": 0.1 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6PT_MULTIPLES",
+    "IND_C6PT_FACTORS",
+    "IND_C6PT_PRIME",
+    "IND_C6PT_FACTORISE",
+    "IND_C6PT_HCFLCM",
+    "IND_C6PT_REASON"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6PT_MULTIPLES",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_MULTIPLES",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_GEN_MULT",
+              "misconceptionCodes": [
+                "MULTIPLE_LISTING_SKIP_ERROR",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "EARLY_STOP_COMMON_MULTIPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_FACTOR_MULT",
+                "STR_C6PT_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_COMMON_MULT",
+              "misconceptionCodes": [
+                "ALL_MULTIPLES_AS_COMMON_ERROR",
+                "FIRST_COMMON_MULTIPLE_ERROR",
+                "EARLY_STOP_COMMON_MULTIPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_FACTOR_MULT",
+                "STR_C6PT_NUMBER_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_COMPARE_MULT",
+              "misconceptionCodes": [
+                "ALL_MULTIPLES_AS_COMMON_ERROR",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "FIRST_COMMON_MULTIPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_PATTERN",
+                "STR_C6PT_INVEST"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_EXPLAIN_MULT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "ALL_MULTIPLES_AS_COMMON_ERROR",
+                "FACTOR_MULTIPLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_COMM",
+                "STR_C6PT_NUMBER_SENSE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PT_FACTORS",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_FACTORS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_GEN_FACT",
+              "misconceptionCodes": [
+                "FACTOR_LISTING_ERROR",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "FACTOR_VIA_MULTIPLICATION_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_FACTOR_MULT",
+                "STR_C6PT_DIVISIBILITY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_COMMON_FACT",
+              "misconceptionCodes": [
+                "COMMON_FACTOR_MISIDENTIFY_ERROR",
+                "ALL_DIVISORS_AS_COMMON_FACTOR_ERROR",
+                "COMMON_FACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_FACTOR_MULT",
+                "STR_C6PT_CLASSIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_DIVISIBILITY",
+              "misconceptionCodes": [
+                "DIVISIBILITY_REASONING_ERROR",
+                "FACTOR_VIA_MULTIPLICATION_ONLY_ERROR",
+                "FACTOR_LISTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_DIVISIBILITY",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_EXPLAIN_FACT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "FACTOR_MULTIPLE_CONFUSION",
+                "ALL_DIVISORS_AS_COMMON_FACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_COMM",
+                "STR_C6PT_CLASSIFY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PT_PRIME",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_PRIME",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_CLASSIFY_PRIME",
+              "misconceptionCodes": [
+                "PRIME_IDENTIFICATION_ERROR",
+                "ALL_ODD_ARE_PRIME_ERROR",
+                "ALL_EVEN_ARE_COMPOSITE_ERROR",
+                "PRIMES_HAVE_NO_FACTORS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_CLASSIFY",
+                "STR_C6PT_NUMBER_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_SIEVE",
+              "misconceptionCodes": [
+                "SIEVE_APPLICATION_ERROR",
+                "SYSTEMATIC_PRIMALITY_TEST_ERROR",
+                "PRIME_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_INVEST",
+                "STR_C6PT_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_JUSTIFY_PRIME",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "PRIMES_HAVE_NO_FACTORS_ERROR",
+                "PRIME_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_COMM",
+                "STR_C6PT_CLASSIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_PRIME_PATTERN",
+              "misconceptionCodes": [
+                "ALL_ODD_ARE_PRIME_ERROR",
+                "SIEVE_APPLICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_PATTERN",
+                "STR_C6PT_INVEST"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PT_COPRIME",
+      "chapterWeight": 0.15,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_COPRIME",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_ID_COPRIME",
+              "misconceptionCodes": [
+                "COPRIME_PRIME_CONFUSION",
+                "COPRIME_IGNORES_ONE_ERROR",
+                "COMMON_FACTOR_MISIDENTIFY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_CLASSIFY",
+                "STR_C6PT_FACTOR_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_EXPLAIN_COPRIME",
+              "misconceptionCodes": [
+                "CONSECUTIVE_ALWAYS_COPRIME_ERROR",
+                "COPRIME_PRIME_CONFUSION",
+                "COPRIME_EXAMPLE_MISREAD_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_COMM",
+                "STR_C6PT_CLASSIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_VERIFY_COPRIME",
+              "misconceptionCodes": [
+                "COPRIME_SINGLE_FACTORISATION_ERROR",
+                "COPRIME_EXAMPLE_MISREAD_ERROR",
+                "COMMON_FACTOR_MISIDENTIFY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_SOLVE",
+                "STR_C6PT_DIVISIBILITY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PT_FACTORISE",
+      "chapterWeight": 0.2,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_FACTORISE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_FACTOR_TREE",
+              "misconceptionCodes": [
+                "FACTOR_TREE_ERROR",
+                "PRIME_FACTORIZATION_ERROR",
+                "FACTOR_VS_PRIME_FACTOR_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_INVEST",
+                "STR_C6PT_FACTOR_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_PRIME_DECOMP",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "MISSING_FACTOR",
+                "FACTOR_VS_PRIME_FACTOR_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_NUMBER_SENSE",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_VERIFY_FACTORISE",
+              "misconceptionCodes": [
+                "PRIME_FACTORIZATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "MISSING_FACTOR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_DIVISIBILITY",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_UNIQUENESS",
+              "misconceptionCodes": [
+                "FACTOR_TREE_UNIQUENESS_ERROR",
+                "FACTOR_TREE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_CLASSIFY",
+                "STR_C6PT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6PT_HCFLCM",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6PT_HCFLCM",
+          "skills": [
+            {
+              "skillCode": "SKL_C6PT_HCF",
+              "misconceptionCodes": [
+                "HCF_LCM_CONFUSION",
+                "HCF_FACTOR_SELECTION_ERROR",
+                "INCORRECT_PRIME_FACTORS_FOR_HCFLCM_ERROR",
+                "MISSING_FACTOR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_SOLVE",
+                "STR_C6PT_FACTOR_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_LCM",
+              "misconceptionCodes": [
+                "HCF_LCM_CONFUSION",
+                "LCM_FACTOR_SELECTION_ERROR",
+                "INCORRECT_PRIME_FACTORS_FOR_HCFLCM_ERROR",
+                "FIRST_COMMON_MULTIPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_SOLVE",
+                "STR_C6PT_FACTOR_MULT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_HCF_LCM_APP",
+              "misconceptionCodes": [
+                "HCF_LCM_WRONG_OPERATION_ERROR",
+                "HCF_LCM_CONFUSION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_SOLVE",
+                "STR_C6PT_NUMBER_SENSE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6PT_METHOD_CHOICE",
+              "misconceptionCodes": [
+                "HCF_LCM_WRONG_OPERATION_ERROR",
+                "CHOOSE_WRONG_PROOF_METHOD",
+                "MISSING_JUSTIFICATION",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6PT_COMM",
+                "STR_C6PT_SOLVE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Multiples",
+    "Common Multiples",
+    "Factors",
+    "Common Factors",
+    "Prime Numbers",
+    "Co-prime Numbers",
+    "Prime Factorisation",
+    "HCF & LCM"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "FACTOR_MULTIPLE_CONFUSION",
+      "PRIME_IDENTIFICATION_ERROR",
+      "COPRIME_PRIME_CONFUSION",
+      "PRIME_FACTORIZATION_ERROR",
+      "HCF_LCM_CONFUSION"
+    ],
+    "proceduralErrors": [
+      "MULTIPLE_LISTING_SKIP_ERROR",
+      "FACTOR_LISTING_ERROR",
+      "SIEVE_APPLICATION_ERROR",
+      "FACTOR_TREE_ERROR",
+      "HCF_LCM_WRONG_OPERATION_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ALL_ODD_ARE_PRIME_ERROR",
+      "FACTOR_TREE_UNIQUENESS_ERROR",
+      "CONSECUTIVE_ALWAYS_COPRIME_ERROR",
+      "MISSING_JUSTIFICATION",
+      "ALL_MULTIPLES_AS_COMMON_ERROR"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Multiples",
+      "Common Multiples",
+      "Factors",
+      "Common Factors",
+      "Prime Numbers",
+      "Composite Numbers",
+      "Co-prime Numbers",
+      "Prime Factorisation",
+      "Prime Factors",
+      "HCF",
+      "LCM"
+    ],
+    "reusableSkills": [
+      "Generate",
+      "Identify",
+      "Classify",
+      "Compare",
+      "Factorise",
+      "Verify",
+      "Reason",
+      "Apply",
+      "Explain",
+      "Solve"
+    ],
+    "globalMisconceptionIds": [
+      "M_PT_001",
+      "M_PT_002",
+      "M_PT_003",
+      "M_PT_004",
+      "M_PT_005",
+      "M_PT_006",
+      "M_PT_007",
+      "M_PT_008",
+      "M_PT_009",
+      "M_PT_010",
+      "PT001",
+      "PT006",
+      "PT011",
+      "PT017",
+      "PT021",
+      "PT026"
+    ]
+  },
+  "misconceptionPolicy": "REUSED FACTOR_MULTIPLE_CONFUSION, FACTOR_LISTING_ERROR, PRIME_IDENTIFICATION_ERROR, SYSTEMATIC_PRIMALITY_TEST_ERROR, PRIME_FACTORIZATION_ERROR, FACTOR_TREE_ERROR, MISSING_FACTOR, HCF_FACTOR_SELECTION_ERROR, LCM_FACTOR_SELECTION_ERROR, ARITHMETIC_ERROR, MISSING_JUSTIFICATION, COMMON_FACTOR_ERROR, DIVISIBILITY_REASONING_ERROR, CHOOSE_WRONG_PROOF_METHOD. NEW PT stack: ALL_MULTIPLES_AS_COMMON, MULTIPLE_LISTING_SKIP, FIRST_COMMON_MULTIPLE, EARLY_STOP_COMMON_MULTIPLE, FACTOR_VIA_MULTIPLICATION_ONLY, COMMON_FACTOR_MISIDENTIFY, ALL_DIVISORS_AS_COMMON_FACTOR, ALL_ODD_ARE_PRIME, ALL_EVEN_ARE_COMPOSITE, PRIMES_HAVE_NO_FACTORS, SIEVE_APPLICATION, CONSECUTIVE_ALWAYS_COPRIME, COPRIME_PRIME_CONFUSION, COPRIME_IGNORES_ONE, COPRIME_SINGLE_FACTORISATION, COPRIME_EXAMPLE_MISREAD, FACTOR_TREE_UNIQUENESS, FACTOR_VS_PRIME_FACTOR, HCF_LCM_CONFUSION, HCF_LCM_WRONG_OPERATION, INCORRECT_PRIME_FACTORS_FOR_HCFLCM. Aliases PT001–PT030 and M_PT_001–010.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 5 Prime Time — multiples/factors games, primes/sieve, co-primes, prime factorisation, HCF/LCM applications (no Euclid algorithm product identity depth from Class 10)."
+}

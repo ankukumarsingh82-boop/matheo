@@ -1,0 +1,1142 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH07-PROBABILITY",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "The Mathematics of Maybe: Introduction to Probability",
+  "titleShort": "Probability",
+  "bigIdeaEn": "Probability measures likelihood on [0,1] — via sample spaces and favourable outcomes (theoretical) or relative frequency (experimental), with trees for multi-step chance and sampling for statistical estimates.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 50,
+  "datasetGrounding": {
+    "sources": [
+      "The Mathematics of Maybe (Probability) dataset (327 assessment items)"
+    ],
+    "dominantConcepts": [
+      "Probability of an Event",
+      "Sample Space",
+      "Favorable Outcomes",
+      "Complementary Events",
+      "Experimental Probability",
+      "Theoretical Probability",
+      "Relative Frequency",
+      "Set Theory",
+      "Data Interpretation"
+    ],
+    "dominantSkills": [
+      "calculate_probability",
+      "sample-space analysis",
+      "probability reasoning"
+    ]
+  },
+  "learningObjectives": [
+    "Interpret probability on [0,1]; distinguish outcomes and events in random experiments.",
+    "Build sample spaces; compute classical probabilities; simplify and check bounds.",
+    "Contrast experimental and theoretical probability; estimate probability from data.",
+    "Use complements; relate sets/Venn to events; solve contextual probability problems.",
+    "Use the probability scale; reject two-outcomes⇒equally-likely; explain fair/unbiased experiments.",
+    "Reject the gambler’s fallacy for independent trials.",
+    "Choose sample-space granularity; compute n(S); justify equally likely assumptions.",
+    "Relate experimental and theoretical probability via the law of large numbers.",
+    "Distinguish population vs sample; reason about representativeness and bias.",
+    "Build tree diagrams for multi-step experiments; handle independence and with/without replacement."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8NUM_SENSE",
+    "CON_C9NS_RATIONAL",
+    "CON_C9NS_CLASS"
+  ],
+  "prerequisiteChapterCodes": [
+    "C9-CH03-NUMBER-SYSTEMS"
+  ],
+  "prerequisiteNotes": "Ganita Manjari Ch7. Soft prereqs: fractions/ratios (C9-CH03), basic counting, C8 data handling. Soft future: C10-CH14 probability, conditional probability later.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9PROB_FOUND",
+        "weight": 0.12
+      },
+      {
+        "conceptCode": "CON_C9PROB_CLASSICAL",
+        "weight": 0.22
+      },
+      {
+        "conceptCode": "CON_C9PROB_EMPIRICAL",
+        "weight": 0.16
+      },
+      {
+        "conceptCode": "CON_C9PROB_STAT",
+        "weight": 0.1
+      },
+      {
+        "conceptCode": "CON_C9PROB_MULTI",
+        "weight": 0.22
+      },
+      {
+        "conceptCode": "CON_C9PROB_EXTEND",
+        "weight": 0.18
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9PROB_FOUND",
+    "IND_C9PROB_SAMPLE",
+    "IND_C9PROB_CALC",
+    "IND_C9PROB_EMPIRICAL",
+    "IND_C9PROB_COMPLEMENT",
+    "IND_C9PROB_APPS",
+    "IND_C9PROB_FAIR",
+    "IND_C9PROB_LLN",
+    "IND_C9PROB_STAT",
+    "IND_C9PROB_TREE",
+    "IND_C9PROB_REPLACE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9PROB_FOUND",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_SCALE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_SCALE",
+              "misconceptionCodes": [
+                "PROBABILITY_RANGE_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_LANG",
+              "misconceptionCodes": [
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_RANGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EVENT",
+              "misconceptionCodes": [
+                "EVENT_OUTCOME_CONFUSION",
+                "EVENT_IDENTIFICATION_ERROR",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPARE",
+              "misconceptionCodes": [
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_RANGE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_EXPERIMENT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_RAND",
+              "misconceptionCodes": [
+                "PROBABILITY_MODEL_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "EVENT_OUTCOME_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_OUTCOME",
+              "misconceptionCodes": [
+                "EVENT_OUTCOME_CONFUSION",
+                "OUTCOME_OMISSION_ERROR",
+                "SAMPLE_SPACE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_MODEL",
+              "misconceptionCodes": [
+                "PROBABILITY_MODEL_ERROR",
+                "MODEL_FORMULATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_UNCERT",
+              "misconceptionCodes": [
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_FAIR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_FAIR",
+              "misconceptionCodes": [
+                "EQUALLY_LIKELY_ERROR",
+                "TWO_OUTCOMES_EQUAL_LIKELY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_FAIR",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TWO_NEQ",
+              "misconceptionCodes": [
+                "TWO_OUTCOMES_EQUAL_LIKELY_ERROR",
+                "EQUALLY_LIKELY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_FAIR",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SCALE_CAT",
+              "misconceptionCodes": [
+                "PROBABILITY_LIKELIHOOD_LANGUAGE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_INTUITION",
+                "STR_C9PROB_FAIR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_GAMBLER",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_GAMBLER",
+              "misconceptionCodes": [
+                "GAMBLERS_FALLACY",
+                "INDEPENDENT_TRIAL_MEMORY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_FAIR",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_NO_MEMORY",
+              "misconceptionCodes": [
+                "GAMBLERS_FALLACY"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_FAIR",
+                "STR_C9PROB_INTUITION"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_CLASSICAL",
+      "chapterWeight": 0.22,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_SAMPLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_LIST",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE",
+                "DUPLICATE_OUTCOMES"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPLETE",
+              "misconceptionCodes": [
+                "INCOMPLETE_SAMPLE_SPACE",
+                "OUTCOME_OMISSION_ERROR",
+                "DUPLICATE_OUTCOMES"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_FAV",
+              "misconceptionCodes": [
+                "FAVORABLE_OUTCOME_ERROR",
+                "EVENT_IDENTIFICATION_ERROR",
+                "COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COUNT",
+              "misconceptionCodes": [
+                "COUNTING_ERROR",
+                "SAMPLE_SPACE_COUNT_ERROR",
+                "DOUBLE_COUNTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_CALC",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_FORMULA",
+              "misconceptionCodes": [
+                "PROBABILITY_FORMULA_ERROR",
+                "WRONG_DENOMINATOR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SIMP",
+              "misconceptionCodes": [
+                "FRACTION_LOWEST_TERMS_ERROR",
+                "PROBABILITY_DIVISION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_BOUNDS",
+              "misconceptionCodes": [
+                "PROBABILITY_RANGE_ERROR",
+                "VERIFICATION_ERROR",
+                "PROBABILITY_FORMULA_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EQUAL",
+              "misconceptionCodes": [
+                "EQUALLY_LIKELY_ERROR",
+                "PROBABILITY_FORMULA_ERROR",
+                "PROBABILITY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CALC",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_GRANULAR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_N_S",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_COUNT_ERROR",
+                "SAMPLE_SPACE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_GRANULAR",
+              "misconceptionCodes": [
+                "SAMPLE_GRANULARITY_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_NO_DUP",
+              "misconceptionCodes": [
+                "SAMPLE_SPACE_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SAMPLE",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_EQUAL_NUANCE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_EQUAL_JUSTIFY",
+              "misconceptionCodes": [
+                "EQUALLY_LIKELY_ERROR",
+                "TWO_OUTCOMES_EQUAL_LIKELY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_FAIR",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_EMPIRICAL",
+      "chapterWeight": 0.16,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_EXP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_REL",
+              "misconceptionCodes": [
+                "RELATIVE_FREQUENCY_ERROR",
+                "PROBABILITY_DIVISION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_CONTRAST",
+              "misconceptionCodes": [
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "PROBABILITY_INTERPRETATION_ERROR",
+                "RELATIVE_FREQUENCY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TRIALS",
+              "misconceptionCodes": [
+                "RELATIVE_FREQUENCY_ERROR",
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_DATA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_DEV",
+              "misconceptionCodes": [
+                "EXPERIMENTAL_THEORETICAL_CONFUSION",
+                "LOGICAL_GAP",
+                "PROBABILITY_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_EMPIRICAL",
+                "STR_C9PROB_INTUITION"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_DATA",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_TABLE",
+              "misconceptionCodes": [
+                "FREQUENCY_TABLE_ERROR",
+                "PROBABILITY_FROM_DATA_ERROR",
+                "DATA_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_EMPIRICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TOTAL",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "WRONG_DENOMINATOR",
+                "TOTAL_OUTCOME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EMP",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "RELATIVE_FREQUENCY_ERROR",
+                "PROBABILITY_DIVISION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SURVEY",
+              "misconceptionCodes": [
+                "PROBABILITY_FROM_DATA_ERROR",
+                "DATA_INTERPRETATION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_DATA",
+                "STR_C9PROB_CONTEXT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_LLN",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_LLN",
+              "misconceptionCodes": [
+                "LAW_OF_LARGE_NUMBERS_GAP",
+                "EXPERIMENTAL_THEORETICAL_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_LLN",
+                "STR_C9PROB_EMPIRICAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_STABLE",
+              "misconceptionCodes": [
+                "LAW_OF_LARGE_NUMBERS_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_LLN",
+                "STR_C9PROB_EMPIRICAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_STAT",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_POP_SAMPLE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_POP",
+              "misconceptionCodes": [
+                "POPULATION_SAMPLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SAMPLE",
+              "misconceptionCodes": [
+                "POPULATION_SAMPLE_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_DATA"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EST_POP",
+              "misconceptionCodes": [
+                "POPULATION_SAMPLE_CONFUSION",
+                "SAMPLING_BIAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_SAMPLING",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_REPRESENT",
+              "misconceptionCodes": [
+                "SAMPLING_BIAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_BIAS",
+              "misconceptionCodes": [
+                "SAMPLING_BIAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SAMPLE_SIZE",
+              "misconceptionCodes": [
+                "LAW_OF_LARGE_NUMBERS_GAP",
+                "SAMPLING_BIAS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_STAT",
+                "STR_C9PROB_LLN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_MULTI",
+      "chapterWeight": 0.22,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_TREE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_MULTI",
+              "misconceptionCodes": [
+                "TREE_DIAGRAM_PATH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_TREE",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TREE_DRAW",
+              "misconceptionCodes": [
+                "TREE_DIAGRAM_PATH_ERROR",
+                "TREE_ANALYSIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_TREE",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TREE_PATH",
+              "misconceptionCodes": [
+                "TREE_DIAGRAM_PATH_ERROR",
+                "INCOMPLETE_SAMPLE_SPACE"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_TREE",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_TREE_PROB",
+              "misconceptionCodes": [
+                "TREE_ANALYSIS_ERROR",
+                "TREE_DIAGRAM_PATH_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_TREE",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_INDEP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_INDEP",
+              "misconceptionCodes": [
+                "INDEPENDENT_TRIAL_MEMORY_ERROR",
+                "GAMBLERS_FALLACY"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_TREE",
+                "STR_C9PROB_FAIR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_REPLACE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_WITH_REP",
+              "misconceptionCodes": [
+                "WITH_REPLACEMENT_ERROR",
+                "WITHOUT_REPLACEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_REPLACE",
+                "STR_C9PROB_TREE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_WITHOUT_REP",
+              "misconceptionCodes": [
+                "WITHOUT_REPLACEMENT_ERROR",
+                "WITH_REPLACEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_REPLACE",
+                "STR_C9PROB_TREE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPARE_REP",
+              "misconceptionCodes": [
+                "WITH_REPLACEMENT_ERROR",
+                "WITHOUT_REPLACEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_REPLACE",
+                "STR_C9PROB_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9PROB_EXTEND",
+      "chapterWeight": 0.18,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9PROB_COMP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_COMPID",
+              "misconceptionCodes": [
+                "MISUNDERSTAND_COMPLEMENT",
+                "COMPLEMENT_ERROR",
+                "EVENT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_INTUITION"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_COMPCALC",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "SIGN_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_SUM1",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "PROBABILITY_RANGE_ERROR",
+                "VERIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_MISSING",
+              "misconceptionCodes": [
+                "COMPLEMENT_ERROR",
+                "PROBABILITY_FORMULA_ERROR",
+                "MULTI_STEP_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_COMPLEMENT",
+                "STR_C9PROB_CALC"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9PROB_APPS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9PROB_SET",
+              "misconceptionCodes": [
+                "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+                "MISINTERPRET_SET_NOTATION",
+                "MUTUALLY_EXCLUSIVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SETS",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_VENN",
+              "misconceptionCodes": [
+                "MISINTERPRET_VENN_REGIONS",
+                "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_SETS",
+                "STR_C9PROB_SAMPLE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_CONTEXT",
+              "misconceptionCodes": [
+                "COIN_PROBABILITY_ERROR",
+                "DICE_PROBABILITY_ERROR",
+                "CARD_PROBABILITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_CALC"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9PROB_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "PROBABILITY_APPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9PROB_CONTEXT",
+                "STR_C9PROB_INTUITION"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Randomness → Random Experiment → Outcomes",
+    "Probability Scale (0→1)",
+    "Sample Space → Events → Favourable → Theoretical P",
+    "Trials → Relative Frequency → Experimental P",
+    "Experimental ↔ Theoretical via Law of Large Numbers",
+    "Population → Sample → Sampling quality",
+    "Multi-step → Tree → Independence / Replacement → Path probability"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "PROBABILITY_RANGE_ERROR",
+      "EVENT_OUTCOME_CONFUSION",
+      "SAMPLE_SPACE_ERROR",
+      "EQUALLY_LIKELY_ERROR",
+      "EXPERIMENTAL_THEORETICAL_CONFUSION",
+      "MISUNDERSTAND_COMPLEMENT",
+      "TWO_OUTCOMES_EQUAL_LIKELY_ERROR",
+      "GAMBLERS_FALLACY",
+      "LAW_OF_LARGE_NUMBERS_GAP",
+      "SAMPLE_GRANULARITY_ERROR",
+      "POPULATION_SAMPLE_CONFUSION",
+      "SAMPLING_BIAS_ERROR",
+      "INDEPENDENT_TRIAL_MEMORY_ERROR",
+      "TREE_DIAGRAM_PATH_ERROR"
+    ],
+    "proceduralErrors": [
+      "PROBABILITY_FORMULA_ERROR",
+      "FAVORABLE_OUTCOME_ERROR",
+      "WRONG_DENOMINATOR",
+      "RELATIVE_FREQUENCY_ERROR",
+      "PROBABILITY_FROM_DATA_ERROR",
+      "COMPLEMENT_ERROR",
+      "PROBABILITY_DIVISION_ERROR",
+      "COUNTING_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "INCOMPLETE_SAMPLE_SPACE",
+      "SET_UNION_INTERSECTION_PROBABILITY_ERROR",
+      "PROBABILITY_APPLICATION_ERROR",
+      "MULTI_STEP_REASONING_ERROR",
+      "MISSING_JUSTIFICATION",
+      "LOGICAL_GAP"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Probability",
+      "Randomness",
+      "Random Experiment",
+      "Probability Scale",
+      "Equally Likely Outcomes",
+      "Fair / Unbiased",
+      "Experimental Probability",
+      "Relative Frequency",
+      "Theoretical Probability",
+      "Law of Large Numbers",
+      "Gambler's Fallacy",
+      "Population",
+      "Sample",
+      "Sampling Bias",
+      "Sample Space",
+      "Granularity",
+      "Event",
+      "Favourable Outcomes",
+      "Tree Diagram",
+      "Independent Trials",
+      "With / Without Replacement"
+    ],
+    "reusableSkills": [
+      "Interpret the probability scale",
+      "Build sample spaces with right granularity",
+      "Compute experimental and theoretical probability",
+      "Apply law of large numbers thinking",
+      "Reject gambler’s fallacy",
+      "Construct tree diagrams",
+      "Compare replacement schemes"
+    ],
+    "globalMisconceptionIds": [
+      "PB001",
+      "PB002",
+      "PB003",
+      "PB004",
+      "PB005",
+      "SS001",
+      "SS002",
+      "SS003",
+      "SS004",
+      "SS005",
+      "PR001",
+      "PR002",
+      "PR003",
+      "PR004",
+      "PR005",
+      "ET001",
+      "ET002",
+      "ET003",
+      "ET004",
+      "CP001",
+      "CP002",
+      "CP003",
+      "DT001",
+      "DT002",
+      "DT003",
+      "DT004",
+      "ST001",
+      "ST002",
+      "ST003",
+      "ST004",
+      "RL001",
+      "RL002",
+      "RL003",
+      "RL004",
+      "MISCOUNT_OUTCOMES",
+      "MISCOUNT_SAMPLE_SPACE",
+      "INCOMPLETE_SAMPLE_SPACE",
+      "DIVISION_ERROR",
+      "MISUNDERSTAND_SET_NOTATION"
+    ],
+    "learningDomains": [
+      "Foundations of Probability",
+      "Probability Scale",
+      "Objective Probability",
+      "Statistical Probability",
+      "Probability Structures",
+      "Multi-Step Probability"
+    ],
+    "bigIdeas": [
+      "Probability measures likelihood on [0,1].",
+      "Randomness: possible outcomes known, exact outcome not.",
+      "Two outcomes are not automatically equally likely.",
+      "Experimental probability uses relative frequency; theoretical uses favourable/possible under equal likelihood.",
+      "More trials stabilize experimental toward theoretical (LLN).",
+      "Independent trials have no memory (reject gambler’s fallacy).",
+      "Sample-space detail must match the question.",
+      "Trees enumerate multi-step outcomes; replacement changes the tree."
+    ],
+    "inquiryWorkflow": [
+      "Meet Uncertainty / Randomness",
+      "Place on Probability Scale",
+      "Run Experiments → Relative Frequency",
+      "Build Sample Space → Events → Theoretical P",
+      "Compare Experimental ↔ Theoretical (LLN)",
+      "Sample from Populations",
+      "Model Multi-Step Chance with Trees",
+      "Distinguish Replacement Schemes",
+      "Critique Fallacies"
+    ],
+    "supportsFuture": [
+      "C10-CH14-PROBABILITY",
+      "Conditional probability",
+      "Independent events formal",
+      "Statistics / inference"
+    ],
+    "proposedNeo4jEdges": [
+      "RandomExperiment -HAS→ SampleSpace",
+      "Event -SUBSET_OF→ SampleSpace",
+      "FavourableOutcomes -NUMERATOR_OF→ TheoreticalProbability",
+      "RelativeFrequency -ESTIMATES→ ExperimentalProbability",
+      "LawOfLargeNumbers -LINKS→ ExperimentalAndTheoretical",
+      "FairExperiment -SUPPORTS→ EquallyLikelyAssumption",
+      "GamblersFallacy -VIOLATES→ Independence",
+      "TreeDiagram -ENUMERATES→ MultiStepSampleSpace",
+      "WithoutReplacement -UPDATES→ StageProbabilities",
+      "Sample -ESTIMATES→ Population"
+    ]
+  },
+  "misconceptionPolicy": "REUSED: EQUALLY_LIKELY, SAMPLE_SPACE*, WITH/WITHOUT_REPLACEMENT, TREE_ANALYSIS, EXPERIMENTAL_THEORETICAL, EVENT_OUTCOME, PROBABILITY_LIKELIHOOD_LANGUAGE. NEW GM Ch7: TWO_OUTCOMES_EQUAL_LIKELY_ERROR, GAMBLERS_FALLACY, LAW_OF_LARGE_NUMBERS_GAP, SAMPLE_GRANULARITY_ERROR, POPULATION_SAMPLE_CONFUSION, SAMPLING_BIAS_ERROR, INDEPENDENT_TRIAL_MEMORY_ERROR, TREE_DIAGRAM_PATH_ERROR.",
+  "datasetEvidenceNotes": "Ganita Manjari Grade 9 Chapter 7 — The Mathematics of Maybe: Introduction to Probability.",
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 7,
+    "chapterTitle": "The Mathematics of Maybe: Introduction to Probability"
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 7,
+    "bookChapterTitle": "The Mathematics of Maybe: Introduction to Probability",
+    "academicYear": "2026-27"
+  },
+  "enrichmentNotes": {
+    "date": "2026-08-11",
+    "mode": "add-only",
+    "source": "User ontology paste — Ganita Manjari Grade 9 Ch7",
+    "coverageBefore": "Scale, classical sample space, experimental/theoretical contrast, complements present; LLN, gambler, sampling, granularity, trees/replacement largely missing",
+    "added": {
+      "concepts": [
+        "CON_C9PROB_STAT",
+        "CON_C9PROB_MULTI"
+      ],
+      "los": [
+        "LO_C9PROB_FAIR",
+        "LO_C9PROB_GAMBLER",
+        "LO_C9PROB_GRANULAR",
+        "LO_C9PROB_EQUAL_NUANCE",
+        "LO_C9PROB_LLN",
+        "LO_C9PROB_POP_SAMPLE",
+        "LO_C9PROB_SAMPLING",
+        "LO_C9PROB_TREE",
+        "LO_C9PROB_INDEP",
+        "LO_C9PROB_REPLACE"
+      ],
+      "skills": [
+        "SKL_C9PROB_FAIR",
+        "SKL_C9PROB_TWO_NEQ",
+        "SKL_C9PROB_SCALE_CAT",
+        "SKL_C9PROB_GAMBLER",
+        "SKL_C9PROB_NO_MEMORY",
+        "SKL_C9PROB_N_S",
+        "SKL_C9PROB_GRANULAR",
+        "SKL_C9PROB_NO_DUP",
+        "SKL_C9PROB_EQUAL_JUSTIFY",
+        "SKL_C9PROB_LLN",
+        "SKL_C9PROB_STABLE",
+        "SKL_C9PROB_POP",
+        "SKL_C9PROB_SAMPLE",
+        "SKL_C9PROB_EST_POP",
+        "SKL_C9PROB_REPRESENT",
+        "SKL_C9PROB_BIAS",
+        "SKL_C9PROB_SAMPLE_SIZE",
+        "SKL_C9PROB_MULTI",
+        "SKL_C9PROB_TREE_DRAW",
+        "SKL_C9PROB_TREE_PATH",
+        "SKL_C9PROB_TREE_PROB",
+        "SKL_C9PROB_INDEP",
+        "SKL_C9PROB_WITH_REP",
+        "SKL_C9PROB_WITHOUT_REP",
+        "SKL_C9PROB_COMPARE_REP"
+      ],
+      "misconceptions": [
+        "TWO_OUTCOMES_EQUAL_LIKELY_ERROR",
+        "GAMBLERS_FALLACY",
+        "LAW_OF_LARGE_NUMBERS_GAP",
+        "SAMPLE_GRANULARITY_ERROR",
+        "POPULATION_SAMPLE_CONFUSION",
+        "SAMPLING_BIAS_ERROR",
+        "INDEPENDENT_TRIAL_MEMORY_ERROR",
+        "TREE_DIAGRAM_PATH_ERROR"
+      ],
+      "strengths": [
+        "STR_C9PROB_FAIR",
+        "STR_C9PROB_LLN",
+        "STR_C9PROB_STAT",
+        "STR_C9PROB_TREE",
+        "STR_C9PROB_REPLACE",
+        "STR_C9PROB_REASON"
+      ],
+      "indicators": [
+        "IND_C9PROB_FAIR",
+        "IND_C9PROB_LLN",
+        "IND_C9PROB_STAT",
+        "IND_C9PROB_TREE",
+        "IND_C9PROB_REPLACE"
+      ]
+    },
+    "mapping": {
+      "C1_C4_FoundationsScale": "CON_C9PROB_FOUND",
+      "C5_C8_Classical": "CON_C9PROB_CLASSICAL",
+      "C6_C10_EmpiricalLLN": "CON_C9PROB_EMPIRICAL",
+      "C11_C12_FairGambler": "LO_C9PROB_FAIR / LO_C9PROB_GAMBLER",
+      "C13_C15_Sampling": "CON_C9PROB_STAT",
+      "C16_C20_Structures": "CON_C9PROB_CLASSICAL (+ prior)",
+      "C21_C25_MultiTree": "CON_C9PROB_MULTI"
+    }
+  }
+}

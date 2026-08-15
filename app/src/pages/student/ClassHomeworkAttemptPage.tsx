@@ -116,7 +116,7 @@ export default function ClassHomeworkAttemptPage() {
   }, [gradingAwaiting, gradingInProgress]);
 
   useEffect(() => {
-    if (!released || gradingFailed || !shouldAutoReflectRef.current) return;
+    if (!gradingComplete || !released || gradingFailed || !shouldAutoReflectRef.current) return;
     if (location.pathname.endsWith('/reflection')) return;
     if (gradedView) return;
 
@@ -126,6 +126,7 @@ export default function ClassHomeworkAttemptPage() {
   }, [
     assignmentId,
     classId,
+    gradingComplete,
     released,
     gradingFailed,
     location.pathname,

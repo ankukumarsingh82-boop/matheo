@@ -1,0 +1,618 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C6-CH10-OTHER-SIDE-ZERO",
+  "ncertClass": "CLASS_6",
+  "grade": 6,
+  "titleEn": "The Other Side of Zero",
+  "titleShort": "Integers",
+  "bigIdeaEn": "Integers are positions and movements relative to a reference (zero) — addition combines movements, subtraction finds the movement needed, and the number line unifies comparison and operations.",
+  "cognitiveLoad": 2,
+  "estimatedMin": 65,
+  "datasetGrounding": {
+    "sources": [
+      "Ganita Prakash Grade 6 – Chapter 10: The Other Side of Zero (Integers)"
+    ],
+    "emphasis": [
+      "Ground floor / zero as reference",
+      "Positive and negative as above/below and up/down",
+      "Integers as positives, negatives, and zero",
+      "Start + movement = target",
+      "Addition as combining movements",
+      "Additive inverse / cancellation to zero",
+      "Comparison by position",
+      "Subtraction as missing movement",
+      "Number line and unmarked number line",
+      "Subtracting a negative via movement (not memorized rule)",
+      "No integer multiplication/division in this chapter"
+    ]
+  },
+  "learningObjectives": [
+    "Use zero as a neutral reference separating positive and negative positions.",
+    "Interpret positive and negative numbers as positions/movements relative to zero.",
+    "Model situations with start + movement = target.",
+    "Add integers by combining directed movements; use additive inverses.",
+    "Compare and order integers by position on floors/number line.",
+    "Subtract integers as the movement needed to reach a target; convert related operations via movement reasoning."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C6PLAY_REL",
+    "CON_C6PLAY_FLEX",
+    "CON_C6FR_NUMLINE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C6-CH03-NUMBER-PLAY",
+    "C6-CH07-FRACTIONS"
+  ],
+  "prerequisiteNotes": "Production ontology grounded only in Ganita Prakash Grade 6 Ch 10 The Other Side of Zero. Twelve pillars: Zero 6%, Positive 6%, Negative 8%, Integers 8%, Movement 12%, Addition 12%, Inverse 8%, Comparison 8%, Subtraction 12%, Number line 10%, Unmarked 5%, Operation conversion 5%. Soft prior: Number Play + Fractions (number line). Soft future: C7 Integers (ops depth), rationals, algebra. Movement-first — does NOT include integer ×/÷. Reused SIGN_ERROR, NUMBER_LINE_INTERVAL, ARITHMETIC, MISSING_JUSTIFICATION. Minted INT001–INT024 / M_INT_* stacks. Distinct from C7-CH01-INTEGERS multiplication emphasis.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      { "conceptCode": "CON_C6INT_ZERO", "weight": 0.06 },
+      { "conceptCode": "CON_C6INT_POS", "weight": 0.06 },
+      { "conceptCode": "CON_C6INT_NEG", "weight": 0.08 },
+      { "conceptCode": "CON_C6INT_INTEGERS", "weight": 0.08 },
+      { "conceptCode": "CON_C6INT_MOVE", "weight": 0.12 },
+      { "conceptCode": "CON_C6INT_ADD", "weight": 0.12 },
+      { "conceptCode": "CON_C6INT_INVERSE", "weight": 0.08 },
+      { "conceptCode": "CON_C6INT_COMPARE", "weight": 0.08 },
+      { "conceptCode": "CON_C6INT_SUB", "weight": 0.12 },
+      { "conceptCode": "CON_C6INT_NUMLINE", "weight": 0.1 },
+      { "conceptCode": "CON_C6INT_UNMARKED", "weight": 0.05 },
+      { "conceptCode": "CON_C6INT_CONVERT", "weight": 0.05 }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C6INT_REF",
+    "IND_C6INT_SIGN",
+    "IND_C6INT_MOVE",
+    "IND_C6INT_ADD",
+    "IND_C6INT_SUB",
+    "IND_C6INT_COMPARE",
+    "IND_C6INT_LINE",
+    "IND_C6INT_CONVERT"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C6INT_ZERO",
+      "chapterWeight": 0.06,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_ZERO",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_ID_ZERO",
+              "misconceptionCodes": [
+                "ZERO_AS_POSITIVE_OR_NEGATIVE_ERROR",
+                "REFERENCE_POINT_IGNORED_ERROR",
+                "INTEGERS_OMIT_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_REF",
+                "STR_C6INT_SIGN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_EXPLAIN_REF",
+              "misconceptionCodes": [
+                "REFERENCE_POINT_IGNORED_ERROR",
+                "ZERO_AS_POSITIVE_OR_NEGATIVE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_REF",
+                "STR_C6INT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_POS",
+      "chapterWeight": 0.06,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_POS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_ID_POS",
+              "misconceptionCodes": [
+                "POSITIVE_NEGATIVE_SIGN_CONFUSION",
+                "REFERENCE_POINT_IGNORED_ERROR",
+                "NO_NUMBERS_BELOW_ZERO_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_REF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_USE_PLUS",
+              "misconceptionCodes": [
+                "POSITIVE_NEGATIVE_SIGN_CONFUSION",
+                "SIGN_ERROR",
+                "POSITION_MOVEMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_TRANSLATE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_NEG",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_NEG",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_ID_NEG",
+              "misconceptionCodes": [
+                "NO_NUMBERS_BELOW_ZERO_ERROR",
+                "POSITIVE_NEGATIVE_SIGN_CONFUSION",
+                "NEGATIVE_AS_SUBTRACTION_ONLY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_REF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_USE_MINUS",
+              "misconceptionCodes": [
+                "NEGATIVE_AS_SUBTRACTION_ONLY_ERROR",
+                "SIGN_ERROR",
+                "POSITION_MOVEMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_MOVE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_INTEGERS",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_INTEGERS",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_RECOGNIZE",
+              "misconceptionCodes": [
+                "INTEGERS_OMIT_ZERO_ERROR",
+                "NO_NUMBERS_BELOW_ZERO_ERROR",
+                "ZERO_AS_POSITIVE_OR_NEGATIVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_REF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_EXTEND",
+              "misconceptionCodes": [
+                "LEFT_RIGHT_ORIENTATION_ERROR",
+                "INTEGER_NUMBER_LINE_PLACEMENT_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_C6INT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_MOVE",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_MOVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_START_MOVE",
+              "misconceptionCodes": [
+                "START_PLUS_MOVE_TARGET_ERROR",
+                "POSITION_MOVEMENT_CONFUSION",
+                "DIRECTION_OF_MOVEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_MOVE",
+                "STR_C6INT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_DIRECTION",
+              "misconceptionCodes": [
+                "DIRECTION_OF_MOVEMENT_ERROR",
+                "POSITIVE_NEGATIVE_SIGN_CONFUSION",
+                "LEFT_RIGHT_ORIENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_MOVE",
+                "STR_C6INT_SIGN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_STORY",
+              "misconceptionCodes": [
+                "STORY_TO_INTEGER_TRANSLATION_ERROR",
+                "POSITION_MOVEMENT_CONFUSION",
+                "FLOOR_MODEL_NUMBER_LINE_DISCONNECT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_TRANSLATE",
+                "STR_C6INT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_ADD",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_ADD",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_ADD",
+              "misconceptionCodes": [
+                "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+                "INTEGER_ADDITION_SIGN_RULE_MEMORIZED_ERROR",
+                "START_PLUS_MOVE_TARGET_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_OPS",
+                "STR_C6INT_MOVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_NET",
+              "misconceptionCodes": [
+                "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+                "DIRECTION_OF_MOVEMENT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_OPS",
+                "STR_C6INT_MOVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_VERIFY_ADD",
+              "misconceptionCodes": [
+                "INTEGER_NUMBER_LINE_PLACEMENT_ERROR",
+                "LEFT_RIGHT_ORIENTATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_INVERSE",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_INVERSE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_INVERSE",
+              "misconceptionCodes": [
+                "ADDITIVE_INVERSE_ERROR",
+                "INVERSE_NOT_CANCEL_TO_ZERO_ERROR",
+                "POSITIVE_NEGATIVE_SIGN_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_SIGN",
+                "STR_C6INT_OPS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_CANCEL",
+              "misconceptionCodes": [
+                "INVERSE_NOT_CANCEL_TO_ZERO_ERROR",
+                "ADDITIVE_INVERSE_ERROR",
+                "ZERO_AS_POSITIVE_OR_NEGATIVE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_REF",
+                "STR_C6INT_OPS"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_COMPARE",
+      "chapterWeight": 0.08,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_COMPARE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_COMPARE",
+              "misconceptionCodes": [
+                "NEGATIVE_COMPARISON_DIGIT_SIZE_ERROR",
+                "INTEGER_ORDERING_ERROR",
+                "REFERENCE_POINT_IGNORED_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_COMPARE",
+                "STR_C6INT_LINE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_ORDER",
+              "misconceptionCodes": [
+                "INTEGER_ORDERING_ERROR",
+                "NEGATIVE_COMPARISON_DIGIT_SIZE_ERROR",
+                "LEFT_RIGHT_ORIENTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_COMPARE",
+                "STR_C6INT_REF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_SUB",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_SUB",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_SUB",
+              "misconceptionCodes": [
+                "MISSING_MOVEMENT_SUBTRACTION_ERROR",
+                "SUBTRACTION_AS_ALWAYS_SMALLER_ERROR",
+                "POSITION_MOVEMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_OPS",
+                "STR_C6INT_MOVE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_DIFF",
+              "misconceptionCodes": [
+                "MISSING_MOVEMENT_SUBTRACTION_ERROR",
+                "STORY_TO_INTEGER_TRANSLATION_ERROR",
+                "SUBTRACT_NEGATIVE_AS_DECREASE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_TRANSLATE",
+                "STR_C6INT_COMM"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_VERIFY_SUB",
+              "misconceptionCodes": [
+                "INTEGER_NUMBER_LINE_PLACEMENT_ERROR",
+                "DIRECTION_OF_MOVEMENT_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_ARITHMETIC_ACCURACY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_NUMLINE",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_NUMLINE",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_PLACE",
+              "misconceptionCodes": [
+                "INTEGER_NUMBER_LINE_PLACEMENT_ERROR",
+                "LEFT_RIGHT_ORIENTATION_ERROR",
+                "NUMBER_LINE_INTERVAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_C6INT_SIGN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_WALK",
+              "misconceptionCodes": [
+                "DIRECTION_OF_MOVEMENT_ERROR",
+                "FLOOR_MODEL_NUMBER_LINE_DISCONNECT_ERROR",
+                "POSITION_MOVEMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_C6INT_MOVE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_UNMARKED",
+      "chapterWeight": 0.05,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_UNMARKED",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_UNMARKED",
+              "misconceptionCodes": [
+                "UNMARKED_LINE_RELATIVE_ERROR",
+                "NEGATIVE_COMPARISON_DIGIT_SIZE_ERROR",
+                "INTEGER_ORDERING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_C6INT_COMPARE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_RELATIVE",
+              "misconceptionCodes": [
+                "UNMARKED_LINE_RELATIVE_ERROR",
+                "LEFT_RIGHT_ORIENTATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_LINE",
+                "STR_C6INT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C6INT_CONVERT",
+      "chapterWeight": 0.05,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C6INT_CONVERT",
+          "skills": [
+            {
+              "skillCode": "SKL_C6INT_TO_ADD",
+              "misconceptionCodes": [
+                "OPERATION_CONVERSION_ERROR",
+                "MISSING_MOVEMENT_SUBTRACTION_ERROR",
+                "INTEGER_ADDITION_SIGN_RULE_MEMORIZED_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_OPS",
+                "STR_C6INT_TRANSLATE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C6INT_SUB_NEG",
+              "misconceptionCodes": [
+                "SUBTRACT_NEGATIVE_AS_DECREASE_ERROR",
+                "OPERATION_CONVERSION_ERROR",
+                "SUBTRACTION_AS_ALWAYS_SMALLER_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C6INT_MOVE",
+                "STR_C6INT_COMM"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Reference Point (Zero)",
+    "Positive Numbers",
+    "Negative Numbers",
+    "Integers",
+    "Position and Movement",
+    "Integer Addition",
+    "Additive Inverse",
+    "Integer Comparison",
+    "Integer Subtraction",
+    "Number Line",
+    "Unmarked Number Line",
+    "Operation Conversion"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "ZERO_AS_POSITIVE_OR_NEGATIVE_ERROR",
+      "NO_NUMBERS_BELOW_ZERO_ERROR",
+      "POSITION_MOVEMENT_CONFUSION",
+      "NEGATIVE_COMPARISON_DIGIT_SIZE_ERROR",
+      "SUBTRACT_NEGATIVE_AS_DECREASE_ERROR",
+      "ADDITIVE_INVERSE_ERROR"
+    ],
+    "proceduralErrors": [
+      "START_PLUS_MOVE_TARGET_ERROR",
+      "INTEGER_ADDITION_AS_UNSIGNED_ERROR",
+      "MISSING_MOVEMENT_SUBTRACTION_ERROR",
+      "INTEGER_NUMBER_LINE_PLACEMENT_ERROR",
+      "OPERATION_CONVERSION_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "INTEGER_ADDITION_SIGN_RULE_MEMORIZED_ERROR",
+      "STORY_TO_INTEGER_TRANSLATION_ERROR",
+      "FLOOR_MODEL_NUMBER_LINE_DISCONNECT_ERROR",
+      "UNMARKED_LINE_RELATIVE_ERROR",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Zero",
+      "Reference Point",
+      "Positive Numbers",
+      "Negative Numbers",
+      "Integers",
+      "Position",
+      "Movement",
+      "Addition",
+      "Subtraction",
+      "Additive Inverse",
+      "Number Line",
+      "Unmarked Number Line"
+    ],
+    "reusableSkills": [
+      "Identify",
+      "Represent",
+      "Translate",
+      "Add",
+      "Subtract",
+      "Compare",
+      "Locate",
+      "Verify",
+      "Convert",
+      "Explain"
+    ],
+    "globalMisconceptionIds": [
+      "M_INT_001",
+      "M_INT_002",
+      "M_INT_003",
+      "M_INT_004",
+      "M_INT_005",
+      "M_INT_006",
+      "M_INT_007",
+      "M_INT_008",
+      "M_INT_009",
+      "M_INT_010",
+      "INT001",
+      "INT007",
+      "INT010",
+      "INT014",
+      "INT018"
+    ]
+  },
+  "misconceptionPolicy": "REUSED SIGN_ERROR, NUMBER_LINE_INTERVAL_ERROR, ARITHMETIC_ERROR, MISSING_JUSTIFICATION. NEW INT stack: ZERO_AS_POSITIVE_OR_NEGATIVE, NO_NUMBERS_BELOW_ZERO, POSITIVE_NEGATIVE_SIGN_CONFUSION, NEGATIVE_AS_SUBTRACTION_ONLY, INTEGERS_OMIT_ZERO, REFERENCE_POINT_IGNORED, POSITION_MOVEMENT_CONFUSION, DIRECTION_OF_MOVEMENT, START_PLUS_MOVE_TARGET, INTEGER_ADDITION_AS_UNSIGNED, INTEGER_ADDITION_SIGN_RULE_MEMORIZED, ADDITIVE_INVERSE, INVERSE_NOT_CANCEL_TO_ZERO, NEGATIVE_COMPARISON_DIGIT_SIZE, INTEGER_ORDERING, SUBTRACTION_AS_ALWAYS_SMALLER, MISSING_MOVEMENT_SUBTRACTION, SUBTRACT_NEGATIVE_AS_DECREASE, INTEGER_NUMBER_LINE_PLACEMENT, LEFT_RIGHT_ORIENTATION, UNMARKED_LINE_RELATIVE, OPERATION_CONVERSION, STORY_TO_INTEGER_TRANSLATION, FLOOR_MODEL_NUMBER_LINE_DISCONNECT. Aliases INT001–INT024 and M_INT_001–010. Did NOT wire integer multiplication/division codes.",
+  "datasetEvidenceNotes": "Grounded exclusively in Ganita Prakash Grade 6 Ch 10 The Other Side of Zero — floors/lifts/mines, movement model, addition/inverse/comparison/subtraction, number line and unmarked line, operation conversion (no ×/÷)."
+}

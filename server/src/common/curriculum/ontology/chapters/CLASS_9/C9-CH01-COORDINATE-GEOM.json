@@ -1,0 +1,1538 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH01-COORDINATE-GEOM",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Orienting Yourself: The Use of Coordinates",
+  "titleShort": "Coordinates",
+  "bigIdeaEn": "Coordinates uniquely identify every point in the plane — axes, origin, and scale turn location into ordered pairs; distances via Baudhāyana–Pythagoras, reflections, and figures unite algebra with geometry for real spatial problems.",
+  "cognitiveLoad": 1,
+  "estimatedMin": 45,
+  "learningObjectives": [
+    "Use the Cartesian plane as a reference framework with axes, origin, scale, and ordered pairs (including maps/grids/layouts).",
+    "Read, write, plot, and interpret points; identify abscissa/ordinate, quadrants, and axis points.",
+    "Recognize coordinate patterns, movement, and invariants; translate among representations.",
+    "Compute distance between two points using Δx, Δy, right triangles, Baudhāyana–Pythagoras, and the distance formula.",
+    "Reflect points/figures across the axes; observe sign changes and distance preservation.",
+    "Explore midpoint, collinearity, and circles with coordinates; verify geometric relationships; follow observe→represent→measure→verify→generalize."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C8GEO_BASICS",
+    "CON_C8NUM_SENSE"
+  ],
+  "prerequisiteChapterCodes": [
+    "C8-CH06-CUBES-ROOTS",
+    "C8-CH01-RATIONAL-NUMBERS"
+  ],
+  "prerequisiteNotes": "Soft ncert prereq C8-CH13-GRAPHS currently holds Quadrilaterals (GP remap) — use plane geometry (CH06) and number sense (CH01). Soft future: C10-CH07-COORDINATE-GEOM-II (distance/section/midpoint formal). CRITICAL: M_QUAD_* here means quadrants — NOT Class 8 quadrilateral M_QUAD_*. Axis distance ≠ distributive M_DIST_*. Did NOT reuse Argand AXIS_CONFUSION / complex PLOTTING_ERROR / 3D CARTESIAN_CONVERSION / LPP AXIS_INTERPRETATION / vector COLLINEARITY_ERROR / Class 12 ABSOLUTE_VALUE_REASONING / binomial SYMMETRY_PROPERTY. Soft-reused Class 6 POSITION_MOVEMENT_CONFUSION and DIRECTION_OF_MOVEMENT_ERROR. Enrichment 2026-08-10: NCERT pedagogical gaps (reference framework, representation translation, patterns/movement/invariants, geometric relationships, inquiry contexts). Ganita Manjari Ch1 enrich 2026-08-11 (ADD-ONLY): distance-between-points (Δx/Δy + Baudhāyana–Pythagoras + formula), axis reflections/transforms, axis scale, soft circle-from-coordinates, general midpoint soft. Soft prereq: Pythagorean/Baudhāyana theorem & measurement. Soft future: C10 distance/section/midpoint formal, slope, graphs of equations, vectors. Did NOT reuse inequality NUMBER_LINE_ERROR or complex Argand codes.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9CG_PLANE",
+        "weight": 0.14
+      },
+      {
+        "conceptCode": "CON_C9CG_POINTS",
+        "weight": 0.16
+      },
+      {
+        "conceptCode": "CON_C9CG_QUADRANTS",
+        "weight": 0.12
+      },
+      {
+        "conceptCode": "CON_C9CG_PATTERN",
+        "weight": 0.12
+      },
+      {
+        "conceptCode": "CON_C9CG_REASON",
+        "weight": 0.12
+      },
+      {
+        "conceptCode": "CON_C9CG_MEASURE",
+        "weight": 0.14
+      },
+      {
+        "conceptCode": "CON_C9CG_TRANSFORM",
+        "weight": 0.1
+      },
+      {
+        "conceptCode": "CON_C9CG_GEOM",
+        "weight": 0.1
+      }
+    ],
+    "sourceTopicWeights": {
+      "Reference framework / plane / scale": 0.14,
+      "Plotting & representation translation": 0.16,
+      "Quadrants & axis points": 0.12,
+      "Patterns, movement & invariants": 0.12,
+      "Axis distance & geometric relationships": 0.12,
+      "Distance between points (Pythagoras)": 0.14,
+      "Reflections & transforms": 0.1,
+      "Coordinate reasoning, circles, inquiry": 0.1
+    }
+  },
+  "indicatorCodes": [
+    "IND_C9CG_SYSTEM",
+    "IND_C9CG_FLUENCY",
+    "IND_C9CG_TRANSLATE",
+    "IND_C9CG_SPATIAL",
+    "IND_C9CG_PATTERN",
+    "IND_C9CG_REASON",
+    "IND_C9CG_INTERP",
+    "IND_C9CG_VERIFY",
+    "IND_C9CG_MEASURE",
+    "IND_C9CG_TRANSFORM",
+    "IND_C9CG_SCALE"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9CG_PLANE",
+      "chapterWeight": 0.14,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_SYSTEM",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_PLANE",
+              "misconceptionCodes": [
+                "AXIS_IDENTIFICATION_ERROR",
+                "CARTESIAN_TERMINOLOGY_ERROR",
+                "COORDINATE_REFERENCE_FRAME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_INTERP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_AXES",
+              "misconceptionCodes": [
+                "AXIS_IDENTIFICATION_ERROR",
+                "AXIS_LABEL_ERROR",
+                "CARTESIAN_TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ORIGIN",
+              "misconceptionCodes": [
+                "AXIS_IDENTIFICATION_ERROR",
+                "AXIS_ZERO_COORDINATE_ERROR",
+                "COORDINATE_REFERENCE_FRAME_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ORDERED",
+              "misconceptionCodes": [
+                "ORDERED_PAIR_ERROR",
+                "ISOLATED_COORDINATE_COMPONENT_ERROR",
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "SCALE_INCONSISTENCY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLOT",
+                "STR_C9CG_PLANE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_VOCAB",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_ORIENT",
+              "misconceptionCodes": [
+                "AXIS_LABEL_ERROR",
+                "AXIS_IDENTIFICATION_ERROR",
+                "X_CHANGES_VERTICAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ORDER_WHY",
+              "misconceptionCodes": [
+                "ORDERED_PAIR_ERROR",
+                "MISSING_JUSTIFICATION",
+                "ISOLATED_COORDINATE_COMPONENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_PLANE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_TERMS",
+              "misconceptionCodes": [
+                "CARTESIAN_TERMINOLOGY_ERROR",
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "AXIS_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLANE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_COMM_SYS",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "CARTESIAN_TERMINOLOGY_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_FRAME",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_REF_FRAME",
+              "misconceptionCodes": [
+                "COORDINATE_REFERENCE_FRAME_ERROR",
+                "COORDINATE_DIRECTION_VS_POSITION_ERROR",
+                "AXIS_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_PURPOSE",
+              "misconceptionCodes": [
+                "COORDINATE_REFERENCE_FRAME_ERROR",
+                "COORDINATE_DIRECTION_VS_POSITION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_INTERP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_REL_POS",
+              "misconceptionCodes": [
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "POSITION_MOVEMENT_CONFUSION",
+                "DIRECTION_OF_MOVEMENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLANE",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_HISTORY_SOFT",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "CARTESIAN_TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLANE"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_SCALE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_SCALE",
+              "misconceptionCodes": [
+                "SCALE_INCONSISTENCY_ERROR",
+                "CARTESIAN_PLOTTING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_SCALE",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SCALE_INTERP",
+              "misconceptionCodes": [
+                "SCALE_INCONSISTENCY_ERROR",
+                "COORDINATE_CONTEXT_GAP",
+                "CONTEXT_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_SCALE",
+                "STR_C9CG_INTERP"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_POINTS",
+      "chapterWeight": 0.16,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_READ_PLOT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_READ",
+              "misconceptionCodes": [
+                "COORDINATE_READING_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLOT",
+                "STR_C9CG_INTERP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ABSCISSA",
+              "misconceptionCodes": [
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "ORDERED_PAIR_ERROR",
+                "X_CHANGES_VERTICAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ORDINATE",
+              "misconceptionCodes": [
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "ORDERED_PAIR_ERROR",
+                "Y_CHANGES_HORIZONTAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_PLOT",
+              "misconceptionCodes": [
+                "CARTESIAN_PLOTTING_ERROR",
+                "ORDERED_PAIR_ERROR",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLOT",
+                "STR_C9CG_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_INTERP",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_FROM_DESC",
+              "misconceptionCodes": [
+                "COORDINATE_DESCRIPTION_ERROR",
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_INTERP",
+              "misconceptionCodes": [
+                "CONTEXT_INTERPRETATION_ERROR",
+                "COORDINATE_DESCRIPTION_ERROR",
+                "COORDINATE_CONTEXT_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_EQUIV",
+              "misconceptionCodes": [
+                "ORDERED_PAIR_ERROR",
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_VERIFY_PLOT",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "CARTESIAN_PLOTTING_ERROR",
+                "COORDINATE_READING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_VERIFY",
+                "STR_C9CG_PLOT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_TRANSLATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_VERB_TO_COORD",
+              "misconceptionCodes": [
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "COORDINATE_DESCRIPTION_ERROR",
+                "WORD_PROBLEM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_COORD_TO_VERB",
+              "misconceptionCodes": [
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_GRID_TO_PAIR",
+              "misconceptionCodes": [
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "COORDINATE_READING_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLOT",
+                "STR_C9CG_INTERP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_PAIR_TO_GEOM",
+              "misconceptionCodes": [
+                "REPRESENTATION_TRANSLATION_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VISUAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_QUADRANTS",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_QUAD",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_QUAD_ID",
+              "misconceptionCodes": [
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "COORDINATE_SIGN_ERROR",
+                "PLANE_SPATIAL_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_QUAD",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_QUAD_POINT",
+              "misconceptionCodes": [
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "POINT_ON_AXIS_CLASSIFICATION_ERROR",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_QUAD",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SIGNS",
+              "misconceptionCodes": [
+                "COORDINATE_SIGN_ERROR",
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "COORDINATE_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_QUAD",
+                "STR_C9CG_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_POS_INTERP",
+              "misconceptionCodes": [
+                "COORDINATE_READING_ERROR",
+                "PLANE_SPATIAL_REASONING_ERROR",
+                "QUADRANT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_QUAD"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_AXIS_POS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_ON_AXIS",
+              "misconceptionCodes": [
+                "POINT_ON_AXIS_CLASSIFICATION_ERROR",
+                "AXIS_ZERO_COORDINATE_ERROR",
+                "AXIS_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_AXIS",
+                "STR_C9CG_QUAD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ZERO",
+              "misconceptionCodes": [
+                "AXIS_ZERO_COORDINATE_ERROR",
+                "POINT_ON_AXIS_CLASSIFICATION_ERROR",
+                "CARTESIAN_TERMINOLOGY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_AXIS",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_CLASSIFY",
+              "misconceptionCodes": [
+                "POINT_ON_AXIS_CLASSIFICATION_ERROR",
+                "QUADRANT_IDENTIFICATION_ERROR",
+                "AXIS_ZERO_COORDINATE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_AXIS",
+                "STR_C9CG_QUAD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_JUSTIFY_LOC",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VERIFY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_PATTERN",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_PATTERNS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_SAME_X",
+              "misconceptionCodes": [
+                "COORDINATE_ALIGNMENT_ERROR",
+                "COORDINATE_PATTERN_ERROR",
+                "X_CHANGES_VERTICAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SAME_Y",
+              "misconceptionCodes": [
+                "COORDINATE_ALIGNMENT_ERROR",
+                "COORDINATE_PATTERN_ERROR",
+                "Y_CHANGES_HORIZONTAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SIGN_PATTERN",
+              "misconceptionCodes": [
+                "COORDINATE_PATTERN_ERROR",
+                "COORDINATE_SIGN_ERROR",
+                "QUADRANT_IDENTIFICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_QUAD"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_PATTERN_ID",
+              "misconceptionCodes": [
+                "COORDINATE_PATTERN_ERROR",
+                "GEOMETRIC_OBSERVATION_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_VISUAL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_MOVE_INV",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_MOVE",
+              "misconceptionCodes": [
+                "DIRECTION_OF_MOVEMENT_ERROR",
+                "COORDINATE_INVARIANT_ERROR",
+                "POSITION_MOVEMENT_CONFUSION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DISPLACE",
+              "misconceptionCodes": [
+                "POSITION_MOVEMENT_CONFUSION",
+                "X_CHANGES_VERTICAL_ERROR",
+                "Y_CHANGES_HORIZONTAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_INV_H",
+              "misconceptionCodes": [
+                "COORDINATE_INVARIANT_ERROR",
+                "Y_CHANGES_HORIZONTAL_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_INV_V",
+              "misconceptionCodes": [
+                "COORDINATE_INVARIANT_ERROR",
+                "X_CHANGES_VERTICAL_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_REASON",
+      "chapterWeight": 0.12,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_DIST_SHAPE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_DIST_X",
+              "misconceptionCodes": [
+                "DISTANCE_FROM_AXIS_ERROR",
+                "SIGNED_AXIS_DISTANCE_ERROR",
+                "AXIS_DISTANCE_NONNEGATIVE_ERROR",
+                "AXIS_DISTANCE_AS_POINT_DISTANCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_Y",
+              "misconceptionCodes": [
+                "DISTANCE_FROM_AXIS_ERROR",
+                "SIGNED_AXIS_DISTANCE_ERROR",
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "AXIS_DISTANCE_AS_POINT_DISTANCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_ABS",
+              "misconceptionCodes": [
+                "AXIS_DISTANCE_NONNEGATIVE_ERROR",
+                "SIGNED_AXIS_DISTANCE_ERROR",
+                "DISTANCE_FROM_AXIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SHAPE",
+              "misconceptionCodes": [
+                "SHAPE_IDENTIFICATION_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP",
+                "CARTESIAN_PLOTTING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_VISUAL",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_GEOM_REL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_ALIGN_H",
+              "misconceptionCodes": [
+                "COORDINATE_ALIGNMENT_ERROR",
+                "COORDINATE_PATTERN_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_ALIGN_V",
+              "misconceptionCodes": [
+                "COORDINATE_ALIGNMENT_ERROR",
+                "COORDINATE_PATTERN_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PATTERN",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_COLLINEAR_SOFT",
+              "misconceptionCodes": [
+                "INFORMAL_COLLINEARITY_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP",
+                "GEOMETRIC_OBSERVATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SYM_COORD",
+              "misconceptionCodes": [
+                "COORDINATE_SYMMETRY_ERROR",
+                "COORDINATE_SIGN_ERROR",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "REFLECTION_AXIS_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VISUAL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_MEASURE",
+      "chapterWeight": 0.14,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_DIST_POINTS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_DELTA_X",
+              "misconceptionCodes": [
+                "DELTA_XY_SWAP_ERROR",
+                "X_CHANGES_VERTICAL_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DELTA_Y",
+              "misconceptionCodes": [
+                "DELTA_XY_SWAP_ERROR",
+                "Y_CHANGES_HORIZONTAL_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_AXIS"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_RT_SETUP",
+              "misconceptionCodes": [
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "DISTANCE_WITHOUT_RIGHT_TRIANGLE_ERROR",
+                "DIAGRAM_INTERPRETATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_PYTHAG",
+              "misconceptionCodes": [
+                "PYTHAGORAS_ERROR",
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_FORMULA",
+              "misconceptionCodes": [
+                "DISTANCE_FORMULA_ERROR",
+                "FORMULA_APPLICATION_ERROR",
+                "AXIS_DISTANCE_AS_POINT_DISTANCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_VERIFY",
+                "STR_C9CG_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_COMPARE",
+              "misconceptionCodes": [
+                "DISTANCE_FORMULA_ERROR",
+                "ARITHMETIC_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_DIST_DERIVE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_DIST_EXPLAIN",
+              "misconceptionCodes": [
+                "DISTANCE_WITHOUT_RIGHT_TRIANGLE_ERROR",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_HYP_ID",
+              "misconceptionCodes": [
+                "HYPOTENUSE_IDENTIFICATION_ERROR",
+                "RIGHT_TRIANGLE_IDENTIFICATION_ERROR",
+                "DELTA_XY_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_GEOM_TO_FORMULA",
+              "misconceptionCodes": [
+                "DISTANCE_WITHOUT_RIGHT_TRIANGLE_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_TRANSFORM",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_REFLECT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_REFLECT_X",
+              "misconceptionCodes": [
+                "REFLECTION_AXIS_SWAP_ERROR",
+                "REFLECTION_MAPPING_ERROR",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_REFLECT_Y",
+              "misconceptionCodes": [
+                "REFLECTION_AXIS_SWAP_ERROR",
+                "REFLECTION_MAPPING_ERROR",
+                "COORDINATE_SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SIGN_REFLECT",
+              "misconceptionCodes": [
+                "REFLECTION_AXIS_SWAP_ERROR",
+                "COORDINATE_SIGN_ERROR",
+                "COORDINATE_SYMMETRY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_DIST_PRESERVE",
+              "misconceptionCodes": [
+                "REFLECTION_DISTANCE_CHANGE_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_REFLECT_FIG",
+              "misconceptionCodes": [
+                "REFLECTION_MAPPING_ERROR",
+                "CARTESIAN_PLOTTING_ERROR",
+                "REFLECTION_AXIS_SWAP_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_SYMMETRY_AXIS",
+              "misconceptionCodes": [
+                "COORDINATE_SYMMETRY_ERROR",
+                "REFLECTION_DISTANCE_CHANGE_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_TRANSFORM",
+                "STR_C9CG_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9CG_GEOM",
+      "chapterWeight": 0.1,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9CG_AS_GEOMETRY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_AS_GEOM",
+              "misconceptionCodes": [
+                "COORDINATE_GEOMETRIC_RELATION_GAP",
+                "COORDINATE_REFERENCE_FRAME_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_INQUIRY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_MIDPOINT_SOFT",
+              "misconceptionCodes": [
+                "ARITHMETIC_ERROR",
+                "ABSCISSA_ORDINATE_CONFUSION",
+                "STRATEGY_SELECTION_ERROR",
+                "AVERAGING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_PLOT"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_RELATE",
+              "misconceptionCodes": [
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "PLANE_GEOMETRIC_REASONING_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_INTERP"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_INQUIRY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_CONTEXT",
+              "misconceptionCodes": [
+                "COORDINATE_CONTEXT_GAP",
+                "CONTEXT_INTERPRETATION_ERROR",
+                "MODEL_FORMULATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INTERP",
+                "STR_C9CG_INQUIRY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_INQUIRE",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INQUIRY",
+                "STR_C9CG_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_GENERALIZE",
+              "misconceptionCodes": [
+                "LOGICAL_INFERENCE_ERROR",
+                "COORDINATE_PATTERN_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_INQUIRY",
+                "STR_C9CG_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "CARTESIAN_PLOTTING_ERROR",
+                "DISTANCE_FROM_AXIS_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_VERIFY",
+                "STR_C9CG_PLOT"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9CG_EXPLORE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9CG_MIDPOINT_GEN",
+              "misconceptionCodes": [
+                "MIDPOINT_FORMULA_ERROR",
+                "AVERAGING_ERROR",
+                "ORDERED_PAIR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_REASON",
+                "STR_C9CG_MEASURE"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_CIRCLE_SOFT",
+              "misconceptionCodes": [
+                "CIRCLE_COORDINATE_EQUAL_DISTANCE_GAP",
+                "DISTANCE_FORMULA_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_MEASURE",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_CONSTRUCT",
+              "misconceptionCodes": [
+                "CARTESIAN_PLOTTING_ERROR",
+                "SHAPE_IDENTIFICATION_ERROR",
+                "COORDINATE_GEOMETRIC_RELATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_PLOT",
+                "STR_C9CG_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9CG_VERIFY_GEOM",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DISTANCE_FORMULA_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9CG_VERIFY",
+                "STR_C9CG_MEASURE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Observe Real Situation (maps, city grids, room layouts, navigation)",
+    "Coordinate System / Spatial Reference",
+    "Cartesian Plane (perpendicular axes, origin, scale)",
+    "Ordered Pair (x, y) as perpendicular displacements",
+    "Plot & Read Points",
+    "Quadrants & Points on Axes (sign conventions)",
+    "Patterns / Movement / Invariants",
+    "Horizontal & Vertical Differences (Δx, Δy)",
+    "Right Triangle on the Plane",
+    "Baudhāyana–Pythagoras → Distance Formula",
+    "Reflections in Axes (sign changes, distance preservation)",
+    "Midpoint / Collinearity / Circle (soft explorations)",
+    "Verify Geometric Relationships",
+    "Generalize Coordinate Rules"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "COORDINATE_REFERENCE_FRAME_ERROR",
+      "COORDINATE_DIRECTION_VS_POSITION_ERROR",
+      "ORDERED_PAIR_ERROR",
+      "ISOLATED_COORDINATE_COMPONENT_ERROR",
+      "QUADRANT_IDENTIFICATION_ERROR",
+      "REPRESENTATION_TRANSLATION_ERROR",
+      "X_CHANGES_VERTICAL_ERROR",
+      "Y_CHANGES_HORIZONTAL_ERROR",
+      "COORDINATE_INVARIANT_ERROR",
+      "DISTANCE_FROM_AXIS_ERROR",
+      "AXIS_DISTANCE_NONNEGATIVE_ERROR",
+      "COORDINATE_GEOMETRIC_RELATION_GAP",
+      "DELTA_XY_SWAP_ERROR",
+      "DISTANCE_WITHOUT_RIGHT_TRIANGLE_ERROR",
+      "AXIS_DISTANCE_AS_POINT_DISTANCE_ERROR",
+      "REFLECTION_AXIS_SWAP_ERROR",
+      "REFLECTION_DISTANCE_CHANGE_ERROR",
+      "SCALE_INCONSISTENCY_ERROR",
+      "CIRCLE_COORDINATE_EQUAL_DISTANCE_GAP",
+      "DISTANCE_FORMULA_ERROR",
+      "PYTHAGORAS_ERROR"
+    ],
+    "proceduralErrors": [
+      "CARTESIAN_PLOTTING_ERROR",
+      "COORDINATE_READING_ERROR",
+      "COORDINATE_SIGN_ERROR",
+      "POINT_ON_AXIS_CLASSIFICATION_ERROR",
+      "COORDINATE_ALIGNMENT_ERROR",
+      "DIRECTION_OF_MOVEMENT_ERROR",
+      "VERIFICATION_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "PLANE_SPATIAL_REASONING_ERROR",
+      "PLANE_GEOMETRIC_REASONING_ERROR",
+      "COORDINATE_PATTERN_ERROR",
+      "INFORMAL_COLLINEARITY_ERROR",
+      "COORDINATE_SYMMETRY_ERROR",
+      "COORDINATE_CONTEXT_GAP",
+      "POSITION_MOVEMENT_CONFUSION",
+      "MISSING_JUSTIFICATION"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Coordinate Reference Framework",
+      "Horizontal Axis",
+      "Vertical Axis",
+      "Origin",
+      "Ordered Pair",
+      "Abscissa",
+      "Ordinate",
+      "Representation Translation",
+      "Point Plotting",
+      "Quadrants",
+      "Coordinate Patterns",
+      "Movement & Invariants",
+      "Axis Distance",
+      "Geometric Relationships",
+      "Coordinate Geometry",
+      "Inquiry Practices",
+      "Contextual Grids"
+    ],
+    "reusableSkills": [
+      "Describe Reference Frame",
+      "Explain Purpose of Coordinates",
+      "Translate Verbal ↔ Coordinates",
+      "Translate Grid ↔ Ordered Pair",
+      "Translate Pair → Geometry",
+      "Identify Coordinate Pattern",
+      "Identify Horizontal Alignment",
+      "Identify Vertical Alignment",
+      "Predict Coordinate after Movement",
+      "Use Movement Invariants",
+      "Interpret Axis Distance (|x|, |y|)",
+      "Recognize Informal Collinearity",
+      "Recognize Coordinate Symmetry",
+      "Interpret Coordinate Context",
+      "Follow Inquiry Cycle",
+      "Generalize Coordinate Relationships",
+      "Verify Coordinate Placement",
+      "Explain Coordinate Reasoning"
+    ],
+    "proposedNeo4jEdges": [
+      "CoordinatePlane -HAS_PART→ XAxis",
+      "CoordinatePlane -HAS_PART→ YAxis",
+      "CoordinatePlane -HAS_PART→ Origin",
+      "CoordinatePlane -SUPPORTS→ CoordinateRepresentation",
+      "Coordinate -REPRESENTS→ Position",
+      "Coordinate -LOCATED_ON→ CoordinatePlane",
+      "Coordinate -HAS_COMPONENT→ Abscissa",
+      "Coordinate -HAS_COMPONENT→ Ordinate",
+      "Movement -CHANGES→ XCoordinate",
+      "Movement -CHANGES→ YCoordinate",
+      "Movement -PRESERVES→ OtherCoordinate",
+      "CoordinatePattern -SAME_X→ VerticalAlignment",
+      "CoordinatePattern -SAME_Y→ HorizontalAlignment",
+      "CoordinatePattern -SUPPORTS→ GeometricReasoning",
+      "CoordinateGeometry -USES→ CoordinatePlane",
+      "CoordinateGeometry -ANALYSES→ GeometricFigures",
+      "CoordinateGeometry -SUPPORTS→ AlgebraicReasoning",
+      "CartesianPlane -HAS_PART→ Scale",
+      "TwoPoints -HAS→ HorizontalDifference",
+      "TwoPoints -HAS→ VerticalDifference",
+      "HorizontalDifference -WITH→ VerticalDifference -FORMS→ RightTriangle",
+      "RightTriangle -USES→ BaudhayanaPythagoras",
+      "BaudhayanaPythagoras -YIELDS→ DistanceFormula",
+      "ReflectionInXAxis -MAPS→ SignChangeY",
+      "ReflectionInYAxis -MAPS→ SignChangeX",
+      "Reflection -PRESERVES→ Distance",
+      "EqualDistanceFromCentre -DEFINES→ CircleSoft",
+      "Midpoint -AVERAGES→ Coordinates"
+    ],
+    "globalMisconceptionIds": [
+      "M_CART_* plane/plot stack",
+      "M_COORD_* reading/description",
+      "M_CQUAD_* quadrants",
+      "M_AXISDIST_* axis distance",
+      "NEW reference/translation/movement/invariant/alignment diagnostics"
+    ],
+    "learningDomains": [
+      "Spatial Orientation",
+      "Cartesian Coordinate System",
+      "Point Representation",
+      "Geometric Measurement",
+      "Coordinate Geometry Reasoning"
+    ],
+    "bigIdeas": [
+      "Coordinates uniquely identify every point in a plane.",
+      "The Cartesian plane is formed by two perpendicular axes intersecting at the origin.",
+      "Ordered pairs represent horizontal and vertical displacement from the origin.",
+      "Signs of coordinates determine the quadrant.",
+      "Distance combines horizontal and vertical differences via the Pythagorean theorem.",
+      "Coordinate geometry unifies algebra and geometry.",
+      "Coordinate methods model real-world spatial problems."
+    ],
+    "representations": [
+      "Maps",
+      "City grids",
+      "Room layouts",
+      "Cartesian plane",
+      "Coordinate graphs",
+      "Geometric figures",
+      "Right triangles",
+      "Reflected figures",
+      "Floor plans"
+    ],
+    "inquiryWorkflow": [
+      "Observe Real Situation",
+      "Represent Using Coordinates",
+      "Plot Points",
+      "Interpret Position",
+      "Measure Distances",
+      "Verify Using Geometry",
+      "Generalize Coordinate Rules"
+    ],
+    "supportsFuture": [
+      "Linear equations",
+      "Graphs of equations",
+      "Slope",
+      "Coordinate transformations",
+      "Distance and midpoint formulas",
+      "Circles",
+      "Analytic geometry",
+      "Vectors"
+    ],
+    "contexts": [
+      "Maps",
+      "City grids",
+      "Room layouts",
+      "Floor plans",
+      "Navigation",
+      "City planning",
+      "Coordinate graphs",
+      "Right triangles for distance",
+      "Reflected figures"
+    ],
+    "learningDomainMap": {
+      "Spatial Orientation": [
+        "CON_C9CG_PLANE",
+        "CON_C9CG_POINTS",
+        "CON_C9CG_GEOM"
+      ],
+      "Cartesian Coordinate System": [
+        "CON_C9CG_PLANE",
+        "CON_C9CG_POINTS"
+      ],
+      "Point Representation": [
+        "CON_C9CG_POINTS",
+        "CON_C9CG_QUADRANTS",
+        "CON_C9CG_PATTERN"
+      ],
+      "Geometric Measurement": [
+        "CON_C9CG_REASON",
+        "CON_C9CG_MEASURE"
+      ],
+      "Coordinate Geometry Reasoning": [
+        "CON_C9CG_GEOM",
+        "CON_C9CG_TRANSFORM",
+        "CON_C9CG_MEASURE"
+      ]
+    },
+    "coreConceptMap": {
+      "C1_CoordinateSystem": "CON_C9CG_PLANE",
+      "C2_CartesianPlane": "CON_C9CG_PLANE",
+      "C3_CoordinateAxes": "CON_C9CG_PLANE",
+      "C4_Origin": "CON_C9CG_PLANE",
+      "C5_OrderedPair": "CON_C9CG_POINTS",
+      "C6_PointsOnAxes": "CON_C9CG_QUADRANTS",
+      "C7_Quadrants": "CON_C9CG_QUADRANTS",
+      "C8_PlottingReading": "CON_C9CG_POINTS",
+      "C9_DistanceBetweenPoints": "CON_C9CG_MEASURE",
+      "C10_CoordinateTransformations": "CON_C9CG_TRANSFORM",
+      "C11_CoordinateRelationships": "CON_C9CG_GEOM"
+    }
+  },
+  "misconceptionPolicy": "REUSED plane stack + soft Class 6 POSITION_MOVEMENT_CONFUSION / DIRECTION_OF_MOVEMENT_ERROR. NEW: COORDINATE_REFERENCE_FRAME_ERROR, COORDINATE_DIRECTION_VS_POSITION_ERROR, REPRESENTATION_TRANSLATION_ERROR, X_CHANGES_VERTICAL_ERROR, Y_CHANGES_HORIZONTAL_ERROR, COORDINATE_INVARIANT_ERROR, COORDINATE_ALIGNMENT_ERROR, COORDINATE_PATTERN_ERROR, AXIS_DISTANCE_NONNEGATIVE_ERROR, INFORMAL_COLLINEARITY_ERROR (NOT vector COLLINEARITY_ERROR), COORDINATE_SYMMETRY_ERROR (NOT binomial), COORDINATE_GEOMETRIC_RELATION_GAP, ISOLATED_COORDINATE_COMPONENT_ERROR, COORDINATE_CONTEXT_GAP. COORDINATE_SIGN_ERROR remains distinct from algebra SIGN_ERROR. NEW 2026-08-11: DELTA_XY_SWAP_ERROR, DISTANCE_WITHOUT_RIGHT_TRIANGLE_ERROR, AXIS_DISTANCE_AS_POINT_DISTANCE_ERROR, REFLECTION_AXIS_SWAP_ERROR, REFLECTION_DISTANCE_CHANGE_ERROR, SCALE_INCONSISTENCY_ERROR, CIRCLE_COORDINATE_EQUAL_DISTANCE_GAP. Soft-reused DISTANCE_FORMULA_ERROR, PYTHAGORAS_ERROR, REFLECTION_MAPPING_ERROR, MIDPOINT_FORMULA_ERROR.",
+  "datasetEvidenceNotes": "Grounded in NCERT Class 9 Orienting Yourself – The Use of Coordinates: reference framework, multi-representation exploration, patterns after plotting, axis-parallel movement, axis distance as non-negative perpendicular measure, geometric relationships, maps/grids contexts, and observe→locate→represent→reason→generalize pedagogy. Enrichment pass 2026-08-10. Curriculum source locked to NCERT Ganita Manjari Grade 9 (2026–27) Chapter 1.",
+  "ganitaPrakash": null,
+  "enrichmentNotes": {
+    "date": "2026-08-10",
+    "source": "NCERT Ch1 Orienting Yourself incremental gap review",
+    "coverageBefore": "~90-92% core mechanics",
+    "focus": "Pedagogical/structural gaps — not basic concept coverage",
+    "ganitaManjariCh1": {
+      "date": "2026-08-11",
+      "mode": "add-only vs Ganita Manjari Grade 9 Ch1 full ontology",
+      "added": "CON_C9CG_MEASURE, CON_C9CG_TRANSFORM, scale LO, explore LO (midpoint/circle/construct), distance & reflection diagnostics"
+    },
+    "ganitaManjariAlignment": {
+      "date": "2026-08-11",
+      "bookChapterNumber": 1,
+      "titleExact": "Orienting Yourself: The Use of Coordinates",
+      "conceptCoverage": "complete vs provided GM Ch1 ontology (domains, C1–C11, distance/reflections/scale/midpoint/circle soft already present)",
+      "action": "metadata + title normalization; no missing core concepts to mint"
+    }
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 1,
+    "bookChapterTitle": "Orienting Yourself: The Use of Coordinates",
+    "academicYear": "2026-27"
+  },
+  "learningDomains": [
+    {
+      "id": "spatial-orientation",
+      "label": "Spatial Orientation",
+      "focus": [
+        "Position",
+        "Location",
+        "Navigation",
+        "Grid systems",
+        "Coordinate representation"
+      ]
+    },
+    {
+      "id": "cartesian-system",
+      "label": "Cartesian Coordinate System",
+      "focus": [
+        "Coordinate plane",
+        "Coordinate axes",
+        "Origin",
+        "Ordered pairs",
+        "Scale"
+      ]
+    },
+    {
+      "id": "point-representation",
+      "label": "Point Representation",
+      "focus": [
+        "x-coordinate",
+        "y-coordinate",
+        "Coordinates of points",
+        "Points on axes",
+        "Points in quadrants"
+      ]
+    },
+    {
+      "id": "geometric-measurement",
+      "label": "Geometric Measurement",
+      "focus": [
+        "Horizontal distance",
+        "Vertical distance",
+        "Distance between points",
+        "Coordinate differences",
+        "Pythagorean application"
+      ]
+    },
+    {
+      "id": "coordinate-reasoning",
+      "label": "Coordinate Geometry Reasoning",
+      "focus": [
+        "Plotting",
+        "Interpreting",
+        "Measuring",
+        "Constructing",
+        "Verifying geometric relationships"
+      ]
+    }
+  ],
+  "bigIdeas": [
+    "Coordinates uniquely identify the position of every point in a plane.",
+    "The Cartesian plane is formed by two perpendicular coordinate axes intersecting at the origin.",
+    "Ordered pairs represent horizontal and vertical displacement from the origin.",
+    "The signs of coordinates determine the quadrant in which a point lies.",
+    "Distance between two points is obtained by combining horizontal and vertical differences through the Baudhāyana–Pythagoras theorem.",
+    "Coordinate geometry unifies algebra and geometry by representing geometric objects numerically.",
+    "Coordinate methods model and solve real-world spatial problems."
+  ],
+  "chapterGoal": "Develop an understanding of the Cartesian coordinate system as a mathematical framework for representing locations, geometric objects, and spatial relationships using ordered pairs, enabling students to locate points, reason about quadrants, compute distances, and solve geometric problems in the plane.",
+  "supportsFutureChapters": [
+    "Linear equations / graphs of equations",
+    "Slope",
+    "Coordinate transformations (formal)",
+    "Distance and midpoint formulas (Class 10)",
+    "Circles in the plane",
+    "Analytic geometry",
+    "Vectors"
+  ],
+  "prerequisiteTopics": [
+    "Integers",
+    "Rational numbers",
+    "Number line",
+    "Measurement",
+    "Baudhāyana–Pythagoras theorem",
+    "Basic geometry"
+  ],
+  "representationsations": [
+    "Maps",
+    "City grids",
+    "Room layouts",
+    "Cartesian plane",
+    "Coordinate graphs",
+    "Geometric figures",
+    "Right triangles",
+    "Reflected figures",
+    "Real-world floor plans",
+    "Navigation / city planning sketches"
+  ],
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 1,
+    "chapterTitle": "Orienting Yourself: The Use of Coordinates"
+  }
+}

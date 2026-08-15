@@ -157,8 +157,6 @@ Never use the question stem to:
 - replace unreadable work
 - infer omitted steps
 - force agreement with the question
-- copy a printed question-paper table into the transcription unless the student actually wrote a table
-- rewrite student tallies or pictograph symbols to match the stem table
 
 Working steps always take priority over the stem.
 

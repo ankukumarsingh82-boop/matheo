@@ -131,7 +131,7 @@ export class LlmProvider {
       const res = await this.openai.chat.completions.create({
         model: this.model || 'gpt-5.4-mini',
         max_completion_tokens: req.maxTokens ?? 1024,
-        ...this.temperatureParam(req.temperature),
+        ...this.temperatureParam(req.temperature, this.model),
         messages,
         ...(req.jsonObject ? { response_format: { type: 'json_object' as const } } : {}),
       });
@@ -167,17 +167,40 @@ export class LlmProvider {
       messages.push({ role: 'user', content: req.prompt });
     }
 
-    const res = await fetch(`${endpoint}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21')}`, {
-      method: 'POST',
-      headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        max_completion_tokens: req.maxTokens ?? 1024,
-        ...this.temperatureParam(req.temperature),
-        messages,
-        ...(req.jsonObject ? { response_format: { type: 'json_object' } } : {}),
-      }),
-    });
-    const json: any = await res.json();
+    const url = `${endpoint}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21')}`;
+    const baseBody: Record<string, unknown> = {
+      max_completion_tokens: req.maxTokens ?? 1024,
+      messages,
+      ...(req.jsonObject ? { response_format: { type: 'json_object' } } : {}),
+    };
+
+    const tryOnce = async (includeTemperature: boolean) => {
+      const body = {
+        ...baseBody,
+        ...(includeTemperature ? this.temperatureParam(req.temperature, deployment) : {}),
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const json: any = await res.json();
+      return { res, json };
+    };
+
+    let { res, json } = await tryOnce(true);
+    if (
+      !res.ok &&
+      res.status === 400 &&
+      this.isUnsupportedTemperatureError(json) &&
+      Object.keys(this.temperatureParam(req.temperature, deployment)).length > 0
+    ) {
+      this.logger.warn(
+        `Azure deployment "${deployment}" rejected temperature; retrying without temperature`,
+      );
+      ({ res, json } = await tryOnce(false));
+    }
+
     if (!res.ok) throw new Error(`Azure OpenAI failed (${res.status}): ${JSON.stringify(json).slice(0, 300)}`);
     return {
       text: json.choices?.[0]?.message?.content ?? '',
@@ -196,9 +219,35 @@ export class LlmProvider {
     return `https://${instance}.openai.azure.com`;
   }
 
-  private temperatureParam(temperature?: number): Record<string, number> {
-    const normalized = (this.model || '').toLowerCase();
-    if (normalized.startsWith('gpt-5') || normalized.startsWith('o1') || normalized.startsWith('o3') || normalized.startsWith('o4')) return {};
+  /**
+   * Newer Azure/OpenAI chat models (gpt-5*, o-series, some deployments) only accept
+   * the default temperature. Prefer omitting the param over sending a custom value.
+   * Check both configured model id and Azure deployment name (they often differ).
+   */
+  private temperatureParam(
+    temperature?: number,
+    modelOrDeployment?: string,
+  ): Record<string, number> {
+    const candidates = [modelOrDeployment, this.model, process.env.AZURE_OPENAI_DEPLOYMENT]
+      .filter(Boolean)
+      .map((s) => String(s).toLowerCase());
+    if (candidates.some((name) => this.modelOmitsCustomTemperature(name))) return {};
     return { temperature: temperature ?? 0.4 };
+  }
+
+  private modelOmitsCustomTemperature(name: string): boolean {
+    return (
+      name.startsWith('gpt-5') ||
+      name.startsWith('o1') ||
+      name.startsWith('o3') ||
+      name.startsWith('o4') ||
+      name.includes('gpt-5') ||
+      /(?:^|[^a-z])o[134](?:[^a-z]|$)/.test(name)
+    );
+  }
+
+  private isUnsupportedTemperatureError(json: unknown): boolean {
+    const text = JSON.stringify(json ?? {}).toLowerCase();
+    return text.includes('temperature') && (text.includes('unsupported') || text.includes('does not support'));
   }
 }

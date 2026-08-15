@@ -4,6 +4,8 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
+from typing import Any
 
 from app.ai_marking import mark_with_ai
 from app.answer_extractor import extract_answers
@@ -38,6 +40,16 @@ from app.utils import (
 logger = logging.getLogger(__name__)
 
 MARKING_CONCURRENCY = clamp_int("MARKING_CONCURRENCY", default=24, lo=1, hi=32)
+
+
+@dataclass(frozen=True)
+class HomeworkOcrStageResult:
+    """Tagged answer-sheet OCR plus the stems that filled the prompt."""
+
+    text: str
+    latex: str
+    rawText: str
+    stems: list[dict[str, Any]]
 
 
 def _emit(event) -> str:
@@ -104,14 +116,19 @@ def _mapping_items_from_matched(matched_items: list) -> list[MappingItem]:
 async def run_homework_ocr_stage(
     answer_sheet_files: Sequence[UploadFileMeta],
     questions: Sequence[ExtractedQuestion | dict] | None = None,
-) -> str:
+) -> HomeworkOcrStageResult:
     stems = question_stems_for_ocr(questions)
     _, answer_sheet_ocr = await ocr_files(
         answer_sheet_files,
         document_type="answer_sheet",
         question_stems=stems,
     )
-    return answer_sheet_ocr.text
+    return HomeworkOcrStageResult(
+        text=answer_sheet_ocr.text,
+        latex=answer_sheet_ocr.latex or "",
+        rawText=answer_sheet_ocr.rawText or answer_sheet_ocr.text,
+        stems=stems,
+    )
 
 
 async def run_homework_extract_stage(

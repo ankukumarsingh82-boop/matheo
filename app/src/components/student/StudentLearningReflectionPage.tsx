@@ -15,6 +15,8 @@ export function StudentLearningReflectionPage() {
     queryFn: () => fetchStudentLearningReflection(classId, assignmentId),
     enabled: !!classId && !!assignmentId,
     retry: false,
+    refetchOnWindowFocus: true,
+    refetchInterval: (query) => (query.state.status === 'error' ? 3000 : false),
   });
 
   const data = reflection.data;
@@ -32,6 +34,9 @@ export function StudentLearningReflectionPage() {
       <ClassLayout>
         <div className="student-learning-reflection">
           <p>Learning reflection is not available yet.</p>
+          <p className="student-learning-reflection__snapshot-note">
+            It appears after grading finishes and your teacher releases results. This page will refresh automatically.
+          </p>
           <Button
             onClick={() => navigate(`/app/classes/${classId}/homework/${assignmentId}/attempt`)}
             type="button"

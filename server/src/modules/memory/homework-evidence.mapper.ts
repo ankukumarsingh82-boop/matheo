@@ -175,6 +175,8 @@ export function buildHomeworkEvidenceObservations(input: {
   performanceRatio: number;
   hasStudentWork: boolean;
   chapterLabel?: string | null;
+  /** Ontology chapter code when known at observation build time. */
+  chapterCode?: string | null;
   conceptLabel?: string | null;
   behavioral: BehavioralContext;
   provenanceOverride?: {
@@ -197,6 +199,9 @@ export function buildHomeworkEvidenceObservations(input: {
   push(rows, 'metadata', 'chapter', input.chapterLabel?.trim() || 'unknown', {
     confidence: input.chapterLabel ? 0.8 : 0.2,
   });
+  if (input.chapterCode?.trim()) {
+    push(rows, 'metadata', 'chapter_code', input.chapterCode.trim(), { confidence: 0.9 });
+  }
   push(rows, 'metadata', 'concept', input.conceptLabel?.trim() || 'unknown', {
     confidence: input.conceptLabel ? 0.85 : 0.2,
   });

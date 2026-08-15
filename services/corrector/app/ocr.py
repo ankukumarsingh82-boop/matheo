@@ -25,8 +25,83 @@ OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
 OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=10, lo=1, hi=10)
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+# Azure often drops or 400s a reasoning Responses call; retry cheaper, then none.
+OCR_REASONING_FALLBACK = {
+    "xhigh": "high",
+    "high": "medium",
+    "medium": "low",
+    "low": None,
+    "minimal": None,
+}
+OCR_REASONING_DROP_STATUS_CODES = {400, 502, 503, 504}
+OCR_DEFAULT_REASONING_MAX_OUTPUT_TOKENS = 16_384
+OCR_DEFAULT_REASONING_TIMEOUT_MS = 120_000
 
 _STEM_SAFE_KEYS = ("questionNumber", "questionLabel", "question", "passage")
+_OFF_REASONING = frozenset({"", "none", "off", "0", "false"})
+
+
+def reasoning_effort_for_ocr(
+    document_type: str,
+    *,
+    override: str | None = None,
+) -> str | None:
+    """Foundry playground uses medium reasoning; the Responses default does not.
+
+    Homework answer-sheet OCR matches playground only with medium. Question-paper
+    OCR stays on the API default unless MATH_OCR_REASONING_EFFORT is set.
+    """
+    if override is not None:
+        effort = override.strip()
+        return None if effort.lower() in _OFF_REASONING else effort
+    env = (os.getenv("MATH_OCR_REASONING_EFFORT") or "").strip()
+    if env:
+        return None if env.lower() in _OFF_REASONING else env
+    if document_type == "answer_sheet":
+        return "medium"
+    return None
+
+
+def next_ocr_reasoning_fallback(effort: str | None) -> tuple[bool, str | None]:
+    """If this reasoning effort failed, whether to retry cheaper (including no reasoning)."""
+    if not effort:
+        return False, None
+    key = effort.strip().lower()
+    if key in OCR_REASONING_FALLBACK:
+        return True, OCR_REASONING_FALLBACK[key]
+    return True, None
+
+
+def ocr_max_output_tokens(reasoning_effort: str | None) -> int | None:
+    raw = (os.getenv("MATH_OCR_MAX_OUTPUT_TOKENS") or "").strip()
+    if raw.lower() in {"none", "off", "false", "0"}:
+        return None
+    if raw:
+        return max(1, int(raw))
+    if reasoning_effort:
+        return OCR_DEFAULT_REASONING_MAX_OUTPUT_TOKENS
+    return None
+
+
+def apply_ocr_reasoning(body: dict[str, Any], effort: str | None) -> None:
+    body.pop("reasoning", None)
+    body.pop("max_output_tokens", None)
+    if not effort:
+        return
+    body["reasoning"] = {"effort": effort}
+    tokens = ocr_max_output_tokens(effort)
+    if tokens:
+        body["max_output_tokens"] = tokens
+
+
+def ocr_request_timeout(config: dict[str, Any], *, reasoning: bool) -> httpx.Timeout:
+    full_s = max(1.0, float(config["timeout_ms"]) / 1000)
+    if not reasoning:
+        return httpx.Timeout(full_s)
+    raw = (os.getenv("MATH_OCR_REASONING_TIMEOUT_MS") or "").strip()
+    reasoning_ms = int(raw) if raw.isdigit() else OCR_DEFAULT_REASONING_TIMEOUT_MS
+    reasoning_s = min(full_s, max(15.0, reasoning_ms / 1000))
+    return httpx.Timeout(connect=30.0, read=reasoning_s, write=120.0, pool=30.0)
 
 
 def question_stems_for_ocr(questions: Sequence[Any] | None) -> list[dict[str, Any]]:
@@ -206,6 +281,9 @@ async def ocr_single_file(
     file: UploadFileMeta,
     document_type: str = "default",
     question_stems: Sequence[dict[str, Any]] | None = None,
+    *,
+    image_first: bool = False,
+    reasoning_effort: str | None = None,
 ) -> OcrFileResult:
     config = get_ocr_config()
     endpoint = config["endpoint"]
@@ -213,31 +291,55 @@ async def ocr_single_file(
     url = f"{endpoint}/openai/v1/responses?api-version={api_version}"
     prompt = _prompt_for_document_type(document_type, question_stems=question_stems)
 
-    body = {
+    text_part = {"type": "input_text", "text": prompt}
+    image_part = _build_content_part(file)
+    content = [image_part, text_part] if image_first else [text_part, image_part]
+
+    body: dict[str, Any] = {
         "model": config["deployment"],
         "input": [
             {
                 "role": "user",
-                "content": [
-                    {"type": "input_text", "text": prompt},
-                    _build_content_part(file),
-                ],
+                "content": content,
             }
         ],
         "text": {"format": {"type": "json_object"}},
     }
+    current_effort = reasoning_effort if reasoning_effort else reasoning_effort_for_ocr(document_type)
+    apply_ocr_reasoning(body, current_effort)
 
-    timeout = httpx.Timeout(config["timeout_ms"] / 1000)
+    default_timeout = ocr_request_timeout(config, reasoning=False)
     headers = {
         "api-key": config["api_key"],
         "Content-Type": "application/json",
     }
 
     last_error: Exception | None = None
-    async with httpx.AsyncClient(timeout=timeout) as client:
+    async with httpx.AsyncClient(timeout=default_timeout) as client:
         for attempt in range(1, OCR_MAX_ATTEMPTS + 1):
+            request_timeout = ocr_request_timeout(config, reasoning=bool(current_effort))
             try:
-                response = await client.post(url, headers=headers, json=body)
+                response = await client.post(
+                    url, headers=headers, json=body, timeout=request_timeout,
+                )
+                if (
+                    current_effort
+                    and response.status_code in OCR_REASONING_DROP_STATUS_CODES
+                ):
+                    can_fallback, next_effort = next_ocr_reasoning_fallback(current_effort)
+                    logger.warning(
+                        "OCR %s HTTP %s with reasoning=%s; retrying with %s",
+                        file.filename,
+                        response.status_code,
+                        current_effort,
+                        next_effort or "api-default",
+                    )
+                    current_effort = next_effort
+                    apply_ocr_reasoning(body, current_effort)
+                    if not can_fallback or attempt >= OCR_MAX_ATTEMPTS:
+                        response.raise_for_status()
+                    continue
+
                 if response.status_code in OCR_RETRYABLE_STATUS_CODES:
                     retry_after = response.headers.get("retry-after")
                     delay_s = (
@@ -268,6 +370,8 @@ async def ocr_single_file(
                         "documentType": document_type,
                         "stemGrounded": document_type == "answer_sheet",
                         "stemCount": len(question_stems or []),
+                        "stems": list(question_stems or []),
+                        "reasoningEffort": (body.get("reasoning") or {}).get("effort"),
                         "text": result.text,
                         "latex": result.latex,
                         "confidence": result.confidence,
@@ -275,23 +379,43 @@ async def ocr_single_file(
                     label=get_trace_label() or f"ocr_{file.filename}",
                 )
                 return result
-            except httpx.HTTPStatusError as exc:
+            except (httpx.HTTPStatusError, httpx.RequestError) as exc:
                 last_error = exc
-                status = exc.response.status_code
-                if status not in OCR_RETRYABLE_STATUS_CODES or attempt >= OCR_MAX_ATTEMPTS:
-                    raise
-                delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
-                logger.warning(
-                    "OCR HTTP error for %s (HTTP %s) — retry %s/%s in %.1fs",
-                    file.filename,
-                    status,
-                    attempt,
-                    OCR_MAX_ATTEMPTS,
-                    delay_s,
+                can_fallback, next_effort = next_ocr_reasoning_fallback(current_effort)
+                status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+                drop_reasoning = can_fallback and (
+                    isinstance(exc, httpx.RequestError)
+                    or status in OCR_REASONING_DROP_STATUS_CODES
                 )
-                await asyncio.sleep(delay_s)
-            except httpx.RequestError as exc:
-                last_error = exc
+                if drop_reasoning:
+                    logger.warning(
+                        "OCR %s failed with reasoning=%s (%s); retrying with %s",
+                        file.filename,
+                        current_effort,
+                        exc,
+                        next_effort or "api-default",
+                    )
+                    current_effort = next_effort
+                    apply_ocr_reasoning(body, current_effort)
+                    if attempt >= OCR_MAX_ATTEMPTS:
+                        raise
+                    continue
+
+                if isinstance(exc, httpx.HTTPStatusError):
+                    if status not in OCR_RETRYABLE_STATUS_CODES or attempt >= OCR_MAX_ATTEMPTS:
+                        raise
+                    delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
+                    logger.warning(
+                        "OCR HTTP error for %s (HTTP %s) — retry %s/%s in %.1fs",
+                        file.filename,
+                        status,
+                        attempt,
+                        OCR_MAX_ATTEMPTS,
+                        delay_s,
+                    )
+                    await asyncio.sleep(delay_s)
+                    continue
+
                 if attempt >= OCR_MAX_ATTEMPTS:
                     raise
                 delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
@@ -343,6 +467,8 @@ async def ocr_files(
     results: list[OcrResult] = []
     confidences: list[float] = []
     text_parts: list[str] = []
+    raw_text_parts: list[str] = []
+    latex_parts: list[str] = []
 
     for index, ocr in ordered:
         file = files[index]
@@ -359,12 +485,16 @@ async def ocr_files(
             )
         )
         text_parts.append(f"File {index + 1}: {file.filename}\n{combined_text}")
+        raw_text_parts.append(f"File {index + 1}: {file.filename}\n{ocr.text}")
+        latex_parts.append(f"File {index + 1}: {file.filename}\n{ocr.latex}")
         if ocr.confidence is not None:
             confidences.append(ocr.confidence)
 
     aggregate_confidence = min(confidences) if confidences else None
     aggregate = OcrAggregate(
         text="\n\n".join(text_parts),
+        rawText="\n\n".join(raw_text_parts),
+        latex="\n\n".join(latex_parts),
         confidence=aggregate_confidence,
     )
     return results, aggregate

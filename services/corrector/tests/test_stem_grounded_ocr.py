@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from app.ocr import build_answer_sheet_ocr_prompt, question_stems_for_ocr
+from app.ocr import (
+    apply_ocr_reasoning,
+    build_answer_sheet_ocr_prompt,
+    next_ocr_reasoning_fallback,
+    ocr_request_timeout,
+    question_stems_for_ocr,
+    reasoning_effort_for_ocr,
+)
 from app.prompts import STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
 from app.schemas import ExtractedQuestion, QuestionSolution, SolutionStep
 
@@ -56,6 +63,34 @@ def test_question_stems_for_ocr_strips_solutions():
     assert "DO_NOT_LEAK" not in str(stems)
 
 
+def test_question_stems_for_ocr_strips_diagram_caption_field():
+    stems = question_stems_for_ocr(
+        [
+            {
+                "questionNumber": "4",
+                "questionLabel": "Q4",
+                "question": "Name the line segments in Figure.",
+                "diagramCaption": (
+                    "The figure shows one broken polyline made of four "
+                    "connected line segments."
+                ),
+                "confidence": 1,
+            }
+        ]
+    )
+    assert stems == [
+        {
+            "questionNumber": "4",
+            "questionLabel": "Q4",
+            "question": "Name the line segments in Figure.",
+        }
+    ]
+    assert "broken polyline" not in str(stems)
+    prompt = build_answer_sheet_ocr_prompt(stems)
+    assert "Name the line segments in Figure." in prompt
+    assert "connected line segments" not in prompt
+
+
 def test_build_answer_sheet_ocr_prompt_includes_stems_excludes_solutions():
     prompt = build_answer_sheet_ocr_prompt(
         [
@@ -80,3 +115,38 @@ def test_build_answer_sheet_ocr_prompt_empty_stems():
     prompt = build_answer_sheet_ocr_prompt([])
     assert "(none)" in prompt
     assert "NOT an answer key" in prompt
+
+
+def test_answer_sheet_ocr_defaults_to_medium_reasoning(monkeypatch):
+    monkeypatch.delenv("MATH_OCR_REASONING_EFFORT", raising=False)
+    assert reasoning_effort_for_ocr("answer_sheet") == "medium"
+    assert reasoning_effort_for_ocr("default") is None
+    assert reasoning_effort_for_ocr("answer_sheet", override="none") is None
+    monkeypatch.setenv("MATH_OCR_REASONING_EFFORT", "low")
+    assert reasoning_effort_for_ocr("answer_sheet") == "low"
+
+
+def test_ocr_reasoning_fallback_ladder():
+    assert next_ocr_reasoning_fallback("medium") == (True, "low")
+    assert next_ocr_reasoning_fallback("low") == (True, None)
+    assert next_ocr_reasoning_fallback(None) == (False, None)
+
+
+def test_apply_ocr_reasoning_caps_output_tokens(monkeypatch):
+    monkeypatch.delenv("MATH_OCR_MAX_OUTPUT_TOKENS", raising=False)
+    body: dict = {}
+    apply_ocr_reasoning(body, "medium")
+    assert body["reasoning"] == {"effort": "medium"}
+    assert body["max_output_tokens"] == 16384
+    apply_ocr_reasoning(body, None)
+    assert "reasoning" not in body
+    assert "max_output_tokens" not in body
+
+
+def test_ocr_reasoning_uses_shorter_read_timeout(monkeypatch):
+    monkeypatch.delenv("MATH_OCR_REASONING_TIMEOUT_MS", raising=False)
+    config = {"timeout_ms": 600_000}
+    reasoning = ocr_request_timeout(config, reasoning=True)
+    plain = ocr_request_timeout(config, reasoning=False)
+    assert reasoning.read == 120.0
+    assert plain.read == 600.0

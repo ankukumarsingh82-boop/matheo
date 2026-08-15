@@ -49,6 +49,20 @@ describe('grading-progress.util', () => {
     ).toBe(5);
   });
 
+  it('keeps the OCR node on heartbeat while updating the label', () => {
+    const progress = gradingProgressFromCorrectorEvent(
+      {
+        node: 'ocr',
+        label: 'Reading your answer sheet (OCR)…',
+        startedAt: new Date().toISOString(),
+      },
+      { type: 'heartbeat', node: 'ocr_answer_sheet', stage: 'Reading your answer sheet (OCR)… 16s' },
+      8,
+    );
+    expect(progress.node).toBe('ocr');
+    expect(progress.label).toBe('Reading your answer sheet (OCR)… 16s');
+  });
+
   it('keeps failure highlight on the stage that was running', () => {
     expect(
       stageIndexFromProgress(

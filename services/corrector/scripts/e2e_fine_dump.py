@@ -148,7 +148,9 @@ async def run_fine_dump(args: argparse.Namespace) -> dict:
                 document_type="answer_sheet",
                 question_stems=stems,
             )
-            combined = dedupe_text(_prefer_ocr_text(ocr.text, ocr.latex))
+            combined = dedupe_text(
+                _prefer_ocr_text(ocr.text, ocr.latex, document_type="answer_sheet")
+            )
             raw_parts.append(f"File {index}: {meta.filename}\n{combined}")
     aggregate_raw = "\n\n".join(raw_parts)
     timings["ocr"] = time.perf_counter() - t0

@@ -1,7 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { parseCorrectorErrorBody } from './grading-error.util';
-import type { CorrectorGradingSetup, ModelSolution } from './grading-setup.mapper';
+import {
+  toExtractSetupQuestions,
+  toMarkingSetup,
+  toOcrSetupQuestions,
+  type CorrectorGradingSetup,
+  type ModelSolution,
+} from './grading-setup.mapper';
 
 export const ASSIGNMENT_GRADING_QUEUE = 'assignment-grading';
 export const GRADE_SUBMISSION_JOB = 'grade-submission';
@@ -56,6 +62,9 @@ export type CandidateMarkResult = {
   extractionTelemetry?: ExtractionTelemetry;
   /** Full-sheet raw OCR captured before extract/mark (HITL). */
   rawAnswerSheetOcr?: string;
+  ocrRawText?: string;
+  ocrLatex?: string;
+  ocrStems?: unknown[];
   /** HITL: cleaned OCR / slicer / extract intermediates (admin only). */
   cleanedAnswerSheetOcr?: string;
   slices?: Record<string, string>;
@@ -325,10 +334,17 @@ export class CorrectorService {
       candidateId: string;
       candidateName: string;
       files: Array<{ filename: string; buffer: Buffer; mimeType: string }>;
+      /** Optional UI MCQ selections; preferred over OCR for those questions when applied. */
+      uiMcqAnswers?: Array<{ position: number; selectedKey: string; questionNumber?: string }> | null;
     },
     options?: {
       onEvent?: (event: CorrectorStreamEvent) => void | Promise<void>;
-      onOcrCaptured?: (ocrText: string) => void | Promise<void>;
+      onOcrCaptured?: (ocr: {
+        text: string;
+        rawText?: string;
+        latex?: string;
+        stems?: unknown[];
+      }) => void | Promise<void>;
       onExtractCaptured?: (payload: {
         cleanedOcr?: string;
         slices: Record<string, string>;
@@ -345,8 +361,27 @@ export class CorrectorService {
       stage: `OCR answer sheet for ${input.candidateName}…`,
     });
 
-    const ocrText = await this.postHomeworkOcr(input.files, input.setup);
-    await options?.onOcrCaptured?.(ocrText);
+    const ocrStartedAt = Date.now();
+    const ocrHeartbeat = setInterval(() => {
+      const elapsedS = Math.max(1, Math.round((Date.now() - ocrStartedAt) / 1000));
+      void options?.onEvent?.({
+        type: 'heartbeat',
+        node: 'ocr_answer_sheet',
+        stage: `Reading your answer sheet (OCR)… ${elapsedS}s`,
+      });
+    }, 8_000);
+    let ocr: {
+      text: string;
+      rawText?: string;
+      latex?: string;
+      stems?: unknown[];
+    };
+    try {
+      ocr = await this.postHomeworkOcr(input.files, input.setup);
+    } finally {
+      clearInterval(ocrHeartbeat);
+    }
+    await options?.onOcrCaptured?.(ocr);
 
     await options?.onEvent?.({
       type: 'stage',
@@ -354,7 +389,7 @@ export class CorrectorService {
       stage: `Splitting answers for ${input.candidateName}…`,
     });
 
-    const extracted = await this.postHomeworkExtract(input.setup, ocrText);
+    const extracted = await this.postHomeworkExtract(input.setup, ocr.text);
     await options?.onExtractCaptured?.({
       cleanedOcr: extracted.cleanedOcr,
       slices: extracted.slices,
@@ -392,7 +427,10 @@ export class CorrectorService {
     return {
       ...result,
       extractionTelemetry: extracted.telemetry,
-      rawAnswerSheetOcr: ocrText,
+      rawAnswerSheetOcr: ocr.text,
+      ocrRawText: ocr.rawText,
+      ocrLatex: ocr.latex,
+      ocrStems: ocr.stems,
       cleanedAnswerSheetOcr: extracted.cleanedOcr,
       slices: extracted.slices,
       sliceHints: extracted.sliceHints,
@@ -445,7 +483,7 @@ export class CorrectorService {
   private async postHomeworkOcr(
     files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
     setup: CorrectorGradingSetup,
-  ): Promise<string> {
+  ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
     const form = new FormData();
     for (const file of files) {
       form.append(
@@ -454,21 +492,21 @@ export class CorrectorService {
         file.filename,
       );
     }
-    // Stems only — strip solutions so OCR never sees an answer key.
+    // Stems only — strip solutions and paper-figure captions so OCR never
+    // treats a printed-figure description as student-page ink.
     const ocrSetup = {
-      questions: (setup.questions ?? []).map((q) => ({
-        questionNumber: q.questionNumber,
-        questionLabel: q.questionLabel,
-        question: q.question,
-        ...(q.passage != null ? { passage: q.passage } : {}),
-        ...(q.hasInternalChoice ? { hasInternalChoice: true } : {}),
-        ...(q.orBranches?.length ? { orBranches: q.orBranches } : {}),
-      })),
+      questions: toOcrSetupQuestions(setup.questions ?? []),
       marks: setup.marks ?? [],
     };
     form.append('setup', JSON.stringify(ocrSetup));
 
-    const payload = await this.postJson<{ text?: string; error?: string }>(
+    const payload = await this.postJson<{
+      text?: string;
+      rawText?: string;
+      latex?: string;
+      stems?: unknown[];
+      error?: string;
+    }>(
       '/corrector/homework/ocr',
       form,
       { isMultipart: true },
@@ -476,7 +514,12 @@ export class CorrectorService {
     if (!payload.text?.trim()) {
       throw new Error(payload.error ?? 'OCR returned no text');
     }
-    return payload.text;
+    return {
+      text: payload.text,
+      rawText: payload.rawText?.trim() ? payload.rawText : payload.text,
+      latex: payload.latex ?? '',
+      stems: Array.isArray(payload.stems) ? payload.stems : [],
+    };
   }
 
   private async postHomeworkExtract(
@@ -492,15 +535,7 @@ export class CorrectorService {
     // Pairing-only payload — never ship base64 diagram refs / solutions to extract.
     // Large multimodal setups have OOMed Nest while waiting on this stage.
     const extractSetup = {
-      questions: (setup.questions ?? []).map((q) => ({
-        questionNumber: q.questionNumber,
-        questionLabel: q.questionLabel,
-        question: q.question,
-        confidence: q.confidence,
-        ...(q.passage != null ? { passage: q.passage } : {}),
-        ...(q.hasInternalChoice ? { hasInternalChoice: true } : {}),
-        ...(q.orBranches?.length ? { orBranches: q.orBranches } : {}),
-      })),
+      questions: toExtractSetupQuestions(setup.questions ?? []),
       marks: setup.marks ?? [],
     };
     const payload = await this.postJson<{
@@ -546,7 +581,7 @@ export class CorrectorService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          setup: input.setup,
+          setup: toMarkingSetup(input.setup),
           candidateId: input.candidateId,
           candidateName: input.candidateName,
           items: input.items,

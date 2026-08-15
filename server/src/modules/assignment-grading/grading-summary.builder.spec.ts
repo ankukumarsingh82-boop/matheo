@@ -260,4 +260,38 @@ describe('buildRichStudentReportFromGrades diagram fields', () => {
     expect(report!.items[0].prompt).toBe('Draw an angle of 140°');
     expect(report!.items[0].diagramImageUrls).toEqual(['https://cdn.example/diagram-4.png']);
   });
+
+  it('passes worksheet kind and questionType through to report items', () => {
+    const report = buildRichStudentReportFromGrades(null, [
+      {
+        questionNumber: '1',
+        prompt: 'Pick one',
+        maxMarks: 1,
+        awardedMarks: 1,
+        extractedAnswer: '(b)',
+        studentWork: null,
+        confidence: 1,
+        marking: {},
+        kind: 'MCQ',
+        questionType: 'mcq',
+      },
+      {
+        questionNumber: '2',
+        prompt: 'Solve',
+        maxMarks: 2,
+        awardedMarks: 1,
+        extractedAnswer: 'x=3',
+        studentWork: 'x = 3',
+        confidence: 0.8,
+        marking: {},
+        kind: 'SHORT_ANSWER',
+        questionType: 'short',
+      },
+    ]);
+
+    expect(report!.items[0].kind).toBe('MCQ');
+    expect(report!.items[0].questionType).toBe('mcq');
+    expect(report!.items[1].kind).toBe('SHORT_ANSWER');
+    expect(report!.items[1].questionType).toBe('short');
+  });
 });

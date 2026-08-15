@@ -169,7 +169,12 @@ describe('AssignmentGradingService', () => {
     } as unknown as PrismaService;
 
     const markCandidate = jest.fn().mockImplementation(async (_input, options) => {
-      await options?.onOcrCaptured?.('raw ocr text');
+      await options?.onOcrCaptured?.({
+        text: 'raw ocr text',
+        rawText: 'raw ocr text',
+        latex: '',
+        stems: [],
+      });
       await options?.onExtractCaptured?.({
         cleanedOcr: 'cleaned ocr text',
         slices: { '1': 'slice text' },
@@ -383,6 +388,141 @@ describe('AssignmentGradingService', () => {
     )?.[0];
     expect(JSON.stringify(completedUpdate.data.gradingSummary)).not.toContain('\u0000');
     expect(JSON.stringify(completedUpdate.data.studentReport)).not.toContain('\u0000');
+  });
+
+  it('keeps paper-figure captions off OCR stems and on the markCandidate setup', async () => {
+    const caption =
+      'The figure shows one broken polyline made of four connected line segments.';
+    const stem = 'Name the line segments in Figure.';
+    const markCandidate = jest.fn().mockResolvedValue({
+      totalAwarded: 1,
+      totalPossible: 1,
+      items: [{
+        questionNumber: '4',
+        question: stem,
+        extracted: {
+          studentAnswer: 'MP, PQ',
+          studentWork: 'MP, PQ',
+          hasStudentWork: true,
+          extractionConfidence: 0.9,
+        },
+        marking: {
+          awardedMarks: 1,
+          totalMarks: 1,
+          markingRationale: 'OK',
+          overallFeedback: 'Good',
+          strengths: [],
+          conceptualWeaknesses: [],
+          improvementFocus: '',
+        },
+      }],
+    });
+    const updateMock = jest.fn().mockResolvedValue({});
+    const prisma = {
+      assignmentSubmission: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingArtifacts?: boolean } }) => {
+          if (args?.select?.gradingArtifacts) {
+            return { gradingArtifacts: null };
+          }
+          return {
+            id: 'sub-caption',
+            studentId: 'student-1',
+            submittedAt: new Date('2026-07-08T10:00:00Z'),
+            student: { id: 'student-1', name: 'Ankit' },
+            answerCopies: [{
+              blobKey: 'student-submissions/test.pdf',
+              fileUrl: '/uploads/student-submissions/test.pdf',
+              fileName: 'test.pdf',
+              mimeType: 'application/pdf',
+            }],
+            assignment: {
+              id: 'assignment-1',
+              title: 'Geometry HW',
+              gradingEnabled: true,
+              autoReleaseGrades: false,
+              gradingSetup: {
+                questions: [{
+                  questionNumber: '4',
+                  questionLabel: 'Q4',
+                  question: stem,
+                  confidence: 1,
+                }],
+                marks: [{ questionNumber: '4', maxMarks: 1 }],
+              },
+              classRoom: { gradeLevel: 'CLASS_6' },
+              worksheetDraft: {
+                id: 'ws-1',
+                questions: [{
+                  id: 'wq4',
+                  position: 3,
+                  prompt: stem,
+                  answer: null,
+                  marks: 1,
+                  metadata: {
+                    originalQuestionNumber: '4',
+                    diagramTextStatus: 'ready',
+                    diagramText: caption,
+                    diagramImageUrls: ['diagrams/q4.png'],
+                  },
+                  solution: {
+                    steps: [{ id: 's1', text: 'LM, MP' }],
+                    finalAnswer: 'LM, MP',
+                  },
+                }],
+              },
+            },
+          };
+        }),
+        update: updateMock,
+      },
+      assignmentQuestionGrade: {
+        deleteMany: jest.fn().mockResolvedValue({}),
+        create: jest.fn().mockResolvedValue({}),
+      },
+      $transaction: jest.fn(async (callback: (tx: typeof prisma) => Promise<void>) => callback(prisma)),
+    } as unknown as PrismaService;
+
+    const storageRead = jest.fn().mockImplementation(async (key: string) => {
+      if (String(key).includes('diagrams/q4')) {
+        return { buffer: Buffer.from('png'), key, contentType: 'image/png' };
+      }
+      return {
+        buffer: Buffer.from('pdf'),
+        key: 'student-submissions/test.pdf',
+        contentType: 'application/pdf',
+      };
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: StorageService,
+          useValue: {
+            resolveKey: jest.fn((key: string) => key),
+            read: storageRead,
+          },
+        },
+        { provide: CorrectorService, useValue: { markCandidate } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    await moduleRef.get(AssignmentGradingService).gradeSubmission({
+      submissionId: 'sub-caption',
+      assignmentId: 'assignment-1',
+      studentId: 'student-1',
+    });
+
+    expect(markCandidate).toHaveBeenCalled();
+    const setup = markCandidate.mock.calls[0][0].setup;
+    expect(setup.questions[0].question).toBe(stem);
+    expect(setup.questions[0].question).not.toContain('broken polyline');
+    expect(setup.questions[0].diagramCaption).toBe(caption);
+    expect(setup.questions[0].referenceImages).toEqual([
+      { mimeType: 'image/png', dataBase64: Buffer.from('png').toString('base64') },
+    ]);
   });
 
   it('retries incomplete solve and marks solutionsStatus ready', async () => {

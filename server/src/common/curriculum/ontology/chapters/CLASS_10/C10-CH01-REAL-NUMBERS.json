@@ -18,7 +18,7 @@
   ],
   "prerequisiteConceptCodes": [],
   "prerequisiteChapterCodes": [],
-  "prerequisiteNotes": "Natural Numbers → Factors & Multiples → Primes → Prime Factorization → Euclid / HCF-LCM / FTA / Decimals. Cross-grade: C9-CH01-NUMBER-SYSTEMS (from NCERT catalog) to be wired when Class 9 ontology exists.",
+  "prerequisiteNotes": "Natural Numbers → Factors & Multiples → Primes → Prime Factorization → Euclid / HCF-LCM / FTA / Decimals. Cross-grade: C9-CH03-NUMBER-SYSTEMS (from NCERT catalog) to be wired when Class 9 ontology exists.",
   "masteryFormula": {
     "type": "weighted_sum",
     "terms": [

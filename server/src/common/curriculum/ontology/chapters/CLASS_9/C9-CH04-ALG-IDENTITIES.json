@@ -1,0 +1,1445 @@
+{
+  "schemaVersion": "vedora-curriculum-ontology@1",
+  "chapterCode": "C9-CH04-ALG-IDENTITIES",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Exploring Algebraic Identities",
+  "titleShort": "Algebraic Identities",
+  "bigIdeaEn": "Algebraic identities — discovered through patterns and area models — are universal equalities that unlock expansion, mental computation, and factorisation (including perfect squares, difference of squares, and splitting the middle term).",
+  "cognitiveLoad": 2,
+  "estimatedMin": 55,
+  "learningObjectives": [
+    "Recognize, select, apply, reverse, and verify algebraic identities; expand and factorize; connect identities to area models.",
+    "Interpret algebraic identities through geometric area models and visual proofs.",
+    "Move fluently between diagrams and symbolic expressions; decompose expressions to reveal identity structure.",
+    "Explain why an identity is universally true; distinguish identities from equations.",
+    "Choose and apply identities bidirectionally for expansion, factorisation, and efficient computation.",
+    "Discover identity conjectures from consecutive-square and related numerical patterns; disprove false identity claims with counterexamples.",
+    "Expand (a+b+c)²; compare (a+b)² and a²+b² using the 2ab term and sign of ab; prove square identities by distribution.",
+    "Match quadratic coefficients to a sum–product factor pair; recognize perfect-square trinomials structurally.",
+    "Derive (a±b)² and justify a²−b² from area models; substitute into identities for expansion and mental squaring."
+  ],
+  "prerequisiteConceptCodes": [
+    "CON_C9POLY_LINEAR",
+    "CON_C8DIST_DIST",
+    "CON_C8DIST_ID"
+  ],
+  "prerequisiteChapterCodes": [
+    "C9-CH02-LINEAR-POLYNOMIALS",
+    "C8-CH15-DISTRIBUTE"
+  ],
+  "prerequisiteNotes": "Ganita Manjari Ch4. Soft prereqs: algebraic expressions, linear polynomials (C9-CH02), distributive property (C8-CH15), area of rectangles/squares. Soft future: quadratic equations, C10-CH02-POLYNOMIALS, completing the square, quadratic functions, binomial theorem.",
+  "masteryFormula": {
+    "type": "weighted_sum",
+    "terms": [
+      {
+        "conceptCode": "CON_C9POLY_ID",
+        "weight": 0.241
+      },
+      {
+        "conceptCode": "CON_C9POLY_GEOM_ID",
+        "weight": 0.224
+      },
+      {
+        "conceptCode": "CON_C9POLY_EXPAND",
+        "weight": 0.19
+      },
+      {
+        "conceptCode": "CON_C9POLY_FACTOR",
+        "weight": 0.207
+      },
+      {
+        "conceptCode": "CON_C9POLY_IDAPPS",
+        "weight": 0.138
+      }
+    ]
+  },
+  "indicatorCodes": [
+    "IND_C9POLY_ID_RECOG",
+    "IND_C9POLY_EXPAND",
+    "IND_C9POLY_FACTOR_ID",
+    "IND_C9POLY_CUBIC",
+    "IND_C9POLY_ID_AREA",
+    "IND_C9POLY_ID_VERIFY",
+    "IND_C9POLY_ID_UNIVERSAL",
+    "IND_C9POLY_GEOM",
+    "IND_C9POLY_VISUAL_PROOF",
+    "IND_C9POLY_DECOMPOSE",
+    "IND_C9POLY_BIDIR",
+    "IND_C9POLY_ID_PATTERN_DISC",
+    "IND_C9POLY_COMPARE_ID",
+    "IND_C9POLY_TILES",
+    "IND_C9POLY_SPLIT",
+    "IND_C9POLY_COEF_MATCH"
+  ],
+  "concepts": [
+    {
+      "conceptCode": "CON_C9POLY_ID",
+      "chapterWeight": 0.241,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_ID_RECOG",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ID_RECOG",
+              "misconceptionCodes": [
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "ALGEBRAIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_RECALL",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_VS_EQ",
+              "misconceptionCodes": [
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_PATTERN",
+              "misconceptionCodes": [
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "IDENTITY_MEMORIZATION_WITHOUT_STRUCTURE"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_SELECT",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "WRONG_IDENTITY_AFTER_PATTERN"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN",
+                "STR_C9POLY_ID_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_ID_APPLY",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ID_APPLY",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_SYMBOL",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_REVERSE",
+              "misconceptionCodes": [
+                "REVERSE_IDENTITY_ERROR",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_ID_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_EXPLAIN",
+              "misconceptionCodes": [
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP",
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_ID_UNIVERSAL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_ID_UNIVERSAL",
+              "misconceptionCodes": [
+                "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR",
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_UNIVERSAL",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_MANY_CHECK",
+              "misconceptionCodes": [
+                "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR",
+                "VERIFICATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_UNIVERSAL",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_WHY_ALWAYS",
+              "misconceptionCodes": [
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_UNIVERSAL",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_EQ_CONTRAST",
+              "misconceptionCodes": [
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_UNIVERSAL",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_ID_DECOMPOSE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DECOMPOSE",
+              "misconceptionCodes": [
+                "EXPRESSION_DECOMPOSITION_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "IDENTITY_MEMORIZATION_WITHOUT_STRUCTURE"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_DECOMPOSE",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_REARRANGE",
+              "misconceptionCodes": [
+                "EXPRESSION_DECOMPOSITION_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_DECOMPOSE",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EQ_STRUCT",
+              "misconceptionCodes": [
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "IDENTITY_MEMORIZATION_WITHOUT_STRUCTURE",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_DECOMPOSE",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_PST_STRUCT",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "EXPRESSION_DECOMPOSITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_DECOMPOSE",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_ID_PATTERN_DISC",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_OBS_SQ_PAT",
+              "misconceptionCodes": [
+                "CONSECUTIVE_SQUARE_PATTERN_GAP",
+                "ALGEBRAIC_PATTERN_ERROR",
+                "SEQUENCE_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN_DISC",
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GEN_ID_CONJ",
+              "misconceptionCodes": [
+                "CONSECUTIVE_SQUARE_PATTERN_GAP",
+                "PATTERN_WITHOUT_ALGEBRA_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN_DISC",
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VERIFY_PAT_ALG",
+              "misconceptionCodes": [
+                "CONSECUTIVE_SQUARE_PATTERN_GAP",
+                "MISSING_JUSTIFICATION",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN_DISC",
+                "STR_C9POLY_PATTERN",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_ID_COUNTEREX",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_COUNTEREX_EQ",
+              "misconceptionCodes": [
+                "IDENTITY_VS_EQUATION_CONFUSION",
+                "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR",
+                "COUNTEREXAMPLE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_REASON",
+                "STR_C9POLY_VERIFY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_GEOM_ID",
+      "chapterWeight": 0.224,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_GEOM_MODEL",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_AREA_DECOMP",
+              "misconceptionCodes": [
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "AREA_CONCEPT_ERROR",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_AREA_COMPOSE",
+              "misconceptionCodes": [
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "AREA_APPLICATION_ERROR",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_AREA_CONSERVE",
+              "misconceptionCodes": [
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+                "LOGICAL_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_VISUAL_PROOF"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SQ_RECT_MODEL",
+              "misconceptionCodes": [
+                "AREA_FORMULA_SELECTION_ERROR",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GEOM_PLUS",
+              "misconceptionCodes": [
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+                "OMITTED_CROSS_TERM_2AB_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GEOM_MINUS",
+              "misconceptionCodes": [
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "SIGN_ERROR",
+                "OMITTED_CROSS_TERM_2AB_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_GEOM_TRANSLATE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DIAG_EXPR",
+              "misconceptionCodes": [
+                "IDENTITY_AREA_TRANSLATION_ERROR",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "SYMBOLIC_NOTATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXPR_DIAG",
+              "misconceptionCodes": [
+                "IDENTITY_AREA_TRANSLATION_ERROR",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "AREA_CONCEPT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_VISUAL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DIAG_ID",
+              "misconceptionCodes": [
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "WRONG_IDENTITY_AFTER_PATTERN",
+                "GEOM_MODEL_IDENTITY_DISCONNECT"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_TO_FACTOR_FORM",
+              "misconceptionCodes": [
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID",
+                "STR_C9POLY_BIDIR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_VISUAL_PROOF",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_VISUAL_PROOF",
+              "misconceptionCodes": [
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VISUAL_PROOF",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_REARRANGE_PROOF",
+              "misconceptionCodes": [
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+                "LOGICAL_INFERENCE_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VISUAL_PROOF",
+                "STR_C9POLY_GEOM_ID"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EQUAL_AREA",
+              "misconceptionCodes": [
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+                "AREA_CONCEPT_ERROR",
+                "LOGICAL_GAP"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VISUAL_PROOF",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_VISUAL_VS_ALG",
+              "misconceptionCodes": [
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP",
+                "VERIFICATION_ERROR",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_VISUAL_PROOF",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_GEOM_DOS",
+              "misconceptionCodes": [
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_GEOM_ID"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_TILES",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_TILE_TYPES",
+              "misconceptionCodes": [
+                "ALGEBRA_TILE_MISMATCH_ERROR",
+                "GEOM_MODEL_IDENTITY_DISCONNECT",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_TILES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TILE_PRODUCT",
+              "misconceptionCodes": [
+                "ALGEBRA_TILE_MISMATCH_ERROR",
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+                "GEOM_MODEL_IDENTITY_DISCONNECT"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_TILES"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_TILE_FACTOR",
+              "misconceptionCodes": [
+                "ALGEBRA_TILE_MISMATCH_ERROR",
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION",
+                "PARTIAL_FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_TILES"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_EXPAND",
+      "chapterWeight": 0.19,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_EXPAND_BIN",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_EXP_BIN",
+              "misconceptionCodes": [
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXP_DIST",
+              "misconceptionCodes": [
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXP_COEF",
+              "misconceptionCodes": [
+                "ALGEBRAIC_COEFFICIENT_ERROR",
+                "ARITHMETIC_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EXP_LIKE",
+              "misconceptionCodes": [
+                "COMBINING_LIKE_TERMS_ERROR",
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_SIMP",
+                "STR_C9POLY_EXPAND"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_EXPAND_SQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_SQ_PLUS",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SQ_MINUS",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "SIGN_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SQ_COEF",
+              "misconceptionCodes": [
+                "ALGEBRAIC_COEFFICIENT_ERROR",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SQ_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_EXPAND"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SUBST_ID",
+              "misconceptionCodes": [
+                "EXPRESSION_SUBSTITUTION_ERROR",
+                "WRONG_SUBSTITUTION",
+                "OMITTED_CROSS_TERM_2AB_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_SQ_THREE",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_SQ_THREE",
+              "misconceptionCodes": [
+                "THREE_VAR_SQUARE_ERROR",
+                "OMITTED_CROSS_TERM_2AB_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_VERIFY"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SQ_THREE_REDUCE",
+              "misconceptionCodes": [
+                "THREE_VAR_SQUARE_ERROR",
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_VERIFY"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_COMPARE_2AB",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_COMPARE_SQ",
+              "misconceptionCodes": [
+                "OMITTED_CROSS_TERM_2AB_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_COMPARE_ID",
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SIGN_2AB",
+              "misconceptionCodes": [
+                "OMITTED_CROSS_TERM_2AB_ERROR",
+                "SIGN_ERROR",
+                "LOGICAL_INFERENCE_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_COMPARE_ID",
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_DIST_PROOF",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DIST_PROOF",
+              "misconceptionCodes": [
+                "DISTRIBUTIVE_PROPERTY_ERROR",
+                "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP",
+                "MISSING_JUSTIFICATION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_EXPAND",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_FACTOR",
+      "chapterWeight": 0.207,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_FACTOR_PAT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_FAC_COMMON",
+              "misconceptionCodes": [
+                "FACTORIZATION_ERROR",
+                "PARTIAL_FACTORIZATION_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_FAC_PST",
+              "misconceptionCodes": [
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "REVERSE_IDENTITY_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_FAC_REV",
+              "misconceptionCodes": [
+                "REVERSE_IDENTITY_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_FAC_COMPLETE",
+              "misconceptionCodes": [
+                "PARTIAL_FACTORIZATION_ERROR",
+                "FACTORIZATION_ERROR",
+                "DIFFERENCE_OF_SQUARES_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_PST_RECOG",
+              "misconceptionCodes": [
+                "PST_STRUCTURE_MISS",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_DOS",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DOS_RECOG",
+              "misconceptionCodes": [
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "PERFECT_SQUARE_TRINOMIAL_ERROR",
+                "ALGEBRAIC_PATTERN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_PATTERN",
+                "STR_C9POLY_FACTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DOS_FACTOR",
+              "misconceptionCodes": [
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "SIGN_ERROR",
+                "FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DOS_VERIFY",
+              "misconceptionCodes": [
+                "VERIFICATION_ERROR",
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "ALGEBRAIC_TERM_MULTIPLICATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_FACTOR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_DOS_APPLY",
+              "misconceptionCodes": [
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "MULTI_STEP_REASONING_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_REASON"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_BIDIR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_EXPAND_TO_FACTOR",
+              "misconceptionCodes": [
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION",
+                "REVERSE_IDENTITY_ERROR",
+                "IDENTITY_PATTERN_MATCHING_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_BIDIR",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_FACTOR_TO_EXPAND",
+              "misconceptionCodes": [
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR",
+                "SIGN_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_BIDIR",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_BIDIR_CHECK",
+              "misconceptionCodes": [
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "VERIFICATION_ERROR",
+                "EXPAND_WITHOUT_REVERSE_RECOGNITION"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_BIDIR",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_EFFICIENT_ID",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "WRONG_IDENTITY_AFTER_PATTERN",
+                "IDENTITY_MEMORIZATION_WITHOUT_STRUCTURE"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_BIDIR",
+                "STR_C9POLY_ID_PATTERN"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_SPLIT",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_SUM_PROD",
+              "misconceptionCodes": [
+                "SPLIT_MIDDLE_TERM_ERROR",
+                "WRONG_FACTOR_PAIR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_SPLIT",
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_BIDIR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_SPLIT_MID",
+              "misconceptionCodes": [
+                "SPLIT_MIDDLE_TERM_ERROR",
+                "FACTORIZATION_ERROR",
+                "PARTIAL_FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_SPLIT",
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_BIDIR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_QUAD_LIN_FAC",
+              "misconceptionCodes": [
+                "SPLIT_MIDDLE_TERM_ERROR",
+                "PARTIAL_FACTORIZATION_ERROR",
+                "COMMON_FACTOR_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_SPLIT",
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_BIDIR"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_COEF_MATCH",
+              "misconceptionCodes": [
+                "COEF_SUM_PRODUCT_MISMATCH",
+                "WRONG_FACTOR_PAIR",
+                "SPLIT_MIDDLE_TERM_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_COEF_MATCH",
+                "STR_C9POLY_FACTOR"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_DOS_REARR",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_DOS_REARRANGE",
+              "misconceptionCodes": [
+                "DIFFERENCE_OF_SQUARES_ERROR",
+                "EXPRESSION_EQUIVALENCE_ERROR",
+                "STRATEGY_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_BIDIR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conceptCode": "CON_C9POLY_IDAPPS",
+      "chapterWeight": 0.138,
+      "learningOutcomes": [
+        {
+          "loCode": "LO_C9POLY_CUBIC",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_CUB_EXPAND",
+              "misconceptionCodes": [
+                "CUBIC_IDENTITY_ERROR",
+                "ALGEBRAIC_COEFFICIENT_ERROR",
+                "SIGN_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_RECALL",
+                "STR_C9POLY_EXPAND"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_CUB_FACTOR",
+              "misconceptionCodes": [
+                "CUBIC_IDENTITY_ERROR",
+                "FACTORIZATION_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_FACTOR",
+                "STR_C9POLY_ID_RECALL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_SIMP",
+              "misconceptionCodes": [
+                "ALGEBRAIC_SIMPLIFICATION_ERROR",
+                "COMBINING_LIKE_TERMS_ERROR",
+                "ARITHMETIC_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_SIMP",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_ID_MULTI",
+              "misconceptionCodes": [
+                "MULTI_STEP_REASONING_ERROR",
+                "STRATEGY_SELECTION_ERROR",
+                "PARTIAL_FACTORIZATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_REASON",
+                "STR_C9POLY_ID_SIMP"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_AREA_ID",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_AREA_READ",
+              "misconceptionCodes": [
+                "IDENTITY_AREA_TRANSLATION_ERROR",
+                "AREA_CONCEPT_ERROR",
+                "AREA_FORMULA_SELECTION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_VISUAL",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_AREA_CALC",
+              "misconceptionCodes": [
+                "AREA_APPLICATION_ERROR",
+                "ARITHMETIC_ERROR",
+                "IDENTITY_AREA_TRANSLATION_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_VISUAL",
+                "STR_C9POLY_ID_SIMP"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_AREA_DERIVE",
+              "misconceptionCodes": [
+                "IDENTITY_AREA_TRANSLATION_ERROR",
+                "ALGEBRAIC_IDENTITY_RECOGNITION_ERROR",
+                "LOGICAL_INFERENCE_ERROR",
+                "AREA_REARRANGEMENT_CHANGES_IDENTITY"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_VISUAL",
+                "STR_C9POLY_ID_REASON"
+              ]
+            },
+            {
+              "skillCode": "SKL_C9POLY_AREA_TRANSLATE",
+              "misconceptionCodes": [
+                "IDENTITY_AREA_TRANSLATION_ERROR",
+                "SYMBOLIC_NOTATION_ERROR",
+                "MISSING_JUSTIFICATION",
+                "GEOM_MODEL_IDENTITY_DISCONNECT"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_ID_VISUAL",
+                "STR_C9POLY_ID_SYMBOL"
+              ]
+            }
+          ]
+        },
+        {
+          "loCode": "LO_C9POLY_MENTAL_SQ",
+          "skills": [
+            {
+              "skillCode": "SKL_C9POLY_MENTAL_SQ",
+              "misconceptionCodes": [
+                "STRATEGY_SELECTION_ERROR",
+                "ARITHMETIC_ERROR",
+                "WRONG_ALGEBRAIC_IDENTITY_ERROR"
+              ],
+              "strengthCodes": [
+                "STR_C9POLY_MENTAL_ID",
+                "STR_C9POLY_EXPAND"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "educationalDependencyGraph": [
+    "Classify: Constant / Linear / Quadratic / Cubic",
+    "Algebraic Identities (later micro)"
+  ],
+  "personalizationDesign": {
+    "conceptErrors": [
+      "IDENTITY_ONLY_SOMETIMES_TRUE_ERROR",
+      "GEOM_MODEL_IDENTITY_DISCONNECT",
+      "EXPAND_WITHOUT_REVERSE_RECOGNITION",
+      "WRONG_IDENTITY_AFTER_PATTERN",
+      "EXPRESSION_DECOMPOSITION_ERROR",
+      "AREA_REARRANGEMENT_CHANGES_IDENTITY",
+      "IDENTITY_MEMORIZATION_WITHOUT_STRUCTURE",
+      "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP",
+      "OMITTED_CROSS_TERM_2AB_ERROR",
+      "ALGEBRA_TILE_MISMATCH_ERROR",
+      "THREE_VAR_SQUARE_ERROR",
+      "CONSECUTIVE_SQUARE_PATTERN_GAP",
+      "IDENTITY_VS_EQUATION_CONFUSION",
+      "PERFECT_SQUARE_TRINOMIAL_ERROR",
+      "COEF_SUM_PRODUCT_MISMATCH",
+      "PST_STRUCTURE_MISS",
+      "SPLIT_MIDDLE_TERM_ERROR"
+    ],
+    "proceduralErrors": [
+      "DEGREE_ERROR",
+      "EXPRESSION_SUBSTITUTION_ERROR",
+      "ALGEBRAIC_EXPRESSION_ERROR",
+      "LINEAR_EQUATION_FROM_POLYNOMIAL_ERROR",
+      "GRAPH_REPRESENTATION_ERROR",
+      "VERIFICATION_ERROR",
+      "SPLIT_MIDDLE_TERM_ERROR",
+      "WRONG_FACTOR_PAIR",
+      "FACTORIZATION_ERROR",
+      "PARTIAL_FACTORIZATION_ERROR",
+      "SIGN_ERROR",
+      "ARITHMETIC_ERROR"
+    ],
+    "computationalReasoningErrors": [
+      "ALGEBRAIC_PATTERN_ERROR",
+      "MODEL_FORMULATION_ERROR",
+      "CONTEXT_INTERPRETATION_ERROR",
+      "MISSING_JUSTIFICATION",
+      "LOGICAL_GAP",
+      "COUNTEREXAMPLE_ERROR",
+      "IDENTITY_UNIVERSALITY_JUSTIFICATION_GAP"
+    ]
+  },
+  "knowledgeGraphIntegration": {
+    "globalConcepts": [
+      "Numerical Pattern Discovery",
+      "Consecutive Squares",
+      "Identity vs Equation",
+      "(a+b)²",
+      "(a−b)²",
+      "(a+b+c)²",
+      "a²−b²",
+      "2ab Cross Term",
+      "Area Model",
+      "Algebra Tiles",
+      "Visual Proof",
+      "Expansion",
+      "Factorisation",
+      "Perfect Square Trinomial",
+      "Splitting Middle Term",
+      "Mental Squaring",
+      "Bidirectional Identity Use"
+    ],
+    "reusableSkills": [
+      "Observe and generalise numerical patterns",
+      "Distinguish identity from equation; use counterexamples",
+      "Expand (a±b)² and (a+b+c)²",
+      "Compare (a+b)² with a²+b² via 2ab",
+      "Factor perfect squares and difference of squares",
+      "Split middle term; match sum–product coefficients",
+      "Use algebra tiles and area models",
+      "Square numbers mentally with identities"
+    ],
+    "proposedNeo4jEdges": [
+      "LinearPolynomial -REPRESENTS→ LinearRelationship",
+      "LinearPolynomial -HAS_PART→ Variable",
+      "LinearPolynomial -HAS_PART→ Coefficient",
+      "LinearPolynomial -HAS_PART→ Constant",
+      "LinearPolynomial -HAS_PROPERTY→ Degree1",
+      "Pattern -GENERALISES_TO→ LinearPolynomial",
+      "Pattern -PRODUCES→ Rule",
+      "Table -REPRESENTS→ LinearRelationship",
+      "Table -CONVERTS_TO→ Expression",
+      "Table -CONVERTS_TO→ Graph",
+      "Graph -REPRESENTS→ LinearRelationship",
+      "Graph -DERIVED_FROM→ Polynomial",
+      "Graph -SUPPORTS→ Interpretation",
+      "Variable -REPRESENTS→ Unknown",
+      "Variable -REPRESENTS→ ChangingQuantity",
+      "Variable -REPRESENTS→ GeneralisedNumber",
+      "AreaModel -REPRESENTS→ AlgebraicIdentity",
+      "AreaModel -DECOMPOSES_INTO→ Terms",
+      "AreaModel -DERIVES→ AlgebraicIdentity",
+      "AlgebraicIdentity -HAS_PATTERN→ PerfectSquare",
+      "AlgebraicIdentity -HAS_PATTERN→ DifferenceOfSquares",
+      "AlgebraicIdentity -SUPPORTS→ Expansion",
+      "AlgebraicIdentity -SUPPORTS→ Factorisation",
+      "AlgebraicIdentity -IS_A→ UniversalEquality",
+      "Expression -MATCHES→ IdentityPattern",
+      "Expression -TRANSFORMS_TO→ EquivalentExpression",
+      "PatternRecognition -ENABLES→ IdentitySelection",
+      "FactorisedForm -EQUIVALENT_TO→ ExpandedForm",
+      "VisualProof -JUSTIFIES→ AlgebraicIdentity",
+      "Polynomial -CLASSIFIED_BY→ Degree",
+      "Degree1 -DEFINES→ LinearPolynomial",
+      "LinearPolynomial -EVALUATES_AS→ InputOutput",
+      "LinearPolynomial -EQUALS_CONSTANT→ LinearEquation",
+      "LinearPattern -HAS→ ConstantDifference",
+      "LinearPattern -HAS→ NthTermRule",
+      "LinearRelationship -EXPRESSED_AS→ YEqualsAxPlusB",
+      "LinearGrowth -USES→ PositiveRate",
+      "LinearDecay -USES→ NegativeRate",
+      "LinearRelationship -GRAPHS_AS→ StraightLine",
+      "StraightLine -BUILT_FROM→ OrderedPairs",
+      "NumericalPattern -GENERALISES_TO→ IdentityConjecture",
+      "IdentityConjecture -PROVED_BY→ DistributiveExpansion",
+      "IdentityConjecture -PROVED_BY→ AreaModel",
+      "AlgebraTiles -REPRESENT→ ProductRectangle",
+      "Expansion -INVERSE_OF→ Factorisation",
+      "Quadratic -FACTORED_BY→ SplitMiddleTerm",
+      "DifferenceOfSquares -REARRANGES_TO→ ComputationalForm",
+      "Pattern -GENERALISES_TO→ Identity",
+      "AreaModel -PROVES→ Identity",
+      "PerfectSquareTrinomial -FACTORED_AS→ BinomialSquare",
+      "DifferenceOfSquares -EQUALS→ ProductOfSumAndDifference"
+    ],
+    "inquiryWorkflow": [
+      "Observe Pattern",
+      "Generalise",
+      "Express Algebraically",
+      "Visualise Geometrically",
+      "Prove Identity",
+      "Apply Identity",
+      "Reverse Identity",
+      "Factor Expressions",
+      "Solve Efficiently"
+    ],
+    "contexts": [
+      "Consecutive squares",
+      "Mental arithmetic",
+      "Algebra tiles",
+      "Area diagrams",
+      "Quadratic factorisation"
+    ],
+    "learningDomains": [
+      "Pattern Recognition",
+      "Algebraic Identities",
+      "Geometric Interpretation",
+      "Factorisation",
+      "Computational Thinking"
+    ],
+    "bigIdeas": [
+      "Patterns often lead to algebraic identities.",
+      "An identity is true for every permissible value of its variables.",
+      "Area models provide intuitive proofs of algebraic identities.",
+      "Expansion and factorisation are inverse processes.",
+      "Perfect square trinomials can be recognized structurally.",
+      "Algebra tiles bridge symbolic and visual reasoning.",
+      "Factorisation relies on recognizing hidden algebraic structure.",
+      "Identities enable faster numerical computation and simplification."
+    ],
+    "representations": [
+      "Numerical examples",
+      "Consecutive squares",
+      "Algebraic expressions",
+      "Area diagrams",
+      "Square models",
+      "Rectangle models",
+      "Algebra tiles",
+      "Quadratic polynomials",
+      "Factor trees for coefficients"
+    ],
+    "supportsFuture": [
+      "Quadratic equations",
+      "Polynomials",
+      "Coordinate geometry",
+      "Completing the square",
+      "Quadratic functions",
+      "Binomial theorem",
+      "Higher algebra",
+      "C10-CH02-POLYNOMIALS"
+    ]
+  },
+  "misconceptionPolicy": "REUSED identity stack: IDENTITY_VS_EQUATION, DIFFERENCE_OF_SQUARES, PERFECT_SQUARE_TRINOMIAL, OMITTED_CROSS_TERM_2AB, SPLIT_MIDDLE_TERM, ALGEBRA_TILE_MISMATCH, GEOM_MODEL_IDENTITY_DISCONNECT, EXPAND_WITHOUT_REVERSE, WRONG_FACTOR_PAIR, SIGN_ERROR. NEW 2026-08-11 review: COEF_SUM_PRODUCT_MISMATCH, PST_STRUCTURE_MISS. Linear diagnostics live on C9-CH02-LINEAR-POLYNOMIALS only.",
+  "datasetEvidenceNotes": "Ganita Manjari Grade 9 Chapter 4 — Exploring Algebraic Identities.",
+  "enrichmentNotes": {
+    "date": "2026-08-10",
+    "source": "NCERT Ch2 Introduction to Linear Polynomials incremental gap review",
+    "coverageBefore": "~91-93% technical coverage of linear micro",
+    "focus": "Pedagogical progression, representation fluency, functional thinking",
+    "identitiesMicro": {
+      "date": "2026-08-10",
+      "source": "NCERT Ch4 Exploring Algebraic Identities incremental gap review",
+      "mode": "add-only",
+      "coverageBefore": "~92-94%",
+      "focus": "Area models as foundation, visual proof, pattern/structure recognition, bidirectional expand↔factor, universal equality"
+    },
+    "ganitaManjariCh4": {
+      "date": "2026-08-11",
+      "source": "Ganita Manjari Grade 9 Ch4 Exploring Algebraic Identities",
+      "mode": "add-only (identities micro; linear micro preserved)",
+      "added": "consecutive-square pattern discovery, counterexamples, 2ab comparison, (a+b+c)², algebra tiles, split middle term, DOS rearrange, mental squaring"
+    },
+    "ganitaManjariCh4FullOntologyReview": {
+      "date": "2026-08-11",
+      "mode": "add-only",
+      "source": "User general ontology paste — Ganita Manjari Grade 9 Ch4",
+      "coverageVerdict": "C1–C12 core concepts already present under 5 chapter concepts; micro-gaps only.",
+      "mapping": {
+        "C1_NumericalPattern": "LO_C9POLY_ID_PATTERN_DISC",
+        "C2_VisualisingAlgebra": "CON_C9POLY_GEOM_ID",
+        "C3_aPlusBSquared": "SKL_C9POLY_SQ_PLUS + GEOM_PLUS",
+        "C4_IdentityVsEquation": "LO_C9POLY_ID_UNIVERSAL / ID_VS_EQ",
+        "C5_ComparingExpressions": "LO_C9POLY_COMPARE_2AB",
+        "C6_Expansion": "CON_C9POLY_EXPAND (+ SUBST_ID)",
+        "C7_FactorViaSquare": "LO_C9POLY_FACTOR_PAT (+ PST_RECOG)",
+        "C8_aMinusBSquared": "SKL_C9POLY_SQ_MINUS + GEOM_MINUS",
+        "C9_aPlusBPlusCSquared": "LO_C9POLY_SQ_THREE",
+        "C10_DifferenceOfSquares": "LO_C9POLY_DOS / DOS_REARR (+ GEOM_DOS)",
+        "C11_AlgebraTiles": "LO_C9POLY_TILES",
+        "C12_QuadraticFactorisation": "LO_C9POLY_SPLIT (+ COEF_MATCH)"
+      },
+      "added": {
+        "skills": [
+          "SKL_C9POLY_COEF_MATCH",
+          "SKL_C9POLY_SUBST_ID",
+          "SKL_C9POLY_GEOM_PLUS",
+          "SKL_C9POLY_GEOM_MINUS",
+          "SKL_C9POLY_GEOM_DOS",
+          "SKL_C9POLY_PST_RECOG"
+        ],
+        "misconceptions": [
+          "COEF_SUM_PRODUCT_MISMATCH",
+          "PST_STRUCTURE_MISS"
+        ],
+        "strengths": [
+          "STR_C9POLY_COEF_MATCH",
+          "STR_C9POLY_ID",
+          "STR_C9POLY_GEOM"
+        ],
+        "indicators": [
+          "IND_C9POLY_COEF_MATCH"
+        ]
+      },
+      "cleaned": "Removed linear personalization/KG leftovers after Ch2↔Ch4 split"
+    }
+  },
+  "curriculumSource": {
+    "board": "NCERT",
+    "bookLabel": "Ganita Manjari",
+    "grade": 9,
+    "subject": "Mathematics",
+    "bookChapterNumber": 4,
+    "bookChapterTitle": "Exploring Algebraic Identities",
+    "academicYear": "2026-27"
+  },
+  "ganitaManjari": {
+    "bookLabel": "Ganita Manjari",
+    "chapterNumber": 4,
+    "chapterTitle": "Exploring Algebraic Identities"
+  }
+}

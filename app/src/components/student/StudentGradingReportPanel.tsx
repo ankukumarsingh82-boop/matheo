@@ -85,6 +85,7 @@ export function StudentGradingReportPanel({
       <StudentGradingReport
         compact={compact}
         report={result.data.report}
+        showStudentAnswer="mcq-only"
         teacherNote={result.data.teacherNote}
       />
     );

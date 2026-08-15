@@ -705,6 +705,7 @@ export type StudentClassPortal = {
 
 export type SubmitStudentAssignmentResult = {
   submission: StudentPortalSubmission;
+  gradingQueued?: boolean;
   savedWrongNote?: boolean;
   wrongNoteMessage?: string | null;
 };
@@ -1089,6 +1090,8 @@ export type StudentGradingResult = {
       diagramImageUrls?: string[];
       extractedAnswer?: string | null;
       studentWork?: string | null;
+      kind?: string | null;
+      questionType?: string | null;
       markingRationale?: string;
       strengths?: string[];
       conceptualWeaknesses?: Array<{
@@ -1217,7 +1220,11 @@ export const joinClassByCode = (joinCode: string) => post(`/classes/join-code/${
 export const fetchStudentClasses = () => get<StudentClassSummary[]>('/student/classes');
 export const fetchStudentClassPortal = (classId: string) => get<StudentClassPortal>(`/student/classes/${classId}`);
 export const submitStudentAssignment = (classId: string, assignmentId: string, body: FormData) =>
-  post<SubmitStudentAssignmentResult>(`/student/classes/${classId}/assignments/${assignmentId}/submit`, body, { isMultipart: true });
+  post<SubmitStudentAssignmentResult>(
+    `/student/classes/${classId}/assignments/${assignmentId}/submit`,
+    body,
+    { isMultipart: true, timeout: 120_000 },
+  );
 
 // ===== 단건 조회 =====
 export type WrongNoteDetail = WrongNoteCard & { similar: Array<{ id: string; source: string; difficulty: string }> };

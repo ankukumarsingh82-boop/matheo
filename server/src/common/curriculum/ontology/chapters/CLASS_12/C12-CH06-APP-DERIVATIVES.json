@@ -88,6 +88,7 @@
               "skillCode": "SKL_C12AOD_TANGENT",
               "misconceptionCodes": [
                 "TANGENT_EQUATION_ERROR",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
                 "SLOPE_CALCULATION_ERROR",
                 "FORMULA_APPLICATION_ERROR"
               ],
@@ -150,6 +151,7 @@
               "skillCode": "SKL_C12AOD_BEHAVIOUR",
               "misconceptionCodes": [
                 "INTERVAL_MISIDENTIFICATION",
+                "FAILED_TO_INITIATE_IMPLICIT_DIFF",
                 "CRITICAL_POINT_ERROR",
                 "DERIVATIVE_SIGN_ERROR"
               ],

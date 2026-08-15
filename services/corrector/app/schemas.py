@@ -18,13 +18,15 @@ class OcrResult(BaseModel):
     text: str
     latex: str
     confidence: Optional[float] = None
-    source: Literal["azure-openai"] = "azure-openai"
+    source: Literal["azure-openai", "mathpix"] = "azure-openai"
     fileIndex: int
     fileName: str
 
 
 class OcrAggregate(BaseModel):
     text: str
+    latex: str = ""
+    rawText: str = ""
     confidence: Optional[float] = None
 
 
