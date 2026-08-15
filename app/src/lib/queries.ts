@@ -1,4 +1,5 @@
 import { del, get, patch, post } from './api';
+import { isPersistedQuestionId } from './worksheet/parse-marks-input';
 
 export type DashboardSummary = {
   todayMinutes: number; todayGoalMinutes: number;
@@ -753,7 +754,9 @@ export const createClassWorksheet = (classId: string, body: {
   questions: body.questions ? sanitizeWorksheetQuestionsForApi(body.questions) : undefined,
 });
 function sanitizeWorksheetQuestionsForApi(questions: WorksheetQuestion[]) {
-  return questions.map(({ id: _id, ...question }) => question);
+  return questions.map(({ id, ...question }) =>
+    isPersistedQuestionId(id) ? { id, ...question } : question,
+  );
 }
 
 export const updateClassWorksheet = (classId: string, worksheetId: string, body: {
@@ -771,6 +774,17 @@ export const updateClassWorksheet = (classId: string, worksheetId: string, body:
   ...body,
   questions: body.questions ? sanitizeWorksheetQuestionsForApi(body.questions) : undefined,
 });
+
+export const updateClassWorksheetQuestionMarks = (
+  classId: string,
+  worksheetId: string,
+  questionId: string,
+  marks: number,
+) =>
+  patch<WorksheetQuestion>(
+    `/teacher/classes/${classId}/worksheets/${worksheetId}/questions/${encodeURIComponent(questionId)}`,
+    { marks },
+  );
 export const generateClassWorksheet = (classId: string, body: {
   title?: string;
   sourceKind?: string;

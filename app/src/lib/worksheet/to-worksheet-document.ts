@@ -1,5 +1,6 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
+import { isPersistedQuestionId } from './parse-marks-input';
 import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
 import {
   applyAssertionReasonOptions,
@@ -397,7 +398,7 @@ function mapQuestionTypeToKind(questionType: WorksheetQuestionType): string {
   }
 }
 
-/** API payload — omit client-only fields (e.g. question id) rejected by ValidationPipe. */
+/** API payload — include persisted question ids so PATCH upserts instead of recreating rows. */
 export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQuestion[] {
   const questions: WorksheetQuestion[] = [];
   let position = 0;
@@ -406,6 +407,7 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
     for (const item of section.questions) {
       const content = item.editedContent ?? item.originalContent;
       questions.push({
+        ...(isPersistedQuestionId(item.id) ? { id: item.id } : null),
         position,
         kind: mapQuestionTypeToKind(content.questionType),
         questionRef: null,
@@ -444,14 +446,20 @@ export function documentToWorksheetQuestions(doc: WorksheetDocument): WorksheetQ
 }
 
 export function documentToSectionMetadata(doc: WorksheetDocument) {
-  return doc.sections.map((section) => ({
-    id: section.id,
-    label: section.label,
-    questionType:
-      section.id === 'section-pdf' || section.id === 'section-default'
-        ? 'mixed'
-        : section.questions[0]?.originalContent.questionType ?? 'short_answer',
-    marksPerQuestion: section.marksPerQuestion,
-    sectionPoints: section.questions.reduce((sum, q) => sum + q.marks, 0),
-  }));
+  return doc.sections.map((section) => {
+    const firstMarks = section.questions[0]?.marks;
+    const marksUniform =
+      section.questions.length > 0 &&
+      section.questions.every((question) => question.marks === firstMarks);
+    return {
+      id: section.id,
+      label: section.label,
+      questionType:
+        section.id === 'section-pdf' || section.id === 'section-default'
+          ? 'mixed'
+          : section.questions[0]?.originalContent.questionType ?? 'short_answer',
+      marksPerQuestion: marksUniform ? firstMarks : section.marksPerQuestion,
+      sectionPoints: section.questions.reduce((sum, q) => sum + q.marks, 0),
+    };
+  });
 }

@@ -449,7 +449,9 @@ export class TeacherClassroomService {
         metadata: this.jsonValue(dto.metadata),
         questions: dto.questions?.length
           ? {
-              create: this.normalizeWorksheetQuestions(dto.questions),
+              create: this.normalizeWorksheetQuestions(dto.questions).map((question) =>
+                this.worksheetQuestionWriteData(question),
+              ),
             }
           : undefined,
       },
@@ -467,9 +469,9 @@ export class TeacherClassroomService {
     await this.getAccessibleWorksheet(userId, classId, worksheetId);
     return this.prisma.$transaction(async (tx) => {
       if (dto.questions) {
-        await tx.worksheetQuestion.deleteMany({ where: { worksheetDraftId: worksheetId } });
+        await this.syncWorksheetQuestions(tx, worksheetId, dto.questions);
       }
-      const worksheet = await tx.worksheetDraft.update({
+      return tx.worksheetDraft.update({
         where: { id: worksheetId },
         data: {
           title: dto.title,
@@ -483,11 +485,6 @@ export class TeacherClassroomService {
           status: dto.status,
           publishedAt: dto.status === WorksheetDraftStatus.PUBLISHED ? new Date() : dto.status === WorksheetDraftStatus.ARCHIVED ? null : undefined,
           metadata: this.jsonValue(dto.metadata),
-          questions: dto.questions?.length
-            ? {
-                create: this.normalizeWorksheetQuestions(dto.questions),
-              }
-            : undefined,
         },
         include: {
           questions: { orderBy: { position: 'asc' } },
@@ -497,7 +494,22 @@ export class TeacherClassroomService {
           },
         },
       });
-      return worksheet;
+    });
+  }
+
+  async updateWorksheetQuestionMarks(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+    questionId: string,
+    marks: number,
+  ) {
+    const worksheet = await this.getAccessibleWorksheet(userId, classId, worksheetId);
+    const question = worksheet.questions.find((item) => item.id === questionId);
+    if (!question) throw new NotFoundException('Question not found');
+    return this.prisma.worksheetQuestion.update({
+      where: { id: question.id },
+      data: { marks },
     });
   }
 
@@ -2986,6 +2998,58 @@ export class TeacherClassroomService {
     return classRoom;
   }
 
+  private async syncWorksheetQuestions(
+    tx: Prisma.TransactionClient,
+    worksheetId: string,
+    questions: WorksheetQuestionInputDto[],
+  ) {
+    const POSITION_OFFSET = 10_000;
+    const normalized = this.normalizeWorksheetQuestions(questions);
+    const existing = await tx.worksheetQuestion.findMany({
+      where: { worksheetDraftId: worksheetId },
+      select: { id: true, position: true },
+    });
+    const existingIds = new Set(existing.map((row) => row.id));
+    const keepIds = new Set(
+      normalized
+        .map((question) => question.id)
+        .filter((id): id is string => Boolean(id && existingIds.has(id))),
+    );
+    const removedIds = existing.map((row) => row.id).filter((id) => !keepIds.has(id));
+    if (removedIds.length) {
+      await tx.worksheetQuestion.deleteMany({ where: { id: { in: removedIds } } });
+    }
+    if (keepIds.size) {
+      await tx.worksheetQuestion.updateMany({
+        where: { worksheetDraftId: worksheetId, id: { in: [...keepIds] } },
+        data: { position: { increment: POSITION_OFFSET } },
+      });
+    }
+    for (const question of normalized) {
+      const data = this.worksheetQuestionWriteData(question);
+      if (question.id && keepIds.has(question.id)) {
+        await tx.worksheetQuestion.update({
+          where: { id: question.id },
+          data,
+        });
+      } else {
+        await tx.worksheetQuestion.create({
+          data: {
+            ...data,
+            worksheetDraftId: worksheetId,
+          },
+        });
+      }
+    }
+  }
+
+  private worksheetQuestionWriteData(
+    question: ReturnType<TeacherClassroomService['normalizeWorksheetQuestions']>[number],
+  ) {
+    const { id: _id, ...data } = question;
+    return data;
+  }
+
   private normalizeWorksheetQuestions(questions: WorksheetQuestionInputDto[]) {
     return [...questions]
       .sort((a, b) => a.position - b.position)
@@ -3000,6 +3064,7 @@ export class TeacherClassroomService {
         );
 
         return {
+          id: question.id,
           position: index,
           kind: question.kind ?? WorksheetQuestionKind.FREE_RESPONSE,
           questionRef: question.questionRef,

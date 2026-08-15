@@ -21,6 +21,7 @@ type WorksheetSectionBlockProps = {
   pageAssets?: WorksheetPageAsset[];
   onSectionChange: (patch: Partial<WorksheetSection>) => void;
   onQuestionChange: (questionIndex: number, patch: Partial<WorksheetQuestionSnapshot>) => void;
+  onMarksCommit?: (questionIndex: number, marks: number) => void;
   onAiAccept: (questionIndex: number, suggested: WorksheetQuestionSnapshot) => void;
   onReorder: (from: number, to: number) => void;
   onStartEditQuestion: (questionId: string) => void;
@@ -47,6 +48,7 @@ export default function WorksheetSectionBlock({
   pageAssets = [],
   onSectionChange,
   onQuestionChange,
+  onMarksCommit,
   onAiAccept,
   onReorder,
   onStartEditQuestion,
@@ -117,6 +119,7 @@ export default function WorksheetSectionBlock({
                 onAiAccept={(suggested) => onAiAccept(questionIndex, suggested)}
                 onCancelEdit={onCancelEditQuestion}
                 onChange={(patch) => onQuestionChange(questionIndex, patch)}
+                onMarksCommit={(marks) => onMarksCommit?.(questionIndex, marks)}
                 onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
                 onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
                 onRemove={() => onRemoveQuestion(questionIndex)}

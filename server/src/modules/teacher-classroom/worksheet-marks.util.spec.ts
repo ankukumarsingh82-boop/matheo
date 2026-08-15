@@ -27,6 +27,18 @@ describe('worksheet-marks.util', () => {
         questionType: 'short',
       }),
     ).toBe(3);
+    expect(
+      resolveQuestionMarks({
+        kind: WorksheetQuestionKind.MCQ,
+        marks: 1.5,
+      }),
+    ).toBe(1.5);
+    expect(
+      resolveQuestionMarks({
+        kind: WorksheetQuestionKind.MCQ,
+        marks: 0,
+      }),
+    ).toBe(0);
   });
 
   it('applies kind/type defaults when marks missing', () => {

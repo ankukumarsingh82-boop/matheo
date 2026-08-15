@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
 import type { WorksheetDraft } from '../../../lib/queries';
-import { updateClassWorksheet } from '../../../lib/queries';
+import { updateClassWorksheet, updateClassWorksheetQuestionMarks } from '../../../lib/queries';
 import PublishMarksModal from './PublishMarksModal';
 import { toast } from '../../Toast';
 import type { WorksheetDocument, WorksheetSection } from '../../../lib/worksheet/worksheet-document';
 import { removeQuestionFromDocument } from '../../../lib/worksheet/worksheet-document';
+import { isPersistedQuestionId } from '../../../lib/worksheet/parse-marks-input';
 import type { WorksheetPaperPreset } from '../../../lib/worksheet/worksheet-export';
 import {
   documentToSectionMetadata,
@@ -59,16 +60,27 @@ export default function WorksheetDetailView({
   const [error, setError] = useState<string | null>(null);
   const [paperPreset, setPaperPreset] = useState<WorksheetPaperPreset>('assignment');
   const [publishOpen, setPublishOpen] = useState(false);
+  const dirtyRef = useRef(false);
 
   const canMutate = worksheet.status === 'DRAFT' || worksheet.status === 'READY';
 
   useEffect(() => {
+    if (initialWorksheet.id !== worksheet.id) {
+      dirtyRef.current = false;
+      const nextDoc = toWorksheetDocument(initialWorksheet);
+      setWorksheet(initialWorksheet);
+      setDoc(nextDoc);
+      setDraft(nextDoc);
+      setEditingQuestionId(null);
+      return;
+    }
+    if (dirtyRef.current) return;
     const nextDoc = toWorksheetDocument(initialWorksheet);
     setWorksheet(initialWorksheet);
     setDoc(nextDoc);
     setDraft(nextDoc);
     setEditingQuestionId(null);
-  }, [initialWorksheet]);
+  }, [initialWorksheet, worksheet.id]);
 
   useEffect(() => {
     if (!publishOpen) return;
@@ -129,6 +141,7 @@ export default function WorksheetDetailView({
           },
         });
         const savedDoc = toWorksheetDocument(updated);
+        dirtyRef.current = false;
         setWorksheet(updated);
         setDoc(savedDoc);
         setDraft(savedDoc);
@@ -161,6 +174,7 @@ export default function WorksheetDetailView({
   );
 
   const updateSection = (sectionIndex: number, patch: Partial<WorksheetSection>) => {
+    dirtyRef.current = true;
     setDraft((current) => ({
       ...current,
       sections: current.sections.map((section, index) =>
@@ -174,6 +188,7 @@ export default function WorksheetDetailView({
     questionIndex: number,
     patch: Partial<import('../../../lib/worksheet/worksheet-document').WorksheetQuestionSnapshot>,
   ) => {
+    dirtyRef.current = true;
     setDraft((current) => ({
       ...current,
       sections: current.sections.map((section, index) => {
@@ -188,7 +203,50 @@ export default function WorksheetDetailView({
     }));
   };
 
+  const persistQuestionMarks = async (
+    sectionIndex: number,
+    questionIndex: number,
+    marks: number,
+  ) => {
+    const question = draft.sections[sectionIndex]?.questions[questionIndex];
+    if (!canMutate || !question || !isPersistedQuestionId(question.id)) return;
+    const savedMarks = doc.sections[sectionIndex]?.questions[questionIndex]?.marks;
+    if (savedMarks === marks) return;
+    try {
+      const updated = await updateClassWorksheetQuestionMarks(
+        classId,
+        worksheet.id,
+        question.id,
+        marks,
+      );
+      const nextMarks = typeof updated.marks === 'number' ? updated.marks : marks;
+      const applyMarks = (current: WorksheetDocument): WorksheetDocument => ({
+        ...current,
+        sections: current.sections.map((section, index) => {
+          if (index !== sectionIndex) return section;
+          return {
+            ...section,
+            questions: section.questions.map((item, qIndex) =>
+              qIndex === questionIndex ? applyQuestionPatch(item, { marks: nextMarks }) : item,
+            ),
+          };
+        }),
+      });
+      setDoc(applyMarks);
+      setDraft(applyMarks);
+      setWorksheet((current) => ({
+        ...current,
+        questions: current.questions.map((item) =>
+          item.id === question.id ? { ...item, marks: nextMarks } : item,
+        ),
+      }));
+    } catch (saveError) {
+      setError(apiErrorMessage(saveError));
+    }
+  };
+
   const reorderQuestion = (sectionIndex: number, from: number, to: number) => {
+    dirtyRef.current = true;
     setDraft((current) => ({
       ...current,
       sections: current.sections.map((section, index) => {
@@ -219,6 +277,7 @@ export default function WorksheetDetailView({
   const cancelEditQuestion = () => {
     setDraft(doc);
     setEditingQuestionId(null);
+    dirtyRef.current = false;
   };
 
   const saveEditQuestion = async () => {
@@ -340,6 +399,7 @@ export default function WorksheetDetailView({
         classLevel={draft.classLevel}
         isEditing={isEditing}
         onCancel={() => {
+          dirtyRef.current = false;
           setDraft(doc);
           setIsEditing(false);
           setEditingQuestionId(null);
@@ -350,7 +410,10 @@ export default function WorksheetDetailView({
           setIsEditing(true);
         }}
         onSave={() => void save()}
-        onTitleChange={(title) => setDraft((current) => ({ ...current, title }))}
+          onTitleChange={(title) => {
+            dirtyRef.current = true;
+            setDraft((current) => ({ ...current, title }));
+          }}
         saving={saving}
         subject={draft.subject}
         title={draft.title}
@@ -362,9 +425,10 @@ export default function WorksheetDetailView({
             <textarea
               rows={2}
               value={draft.instructions ?? ''}
-              onChange={(event) =>
-                setDraft((current) => ({ ...current, instructions: event.target.value }))
-              }
+              onChange={(event) => {
+                dirtyRef.current = true;
+                setDraft((current) => ({ ...current, instructions: event.target.value }));
+              }}
             />
           ) : (
             <p>{draft.instructions}</p>
@@ -409,6 +473,9 @@ export default function WorksheetDetailView({
               onCancelEditQuestion={cancelEditQuestion}
               onQuestionChange={(questionIndex, patch) =>
                 updateQuestion(sectionIndex, questionIndex, patch)
+              }
+              onMarksCommit={(questionIndex, marks) =>
+                void persistQuestionMarks(sectionIndex, questionIndex, marks)
               }
               onRemoveQuestion={(questionIndex) =>
                 void removeQuestion(sectionIndex, questionIndex)

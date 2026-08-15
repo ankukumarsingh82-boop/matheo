@@ -15,7 +15,7 @@ export function resolveQuestionMarks(input: {
   /** @deprecated Prefer stored marks whenever present; kept for call-site compatibility. */
   preserveExisting?: boolean;
 }): number {
-  if (typeof input.marks === 'number' && input.marks > 0) {
+  if (typeof input.marks === 'number' && Number.isFinite(input.marks) && input.marks >= 0) {
     return input.marks;
   }
   if (input.questionType) {

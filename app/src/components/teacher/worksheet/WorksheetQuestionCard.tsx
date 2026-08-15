@@ -30,6 +30,7 @@ import {
 } from '../../../lib/queries';
 import AuthBlobImage from '../../AuthBlobImage';
 import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
+import { commitMarksInput, parseMarksInput } from '../../../lib/worksheet/parse-marks-input';
 
 export type WorksheetPageAsset = {
   id: string;
@@ -57,6 +58,7 @@ type WorksheetQuestionCardProps = {
   showPassage?: boolean;
   pageAssets?: WorksheetPageAsset[];
   onChange: (patch: Partial<WorksheetQuestionSnapshot>) => void;
+  onMarksCommit?: (marks: number) => void;
   onAiAccept: (suggested: WorksheetQuestionSnapshot) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -130,6 +132,7 @@ export default function WorksheetQuestionCard({
   showPassage = true,
   pageAssets = [],
   onChange,
+  onMarksCommit,
   onAiAccept,
   onMoveUp,
   onMoveDown,
@@ -142,6 +145,8 @@ export default function WorksheetQuestionCard({
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
+  const [marksFocused, setMarksFocused] = useState(false);
+  const [marksDraft, setMarksDraft] = useState(String(item.marks));
   const [diagramBusy, setDiagramBusy] = useState(false);
   const [diagramError, setDiagramError] = useState<string | null>(null);
   const [activePartIndex, setActivePartIndex] = useState<number | undefined>(undefined);
@@ -468,14 +473,28 @@ export default function WorksheetQuestionCard({
                 aria-label={`Marks for question ${number}`}
                 className="ws-question-card__marks-input"
                 disabled={!canMutate}
+                inputMode="decimal"
                 min={0}
+                onBlur={() => {
+                  const next = commitMarksInput(marksDraft, item.marks);
+                  setMarksDraft(String(next));
+                  setMarksFocused(false);
+                  if (next !== item.marks) onChange({ marks: next });
+                  onMarksCommit?.(next);
+                }}
                 onChange={(event) => {
-                  const next = Number(event.target.value);
-                  onChange({ marks: Number.isFinite(next) ? next : 0 });
+                  const raw = event.target.value;
+                  setMarksDraft(raw);
+                  const parsed = parseMarksInput(raw);
+                  if (parsed != null) onChange({ marks: parsed });
+                }}
+                onFocus={() => {
+                  setMarksFocused(true);
+                  setMarksDraft(String(item.marks));
                 }}
                 step={0.5}
-                type="number"
-                value={item.marks}
+                type="text"
+                value={marksFocused ? marksDraft : String(item.marks)}
               />
               <span className="ws-question-card__marks-bracket">]</span>
             </label>

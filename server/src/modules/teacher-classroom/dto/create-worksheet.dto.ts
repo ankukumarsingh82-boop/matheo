@@ -7,6 +7,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   Min,
   ValidateNested,
@@ -15,6 +16,10 @@ import { Type } from 'class-transformer';
 import { GradeLevel, WorksheetDraftStatus, WorksheetQuestionKind, WorksheetSourceKind } from '@prisma/client';
 
 export class WorksheetQuestionInputDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
   @IsInt()
   @Min(0)
   position!: number;
@@ -36,7 +41,9 @@ export class WorksheetQuestionInputDto {
   answer?: string;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
+  @Min(0)
   marks?: number;
 
   @IsOptional()
@@ -158,6 +165,13 @@ export class UpdateWorksheetDto {
   @ValidateNested({ each: true })
   @Type(() => WorksheetQuestionInputDto)
   questions?: WorksheetQuestionInputDto[];
+}
+
+export class UpdateWorksheetQuestionMarksDto {
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  marks!: number;
 }
 
 export class GenerateWorksheetDto {

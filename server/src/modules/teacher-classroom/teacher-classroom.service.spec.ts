@@ -360,3 +360,178 @@ describe('TeacherClassroomService', () => {
     }));
   });
 });
+
+describe('TeacherClassroomService.updateWorksheet', () => {
+  const questionOne = {
+    id: '11111111-1111-4111-8111-111111111111',
+    position: 0,
+    kind: 'FREE_RESPONSE',
+    questionRef: null,
+    prompt: 'Q1',
+    answer: null,
+    marks: 1,
+    options: null,
+    solution: null,
+    sourceLabel: null,
+    metadata: null,
+  };
+  const questionTwo = {
+    id: '22222222-2222-4222-8222-222222222222',
+    position: 1,
+    kind: 'FREE_RESPONSE',
+    questionRef: null,
+    prompt: 'Q2',
+    answer: null,
+    marks: 2,
+    options: null,
+    solution: null,
+    sourceLabel: null,
+    metadata: null,
+  };
+
+  function makeService(tx: {
+    findMany: jest.Mock;
+    deleteMany: jest.Mock;
+    updateMany: jest.Mock;
+    update: jest.Mock;
+    create: jest.Mock;
+    draftUpdate: jest.Mock;
+  }) {
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'class-1',
+          teacherId: 'teacher-1',
+          tenantId: 'tenant-1',
+        }),
+      },
+      worksheetDraft: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'worksheet-1',
+          classId: 'class-1',
+          questions: [questionOne, questionTwo],
+          publishedAssignments: [],
+        }),
+        update: tx.draftUpdate,
+      },
+      worksheetQuestion: {
+        update: jest.fn(),
+      },
+      $transaction: jest.fn().mockImplementation((callback) =>
+        callback({
+          worksheetQuestion: {
+            findMany: tx.findMany,
+            deleteMany: tx.deleteMany,
+            updateMany: tx.updateMany,
+            update: tx.update,
+            create: tx.create,
+          },
+          worksheetDraft: {
+            update: tx.draftUpdate,
+          },
+        }),
+      ),
+    };
+    return new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+  }
+
+  it('upserts marks in place and keeps question ids', async () => {
+    const updatedRow = { ...questionOne, marks: 1.5, prompt: 'Q1' };
+    const tx = {
+      findMany: jest.fn().mockResolvedValue([
+        { id: questionOne.id, position: 0 },
+        { id: questionTwo.id, position: 1 },
+      ]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      updateMany: jest.fn().mockResolvedValue({ count: 2 }),
+      update: jest.fn().mockResolvedValue(updatedRow),
+      create: jest.fn(),
+      draftUpdate: jest.fn().mockResolvedValue({
+        id: 'worksheet-1',
+        questions: [{ ...questionOne, marks: 1.5 }, questionTwo],
+        publishedAssignments: [],
+      }),
+    };
+    const service = makeService(tx);
+
+    const result = await service.updateWorksheet('teacher-1', 'class-1', 'worksheet-1', {
+      questions: [
+        {
+          id: questionOne.id,
+          position: 0,
+          prompt: 'Q1',
+          marks: 1.5,
+        },
+        {
+          id: questionTwo.id,
+          position: 1,
+          prompt: 'Q2',
+          marks: 2,
+        },
+      ],
+    });
+
+    expect(tx.deleteMany).not.toHaveBeenCalled();
+    expect(tx.create).not.toHaveBeenCalled();
+    expect(tx.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: questionOne.id },
+        data: expect.objectContaining({ marks: 1.5, position: 0 }),
+      }),
+    );
+    expect(tx.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: questionTwo.id },
+        data: expect.objectContaining({ marks: 2, position: 1 }),
+      }),
+    );
+    expect(result.questions[0].id).toBe(questionOne.id);
+    expect(result.questions[0].marks).toBe(1.5);
+    expect(result.questions[1].id).toBe(questionTwo.id);
+  });
+
+  it('updates a single question marks without rewriting siblings', async () => {
+    const tx = {
+      findMany: jest.fn(),
+      deleteMany: jest.fn(),
+      updateMany: jest.fn(),
+      update: jest.fn(),
+      create: jest.fn(),
+      draftUpdate: jest.fn(),
+    };
+    const prismaUpdate = jest.fn().mockResolvedValue({ ...questionOne, marks: 1.5 });
+    const service = makeService(tx);
+    (service as any).prisma.worksheetQuestion.update = prismaUpdate;
+
+    const updated = await service.updateWorksheetQuestionMarks(
+      'teacher-1',
+      'class-1',
+      'worksheet-1',
+      questionOne.id,
+      1.5,
+    );
+
+    expect(prismaUpdate).toHaveBeenCalledWith({
+      where: { id: questionOne.id },
+      data: { marks: 1.5 },
+    });
+    expect(updated.marks).toBe(1.5);
+    expect(tx.findMany).not.toHaveBeenCalled();
+  });
+});

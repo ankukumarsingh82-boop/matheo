@@ -33,7 +33,7 @@ import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { PublishWorksheetDto, ReleaseGradingBulkDto } from './dto/publish-worksheet.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto } from './dto/create-worksheet.dto';
+import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, UpdateWorksheetQuestionMarksDto } from './dto/create-worksheet.dto';
 import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
 
@@ -205,6 +205,17 @@ export class TeacherClassroomController {
     @Body() dto: UpdateWorksheetDto,
   ) {
     return this.service.updateWorksheet(userId, classId, worksheetId, dto);
+  }
+
+  @Patch(':classId/worksheets/:worksheetId/questions/:questionId')
+  updateWorksheetQuestionMarks(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Param('worksheetId') worksheetId: string,
+    @Param('questionId') questionId: string,
+    @Body() dto: UpdateWorksheetQuestionMarksDto,
+  ) {
+    return this.service.updateWorksheetQuestionMarks(userId, classId, worksheetId, questionId, dto.marks);
   }
 
   @Post(':classId/worksheets/generate')
