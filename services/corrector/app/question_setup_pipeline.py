@@ -201,7 +201,10 @@ async def run_extract_questions_stream(
             )
         )
         async for item in heartbeat_while(
-            extract_questions(question_paper_ocr.text),
+            extract_questions(
+                question_paper_ocr.text,
+                layout_text=linearized.text,
+            ),
             message="Extracting questions…",
         ):
             if isinstance(item, str):

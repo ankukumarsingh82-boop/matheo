@@ -44,7 +44,7 @@ export default function PrintSolutions({
                     <span style={{ marginLeft: '0.25rem', fontWeight: 400, color: '#64748b' }}>[{item.marks}]</span>
                   </p>
                   {orBranches ? (
-                    <p style={{ marginTop: '0.25rem' }}>
+                    <div style={{ marginTop: '0.25rem' }}>
                       <span className="ws-or-choice">
                         <span className="ws-or-choice__branch">
                           <strong>({orBranches[0].label}) </strong>
@@ -58,11 +58,11 @@ export default function PrintSolutions({
                           <MathText text={orBranches[1].text} />
                         </span>
                       </span>
-                    </p>
+                    </div>
                   ) : (
-                    <p style={{ marginTop: '0.25rem' }}>
+                    <div style={{ marginTop: '0.25rem' }}>
                       <MathText text={content.body} />
-                    </p>
+                    </div>
                   )}
 
                   {steps.length > 0 ? (

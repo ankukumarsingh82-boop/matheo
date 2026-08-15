@@ -249,3 +249,36 @@ def test_split_ocr_does_not_treat_decimal_as_question_header():
     ocr = "1. The value is 3.14 approximately.\n2. Find the mean.\n"
     assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["1", "2"]
     assert "3.14" in split_ocr_top_level_questions(ocr)[0][1]
+
+
+def test_split_ocr_does_not_treat_ncert_exercise_id_as_header():
+    ocr = (
+        "4.1 Collect the data as shown in the table below.\n"
+        "5. Find the mean of the collected data.\n"
+    )
+    assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["5"]
+
+
+def test_split_ocr_q_prefixed_headers():
+    ocr = "Q1. Collecting data about favourite games.\nQ2. Look at these tally marks.\n"
+    assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["1", "2"]
+    assert "tally" in split_ocr_top_level_questions(ocr)[1][1].lower()
+
+
+def test_split_ocr_does_not_treat_questions_range_as_header():
+    ocr = (
+        "Questions 1 to 20 carry 1 mark each.\n"
+        "Q1. Find the mean of 2, 4 and 6.\n"
+        "Q2. Find the median.\n"
+    )
+    assert [n for n, _ in split_ocr_top_level_questions(ocr)] == ["1", "2"]
+
+
+def test_split_ocr_does_not_treat_one_unit_as_header():
+    ocr = (
+        "Q11. A teacher asked 20 students how they come to school.\n"
+        "d) Suggest one suitable scale (example: 1 unit = ______ students).\n"
+    )
+    numbers = [n for n, _ in split_ocr_top_level_questions(ocr)]
+    assert numbers == ["11"]
+    assert "1 unit" in split_ocr_top_level_questions(ocr)[0][1]

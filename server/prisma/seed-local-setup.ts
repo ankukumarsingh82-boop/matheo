@@ -142,10 +142,61 @@ async function main() {
     });
   }
 
+  const walkthroughStudent = await prisma.user.findUnique({
+    where: { email: 'dev.student@vedora.local' },
+    select: { id: true, email: true },
+  });
+  if (walkthroughStudent) {
+    await prisma.classEnrollment.upsert({
+      where: {
+        classId_studentId: {
+          classId: classRoom.id,
+          studentId: walkthroughStudent.id,
+        },
+      },
+      update: {
+        status: ClassEnrollmentStatus.ACTIVE,
+        archivedAt: null,
+      },
+      create: {
+        classId: classRoom.id,
+        studentId: walkthroughStudent.id,
+        status: ClassEnrollmentStatus.ACTIVE,
+      },
+    });
+
+    const raghavVectorClass = await prisma.teacherClass.findUnique({
+      where: { joinCode: 'VED-12VA' },
+      select: { id: true },
+    });
+    if (raghavVectorClass) {
+      await prisma.classEnrollment.upsert({
+        where: {
+          classId_studentId: {
+            classId: raghavVectorClass.id,
+            studentId: walkthroughStudent.id,
+          },
+        },
+        update: {
+          status: ClassEnrollmentStatus.ACTIVE,
+          archivedAt: null,
+        },
+        create: {
+          classId: raghavVectorClass.id,
+          studentId: walkthroughStudent.id,
+          status: ClassEnrollmentStatus.ACTIVE,
+        },
+      });
+    }
+  }
+
   console.log('Local classroom setup complete.');
   console.log(`Teacher:  ${teacherSeed.email} / ${LOCAL_PASSWORD}`);
   for (const [index, student] of studentSeeds.entries()) {
     console.log(`Student${index + 1}: ${student.email} / ${LOCAL_PASSWORD}`);
+  }
+  if (walkthroughStudent) {
+    console.log(`Walkthrough student enrolled: ${walkthroughStudent.email}`);
   }
   console.log(`Class:    Class 12A (${CLASS_ID})`);
   console.log(`Join code: ${JOIN_CODE}`);

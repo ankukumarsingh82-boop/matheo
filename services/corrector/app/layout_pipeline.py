@@ -6,7 +6,7 @@ import base64
 import re
 from dataclasses import dataclass, field
 
-from app.azure_layout import LayoutDocumentResult, LayoutFigure, is_low_confidence
+from app.azure_layout import LayoutDocumentResult, LayoutFigure, LayoutTable, is_low_confidence
 from app.figure_recovery import normalize_fig_label, question_needs_figure
 from app.schemas import ExtractedQuestion, PageAsset, QuestionDiagram, QuestionReferenceImage
 
@@ -38,11 +38,61 @@ def _figure_to_asset(token: str, figure: LayoutFigure, index: int) -> PageAsset:
     )
 
 
+def _table_block(markdown: str) -> str:
+    return f"\n\n[TABLE]\n{markdown.strip()}\n[/TABLE]\n"
+
+
+def _guess_table_insert_offset(content: str, markdown: str) -> int | None:
+    first = next((line for line in markdown.splitlines() if line.strip()), "")
+    cells = [cell.strip() for cell in first.strip().strip("|").split("|") if cell.strip()]
+    cells = [cell for cell in cells if not re.fullmatch(r":?-{2,}:?", cell)]
+    if len(cells) < 2:
+        return None
+    needle = cells[0]
+    idx = content.find(needle)
+    if idx < 0:
+        return None
+    newline = content.find("\n", idx)
+    return newline + 1 if newline >= 0 else idx
+
+
+def insert_tables_in_reading_order(content: str, tables: list[LayoutTable]) -> str:
+    """Place [TABLE] blocks at Azure span offsets instead of dumping them at EOF."""
+    pending: list[tuple[int, str]] = []
+    leftover: list[str] = []
+    for table in tables:
+        md = (table.markdown or "").strip()
+        if not md or md in content:
+            continue
+        block = _table_block(md)
+        offset = table.span_offset
+        if offset is None or offset < 0 or offset > len(content):
+            guessed = _guess_table_insert_offset(content, md)
+            if guessed is None:
+                leftover.append(block)
+                continue
+            offset = guessed
+        pending.append((offset, block))
+    pending.sort(key=lambda item: item[0])
+    out: list[str] = []
+    last = 0
+    for offset, block in pending:
+        cut = min(max(offset, last), len(content))
+        out.append(content[last:cut])
+        out.append(block)
+        last = cut
+    out.append(content[last:])
+    body = "".join(out)
+    if leftover:
+        body = body.rstrip() + "".join(leftover)
+    return body.strip()
+
+
 def linearize_layout_document(layout: LayoutDocumentResult) -> LinearizedPaper:
     """
     Build extraction text:
     - DI content as base
-    - Append table markdown if not already present
+    - Insert table markdown in reading order (not at end of paper)
     - Assign [FIG_n] tokens in reading order next to Fig. labels when possible
     """
     content = (layout.content or "").strip()
@@ -57,13 +107,7 @@ def linearize_layout_document(layout: LayoutDocumentResult) -> LinearizedPaper:
         token_to_figure[token] = figure
         assets.append(_figure_to_asset(token, figure, index))
 
-    parts = [content] if content else []
-    for table in layout.tables:
-        md = (table.markdown or "").strip()
-        if md and md not in content:
-            parts.append(f"\n\n[TABLE]\n{md}\n[/TABLE]\n")
-
-    body = "\n".join(parts).strip()
+    body = insert_tables_in_reading_order(content, list(layout.tables))
     for index, figure in enumerate(figures, start=1):
         token = f"[FIG_{index}]"
         label = normalize_fig_label(figure.fig_label) or normalize_fig_label(figure.caption)

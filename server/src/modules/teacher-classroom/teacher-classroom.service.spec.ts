@@ -13,8 +13,21 @@ const worksheetExtract = {
     questions: [],
     setup: { questions: [], questionPaperOcr: { text: '' } },
   }),
-  streamExtractFromCorrector: jest.fn(),
-  mapCorrectorSetupToExtractedQuestions: jest.fn(),
+  extractQuestionsFromUploads: jest.fn().mockResolvedValue({
+    questions: [
+      {
+        id: 'q1',
+        body: 'Solve $x^2=1$',
+        questionType: 'short_answer',
+        originalQuestionNumber: '1',
+        questionNumber: '1',
+      },
+    ],
+    setup: { questions: [], questionPaperOcr: { text: '' } },
+  }),
+  streamExtractFromCorrectorFiles: jest.fn(),
+  assertCorrectorHealthy: jest.fn().mockResolvedValue(undefined),
+  mapCorrectorSetupToExtractedQuestions: jest.fn().mockReturnValue([]),
 } as any;
 const worksheetAiEdit = { suggestEdit: jest.fn() } as any;
 
@@ -359,6 +372,111 @@ describe('TeacherClassroomService', () => {
       }),
     }));
   });
+
+  it('does not create a placeholder draft when extract-stream errors', async () => {
+    worksheetExtract.assertCorrectorHealthy.mockResolvedValue(undefined);
+    worksheetExtract.streamExtractFromCorrectorFiles.mockImplementation(async function* () {
+      yield `${JSON.stringify({ type: 'error', message: 'corrector exploded' })}\n`;
+    });
+    const createWorksheet = jest.fn();
+    const save = jest.fn().mockResolvedValue({
+      key: 'teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+      sizeBytes: 512,
+      url: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+    });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'Mathematics', gradeLevel: 'CLASS_10', name: 'Class 10 A' }),
+      },
+      worksheetDraft: {
+        create: createWorksheet,
+      },
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+      undefined,
+      { save } as any,
+    );
+
+    const events: Array<{ type?: string; message?: string }> = [];
+    for await (const line of service.streamWorksheetUploadExtract(
+      'teacher-1',
+      'class-1',
+      { title: 'Uploaded worksheet', sourceKind: 'TEACHER_UPLOAD' } as any,
+      [
+        {
+          buffer: Buffer.from('pdf'),
+          originalname: 'worksheet.pdf',
+          mimetype: 'application/pdf',
+        } as Express.Multer.File,
+      ],
+    )) {
+      events.push(JSON.parse(line));
+    }
+
+    expect(createWorksheet).not.toHaveBeenCalled();
+    expect(events.some((event) => event.type === 'error' && event.message === 'corrector exploded')).toBe(true);
+  });
+
+  it('fails extract-stream before saving when corrector health fails', async () => {
+    worksheetExtract.assertCorrectorHealthy.mockRejectedValue(
+      new Error('AI extract service is not running on port 8030. Start it with `docker compose up -d corrector`, then retry.'),
+    );
+    const save = jest.fn();
+    const createWorksheet = jest.fn();
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'Mathematics', gradeLevel: 'CLASS_10', name: 'Class 10 A' }),
+      },
+      worksheetDraft: {
+        create: createWorksheet,
+      },
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+      undefined,
+      { save } as any,
+    );
+
+    const events: Array<{ type?: string; message?: string }> = [];
+    for await (const line of service.streamWorksheetUploadExtract(
+      'teacher-1',
+      'class-1',
+      { title: 'Uploaded worksheet', sourceKind: 'TEACHER_UPLOAD' } as any,
+      [
+        {
+          buffer: Buffer.from('pdf'),
+          originalname: 'worksheet.pdf',
+          mimetype: 'application/pdf',
+        } as Express.Multer.File,
+      ],
+    )) {
+      events.push(JSON.parse(line));
+    }
+
+    expect(save).not.toHaveBeenCalled();
+    expect(createWorksheet).not.toHaveBeenCalled();
+    expect(events[0]?.type).toBe('error');
+    expect(events[0]?.message).toContain('port 8030');
+  });
 });
 
 describe('TeacherClassroomService.updateWorksheet', () => {
@@ -420,9 +538,18 @@ describe('TeacherClassroomService.updateWorksheet', () => {
           questions: [questionOne, questionTwo],
           publishedAssignments: [],
         }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'worksheet-1',
+          classId: 'class-1',
+          questions: [questionOne, questionTwo],
+          publishedAssignments: [],
+        }),
         update: tx.draftUpdate,
       },
       worksheetQuestion: {
+        update: jest.fn(),
+      },
+      classAssignment: {
         update: jest.fn(),
       },
       $transaction: jest.fn().mockImplementation((callback) =>
@@ -504,6 +631,46 @@ describe('TeacherClassroomService.updateWorksheet', () => {
     expect(result.questions[0].id).toBe(questionOne.id);
     expect(result.questions[0].marks).toBe(1.5);
     expect(result.questions[1].id).toBe(questionTwo.id);
+  });
+
+  it('refreshes published assignment gradingSetup after question persist', async () => {
+    const tx = {
+      findMany: jest.fn().mockResolvedValue([
+        { id: questionOne.id, position: 0 },
+        { id: questionTwo.id, position: 1 },
+      ]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      updateMany: jest.fn().mockResolvedValue({ count: 2 }),
+      update: jest.fn().mockResolvedValue(questionOne),
+      create: jest.fn(),
+      draftUpdate: jest.fn().mockResolvedValue({
+        id: 'worksheet-1',
+        questions: [questionOne, questionTwo],
+        publishedAssignments: [{ id: 'assignment-1' }],
+      }),
+    };
+    const service = makeService(tx);
+    const assignmentUpdate = jest.fn().mockResolvedValue({ id: 'assignment-1' });
+    (service as any).prisma.classAssignment.update = assignmentUpdate;
+    (service as any).prisma.worksheetDraft.findUnique.mockResolvedValue({
+      id: 'worksheet-1',
+      questions: [questionOne, questionTwo],
+      publishedAssignments: [{ id: 'assignment-1', gradingSetup: { questions: [] } }],
+    });
+
+    await service.updateWorksheet('teacher-1', 'class-1', 'worksheet-1', {
+      questions: [
+        { id: questionOne.id, position: 0, prompt: 'Q1', marks: 1 },
+        { id: questionTwo.id, position: 1, prompt: 'Q2', marks: 2 },
+      ],
+    });
+
+    expect(assignmentUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'assignment-1' },
+        data: expect.objectContaining({ gradingSetup: expect.anything() }),
+      }),
+    );
   });
 
   it('updates a single question marks without rewriting siblings', async () => {

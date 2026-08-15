@@ -314,6 +314,27 @@ function resolveSectionLabels(worksheetMetadata?: unknown) {
   return { sectionLabels, sectionTypes };
 }
 
+export type WorksheetOrBranch = { label: string; text: string };
+
+export function parseOrBranches(value: unknown): WorksheetOrBranch[] | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined;
+  const branches = value.map((item, index) => {
+    if (!item || typeof item !== 'object') return null;
+    const row = item as Record<string, unknown>;
+    const text = typeof row.text === 'string' ? row.text.trim() : '';
+    if (!text) return null;
+    const label =
+      typeof row.label === 'string' && row.label.trim()
+        ? row.label.trim()
+        : index === 0
+          ? '(i)'
+          : '(ii)';
+    return { label, text };
+  });
+  if (branches[0] && branches[1]) return [branches[0], branches[1]];
+  return undefined;
+}
+
 export function mapStudentAssignmentQuestion(
   question: {
     position: number;
@@ -336,6 +357,7 @@ export function mapStudentAssignmentQuestion(
   sectionLabel: string | null;
   options: WorksheetQuestionOption[];
   subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
+  orBranches?: WorksheetOrBranch[];
   diagramSvg: string | null;
   /** Always null for students — captions are grading/admin only. */
   diagramText: string | null;
@@ -429,6 +451,7 @@ export function mapStudentAssignmentQuestion(
   const diagramImageUrls = Array.isArray(meta.diagramImageUrls)
     ? meta.diagramImageUrls.map(String).map((url) => url.trim()).filter(Boolean)
     : [];
+  const orBranches = parseOrBranches(meta.orBranches);
 
   return {
     position: question.position,
@@ -440,6 +463,7 @@ export function mapStudentAssignmentQuestion(
     sectionLabel,
     options,
     ...(subParts?.length ? { subParts } : {}),
+    ...(orBranches ? { orBranches } : {}),
     diagramSvg,
     diagramText: null,
     diagramImageUrls,

@@ -89,4 +89,20 @@ describe('gateQuestionLatex', () => {
       }
     }
   });
+
+  it('does not treat markdown tables as broken LaTeX', () => {
+    const body = [
+      'The number of students is given below.',
+      '| Class | VI-A | VI-B |',
+      '| --- | --- | --- |',
+      '| Absent | 3 | 7 |',
+      'Which class had \\(x > 0\\)?',
+    ].join('\n');
+    const result = validateWorksheetLatex(body);
+    expect(result.status).toBe('ok');
+    expect(result.text).toContain('| Absent | 3 | 7 |');
+    const gated = gateQuestionLatex(body);
+    expect(gated.issues).toEqual([]);
+    expect(gated.body).toContain('| Class | VI-A | VI-B |');
+  });
 });

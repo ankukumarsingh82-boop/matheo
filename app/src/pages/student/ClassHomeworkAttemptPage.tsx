@@ -287,7 +287,7 @@ export default function ClassHomeworkAttemptPage() {
 
   const canSubmit = Boolean(pdfFile || pages.length) && !fileError && !gradingInProgress;
 
-  if (!assignment) {
+  if (portal.isLoading) {
     return (
       <div className="student-attempt-shell">
         <div className="student-attempt-shell__bar">
@@ -297,6 +297,26 @@ export default function ClassHomeworkAttemptPage() {
           </button>
         </div>
         <div className="student-attempt-shell__body">Loading assignment…</div>
+      </div>
+    );
+  }
+
+  if (!assignment) {
+    return (
+      <div className="student-attempt-shell">
+        <div className="student-attempt-shell__bar">
+          <button
+            className="student-attempt-shell__exit"
+            onClick={() => navigate(`/app/classes/${classId}/homework`)}
+            type="button"
+          >
+            <ArrowLeft size={16} />
+            Back to homework
+          </button>
+        </div>
+        <div className="student-attempt-shell__body">
+          {portal.error ? 'Could not load this assignment.' : 'Assignment not found.'}
+        </div>
       </div>
     );
   }

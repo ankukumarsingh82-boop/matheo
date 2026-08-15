@@ -1,5 +1,8 @@
 import { tokens } from '../api';
 import type { WorksheetDraft } from '../queries';
+import { formatWorksheetApiError, WORKSHEET_API_UNREACHABLE_MESSAGE } from './worksheet-api-error';
+
+export { formatWorksheetApiError, WORKSHEET_API_UNREACHABLE_MESSAGE };
 
 const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? '/api/v1';
 
@@ -39,16 +42,16 @@ function buildHeaders(): Headers {
 
 async function readResponseError(res: Response): Promise<string> {
   const text = await res.text();
-  if (!text) return res.statusText;
+  if (!text) return formatWorksheetApiError(res.statusText, res.status);
   try {
     const data = JSON.parse(text);
     const message = data?.error?.message ?? data?.message;
-    if (Array.isArray(message)) return message.join('; ');
-    if (typeof message === 'string') return message;
+    if (Array.isArray(message)) return formatWorksheetApiError(message.join('; '), res.status);
+    if (typeof message === 'string') return formatWorksheetApiError(message, res.status);
   } catch {
     // fall through
   }
-  return text;
+  return formatWorksheetApiError(text, res.status);
 }
 
 export async function readNdjsonStream<T>(
@@ -106,7 +109,14 @@ export async function uploadAndExtractWorksheet(
       body: formData,
     });
 
-  let response = await send();
+  let response: Response;
+  try {
+    response = await send();
+  } catch (error) {
+    throw new Error(
+      formatWorksheetApiError(error instanceof Error ? error.message : 'Failed to fetch'),
+    );
+  }
   if (response.status === 401) {
     const refreshToken = tokens.getRefresh();
     if (!refreshToken) throw new Error('Your session has expired. Please log in again.');
@@ -121,7 +131,13 @@ export async function uploadAndExtractWorksheet(
     if (!refresh.ok) throw new Error('Your session has expired. Please log in again.');
     const payload = await refresh.json();
     tokens.set(payload.data.accessToken, payload.data.refreshToken);
-    response = await send();
+    try {
+      response = await send();
+    } catch (error) {
+      throw new Error(
+        formatWorksheetApiError(error instanceof Error ? error.message : 'Failed to fetch'),
+      );
+    }
   }
 
   return readNdjsonStream<WorksheetDraft>(response, (event) => {

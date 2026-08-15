@@ -197,6 +197,68 @@ export class TeacherClassroomController {
     return this.service.createWorksheet(userId, classId, dto);
   }
 
+  @Post(':classId/worksheets/upload/extract-stream')
+  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
+  async uploadWorksheetExtractStream(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+    @UploadedFiles() uploads: Express.Multer.File[],
+    @Res() res: Response,
+  ) {
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('Transfer-Encoding', 'chunked');
+
+    const files = (uploads ?? []).filter(
+      (file) => file.fieldname === 'files' || file.fieldname === 'file',
+    );
+
+    try {
+      for await (const line of this.service.streamWorksheetUploadExtract(userId, classId, dto, files)) {
+        res.write(line);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Upload extraction failed';
+      res.write(`${JSON.stringify({ type: 'error', message })}\n`);
+    } finally {
+      res.end();
+    }
+  }
+
+  @Post(':classId/worksheets/upload')
+  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
+  uploadWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+    @UploadedFiles() uploads?: Express.Multer.File[],
+  ) {
+    const files = (uploads ?? []).filter(
+      (file) => file.fieldname === 'files' || file.fieldname === 'file',
+    );
+    return this.service.uploadWorksheet(userId, classId, dto, files);
+  }
+
+  @Post(':classId/worksheets/generate')
+  generateWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: GenerateWorksheetDto,
+  ) {
+    return this.service.generateWorksheet(userId, classId, dto);
+  }
+
+  @Post(':classId/worksheets/quick-generate')
+  quickGenerateWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: QuickGenerateWorksheetDto,
+  ) {
+    return this.service.quickGenerateWorksheet(userId, classId, dto);
+  }
+
   @Patch(':classId/worksheets/:worksheetId')
   updateWorksheet(
     @CurrentUser('id') userId: string,
@@ -216,24 +278,6 @@ export class TeacherClassroomController {
     @Body() dto: UpdateWorksheetQuestionMarksDto,
   ) {
     return this.service.updateWorksheetQuestionMarks(userId, classId, worksheetId, questionId, dto.marks);
-  }
-
-  @Post(':classId/worksheets/generate')
-  generateWorksheet(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Body() dto: GenerateWorksheetDto,
-  ) {
-    return this.service.generateWorksheet(userId, classId, dto);
-  }
-
-  @Post(':classId/worksheets/quick-generate')
-  quickGenerateWorksheet(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Body() dto: QuickGenerateWorksheetDto,
-  ) {
-    return this.service.quickGenerateWorksheet(userId, classId, dto);
   }
 
   @Post(':classId/worksheets/:worksheetId/questions/:questionId/ai-edit')
@@ -333,50 +377,6 @@ export class TeacherClassroomController {
     @Query('subject') subject?: string,
   ) {
     return this.service.listKbChapters(userId, classId, { documentId, classLevel, subject });
-  }
-
-  @Post(':classId/worksheets/upload')
-  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
-  uploadWorksheet(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Body() dto: GenerateWorksheetDto,
-    @UploadedFiles() uploads?: Express.Multer.File[],
-  ) {
-    const files = (uploads ?? []).filter(
-      (file) => file.fieldname === 'files' || file.fieldname === 'file',
-    );
-    return this.service.uploadWorksheet(userId, classId, dto, files);
-  }
-
-  @Post(':classId/worksheets/upload/extract-stream')
-  @UseInterceptors(AnyFilesInterceptor({ storage: memoryStorage(), limits: { fileSize: 24 * 1024 * 1024 } }))
-  async uploadWorksheetExtractStream(
-    @CurrentUser('id') userId: string,
-    @Param('classId') classId: string,
-    @Body() dto: GenerateWorksheetDto,
-    @UploadedFiles() uploads: Express.Multer.File[],
-    @Res() res: Response,
-  ) {
-    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('Transfer-Encoding', 'chunked');
-
-    const files = (uploads ?? []).filter(
-      (file) => file.fieldname === 'files' || file.fieldname === 'file',
-    );
-
-    try {
-      for await (const line of this.service.streamWorksheetUploadExtract(userId, classId, dto, files)) {
-        res.write(line);
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Upload extraction failed';
-      res.write(`${JSON.stringify({ type: 'error', message })}\n`);
-    } finally {
-      res.end();
-    }
   }
 
   @Post(':classId/assignments')

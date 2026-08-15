@@ -7,7 +7,9 @@ import { describe, it } from 'node:test'
 import { formatMathText } from './format-math-text.ts'
 import {
   sanitizeMcqFragment,
+  sanitizeMcqStem,
   stripLeadingQuestionNumber,
+  stripMcqOptionsFromPrompt,
   parseMcqBody,
 } from './worksheet/mcq-body-parser.ts'
 import { tokenizeMathSegments } from './tokenize-math-segments.ts'
@@ -30,6 +32,20 @@ describe('formatMathText — MCQ option expressions', () => {
   it('still wraps interval options that contain a hyphen', () => {
     const out = formatMathText(String.raw`x \in (-\infty, 5)`, 'llm-math')
     assert.equal(out, String.raw`\(x \in (-\infty, 5)\)`)
+  })
+
+  it('does not wrap class-section table rows as math', () => {
+    const header = formatMathText('Class VI-A VI-B VI-C VI-D', 'llm-math')
+    const data = formatMathText('Absent 3 7 5 2', 'llm-math')
+    assert.equal(header, 'Class VI-A VI-B VI-C VI-D')
+    assert.equal(data, 'Absent 3 7 5 2')
+    assert.ok(!header.includes('\\('), header)
+  })
+
+  it('does not wrap tally rows as math because of / in ||||/', () => {
+    const out = formatMathText('Jalebi ||||/ | 6', 'llm-math')
+    assert.equal(out, 'Jalebi ||||/ | 6')
+    assert.ok(!out.includes('\\('), out)
   })
 })
 
@@ -54,6 +70,27 @@ describe('stripLeadingQuestionNumber — glued / double numbers', () => {
       stripLeadingQuestionNumber('14. 14.The shaded part', '14'),
       'The shaded part',
     )
+  })
+})
+
+describe('sanitizeMcqStem — leaked option A', () => {
+  it('strips trailing A.\\ 4 from a pictograph stem', () => {
+    const stem = [
+      String.raw`Q3. In a pictograph, one \(\star\) stands for 5 books.`,
+      String.raw`A student has: \(\star\ \star\ \star\ \star\)`,
+      'How many books does this show?',
+      String.raw`A.\ 4`,
+    ].join('\n')
+    const out = sanitizeMcqStem(stem)
+    assert.ok(!/A\.\s*\\?\s*4/.test(out), out)
+    assert.match(out, /How many books does this show\?/)
+    const stripped = stripMcqOptionsFromPrompt(stem, [
+      { key: 'A', text: '4' },
+      { key: 'B', text: '15' },
+      { key: 'C', text: '20' },
+      { key: 'D', text: '25' },
+    ])
+    assert.ok(!/A\.\s*\\?\s*4/.test(stripped), stripped)
   })
 })
 

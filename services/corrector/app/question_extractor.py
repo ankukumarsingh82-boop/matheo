@@ -12,9 +12,11 @@ from app.prompts import QUESTION_EXTRACT_PROMPT, VALIDATION_PROMPT
 from app.schemas import ExtractedQuestion, QuestionExtractResult
 from app.utils import (
     format_prompt_template,
+    inventoried_parent_numbers,
     is_title_or_header_question,
     normalize_question_text,
     prepare_question_paper_ocr_for_extraction,
+    complete_truncated_subparts,
     ensure_top_level_question_coverage,
     parent_question_number,
     restructure_case_studies,
@@ -31,18 +33,30 @@ def _validation_enabled() -> bool:
     return raw not in ("0", "false", "no", "off")
 
 
-def _warn_parent_number_gaps(items: list[ExtractedQuestion]) -> None:
-    """Log gaps in top-level parent question numbers (log only; do not fabricate)."""
-    parents: set[int] = set()
+def _warn_parent_number_gaps(
+    items: list[ExtractedQuestion],
+    ocr_text: str | None = None,
+    layout_text: str | None = None,
+) -> None:
+    """Log inventory parents missing from the extract (including trailing misses)."""
+    present: set[int] = set()
     for item in items:
         raw = parent_question_number(item.originalQuestionNumber or item.questionNumber or "")
         match = _PARENT_INT_RE.match(raw.strip())
         if match:
-            parents.add(int(match.group(1)))
-    if len(parents) < 2:
-        return
-    lo, hi = min(parents), max(parents)
-    missing = [n for n in range(lo, hi + 1) if n not in parents]
+            present.add(int(match.group(1)))
+    missing: list[int]
+    if ocr_text:
+        inventory: set[int] = set()
+        for number in inventoried_parent_numbers(ocr_text, layout_text):
+            if number.isdigit():
+                inventory.add(int(number))
+        missing = sorted(inventory - present)
+    else:
+        if len(present) < 2:
+            return
+        lo, hi = min(present), max(present)
+        missing = [n for n in range(lo, hi + 1) if n not in present]
     if missing:
         # uvicorn.error surfaces in `docker logs`; the module logger often does not.
         logging.getLogger("uvicorn.error").warning(
@@ -92,8 +106,14 @@ async def validate_extracted_questions(
     return items
 
 
-async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
+async def extract_questions(
+    question_paper_ocr: str,
+    layout_text: str | None = None,
+) -> QuestionExtractResult:
     cleaned_ocr = prepare_question_paper_ocr_for_extraction(question_paper_ocr)
+    cleaned_layout = (
+        prepare_question_paper_ocr_for_extraction(layout_text) if layout_text else None
+    )
     prompt = format_prompt_template(
         QUESTION_EXTRACT_PROMPT,
         question_paper_ocr=cleaned_ocr,
@@ -115,8 +135,21 @@ async def extract_questions(question_paper_ocr: str) -> QuestionExtractResult:
     ]
     if _validation_enabled():
         result.items = await validate_extracted_questions(cleaned_ocr, result.items)
-    result.items = ensure_top_level_question_coverage(cleaned_ocr, result.items)
-    _warn_parent_number_gaps(result.items)
+    result.items = ensure_top_level_question_coverage(
+        cleaned_ocr,
+        result.items,
+        layout_text=cleaned_layout,
+    )
+    result.items = complete_truncated_subparts(
+        cleaned_ocr,
+        result.items,
+        layout_text=cleaned_layout,
+    )
+    _warn_parent_number_gaps(
+        result.items,
+        ocr_text=cleaned_ocr,
+        layout_text=cleaned_layout,
+    )
     result.items = annotate_or_branches(result.items)
     for index, item in enumerate(result.items, start=1):
         if not item.originalQuestionNumber:

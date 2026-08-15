@@ -1,13 +1,13 @@
 /**
- * Seed 1 teacher + 50 students + one TeacherClass for Azure/API load tests.
+ * Seed 2 teachers + N students + TeacherClasses for Azure/API load tests.
+ *
+ * - Teacher 1 owns loadtest-class-50 (primary mixed load class).
+ * - Teacher 2 owns loadtest-class-teacher2 (light browse only; no co-teacher model).
  *
  * Safety: refuses to run unless ALLOW_AZURE_LOADTEST_SEED=1.
  *
  * Usage (from repo root, with Azure or local DATABASE_URL):
  *   ALLOW_AZURE_LOADTEST_SEED=1 DATABASE_URL='...' npm -w server exec -- ts-node ../scripts/loadtest/seed-loadtest-users.ts
- *
- * Or from server/:
- *   ALLOW_AZURE_LOADTEST_SEED=1 npx ts-node ../scripts/loadtest/seed-loadtest-users.ts
  */
 import bcrypt from 'bcrypt';
 import {
@@ -25,9 +25,13 @@ const STUDENT_COUNT = Number(process.env.LOADTEST_STUDENT_COUNT ?? 50);
 const PASSWORD = process.env.LOADTEST_PASSWORD ?? 'LoadTestPass1234';
 const TENANT_ID = 'loadtest-tenant-vedora';
 const TEACHER_ID = 'loadtest-teacher-main';
+const TEACHER2_ID = 'loadtest-teacher-2';
 const TEACHER_EMAIL = process.env.LOADTEST_TEACHER_EMAIL ?? 'loadtest.teacher@vedora.load';
+const TEACHER2_EMAIL = process.env.LOADTEST_TEACHER2_EMAIL ?? 'loadtest.teacher2@vedora.load';
 const CLASS_ID = 'loadtest-class-50';
+const CLASS2_ID = 'loadtest-class-teacher2';
 const JOIN_CODE = process.env.LOADTEST_JOIN_CODE ?? 'LOAD-50';
+const JOIN_CODE_2 = process.env.LOADTEST_JOIN_CODE_2 ?? 'LOAD-T2';
 
 function studentEmail(index: number) {
   return `loadtest.student.${String(index + 1).padStart(2, '0')}@vedora.load`;
@@ -62,12 +66,17 @@ async function ensureTenant() {
   });
 }
 
-async function ensureTeacher(passwordHash: string) {
+async function ensureTeacherAccount(opts: {
+  id: string;
+  email: string;
+  name: string;
+  passwordHash: string;
+}) {
   const user = await prisma.user.upsert({
-    where: { email: TEACHER_EMAIL },
+    where: { email: opts.email },
     update: {
-      name: 'Load Test Teacher',
-      passwordHash,
+      name: opts.name,
+      passwordHash: opts.passwordHash,
       role: UserRole.TEACHER,
       gradeLevel: null,
       schoolLevel: null,
@@ -80,10 +89,10 @@ async function ensureTeacher(passwordHash: string) {
       deletedAt: null,
     },
     create: {
-      id: TEACHER_ID,
-      email: TEACHER_EMAIL,
-      passwordHash,
-      name: 'Load Test Teacher',
+      id: opts.id,
+      email: opts.email,
+      passwordHash: opts.passwordHash,
+      name: opts.name,
       role: UserRole.TEACHER,
       gradeLevel: null,
       schoolLevel: null,
@@ -175,6 +184,50 @@ async function ensureStudent(index: number, passwordHash: string) {
   return user;
 }
 
+async function ensureClass(opts: {
+  id: string;
+  teacherId: string;
+  name: string;
+  joinCode: string;
+  description: string;
+  currentTopic: string;
+}) {
+  await prisma.teacherClass.upsert({
+    where: { id: opts.id },
+    update: {
+      tenantId: TENANT_ID,
+      teacherId: opts.teacherId,
+      name: opts.name,
+      subject: 'math',
+      gradeLevel: GradeLevel.CLASS_12,
+      section: 'LT',
+      currentChapter: 'Load Test',
+      currentTopic: opts.currentTopic,
+      syllabusProgress: 0,
+      description: opts.description,
+      joinCode: opts.joinCode,
+      joinCodeEnabled: true,
+      joinCodeExpiresAt: null,
+      archivedAt: null,
+    },
+    create: {
+      id: opts.id,
+      tenantId: TENANT_ID,
+      teacherId: opts.teacherId,
+      name: opts.name,
+      subject: 'math',
+      gradeLevel: GradeLevel.CLASS_12,
+      section: 'LT',
+      currentChapter: 'Load Test',
+      currentTopic: opts.currentTopic,
+      syllabusProgress: 0,
+      description: opts.description,
+      joinCode: opts.joinCode,
+      joinCodeEnabled: true,
+    },
+  });
+}
+
 async function main() {
   if (process.env.ALLOW_AZURE_LOADTEST_SEED !== '1') {
     console.error(
@@ -198,46 +251,40 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
   await ensureTenant();
-  const teacher = await ensureTeacher(passwordHash);
+  const teacher = await ensureTeacherAccount({
+    id: TEACHER_ID,
+    email: TEACHER_EMAIL,
+    name: 'Load Test Teacher',
+    passwordHash,
+  });
+  const teacher2 = await ensureTeacherAccount({
+    id: TEACHER2_ID,
+    email: TEACHER2_EMAIL,
+    name: 'Load Test Teacher 2',
+    passwordHash,
+  });
 
   const students = [];
   for (let i = 0; i < STUDENT_COUNT; i += 1) {
     students.push(await ensureStudent(i, passwordHash));
   }
 
-  await prisma.teacherClass.upsert({
-    where: { id: CLASS_ID },
-    update: {
-      tenantId: TENANT_ID,
-      teacherId: teacher.id,
-      name: 'Load Test Class 50',
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      section: 'LT',
-      currentChapter: 'Load Test',
-      currentTopic: 'Concurrent submit',
-      syllabusProgress: 0,
-      description: 'Synthetic class for API load testing (50 students).',
-      joinCode: JOIN_CODE,
-      joinCodeEnabled: true,
-      joinCodeExpiresAt: null,
-      archivedAt: null,
-    },
-    create: {
-      id: CLASS_ID,
-      tenantId: TENANT_ID,
-      teacherId: teacher.id,
-      name: 'Load Test Class 50',
-      subject: 'math',
-      gradeLevel: GradeLevel.CLASS_12,
-      section: 'LT',
-      currentChapter: 'Load Test',
-      currentTopic: 'Concurrent submit',
-      syllabusProgress: 0,
-      description: 'Synthetic class for API load testing (50 students).',
-      joinCode: JOIN_CODE,
-      joinCodeEnabled: true,
-    },
+  await ensureClass({
+    id: CLASS_ID,
+    teacherId: teacher.id,
+    name: 'Load Test Class 50',
+    joinCode: JOIN_CODE,
+    description: 'Primary synthetic class for hybrid API + browser load testing.',
+    currentTopic: 'Concurrent mixed load',
+  });
+
+  await ensureClass({
+    id: CLASS2_ID,
+    teacherId: teacher2.id,
+    name: 'Load Test Class Teacher2',
+    joinCode: JOIN_CODE_2,
+    description: 'Secondary class for teacher-2 light browse VUs (no co-teacher on class-50).',
+    currentTopic: 'Teacher light browse',
   });
 
   for (const student of students) {
@@ -261,27 +308,34 @@ async function main() {
   const manifest = {
     generatedAt: new Date().toISOString(),
     teacherEmail: TEACHER_EMAIL,
+    teacher2Email: TEACHER2_EMAIL,
     password: PASSWORD,
     classId: CLASS_ID,
+    class2Id: CLASS2_ID,
     joinCode: JOIN_CODE,
+    joinCode2: JOIN_CODE_2,
     studentCount: STUDENT_COUNT,
     studentEmails: students.map((s) => s.email),
     notes: [
-      'Publish an assignment in this class, then set ASSIGNMENT_ID for k6.',
+      'Teacher 1 owns loadtest-class-50 (primary). Teacher 2 owns loadtest-class-teacher2 (light only).',
+      'Publish an assignment in class-50, then set ASSIGNMENT_ID for k6 / browser cohort.',
       'Auth login is rate-limited (5/min/IP) — use prefetch-tokens.cjs before k6.',
+      'For p20 hybrid: LOADTEST_STUDENT_COUNT=20 (or more) then prefetch.',
       'Replace fixtures/solution-a.pdf and solution-b.pdf with your real PDFs.',
     ],
   };
 
-  // Resolve from repo root when run via `npm run loadtest:seed` (cwd = monorepo root).
-  const outPath = join(process.cwd(), 'scripts/loadtest/seed-manifest.json');
+  // Always write next to this script (works whether cwd is repo root or server/).
+  const outPath = join(__dirname, 'seed-manifest.json');
   writeFileSync(outPath, JSON.stringify(manifest, null, 2));
 
   console.log('\nLoad-test seed complete.');
-  console.log(`Teacher: ${TEACHER_EMAIL}`);
+  console.log(`Teacher:  ${TEACHER_EMAIL}`);
+  console.log(`Teacher2: ${TEACHER2_EMAIL}`);
   console.log(`Password: ${PASSWORD}`);
-  console.log(`Class ID: ${CLASS_ID}`);
-  console.log(`Join code: ${JOIN_CODE}`);
+  console.log(`Class ID:  ${CLASS_ID}`);
+  console.log(`Class2 ID: ${CLASS2_ID}`);
+  console.log(`Join codes: ${JOIN_CODE} / ${JOIN_CODE_2}`);
   console.log(`Students: ${STUDENT_COUNT} (${studentEmail(0)} … ${studentEmail(STUDENT_COUNT - 1)})`);
   console.log(`Manifest: ${outPath}`);
 }

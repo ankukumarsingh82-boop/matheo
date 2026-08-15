@@ -259,6 +259,22 @@ describe('mcq-body-parser', () => {
     expect(stem).not.toMatch(/\(A\)|\(B\)|\(C\)|\(D\)/);
   });
 
+  it('stripMcqOptionsFromPrompt strips leaked A.\\ 4 after a pictograph stem', () => {
+    const body = [
+      'In a pictograph, one star stands for 5 books.',
+      'How many books does this show?',
+      String.raw`A.\ 4`,
+    ].join('\n');
+    const stem = stripMcqOptionsFromPrompt(body, [
+      { key: 'A', text: '4' },
+      { key: 'B', text: '15' },
+      { key: 'C', text: '20' },
+      { key: 'D', text: '25' },
+    ]);
+    expect(stem).toContain('How many books does this show?');
+    expect(stem).not.toMatch(/A\.\s*\\?\s*4/);
+  });
+
   it('stripMcqOptionsFromPrompt does not wipe when fewer than 2 anchored labels exist', () => {
     const body = 'Prove that LCM (a, b, c) divides abc when a, b, c are positive integers.';
     const stem = stripMcqOptionsFromPrompt(body, []);
@@ -280,5 +296,36 @@ describe('mcq-body-parser', () => {
       'If a = 2^2×3, b = 2×3×5, c = 2^2×3×7 and LCM (a, b, c) = 3780, then x is equal to (A) 1 (B) 2 (C) 3 (D) 0';
     expect(isInternalChoiceBody(body)).toBe(false);
     expect(parseMcqBody(body)?.options).toHaveLength(4);
+  });
+
+  it('does not treat lettered a)–d) sub-questions as MCQ options (Q11 tally)', () => {
+    const body = [
+      'A teacher asked 20 students how they come to school. The data is:',
+      'Bus – 8, Bicycle – 5, Walking – 4, Car – 3',
+      'a) Complete the tally table below:',
+      'Mode of Transport Tally Marks Number of Students',
+      'b) Which mode is used by the greatest number of students?',
+      'c) Which mode is used by the least number of students?',
+      'd) Suggest one suitable scale for a bar graph of this data (example: 1 unit = ______ students).',
+    ].join('\n');
+    expect(parseMcqBody(body)).toBeNull();
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
+    expect(isMcqBody(body)).toBe(false);
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('Complete the tally table');
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('greatest number of students?');
+  });
+
+  it('does not treat Q10 a)–c) data sub-questions as MCQ options', () => {
+    const body = [
+      'The number of books borrowed from a library on five days is:',
+      'Day Monday Tuesday Wednesday Thursday Friday',
+      'Books 6 10 4 8 12',
+      'a) On which day were the most books borrowed?',
+      'b) On which day were the least books borrowed?',
+      'c) How many books were borrowed on Monday and Thursday together?',
+    ].join('\n');
+    expect(parseMcqBody(body)).toBeNull();
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('most books borrowed?');
   });
 });

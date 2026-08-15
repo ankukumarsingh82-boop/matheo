@@ -191,44 +191,114 @@ def prepare_question_paper_ocr_for_extraction(aggregate_text: str) -> str:
     return text
 
 
-_TOP_LEVEL_QUESTION_RE = re.compile(
-    r"^(?P<num>\d+)\.(?=\s|\()\s*(?P<body>.*?)(?=^\d+\.(?:\s|\()|\Z)",
-    re.MULTILINE | re.DOTALL,
+# Line-start top-level headers: "11." / "Q11." / "Question 11." / "24 (A)" / "11.Find".
+# Prefix is Q or Question, never Questions ("Questions 1 to 20 carry 1 mark").
+# Terminator is . ) : or whitespace+( for OR stems. Digit after "." is a decimal (3.14).
+# Do not treat "1 unit = …" as Q1 (number + arbitrary whitespace is not a header).
+_TOP_LEVEL_HEADER_RE = re.compile(
+    r"^(?P<indent>[ \t]*)(?:(?:Q(?![a-zA-Z])|Question(?![a-zA-Z]))[ \t]*)?"
+    r"(?P<num>\d+)(?!\d)"
+    r"(?:[ \t]*[.\):](?!\d)|[ \t]+(?=\())",
+    re.MULTILINE | re.IGNORECASE,
+)
+_PAPER_CLOSER_RE = re.compile(
+    r"(?is)(?:\n|\A)[ \t]*(?:all the best!?|best of luck!?|"
+    r"end of (?:the )?(?:question )?paper|thank you)[ \t!.]*\s*$"
+)
+_MIN_RECOVERED_BODY = 25
+RECOVERED_FROM_OCR_ISSUE = "Recovered from OCR after missing in initial extract"
+
+# Line-start sub-parts. Letters are case-sensitive so "(A)" is not "(a)".
+_LINE_LETTER_SUBPART_RE = re.compile(r"(?m)^[ \t]*\(?\s*([a-d])\s*\)[ \t.:]*")
+_LINE_ROMAN_SUBPART_RE = re.compile(
+    r"(?m)^[ \t]*\(\s*(i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)",
+    re.IGNORECASE,
+)
+_LETTER_PRESENT_RE = re.compile(r"\(?\s*([a-d])\s*\)")
+_ROMAN_PRESENT_RE = re.compile(
+    r"\(\s*(i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)",
+    re.IGNORECASE,
 )
 
 
+def _iter_top_level_headers(text: str):
+    """Yield header matches in document order."""
+    if not text:
+        return
+    yield from _TOP_LEVEL_HEADER_RE.finditer(text)
+
+
+def _body_after_header(text: str, match: re.Match[str]) -> str:
+    nxt = _TOP_LEVEL_HEADER_RE.search(text, match.end())
+    end = nxt.start() if nxt else len(text)
+    body = text[match.end() : end].strip()
+    if nxt is None:
+        body = _PAPER_CLOSER_RE.sub("", body).strip()
+    return body
+
+
+def _header_matches_for(text: str, number: str) -> list[re.Match[str]]:
+    return [match for match in _iter_top_level_headers(text) if match.group("num") == number]
+
+
+def _slice_map_first_hits(text: str) -> dict[str, str]:
+    """First line-start hit per parent → body through the next header."""
+    slices: dict[str, str] = {}
+    if not text or not text.strip():
+        return slices
+    for match in _iter_top_level_headers(text):
+        number = match.group("num")
+        if number in slices:
+            continue
+        body = _body_after_header(text, match)
+        if body:
+            slices[number] = body
+    return slices
+
+
+def inventoried_parent_numbers(
+    ocr_text: str,
+    layout_text: str | None = None,
+) -> list[str]:
+    """Unique parent numbers: OCR document order, then layout-only numbers."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for match in _iter_top_level_headers(ocr_text or ""):
+        number = match.group("num")
+        if number in seen:
+            continue
+        seen.add(number)
+        ordered.append(number)
+    if layout_text:
+        for match in _iter_top_level_headers(layout_text):
+            number = match.group("num")
+            if number in seen:
+                continue
+            seen.add(number)
+            ordered.append(number)
+    return ordered
+
+
 def split_ocr_top_level_questions(ocr_text: str) -> list[tuple[str, str]]:
-    """Return [(number, body)] for top-level 'N. …' blocks in OCR."""
+    """Return [(number, body)] for top-level numbered blocks in OCR."""
     text = prepare_question_paper_ocr_for_extraction(ocr_text)
     if not text.strip():
         return []
-    return [
-        (match.group("num"), match.group("body").strip())
-        for match in _TOP_LEVEL_QUESTION_RE.finditer(text)
-        if match.group("body").strip()
-    ]
+    slices = _slice_map_first_hits(text)
+    ordered = inventoried_parent_numbers(text)
+    return [(number, slices[number]) for number in ordered if number in slices]
 
 
-def _recover_missing_parent(ocr_text: str, n: int) -> str | None:
-    """Looser header match for OR-style lines like '24.(A)', '24 (A)', or '31. (A)'."""
-    header = re.compile(rf"(?m)^[ \t]*{n}(?:[ \t]*\.|[ \t]*\)|[ \t]+)[ \t]*")
-    match = header.search(ocr_text)
-    if not match:
-        return None
-    nxt = re.compile(rf"(?m)^[ \t]*{n + 1}(?:[ \t]*\.|[ \t]*\)|[ \t]+)[ \t]*")
-    nxt_match = nxt.search(ocr_text, match.end())
-    end = nxt_match.start() if nxt_match else len(ocr_text)
-    body = ocr_text[match.end() : end].strip()
-    return body if len(body) >= 25 else None
+def _header_line_re(number: str) -> re.Pattern[str]:
+    return re.compile(
+        rf"(?m)^[ \t]*(?:(?:Q(?![a-zA-Z])|Question(?![a-zA-Z]))[ \t]*)?"
+        rf"{re.escape(number)}(?!\d)"
+        rf"(?:[ \t]*[.\):](?!\d)|[ \t]+(?=\())",
+        re.IGNORECASE,
+    )
 
 
-def ensure_top_level_question_coverage(
-    ocr_text: str,
-    items: list[ExtractedQuestion],
-) -> list[ExtractedQuestion]:
-    """Append missing top-level numbered questions from OCR when the LLM under-extracted."""
-    slices = split_ocr_top_level_questions(ocr_text)
-
+def _present_parent_numbers(items: list[ExtractedQuestion]) -> set[str]:
     present: set[str] = set()
     for item in items:
         for candidate in (
@@ -239,11 +309,121 @@ def ensure_top_level_question_coverage(
         ):
             if candidate:
                 present.add(_parent_question_number(str(candidate)))
+    return present
 
+
+def _is_ungradable_header_body(text: str) -> bool:
+    """Exam title/instruction blocks only — not the broader passage-only heuristic.
+
+    ``is_title_or_header_question`` also treats long stems without '?' as
+    passages, which would drop recovered construction items like
+    "Draw a quadrilateral…".
+    """
+    stripped = (text or "").strip()
+    if not stripped:
+        return True
+    if re.search(r"\bMM\s*:", stripped, re.IGNORECASE) and not re.search(
+        r"\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]",
+        stripped,
+    ):
+        return True
+    if (
+        re.search(r"\b(test|examination|question\s*paper)\b", stripped, re.IGNORECASE)
+        and "?" not in stripped
+        and not _QUESTION_VERB_RE.search(stripped)
+    ):
+        return True
+    return False
+
+
+def _acceptable_recovered_body(body: str) -> str | None:
+    stripped = (body or "").strip()
+    if len(stripped) < _MIN_RECOVERED_BODY:
+        return None
+    if _is_ungradable_header_body(stripped):
+        return None
+    return stripped
+
+
+def _first_acceptable_body(text: str, number: str) -> str | None:
+    """Prefer the first header hit that looks like a real question, not instructions."""
+    for match in _header_matches_for(text, number):
+        accepted = _acceptable_recovered_body(_body_after_header(text, match))
+        if accepted:
+            return accepted
+    return None
+
+
+def _recover_body_for_parent(
+    number: str,
+    ocr_text: str,
+    layout_text: str | None,
+) -> str | None:
+    if _header_matches_for(ocr_text, number):
+        return _first_acceptable_body(ocr_text, number)
+    if layout_text:
+        return _first_acceptable_body(layout_text, number)
+    return None
+
+
+def _crop_swallowed_header(items: list[ExtractedQuestion], recovered_n: str) -> None:
+    """If parent n-1's body contains a line-start header for n, crop it there."""
+    try:
+        prev = str(int(recovered_n) - 1)
+    except ValueError:
+        return
+    pattern = _header_line_re(recovered_n)
+    for item in items:
+        parent = _parent_question_number(
+            item.originalQuestionNumber or item.questionNumber or ""
+        )
+        if parent != prev:
+            continue
+        question = item.question or ""
+        match = pattern.search(question)
+        if match:
+            item.question = question[: match.start()].rstrip()
+            continue
+        passage = item.passage or ""
+        if passage:
+            match = pattern.search(passage)
+            if match:
+                item.passage = passage[: match.start()].rstrip() or None
+
+
+def _sort_extracted_by_parent(items: list[ExtractedQuestion]) -> list[ExtractedQuestion]:
+    def sort_key(item: ExtractedQuestion) -> tuple[int, str]:
+        raw = _parent_question_number(item.originalQuestionNumber or item.questionNumber or "")
+        try:
+            return (int(raw), raw)
+        except ValueError:
+            return (10_000, raw)
+
+    return sorted(items, key=sort_key)
+
+
+def ensure_top_level_question_coverage(
+    ocr_text: str,
+    items: list[ExtractedQuestion],
+    layout_text: str | None = None,
+) -> list[ExtractedQuestion]:
+    """Append missing top-level numbered questions from OCR (layout as fallback).
+
+    Additive only: never replace an LLM item, never invent a number with no header,
+    never fill headerless gaps in range(lo, hi).
+    """
+    ocr_text = ocr_text or ""
+    layout_text = layout_text or None
+    present = _present_parent_numbers(items)
     merged = list(items)
-    for number, body in slices:
+
+    for number in inventoried_parent_numbers(ocr_text, layout_text):
         if number in present:
             continue
+        body = _recover_body_for_parent(number, ocr_text, layout_text)
+        if not body:
+            continue
+        _crop_swallowed_header(merged, number)
         merged.append(
             ExtractedQuestion(
                 questionNumber=number,
@@ -252,47 +432,136 @@ def ensure_top_level_question_coverage(
                 question=body,
                 passage=None,
                 confidence=0.75,
-                validationIssues=["Recovered from OCR after missing in initial extract"],
+                validationIssues=[RECOVERED_FROM_OCR_ISSUE],
             )
         )
         present.add(number)
 
-    # Second pass: gap-targeted loose recovery for parents the strict slice missed
-    # (common for OR stems printed as "24.(A)" / "31. (A)").
-    numeric_parents = sorted(
-        int(p) for p in present if p.isdigit()
-    )
-    if len(numeric_parents) >= 2:
-        lo, hi = numeric_parents[0], numeric_parents[-1]
-        for n in range(lo, hi + 1):
-            key = str(n)
-            if key in present:
-                continue
-            body = _recover_missing_parent(ocr_text, n)
-            if not body:
-                continue
-            merged.append(
-                ExtractedQuestion(
-                    questionNumber=key,
-                    originalQuestionNumber=key,
-                    questionLabel=f"Q{key}",
-                    question=body,
-                    passage=None,
-                    confidence=0.75,
-                    validationIssues=["Recovered from OCR after missing in initial extract"],
-                )
-            )
-            present.add(key)
+    return _sort_extracted_by_parent(merged)
 
-    # Prefer OCR reading order by original/top-level number when possible.
-    def sort_key(item: ExtractedQuestion) -> tuple[int, str]:
-        raw = _parent_question_number(item.originalQuestionNumber or item.questionNumber or "")
-        try:
-            return (int(raw), raw)
-        except ValueError:
-            return (10_000, raw)
 
-    return sorted(merged, key=sort_key)
+def _ordered_unique_labels(matches: list[re.Match[str]]) -> list[tuple[str, int]]:
+    ordered: list[tuple[str, int]] = []
+    seen: set[str] = set()
+    for match in matches:
+        label = match.group(1).lower()
+        if label in seen:
+            continue
+        seen.add(label)
+        ordered.append((label, match.start()))
+    return ordered
+
+
+def _missing_suffix_start(
+    source_labels: list[tuple[str, int]],
+    present: set[str],
+) -> int | None:
+    """Index of the first missing source label if the hole is a pure suffix."""
+    if not source_labels:
+        return None
+    missing = [index for index, (label, _) in enumerate(source_labels) if label not in present]
+    if not missing:
+        return None
+    first = missing[0]
+    if missing != list(range(first, len(source_labels))):
+        return None
+    return first
+
+
+def _append_if_new_tail(item: ExtractedQuestion, tail: str) -> bool:
+    snippet = re.sub(r"\s+", " ", tail.strip())[:40].strip()
+    body = item.question or ""
+    if snippet and snippet in re.sub(r"\s+", " ", body):
+        return False
+    item.question = f"{body.rstrip()}\n{tail.strip()}".strip()
+    return True
+
+
+def _source_slice_for_parent(
+    number: str,
+    ocr_text: str,
+    layout_text: str | None,
+) -> str:
+    matches = _header_matches_for(ocr_text, number)
+    if matches:
+        return _body_after_header(ocr_text, matches[0])
+    if layout_text:
+        layout_matches = _header_matches_for(layout_text, number)
+        if layout_matches:
+            return _body_after_header(layout_text, layout_matches[0])
+    return ""
+
+
+def complete_truncated_subparts(
+    ocr_text: str,
+    items: list[ExtractedQuestion],
+    layout_text: str | None = None,
+) -> list[ExtractedQuestion]:
+    """Append a truncated (b)/(ii)/(B) suffix onto an existing parent. Never a new parent."""
+    from app.or_choice import _STANDALONE_OR_RE, detect_or_branches, _looks_like_mcq
+
+    if not items:
+        return items
+
+    groups: dict[str, list[int]] = {}
+    for index, item in enumerate(items):
+        parent = _parent_question_number(
+            item.originalQuestionNumber or item.questionNumber or ""
+        )
+        groups.setdefault(parent, []).append(index)
+
+    for parent, indices in groups.items():
+        group_items = [items[i] for i in indices]
+        if all(RECOVERED_FROM_OCR_ISSUE in (item.validationIssues or []) for item in group_items):
+            continue
+        target_index = next(
+            (
+                i
+                for i in reversed(indices)
+                if RECOVERED_FROM_OCR_ISSUE not in (items[i].validationIssues or [])
+            ),
+            None,
+        )
+        if target_index is None:
+            continue
+        target = items[target_index]
+        source = _source_slice_for_parent(parent, ocr_text or "", layout_text)
+        if not source:
+            continue
+        extract_body = "\n".join(
+            format_question_text(item.passage, item.question) for item in group_items
+        )
+        if _looks_like_mcq(source) or _looks_like_mcq(extract_body):
+            continue
+
+        letter_source = _ordered_unique_labels(list(_LINE_LETTER_SUBPART_RE.finditer(source)))
+        letter_present = {m.group(1).lower() for m in _LETTER_PRESENT_RE.finditer(extract_body)}
+        suffix_at = _missing_suffix_start(letter_source, letter_present)
+        if suffix_at is not None:
+            tail = source[letter_source[suffix_at][1] :].strip()
+            if tail:
+                _append_if_new_tail(target, tail)
+                continue
+
+        roman_source = _ordered_unique_labels(list(_LINE_ROMAN_SUBPART_RE.finditer(source)))
+        roman_present = {m.group(1).lower() for m in _ROMAN_PRESENT_RE.finditer(extract_body)}
+        suffix_at = _missing_suffix_start(roman_source, roman_present)
+        if suffix_at is not None:
+            tail = source[roman_source[suffix_at][1] :].strip()
+            if tail:
+                _append_if_new_tail(target, tail)
+                continue
+
+        if not detect_or_branches(source) or detect_or_branches(target.question):
+            continue
+        or_match = _STANDALONE_OR_RE.search(source)
+        if not or_match:
+            continue
+        tail = source[or_match.start() :].strip()
+        if tail:
+            _append_if_new_tail(target, tail)
+
+    return items
 
 
 def _normalize_answer_ocr_whitespace(text: str) -> str:
@@ -817,7 +1086,25 @@ def _repair_mcq_options_line(text: str) -> tuple[str, bool]:
     return repaired, repaired != trimmed
 
 
-def _repair_math_notation(text: str) -> tuple[str, bool]:
+_MD_TABLE_LINE_RE = re.compile(r"^\s*\|.+\|\s*$")
+_MD_SEP_LINE_RE = re.compile(r"^\s*\|?\s*:?-{2,}")
+_TABULAR_LINE_RE = re.compile(r"\\begin\{tabular|\\end\{tabular|\\hline\b")
+
+
+def _is_table_markup_line(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped:
+        return False
+    if stripped.upper() in {"[TABLE]", "[/TABLE]"} or stripped.upper().startswith("[TABLE]"):
+        return True
+    if _MD_TABLE_LINE_RE.match(stripped) or _MD_SEP_LINE_RE.match(stripped):
+        return True
+    if _TABULAR_LINE_RE.search(stripped):
+        return True
+    return False
+
+
+def _repair_math_notation_body(text: str) -> tuple[str, bool]:
     if not text:
         return text, False
     result = text
@@ -840,6 +1127,24 @@ def _repair_math_notation(text: str) -> tuple[str, bool]:
         result, changed = repair_fn(result)
         any_changed = any_changed or changed
     return result, any_changed
+
+
+def _repair_math_notation(text: str) -> tuple[str, bool]:
+    if not text:
+        return text, False
+    lines = text.split("\n")
+    if not any(_is_table_markup_line(line) for line in lines):
+        return _repair_math_notation_body(text)
+    out: list[str] = []
+    any_changed = False
+    for line in lines:
+        if _is_table_markup_line(line):
+            out.append(line)
+            continue
+        repaired, changed = _repair_math_notation_body(line)
+        any_changed = any_changed or changed
+        out.append(repaired)
+    return "\n".join(out), any_changed
 
 
 def restructure_case_studies(

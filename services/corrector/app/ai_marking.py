@@ -127,6 +127,12 @@ Diagram / figure evidence:
 - If Part A did NOT create a diagram criterion, do not award or deduct marks for the diagram
   separately — only mention it in strengths or conceptualWeaknesses if it is pedagogically useful.
 
+Question-paper tables in the stem:
+- A markdown/grid/pictograph/tally table in the QUESTION is printed paper data. Use it to know
+  what the student was asked (including blanks they must complete).
+- Do NOT treat that stem table as the student's work. Only mark tables the student actually wrote.
+- Do not "correct" student tallies or pictograph counts to match the stem table.
+
 Award depth by mark weight (STRICT — do not over-demand working):
 - 1 mark: if the student's final answer / required response is correct, award full marks even when
   little or no working is shown. Do NOT deduct for missing steps on 1-mark questions.

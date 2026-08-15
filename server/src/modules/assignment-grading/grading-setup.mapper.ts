@@ -114,6 +114,15 @@ export function gradeLevelToClassNumber(gradeLevel: string | null | undefined): 
 const QUESTION_VERB_RE =
   /\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|if\s+.+\s+then)\b/i;
 
+/** Drop machine [TABLE] wrappers; keep the GFM rows for the marker. */
+export function stripTableWrappers(prompt: string): string {
+  return prompt
+    .replace(/\[TABLE\]\s*/gi, '')
+    .replace(/\s*\[\/TABLE\]/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /** Exam title / header blocks extracted from PDFs — not gradable questions. */
 export function isExamHeaderPrompt(prompt: string): boolean {
   const stripped = prompt.trim();
@@ -136,7 +145,9 @@ export function isExamHeaderPrompt(prompt: string): boolean {
     stripped.length < 220 &&
     !hasMath &&
     !QUESTION_VERB_RE.test(stripped) &&
-    (/\b(mathematics|maths|mob\.|colony|school)\b/i.test(lower) || /\bm\.?m\.?\s*\d+/i.test(lower))
+    (/\b(mathematics|maths|mob\.|colony)\b/i.test(lower) ||
+      (/\bschool\b/i.test(lower) && !/\bto\s+school\b/i.test(lower)) ||
+      /\bm\.?m\.?\s*\d+/i.test(lower))
   ) {
     return true;
   }
@@ -293,6 +304,7 @@ export function buildGradingSetupFromWorksheetQuestions(
         .join('\n');
       questionText = `${questionText}\n\n${optionsBlock}`.trim();
     }
+    questionText = stripTableWrappers(questionText);
     const referenceImageUrls = collectDiagramImageUrls(metadata);
     const orBranches = parseMetadataOrBranches(metadata.orBranches);
     setupQuestions.push({

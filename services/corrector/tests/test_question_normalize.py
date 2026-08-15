@@ -192,3 +192,23 @@ def test_restructure_case_study_moves_passage():
     result = restructure_case_studies(questions)
     assert all(q.passage == passage for q in result)
     assert result[0].question == "" or result[0].question != passage
+
+
+def test_normalize_question_text_leaves_markdown_tables_intact():
+    src = (
+        "Complete the table.\n"
+        "[TABLE]\n"
+        "| Sweet | Tally Marks | Number |\n"
+        "| --- | --- | --- |\n"
+        r"| Jalebi | \|\|\|\|/ | 6 |"
+        "\n"
+        "| Barfi | ●●● | ______ |\n"
+        "[/TABLE]\n"
+        "Find the missing value."
+    )
+    text, _ = normalize_question_text(src)
+    assert "[TABLE]" in text
+    assert r"\|\|\|\|/" in text
+    assert "●●●" in text
+    assert "______" in text
+    assert "| Sweet | Tally Marks | Number |" in text

@@ -304,7 +304,20 @@ export function apiErrorMessage(error: unknown): string {
   if (error.code === 'ECONNABORTED' || /timeout/i.test(error.message)) {
     return 'Server took too long to respond. Please try again in a moment.';
   }
+  if (error.code === 'ERR_NETWORK' || /Failed to fetch|Network Error|ECONNREFUSED/i.test(error.message)) {
+    return 'Could not reach the worksheet API. Make sure the backend is running on port 4000, then retry.';
+  }
   const data = error.response?.data;
+  const nested = (data as { error?: { message?: unknown }; message?: unknown } | undefined)?.error?.message
+    ?? (data as { message?: unknown } | undefined)?.message;
+  const candidate = typeof nested === 'string'
+    ? nested
+    : typeof data === 'string'
+      ? data
+      : error.message;
+  if (/Cannot (POST|GET|PUT|PATCH|DELETE) \//i.test(candidate) || (error.response?.status === 502 && !String(nested ?? '').trim())) {
+    return 'Could not reach the worksheet API. Make sure the backend is running on port 4000, then retry.';
+  }
   if (typeof data === 'string' && data.trim()) return data.trim();
   const message = (data as { error?: { message?: unknown }; message?: unknown } | undefined)?.error?.message
     ?? (data as { message?: unknown } | undefined)?.message;

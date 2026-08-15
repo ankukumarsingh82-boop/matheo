@@ -102,6 +102,8 @@ export function stripTrailingChoiceLabel(text: string): string {
     .replace(/\s*\\\(\s*\\text\{[a-d]\}\s*\\\)\s*$/i, '')
     .replace(/\s*\\text\{[a-d]\}\s*$/i, '')
     .replace(/\s*\([a-d]\)\s*$/, '')
+    // Extract leak: `A.\ 4` / `A.\\ 4` after options were already split out.
+    .replace(/\s*\n?[A-D]\.\s*\\?\s*\S+\s*$/i, '')
     .trim();
   // Only accept the strip when a usable stem remains.
   return stripped.length >= 10 ? stripped : trimmed;
@@ -286,6 +288,24 @@ export function isInternalChoiceBody(body: string): boolean {
   return /(?:^|\n)\s*OR\s*(?:\n|$)/.test(between);
 }
 
+const SUBQUESTION_START_RE =
+  /^(?:complete|which|what|how|why|when|where|suggest|write|explain|name|fill|on which)\b/i;
+
+/** Lettered (a)–(d) prompts that are themselves questions, not A–D choices. */
+export function optionTextLooksLikeSubquestion(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (trimmed.includes('?')) return true;
+  return SUBQUESTION_START_RE.test(trimmed);
+}
+
+export function mcqOptionsLookLikeSubquestions(
+  options: McqOption[] | null | undefined,
+): boolean {
+  if (!options || options.length < 2) return false;
+  return options.filter((option) => optionTextLooksLikeSubquestion(option.text)).length >= 2;
+}
+
 /** Boundary / fallback options safe to treat as real MCQ choices. */
 export function mcqBoundaryOptionsAreReliable(
   options: McqOption[] | null | undefined,
@@ -293,6 +313,7 @@ export function mcqBoundaryOptionsAreReliable(
 ): boolean {
   if (!options || options.length < 2) return false;
   if (mcqOptionsLookTruncated(options)) return false;
+  if (mcqOptionsLookLikeSubquestions(options)) return false;
   if (body && bodyLooksLikeNonMcqProveStem(body)) return false;
   return true;
 }
@@ -634,6 +655,7 @@ function parseLabeledMcqBody(content: string): McqParseResult | null {
 
   const keys = new Set(options.map((option) => option.key));
   if (keys.size !== options.length) return null;
+  if (mcqOptionsLookLikeSubquestions(options)) return null;
 
   return {
     stem: sanitizeMcqStem(stem),
@@ -716,7 +738,7 @@ export function stripMcqOptionsFromPrompt(
   // exist, leave the body alone (a redundant option in the stem is safer
   // than a destroyed stem).
   const anchored = findAnchoredMcqLabels(body);
-  if (anchored.length >= 2) {
+  if (anchored.length >= 2 && extractMcqOptionsByLabelBoundaries(body).length >= 2) {
     body = body.slice(0, anchored[0].labelStart);
   }
   const stripped = sanitizeMcqStem(body);
@@ -858,7 +880,8 @@ export function extractMcqOptionsByLabelBoundaries(body: string): McqOption[] {
       text: sanitizeMcqFragment(text.replace(/\\qquad.*/i, '').trim()),
     });
   }
-  return options.slice(0, 4);
+  const sliced = options.slice(0, 4);
+  return mcqOptionsLookLikeSubquestions(sliced) ? [] : sliced;
 }
 
 export function optionTextLooksTruncated(text: string): boolean {

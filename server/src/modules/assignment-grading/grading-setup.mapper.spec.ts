@@ -209,6 +209,27 @@ describe('grading-setup.mapper', () => {
     expect(questionNumberMap.has('1')).toBe(false);
   });
 
+  it('strips [TABLE] wrappers but keeps markdown cells for the marker', () => {
+    const prompt = [
+      'Complete the frequency table.',
+      '[TABLE]',
+      '| Sweet | Tally Marks | Number |',
+      '| --- | --- | --- |',
+      String.raw`| Jalebi | \|\|\|\|/ | 6 |`,
+      '| Barfi | ●●● | ______ |',
+      '[/TABLE]',
+      'Find the missing value.',
+    ].join('\n');
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      [{ ...baseQuestion, prompt, kind: WorksheetQuestionKind.SHORT_ANSWER }],
+      new Map([[baseQuestion.id, 2]]),
+    );
+    expect(setup.questions[0].question).not.toMatch(/\[TABLE\]/i);
+    expect(setup.questions[0].question).toContain('| Jalebi |');
+    expect(setup.questions[0].question).toContain('______');
+    expect(setup.questions[0].question).toContain('●●●');
+  });
+
   it('filters exam header bodies from extracted worksheet questions', () => {
     const filtered = filterExamHeaderQuestions([
       {
@@ -223,5 +244,13 @@ describe('grading-setup.mapper', () => {
     expect(filtered).toHaveLength(1);
     expect(filtered[0].questionNumber).toBe('2');
     expect(filtered[0].body).toContain('cos^3');
+  });
+
+  it('does not treat a data-handling “come to school” stem as an exam header', () => {
+    expect(
+      isExamHeaderPrompt(
+        'A teacher asked 20 students how they come to school. The data is:\nBus – 8, Bicycle – 5, Walking – 4, Car – 3',
+      ),
+    ).toBe(false);
   });
 });

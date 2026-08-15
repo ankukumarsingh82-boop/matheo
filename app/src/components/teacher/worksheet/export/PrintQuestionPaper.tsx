@@ -47,7 +47,7 @@ export default function PrintQuestionPaper({
                 content.meta.orBranches?.length === 2 ? content.meta.orBranches : undefined;
               return (
                 <article className="worksheet-print-question" key={item.id}>
-                  <p>
+                  <div>
                     <strong>{num}.</strong>{' '}
                     {orBranches ? (
                       <span className="ws-or-choice">
@@ -67,7 +67,7 @@ export default function PrintQuestionPaper({
                     {(preset === 'cbse' || meta.showMarks) ? (
                       <span style={{ marginLeft: '0.25rem', color: '#64748b' }}>[{item.marks}]</span>
                     ) : null}
-                  </p>
+                  </div>
 
                   {content.options && content.options.length > 0 ? (
                     <ul className="ws-print-options">

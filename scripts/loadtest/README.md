@@ -298,9 +298,13 @@ Cost Management $ for Postgres often **lags hours–day**; live CPU/connections 
 
 | Path | Purpose |
 |------|---------|
-| `seed-loadtest-users.ts` | Upsert teacher + students + class (gated) |
-| `prefetch-tokens.cjs` | Slow login → `tokens.json` (default 10 students) |
-| `classroom-load.js` | k6 scenarios + JWT refresh + A/B PDF split |
+| `seed-loadtest-users.ts` | Upsert **2 teachers** + students + classes (gated) |
+| `prefetch-tokens.cjs` | Slow login → `tokens.json` (teacher + teacher2 + N students) |
+| `classroom-load.js` | Legacy p10 k6 submit + grade poll |
+| `mixed-site-load.js` | **p20 hybrid** k6: browse / submit / teacher light / teacher heavy |
+| `traces/spa-api-sequences.md` | SPA-equivalent API call order encoded in k6 |
+| `browser-cohort/` | Playwright 5-session SPA cohort |
+| `smoke-mixed.cjs` | Local harness smoke (`npm run loadtest:mixed:smoke`) |
 | `live-monitor.cjs` | Live hub / Azure proxies |
 | `snapshot-azure.sh` | Before/after Azure snapshot |
 | `fixtures/*.pdf` | Assignment + solution papers |
@@ -310,12 +314,137 @@ Cost Management $ for Postgres often **lags hours–day**; live CPU/connections 
 ## npm helpers
 
 ```bash
-npm run loadtest:seed       # needs ALLOW_AZURE_LOADTEST_SEED=1 + DATABASE_URL
-npm run loadtest:prefetch   # LOADTEST_STUDENT_COUNT=10
-npm run loadtest:snapshot   # before | after
-npm run loadtest:monitor    # needs ASSIGNMENT_ID + tokens.json
+npm run loadtest:seed         # needs ALLOW_AZURE_LOADTEST_SEED=1 + DATABASE_URL
+npm run loadtest:prefetch     # LOADTEST_STUDENT_COUNT=20 for hybrid
+npm run loadtest:mixed:smoke  # file + k6 inspect checks
+npm run loadtest:browsers     # Playwright cohort
+npm run loadtest:snapshot     # before | after
+npm run loadtest:monitor      # needs ASSIGNMENT_ID + tokens.json
 ```
 
 ## Scaling note
 
-Seed creates 50 students. Default monitored scenario is **VUS=10**. For larger runs, raise `LOADTEST_STUDENT_COUNT` / `VUS` / `ENABLE_AI_GRADING_VUS` carefully — AI cost and AOAI rate limits scale with concurrent grading.
+Seed creates up to 50 students (configurable). Default monitored **p10** scenario is **VUS=10**. For **p20 hybrid**, use the section below — AI cost and AOAI rate limits still scale with concurrent grading (keep submitters ≤4–5).
+
+---
+
+## p20 hybrid (mixed site load — recommended)
+
+Simulates ~**20 concurrent people**: **15 k6 API VUs** (SPA-equivalent sequences + optional SWA asset warm) plus **5 Playwright browsers** on the real website. Submit/AI is a minority.
+
+### Persona mix
+
+| Actor | Count | Channel |
+|-------|-------|---------|
+| Student browse | 7 k6 + 3 browsers | API + UI |
+| Student submit | 4 k6 + 1 browser | API + UI (staggered) |
+| Teacher light | 2 k6 | teacher1 on class-50, teacher2 on class-teacher2 |
+| Teacher heavy | 1 k6 | one `quick-generate` on class-50 |
+
+### How to know it succeeded vs failed
+
+| Signal | Success | Problem |
+|--------|---------|---------|
+| `npm run loadtest:mixed:smoke` | prints `Smoke PASSED` | missing files / k6 / tokens shape |
+| k6 summary | `http_req_failed < 15%`, light API p95 under threshold, `submit_ok` ≈ submitters when enabled | high fail rate, many `submit_fail` / `teacher_heavy_fail` |
+| `artifacts/load-tests/p20-hybrid-*.json` | written by k6 `--out json=` | k6 crashed / wrong cwd |
+| `browser-cohort-report.json` | `okCount` = `BROWSER_COUNT`, steps `login`/`open_*` ok | `failCount > 0`, screenshots `browser-*-fail.png` |
+| `live-status.json` (Azure) | hub shows PROCESSING→COMPLETED without Nest 5xx storm | auth 401/429, empty hub, ACA/Postgres red |
+
+### 1) Seed + prefetch (once / when adding teacher2)
+
+```bash
+export ALLOW_AZURE_LOADTEST_SEED=1
+export DATABASE_URL='...'   # local or Azure
+export LOADTEST_STUDENT_COUNT=20
+npm run loadtest:seed
+
+export BASE_URL='http://127.0.0.1:4000/api/v1'   # or Azure API
+npm run loadtest:prefetch
+npm run loadtest:mixed:smoke
+```
+
+### 2) Local API smoke (no AI submit)
+
+```bash
+# Nest + Vite running locally; tokens.json present
+export BASE_URL='http://127.0.0.1:4000/api/v1'
+export SPA_BASE_URL='http://127.0.0.1:5173'
+export CLASS_ID=loadtest-class-50
+export CLASS2_ID=loadtest-class-teacher2
+export ASSIGNMENT_ID=''          # optional for browse-only
+export ENABLE_SUBMIT=false
+export ENABLE_TEACHER_HEAVY=false
+K6_BIN="${K6_BIN:-k6}"
+(
+  cd scripts/loadtest &&
+  "$K6_BIN" run \
+    -e BASE_URL="$BASE_URL" \
+    -e SPA_BASE_URL="$SPA_BASE_URL" \
+    -e CLASS_ID="$CLASS_ID" \
+    -e CLASS2_ID="$CLASS2_ID" \
+    -e ENABLE_SUBMIT=false \
+    -e ENABLE_TEACHER_HEAVY=false \
+    -e VUS_BROWSE=3 -e VUS_SUBMIT=0 -e VUS_TEACHER_LIGHT=2 -e VUS_TEACHER_HEAVY=0 \
+    -e RAMP=10s -e HOLD=1m \
+    -e LOADTEST_TOKENS_PATH=tokens.json \
+    mixed-site-load.js
+)
+```
+
+Optional local browsers (2):
+
+```bash
+BROWSER_COUNT=2 ENABLE_SUBMIT=false HOLD_MS=15000 SPA_BASE_URL="$SPA_BASE_URL" \
+  CLASS_ID="$CLASS_ID" npm run loadtest:browsers
+```
+
+### 3) Azure full hybrid
+
+```bash
+export BASE_URL="https://$(az containerapp show -g matheo-prod -n mathema-backend --query properties.configuration.ingress.fqdn -o tsv)/api/v1"
+export SPA_BASE_URL="https://$(az staticwebapp show -g matheo-prod -n mathema-swa --query defaultHostname -o tsv)"
+export LOADTEST_STUDENT_COUNT=20
+npm run loadtest:prefetch
+
+# Publish worksheet on Load Test Class 50 (SPA or publish-local-assignment.cjs)
+export CLASS_ID=loadtest-class-50
+export ASSIGNMENT_ID='paste-uuid'
+
+mkdir -p artifacts/load-tests
+npm run loadtest:snapshot -- before
+# Terminal A
+npm run loadtest:monitor
+
+# Terminal B — k6 (~15 VUs)
+OUT="artifacts/load-tests/p20-hybrid-$(date -u +%Y%m%dT%H%M%SZ).json"
+(
+  cd scripts/loadtest &&
+  k6 run \
+    -e BASE_URL="$BASE_URL" \
+    -e SPA_BASE_URL="$SPA_BASE_URL" \
+    -e CLASS_ID="$CLASS_ID" \
+    -e CLASS2_ID=loadtest-class-teacher2 \
+    -e ASSIGNMENT_ID="$ASSIGNMENT_ID" \
+    -e ENABLE_SUBMIT=true \
+    -e ENABLE_TEACHER_HEAVY=true \
+    -e VUS_BROWSE=7 -e VUS_SUBMIT=4 -e VUS_TEACHER_LIGHT=2 -e VUS_TEACHER_HEAVY=1 \
+    -e RAMP=1m -e HOLD=15m \
+    -e SUBMIT_STAGGER_SEC=20 \
+    -e GRADING_TIMEOUT_SEC=900 \
+    -e LOADTEST_TOKENS_PATH=tokens.json \
+    -e SOLUTION_A=fixtures/solution-a.pdf \
+    -e SOLUTION_B=fixtures/solution-b.pdf \
+    --out "json=../../$OUT" \
+    mixed-site-load.js
+)
+
+# Terminal C — after k6 ramp (~1m), start browsers
+BROWSER_COUNT=5 ENABLE_SUBMIT=true HOLD_MS=120000 \
+  SPA_BASE_URL="$SPA_BASE_URL" CLASS_ID="$CLASS_ID" ASSIGNMENT_ID="$ASSIGNMENT_ID" \
+  npm run loadtest:browsers
+
+npm run loadtest:snapshot -- after
+```
+
+Accounts: teachers `loadtest.teacher@vedora.load` + `loadtest.teacher2@vedora.load`; browsers use students **16–19**; password `LoadTestPass1234`.

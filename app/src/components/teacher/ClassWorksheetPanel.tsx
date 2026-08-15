@@ -16,6 +16,7 @@ import {
   type WorksheetDraft,
   type WorksheetQuestion,
 } from '../../lib/queries';
+import { formatWorksheetApiError } from '../../lib/corrector/extract-stream';
 import {
   addQuestionToCustomPaper,
   clearCustomQuestionPaper,
@@ -104,12 +105,15 @@ type WorksheetUploadPage = {
 const MAX_WORKSHEET_UPLOAD_PAGES = 20;
 
 function backendMessage(error: any) {
-  if (typeof error?.response?.data === 'string' && error.response.data.trim()) return error.response.data.trim();
+  if (typeof error?.response?.data === 'string' && error.response.data.trim()) {
+    return formatWorksheetApiError(error.response.data.trim(), error?.response?.status);
+  }
   const message = error?.response?.data?.error?.message
     ?? error?.response?.data?.message
     ?? error?.message
     ?? 'backend error';
-  return typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : message;
+  const text = typeof message === 'string' ? message.replace(/^Solver failed:\s*/i, '') : String(message);
+  return formatWorksheetApiError(text, error?.response?.status);
 }
 
 function formatExtractionError(message: string) {
@@ -117,7 +121,7 @@ function formatExtractionError(message: string) {
   if (/deserialize cloned data/i.test(message)) {
     return 'Scanned PDF rendering failed locally. Retry the upload — the backend now uses the corrector service instead.';
   }
-  if (/corrector service is running/i.test(message)) {
+  if (/corrector service is running|port 8030/i.test(message)) {
     return cleaned;
   }
   if (/LLM_PROVIDER_NOT_CONFIGURED|AZURE_OPENAI_NOT_CONFIGURED|scanned|little readable text/i.test(message)) {

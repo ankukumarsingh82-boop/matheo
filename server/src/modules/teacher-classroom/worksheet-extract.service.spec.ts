@@ -276,6 +276,42 @@ describe('mapCorrectorSetupToExtractedQuestions OR typing', () => {
     expect(q24.questionType).not.toBe('mcq');
     expect(q24.questionType).not.toBe('case_study');
   });
+
+  it('keeps recovered Q11 tally sub-questions instead of dropping them as an exam header', () => {
+    const service = new WorksheetExtractService(new ConfigService({}));
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      questions: [
+        {
+          questionNumber: '10',
+          originalQuestionNumber: '10',
+          question:
+            'The number of books borrowed from a library on five days is:\nDay Monday Tuesday Wednesday Thursday Friday\nBooks 6 10 4 8 12\na) On which day were the most books borrowed?\nb) On which day were the least books borrowed?\nc) How many books were borrowed on Monday and Thursday together?',
+        },
+        {
+          questionNumber: '11',
+          originalQuestionNumber: '11',
+          question: [
+            'A teacher asked 20 students how they come to school. The data is:',
+            'Bus – 8, Bicycle – 5, Walking – 4, Car – 3',
+            'a) Complete the tally table below:',
+            'Mode of Transport Tally Marks Number of Students',
+            'b) Which mode is used by the greatest number of students?',
+            'c) Which mode is used by the least number of students?',
+            'd) Suggest one suitable scale for a bar graph of this data (example: 1 unit = ______ students).',
+          ].join('\n'),
+          confidence: 0.75,
+          validationIssues: ['Recovered from OCR after missing in initial extract'],
+        },
+      ],
+    } as never);
+
+    expect(mapped.map((item) => item.originalQuestionNumber)).toEqual(['10', '11']);
+    const q11 = mapped[1];
+    expect(q11.questionType).not.toBe('mcq');
+    expect(q11.body).toContain('Complete the tally table');
+    expect(q11.body).toContain('greatest number of students?');
+    expect(q11.body.toLowerCase()).toContain('come to school');
+  });
 });
 
 describe('shapeCaseStudyQuestions', () => {
@@ -371,5 +407,25 @@ describe('capByParentQuestionNumber', () => {
     const items: Item[] = [{ body: 'no number' }, { body: 'also none' }];
     expect(capByParentQuestionNumber(items, 80)).toHaveLength(2);
     expect(capByParentQuestionNumber(items, 1)).toHaveLength(1);
+  });
+});
+
+describe('WorksheetExtractService.assertCorrectorHealthy', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('throws a port-8030 message when health is unreachable', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('fetch failed')) as any;
+    const service = new WorksheetExtractService(new ConfigService({}));
+    await expect(service.assertCorrectorHealthy()).rejects.toThrow(/port 8030/);
+  });
+
+  it('resolves when /health is ok', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true }) as any;
+    const service = new WorksheetExtractService(new ConfigService({}));
+    await expect(service.assertCorrectorHealthy()).resolves.toBeUndefined();
   });
 });

@@ -47,7 +47,7 @@ import {
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
-import { WorksheetExtractService, type CorrectorQuestionSetupResult } from './worksheet-extract.service';
+import { WorksheetExtractService, type CorrectorQuestionSetupResult, CORRECTOR_OFFLINE_MESSAGE } from './worksheet-extract.service';
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
 import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import {
@@ -494,6 +494,9 @@ export class TeacherClassroomService {
           },
         },
       });
+    }).then(async (updated) => {
+      await this.refreshPublishedGradingSetups(userId, classId, worksheetId);
+      return updated;
     });
   }
 
@@ -1231,7 +1234,9 @@ export class TeacherClassroomService {
           };
         }),
         )
-      : this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
+      : extractionError
+        ? []
+        : this.buildWorksheetQuestionsFallback(dto).map((question, index) => ({
           ...question,
           position: index,
           metadata: this.jsonValue(question.metadata),
@@ -1310,6 +1315,16 @@ export class TeacherClassroomService {
       return;
     }
 
+    try {
+      await this.worksheetExtract.assertCorrectorHealthy();
+    } catch (error) {
+      yield `${JSON.stringify({
+        type: 'error',
+        message: error instanceof Error ? error.message : CORRECTOR_OFFLINE_MESSAGE,
+      })}\n`;
+      return;
+    }
+
     let savedUploads: Array<{ url: string; fileName: string; mimeType: string | null }>;
     try {
       savedUploads = [];
@@ -1367,17 +1382,6 @@ export class TeacherClassroomService {
             yield `${JSON.stringify({ type: 'worksheet_draft_result', data: worksheet })}\n`;
           } catch (error) {
             extractionError = error instanceof Error ? error.message : 'Extraction failed';
-            await this.createWorksheetDraftFromExtract(
-              classRoom,
-              userId,
-              classId,
-              dto,
-              savedUpload,
-              null,
-              extractionError,
-              null,
-              savedUploads,
-            );
             yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
           }
           continue;
@@ -1385,20 +1389,6 @@ export class TeacherClassroomService {
 
         if (event.type === 'error') {
           extractionError = String(event.message ?? 'Extraction failed');
-          if (!draftCreated) {
-            draftCreated = true;
-            await this.createWorksheetDraftFromExtract(
-              classRoom,
-              userId,
-              classId,
-              dto,
-              savedUpload,
-              null,
-              extractionError,
-              null,
-              savedUploads,
-            );
-          }
         }
 
         if (event.type !== 'question_setup_result') {
@@ -1408,34 +1398,10 @@ export class TeacherClassroomService {
 
       if (!draftCreated) {
         extractionError = extractionError ?? 'No extraction result received from corrector.';
-        await this.createWorksheetDraftFromExtract(
-          classRoom,
-          userId,
-          classId,
-          dto,
-          savedUpload,
-          null,
-          extractionError,
-          null,
-          savedUploads,
-        );
         yield `${JSON.stringify({ type: 'error', message: extractionError })}\n`;
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Extraction failed';
-      if (!draftCreated) {
-        await this.createWorksheetDraftFromExtract(
-          classRoom,
-          userId,
-          classId,
-          dto,
-          savedUpload,
-          null,
-          message,
-          null,
-          savedUploads,
-        );
-      }
       yield `${JSON.stringify({ type: 'error', message })}\n`;
     }
   }
@@ -1474,6 +1440,7 @@ export class TeacherClassroomService {
       } catch (error) {
         extractionError = error instanceof Error ? error.message : 'Extraction failed';
         this.logger.warn(`Worksheet upload extraction failed: ${extractionError}`);
+        throw new BadRequestException(extractionError);
       }
     }
 
@@ -1567,7 +1534,7 @@ export class TeacherClassroomService {
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         throw new ServiceUnavailableException(
-          `AI grading service is unavailable. Publishing was blocked so homework will not fail silently. (${message})`,
+          `AI grading service is not running on port 8030. Start it with \`docker compose up -d corrector\`, then retry. (${message})`,
         );
       }
     }
@@ -2996,6 +2963,38 @@ export class TeacherClassroomService {
       throw new ForbiddenException('Class code has expired');
     }
     return classRoom;
+  }
+
+  private async refreshPublishedGradingSetups(
+    userId: string,
+    classId: string,
+    worksheetId: string,
+  ) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const worksheet = await this.prisma.worksheetDraft.findUnique({
+      where: { id: worksheetId },
+      include: {
+        questions: { orderBy: { position: 'asc' } },
+        publishedAssignments: { select: { id: true, gradingSetup: true } },
+      },
+    });
+    if (!worksheet?.publishedAssignments.length) return;
+    const classLevel = this.gradeLevelToNumber(classRoom.gradeLevel) ?? null;
+    const marksByQuestionId = new Map(
+      worksheet.questions.map((question) => [question.id, question.marks ?? 1]),
+    );
+    const gradingSetup = buildGradingSetupFromWorksheetQuestions(
+      worksheet.questions,
+      marksByQuestionId,
+      classLevel,
+    );
+    for (const assignment of worksheet.publishedAssignments) {
+      if (!assignment.gradingSetup) continue;
+      await this.prisma.classAssignment.update({
+        where: { id: assignment.id },
+        data: { gradingSetup: this.jsonValue(gradingSetup) },
+      });
+    }
   }
 
   private async syncWorksheetQuestions(

@@ -119,16 +119,41 @@ function katexRejects(tex: string, displayMode: boolean): string | null {
 const HAS_TEX_COMMAND_RE = /\\[A-Za-z]+/;
 const HAS_MATH_DELIMITER_RE = /\$\$|\$|\\\[|\\\(/;
 
+function hasTableMarkup(fragment: string): boolean {
+  return (
+    /\[TABLE\]/i.test(fragment) ||
+    /\\begin\{tabular/.test(fragment) ||
+    /^\s*\|.+\|\s*$/m.test(fragment)
+  );
+}
+
+function stripTableMarkupForLatexGate(fragment: string): string {
+  return fragment
+    .replace(/\[TABLE\][\s\S]*?\[\/TABLE\]/gi, ' ')
+    .split('\n')
+    .filter((line) => {
+      const t = line.trim();
+      if (/^\[TABLE\]/i.test(t) || /^\[\/TABLE\]/i.test(t)) return false;
+      if (/^\|.*\|$/.test(t)) return false;
+      if (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(t)) return false;
+      if (/\\begin\{tabular|\\end\{tabular|\\hline\b/.test(t)) return false;
+      return true;
+    })
+    .join('\n');
+}
+
 /** First reason this fragment would not render, or null when it is fine. */
 function findRenderProblem(fragment: string): string | null {
   const trimmed = fragment.trim();
   if (!trimmed) return null;
+  const probe = hasTableMarkup(trimmed) ? stripTableMarkupForLatexGate(trimmed).trim() : trimmed;
+  if (!probe) return null;
 
-  if (latexFragmentLooksDamaged(trimmed)) {
+  if (latexFragmentLooksDamaged(probe)) {
     return 'unbalanced or stray LaTeX delimiters';
   }
 
-  for (const token of tokenizeMathSegments(trimmed)) {
+  for (const token of tokenizeMathSegments(probe)) {
     const isInline = token.startsWith('\\(') && token.endsWith('\\)');
     const isDisplay = token.startsWith('\\[') && token.endsWith('\\]');
     const isDollarBlock = token.startsWith('$$') && token.endsWith('$$') && token.length >= 4;
@@ -151,8 +176,8 @@ function findRenderProblem(fragment: string): string | null {
   }
 
   // Bare math (`-x \le -7`) gets wrapped by the renderer, so validate it wrapped.
-  if (!HAS_MATH_DELIMITER_RE.test(trimmed) && HAS_TEX_COMMAND_RE.test(trimmed)) {
-    const failure = katexRejects(trimmed, false);
+  if (!HAS_MATH_DELIMITER_RE.test(probe) && HAS_TEX_COMMAND_RE.test(probe)) {
+    const failure = katexRejects(probe, false);
     if (failure) return failure;
   }
 
@@ -168,6 +193,13 @@ export function validateWorksheetLatex(fragment: string | null | undefined): Lat
 
   if (!findRenderProblem(original)) {
     return { status: 'ok', text: original };
+  }
+
+  if (hasTableMarkup(original)) {
+    const remaining = findRenderProblem(original);
+    return remaining
+      ? { status: 'failed', text: original, reason: remaining }
+      : { status: 'ok', text: original };
   }
 
   const repaired = stripLatexDebris(sanitizeMcqFragment(original));

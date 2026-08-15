@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
         globIgnores: ['**/matheo-logo.png', '**/auth-study-photo.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
         navigationPreload: true,
         runtimeCaching: [
           {
@@ -81,7 +82,24 @@ export default defineConfig(({ mode }) => {
     host: true,
     allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.io'],
     proxy: {
-      '/api': { target: 'http://localhost:4000', changeOrigin: true },
+      '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        timeout: 600_000,
+        proxyTimeout: 600_000,
+        configure(proxy) {
+          proxy.on('error', (_err, _req, res) => {
+            const socket = res as { writeHead?: (code: number, headers: Record<string, string>) => void; headersSent?: boolean; end?: (body: string) => void };
+            if (!socket.writeHead || socket.headersSent) return;
+            socket.writeHead(502, { 'Content-Type': 'application/json' });
+            socket.end(JSON.stringify({
+              error: {
+                message: 'Could not reach the worksheet API. Make sure the backend is running on port 4000, then retry.',
+              },
+            }));
+          });
+        },
+      },
     },
   },
   build: {

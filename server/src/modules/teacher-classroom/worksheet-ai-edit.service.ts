@@ -18,6 +18,30 @@ export type WorksheetAiEditResult = {
   rationale?: string;
 };
 
+export const CORRECT_PRINT_TOKEN = 'correct-print';
+
+export const CORRECT_PRINT_RUBRIC = `Fix this worksheet question for print and KaTeX rendering.
+- Repair LaTeX so math renders; wrap math in \\(...\\) or $...$.
+- If the stem contains a data table, pictograph, tally chart, or flattened grid, rewrite that part as a GitHub-flavored markdown table with a separator row.
+- Escape | inside cells as \\|.
+- Pictograph / icon charts: two columns (category | symbols); draw each printed icon as ●.
+- Keep blanks as ______; do not invent numbers, rows, or sub-parts.
+- Do not change meaning, marks, or difficulty.`;
+
+export function isCorrectPrintInstruction(instruction?: string): boolean {
+  const trimmed = instruction?.trim() ?? '';
+  return (
+    /^correct-print$/i.test(trimmed) ||
+    /Fix this worksheet question for print/i.test(trimmed)
+  );
+}
+
+export function resolveAiEditInstruction(instruction?: string): string {
+  const trimmed = instruction?.trim() ?? '';
+  if (isCorrectPrintInstruction(trimmed)) return CORRECT_PRINT_RUBRIC;
+  return trimmed || 'Improve clarity; keep same difficulty and type.';
+}
+
 @Injectable()
 export class WorksheetAiEditService {
   private readonly logger = new Logger(WorksheetAiEditService.name);
@@ -39,7 +63,8 @@ export class WorksheetAiEditService {
       throw new ServiceUnavailableException(this.llm.configurationMessage());
     }
 
-    const teacherInstruction = instruction?.trim() || 'Improve clarity; keep same difficulty and type.';
+    const isCorrectPrint = isCorrectPrintInstruction(instruction);
+    const teacherInstruction = resolveAiEditInstruction(instruction);
 
     try {
       const response = await this.ai.generateText(
@@ -47,7 +72,7 @@ export class WorksheetAiEditService {
           system: `You edit a single NCERT/CBSE math or physics worksheet question.
 Return ONLY valid JSON matching this shape:
 {
-  "body": "string with LaTeX inline math using $...$",
+  "body": "string with LaTeX inline math using $...$ or \\(...\\)",
   "options": [{"key":"A","text":"..."},{"key":"B","text":"..."}] or null,
   "correctOption": "A" or null,
   "answer": "string",
@@ -58,7 +83,8 @@ Rules:
 - Apply the teacher instruction literally. If they ask to change option A, return the full updated options array.
 - Keep questionType "${current.questionType}" and marks ${current.marks ?? 'unchanged'} unless the teacher asks otherwise.
 - Do not return unchanged content when the teacher requested a specific edit.
-- For MCQ, always return all options (A, B, C, D) when any option changes.`,
+- For MCQ, always return all options (A, B, C, D) when any option changes.
+- When repairing tables, emit GitHub-flavored markdown tables in body (separator row required). Escape | inside cells as \\|. Pictograph icons as ●.`,
           prompt: JSON.stringify({
             worksheetTitle,
             instruction: teacherInstruction,
@@ -72,7 +98,7 @@ Rules:
             },
           }),
           temperature: 0.4,
-          maxTokens: 1500,
+          maxTokens: isCorrectPrint ? 3500 : 1500,
           jsonObject: true,
         },
         { userId, allowStale: false },

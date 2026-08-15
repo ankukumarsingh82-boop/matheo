@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import '../styles/math-text.css';
 import { formatMathText, type MathTextMode } from '../lib/format-math-text';
 import { tokenizeMathSegments } from '../lib/tokenize-math-segments';
+import { splitDisplaySegments, isPlainTableCell, type DisplayTable } from '../lib/display-tables';
 import { stripLatexDebris } from '../lib/worksheet/mcq-body-parser';
 import { plainReportText } from '../reports/reportText';
 
 /**
  * MathText — 문제 본문/개념/공식 텍스트에서 LaTeX 수식을 KaTeX 로 렌더링.
+ * Data tables (markdown, tabular, class-section grids) render as HTML tables.
  */
 export default function MathText({
   text,
@@ -18,13 +21,44 @@ export default function MathText({
   className?: string;
   mode?: MathTextMode;
 }) {
-  const html = useMemo(() => renderInline(formatMathText(text ?? '', mode)), [mode, text]);
+  const { html, hasTable } = useMemo(() => renderMathDisplay(text ?? '', mode), [mode, text]);
+  const Tag = hasTable ? 'div' : 'span';
   return (
-    <span
-      className={className}
+    <Tag
+      className={[className, hasTable ? 'math-text--block' : null].filter(Boolean).join(' ') || undefined}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
+}
+
+function renderMathDisplay(text: string, mode: MathTextMode): { html: string; hasTable: boolean } {
+  const segments = splitDisplaySegments(text);
+  const hasTable = segments.some((seg) => seg.type === 'table');
+  const html = segments
+    .map((seg) => {
+      if (seg.type === 'text') return renderInline(formatMathText(seg.value, mode));
+      return renderTableHtml(seg.table, mode);
+    })
+    .join('');
+  return { html, hasTable };
+}
+
+function renderTableHtml(table: DisplayTable, mode: MathTextMode): string {
+  const body = table.rows
+    .map((row, rowIndex) => {
+      const tag = table.headerRow && rowIndex === 0 ? 'th' : 'td';
+      const cells = row
+        .map((cell) => {
+          const html = isPlainTableCell(cell)
+            ? escapeHtml(cell).replace(/\n/g, '<br/>')
+            : renderInline(formatMathText(cell, mode));
+          return `<${tag}>${html}</${tag}>`;
+        })
+        .join('');
+      return `<tr>${cells}</tr>`;
+    })
+    .join('');
+  return `<div class="math-text-table-wrap"><table class="math-text-table">${body}</table></div>`;
 }
 
 function classify(tk: string): { tex: string; display: boolean } | null {

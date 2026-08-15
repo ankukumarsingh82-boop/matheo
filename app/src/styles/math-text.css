@@ -1,0 +1,62 @@
+/* Loaded by MathText so tables/fallback work in teacher, student, and print views. */
+
+.math-text__fallback {
+  color: inherit;
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
+.math-text--block {
+  display: block;
+  min-width: 0;
+}
+
+.math-text-table-wrap {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+}
+
+.math-text-table {
+  border-collapse: collapse;
+  width: max-content;
+  max-width: 100%;
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.math-text-table th,
+.math-text-table td {
+  border: 1px solid #334155;
+  padding: 0.35rem 0.7rem;
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 400;
+}
+
+.math-text-table th {
+  background: #dbeafe;
+  font-weight: 700;
+}
+
+.math-text-table tr:not(:first-child) td {
+  background: #fff;
+}
+
+.math-text-table .katex {
+  font-size: 1em;
+}
+
+@media print {
+  .math-text-table-wrap {
+    overflow: visible;
+  }
+
+  .math-text-table th {
+    background: #dbeafe !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

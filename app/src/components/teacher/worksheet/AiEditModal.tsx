@@ -13,7 +13,7 @@ type AiEditModalProps = {
   onAccept: (suggested: WorksheetQuestionSnapshot, rationale?: string) => void;
 };
 
-function formatAiEditError(error: unknown) {
+export function formatAiEditError(error: unknown) {
   const response = (error as { response?: { data?: { error?: { message?: unknown } } } })?.response?.data;
   const message = String(response?.error?.message ?? (error as Error)?.message ?? 'AI edit failed').trim();
   const cleaned = message.replace(/^LLM_PROVIDER_NOT_CONFIGURED:\s*/i, '').trim();

@@ -38,6 +38,7 @@ class LayoutTable:
     column_count: int
     markdown: str
     polygon: list[float] = field(default_factory=list)
+    span_offset: int | None = None
 
 
 @dataclass
@@ -90,6 +91,10 @@ def _api_version() -> str:
     return (os.getenv("AZURE_DOCUMENT_INTELLIGENCE_API_VERSION") or DEFAULT_API_VERSION).strip()
 
 
+def _escape_md_cell(text: str) -> str:
+    return text.replace("|", r"\|")
+
+
 def _table_to_markdown(table: dict[str, Any]) -> str:
     row_count = int(table.get("rowCount") or 0)
     col_count = int(table.get("columnCount") or 0)
@@ -99,7 +104,7 @@ def _table_to_markdown(table: dict[str, Any]) -> str:
         r = int(cell.get("rowIndex") or 0)
         c = int(cell.get("columnIndex") or 0)
         if 0 <= r < row_count and 0 <= c < col_count:
-            grid[r][c] = str(cell.get("content") or "").replace("\n", " ").strip()
+            grid[r][c] = _escape_md_cell(str(cell.get("content") or "").replace("\n", " ").strip())
     if not grid:
         return ""
     lines = ["| " + " | ".join(grid[0]) + " |"]
@@ -244,6 +249,8 @@ async def analyze_layout(
             regions = table.get("boundingRegions") or []
             page = int(regions[0].get("pageNumber") or 1) if regions else 1
             polygon = list(regions[0].get("polygon") or []) if regions else []
+            spans = table.get("spans") or []
+            span_offset = int(spans[0].get("offset")) if spans else None
             tables.append(
                 LayoutTable(
                     page=page,
@@ -251,6 +258,7 @@ async def analyze_layout(
                     column_count=int(table.get("columnCount") or 0),
                     markdown=_table_to_markdown(table),
                     polygon=polygon,
+                    span_offset=span_offset,
                 )
             )
 

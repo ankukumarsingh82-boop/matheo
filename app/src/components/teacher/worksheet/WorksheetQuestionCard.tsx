@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
-import AiEditModal from './AiEditModal';
+import AiEditModal, { formatAiEditError } from './AiEditModal';
 import {
   applyAssertionReasonOptions,
   isAssertionReasonBody,
@@ -24,13 +24,15 @@ import {
   type WorksheetQuestionSnapshot,
 } from '../../../lib/worksheet/worksheet-document';
 import {
+  aiEditWorksheetQuestion,
+  attachWorksheetQuestionDiagramAsset,
   removeWorksheetQuestionDiagram,
   uploadWorksheetQuestionDiagram,
-  attachWorksheetQuestionDiagramAsset,
 } from '../../../lib/queries';
+import { CORRECT_PRINT_INSTRUCTION } from '../../../lib/worksheet/correct-print';
 import AuthBlobImage from '../../AuthBlobImage';
 import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
-import { commitMarksInput, parseMarksInput } from '../../../lib/worksheet/parse-marks-input';
+import { commitMarksInput, isPersistedQuestionId, parseMarksInput } from '../../../lib/worksheet/parse-marks-input';
 
 export type WorksheetPageAsset = {
   id: string;
@@ -145,6 +147,8 @@ export default function WorksheetQuestionCard({
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
+  const [correctError, setCorrectError] = useState<string | null>(null);
   const [marksFocused, setMarksFocused] = useState(false);
   const [marksDraft, setMarksDraft] = useState(String(item.marks));
   const [diagramBusy, setDiagramBusy] = useState(false);
@@ -431,16 +435,40 @@ export default function WorksheetQuestionCard({
       passage,
     );
 
+  const runCorrectPrint = async () => {
+    if (!isPersistedQuestionId(item.id) || correcting) return;
+    setCorrecting(true);
+    setCorrectError(null);
+    try {
+      const data = await aiEditWorksheetQuestion(classId, worksheetId, item.id, {
+        instruction: CORRECT_PRINT_INSTRUCTION,
+      });
+      onAiAccept({
+        ...content,
+        body: data.suggested.body,
+        options: data.suggested.options ?? content.options,
+        correctOption: data.suggested.correctOption ?? content.correctOption,
+        answer: data.suggested.answer ?? content.answer,
+        solutionSteps: data.suggested.solutionSteps ?? content.solutionSteps,
+        marks: data.suggested.marks ?? content.marks,
+      });
+    } catch (error: unknown) {
+      setCorrectError(formatAiEditError(error));
+    } finally {
+      setCorrecting(false);
+    }
+  };
+
   return (
     <>
       <article className="ws-question-card">
         {showPassage && passage && !hideAssertionReasonPassage ? (
-          <p className="ws-question-card__passage">
+          <div className="ws-question-card__passage">
             <MathText text={passage} />
-          </p>
+          </div>
         ) : null}
         <div className="ws-question-card__head">
-          <p className="ws-question-card__body">
+          <div className="ws-question-card__body">
             {bodyStartsWithNumber ? null : `${displayNumberLabel}. `}
             {isEditing ? (
               <textarea
@@ -449,7 +477,7 @@ export default function WorksheetQuestionCard({
                 onChange={(event) => onChange({ body: event.target.value })}
               />
             ) : content.body ? (
-              <span style={{ fontWeight: 400 }}>
+              <div className="ws-question-card__prompt">
                 {orBranches ? (
                   <span className="ws-or-choice">
                     <span className="ws-or-choice__branch">
@@ -465,7 +493,7 @@ export default function WorksheetQuestionCard({
                 ) : (
                   <MathText text={displayBody} />
                 )}
-              </span>
+              </div>
             ) : null}
             <label className="ws-question-card__marks" title="Marks for this question">
               <span className="ws-question-card__marks-bracket">[</span>
@@ -498,7 +526,7 @@ export default function WorksheetQuestionCard({
               />
               <span className="ws-question-card__marks-bracket">]</span>
             </label>
-          </p>
+          </div>
           {globalEditing ? (
             <div className="ws-question-card__reorder">
               <button disabled={!canMoveUp} onClick={onMoveUp} type="button">
@@ -691,6 +719,14 @@ export default function WorksheetQuestionCard({
             <button className="ws-ai-edit-btn" onClick={() => setAiOpen(true)} type="button">
               <span aria-hidden>✦</span> AI Edit
             </button>
+            <button
+              className="ws-ai-edit-btn"
+              disabled={correcting || saving || !isPersistedQuestionId(item.id)}
+              onClick={() => void runCorrectPrint()}
+              type="button"
+            >
+              {correcting ? 'Correcting…' : 'Correct Print'}
+            </button>
             {canMutate && onRemove ? (
               <button
                 aria-label={`Remove question ${number}`}
@@ -719,6 +755,7 @@ export default function WorksheetQuestionCard({
             ).replace(/_/g, ' ')}{' '}
             · {item.source}
           </span>
+          {correctError ? <p className="ws-diagram-attach__error">{correctError}</p> : null}
         </div>
       </article>
 

@@ -22,7 +22,12 @@ Figures / diagrams / graphs (critical — do NOT describe geometry in prose):
 - Do NOT invent [DIAGRAM]…[/DIAGRAM] blocks or long figure descriptions.
 - When you encounter a figure/graph/plot, insert a placeholder token in reading order: [FIG]
 - Keep printed labels such as "Fig. 6.3" exactly as written next to the placeholder when present.
-- For tables: transcribe cell contents as text (markdown table preferred). Do not replace tables with placeholders.
+- Tables / grids / pictographs / tally charts (critical):
+  - Transcribe as a GitHub-flavored markdown table (| cell | cell | plus a separator row). Never flatten a grid into one sentence or "x : 2, 4, 6".
+  - If a cell itself contains | (tally marks, absolute value), escape it as \\|.
+  - Empty printed cells stay empty or ______. Do not invent numbers.
+  - Pictographs / icon charts: two columns (category | symbols). Draw each printed icon as ●. Keep the key sentence (e.g. G = 4 students) as prose above the table.
+  - Keep the instruction, the table, and any sub-parts as ONE question — never emit the table as its own item.
 - Never dump figure geometry (axes, shaded regions, number lines) as option text or stem prose."""
 
 STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT = r"""YOUR TRAINING KNOWLEDGE OF CORRECT MATHS IS AN ADVERSARY HERE.
@@ -152,6 +157,8 @@ Never use the question stem to:
 - replace unreadable work
 - infer omitted steps
 - force agreement with the question
+- copy a printed question-paper table into the transcription unless the student actually wrote a table
+- rewrite student tallies or pictograph symbols to match the stem table
 
 Working steps always take priority over the stem.
 
@@ -591,7 +598,9 @@ Geometry / diagram questions (critical):
 - Do NOT invent [DIAGRAM]…[/DIAGRAM] prose or describe figure geometry in words.
 - When (i)/(ii) are diagram variants of the SAME stem, prefer ONE item whose "question" contains the stem plus figure tokens and sub-part labels — do NOT split into stemless sub-items and do NOT use case-study passage splitting for these.
 - When a numbered question has textual sub-parts only (e.g. Draw … at (i) 30° (ii) 40° …), keep them in that single question's text.
-- Tables appear as markdown or [TABLE]…[/TABLE]; keep that table text inside the question (do not drop cell data).
+- Tables appear as markdown or [TABLE]…[/TABLE]; keep that table text inside the question that owns it (do not drop cell data, and do not leave [TABLE] blocks only at the end of the paper).
+- Prefer the [TABLE] / markdown grid over a flattened one-line copy of the same cells.
+- Pictographs: keep as a two-column markdown table; each printed icon as ●.
 
 Case Study / passage-based questions (when present — scenario paragraphs only):
 - Use passage splitting ONLY for true case-study scenario prose (multi-paragraph story then "Based on the above…").

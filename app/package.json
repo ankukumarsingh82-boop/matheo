@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "lint": "eslint src --ext .ts,.tsx",
-    "test:math": "node --test --experimental-strip-types src/lib/amit-math-text.test.ts src/lib/format-math-text.test.ts src/lib/math-render-gate.test.ts src/reports/reportText.test.ts",
+    "test:math": "node --test --experimental-strip-types src/lib/amit-math-text.test.ts src/lib/format-math-text.test.ts src/lib/display-tables.test.ts src/lib/math-render-gate.test.ts src/reports/reportText.test.ts",
     "cap:add:android": "npx cap add android",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",

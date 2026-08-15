@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
-import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues, isInternalChoiceBody } from './mcq-body-parser';
+import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues, isInternalChoiceBody, mcqBoundaryOptionsAreReliable } from './mcq-body-parser';
 import { normalizeCaseStudyLabel } from './case-study-parts.util';
 import { gateQuestionLatex } from './latex-render-gate';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
@@ -18,6 +18,9 @@ const MAX_UPLOAD_FILES = 40;
 
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 const PDF_MIME = 'application/pdf';
+
+export const CORRECTOR_OFFLINE_MESSAGE =
+  'AI extract service is not running on port 8030. Start it with `docker compose up -d corrector`, then retry.';
 
 /** Parent = leading digits of the board question number: "36(ii)" → "36". */
 export function parentQuestionNumberOf(item: {
@@ -484,6 +487,19 @@ export class WorksheetExtractService {
 
   constructor(private readonly config: ConfigService) {}
 
+  async assertCorrectorHealthy(): Promise<void> {
+    try {
+      const res = await fetch(`${this.correctorBaseUrl()}/health`, {
+        signal: AbortSignal.timeout(5_000),
+      });
+      if (!res.ok) {
+        throw new Error(`health check failed (${res.status})`);
+      }
+    } catch (error) {
+      throw new Error(this.correctorOfflineMessage(error));
+    }
+  }
+
   async extractQuestionsFromUpload(
     buffer: Buffer,
     mimeType: string,
@@ -624,9 +640,11 @@ export class WorksheetExtractService {
         error instanceof Error && error.name === 'AbortError'
           ? `Question extraction timed out after ${elapsedSec}s while ${lastStage}. ` +
             `The pipeline was still working — retry, or upload fewer pages if the paper is long.`
-          : error instanceof Error
-            ? error.message
-            : 'Question extraction failed.';
+          : this.looksLikeCorrectorOffline(error)
+            ? this.correctorOfflineMessage(error)
+            : error instanceof Error
+              ? error.message
+              : 'Question extraction failed.';
       this.logger.warn(`Corrector stream failed for ${label}: ${message}`);
       yield `${JSON.stringify({ type: 'error', message })}\n`;
     } finally {
@@ -648,12 +666,14 @@ export class WorksheetExtractService {
         hasOrBranches || isInternalChoiceBody(rawBody);
       const assertionReason = skipMcq ? null : applyAssertionReasonOptions(rawBody);
       const parsedMcq = skipMcq ? null : assertionReason ?? parseMcqBody(rawBody);
-      const boundaryOptions = skipMcq
+      const candidateOptions = skipMcq
         ? []
         : parsedMcq?.options?.length && parsedMcq.options.length >= 2
           ? parsedMcq.options
           : extractMcqOptionsByLabelBoundaries(rawBody);
-      const options = boundaryOptions.length >= 2 ? boundaryOptions : undefined;
+      const options = mcqBoundaryOptionsAreReliable(candidateOptions, rawBody)
+        ? candidateOptions
+        : undefined;
       const questionType = options
         ? 'mcq'
         : hasOrBranches
@@ -663,13 +683,11 @@ export class WorksheetExtractService {
                 ? 'long_answer'
                 : 'short_answer')
           : (item.questionType ?? this.inferQuestionType(rawBody));
-      const stem = assertionReason?.stem?.trim()
-        ? assertionReason.stem
-        : parsedMcq?.stem?.trim()
-          ? parsedMcq.stem
-          : options
-            ? stripMcqOptionsFromPrompt(rawBody, options)
-            : rawBody;
+      const stem = options
+        ? assertionReason?.stem?.trim() ||
+          parsedMcq?.stem?.trim() ||
+          stripMcqOptionsFromPrompt(rawBody, options)
+        : rawBody;
       const numberedBody = stripLeadingQuestionNumber(stem, originalQuestionNumber);
 
       // Never persist LaTeX the teacher UI cannot render; repair, else flag it.
@@ -800,6 +818,20 @@ export class WorksheetExtractService {
 
   private correctorBaseUrl(): string {
     return (this.config.get<string>('corrector.url') ?? 'http://127.0.0.1:8030').replace(/\/$/, '');
+  }
+
+  private looksLikeCorrectorOffline(error: unknown): boolean {
+    if (!(error instanceof Error)) return false;
+    return /fetch failed|ECONNREFUSED|ENOTFOUND|ECONNRESET|EHOSTUNREACH|network|Failed to fetch/i.test(
+      `${error.name} ${error.message}`,
+    );
+  }
+
+  private correctorOfflineMessage(error?: unknown): string {
+    const detail = error instanceof Error && !this.looksLikeCorrectorOffline(error)
+      ? error.message
+      : '';
+    return detail ? `${CORRECTOR_OFFLINE_MESSAGE} (${detail})` : CORRECTOR_OFFLINE_MESSAGE;
   }
 
   private inferQuestionType(body: string): string {

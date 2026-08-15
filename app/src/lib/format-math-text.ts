@@ -1,3 +1,5 @@
+import { isTableMarkupLine } from './display-tables.ts';
+
 const FENCED_MATH_BLOCK_RE = /```(?:latex|tex|math)?\s*([\s\S]*?)```/gi;
 const HAS_MATH_DELIMITER_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/;
 const LEADING_MARKER_RE = /^(\s*(?:[-*•]|\d+[.)])\s+)(.*)$/;
@@ -57,6 +59,8 @@ export function formatMathText(text: string, mode: MathTextMode = 'default') {
 function formatMathLine(line: string) {
   const trimmed = line.trim();
   if (!trimmed || HAS_MATH_DELIMITER_RE.test(trimmed)) return line;
+  if (isTableMarkupLine(line)) return line;
+  if (/\|{3,}\/?/.test(trimmed) && !/\\[A-Za-z]+/.test(trimmed)) return line;
 
   const markerMatch = line.match(LEADING_MARKER_RE);
   if (markerMatch) {
@@ -91,6 +95,8 @@ function isLikelyMathExpression(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return false;
   if (trimmed.length > 160) return false;
+  if (isTableMarkupLine(trimmed)) return false;
+  if (/\|{3,}\/?/.test(trimmed) && !/\\[A-Za-z]+/.test(trimmed)) return false;
   if (DISPLAY_ENV_RE.test(trimmed)) return true;
   if (!MATH_SIGNAL_RE.test(trimmed)) return false;
 

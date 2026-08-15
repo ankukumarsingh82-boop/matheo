@@ -23,7 +23,7 @@ const DEV_NAME = 'Dev Student';
 const TENANT_ID = 'demo-tenant-vedora';
 const UNIT_ID = 'demo-unit-class-12-mathematics';
 
-const ENROLLED_CLASS_CODES = ['VED-12RF', 'VED-12MT', 'VED-12IG', 'VED-12PB'] as const;
+const ENROLLED_CLASS_CODES = ['VED-12RF', 'VED-12MT', 'VED-12IG', 'VED-12PB', 'VED-12VA'] as const;
 
 function recentDate(daysAgo: number, hour = 10) {
   const date = new Date();
@@ -51,6 +51,7 @@ function classSeedIdFromJoinCode(joinCode: string) {
     'VED-12MT': 'matrices',
     'VED-12IG': 'integrals',
     'VED-12PB': 'probability',
+    'VED-12VA': 'vector-algebra',
   };
   return map[joinCode];
 }

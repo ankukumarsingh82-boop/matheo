@@ -14,6 +14,7 @@ export type StudentAssignmentQuestion = {
   sectionLabel: string | null;
   options: Array<{ key: string; text: string }>;
   subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
+  orBranches?: Array<{ label: string; text: string }>;
   diagramSvg?: string | null;
   diagramText?: string | null;
   diagramImageUrls?: string[];
@@ -76,6 +77,8 @@ export default function StudentAssignmentQuestions({
             question.sectionLabel && question.sectionLabel !== lastSectionLabel;
           if (showSection) lastSectionLabel = question.sectionLabel;
           const options = resolveQuestionOptions(question);
+          const orBranches =
+            question.orBranches?.length === 2 ? question.orBranches : undefined;
 
           return (
             <li className="student-assignment-questions__item" key={question.position}>
@@ -84,7 +87,21 @@ export default function StudentAssignmentQuestions({
               ) : null}
               <div className="student-assignment-questions__prompt">
                 <span className="student-assignment-questions__number">{question.position + 1}.</span>
-                <MathText text={question.prompt} />
+                {orBranches ? (
+                  <span className="ws-or-choice">
+                    <span className="ws-or-choice__branch">
+                      <MathText text={orBranches[0].text} />
+                    </span>
+                    <span aria-label="or" className="ws-or-choice__divider">
+                      <span>OR</span>
+                    </span>
+                    <span className="ws-or-choice__branch">
+                      <MathText text={orBranches[1].text} />
+                    </span>
+                  </span>
+                ) : (
+                  <MathText text={question.prompt} />
+                )}
                 {question.marks != null ? (
                   <span className="student-assignment-questions__marks">[{question.marks}]</span>
                 ) : null}
@@ -134,7 +151,7 @@ export default function StudentAssignmentQuestions({
               ) : question.diagramSvg ? (
                 <DiagramSvg className="ws-diagram ws-diagram--student" svg={question.diagramSvg} />
               ) : null}
-              {options.length > 0 ? (
+              {orBranches ? null : options.length > 0 ? (
                 <ul className="student-assignment-questions__options">
                   {options.map((option) => (
                     <li key={option.key}>

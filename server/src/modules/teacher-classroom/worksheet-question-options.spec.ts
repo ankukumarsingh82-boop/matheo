@@ -2,6 +2,7 @@ import {
   mapStudentAssignmentQuestion,
   mapStudentAssignmentQuestions,
   normalizeQuestionOptionsForStorage,
+  parseOrBranches,
   parseWorksheetQuestionOptions,
   resolveStudentAssignmentQuestions,
 } from './worksheet-question-options';
@@ -205,6 +206,39 @@ describe('mapStudentAssignmentQuestions', () => {
     expect(mapped.diagrams).toHaveLength(1);
     expect(mapped.diagrams[0].diagramImageUrl).toBe('/uploads/fig1.png');
     expect(mapped.diagrams[0].diagramText).toBeNull();
+  });
+
+  it('passes internal-choice OR branches through to the student DTO', () => {
+    const mapped = mapStudentAssignmentQuestion({
+      position: 0,
+      kind: 'FREE_RESPONSE',
+      prompt: 'Prove A OR Prove B',
+      marks: 6,
+      sourceLabel: null,
+      options: null,
+      metadata: {
+        orBranches: [
+          { label: '(i)', text: 'Prove that $\\vec{a}$ is parallel to $\\vec{b}$.' },
+          { label: '(ii)', text: 'Find $\\vec{a}\\cdot\\vec{b}$.' },
+        ],
+      },
+    });
+
+    expect(mapped.orBranches).toEqual([
+      { label: '(i)', text: 'Prove that $\\vec{a}$ is parallel to $\\vec{b}$.' },
+      { label: '(ii)', text: 'Find $\\vec{a}\\cdot\\vec{b}$.' },
+    ]);
+  });
+});
+
+describe('parseOrBranches', () => {
+  it('requires two non-empty branches', () => {
+    expect(parseOrBranches([{ text: 'only one' }])).toBeUndefined();
+    expect(parseOrBranches([{ text: 'A' }, { text: '' }])).toBeUndefined();
+    expect(parseOrBranches([{ text: 'A' }, { text: 'B' }])).toEqual([
+      { label: '(i)', text: 'A' },
+      { label: '(ii)', text: 'B' },
+    ]);
   });
 });
 
