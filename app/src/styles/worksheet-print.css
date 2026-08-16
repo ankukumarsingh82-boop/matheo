@@ -273,6 +273,16 @@
   color: #0f172a;
 }
 
+.worksheet-print-question .ws-diagrams {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.worksheet-print-question .ws-diagram--image {
+  max-height: 12rem;
+  width: auto;
+  max-width: 100%;
+}
+
 .ws-print-options {
   margin: 0.5rem 0 0;
   padding-left: 1rem;

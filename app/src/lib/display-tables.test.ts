@@ -115,6 +115,71 @@ Observe that the chance is highest.`;
   });
 });
 
+describe('splitDisplaySegments — LaTeX array', () => {
+  const DIGIT_ARRAY = String.raw`\begin{array}{|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\text{Digit} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\hline
+\text{Frequency} & 22 & 26 & 22 & 22 & 20 & 10 & 14 & 28 & 16 & 20 \\
+\hline
+\end{array}`;
+
+  it('parses a bordered array the same as tabular', () => {
+    const table = onlyTable(DIGIT_ARRAY);
+    assert.deepEqual(table?.rows[0], ['Digit', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    assert.deepEqual(table?.rows[1], [
+      'Frequency',
+      '22',
+      '26',
+      '22',
+      '22',
+      '20',
+      '10',
+      '14',
+      '28',
+      '16',
+      '20',
+    ]);
+  });
+
+  it('unwraps \\[ \\] around an array and keeps surrounding prose', () => {
+    const src = [
+      'The frequency distribution of their unit place digit is given in Table 15.7:',
+      '\\[',
+      DIGIT_ARRAY,
+      '\\]',
+      'What is the probability that the digit in its unit place is an odd number?',
+    ].join('\n');
+    const segs = splitDisplaySegments(src);
+    const tables = segs.filter((s) => s.type === 'table');
+    assert.equal(tables.length, 1, JSON.stringify(segs, null, 2));
+    const prose = segs
+      .filter((s) => s.type === 'text')
+      .map((s) => (s.type === 'text' ? s.value : ''))
+      .join('\n');
+    assert.match(prose, /Table 15\.7/);
+    assert.match(prose, /odd number/);
+    assert.ok(!/\\begin\{array\}/.test(prose), prose);
+    assert.ok(!/\\end\{array\}/.test(prose), prose);
+    assert.doesNotMatch(prose.trim(), /^\\\[|\\\]$/m);
+  });
+
+  it('parses an array on the same line as display-math delimiters', () => {
+    const src = String.raw`\[\begin{array}{|c|c|}
+\hline
+A & 1 \\
+\hline
+B & 2 \\
+\hline
+\end{array}\]`;
+    const table = onlyTable(src);
+    assert.deepEqual(table?.rows, [
+      ['A', '1'],
+      ['B', '2'],
+    ]);
+  });
+});
+
 describe('splitDisplaySegments — generic grids', () => {
   it('unwraps [TABLE] markdown', () => {
     const table = onlyTable(
@@ -262,5 +327,7 @@ describe('isTableMarkupLine', () => {
     assert.equal(isTableMarkupLine('Absent 3 7 5 2'), true);
     assert.equal(isTableMarkupLine(String.raw`x \in [5, \infty)`), false);
     assert.equal(isTableMarkupLine('Jalebi ||||/ | 6'), true);
+    assert.equal(isTableMarkupLine(String.raw`\begin{array}{|c|c|}`), true);
+    assert.equal(isTableMarkupLine(String.raw`\end{array}`), true);
   });
 });

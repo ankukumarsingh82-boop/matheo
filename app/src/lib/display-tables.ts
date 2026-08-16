@@ -1,7 +1,7 @@
 /**
  * Split worksheet/question text into prose vs data tables.
  *
- * Extracts store tables as markdown, LaTeX tabular, or mashed class-section
+ * Extracts store tables as markdown, LaTeX tabular/array, or mashed class-section
  * rows. MathText must not send those through KaTeX (letters become italic
  * variables: "Class" → "𝐶 𝑙 𝑎 𝑠 𝑠").
  */
@@ -72,7 +72,11 @@ export function isTableMarkupLine(line: string): boolean {
   const t = line.trim();
   if (!t) return false;
   if (/^\[TABLE\]/i.test(t) || /^\[\/TABLE\]/i.test(t)) return true;
-  if (/\\begin\{tabular\*?\}|\\end\{tabular\*?\}|\\hline|\\cline\b/.test(t)) return true;
+  if (
+    /\\begin\{(?:tabular\*?|array)\}|\\end\{(?:tabular\*?|array)\}|\\hline|\\cline\b/.test(t)
+  ) {
+    return true;
+  }
   if (t.includes('&') && /\\\\\s*$/.test(t)) return true;
   if (isMarkdownSeparator(t)) return true;
   if (parseTallyHeader(t) || parseTallyDataRow(t)) return true;
@@ -112,13 +116,13 @@ export function splitDisplaySegments(text: string): DisplaySegment[] {
       continue;
     }
 
-    const tabular = tryConsumeTabular(lines, i);
-    if (tabular) {
-      if (tabular.prefix) textBuf.push(tabular.prefix);
+    const latexTable = tryConsumeLatexTable(lines, i);
+    if (latexTable) {
+      if (latexTable.prefix) textBuf.push(latexTable.prefix);
       flushText();
-      segments.push({ type: 'table', table: tabular.table });
-      if (tabular.suffix.trim()) textBuf.push(tabular.suffix.replace(/^\n+/, ''));
-      i = tabular.nextIndex;
+      segments.push({ type: 'table', table: latexTable.table });
+      if (latexTable.suffix.trim()) textBuf.push(latexTable.suffix.replace(/^\n+/, ''));
+      i = latexTable.nextIndex;
       continue;
     }
 
@@ -430,18 +434,43 @@ function restoreTallies(cell: string, tallies: string[]): string {
   return cell.replace(/@@TALLY(\d+)@@/g, (_m, idx) => tallies[Number(idx)] ?? '');
 }
 
-function tryConsumeTabular(
+const LATEX_TABLE_BEGIN_RE = /\\begin\{(tabular\*?|array)\}/;
+
+function tryConsumeLatexTable(
   lines: string[],
   i: number,
 ): { prefix: string; table: DisplayTable; suffix: string; nextIndex: number } | null {
   const startLine = lines[i] ?? '';
-  const startAt = startLine.search(/\\begin\{tabular\*?\}/);
+  let searchIdx = i;
+  let searchLine = startLine;
+  let prefix = '';
+  let displayWrapped = false;
+
+  const openAtEnd = startLine.match(/^(.*?)(\\\[|\$\$)\s*$/);
+  if (openAtEnd && i + 1 < lines.length && LATEX_TABLE_BEGIN_RE.test(lines[i + 1] ?? '')) {
+    prefix = openAtEnd[1];
+    displayWrapped = true;
+    searchIdx = i + 1;
+    searchLine = lines[i + 1] ?? '';
+  }
+
+  const startAt = searchLine.search(LATEX_TABLE_BEGIN_RE);
   if (startAt < 0) return null;
 
-  const prefix = startLine.slice(0, startAt);
-  let buf = startLine.slice(startAt);
-  let j = i;
-  const endRe = /\\end\{tabular\*?\}/;
+  const envMatch = searchLine.slice(startAt).match(/^\\begin\{(tabular\*?|array)\}/);
+  if (!envMatch) return null;
+  const envName = envMatch[1];
+  const endRe = new RegExp(`\\\\end\\{${envName.replace('*', '\\*')}\\}`);
+
+  if (!displayWrapped) {
+    prefix += searchLine.slice(0, startAt);
+    const stripped = prefix.replace(/(\\\[|\$\$)\s*$/, '');
+    if (stripped !== prefix) displayWrapped = true;
+    prefix = stripped;
+  }
+
+  let buf = searchLine.slice(startAt);
+  let j = searchIdx;
   while (!endRe.test(buf) && j + 1 < lines.length) {
     j += 1;
     buf += `\n${lines[j]}`;
@@ -451,16 +480,27 @@ function tryConsumeTabular(
   if (!endMatch || endMatch.index == null) return null;
 
   const env = buf.slice(0, endMatch.index + endMatch[0].length);
-  const suffix = buf.slice(endMatch.index + endMatch[0].length);
-  const table = parseTabularEnv(env);
+  let suffix = buf.slice(endMatch.index + endMatch[0].length);
+  suffix = suffix.replace(/^\s*(\\\]|\$\$)/, '');
+  if (
+    displayWrapped &&
+    !suffix.trim() &&
+    j + 1 < lines.length &&
+    /^\s*(\\\]|\$\$)\s*$/.test(lines[j + 1] ?? '')
+  ) {
+    j += 1;
+  }
+
+  const table = parseLatexTableEnv(env);
   if (!table) return null;
   return { prefix, table, suffix, nextIndex: j + 1 };
 }
 
-function parseTabularEnv(env: string): DisplayTable | null {
-  const begin = env.match(/^\\begin\{(tabular\*?)\}/);
+function parseLatexTableEnv(env: string): DisplayTable | null {
+  const begin = env.match(/^\\begin\{(tabular\*?|array)\}/);
   if (!begin) return null;
-  const starred = begin[1] === 'tabular*';
+  const kind = begin[1];
+  const starred = kind === 'tabular*';
   let i = begin[0].length;
   i = skipWs(env, i);
   if (env[i] === '[') {
@@ -481,7 +521,7 @@ function parseTabularEnv(env: string): DisplayTable | null {
     i = second.end;
   }
 
-  const endMatch = env.match(/\\end\{tabular\*?\}$/);
+  const endMatch = env.match(new RegExp(`\\\\end\\{${kind.replace('*', '\\*')}\\}$`));
   if (!endMatch || endMatch.index == null) return null;
   const body = env.slice(i, endMatch.index);
   const rows = parseLatexRows(body);

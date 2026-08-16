@@ -1,4 +1,5 @@
 import MathText from '../../../MathText';
+import AuthBlobImage from '../../../AuthBlobImage';
 import { sectionTotalMarks } from '../../../../lib/worksheet/section-builder';
 import { displayQuestionContent } from '../../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset, WorksheetPrintMeta } from '../../../../lib/worksheet/worksheet-export';
@@ -68,6 +69,39 @@ export default function PrintQuestionPaper({
                       <span style={{ marginLeft: '0.25rem', color: '#64748b' }}>[{item.marks}]</span>
                     ) : null}
                   </div>
+
+                  {content.meta.diagrams && content.meta.diagrams.length > 0 ? (
+                    <div className="ws-diagrams">
+                      {content.meta.diagrams.map((diagram, index) => {
+                        const imageUrl =
+                          diagram.diagramImageUrl || content.meta.diagramImageUrls?.[index];
+                        if (!imageUrl) return null;
+                        return (
+                          <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
+                            {diagram.label ? (
+                              <p className="ws-diagrams__label">{diagram.label}</p>
+                            ) : null}
+                            <AuthBlobImage
+                              alt={diagram.label ? `Diagram ${diagram.label}` : 'Question diagram'}
+                              className="ws-diagram ws-diagram--image"
+                              src={imageUrl}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : content.meta.diagramImageUrls?.[0] ? (
+                    <div className="ws-diagrams">
+                      {content.meta.diagramImageUrls.map((src, index) => (
+                        <AuthBlobImage
+                          alt="Question diagram"
+                          className="ws-diagram ws-diagram--image"
+                          key={`${src}-${index}`}
+                          src={src}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
 
                   {content.options && content.options.length > 0 ? (
                     <ul className="ws-print-options">

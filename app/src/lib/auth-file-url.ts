@@ -1,3 +1,18 @@
+/** Public KB diagram account — not app file storage. Use as <img src>. */
+export const KB_DIAGRAM_BLOB_HOST = 'vedorakbdiag.blob.core.windows.net';
+
+function hostnameOf(fileUrl: string): string | null {
+  try {
+    return new URL(fileUrl).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function isKbDiagramBlobUrl(fileUrl: string): boolean {
+  return hostnameOf(fileUrl) === KB_DIAGRAM_BLOB_HOST;
+}
+
 /**
  * Map a stored file URL (`/uploads/...`, relative key, or absolute blob URL)
  * to an API path suitable for authenticated `api.get` (`files/<key>`).
@@ -15,6 +30,7 @@ export function toAuthFileApiPath(fileUrl: string | null | undefined): string | 
   }
 
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    if (isKbDiagramBlobUrl(trimmed)) return null;
     const blobKey = extractAzureBlobKey(trimmed);
     if (!blobKey) return null;
     return `files/${blobKey}`;
@@ -38,12 +54,11 @@ export function toAuthFileApiPath(fileUrl: string | null | undefined): string | 
 export function isDirectImageUrl(fileUrl: string | null | undefined): boolean {
   if (!fileUrl?.trim()) return false;
   const trimmed = fileUrl.trim();
-  return (
-    trimmed.startsWith('blob:') ||
-    trimmed.startsWith('data:') ||
-    ((trimmed.startsWith('http://') || trimmed.startsWith('https://')) &&
-      !trimmed.includes('.blob.core.windows.net'))
-  );
+  if (trimmed.startsWith('blob:') || trimmed.startsWith('data:')) return true;
+  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return false;
+  if (isKbDiagramBlobUrl(trimmed)) return true;
+  const host = hostnameOf(trimmed);
+  return Boolean(host) && !host!.includes('.blob.core.windows.net');
 }
 
 function extractAzureBlobKey(fileUrl: string): string | null {

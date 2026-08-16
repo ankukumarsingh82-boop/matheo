@@ -261,7 +261,11 @@ export default function WorksheetQuestionCard({
 
   const diagramImageUrls = content.meta.diagramImageUrls ?? [];
   const hasDiagramParts = Boolean(content.meta.diagrams && content.meta.diagrams.length > 0);
-  const hasSingleDiagramImage = Boolean(diagramImageUrls[0]);
+  const hasFigureUrl = Boolean(
+    diagramImageUrls[0] ||
+      content.meta.diagrams?.some((diagram) => Boolean(diagram.diagramImageUrl)),
+  );
+  const hasSingleDiagramImage = Boolean(diagramImageUrls[0]) && !hasDiagramParts;
 
   const applyMetaPatch = (patch: Partial<WorksheetQuestionMeta>) => {
     onChange({ meta: { ...content.meta, ...patch } });
@@ -595,7 +599,7 @@ export default function WorksheetQuestionCard({
           />
         ) : null}
 
-        {!hasDiagramParts && !hasSingleDiagramImage ? (
+        {!hasDiagramParts && !hasSingleDiagramImage && !hasFigureUrl ? (
           <div className="ws-diagram-attach">
             {renderAttachChips(undefined, false)}
             {renderPageAssetsTray()}
