@@ -2,13 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
-import type { WorksheetDraft } from '../../../lib/queries';
+import type { WorksheetDraft, WorksheetQuestion } from '../../../lib/queries';
 import { updateClassWorksheet, updateClassWorksheetQuestionMarks } from '../../../lib/queries';
 import PublishMarksModal from './PublishMarksModal';
 import { toast } from '../../Toast';
 import type { WorksheetDocument, WorksheetSection } from '../../../lib/worksheet/worksheet-document';
 import { removeQuestionFromDocument } from '../../../lib/worksheet/worksheet-document';
 import { isPersistedQuestionId } from '../../../lib/worksheet/parse-marks-input';
+import {
+  applySavedDiagramMetaToDocument,
+  metaFromQuestionPayload,
+} from '../../../lib/worksheet/diagram-slots';
 import type { WorksheetPaperPreset } from '../../../lib/worksheet/worksheet-export';
 import {
   documentToSectionMetadata,
@@ -79,7 +83,6 @@ export default function WorksheetDetailView({
     setWorksheet(initialWorksheet);
     setDoc(nextDoc);
     setDraft(nextDoc);
-    setEditingQuestionId(null);
   }, [initialWorksheet, worksheet.id]);
 
   useEffect(() => {
@@ -243,6 +246,36 @@ export default function WorksheetDetailView({
     } catch (saveError) {
       setError(apiErrorMessage(saveError));
     }
+  };
+
+  const persistDiagramMeta = (
+    questionId: string,
+    payload: { question: WorksheetQuestion; diagramImageUrls: string[] },
+  ) => {
+    const parsed = {
+      ...metaFromQuestionPayload((payload.question.metadata ?? {}) as Record<string, unknown>),
+      diagramImageUrls: payload.diagramImageUrls,
+    };
+    const applyMeta = (current: WorksheetDocument): WorksheetDocument =>
+      applySavedDiagramMetaToDocument(current, questionId, parsed);
+    setDoc(applyMeta);
+    setDraft(applyMeta);
+    setWorksheet((current) => ({
+      ...current,
+      questions: current.questions.map((item) =>
+        item.id === questionId
+          ? { ...item, metadata: payload.question.metadata ?? item.metadata }
+          : item,
+      ),
+    }));
+    onSaved?.({
+      ...worksheet,
+      questions: worksheet.questions.map((item) =>
+        item.id === questionId
+          ? { ...item, metadata: payload.question.metadata ?? item.metadata }
+          : item,
+      ),
+    });
   };
 
   const reorderQuestion = (sectionIndex: number, from: number, to: number) => {
@@ -479,6 +512,9 @@ export default function WorksheetDetailView({
               }
               onRemoveQuestion={(questionIndex) =>
                 void removeQuestion(sectionIndex, questionIndex)
+              }
+              onDiagramMetaSaved={(_questionIndex, payload) =>
+                persistDiagramMeta(payload.questionId, payload)
               }
               onReorder={(from, to) => reorderQuestion(sectionIndex, from, to)}
               onSaveEditQuestion={() => void saveEditQuestion()}

@@ -328,4 +328,64 @@ describe('mcq-body-parser', () => {
     expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
     expect(stripMcqOptionsFromPrompt(body, [])).toContain('most books borrowed?');
   });
+
+  it('splits two-column qquad so B and C are not one option', () => {
+    const body = [
+      'The pair of equations has (A) unique solution \\qquad (B) infinitely many solutions',
+      '(C) no solution \\qquad (D) two solutions',
+    ].join('\n');
+    const parsed = parseMcqBody(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.options.map((option) => option.key)).toEqual(['A', 'B', 'C', 'D']);
+    expect(parsed!.options.find((option) => option.key === 'B')?.text).toBe(
+      'infinitely many solutions',
+    );
+    expect(parsed!.options.find((option) => option.key === 'C')?.text).toBe('no solution');
+    expect(parsed!.options.find((option) => option.key === 'B')?.text).not.toMatch(/\(C\)/);
+  });
+
+  it('peels (B) then (C) then (D) from one qquad tail', () => {
+    const body = [
+      '(A) first \\qquad (B) second',
+      '(C) third',
+      '(D) fourth',
+    ].join('\n');
+    const parsed = parseMcqBody(body);
+    expect(parsed!.options).toEqual([
+      { key: 'A', text: 'first' },
+      { key: 'B', text: 'second' },
+      { key: 'C', text: 'third' },
+      { key: 'D', text: 'fourth' },
+    ]);
+  });
+
+  it('does not split triangle ABC, LCM (a, b, c), intervals, or mid-line (C)', () => {
+    const abc =
+      'The figure is triangle ABC Pick (A) acute \\qquad (B) obtuse \\qquad (C) right \\qquad (D) isosceles';
+    expect(parseMcqBody(abc)?.options).toHaveLength(4);
+    expect(parseMcqBody(abc)!.stem).toContain('triangle ABC');
+
+    const lcm =
+      'If LCM (a, b, c) = 3780, then x is (A) 1 \\qquad (B) 2 \\qquad (C) 3 \\qquad (D) 0';
+    expect(parseMcqBody(lcm)?.options).toEqual([
+      { key: 'A', text: '1' },
+      { key: 'B', text: '2' },
+      { key: 'C', text: '3' },
+      { key: 'D', text: '0' },
+    ]);
+
+    const interval =
+      'Then (A) x \\in (-\\infty, a) \\qquad (B) x \\in [-a, a] \\qquad (C) x \\in (a, \\infty) \\qquad (D) none';
+    expect(parseMcqBody(interval)?.options).toHaveLength(4);
+    expect(parseMcqBody(interval)!.options[0].text).toContain('(-\\infty, a)');
+
+    const midLine =
+      'The system has \\qquad (A) a unique solution (C) is not used here \\qquad (B) no solution \\qquad (C) infinitely many \\qquad (D) two solutions';
+    const parsed = parseMcqBody(midLine);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.options.find((option) => option.key === 'A')?.text).toContain(
+      'unique solution (C) is not used here',
+    );
+    expect(parsed!.options.map((option) => option.key)).toEqual(['A', 'B', 'C', 'D']);
+  });
 });

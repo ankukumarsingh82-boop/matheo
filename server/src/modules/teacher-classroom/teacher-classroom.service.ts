@@ -79,6 +79,12 @@ import { defaultMarksForQuestionKind } from './worksheet-marks.util';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts.util';
 import { isQuickGenerateWorksheet, suggestedMarksForPublish } from './worksheet-publish.util';
 import {
+  applyAttachQuestionDiagram,
+  applyRemoveQuestionDiagram,
+  applyUploadQuestionDiagram,
+  uniqueWorksheetDiagrams,
+} from './worksheet-diagram-meta';
+import {
   buildLearningReflection,
   resolveTopic,
   topicsMatch,
@@ -785,47 +791,19 @@ export class TeacherClassroomService {
     const stored = await this.storage.save(file.buffer, blobKey, { contentType: file.mimetype });
 
     const meta = { ...((question.metadata ?? {}) as Record<string, unknown>) };
-    const diagrams = Array.isArray(meta.diagrams)
+    const existingDiagrams = Array.isArray(meta.diagrams)
       ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
       : [];
-    let diagramImageUrls = Array.isArray(meta.diagramImageUrls)
-      ? meta.diagramImageUrls.map(String).filter(Boolean)
-      : [];
-
-    if (
-      opts.partIndex !== undefined &&
-      opts.partIndex >= 0 &&
-      opts.partIndex < diagrams.length
-    ) {
-      diagrams[opts.partIndex] = {
-        ...diagrams[opts.partIndex],
-        diagramImageUrl: stored.url,
-        ...(opts.label?.trim() ? { label: opts.label.trim() } : {}),
-      };
-      diagramImageUrls = diagrams
-        .map((diagram) =>
-          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
-        )
-        .filter(Boolean);
-    } else {
-      diagramImageUrls = [stored.url];
-      if (diagrams.length === 1) {
-        diagrams[0] = { ...diagrams[0], diagramImageUrl: stored.url };
-      } else if (diagrams.length === 0) {
-        diagrams.push({
-          label: opts.label?.trim() || null,
-          diagramText: '',
-          diagramSvg: null,
-          diagramImageUrl: stored.url,
-          diagramVerifyStatus: 'skipped',
-        });
-      }
-    }
+    const { diagrams, diagramImageUrls } = applyUploadQuestionDiagram(
+      existingDiagrams,
+      stored.url,
+      opts,
+    );
 
     meta.diagramImageUrls = diagramImageUrls;
     meta.needsDiagram = false;
     meta.diagramTextStatus = null;
-    if (diagrams.length) meta.diagrams = diagrams;
+    meta.diagrams = diagrams;
 
     const updated = await this.prisma.worksheetQuestion.update({
       where: { id: question.id },
@@ -868,7 +846,7 @@ export class TeacherClassroomService {
     const diagrams = Array.isArray(meta.diagrams)
       ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
       : [];
-    let diagramImageUrls = Array.isArray(meta.diagramImageUrls)
+    const diagramImageUrls = Array.isArray(meta.diagramImageUrls)
       ? meta.diagramImageUrls.map(String).filter(Boolean)
       : [];
 
@@ -878,38 +856,24 @@ export class TeacherClassroomService {
       (typeof asset?.caption === 'string' ? asset.caption : null) ||
       null;
 
-    if (
-      opts.partIndex !== undefined &&
-      opts.partIndex >= 0 &&
-      opts.partIndex < diagrams.length
-    ) {
-      diagrams[opts.partIndex] = {
-        ...diagrams[opts.partIndex],
+    const attached = applyAttachQuestionDiagram(diagrams, diagramImageUrls, {
+      assetId: opts.assetId,
+      imageUrl,
+      partIndex: opts.partIndex,
+      label,
+      lowConfidence: Boolean(asset?.lowConfidence),
+    });
+    if (!attached.attached) {
+      return {
+        question,
         diagramImageUrl: imageUrl,
-        assetId: opts.assetId,
-        ...(label ? { label } : {}),
+        diagramImageUrls,
       };
-      diagramImageUrls = diagrams
-        .map((diagram) =>
-          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
-        )
-        .filter(Boolean);
-    } else {
-      diagrams.push({
-        label,
-        diagramText: '',
-        diagramSvg: null,
-        diagramImageUrl: imageUrl,
-        diagramVerifyStatus: 'skipped',
-        assetId: opts.assetId,
-        lowConfidence: Boolean(asset?.lowConfidence),
-      });
-      diagramImageUrls = [...new Set([...diagramImageUrls, imageUrl])];
     }
 
-    meta.diagramImageUrls = diagramImageUrls;
+    meta.diagramImageUrls = attached.diagramImageUrls;
     meta.needsDiagram = false;
-    meta.diagrams = diagrams;
+    meta.diagrams = attached.diagrams;
     meta.diagramTextStatus = null;
 
     const updated = await this.prisma.worksheetQuestion.update({
@@ -920,7 +884,7 @@ export class TeacherClassroomService {
     return {
       question: updated,
       diagramImageUrl: imageUrl,
-      diagramImageUrls,
+      diagramImageUrls: attached.diagramImageUrls,
     };
   }
 
@@ -943,32 +907,16 @@ export class TeacherClassroomService {
     const diagrams = Array.isArray(meta.diagrams)
       ? meta.diagrams.map((raw) => ({ ...((raw ?? {}) as Record<string, unknown>) }))
       : [];
-
-    if (
-      opts.partIndex !== undefined &&
-      opts.partIndex >= 0 &&
-      opts.partIndex < diagrams.length
-    ) {
-      diagrams[opts.partIndex] = { ...diagrams[opts.partIndex], diagramImageUrl: null };
-      meta.diagrams = diagrams;
-      meta.diagramImageUrls = diagrams
-        .map((diagram) =>
-          typeof diagram.diagramImageUrl === 'string' ? diagram.diagramImageUrl : '',
-        )
-        .filter(Boolean);
-    } else {
-      meta.diagramImageUrls = [];
-      if (diagrams.length) {
-        meta.diagrams = diagrams.map((diagram) => ({ ...diagram, diagramImageUrl: null }));
-      }
-    }
+    const removed = applyRemoveQuestionDiagram(diagrams, opts);
+    meta.diagrams = removed.diagrams;
+    meta.diagramImageUrls = removed.diagramImageUrls;
 
     const updated = await this.prisma.worksheetQuestion.update({
       where: { id: question.id },
       data: { metadata: this.jsonValue(meta) },
     });
 
-    return { question: updated, diagramImageUrls: meta.diagramImageUrls ?? [] };
+    return { question: updated, diagramImageUrls: removed.diagramImageUrls };
   }
 
   async aiEditWorksheetQuestion(
@@ -1135,7 +1083,7 @@ export class TeacherClassroomService {
           const diagramsMeta: Array<Record<string, unknown>> = [];
 
           if (question.diagrams?.length) {
-            for (const [partIndex, diagram] of question.diagrams.entries()) {
+            for (const [partIndex, diagram] of uniqueWorksheetDiagrams(question.diagrams).entries()) {
               let imageUrl =
                 (diagram.diagramImageUrl && !diagram.diagramImageUrl.startsWith('asset:')
                   ? diagram.diagramImageUrl
@@ -1160,6 +1108,7 @@ export class TeacherClassroomService {
                   );
                 }
               }
+              if (imageUrl && diagramImageUrls.includes(imageUrl)) continue;
               if (imageUrl) diagramImageUrls.push(imageUrl);
               diagramsMeta.push({
                 label: diagram.label ?? null,

@@ -28,11 +28,13 @@ import {
   attachWorksheetQuestionDiagramAsset,
   removeWorksheetQuestionDiagram,
   uploadWorksheetQuestionDiagram,
+  type WorksheetQuestion,
 } from '../../../lib/queries';
 import { CORRECT_PRINT_INSTRUCTION } from '../../../lib/worksheet/correct-print';
 import AuthBlobImage from '../../AuthBlobImage';
 import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
 import { commitMarksInput, isPersistedQuestionId, parseMarksInput } from '../../../lib/worksheet/parse-marks-input';
+import { metaFromQuestionPayload } from '../../../lib/worksheet/diagram-slots';
 
 export type WorksheetPageAsset = {
   id: string;
@@ -70,57 +72,12 @@ type WorksheetQuestionCardProps = {
   onSaveEdit?: () => void;
   onCancelEdit?: () => void;
   onRemove?: () => void;
+  onDiagramMetaSaved?: (payload: {
+    questionId: string;
+    question: WorksheetQuestion;
+    diagramImageUrls: string[];
+  }) => void;
 };
-
-function metaFromQuestionPayload(meta: Record<string, unknown> | null | undefined): Partial<WorksheetQuestionMeta> {
-  const source = meta ?? {};
-  const diagrams = Array.isArray(source.diagrams)
-    ? source.diagrams
-        .map((raw) => {
-          const diagram = (raw ?? {}) as Record<string, unknown>;
-          const diagramText =
-            typeof diagram.diagramText === 'string' ? diagram.diagramText.trim() : '';
-          const diagramSvg =
-            typeof diagram.diagramSvg === 'string' && diagram.diagramSvg.trim()
-              ? diagram.diagramSvg
-              : null;
-          const diagramImageUrl =
-            typeof diagram.diagramImageUrl === 'string' && diagram.diagramImageUrl.trim()
-              ? diagram.diagramImageUrl.trim()
-              : null;
-          if (!diagramText && !diagramSvg && !diagramImageUrl) return null;
-          const status = diagram.diagramVerifyStatus;
-          const diagramVerifyStatus: 'matched' | 'failed' | 'skipped' =
-            status === 'matched' || status === 'failed' || status === 'skipped'
-              ? status
-              : 'skipped';
-          return {
-            label:
-              typeof diagram.label === 'string' && diagram.label.trim()
-                ? diagram.label.trim()
-                : null,
-            diagramText: diagramText || undefined,
-            diagramSvg,
-            diagramImageUrl,
-            diagramVerifyStatus,
-            assetId:
-              typeof diagram.assetId === 'string' && diagram.assetId.trim()
-                ? diagram.assetId.trim()
-                : null,
-            lowConfidence: Boolean(diagram.lowConfidence),
-          };
-        })
-        .filter((diagram): diagram is NonNullable<typeof diagram> => diagram != null)
-    : undefined;
-
-  return {
-    needsDiagram: Boolean(source.needsDiagram),
-    diagramImageUrls: Array.isArray(source.diagramImageUrls)
-      ? source.diagramImageUrls.map(String).map((url) => url.trim()).filter(Boolean)
-      : [],
-    diagrams,
-  };
-}
 
 export default function WorksheetQuestionCard({
   classId,
@@ -144,6 +101,7 @@ export default function WorksheetQuestionCard({
   onSaveEdit,
   onCancelEdit,
   onRemove,
+  onDiagramMetaSaved,
 }: WorksheetQuestionCardProps) {
   const content = displayQuestionContent(item);
   const [aiOpen, setAiOpen] = useState(false);
@@ -267,6 +225,22 @@ export default function WorksheetQuestionCard({
     onChange({ meta: { ...content.meta, ...patch } });
   };
 
+  const commitDiagramResult = (question: WorksheetQuestion, urls: string[]) => {
+    if (onDiagramMetaSaved) {
+      onDiagramMetaSaved({
+        questionId: item.id,
+        question,
+        diagramImageUrls: urls,
+      });
+      return;
+    }
+    const questionMeta = (question.metadata ?? {}) as Record<string, unknown>;
+    applyMetaPatch({
+      ...metaFromQuestionPayload(questionMeta),
+      diagramImageUrls: urls,
+    });
+  };
+
   const uploadDiagram = async (file: File, partIndex?: number) => {
     setDiagramBusy(true);
     setDiagramError(null);
@@ -274,11 +248,7 @@ export default function WorksheetQuestionCard({
       const result = await uploadWorksheetQuestionDiagram(classId, worksheetId, item.id, file, {
         partIndex,
       });
-      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
-      applyMetaPatch({
-        ...metaFromQuestionPayload(questionMeta),
-        diagramImageUrls: result.diagramImageUrls,
-      });
+      commitDiagramResult(result.question, result.diagramImageUrls);
     } catch (error) {
       setDiagramError(error instanceof Error ? error.message : 'Could not upload diagram.');
     } finally {
@@ -294,11 +264,7 @@ export default function WorksheetQuestionCard({
       const result = await removeWorksheetQuestionDiagram(classId, worksheetId, item.id, {
         partIndex,
       });
-      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
-      applyMetaPatch({
-        ...metaFromQuestionPayload(questionMeta),
-        diagramImageUrls: result.diagramImageUrls,
-      });
+      commitDiagramResult(result.question, result.diagramImageUrls);
     } catch (error) {
       setDiagramError(error instanceof Error ? error.message : 'Could not remove diagram.');
     } finally {
@@ -314,11 +280,7 @@ export default function WorksheetQuestionCard({
         assetId,
         partIndex,
       });
-      const questionMeta = (result.question.metadata ?? {}) as Record<string, unknown>;
-      applyMetaPatch({
-        ...metaFromQuestionPayload(questionMeta),
-        diagramImageUrls: result.diagramImageUrls,
-      });
+      commitDiagramResult(result.question, result.diagramImageUrls);
       setTrayOpen(false);
     } catch (error) {
       setDiagramError(error instanceof Error ? error.message : 'Could not attach figure.');
@@ -542,7 +504,7 @@ export default function WorksheetQuestionCard({
         {content.meta.diagrams && content.meta.diagrams.length > 0 ? (
           <div className="ws-diagrams">
             {content.meta.diagrams.map((diagram, index) => {
-              const imageUrl = diagram.diagramImageUrl || diagramImageUrls[index];
+              const imageUrl = diagram.diagramImageUrl;
               return (
                 <div className="ws-diagrams__item" key={`${diagram.label ?? 'd'}-${index}`}>
                   {diagram.label ? (

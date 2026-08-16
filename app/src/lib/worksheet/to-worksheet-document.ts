@@ -252,6 +252,11 @@ function questionToSnapshot(
                 diagramSvg,
                 diagramImageUrl,
                 diagramVerifyStatus,
+                assetId:
+                  typeof diagram.assetId === 'string' && diagram.assetId.trim()
+                    ? diagram.assetId.trim()
+                    : null,
+                lowConfidence: Boolean(diagram.lowConfidence),
               };
             })
             .filter((diagram): diagram is NonNullable<typeof diagram> => diagram != null)
