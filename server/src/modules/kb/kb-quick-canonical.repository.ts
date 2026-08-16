@@ -78,12 +78,14 @@ export class KbQuickCanonicalRepository {
       canonical_chapter_id: string;
       document_id: string;
       source_chapter_number: number;
+      sort_order: number;
     }>(
       `
       SELECT
         m.canonical_chapter_id,
         m.document_id::text AS document_id,
-        m.source_chapter_number
+        m.source_chapter_number,
+        m.sort_order
       FROM quick_chapter_source_mappings m
       WHERE m.canonical_chapter_id = ANY($1::text[])
       ORDER BY m.canonical_chapter_id, m.sort_order, m.document_id, m.source_chapter_number
@@ -95,6 +97,7 @@ export class KbQuickCanonicalRepository {
       canonicalChapterId: row.canonical_chapter_id,
       documentId: row.document_id,
       chapterNumber: row.source_chapter_number,
+      sortOrder: row.sort_order,
     }));
   }
 

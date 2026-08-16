@@ -390,6 +390,12 @@ export default function WorksheetDetailView({
 
       {error ? <div className="stitch-inline-note stitch-inline-note--warning">{error}</div> : null}
 
+      {metadata.dumpAllNewIngest ? (
+        <div className="stitch-inline-note">
+          QA dump — all Worksheet Simple Mode questions. Local only.
+        </div>
+      ) : null}
+
       {isUpload && questionPaperOcr?.text ? (
         <details className="stitch-inline-note">
           <summary>View extracted OCR source text</summary>

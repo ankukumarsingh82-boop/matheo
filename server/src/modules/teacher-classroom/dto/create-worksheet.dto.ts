@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsIn,
@@ -12,7 +13,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { GradeLevel, WorksheetDraftStatus, WorksheetQuestionKind, WorksheetSourceKind } from '@prisma/client';
 
 export class WorksheetQuestionInputDto {
@@ -307,4 +308,10 @@ export class QuickGenerateWorksheetDto {
   @IsString()
   @MaxLength(160)
   bookTitle?: string;
+
+  /** Local QA only: dump every Worksheet Simple Mode question. Ignored/rejected in production. */
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => value === true || value === 'true')
+  dumpAllNewIngest?: boolean;
 }

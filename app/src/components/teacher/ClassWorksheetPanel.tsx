@@ -37,6 +37,7 @@ import {
 import WorksheetDetailView from './worksheet/WorksheetDetailView';
 import WorksheetLibraryPanel from './worksheet/WorksheetLibraryPanel';
 import { buildQuickWorksheetTitle } from '../../lib/worksheet/worksheet-title';
+import { isLocalQuestionDumpEnabled } from '../../lib/worksheet/local-dump';
 import SectionsStep from './worksheet/SectionsStep';
 import TopicsStep, { type QuickTopicsState } from './worksheet/TopicsStep';
 import WorksheetWizardShell from './worksheet/WorksheetWizardShell';
@@ -330,6 +331,7 @@ export default function ClassWorksheetPanel({
       difficulty: base?.difficulty ?? initialQuick?.difficulty ?? 'medium',
       chapterSelections: legacySelections ?? [],
       bookTitle: base?.bookTitle ?? '',
+      dumpAllNewIngest: Boolean(base?.dumpAllNewIngest) && isLocalQuestionDumpEnabled(),
     };
   });
   const [quickSections, setQuickSections] = useState<QuickWorksheetSection[]>(
@@ -717,6 +719,9 @@ export default function ClassWorksheetPanel({
       sections: quickSections,
       bookTitle: quickTopics.bookTitle,
       title: buildQuickWorksheetTitle(quickTopics.chapterSelections),
+      ...(quickTopics.dumpAllNewIngest && isLocalQuestionDumpEnabled()
+        ? { dumpAllNewIngest: true }
+        : {}),
     }),
     onSuccess: async (worksheet) => {
       setQuickGenerateError(null);
@@ -1204,11 +1209,16 @@ export default function ClassWorksheetPanel({
           subject={quickTopics.subject}
         >
           <SectionsStep
+            classId={classId}
+            classLevel={quickTopics.classLevel}
+            dumpAllNewIngest={Boolean(quickTopics.dumpAllNewIngest) && isLocalQuestionDumpEnabled()}
             error={quickGenerateError}
             generating={quickGenerate.isPending}
             onGenerate={() => quickGenerate.mutate()}
             onSectionsChange={setQuickSections}
             sections={quickSections}
+            subject={quickTopics.subject}
+            chapterSelections={quickTopics.chapterSelections}
           />
         </WorksheetWizardShell>
       ) : null}

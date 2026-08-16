@@ -831,6 +831,26 @@ export const fetchKbChapters = (
   params: { classLevel: string; subject: string } | { documentId: string },
 ) => get<KbChapter[]>(`/teacher/classes/${classId}/kb/chapters`, params);
 
+export type NewIngestTypeCountsResponse = {
+  available: boolean;
+  mcq: number;
+  short: number;
+  long: number;
+  caseStudy: number;
+  total: number;
+};
+
+export const fetchNewIngestTypeCounts = (
+  classId: string,
+  params: {
+    classLevel: string;
+    subject: string;
+    canonicalChapterIds?: string;
+    documentId?: string;
+    chapterNumber?: number;
+  },
+) => get<NewIngestTypeCountsResponse>(`/teacher/classes/${classId}/kb/new-ingest-type-counts`, params);
+
 export const quickGenerateWorksheet = (classId: string, body: {
   documentId?: string;
   classLevel: string;
@@ -853,6 +873,7 @@ export const quickGenerateWorksheet = (classId: string, body: {
   }>;
   title?: string;
   bookTitle?: string;
+  dumpAllNewIngest?: boolean;
 }) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/quick-generate`, body);
 
 export type WorksheetAiEditResponse = {

@@ -16,7 +16,12 @@ export type QuickWorksheetRequest = {
   subject: string;
   classSection?: string;
   chapterNumbers: number[];
-  chapterSelections: Array<{ documentId: string; chapterNumber: number }>;
+  chapterSelections: Array<{
+    documentId: string;
+    chapterNumber: number;
+    canonicalChapterId?: string;
+    sortOrder?: number;
+  }>;
   difficulty: QuickDifficulty;
   sections: WorksheetSectionSpec[];
   bookTitle?: string;
@@ -30,6 +35,8 @@ export type PlannerSlot = {
   marksPerQuestion: number;
   documentId: string;
   chapterNumber: number;
+  canonicalChapterId?: string;
+  sortOrder?: number;
   concept: string;
   targetDifficulty: string;
   slotIndex: number;
@@ -86,8 +93,8 @@ export type PlannerContext = {
   /** Soft anti-repeat (recent) — ranking penalty only. */
   recentUsageIds: Set<string>;
   /**
-   * Hard anti-repeat per primary KB type while teacher has used <80% of that type's pool.
-   * Keyed by primary KB type from mapSectionTypeToKbType.
+   * Hard anti-repeat per chapter pool + primary KB type while the class has used
+   * <80% of that pool. Keyed by `${chapterPoolKey}::${kbType}`.
    */
-  hardExcludeByKbType: Map<string, Set<string>>;
+  hardExcludeByChapterAndKbType: Map<string, Set<string>>;
 };

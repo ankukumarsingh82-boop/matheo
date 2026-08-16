@@ -1,11 +1,19 @@
 import { Injectable } from '@nestjs/common';
+import { kbFiguresToWorksheetMeta } from '../../kb/kb-figures';
 import { KbQuestionRepository } from '../../kb/kb-question.repository';
 import { allocateChaptersToSlots } from './chapter-allocator';
 import {
+  chapterPoolKey,
+  groupSelectionsByPool,
+  hardExcludePoolKey,
+  primarySelections,
+} from './chapter-pool';
+import {
   difficultyBandsForProfile,
+  difficultyConstraintForSection,
   kbQuestionTypesForSection,
   mapSectionTypeToKbType,
-  marksFilterForSectionType,
+  matchesDifficultyConstraint,
   pickTargetDifficulty,
   rankCandidates,
 } from './candidate-ranker';
@@ -21,8 +29,9 @@ import type {
   QuickWorksheetQuestion,
   QuickWorksheetRequest,
 } from './types';
-import { buildHardExcludeByKbType } from './usage-policy';
+import { buildHardExcludeByChapterAndKbType } from './usage-policy';
 import { validateQuickWorksheet } from './validator';
+import { buildDumpAllWorksheet } from './dump-all-new-ingest';
 
 @Injectable()
 export class QuickWorksheetPlanner {
@@ -31,24 +40,25 @@ export class QuickWorksheetPlanner {
   async planQuickWorksheet(
     request: QuickWorksheetRequest,
     recentUsageIds: string[] = [],
-    /** Lifetime distinct question IDs used by this teacher (for 80% hard rule). */
-    teacherLifetimeUsedIds: string[] = [],
+    /** Distinct question IDs published to this class (for 80% hard rule). */
+    classUsedIds: string[] = [],
   ): Promise<QuickGeneratedWorksheet> {
-    const poolIdsByKbType = new Map<string, string[]>();
+    const pools = groupSelectionsByPool(request.chapterSelections);
+    const poolIdsByChapterAndKbType = new Map<string, string[]>();
     for (const section of request.sections) {
       const kbType = mapSectionTypeToKbType(section.questionType);
-      if (poolIdsByKbType.has(kbType)) continue;
       const aliases = kbQuestionTypesForSection(section.questionType);
-      const poolIds = await this.kbRepo.fetchQuestionIdsForSelections(
-        request.chapterSelections,
-        aliases,
-      );
-      poolIdsByKbType.set(kbType, poolIds);
+      for (const [poolKey, selections] of pools) {
+        const key = hardExcludePoolKey(poolKey, kbType);
+        if (poolIdsByChapterAndKbType.has(key)) continue;
+        const poolIds = await this.kbRepo.fetchQuestionIdsForSelections(selections, aliases);
+        poolIdsByChapterAndKbType.set(key, poolIds);
+      }
     }
 
-    const hardExcludeByKbType = buildHardExcludeByKbType({
-      poolIdsByKbType,
-      teacherUsedIds: teacherLifetimeUsedIds,
+    const hardExcludeByChapterAndKbType = buildHardExcludeByChapterAndKbType({
+      poolIdsByChapterAndKbType,
+      usedIds: classUsedIds,
     });
 
     const context: PlannerContext = {
@@ -56,15 +66,27 @@ export class QuickWorksheetPlanner {
       usedQuestionIds: new Set(),
       usedDuplicateClusters: new Set(),
       reasoningGraphCounts: new Map(),
-      recentUsageIds: new Set(recentUsageIds),
-      hardExcludeByKbType,
+      recentUsageIds: new Set([...recentUsageIds, ...classUsedIds]),
+      hardExcludeByChapterAndKbType,
     };
 
     const baseSlots = expandSectionsToSlots(request);
-    const allStats = await this.kbRepo.fetchChapterQuestionStatsForSelections(
-      request.chapterSelections,
+    const [allStats, remainingStats] = await Promise.all([
+      this.kbRepo.fetchChapterQuestionStatsForSelections(request.chapterSelections),
+      classUsedIds.length
+        ? this.kbRepo.fetchChapterQuestionStatsForSelections(
+            request.chapterSelections,
+            undefined,
+            classUsedIds,
+          )
+        : Promise.resolve(null),
+    ]);
+    const unusedStats = remainingStats ?? allStats;
+    const chapterSlots = allocateChaptersToSlots(
+      baseSlots,
+      primarySelections(request.chapterSelections),
+      allStats,
     );
-    const chapterSlots = allocateChaptersToSlots(baseSlots, request.chapterSelections, allStats);
 
     const sections: QuickGeneratedSection[] = [];
     const coverage = new Map<string, { planned: number; actual: number }>();
@@ -72,22 +94,14 @@ export class QuickWorksheetPlanner {
     for (const section of request.sections) {
       const sectionSlots = chapterSlots.filter((slot) => slot.sectionId === section.id);
       const kbTypes = kbQuestionTypesForSection(section.questionType);
-      const blueprints = await Promise.all(
-        [...new Set(sectionSlots.map((slot) => `${slot.documentId}:${slot.chapterNumber}`))].map(
-          (key) => {
-            const [documentId, chapterNumber] = key.split(':');
-            return this.kbRepo.fetchConceptBlueprint(documentId, Number(chapterNumber));
-          },
-        ),
-      );
       const conceptSlots = allocateConceptsToSlots(
         sectionSlots.map((slot, index) => ({
           ...slot,
           targetDifficulty: pickTargetDifficulty(request.difficulty, index),
         })),
-        allStats,
-        blueprints.flat(),
+        unusedStats,
         kbTypes,
+        allStats,
       );
 
       const sectionQuestions: QuickWorksheetQuestion[] = [];
@@ -184,6 +198,11 @@ export class QuickWorksheetPlanner {
     };
   }
 
+  async dumpAllNewIngestWorksheet(request: QuickWorksheetRequest): Promise<QuickGeneratedWorksheet> {
+    const rows = await this.kbRepo.fetchDumpQuestionsForSelections(request.chapterSelections);
+    return buildDumpAllWorksheet(rows, request);
+  }
+
   private async fillSlot(
     slot: PlannerSlot,
     context: PlannerContext,
@@ -192,54 +211,92 @@ export class QuickWorksheetPlanner {
   ): Promise<QuickWorksheetQuestion | null> {
     const kbTypes = kbQuestionTypesForSection(slot.sectionQuestionType);
     const kbType = kbTypes[0];
-    const marksFilter = marksFilterForSectionType(slot.sectionQuestionType);
+    const difficultyConstraint = difficultyConstraintForSection(slot.sectionQuestionType);
     const bands = difficultyBandsForProfile(request.difficulty);
-    const hardExclude = context.hardExcludeByKbType.get(kbType) ?? new Set<string>();
+    const poolKey = chapterPoolKey(slot);
+    const hardExclude =
+      context.hardExcludeByChapterAndKbType.get(hardExcludePoolKey(poolKey, kbType)) ?? new Set<string>();
     const excludeIds = [...new Set([...context.usedQuestionIds, ...hardExclude])];
+    const sourceGroups = sourceGroupsForSlot(slot, request);
 
-    const candidates = await this.kbRepo.fetchCandidatesForSlot({
-      ...(relaxed
-        ? { chapterSelections: request.chapterSelections }
-        : {
-            documentId: slot.documentId,
-            chapterNumbers: [slot.chapterNumber],
-          }),
-      concept: relaxed ? undefined : slot.concept || undefined,
-      questionType: kbType,
-      questionTypes: kbTypes,
-      difficultyBands: bands,
-      ...marksFilter,
-      excludeIds,
-      limit: 50,
-    });
+    for (const group of sourceGroups) {
+      const candidates = await this.kbRepo.fetchCandidatesForSlot({
+        chapterSelections: group,
+        concept: relaxed ? undefined : slot.concept || undefined,
+        questionType: kbType,
+        questionTypes: kbTypes,
+        difficultyBands: bands,
+        requiredDifficulties: difficultyConstraint?.include,
+        allowNullDifficulty: difficultyConstraint?.allowNull,
+        excludeIds,
+        limit: 80,
+      });
+      const eligible = candidates.filter((candidate) =>
+        matchesDifficultyConstraint(candidate.difficulty, difficultyConstraint),
+      );
+      const ranked = rankCandidates(eligible, slot.targetDifficulty, context.recentUsageIds);
+      const selected = ranked.find((candidate) => canUseCandidate(candidate, context));
+      if (!selected) continue;
 
-    const ranked = rankCandidates(candidates, slot.targetDifficulty, context.recentUsageIds);
-    const selected = ranked.find((candidate) => canUseCandidate(candidate, context));
-    if (!selected) return null;
-
-    markCandidateUsed(selected, context);
-    return {
-      kbQuestionId: selected.id,
-      position: slot.slotIndex,
-      sectionId: slot.sectionId,
-      sectionLabel: slot.sectionLabel,
-      questionType: slot.sectionQuestionType,
-      marks: slot.marksPerQuestion,
-      prompt: selected.body,
-      answer: selected.answer,
-      options: selected.options,
-      subQuestions: selected.subQuestions,
-      primaryConcept: selected.primaryConcept,
-      bloomLevel: selected.bloomLevel,
-      difficulty: selected.difficulty,
-      chapterNumber: selected.chapterNumber,
-      metadata: {
+      markCandidateUsed(selected, context);
+      return {
         kbQuestionId: selected.id,
-        documentId: selected.documentId,
-        concepts: selected.concepts,
-        expectedTimeSec: selected.expectedTimeSec,
-        qualityScore: selected.qualityScore,
-      },
-    };
+        position: slot.slotIndex,
+        sectionId: slot.sectionId,
+        sectionLabel: slot.sectionLabel,
+        questionType: slot.sectionQuestionType,
+        marks: slot.marksPerQuestion,
+        prompt: selected.body,
+        answer: selected.answer,
+        options: selected.options,
+        subQuestions: selected.subQuestions,
+        primaryConcept: selected.primaryConcept,
+        bloomLevel: selected.bloomLevel,
+        difficulty: selected.difficulty,
+        chapterNumber: selected.chapterNumber,
+        metadata: {
+          documentId: selected.documentId,
+          reasoningGraph: selected.reasoningGraph,
+          ...kbFiguresToWorksheetMeta(selected),
+        },
+      };
+    }
+
+    return null;
   }
+}
+
+function sourceGroupsForSlot(
+  slot: PlannerSlot,
+  request: QuickWorksheetRequest,
+): Array<Array<{ documentId: string; chapterNumber: number; canonicalChapterId?: string; sortOrder?: number }>> {
+  const sameChapter = slot.canonicalChapterId
+    ? request.chapterSelections.filter(
+        (selection) => selection.canonicalChapterId === slot.canonicalChapterId,
+      )
+    : request.chapterSelections.filter(
+        (selection) =>
+          selection.documentId === slot.documentId && selection.chapterNumber === slot.chapterNumber,
+      );
+  const pool = sameChapter.length
+    ? sameChapter
+    : [
+        {
+          documentId: slot.documentId,
+          chapterNumber: slot.chapterNumber,
+          canonicalChapterId: slot.canonicalChapterId,
+          sortOrder: slot.sortOrder,
+        },
+      ];
+
+  const grouped = new Map<number, typeof pool>();
+  for (const selection of pool) {
+    const order = selection.sortOrder ?? 0;
+    const list = grouped.get(order) ?? [];
+    list.push(selection);
+    grouped.set(order, list);
+  }
+  return [...grouped.keys()]
+    .sort((a, b) => a - b)
+    .map((order) => grouped.get(order) ?? []);
 }

@@ -44,29 +44,45 @@ export function kbQuestionTypesForSection(sectionType: string): string[] {
     case 'long':
       return ['long_answer'];
     case 'case_study':
-      // Accept common KB aliases so case-based items are not dropped by exact tag mismatch.
       return ['case_study', 'case_based', 'source_based', 'passage'];
     default:
       return ['short_answer'];
   }
 }
 
-export function marksFilterForSectionType(sectionType: string): {
+/** Difficulty split agreed for Very Short vs Short. Other sections do not hard-filter difficulty. */
+export function difficultyConstraintForSection(sectionType: string): {
+  include: string[];
+  allowNull: boolean;
+} | null {
+  switch (sectionType) {
+    case 'very_short':
+      return { include: ['EASY'], allowNull: false };
+    case 'short':
+      return { include: ['MEDIUM', 'HARD'], allowNull: true };
+    default:
+      return null;
+  }
+}
+
+export function matchesDifficultyConstraint(
+  difficulty: string | null | undefined,
+  constraint: { include: string[]; allowNull: boolean } | null,
+): boolean {
+  if (!constraint) return true;
+  const band = difficulty?.trim().toUpperCase();
+  if (!band) return constraint.allowNull;
+  return constraint.include.includes(band);
+}
+
+/** Marks/time are ranking-only for Quick Generate; do not drop rows that have NULL marks. */
+export function marksFilterForSectionType(_sectionType: string): {
   marksMin?: number;
   marksMax?: number;
   maxTimeSec?: number;
   minTimeSec?: number;
 } {
-  switch (sectionType) {
-    case 'very_short':
-      return { marksMax: 1, maxTimeSec: 120 };
-    case 'short':
-      return { marksMin: 2, marksMax: 3 };
-    case 'long':
-      return { marksMin: 4 };
-    default:
-      return {};
-  }
+  return {};
 }
 
 export function rankCandidates(

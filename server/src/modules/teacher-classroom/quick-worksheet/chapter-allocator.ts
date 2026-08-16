@@ -4,6 +4,8 @@ import type { PlannerSlot } from './types';
 type ChapterSelection = {
   documentId: string;
   chapterNumber: number;
+  canonicalChapterId?: string;
+  sortOrder?: number;
 };
 
 function selectionKey(selection: ChapterSelection) {
@@ -57,6 +59,8 @@ export function allocateChaptersToSlots(
       ...slot,
       documentId: selection.documentId,
       chapterNumber: selection.chapterNumber,
+      canonicalChapterId: selection.canonicalChapterId,
+      sortOrder: selection.sortOrder,
     };
   });
 }

@@ -16,12 +16,14 @@ export function validateQuickWorksheet(
   for (const section of request.sections) {
     const actual = result.sections.find((item) => item.id === section.id);
     if (!actual) {
-      warnings.push(`Section ${section.label} missing from output.`);
+      warnings.push(
+        `${section.label.startsWith('Section ') ? section.label : `Section ${section.label}`} missing from output.`,
+      );
       continue;
     }
     if (actual.questions.length < section.questionCount) {
       warnings.push(
-        `Section ${section.label}: only ${actual.questions.length}/${section.questionCount} questions filled.`,
+        `${section.label}: only ${actual.questions.length}/${section.questionCount} questions filled.`,
       );
     }
   }

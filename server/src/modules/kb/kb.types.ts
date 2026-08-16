@@ -32,6 +32,8 @@ export type KbChapterSelection = {
   documentId: string;
   chapterNumber: number;
   canonicalChapterId?: string;
+  /** 0 = preferred source (new ingest). Higher = fallback books. */
+  sortOrder?: number;
 };
 
 export type KbChapterQuestionStat = {
@@ -66,6 +68,10 @@ export type KbQuestionRow = {
   subQuestions: unknown;
   concepts: string[];
   confidence: number | null;
+  imageUrl?: string | null;
+  imageRequired?: boolean | null;
+  diagrams?: unknown;
+  diagramDescription?: string | null;
 };
 
 
@@ -79,6 +85,9 @@ export type KbSlotQuery = {
   /** When set, matches any of these KB question_type values. */
   questionTypes?: string[];
   difficultyBands: string[];
+  /** When set, only these difficulty values (plus NULL if allowNullDifficulty). */
+  requiredDifficulties?: string[];
+  allowNullDifficulty?: boolean;
   marksMin?: number;
   marksMax?: number;
   maxTimeSec?: number;

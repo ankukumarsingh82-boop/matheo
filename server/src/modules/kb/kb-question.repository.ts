@@ -159,6 +159,7 @@ export class KbQuestionRepository {
   async fetchChapterQuestionStatsForSelections(
     selections: Array<{ documentId: string; chapterNumber: number }>,
     questionType?: string,
+    excludeIds: string[] = [],
   ): Promise<KbChapterQuestionStat[]> {
     this.assertEnabled();
     if (!selections.length) return [];
@@ -170,6 +171,11 @@ export class KbQuestionRepository {
     if (questionType) {
       params.push(questionType);
       typeFilter = `AND q.question_type = $${params.length}`;
+    }
+    let excludeFilter = '';
+    if (excludeIds.length) {
+      params.push(excludeIds);
+      excludeFilter = `AND NOT (q.id::text = ANY($${params.length}::text[]))`;
     }
     const rows = await this.kbDb.query<{
       document_id: string;
@@ -192,6 +198,7 @@ export class KbQuestionRepository {
       )
         AND ${ACTIVE_QUESTION_FILTER}
         ${typeFilter}
+        ${excludeFilter}
       GROUP BY q.document_id, q.chapter_number, ${conceptSql}, q.question_type
       ORDER BY q.chapter_number, count DESC
       `,
@@ -232,7 +239,7 @@ export class KbQuestionRepository {
 
   /**
    * Active question IDs in the selected chapters for the given KB question type(s).
-   * Used for per-teacher 80% anti-repeat pools.
+   * Used for per-class, per-chapter 80% anti-repeat pools.
    */
   async fetchQuestionIdsForSelections(
     selections: Array<{ documentId: string; chapterNumber: number }>,
@@ -250,10 +257,10 @@ export class KbQuestionRepository {
         SELECT document_id::uuid, chapter_number
         FROM unnest($1::text[], $2::int[]) AS pairs(document_id, chapter_number)
       )
-        AND q.question_type = ANY($3::text[])
+        AND LOWER(q.question_type) = ANY($3::text[])
         AND ${ACTIVE_QUESTION_FILTER}
       `,
-      [documentIds, chapterNumbers, questionTypes],
+      [documentIds, chapterNumbers, questionTypes.map((type) => type.toLowerCase())],
     );
     return rows.map((row) => row.id);
   }
@@ -307,13 +314,22 @@ export class KbQuestionRepository {
     }
 
     filters.push(
-      `q.question_type = ANY(${addParam(
-        query.questionTypes?.length ? query.questionTypes : [query.questionType],
+      `LOWER(q.question_type) = ANY(${addParam(
+        (query.questionTypes?.length ? query.questionTypes : [query.questionType]).map((type) =>
+          type.toLowerCase(),
+        ),
       )}::text[])`,
     );
-    filters.push(
-      `(q.difficulty IS NULL OR UPPER(q.difficulty) = ANY(${addParam(query.difficultyBands)}::text[]))`,
-    );
+    if (query.requiredDifficulties?.length) {
+      const difficultyParam = addParam(query.requiredDifficulties.map((band) => band.toUpperCase()));
+      if (query.allowNullDifficulty) {
+        filters.push(
+          `(q.difficulty IS NULL OR UPPER(q.difficulty) = ANY(${difficultyParam}::text[]))`,
+        );
+      } else {
+        filters.push(`UPPER(q.difficulty) = ANY(${difficultyParam}::text[])`);
+      }
+    }
     filters.push(`NOT (q.id::text = ANY(${addParam(query.excludeIds)}::text[]))`);
     filters.push(ACTIVE_QUESTION_FILTER);
 
@@ -332,7 +348,9 @@ export class KbQuestionRepository {
     if (query.minTimeSec !== undefined) {
       filters.push(`(q.expected_time_sec IS NULL OR q.expected_time_sec >= ${addParam(query.minTimeSec)})`);
     }
-    const effectiveTypes = query.questionTypes?.length ? query.questionTypes : [query.questionType];
+    const effectiveTypes = (query.questionTypes?.length ? query.questionTypes : [query.questionType]).map(
+      (type) => type.toLowerCase(),
+    );
     if (effectiveTypes.includes('mcq')) {
       filters.push(`(q.options IS NOT NULL AND q.options::text NOT IN ('null', '[]', '{}'))`);
     }
@@ -359,7 +377,8 @@ export class KbQuestionRepository {
         q.options,
         q.sub_questions,
         q.concepts,
-        q.confidence::float8 AS confidence
+        q.confidence::float8 AS confidence,
+        ${this.figureSelectSql(questionColumns)}
       FROM questions q
       WHERE ${filters.join(' AND ')}
       ORDER BY ${qualitySql} DESC NULLS LAST, q.confidence DESC NULLS LAST, RANDOM()
@@ -370,6 +389,74 @@ export class KbQuestionRepository {
 
     return rows.map((row) => this.mapQuestionRow(row));
   }
+
+  async filterWorksheetSimpleSelections(
+    selections: Array<{ documentId: string; chapterNumber: number; canonicalChapterId?: string; sortOrder?: number }>,
+  ): Promise<Array<{ documentId: string; chapterNumber: number; canonicalChapterId?: string; sortOrder?: number }>> {
+    this.assertEnabled();
+    if (!selections.length) return [];
+    const documentIds = [...new Set(selections.map((item) => item.documentId))];
+    const rows = await this.kbDb.query<{ id: string }>(
+      `
+      SELECT d.id::text AS id
+      FROM documents d
+      WHERE d.id = ANY($1::uuid[])
+        AND LOWER(COALESCE(d.source_metadata->>'ingest_mode', '')) = 'worksheet_simple'
+      `,
+      [documentIds],
+    );
+    const allowed = new Set(rows.map((row) => row.id));
+    return selections.filter((selection) => allowed.has(selection.documentId));
+  }
+
+  async fetchDumpQuestionsForSelections(
+    selections: Array<{ documentId: string; chapterNumber: number }>,
+  ): Promise<KbQuestionRow[]> {
+    this.assertEnabled();
+    if (!selections.length) return [];
+    const conceptSql = await this.conceptSql();
+    const qualitySql = await this.qualityScoreSql();
+    const bodySql = await this.bodySql();
+    const questionColumns = await this.questionColumns();
+    const documentIds = selections.map((item) => item.documentId);
+    const chapterNumbers = selections.map((item) => item.chapterNumber);
+    const rows = await this.kbDb.query<Record<string, unknown>>(
+      `
+      SELECT
+        q.id::text AS id,
+        q.document_id,
+        q.chapter_number,
+        q.question_type,
+        q.difficulty,
+        q.bloom_level,
+        ${conceptSql} AS primary_concept,
+        ${questionColumns.has('reasoning_graph') ? 'q.reasoning_graph' : 'NULL::text'} AS reasoning_graph,
+        ${questionColumns.has('duplicate_cluster') ? 'q.duplicate_cluster' : 'NULL::integer'} AS duplicate_cluster,
+        ${qualitySql} AS quality_score,
+        q.marks::float8 AS marks,
+        q.expected_time_sec,
+        ${bodySql} AS body,
+        q.answer,
+        q.options,
+        q.sub_questions,
+        q.concepts,
+        q.confidence::float8 AS confidence,
+        ${this.figureSelectSql(questionColumns)}
+      FROM questions q
+      JOIN documents d ON d.id = q.document_id
+      WHERE (q.document_id, q.chapter_number) IN (
+        SELECT document_id::uuid, chapter_number
+        FROM unnest($1::text[], $2::int[]) AS pairs(document_id, chapter_number)
+      )
+        AND LOWER(COALESCE(d.source_metadata->>'ingest_mode', '')) = 'worksheet_simple'
+        AND ${ACTIVE_QUESTION_FILTER}
+      ORDER BY q.created_at ASC NULLS LAST, q.id ASC
+      `,
+      [documentIds, chapterNumbers],
+    );
+    return rows.map((row) => this.mapQuestionRow(row));
+  }
+
 
   private mapChapterRow(row: {
     document_id: string;
@@ -446,6 +533,15 @@ export class KbQuestionRepository {
     return 'NULL::float8';
   }
 
+  private figureSelectSql(columns: Set<string>): string {
+    return [
+      columns.has('image_url') ? 'q.image_url' : 'NULL::text AS image_url',
+      columns.has('image_required') ? 'q.image_required' : 'NULL::boolean AS image_required',
+      columns.has('diagrams') ? 'q.diagrams' : 'NULL::jsonb AS diagrams',
+      columns.has('diagram_description') ? 'q.diagram_description' : 'NULL::text AS diagram_description',
+    ].join(',\n        ');
+  }
+
   private async bodySql(): Promise<string> {
     const columns = await this.questionColumns();
     const parts: string[] = [];
@@ -476,6 +572,10 @@ export class KbQuestionRepository {
       subQuestions: row.sub_questions,
       concepts: this.parseConcepts(row.concepts),
       confidence: row.confidence != null ? Number(row.confidence) : null,
+      imageUrl: row.image_url ? String(row.image_url) : null,
+      imageRequired: row.image_required == null ? null : Boolean(row.image_required),
+      diagrams: row.diagrams ?? null,
+      diagramDescription: row.diagram_description ? String(row.diagram_description) : null,
     };
   }
 

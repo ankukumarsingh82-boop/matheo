@@ -11,6 +11,10 @@ type SectionMeta = {
   sectionPoints: number;
 };
 
+const IMAGE_FETCH_MS = 8000;
+const IMAGE_MAX_WIDTH = 480;
+const IMAGE_MAX_HEIGHT = 220;
+
 @Injectable()
 export class WorksheetPdfService {
   async buildWorksheetPdf(
@@ -49,7 +53,11 @@ export class WorksheetPdfService {
     doc.moveDown(1);
     doc.fillColor('#000');
 
-    const renderQuestion = (question: WorksheetQuestion, index: number, sectionType?: string) => {
+    const renderQuestion = async (
+      question: WorksheetQuestion,
+      index: number,
+      sectionType?: string,
+    ) => {
       const meta = (question.metadata ?? {}) as Record<string, unknown>;
       const questionType = String(meta.questionType ?? sectionType ?? question.kind ?? '');
       const mcqOptions = parseWorksheetQuestionOptions(
@@ -60,6 +68,7 @@ export class WorksheetPdfService {
       );
 
       doc.text(`${index + 1}. ${question.prompt}`, { width: 500 });
+      await this.embedDiagramImages(doc, meta);
       if (mcqOptions?.length) {
         doc.moveDown(0.2);
         mcqOptions.forEach((option) => {
@@ -89,15 +98,15 @@ export class WorksheetPdfService {
           );
         doc.moveDown(0.5);
         doc.fillColor('#000').fontSize(11);
-        sectionQuestions.forEach((question, index) => {
-          renderQuestion(question, index, section.questionType);
-        });
+        for (const [index, question] of sectionQuestions.entries()) {
+          await renderQuestion(question, index, section.questionType);
+        }
         doc.moveDown(0.8);
       }
     } else {
-      worksheet.questions.forEach((question, index) => {
-        renderQuestion(question, index);
-      });
+      for (const [index, question] of worksheet.questions.entries()) {
+        await renderQuestion(question, index);
+      }
     }
 
     if (options.includeAnswerKey) {
@@ -112,5 +121,56 @@ export class WorksheetPdfService {
 
     doc.end();
     return done;
+  }
+
+  private async embedDiagramImages(
+    doc: PDFKit.PDFDocument,
+    meta: Record<string, unknown>,
+  ): Promise<void> {
+    for (const url of collectDiagramImageUrls(meta)) {
+      const image = await fetchPdfImage(url);
+      if (!image) continue;
+      try {
+        doc.moveDown(0.2);
+        doc.image(image, { fit: [IMAGE_MAX_WIDTH, IMAGE_MAX_HEIGHT] });
+        doc.moveDown(0.3);
+      } catch {
+        // Skip blobs PDFKit cannot decode (e.g. webp).
+      }
+    }
+  }
+}
+
+export function collectDiagramImageUrls(meta: Record<string, unknown>): string[] {
+  const urls: string[] = [];
+  const seen = new Set<string>();
+  const add = (value: unknown) => {
+    if (typeof value !== 'string') return;
+    const url = value.trim();
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    urls.push(url);
+  };
+  if (Array.isArray(meta.diagramImageUrls)) {
+    meta.diagramImageUrls.forEach(add);
+  }
+  if (Array.isArray(meta.diagrams)) {
+    for (const raw of meta.diagrams) {
+      const diagram = (raw ?? {}) as Record<string, unknown>;
+      add(diagram.diagramImageUrl);
+    }
+  }
+  return urls;
+}
+
+async function fetchPdfImage(url: string): Promise<Buffer | null> {
+  if (!/^https?:\/\//i.test(url)) return null;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_FETCH_MS) });
+    if (!response.ok) return null;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    return buffer.length ? buffer : null;
+  } catch {
+    return null;
   }
 }

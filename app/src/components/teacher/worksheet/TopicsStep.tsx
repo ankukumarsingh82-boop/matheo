@@ -2,7 +2,8 @@ import { Check } from 'lucide-react';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { QuickDifficulty } from '../../../lib/worksheet/section-presets';
-import { fetchKbChapters } from '../../../lib/queries';
+import { fetchKbChapters, fetchNewIngestTypeCounts } from '../../../lib/queries';
+import { emptyNewIngestTypeCounts, isLocalQuestionDumpEnabled } from '../../../lib/worksheet/local-dump';
 
 export type QuickChapterSelection = {
   id: string;
@@ -20,6 +21,7 @@ export type QuickTopicsState = {
   difficulty: QuickDifficulty;
   chapterSelections: QuickChapterSelection[];
   bookTitle: string;
+  dumpAllNewIngest?: boolean;
 };
 
 function kbChaptersErrorMessage(error: unknown) {
@@ -112,6 +114,39 @@ export default function TopicsStep({
   );
 
   const canContinue = value.chapterSelections.length > 0 && !kbChapters.isLoading && !kbChapters.isError;
+  const dumpEnabled = isLocalQuestionDumpEnabled();
+  const dumpOn = dumpEnabled && Boolean(value.dumpAllNewIngest);
+
+  const dumpCountsQuery = useQuery({
+    queryKey: [
+      'kb-new-ingest-type-counts',
+      classId,
+      value.classLevel,
+      value.subject,
+      value.chapterSelections.map((chapter) => chapter.canonicalChapterId ?? `${chapter.documentId}:${chapter.chapterNumber}`).join(','),
+    ],
+    queryFn: () => {
+      const canonicalChapterIds = value.chapterSelections
+        .map((chapter) => chapter.canonicalChapterId?.trim())
+        .filter((id): id is string => Boolean(id));
+      const fallback = value.chapterSelections[0];
+      return fetchNewIngestTypeCounts(classId, {
+        classLevel: value.classLevel,
+        subject: value.subject,
+        ...(canonicalChapterIds.length
+          ? { canonicalChapterIds: canonicalChapterIds.join(',') }
+          : fallback?.documentId
+            ? { documentId: fallback.documentId, chapterNumber: fallback.chapterNumber }
+            : {}),
+      });
+    },
+    enabled: dumpOn && value.chapterSelections.length > 0,
+    retry: false,
+  });
+
+  const dumpCounts = dumpCountsQuery.data ?? emptyNewIngestTypeCounts();
+  const noSimpleMode =
+    dumpOn && value.chapterSelections.length > 0 && !dumpCountsQuery.isLoading && !dumpCountsQuery.isError && !dumpCounts.available;
 
   const resetTopics = (patch: Partial<Pick<QuickTopicsState, 'classLevel' | 'subject' | 'difficulty'>>) => {
     onChange({
@@ -188,6 +223,38 @@ export default function TopicsStep({
           </span>
         </div>
 
+        {dumpEnabled ? (
+          <label className="topics-dump-toggle">
+            <input
+              checked={Boolean(value.dumpAllNewIngest)}
+              onChange={(event) => onChange({ ...value, dumpAllNewIngest: event.target.checked })}
+              type="checkbox"
+            />
+            <span>
+              <strong>Show all questions</strong>
+              <em>Local QA — dumps every Worksheet Simple Mode question. Section counts are ignored.</em>
+            </span>
+          </label>
+        ) : null}
+
+        {dumpOn && value.chapterSelections.length ? (
+          dumpCountsQuery.isLoading ? (
+            <div className="topics-dump-counts">Counting questions in the new ingest…</div>
+          ) : dumpCountsQuery.isError ? (
+            <div className="topics-dump-counts topics-dump-counts--warn">Could not load new-ingest counts.</div>
+          ) : noSimpleMode ? (
+            <div className="topics-dump-counts topics-dump-counts--warn">
+              No Worksheet Simple Mode book for this chapter
+            </div>
+          ) : (
+            <div className="topics-dump-counts">
+              New ingest: <strong>{dumpCounts.mcq}</strong> MCQ · <strong>{dumpCounts.short}</strong> Short ·{' '}
+              <strong>{dumpCounts.long}</strong> Long · <strong>{dumpCounts.caseStudy}</strong> Case Study
+              {dumpCounts.total ? ` (${dumpCounts.total} total)` : ''}
+            </div>
+          )
+        ) : null}
+
         {kbChapters.isLoading ? (
           <div className="topics-chapter-grid topics-chapter-grid--loading">
             {Array.from({ length: 6 }).map((_, index) => (
@@ -233,9 +300,15 @@ export default function TopicsStep({
       <footer className="topics-step__footer">
         <button
           className="teacher-button topics-step__continue"
-          disabled={!canContinue}
+          disabled={!canContinue || noSimpleMode}
           onClick={onContinue}
-          title={!canContinue ? 'Select at least one chapter to continue' : undefined}
+          title={
+            noSimpleMode
+              ? 'No Worksheet Simple Mode book for this chapter'
+              : !canContinue
+                ? 'Select at least one chapter to continue'
+                : undefined
+          }
           type="button"
         >
           Continue to sections

@@ -379,6 +379,25 @@ export class TeacherClassroomController {
     return this.service.listKbChapters(userId, classId, { documentId, classLevel, subject });
   }
 
+  @Get(':classId/kb/new-ingest-type-counts')
+  listNewIngestTypeCounts(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Query('classLevel') classLevel?: string,
+    @Query('subject') subject?: string,
+    @Query('canonicalChapterIds') canonicalChapterIds?: string,
+    @Query('documentId') documentId?: string,
+    @Query('chapterNumber') chapterNumber?: string,
+  ) {
+    return this.service.listNewIngestTypeCounts(userId, classId, {
+      classLevel,
+      subject,
+      canonicalChapterIds,
+      documentId,
+      chapterNumber,
+    });
+  }
+
   @Post(':classId/assignments')
   createAssignment(
     @CurrentUser('id') userId: string,

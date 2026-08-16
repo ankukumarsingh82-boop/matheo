@@ -1484,6 +1484,7 @@ model TeacherClass {
   announcements  ClassAnnouncement[]
   worksheetDrafts WorksheetDraft[]
   lessonPlanDrafts LessonPlanDraft[]
+  worksheetQuestionUsages WorksheetQuestionUsage[]
 
   @@index([tenantId, gradeLevel])
   @@index([teacherId, archivedAt])
@@ -1787,13 +1788,16 @@ model AssignmentQuestionGrade {
 model WorksheetQuestionUsage {
   id         String   @id @default(cuid())
   teacherId  String
+  classId    String?
   questionId String
   usedAt     DateTime @default(now())
 
-  teacher User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher   User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classRoom TeacherClass? @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   @@index([questionId, usedAt])
   @@index([teacherId])
+  @@index([classId, questionId])
 }
 
 model LessonPlanDraft {

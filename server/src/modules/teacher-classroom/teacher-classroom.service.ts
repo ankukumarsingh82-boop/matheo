@@ -45,6 +45,16 @@ import {
   resolveStudentAssignmentQuestions,
 } from './worksheet-question-options';
 import { QuickWorksheetPlanner } from './quick-worksheet/quick-worksheet.planner';
+import { newClassQuestionUsageRows } from './quick-worksheet/usage-policy';
+import { primarySelections } from './quick-worksheet/chapter-pool';
+import {
+  assertLocalDumpAllowed,
+  countDumpTypes,
+  emptyDumpTypeCounts,
+  isLocalDumpAllowed,
+  LOCAL_DUMP_PRODUCTION_MESSAGE,
+  NO_SIMPLE_MODE_CHAPTER_MESSAGE,
+} from './quick-worksheet/dump-all-new-ingest';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
 import { WorksheetExtractService, type CorrectorQuestionSetupResult, CORRECTOR_OFFLINE_MESSAGE } from './worksheet-extract.service';
@@ -581,13 +591,65 @@ export class TeacherClassroomService {
     throw new BadRequestException('classLevel and subject, or documentId is required');
   }
 
+  async listNewIngestTypeCounts(
+    userId: string,
+    classId: string,
+    query: {
+      classLevel?: string;
+      subject?: string;
+      canonicalChapterIds?: string;
+      documentId?: string;
+      chapterNumber?: string;
+    },
+  ) {
+    await this.getAccessibleClass(userId, classId);
+    if (!isLocalDumpAllowed()) {
+      throw new BadRequestException(LOCAL_DUMP_PRODUCTION_MESSAGE);
+    }
+    const canonicalIds = (query.canonicalChapterIds ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const dto = {
+      classLevel: query.classLevel ?? '',
+      subject: query.subject ?? '',
+      difficulty: 'medium' as const,
+      sections: [{ id: 'a', label: 'A', questionType: 'mcq' as const, questionCount: 1, marksPerQuestion: 1 }],
+      chapterSelections: canonicalIds.length
+        ? canonicalIds.map((canonicalChapterId) => ({ canonicalChapterId }))
+        : query.documentId?.trim() && query.chapterNumber
+          ? [{ documentId: query.documentId.trim(), chapterNumber: Number(query.chapterNumber) }]
+          : [],
+    };
+    if (!dto.chapterSelections.length) {
+      return emptyDumpTypeCounts();
+    }
+    const chapterSelections = await this.resolveQuickChapterSelections(dto);
+    const simpleSelections = await this.kbRepo.filterWorksheetSimpleSelections(
+      primarySelections(chapterSelections),
+    );
+    if (!simpleSelections.length) {
+      return emptyDumpTypeCounts();
+    }
+    const rows = await this.kbRepo.fetchDumpQuestionsForSelections(simpleSelections);
+    const counts = countDumpTypes(rows);
+    return { ...counts, available: true };
+  }
+
   async quickGenerateWorksheet(userId: string, classId: string, dto: QuickGenerateWorksheetDto) {
     const classRoom = await this.getAccessibleClass(userId, classId);
+    if (dto.dumpAllNewIngest) {
+      try {
+        assertLocalDumpAllowed();
+      } catch {
+        throw new BadRequestException(LOCAL_DUMP_PRODUCTION_MESSAGE);
+      }
+    }
     if (!dto.sections?.length) {
       throw new BadRequestException('At least one section is required.');
     }
     const itemCount = dto.sections.reduce((sum, section) => sum + section.questionCount, 0);
-    if (itemCount > MAX_QUICK_WORKSHEET_ITEMS) {
+    if (!dto.dumpAllNewIngest && itemCount > MAX_QUICK_WORKSHEET_ITEMS) {
       throw new BadRequestException(`Quick worksheets are limited to ${MAX_QUICK_WORKSHEET_ITEMS} items.`);
     }
     if (!dto.chapterSelections?.length && !dto.chapterNumbers?.length) {
@@ -599,36 +661,57 @@ export class TeacherClassroomService {
       throw new BadRequestException('Select at least one chapter.');
     }
 
-    const [recentUsage, lifetimeUsage] = await Promise.all([
-      this.prisma.worksheetQuestionUsage.findMany({
-        where: {
-          teacherId: userId,
-          usedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-        },
-        select: { questionId: true },
-      }),
-      this.prisma.worksheetQuestionUsage.findMany({
-        where: { teacherId: userId },
-        distinct: ['questionId'],
-        select: { questionId: true },
-      }),
-    ]);
-
-    const planned = await this.quickPlanner.planQuickWorksheet(
-      {
-        documentId: dto.documentId ?? chapterSelections[0].documentId,
+    let planned;
+    if (dto.dumpAllNewIngest) {
+      const simpleSelections = await this.kbRepo.filterWorksheetSimpleSelections(
+        primarySelections(chapterSelections),
+      );
+      if (!simpleSelections.length) {
+        throw new BadRequestException(NO_SIMPLE_MODE_CHAPTER_MESSAGE);
+      }
+      planned = await this.quickPlanner.dumpAllNewIngestWorksheet({
+        documentId: dto.documentId ?? simpleSelections[0].documentId,
         classLevel: dto.classLevel,
         subject: dto.subject,
         classSection: dto.classSection,
-        chapterNumbers: this.quickCanonicalChapterNumbers(dto, chapterSelections),
-        chapterSelections,
+        chapterNumbers: this.quickCanonicalChapterNumbers(dto, simpleSelections),
+        chapterSelections: simpleSelections,
         difficulty: dto.difficulty,
         sections: dto.sections,
         bookTitle: dto.bookTitle,
-      },
-      recentUsage.map((row) => row.questionId),
-      lifetimeUsage.map((row) => row.questionId),
-    );
+      });
+    } else {
+      const [recentUsage, classUsage] = await Promise.all([
+        this.prisma.worksheetQuestionUsage.findMany({
+          where: {
+            classId,
+            usedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+          },
+          select: { questionId: true },
+        }),
+        this.prisma.worksheetQuestionUsage.findMany({
+          where: { classId },
+          distinct: ['questionId'],
+          select: { questionId: true },
+        }),
+      ]);
+
+      planned = await this.quickPlanner.planQuickWorksheet(
+        {
+          documentId: dto.documentId ?? chapterSelections[0].documentId,
+          classLevel: dto.classLevel,
+          subject: dto.subject,
+          classSection: dto.classSection,
+          chapterNumbers: this.quickCanonicalChapterNumbers(dto, chapterSelections),
+          chapterSelections,
+          difficulty: dto.difficulty,
+          sections: dto.sections,
+          bookTitle: dto.bookTitle,
+        },
+        recentUsage.map((row) => row.questionId),
+        classUsage.map((row) => row.questionId),
+      );
+    }
 
     const gradeLevel = this.parseClassLevelToGradeLevel(dto.classLevel) ?? classRoom.gradeLevel;
     const chapterLabel = this.formatQuickChapterLabel(dto, chapterSelections);
@@ -702,6 +785,7 @@ export class TeacherClassroomService {
           metadata: this.jsonValue({
             mode: 'quick',
             difficulty: dto.difficulty,
+            dumpAllNewIngest: Boolean(dto.dumpAllNewIngest),
             documentId: dto.documentId ?? chapterSelections[0]?.documentId,
             chapterNumbers: this.quickCanonicalChapterNumbers(dto, chapterSelections),
             canonicalChapterIds: dto.chapterSelections
@@ -729,13 +813,6 @@ export class TeacherClassroomService {
           },
         },
       });
-
-      const kbIds = questions.map((question) => question.questionRef).filter(Boolean) as string[];
-      if (kbIds.length) {
-        await tx.worksheetQuestionUsage.createMany({
-          data: kbIds.map((questionId) => ({ teacherId: userId, questionId })),
-        });
-      }
 
       return created;
     });
@@ -1587,6 +1664,26 @@ export class TeacherClassroomService {
         where: { id: worksheet.id },
         data: { status: WorksheetDraftStatus.PUBLISHED, publishedAt },
       });
+
+      const kbIds = worksheet.questions
+        .map((question) => question.questionRef)
+        .filter((id): id is string => Boolean(id));
+      const existingUsage = kbIds.length
+        ? await tx.worksheetQuestionUsage.findMany({
+            where: { classId, questionId: { in: kbIds } },
+            select: { questionId: true },
+          })
+        : [];
+      const usageRows = newClassQuestionUsageRows({
+        teacherId: userId,
+        classId,
+        questionIds: kbIds,
+        alreadyUsed: existingUsage.map((row) => row.questionId),
+      });
+      if (usageRows.length) {
+        await tx.worksheetQuestionUsage.createMany({ data: usageRows });
+      }
+
       return nextAssignment;
     });
 

@@ -213,6 +213,10 @@ describe('TeacherClassroomService', () => {
         worksheetDraft: {
           update: updateWorksheet,
         },
+        worksheetQuestionUsage: {
+          findMany: jest.fn().mockResolvedValue([]),
+          createMany: jest.fn().mockResolvedValue({ count: 1 }),
+        },
       })),
     };
     const service = new TeacherClassroomService(
@@ -285,6 +289,10 @@ describe('TeacherClassroomService', () => {
         },
         worksheetDraft: {
           update: jest.fn().mockResolvedValue({ id: 'worksheet-1' }),
+        },
+        worksheetQuestionUsage: {
+          findMany: jest.fn().mockResolvedValue([]),
+          createMany: jest.fn().mockResolvedValue({ count: 1 }),
         },
       })),
     };
@@ -825,5 +833,295 @@ describe('TeacherClassroomService question diagrams', () => {
       diagrams: Array<{ diagramImageUrl?: string }>;
     };
     expect(saved.diagrams).toHaveLength(2);
+  });
+});
+
+describe('TeacherClassroomService quick-generate usage', () => {
+  it('queries usage by classId and does not record usage on generate', async () => {
+    const createMany = jest.fn();
+    const usageFindMany = jest.fn().mockResolvedValue([]);
+    const draftCreate = jest.fn().mockResolvedValue({ id: 'ws-1', questions: [], publishedAssignments: [] });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'class-9a',
+          teacherId: 'teacher-1',
+          tenantId: 'tenant-1',
+          subject: 'Mathematics',
+          gradeLevel: 'CLASS_9',
+        }),
+      },
+      worksheetQuestionUsage: {
+        findMany: usageFindMany,
+        createMany,
+      },
+      $transaction: jest.fn(async (fn: (tx: { worksheetDraft: { create: typeof draftCreate } }) => unknown) =>
+        fn({ worksheetDraft: { create: draftCreate } }),
+      ),
+    };
+    const planner = {
+      planQuickWorksheet: jest.fn().mockResolvedValue({
+        title: 'Worksheet',
+        summary: { sectionCount: 1, itemCount: 1, totalPoints: 1 },
+        sections: [
+          {
+            id: 'a',
+            label: 'A',
+            questionType: 'mcq',
+            marksPerQuestion: 1,
+            sectionPoints: 1,
+            questions: [
+              {
+                kbQuestionId: 'kb-q1',
+                position: 0,
+                sectionId: 'a',
+                sectionLabel: 'A',
+                questionType: 'mcq',
+                marks: 1,
+                prompt: '2+2?',
+                answer: '4',
+                options: [{ id: 'A', body: '4' }, { id: 'B', body: '5' }],
+                subQuestions: null,
+                primaryConcept: 'C0232',
+                bloomLevel: 'APPLY',
+                difficulty: 'EASY',
+                chapterNumber: 2,
+                metadata: {},
+              },
+            ],
+          },
+        ],
+        coverageReport: [],
+        validation: { passed: true, warnings: [], checks: {} },
+      }),
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      planner as any,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+
+    await service.quickGenerateWorksheet('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'mathematics',
+      difficulty: 'medium',
+      chapterSelections: [{ documentId: 'doc-1', chapterNumber: 2 }],
+      sections: [{ id: 'a', label: 'A', questionType: 'mcq', questionCount: 1, marksPerQuestion: 1 }],
+    });
+
+    expect(usageFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ classId: 'class-9a' }) }),
+    );
+    expect(usageFindMany.mock.calls.every((call) => call[0].where.teacherId == null)).toBe(true);
+    expect(createMany).not.toHaveBeenCalled();
+    expect(planner.planQuickWorksheet).toHaveBeenCalledWith(
+      expect.any(Object),
+      [],
+      [],
+    );
+  });
+
+  it('records usage by classId on publish, not generate', async () => {
+    const createMany = jest.fn().mockResolvedValue({ count: 1 });
+    const worksheet = {
+      id: 'ws-1',
+      title: 'Ch 2',
+      classId: 'class-9a',
+      metadata: { mode: 'quick' },
+      questions: [
+        {
+          id: 'wq-1',
+          position: 0,
+          kind: 'MCQ',
+          questionRef: 'kb-q1',
+          prompt: '2+2?',
+          answer: '4',
+          marks: 1,
+          options: [
+            { id: 'A', body: '4' },
+            { id: 'B', body: '5' },
+            { id: 'C', body: '6' },
+            { id: 'D', body: '7' },
+          ],
+          metadata: { questionType: 'mcq', suggestedMarks: 1 },
+        },
+      ],
+    };
+    const tx = {
+      worksheetQuestion: { update: jest.fn().mockResolvedValue({}) },
+      classAssignment: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({ id: 'asg-1', totalMarks: 1 }),
+      },
+      assignmentSubmission: { createMany: jest.fn() },
+      worksheetDraft: { update: jest.fn() },
+      worksheetQuestionUsage: {
+        findMany: jest.fn().mockResolvedValue([]),
+        createMany,
+      },
+    };
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'class-9a',
+          teacherId: 'teacher-1',
+          tenantId: 'tenant-1',
+          subject: 'Mathematics',
+          gradeLevel: 'CLASS_9',
+        }),
+      },
+      worksheetDraft: {
+        findFirst: jest.fn().mockResolvedValue(worksheet),
+      },
+      classEnrollment: { findMany: jest.fn().mockResolvedValue([]) },
+      $transaction: jest.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)),
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+
+    await service.publishWorksheetWithMarks('teacher-1', 'class-9a', 'ws-1', {
+      marks: [{ worksheetQuestionId: 'wq-1', maxMarks: 1 }],
+    });
+
+    expect(createMany).toHaveBeenCalledWith({
+      data: [{ teacherId: 'teacher-1', classId: 'class-9a', questionId: 'kb-q1' }],
+    });
+  });
+
+  it('dumpAllNewIngest skips the 50-item cap, uniqueness lookup, and fallback books', async () => {
+    const usageFindMany = jest.fn();
+    const draftCreate = jest.fn().mockResolvedValue({ id: 'ws-dump', questions: [], publishedAssignments: [] });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'class-9a',
+          teacherId: 'teacher-1',
+          tenantId: 'tenant-1',
+          subject: 'Mathematics',
+          gradeLevel: 'CLASS_9',
+        }),
+      },
+      worksheetQuestionUsage: { findMany: usageFindMany },
+      $transaction: jest.fn(async (fn: (tx: { worksheetDraft: { create: typeof draftCreate } }) => unknown) =>
+        fn({ worksheetDraft: { create: draftCreate } }),
+      ),
+    };
+    const dumpKb = {
+      isEnabled: () => true,
+      filterWorksheetSimpleSelections: jest.fn().mockResolvedValue([
+        { documentId: 'new-ingest', chapterNumber: 6, sortOrder: 0, canonicalChapterId: 'class9_mathematics_06' },
+      ]),
+    };
+    const dumpCanonical = {
+      fetchCanonicalChaptersForQuickGenerate: jest.fn(),
+      expandCanonicalChapterSelections: jest.fn().mockResolvedValue([
+        { documentId: 'new-ingest', chapterNumber: 6, sortOrder: 0, canonicalChapterId: 'class9_mathematics_06' },
+        { documentId: 'old-fallback', chapterNumber: 1, sortOrder: 1, canonicalChapterId: 'class9_mathematics_06' },
+      ]),
+    };
+    const dumpPlanner = {
+      planQuickWorksheet: jest.fn(),
+      dumpAllNewIngestWorksheet: jest.fn().mockResolvedValue({
+        title: 'Dump',
+        summary: { sectionCount: 1, itemCount: 77, totalPoints: 77 },
+        sections: [
+          {
+            id: 'section-a',
+            label: 'Section A: Multiple Choice',
+            questionType: 'mcq',
+            marksPerQuestion: 1,
+            sectionPoints: 77,
+            questions: Array.from({ length: 77 }, (_, index) => ({
+              kbQuestionId: `q${index + 1}`,
+              position: index,
+              sectionId: 'section-a',
+              sectionLabel: 'Section A: Multiple Choice',
+              questionType: 'mcq',
+              marks: 1,
+              prompt: `Q${index + 1}`,
+              answer: 'A',
+              options: ['A', 'B'],
+              subQuestions: null,
+              primaryConcept: null,
+              bloomLevel: null,
+              difficulty: 'MEDIUM',
+              chapterNumber: 6,
+              metadata: {},
+            })),
+          },
+        ],
+        coverageReport: [],
+        validation: { passed: true, warnings: [], checks: {} },
+      }),
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      dumpKb as any,
+      dumpCanonical as any,
+      dumpPlanner as any,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+
+    await service.quickGenerateWorksheet('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'mathematics',
+      difficulty: 'medium',
+      dumpAllNewIngest: true,
+      chapterSelections: [{ canonicalChapterId: 'class9_mathematics_06', chapterNumber: 6 }],
+      sections: [{ id: 'a', label: 'A', questionType: 'mcq', questionCount: 77, marksPerQuestion: 1 }],
+    });
+
+    expect(usageFindMany).not.toHaveBeenCalled();
+    expect(dumpPlanner.planQuickWorksheet).not.toHaveBeenCalled();
+    expect(dumpPlanner.dumpAllNewIngestWorksheet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        chapterSelections: [
+          expect.objectContaining({ documentId: 'new-ingest', sortOrder: 0 }),
+        ],
+      }),
+    );
+    expect(dumpKb.filterWorksheetSimpleSelections).toHaveBeenCalledWith([
+      expect.objectContaining({ documentId: 'new-ingest' }),
+    ]);
+    const created = draftCreate.mock.calls[0][0];
+    expect(created.data.questions.create).toHaveLength(77);
+    expect(created.data.metadata.dumpAllNewIngest).toBe(true);
   });
 });
