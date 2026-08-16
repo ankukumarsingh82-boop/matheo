@@ -8,6 +8,13 @@ import type {
 } from '../../../lib/worksheet/worksheet-document';
 import { displayQuestionContent } from '../../../lib/worksheet/worksheet-document';
 import { sectionTotalMarks } from '../../../lib/worksheet/section-builder';
+import type { WorksheetQuestion } from '../../../lib/queries';
+
+type DiagramMetaSavedPayload = {
+  questionId: string;
+  question: WorksheetQuestion;
+  diagramImageUrls: string[];
+};
 
 type WorksheetSectionBlockProps = {
   classId: string;
@@ -28,6 +35,7 @@ type WorksheetSectionBlockProps = {
   onSaveEditQuestion: () => void;
   onCancelEditQuestion: () => void;
   onRemoveQuestion: (questionIndex: number) => void;
+  onDiagramMetaSaved?: (questionIndex: number, payload: DiagramMetaSavedPayload) => void;
 };
 
 function caseStudyParentNumber(originalQuestionNumber?: string): string | null {
@@ -55,6 +63,7 @@ export default function WorksheetSectionBlock({
   onSaveEditQuestion,
   onCancelEditQuestion,
   onRemoveQuestion,
+  onDiagramMetaSaved,
 }: WorksheetSectionBlockProps) {
   const total = sectionTotalMarks(section);
   const count = section.questions.length;
@@ -123,6 +132,7 @@ export default function WorksheetSectionBlock({
                 onMoveDown={() => onReorder(questionIndex, questionIndex + 1)}
                 onMoveUp={() => onReorder(questionIndex, questionIndex - 1)}
                 onRemove={() => onRemoveQuestion(questionIndex)}
+                onDiagramMetaSaved={(payload) => onDiagramMetaSaved?.(questionIndex, payload)}
                 onSaveEdit={onSaveEditQuestion}
                 onStartEdit={() => onStartEditQuestion(question.id)}
                 pageAssets={pageAssets}

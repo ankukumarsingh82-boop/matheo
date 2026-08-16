@@ -702,3 +702,128 @@ describe('TeacherClassroomService.updateWorksheet', () => {
     expect(tx.findMany).not.toHaveBeenCalled();
   });
 });
+
+describe('TeacherClassroomService question diagrams', () => {
+  const questionId = '33333333-3333-4333-8333-333333333333';
+
+  function makeDiagramService(question: Record<string, unknown>, pageAssets: unknown[] = []) {
+    const questionUpdate = jest.fn().mockImplementation(async ({ data }: { data: { metadata: unknown } }) => ({
+      ...question,
+      metadata: data.metadata,
+    }));
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'class-1',
+          teacherId: 'teacher-1',
+          tenantId: 'tenant-1',
+        }),
+      },
+      worksheetDraft: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'worksheet-1',
+          classId: 'class-1',
+          metadata: { pageAssets },
+          questions: [question],
+          publishedAssignments: [],
+        }),
+      },
+      worksheetQuestion: {
+        findFirst: jest.fn().mockResolvedValue(question),
+        update: questionUpdate,
+      },
+    };
+    const storage = { save: jest.fn().mockResolvedValue({ url: 'https://cdn/new.png' }) };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+      undefined,
+      storage as any,
+    );
+    return { service, prisma, questionUpdate, storage };
+  }
+
+  it('splices the only diagram slot on Remove', async () => {
+    const question = {
+      id: questionId,
+      worksheetDraftId: 'worksheet-1',
+      metadata: {
+        diagrams: [{ label: 'Fig. 1', diagramImageUrl: 'https://cdn/fig.png', assetId: 'FIG_1' }],
+        diagramImageUrls: ['https://cdn/fig.png'],
+      },
+    };
+    const { service, questionUpdate } = makeDiagramService(question);
+    const result = await service.removeQuestionDiagram('teacher-1', 'class-1', 'worksheet-1', questionId, {
+      partIndex: 0,
+    });
+    expect(result.diagramImageUrls).toEqual([]);
+    expect(questionUpdate).toHaveBeenCalled();
+    const saved = questionUpdate.mock.calls[0][0].data.metadata as {
+      diagrams: unknown[];
+      diagramImageUrls: string[];
+    };
+    expect(saved.diagrams).toEqual([]);
+    expect(saved.diagramImageUrls).toEqual([]);
+  });
+
+  it('does not write when attaching an already-bound asset', async () => {
+    const question = {
+      id: questionId,
+      worksheetDraftId: 'worksheet-1',
+      metadata: {
+        diagrams: [{ label: 'Fig. 1', diagramImageUrl: 'https://cdn/fig.png', assetId: 'FIG_1' }],
+        diagramImageUrls: ['https://cdn/fig.png'],
+      },
+    };
+    const { service, questionUpdate } = makeDiagramService(question, [
+      { id: 'FIG_1', imageUrl: 'https://cdn/fig.png' },
+    ]);
+    const result = await service.attachQuestionDiagramFromAsset(
+      'teacher-1',
+      'class-1',
+      'worksheet-1',
+      questionId,
+      { assetId: 'FIG_1' },
+    );
+    expect(questionUpdate).not.toHaveBeenCalled();
+    expect(result.diagramImageUrls).toEqual(['https://cdn/fig.png']);
+  });
+
+  it('pushes a new diagram when partIndex is omitted and slots already exist', async () => {
+    const question = {
+      id: questionId,
+      worksheetDraftId: 'worksheet-1',
+      metadata: {
+        diagrams: [{ label: 'Fig. 1', diagramImageUrl: 'https://cdn/old.png' }],
+        diagramImageUrls: ['https://cdn/old.png'],
+      },
+    };
+    const { service, questionUpdate } = makeDiagramService(question);
+    const result = await service.uploadQuestionDiagram(
+      'teacher-1',
+      'class-1',
+      'worksheet-1',
+      questionId,
+      { buffer: Buffer.from('img'), mimetype: 'image/png', originalname: 'shot.png' } as any,
+      {},
+    );
+    expect(result.diagramImageUrls).toEqual(['https://cdn/old.png', 'https://cdn/new.png']);
+    const saved = questionUpdate.mock.calls[0][0].data.metadata as {
+      diagrams: Array<{ diagramImageUrl?: string }>;
+    };
+    expect(saved.diagrams).toHaveLength(2);
+  });
+});

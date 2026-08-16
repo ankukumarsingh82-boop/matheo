@@ -6,6 +6,7 @@ import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsB
 import { normalizeCaseStudyLabel } from './case-study-parts.util';
 import { gateQuestionLatex } from './latex-render-gate';
 import type { ExtractedWorksheetQuestion } from './worksheet-section-builder';
+import { uniqueWorksheetDiagrams } from './worksheet-diagram-meta';
 
 const MAX_BYTES = 12 * 1024 * 1024;
 /** Cap on unique top-level (parent) question numbers, not flat item count —
@@ -281,7 +282,7 @@ function buildMergedCaseStudy(
   const diagramImageUrls = [
     ...new Set(group.flatMap((item) => item.diagramImageUrls ?? []).filter(Boolean)),
   ];
-  const diagrams = group.flatMap((item) => item.diagrams ?? []);
+  const diagrams = uniqueWorksheetDiagrams(group.flatMap((item) => item.diagrams ?? []));
   const referenceImages = group.flatMap((item) => item.referenceImages ?? []);
   const validationIssues = [
     ...new Set(group.flatMap((item) => item.validationIssues ?? [])),

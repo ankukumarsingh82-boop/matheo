@@ -429,6 +429,61 @@ function looksLikeMcqRow(content: string): boolean {
   return bodyHasAnchoredMcqLabels(content, 2);
 }
 
+const MCQ_CHOICE_KEYS = ['A', 'B', 'C', 'D'] as const;
+
+function nextMcqChoiceKey(key: string): (typeof MCQ_CHOICE_KEYS)[number] | null {
+  const index = MCQ_CHOICE_KEYS.indexOf(key.toUpperCase() as (typeof MCQ_CHOICE_KEYS)[number]);
+  if (index < 0 || index >= MCQ_CHOICE_KEYS.length - 1) return null;
+  return MCQ_CHOICE_KEYS[index + 1];
+}
+
+const FIRST_CHOICE_HEADER_RE =
+  /^\s*(?:(?:\\\(\s*)+)?(?:\\text\{([A-Da-d])\}|\(([A-Da-d])\)|([A-Da-d])\))/;
+
+function firstChoiceKeyFromChunk(chunk: string): string | null {
+  const match = chunk.match(FIRST_CHOICE_HEADER_RE);
+  if (!match) return null;
+  const key = match[1] || match[2] || match[3];
+  return key ? key.toUpperCase() : null;
+}
+
+/**
+ * Two-column papers put (B) and (C) in one \\qquad chunk, with (C) on the next
+ * line. Split only that next-letter header at line start or right after \\qquad
+ * — never mid-text `(C)`, `ABC`, or `LCM (a, b, c)`.
+ */
+function findNextLetterHeaderIndex(chunk: string, nextKey: string): number | null {
+  const first = chunk.match(FIRST_CHOICE_HEADER_RE);
+  const from = first ? first[0].length : 0;
+  const hay = chunk.slice(from);
+  const letter = nextKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const header = `\\(${letter}\\)|${letter}\\)|\\\\text\\{${letter}\\}`;
+  const re = new RegExp(`(?:\\n[ \\t]*|[ \\t]*\\\\qquad[ \\t]+)(?:${header})`, 'i');
+  const match = re.exec(hay);
+  if (!match) return null;
+  const headerMatch = match[0].match(new RegExp(header, 'i'));
+  if (!headerMatch || headerMatch.index == null) return null;
+  return from + match.index + headerMatch.index;
+}
+
+function peelNextLetterChoiceParts(chunk: string): string[] {
+  const parts: string[] = [];
+  let remaining = chunk.trim();
+  while (remaining) {
+    const key = firstChoiceKeyFromChunk(remaining);
+    const next = key ? nextMcqChoiceKey(key) : null;
+    const hit = next ? findNextLetterHeaderIndex(remaining, next) : null;
+    if (hit == null) {
+      parts.push(remaining);
+      break;
+    }
+    const head = remaining.slice(0, hit).trim();
+    if (head) parts.push(head);
+    remaining = remaining.slice(hit).trim();
+  }
+  return parts.length ? parts : [chunk];
+}
+
 function splitMcqParts(content: string): string[] | null {
   const trimmed = content.trim();
   if (!looksLikeMcqRow(trimmed)) return null;
@@ -437,7 +492,8 @@ function splitMcqParts(content: string): string[] | null {
     const parts = trimmed
       .split(/\\qquad+/)
       .map((part) => part.trim())
-      .filter(Boolean);
+      .filter(Boolean)
+      .flatMap((part) => peelNextLetterChoiceParts(part));
     if (parts.length >= 2) return parts;
   }
 

@@ -91,6 +91,37 @@ describe('mergeCaseStudySubparts', () => {
     expect(merged[2].originalQuestionNumber).toBe('39');
   });
 
+  it('dedupes diagrams that share one assetId across case-study subparts', () => {
+    const passage = 'India Gate is 42 m high. Shreya is 1 m tall.';
+    const shared = {
+      label: 'Fig. 1',
+      assetId: 'FIG_3',
+      diagramImageUrl: 'https://example.com/gate.png',
+    };
+    const merged = mergeCaseStudySubparts([
+      casePart('38(i)', 'Find the angle of elevation.', passage, {
+        diagrams: [shared],
+        diagramImageUrls: [shared.diagramImageUrl],
+        marks: 2,
+      }),
+      casePart('38(ii)', 'How far is she standing?', passage, {
+        diagrams: [shared],
+        diagramImageUrls: [shared.diagramImageUrl],
+        marks: 2,
+      }),
+      casePart('38(iii)', 'Find the distance walked.', passage, {
+        diagrams: [shared],
+        diagramImageUrls: [shared.diagramImageUrl],
+        marks: 1,
+      }),
+    ]);
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0].diagrams).toHaveLength(1);
+    expect(merged[0].diagrams?.[0]?.assetId).toBe('FIG_3');
+    expect(merged[0].diagramImageUrls).toEqual(['https://example.com/gate.png']);
+  });
+
   it('includes OR third part and serializes branches into subpart body', () => {
     const passage = 'India Gate is 42 m high. Shreya is 1 m tall.';
     const merged = mergeCaseStudySubparts([
