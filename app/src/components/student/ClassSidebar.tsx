@@ -1,9 +1,9 @@
-import { BarChart3, ChevronLeft, ClipboardList, Home, Library, Settings } from 'lucide-react';
+import { ChevronLeft, ClipboardList, Home, Library, Settings } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { SupportMenu } from '@/components/support/SupportMenu';
 import { cn } from '@/lib/utils';
 
-type ClassTabId = 'dashboard' | 'homework' | 'tests' | 'library';
+type ClassTabId = 'dashboard' | 'homework' | 'library';
 
 const classTabs: Array<{
   id: ClassTabId;
@@ -14,13 +14,11 @@ const classTabs: Array<{
   { id: 'dashboard', label: 'Dashboard', segment: '', icon: Home },
   { id: 'homework', label: 'Homework', segment: 'homework', icon: ClipboardList },
   { id: 'library', label: 'Library', segment: 'notes', icon: Library },
-  { id: 'tests', label: 'Tests', segment: 'mocks', icon: BarChart3 },
 ];
 
 function resolveActiveTab(pathname: string, classId: string): ClassTabId {
   const base = `/app/classes/${classId}`;
   if (pathname.startsWith(`${base}/homework`)) return 'homework';
-  if (pathname.startsWith(`${base}/mocks`)) return 'tests';
   if (pathname.startsWith(`${base}/notes`)) return 'library';
   if (pathname === base || pathname.startsWith(`${base}/`)) return 'dashboard';
   return 'dashboard';
