@@ -59,7 +59,7 @@ export type WrongNoteCard = {
 };
 export type WrongNotesStats = {
   total: number; analyzed: number; mastered: number;
-  masteredPct: number; retryAccuracy: number;
+  masteredPct: number; retryAccuracy: number; dueCount: number;
 };
 export type ErrorDna = {
   distribution: Array<{ key: string; name: string; value: number; color: string }>;
@@ -124,8 +124,8 @@ export const fetchDashboardSummary = () => get<DashboardSummary>('/dashboard/sum
 export const fetchMastery = () => get<Mastery[]>('/mastery');
 export const fetchToday = () => get<RecommendCard[]>('/recommendations/today');
 export const fetchRecentMistakes = (limit = 3) => get<WrongNoteCard[]>('/wrong-notes/recent', { limit });
-export const fetchWrongNotes = (params?: { unitName?: string; sort?: string }) => get<WrongNoteCard[]>('/wrong-notes', params);
-export const fetchWrongNotesStats = () => get<WrongNotesStats>('/wrong-notes/stats');
+export const fetchWrongNotes = (params?: { unitName?: string; sort?: string; classId?: string }) => get<WrongNoteCard[]>('/wrong-notes', params);
+export const fetchWrongNotesStats = (params?: { classId?: string }) => get<WrongNotesStats>('/wrong-notes/stats', params);
 export const fetchErrorDna = () => get<ErrorDna>('/ai-coach/error-dna');
 export const fetchPatterns = () => get<Pattern[]>('/ai-coach/patterns');
 export const fetchDiagnosis = () => get<Diagnosis>('/ai-coach/diagnosis');

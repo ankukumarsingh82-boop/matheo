@@ -23,19 +23,35 @@ function shouldShowInsightPreview(note: WrongNoteCard) {
   return note.noteMode !== 'manual' && note.insight.trim().length > 0;
 }
 
-export function NotesListScreen({ embedded = false }: { embedded?: boolean }) {
+export function NotesListScreen({
+  embedded = false,
+  classId,
+}: {
+  embedded?: boolean;
+  classId?: string;
+}) {
   const navigate = useNavigate();
   const [unitFilter, setUnitFilter] = useState<string | undefined>(undefined);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
-  const stats = useQuery({ queryKey: ['wn-stats'], queryFn: fetchWrongNotesStats });
+  const stats = useQuery({
+    queryKey: ['wn-stats', classId],
+    queryFn: () => fetchWrongNotesStats(classId ? { classId } : undefined),
+  });
   const notes = useQuery({
-    queryKey: ['wn-list', unitFilter],
-    queryFn: () => fetchWrongNotes(unitFilter ? { unitName: unitFilter } : undefined),
+    queryKey: ['wn-list', classId],
+    queryFn: () => fetchWrongNotes(classId ? { classId } : undefined),
   });
   const patterns = useQuery({ queryKey: ['patterns'], queryFn: fetchPatterns });
 
-  const units = useMemo(() => Array.from(new Set((notes.data ?? []).map((note) => note.unit))).slice(0, 5), [notes.data]);
+  const units = useMemo(
+    () => Array.from(new Set((notes.data ?? []).map((note) => note.unit))).slice(0, 5),
+    [notes.data],
+  );
+  const visibleNotes = useMemo(() => {
+    if (!unitFilter) return notes.data ?? [];
+    return (notes.data ?? []).filter((note) => note.unit === unitFilter);
+  }, [notes.data, unitFilter]);
   const focusNotes = useMemo(() => {
     const seen = new Set<string>();
     return (notes.data ?? [])
@@ -59,7 +75,7 @@ export function NotesListScreen({ embedded = false }: { embedded?: boolean }) {
           <StatCard label="Total" value={`${stats.data?.total ?? 0}`} />
           <StatCard label="Analyzed" value={`${stats.data?.analyzed ?? 0}`} />
           <StatCard label="Mastered" tone="accent" value={`${stats.data?.mastered ?? 0}`} />
-          <StatCard label="Redo" value={`${Math.round(stats.data?.retryAccuracy ?? 0)}%`} />
+          <StatCard label="Redo" value={`${stats.data?.dueCount ?? 0}`} />
         </div>
 
         <div className="stitch-filter-row">
@@ -127,7 +143,7 @@ export function NotesListScreen({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           <div className="stitch-notes-layout__list">
-            {notes.data && notes.data.length > 0 ? notes.data.map((note, index) => (
+            {visibleNotes.length > 0 ? visibleNotes.map((note, index) => (
               <button
                 key={note.id}
                 className="stitch-note-card"

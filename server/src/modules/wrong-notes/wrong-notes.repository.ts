@@ -27,6 +27,8 @@ import {
   DIFFICULTY_HI,
   ERROR_TYPE_HI,
 } from '../../common/i18n/content-hi';
+import { questionNumberForWorksheetQuestion } from '../assignment-grading/grading-setup.mapper';
+import { formatHomeworkNoteTitle, homeworkQuestionIdFromSource } from './homework-note-title';
 
 function pickUnit(name: string, lang: Lang): string {
   if (lang === 'hi') return UNIT_NAME_HI[name] ?? UNIT_NAME_EN[name] ?? name;
@@ -137,7 +139,7 @@ function noteModeFromSource(source: string): 'manual' | 'ai_solve' | 'practice' 
   return 'practice';
 }
 
-const toSummaryShape = (n: any, lang: Lang = 'ko') => {
+const toSummaryShape = (n: any, lang: Lang = 'ko', displayProblem?: string) => {
   const unitKo = n.problem.unit.name;
   const subUnitKo = n.problem.subUnit?.name ?? '';
   const sourceKo = n.problem.source;
@@ -150,6 +152,7 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
     n.errorType as ErrorType,
   );
   const resolvedErrorType = errorTypeFromErrorCodes(normalizedErrorCodes, n.errorType as ErrorType);
+  const localizedSource = lang !== 'ko' ? (SOURCE_EN[sourceKo] ?? sourceKo) : sourceKo;
   return {
     id: n.id,
     problemId: n.problemId,
@@ -157,7 +160,7 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
     chapterCode:
       (n.problem as { conceptLesson?: { chapterCode?: string | null } | null })?.conceptLesson
         ?.chapterCode ?? null,
-    problem: lang !== 'ko' ? (SOURCE_EN[sourceKo] ?? sourceKo) : sourceKo,
+    problem: displayProblem ?? localizedSource,
     problemBody,
     problemImageUrl: n.problem.imageUrl ?? null,
     unit: pickUnit(unitKo, lang),
@@ -181,7 +184,7 @@ const toSummaryShape = (n: any, lang: Lang = 'ko') => {
   };
 };
 
-const toDetailShape = (n: any, lang: Lang = 'ko') => {
+const toDetailShape = (n: any, lang: Lang = 'ko', displayProblem?: string) => {
   const sourceKo = n.problem.source;
   const en = PROBLEM_EN[sourceKo];
   const answerKo = n.problem.answer as string;
@@ -189,7 +192,7 @@ const toDetailShape = (n: any, lang: Lang = 'ko') => {
   const formulaKo = (n.problem.formula ?? null) as string | null;
 
   return {
-    ...toSummaryShape(n, lang),
+    ...toSummaryShape(n, lang, displayProblem),
     problemAnswer: lang !== 'ko' && en?.answer ? en.answer : answerKo,
     problemConcept: lang !== 'ko' && CONCEPT_EN[sourceKo] ? CONCEPT_EN[sourceKo] : conceptKo,
     problemFormula: lang !== 'ko' && FORMULA_EN[sourceKo] ? FORMULA_EN[sourceKo] : formulaKo,
@@ -201,11 +204,18 @@ const toDetailShape = (n: any, lang: Lang = 'ko') => {
 export class WrongNotesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async aggregateStats(userId: string) {
-    const all = await this.prisma.wrongNote.findMany({ where: { userId } });
+  async aggregateStats(userId: string, classId?: string) {
+    const all = await this.prisma.wrongNote.findMany({
+      where: { userId, ...this.buildWhere(userId, { classId }) },
+      select: { status: true, problemId: true, nextReviewAt: true },
+    });
     const total = all.length;
     const analyzed = all.filter((n) => n.status !== 'PENDING').length;
     const mastered = all.filter((n) => n.status === 'MASTERED').length;
+    const now = Date.now();
+    const dueCount = all.filter(
+      (n) => n.status !== 'MASTERED' && (!n.nextReviewAt || n.nextReviewAt.getTime() <= now),
+    ).length;
 
     // 재출제 정답률: 오답으로 등록된 problem의 isCorrect 비율 (creation 이후 attempts)
     let retryAccuracy = 0;
@@ -235,6 +245,7 @@ export class WrongNotesRepository {
       mastered,
       masteredPct: total ? Math.round((mastered / total) * 100) : 0,
       retryAccuracy,
+      dueCount,
     };
   }
 
@@ -253,7 +264,7 @@ export class WrongNotesRepository {
       ...(limit ? { take: limit } : {}),
       select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toSummaryShape(r, lang));
+    return this.mapSummaries(rows, lang);
   }
 
   async applyReview(
@@ -289,16 +300,16 @@ export class WrongNotesRepository {
       take: limit,
       select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toSummaryShape(r, lang));
+    return this.mapSummaries(rows, lang);
   }
 
   async list(userId: string, query: any, lang: Lang = 'ko') {
     const rows = await this.prisma.wrongNote.findMany({
-      where: { userId, ...this.buildWhere(query) },
+      where: { userId, ...this.buildWhere(userId, query) },
       orderBy: this.buildOrderBy(query),
       select: wrongNoteSummarySelect,
     });
-    return rows.map((r) => toSummaryShape(r, lang));
+    return this.mapSummaries(rows, lang);
   }
 
   async findOne(userId: string, id: string, lang: Lang = 'ko') {
@@ -306,7 +317,9 @@ export class WrongNotesRepository {
       where: { id, userId },
       select: wrongNoteDetailSelect,
     });
-    return toDetailShape(n, lang);
+    const qid = homeworkQuestionIdFromSource(n.problem.source);
+    const titles = await this.homeworkTitlesByQuestionId(qid ? [qid] : []);
+    return toDetailShape(n, lang, qid ? titles.get(qid) : undefined);
   }
 
   create(userId: string, dto: any) {
@@ -339,9 +352,19 @@ export class WrongNotesRepository {
     });
   }
 
-  private buildWhere(q: any) {
+  private buildWhere(userId: string, q: any) {
     const where: any = {};
-    if (q?.unitName && q.unitName !== '전체') where.problem = { unit: { name: q.unitName } };
+    const problemWhere: any = {};
+    if (q?.unitName && q.unitName !== '전체') problemWhere.unit = { name: q.unitName };
+    if (q?.classId) {
+      problemWhere.attempts = {
+        some: {
+          userId,
+          assignmentSubmission: { assignment: { classId: q.classId } },
+        },
+      };
+    }
+    if (Object.keys(problemWhere).length) where.problem = problemWhere;
     if (q?.errorType) where.errorType = q.errorType;
     if (q?.status) where.status = q.status;
     return where;
@@ -349,5 +372,66 @@ export class WrongNotesRepository {
 
   private buildOrderBy(q: any) {
     return q?.sort === 'oldest' ? { createdAt: 'asc' as const } : { createdAt: 'desc' as const };
+  }
+
+  private async mapSummaries(rows: Array<{ problem: { source: string } }>, lang: Lang) {
+    const questionIds = [
+      ...new Set(
+        rows
+          .map((row) => homeworkQuestionIdFromSource(row.problem.source))
+          .filter((id): id is string => !!id),
+      ),
+    ];
+    const titles = await this.homeworkTitlesByQuestionId(questionIds);
+    return rows.map((row) => {
+      const qid = homeworkQuestionIdFromSource(row.problem.source);
+      return toSummaryShape(row, lang, qid ? titles.get(qid) : undefined);
+    });
+  }
+
+  private async homeworkTitlesByQuestionId(questionIds: string[]): Promise<Map<string, string>> {
+    const titles = new Map<string, string>();
+    if (!questionIds.length) return titles;
+
+    const questions = await this.prisma.worksheetQuestion.findMany({
+      where: { id: { in: questionIds } },
+      select: {
+        id: true,
+        position: true,
+        questionRef: true,
+        metadata: true,
+        worksheetDraft: {
+          select: {
+            title: true,
+            publishedAssignments: {
+              select: { title: true },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+            },
+          },
+        },
+      },
+    });
+
+    for (const question of questions) {
+      const questionNumber = questionNumberForWorksheetQuestion({
+        position: question.position,
+        questionRef: question.questionRef,
+        metadata: question.metadata,
+      } as Parameters<typeof questionNumberForWorksheetQuestion>[0]);
+      titles.set(
+        question.id,
+        formatHomeworkNoteTitle({
+          assignmentTitle: question.worksheetDraft.publishedAssignments[0]?.title,
+          draftTitle: question.worksheetDraft.title,
+          questionNumber,
+        }),
+      );
+    }
+
+    for (const id of questionIds) {
+      if (!titles.has(id)) titles.set(id, formatHomeworkNoteTitle({}));
+    }
+    return titles;
   }
 }

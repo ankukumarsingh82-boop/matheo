@@ -27,8 +27,8 @@ export class WrongNotesController {
   constructor(private readonly service: WrongNotesService) {}
 
   @Get('stats')
-  getStats(@CurrentUser('id') userId: string) {
-    return this.service.getStats(userId);
+  getStats(@CurrentUser('id') userId: string, @Query('classId') classId?: string) {
+    return this.service.getStats(userId, classId?.trim() || undefined);
   }
 
   @Get('recent')

@@ -48,8 +48,8 @@ export class WrongNotesService {
     private readonly conceptResolver: ConceptResolverService,
   ) {}
 
-  getStats(userId: string) {
-    return this.repo.aggregateStats(userId);
+  getStats(userId: string, classId?: string) {
+    return this.repo.aggregateStats(userId, classId);
   }
   getRecent(userId: string, limit: number, lang: Lang = "ko") {
     return this.repo.findRecent(userId, limit, lang);

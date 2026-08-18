@@ -4,9 +4,11 @@ import { NotesListScreen } from '../../components/main/NotesListScreen';
 import { MocksScreen } from '../../components/main/MocksScreen';
 
 export function ClassLibraryPage() {
+  const { classId = '' } = useParams();
+
   return (
     <ClassLayout className="app-notes-screen">
-      <NotesListScreen embedded />
+      <NotesListScreen classId={classId} embedded />
     </ClassLayout>
   );
 }
