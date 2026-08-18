@@ -85,7 +85,7 @@ npm run cap:open       # open Android Studio
 
 ### Azure classroom load testing
 
-To run a monitored **10 k6 students + 1 human SPA** load test against the Azure deployment (same `/api/v1` APIs as the app), see **[scripts/loadtest/README.md](scripts/loadtest/README.md)**. Helpers: `npm run loadtest:seed|prefetch|snapshot|monitor`. Tooling only — does not change app runtime unless you execute those commands.
+To run a monitored classroom load test against Azure (p10 submit/grade, p20 hybrid, or **p150 login + class-hub**), see **[scripts/loadtest/README.md](scripts/loadtest/README.md)**. Helpers: `npm run loadtest:seed|prefetch|issue-tokens|snapshot|monitor`. Tooling only — does not change app runtime unless you execute those commands.
 
 ### Safari shows an old UI (but Private Browsing is fine)
 

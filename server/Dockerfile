@@ -47,7 +47,8 @@ RUN apk add --no-cache curl tini openssl libssl3 \
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=4000 \
-    NODE_OPTIONS="--enable-source-maps"
+    NODE_OPTIONS="--enable-source-maps" \
+    UV_THREADPOOL_SIZE=16
 
 RUN mkdir -p /app/uploads \
  && chown -R app:app /app

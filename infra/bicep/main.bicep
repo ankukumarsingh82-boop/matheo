@@ -47,14 +47,14 @@ param dbAdminUsername string = 'mathemaadmin'
 @description('PostgreSQL admin password — must satisfy Azure complexity rules. IMPORTANT: avoid the URL-reserved characters @ : / ? # & % since this value is interpolated directly into the database-url KeyVault secret; Bicep has no URL-encoding helper. If you must use them, manually URL-encode the password in the KeyVault secret after deploy.')
 param dbAdminPassword string
 
-@description('Initial backend container CPU.')
-param containerCpu string = '0.5'
+@description('Initial backend container CPU. 1.0 is the p150 login-rush floor (bcrypt).')
+param containerCpu string = '1.0'
 
-@description('Initial backend container memory.')
-param containerMemory string = '1.0Gi'
+@description('Initial backend container memory. Pair with 1.0 vCPU.')
+param containerMemory string = '2.0Gi'
 
-@description('Min replicas — scale-to-zero=0 saves ~$13/mo per app; always-on=1.')
-param minReplicas int = 0
+@description('Min replicas — day-to-day always-on=1. Before a same-minute Sign-in spike, set live minReplicas=5 (see scripts/loadtest/scale-backend.sh), then back to 1.')
+param minReplicas int = 1
 
 @description('Application Insights sampling percentage (0-100). Lower = less Log Analytics cost.')
 param appInsightsSamplingPercentage int = 10
@@ -465,6 +465,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             // Azure Managed Redis is OSS-cluster; must match live Container App flag.
             { name: 'REDIS_CLUSTER', value: 'true' }
             { name: 'APPINSIGHTS_SAMPLING_PCT', value: string(appInsightsSamplingPercentage) }
+            { name: 'UV_THREADPOOL_SIZE', value: '16' }
           ], backendLlmEnv, [
             { name: 'AI_VISION_PROVIDER',  value: provisionAzureOpenAi ? 'azure-openai' : 'openai' }
             { name: 'AI_VISION_MODEL',     value: 'gpt-5.4-mini' }
@@ -521,7 +522,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         rules: [
           {
             name: 'http-scale'
-            http: { metadata: { concurrentRequests: '50' } }
+            http: { metadata: { concurrentRequests: '20' } }
           }
         ]
       }

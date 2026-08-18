@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Live war-room monitor for the 10-student (+ human SPA) load test.
+ * Live war-room monitor for Azure load tests.
  *
- * Polls teacher grading hub + Azure Postgres/ACA/LA/cost proxies every INTERVAL_MS.
- * Writes artifacts/load-tests/live-status.json and prints a console table.
+ * Always polls Postgres / ACA / Log Analytics proxies.
+ * If ASSIGNMENT_ID is set (p10/p20), also polls the teacher grading hub.
+ * If ASSIGNMENT_ID is empty (p150 login+hub), Azure infra only — does not
+ * call POST /auth/login (would steal the 5/min/IP login budget).
  *
- * Usage (repo root, after prefetch + publish):
+ * Usage (repo root):
  *   BASE_URL=https://.../api/v1 \
  *   CLASS_ID=loadtest-class-50 \
- *   ASSIGNMENT_ID=... \
+ *   ASSIGNMENT_ID=... \          # optional
  *   npm run loadtest:monitor
  */
 const { execFileSync } = require('child_process');
@@ -324,58 +326,8 @@ async function enrichReports(auth, submissions) {
   return { auth, out };
 }
 
-function printTable(snapshot) {
-  const hub = snapshot.hub;
-  console.clear?.();
-  console.log(`\n=== Load-test live monitor @ ${snapshot.generatedAt} ===`);
-  console.log(`Assignment ${ASSIGNMENT_ID}  Class ${CLASS_ID}`);
-  console.log(
-    `Hub submissions: ${hub.total}  statuses: ${JSON.stringify(hub.byStatus)}`,
-  );
-  console.log(
-    `Postgres cpu%=${snapshot.postgres.cpu_percent} conn=${snapshot.postgres.active_connections} mem%=${snapshot.postgres.memory_percent} storage%=${snapshot.postgres.storage_percent} credits=${snapshot.postgres.cpu_credits_remaining}`,
-  );
-  console.log(
-    `ACA backendReplicas=${snapshot.aca.backendReplicas} correctorReplicas=${snapshot.aca.correctorReplicas}  LA_1h_GB=${snapshot.logAnalytics.billableGbLastHour}`,
-  );
-  console.log(`DB cost (lagged): ${JSON.stringify(snapshot.postgresCost)}`);
-  console.log('\nStudents / reports:');
-  for (const r of snapshot.reports) {
-    const marks =
-      r.marksScored != null ? `${r.marksScored}/${r.maxMarks ?? '?'}` : '—';
-    const snippet = (r.briefReport || r.gradingError || '').replace(/\s+/g, ' ').slice(0, 80);
-    console.log(
-      `  ${(r.studentEmail || r.submissionId || '?').padEnd(36)} ${String(r.gradingStatus || r.hubGradingStatus || '?').padEnd(12)} ${marks.padEnd(10)} ${snippet}`,
-    );
-  }
-  console.log(`\nWrote ${OUT_JSON}`);
-  console.log('Human SPA: submit as loadtest.student.11 when many show PROCESSING.\n');
-}
-
-async function tick(auth) {
-  auth = await refreshAuth(auth);
-  if (!ASSIGNMENT_ID) {
-    throw new Error('ASSIGNMENT_ID is required');
-  }
-  const hubRes = await apiGet(
-    auth,
-    `/teacher/classes/${CLASS_ID}/assignments/${ASSIGNMENT_ID}/grading`,
-  );
-  auth = hubRes.auth || auth;
-  const hubData = hubRes.body.data ?? hubRes.body;
-  const hub = summarizeHub(hubData);
-  const enriched = await enrichReports(auth, hub.submissions);
-  auth = enriched.auth;
-  const reports = enriched.out;
-
-  const snapshot = {
-    generatedAt: new Date().toISOString(),
-    baseUrl: BASE_URL,
-    classId: CLASS_ID,
-    assignmentId: ASSIGNMENT_ID,
-    hubHttp: hubRes.status,
-    hub,
-    reports,
+function azureInfra() {
+  return {
     postgres: {
       cpu_percent: metricLatest('cpu_percent'),
       active_connections: metricLatest('active_connections'),
@@ -391,8 +343,80 @@ async function tick(auth) {
       billableGbLastHour: laUsageGbLastHour(),
     },
     postgresCost: postgresCostMtd(),
-    humanUxReminder:
-      'At peak PROCESSING, submit in the SPA as loadtest.student.11@vedora.load (not used by k6).',
+  };
+}
+
+function printTable(snapshot) {
+  const hub = snapshot.hub;
+  console.clear?.();
+  console.log(`\n=== Load-test live monitor @ ${snapshot.generatedAt} ===`);
+  console.log(
+    snapshot.assignmentId
+      ? `Assignment ${snapshot.assignmentId}  Class ${CLASS_ID}`
+      : `Infra-only (no ASSIGNMENT_ID)  Class ${CLASS_ID}`,
+  );
+  if (hub) {
+    console.log(
+      `Hub submissions: ${hub.total}  statuses: ${JSON.stringify(hub.byStatus)}`,
+    );
+  } else {
+    console.log('Grading hub: skipped (p150 login/hub — no submit/AI).');
+  }
+  console.log(
+    `Postgres cpu%=${snapshot.postgres.cpu_percent} conn=${snapshot.postgres.active_connections} mem%=${snapshot.postgres.memory_percent} storage%=${snapshot.postgres.storage_percent} credits=${snapshot.postgres.cpu_credits_remaining}`,
+  );
+  console.log(
+    `ACA backendReplicas=${snapshot.aca.backendReplicas} correctorReplicas=${snapshot.aca.correctorReplicas}  LA_1h_GB=${snapshot.logAnalytics.billableGbLastHour}`,
+  );
+  console.log(`DB cost (lagged): ${JSON.stringify(snapshot.postgresCost)}`);
+  if (snapshot.reports && snapshot.reports.length) {
+    console.log('\nStudents / reports:');
+    for (const r of snapshot.reports) {
+      const marks =
+        r.marksScored != null ? `${r.marksScored}/${r.maxMarks ?? '?'}` : '—';
+      const snippet = (r.briefReport || r.gradingError || '').replace(/\s+/g, ' ').slice(0, 80);
+      console.log(
+        `  ${(r.studentEmail || r.submissionId || '?').padEnd(36)} ${String(r.gradingStatus || r.hubGradingStatus || '?').padEnd(12)} ${marks.padEnd(10)} ${snippet}`,
+      );
+    }
+  }
+  console.log(`\nWrote ${OUT_JSON}`);
+  console.log(`${snapshot.humanUxReminder}\n`);
+}
+
+async function tick(auth) {
+  const infra = azureInfra();
+  let hub = null;
+  let hubHttp = null;
+  let reports = [];
+
+  if (ASSIGNMENT_ID && auth) {
+    auth = await refreshAuth(auth);
+    const hubRes = await apiGet(
+      auth,
+      `/teacher/classes/${CLASS_ID}/assignments/${ASSIGNMENT_ID}/grading`,
+    );
+    auth = hubRes.auth || auth;
+    hubHttp = hubRes.status;
+    const hubData = hubRes.body.data ?? hubRes.body;
+    hub = summarizeHub(hubData);
+    const enriched = await enrichReports(auth, hub.submissions);
+    auth = enriched.auth;
+    reports = enriched.out;
+  }
+
+  const snapshot = {
+    generatedAt: new Date().toISOString(),
+    baseUrl: BASE_URL,
+    classId: CLASS_ID,
+    assignmentId: ASSIGNMENT_ID || null,
+    hubHttp,
+    hub,
+    reports,
+    ...infra,
+    humanUxReminder: ASSIGNMENT_ID
+      ? 'At peak PROCESSING, submit in the SPA as loadtest.student.11@vedora.load (not used by k6).'
+      : 'p150: human SPA as loadtest.student.151@vedora.load (Run A login feel; Run B class hub). Do not use 01–150.',
   };
 
   mkdirSync(OUT_DIR, { recursive: true });
@@ -402,13 +426,14 @@ async function tick(auth) {
 }
 
 async function main() {
-  if (!ASSIGNMENT_ID) {
-    console.error('Set ASSIGNMENT_ID (and BASE_URL) before starting the monitor.');
-    process.exitCode = 1;
-    return;
+  let auth = null;
+  if (ASSIGNMENT_ID) {
+    auth = loadTeacherAuth();
+    console.log(`Monitoring grading hub + Azure infra every ${INTERVAL_MS}ms → ${OUT_JSON}`);
+  } else {
+    console.log(`Monitoring Azure infra only (no ASSIGNMENT_ID) every ${INTERVAL_MS}ms → ${OUT_JSON}`);
+    console.log('Will not call /auth/login so p150 login-storm keeps the 5/min/IP budget.');
   }
-  let auth = loadTeacherAuth();
-  console.log(`Monitoring ${BASE_URL} every ${INTERVAL_MS}ms → ${OUT_JSON}`);
   // eslint-disable-next-line no-constant-condition
   while (true) {
     try {

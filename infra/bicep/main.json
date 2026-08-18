@@ -52,23 +52,23 @@
     },
     "containerCpu": {
       "type": "string",
-      "defaultValue": "0.5",
+      "defaultValue": "1.0",
       "metadata": {
-        "description": "Initial backend container CPU."
+        "description": "Initial backend container CPU. 1.0 is the p150 login-rush floor (bcrypt)."
       }
     },
     "containerMemory": {
       "type": "string",
-      "defaultValue": "1.0Gi",
+      "defaultValue": "2.0Gi",
       "metadata": {
-        "description": "Initial backend container memory."
+        "description": "Initial backend container memory. Pair with 1.0 vCPU."
       }
     },
     "minReplicas": {
       "type": "int",
-      "defaultValue": 0,
+      "defaultValue": 1,
       "metadata": {
-        "description": "Min replicas — scale-to-zero=0 saves ~$13/mo per app; always-on=1."
+        "description": "Min replicas — day-to-day always-on=1. Before a same-minute Sign-in spike, set live minReplicas=5, then back to 1."
       }
     },
     "appInsightsSamplingPercentage": {
@@ -633,7 +633,7 @@
                 "name": "http-scale",
                 "http": {
                   "metadata": {
-                    "concurrentRequests": "50"
+                    "concurrentRequests": "20"
                   }
                 }
               }

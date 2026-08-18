@@ -3,13 +3,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Glyph } from '../components/onboarding/Glyph';
 import { AuthField, AuthHeroArtwork, AuthShell } from '../components/auth/AuthFrame';
 import { getHomePathForRole, useAuth } from '../context/AuthContext';
-import { apiErrorMessage, post } from '../lib/api';
+import {
+  apiErrorMessage,
+  isRequestTimeoutError,
+  isTooManyRequestsError,
+  LOGIN_BUSY_MESSAGE,
+  post,
+  retryAfterDelayMs,
+} from '../lib/api';
 import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
 import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import '../styles/auth.css';
 import '../styles/onboarding.css';
 
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
+
+const LOGIN_429_RETRIES = 2;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function isEmailNotVerified(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -64,13 +77,29 @@ export default function LoginPage() {
     setNeedsVerify(false);
     setBusy(true);
     try {
-      await login(email, password);
-    } catch (error: any) {
-      if (isEmailNotVerified(error)) {
-        setNeedsVerify(true);
-        setErr('Verify your email before signing in.');
-      } else {
-        setErr(apiErrorMessage(error) || 'Login failed');
+      for (let attempt = 0; attempt <= LOGIN_429_RETRIES; attempt += 1) {
+        try {
+          await login(email, password);
+          return;
+        } catch (error: unknown) {
+          if (isEmailNotVerified(error)) {
+            setNeedsVerify(true);
+            setErr('Verify your email before signing in.');
+            return;
+          }
+          if (isTooManyRequestsError(error) && attempt < LOGIN_429_RETRIES) {
+            setErr(LOGIN_BUSY_MESSAGE);
+            const waitMs = Math.min(Math.max(retryAfterDelayMs(error), 1000), 10_000);
+            await sleep(waitMs);
+            continue;
+          }
+          if (isTooManyRequestsError(error) || isRequestTimeoutError(error)) {
+            setErr(LOGIN_BUSY_MESSAGE);
+            return;
+          }
+          setErr(apiErrorMessage(error) || 'Login failed');
+          return;
+        }
       }
     } finally {
       setBusy(false);
@@ -117,8 +146,12 @@ export default function LoginPage() {
           try {
             const result = await loginWithGoogle(resp.credential);
             navigate(result.onboardingRequired ? '/onboarding?resume=1&from=google' : result.homePath, { replace: true });
-          } catch (error: any) {
-            setErr(error?.response?.data?.error?.message ?? 'Google sign-in failed');
+          } catch (error: unknown) {
+            if (isTooManyRequestsError(error) || isRequestTimeoutError(error)) {
+              setErr(LOGIN_BUSY_MESSAGE);
+            } else {
+              setErr(apiErrorMessage(error) || 'Google sign-in failed');
+            }
           } finally {
             setBusy(false);
           }

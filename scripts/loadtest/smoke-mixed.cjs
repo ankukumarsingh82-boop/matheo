@@ -29,6 +29,8 @@ console.log('p20 hybrid smoke checks\n');
 const required = [
   'mixed-site-load.js',
   'classroom-load.js',
+  'login-hub-load.js',
+  'issue-loadtest-tokens.cjs',
   'seed-loadtest-users.ts',
   'prefetch-tokens.cjs',
   'traces/spa-api-sequences.md',

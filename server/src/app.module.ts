@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { RedisService } from './infrastructure/redis/redis.service';
+import { RedisThrottlerStorage } from './common/throttling/redis-throttler.storage';
 
 // config
 import appConfig from './config/configuration';
@@ -75,11 +77,21 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
 
     // infra
     PrismaModule,
     RedisModule,
+    ThrottlerModule.forRootAsync({
+      imports: [RedisModule],
+      inject: [RedisService],
+      useFactory: (redis: RedisService) => ({
+        throttlers: [
+          { name: 'default', ttl: 60_000, limit: 120 },
+          { name: 'auth', ttl: 60_000, limit: 30 },
+        ],
+        storage: new RedisThrottlerStorage(redis),
+      }),
+    }),
     AiModule,
     StorageModule,
     MailModule,

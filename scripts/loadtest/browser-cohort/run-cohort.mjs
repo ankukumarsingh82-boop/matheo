@@ -3,7 +3,7 @@
  * Playwright browser cohort for p20 hybrid load (~5 Chromium sessions).
  *
  * Env:
- *   SPA_BASE_URL          e.g. https://<swa>.azurestaticapps.net  or http://127.0.0.1:5173
+ *   SPA_BASE_URL          https://www.vedoraai.tech  (or http://127.0.0.1:5173)
  *   CLASS_ID              default loadtest-class-50
  *   ASSIGNMENT_ID         optional; used to deep-link homework attempt
  *   LOADTEST_PASSWORD     default LoadTestPass1234
@@ -35,6 +35,7 @@ const CLASS_ID = process.env.CLASS_ID || 'loadtest-class-50';
 const ASSIGNMENT_ID = process.env.ASSIGNMENT_ID || '';
 const PASSWORD = process.env.LOADTEST_PASSWORD || 'LoadTestPass1234';
 const BROWSER_COUNT = Math.min(5, Math.max(1, Number(process.env.BROWSER_COUNT || 5)));
+const BROWSER_STUDENT_START = Number(process.env.BROWSER_STUDENT_START || 16);
 const ENABLE_SUBMIT = (process.env.ENABLE_SUBMIT || 'false').toLowerCase() === 'true';
 const ENABLE_TEACHER_HEAVY = (process.env.ENABLE_TEACHER_HEAVY || 'false').toLowerCase() === 'true';
 const LOGIN_STAGGER_MS = Number(process.env.LOGIN_STAGGER_MS || 15_000);
@@ -56,16 +57,17 @@ function studentEmail(n) {
   return `loadtest.student.${String(n).padStart(2, '0')}@vedora.load`;
 }
 
-/** Personas for up to 5 browsers */
+/** Personas for up to 5 browsers. p20 uses 16–19; p150 uses BROWSER_STUDENT_START=153. */
 function buildPersonas(count) {
+  const start = BROWSER_STUDENT_START;
   const all = [
-    { id: 'student-browse-1', role: 'student', email: studentEmail(16), submit: false },
-    { id: 'student-browse-2', role: 'student', email: studentEmail(17), submit: false },
-    { id: 'student-browse-3', role: 'student', email: studentEmail(18), submit: false },
+    { id: 'student-browse-1', role: 'student', email: studentEmail(start), submit: false },
+    { id: 'student-browse-2', role: 'student', email: studentEmail(start + 1), submit: false },
+    { id: 'student-browse-3', role: 'student', email: studentEmail(start + 2), submit: false },
     {
       id: 'student-submit',
       role: 'student',
-      email: studentEmail(19),
+      email: studentEmail(start + 3),
       submit: ENABLE_SUBMIT,
     },
     {
@@ -205,7 +207,7 @@ async function main() {
   const personas = buildPersonas(BROWSER_COUNT);
   console.log(`Browser cohort → ${SPA_BASE_URL}`);
   console.log(`Personas (${personas.length}): ${personas.map((p) => p.id).join(', ')}`);
-  console.log(`Login stagger ${LOGIN_STAGGER_MS}ms; ENABLE_SUBMIT=${ENABLE_SUBMIT}`);
+  console.log(`Login stagger ${LOGIN_STAGGER_MS}ms; ENABLE_SUBMIT=${ENABLE_SUBMIT}; BROWSER_STUDENT_START=${BROWSER_STUDENT_START}`);
 
   mkdirSync(dirname(OUT_JSON), { recursive: true });
 

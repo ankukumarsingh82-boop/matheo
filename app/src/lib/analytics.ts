@@ -56,6 +56,8 @@ async function flush() {
         eventType: item.eventType,
         payload: item.payload,
         sessionId: sid,
+      }, {
+        timeout: item.authenticated ? 8000 : 3000,
       });
     } catch {
       // silent — 분석 실패가 사용자 경험에 영향 X

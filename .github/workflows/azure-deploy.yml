@@ -178,6 +178,7 @@ jobs:
             "GRADING_RECOVERY_CONCURRENCY=2"
             "REDIS_CLUSTER=true"
             "APPINSIGHTS_SAMPLING_PCT=10"
+            "UV_THREADPOOL_SIZE=16"
           )
           if [ -n "$KB_DATABASE_URL" ]; then
             SET_ENV_ARGS+=("KB_DATABASE_URL=secretref:kb-database-url")
@@ -186,6 +187,12 @@ jobs:
             --name "$BACKEND_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            --cpu 1.0 \
+            --memory 2Gi \
+            --min-replicas 1 \
+            --max-replicas 5 \
+            --scale-rule-name http-scale \
+            --scale-rule-http-concurrency 20 \
             --set-env-vars "${SET_ENV_ARGS[@]}"
 
       - name: Apply database migrations

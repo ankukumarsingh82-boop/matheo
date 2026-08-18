@@ -259,14 +259,14 @@ export class AuthService {
         });
       }
 
-      await this.audit.record({
+      void this.audit.record({
         userId: user.id,
         email,
         eventType: 'auth.login',
         success: true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
-      });
+      }).catch(() => undefined);
 
       return this.issueTokens(user.id, ctx);
     });

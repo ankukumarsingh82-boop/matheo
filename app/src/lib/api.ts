@@ -10,6 +10,30 @@ function isAuthEndpoint(url?: string): boolean {
 
 /** Auth login /users/me must not hang forever when the API is cold-starting. */
 export const AUTH_REQUEST_TIMEOUT_MS = 20_000;
+export const LOGIN_BUSY_MESSAGE = 'Server is busy, wait a few seconds and try again.';
+
+export function isRequestTimeoutError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false;
+  return error.code === 'ECONNABORTED' || /timeout/i.test(error.message);
+}
+
+export function isTooManyRequestsError(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 429;
+}
+
+export function retryAfterDelayMs(error: unknown, fallbackMs = 2000): number {
+  if (!axios.isAxiosError(error)) return fallbackMs;
+  const raw = error.response?.headers?.['retry-after'] ?? error.response?.headers?.['Retry-After'];
+  if (raw == null || raw === '') return fallbackMs;
+  const asNum = Number(raw);
+  if (Number.isFinite(asNum) && asNum >= 0) {
+    // Nest throttler may send remaining ms (> typical Retry-After seconds).
+    return asNum > 120 ? asNum : asNum * 1000;
+  }
+  const dateMs = Date.parse(String(raw));
+  if (!Number.isNaN(dateMs)) return Math.max(0, dateMs - Date.now());
+  return fallbackMs;
+}
 
 export const api = axios.create({
   baseURL: API_BASE,

@@ -21,6 +21,14 @@ import { join } from 'path';
 
 const prisma = new PrismaClient();
 
+function loadtestDir() {
+  const cwd = process.cwd();
+  if (cwd.endsWith('/server') || cwd.endsWith('\\server')) {
+    return join(cwd, '..', 'scripts', 'loadtest');
+  }
+  return join(cwd, 'scripts', 'loadtest');
+}
+
 const STUDENT_COUNT = Number(process.env.LOADTEST_STUDENT_COUNT ?? 50);
 const PASSWORD = process.env.LOADTEST_PASSWORD ?? 'LoadTestPass1234';
 const TENANT_ID = 'loadtest-tenant-vedora';
@@ -320,13 +328,13 @@ async function main() {
       'Teacher 1 owns loadtest-class-50 (primary). Teacher 2 owns loadtest-class-teacher2 (light only).',
       'Publish an assignment in class-50, then set ASSIGNMENT_ID for k6 / browser cohort.',
       'Auth login is rate-limited (5/min/IP) — use prefetch-tokens.cjs before k6.',
-      'For p20 hybrid: LOADTEST_STUDENT_COUNT=20 (or more) then prefetch.',
+      'p150: LOADTEST_STUDENT_COUNT=155; k6 uses 01–150; humans 151–152; browsers 153–155.',
       'Replace fixtures/solution-a.pdf and solution-b.pdf with your real PDFs.',
     ],
   };
 
   // Always write next to this script (works whether cwd is repo root or server/).
-  const outPath = join(__dirname, 'seed-manifest.json');
+  const outPath = join(loadtestDir(), 'seed-manifest.json');
   writeFileSync(outPath, JSON.stringify(manifest, null, 2));
 
   console.log('\nLoad-test seed complete.');

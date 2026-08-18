@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Ip, Post, Req, UseGuards } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
+import { AuthThrottlerGuard } from './auth-throttler.guard';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { GoogleSignInDto } from './dto/google-signin.dto';
@@ -11,11 +12,13 @@ import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { Public } from '../../common/decorators/public.decorator';
 
-@UseGuards(ThrottlerGuard)
+@UseGuards(AuthThrottlerGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly service: AuthService) {}
 
+  // Public client-id lookup — skip all named throttlers so a school NAT cannot 429 Sign-in.
+  @SkipThrottle({ default: true, auth: true })
   @Public() @Get('google/config')
   googleConfig() {
     return { clientId: this.service.getGoogleClientId() };
@@ -30,7 +33,8 @@ export class AuthController {
     return this.service.register(dto, { ip: ip ?? undefined, ua: ua ?? undefined });
   }
 
-  // 로그인: 분당 5회/IP — credential stuffing 차단.
+  // Login: 5/min per IP+email (stuffing). No tight per-IP cap — a school NAT spike must not 429.
+  @SkipThrottle({ default: true })
   @Throttle({ auth: { ttl: 60_000, limit: 5 } })
   @Public() @Post('login')
   login(@Body() dto: LoginDto, @Req() req: any) {

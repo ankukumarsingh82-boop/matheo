@@ -5,6 +5,14 @@ Captured from the React app’s `app/src/lib/queries.ts` / auth bootstrap — th
 
 Refresh tokens with matching `X-Device-Id` when needed (`POST /auth/refresh`).
 
+## Student login (p150 login-storm)
+
+1. `POST /auth/login` `{ email, password }` with `X-Device-Id`
+2. On 200: same student browse as above
+3. On 429: count and retry a few times (school-lab “click Sign in again”)
+
+Auth is **5 logins/min/IP**. A shared-IP 150-user/5-min storm is expected to 429.
+
 ## Student browse (homework portal)
 
 After login (browser) or with prefetched JWT (k6):
@@ -60,6 +68,7 @@ This approximates CDN + SPA download cost without a full browser.
 
 ## Notes
 
-- Auth login is **not** in the k6 hot path (prefetch). Playwright browsers do real login, staggered.
+- Auth login is **not** in the p20 k6 hot path (prefetch). p150 `login-hub-load.js` MODE=login-storm **does** POST `/auth/login`.
+- p150 MODE=hub uses JWTs minted by `issue-loadtest-tokens.cjs` (skips login; 2h access TTL).
 - Teacher 2 light VUs use `CLASS2_ID=loadtest-class-teacher2` (their own class).
 - Teacher 1 heavy + student submitters use `CLASS_ID=loadtest-class-50`.

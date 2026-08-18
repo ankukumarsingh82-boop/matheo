@@ -73,6 +73,10 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return this.safe(async () => (await this.client.exists(key)) === 1, false);
   }
 
+  async ttl(key: string): Promise<number> {
+    return this.safe(() => this.client.ttl(key), -2);
+  }
+
   async setNx(key: string, value: string, ttlSec: number): Promise<boolean> {
     return this.safe(async () => {
       const r = await this.client.set(key, value, 'EX', ttlSec, 'NX');

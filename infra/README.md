@@ -105,7 +105,12 @@ curl https://$BACKEND/api/v1/health/ready
 az containerapp logs show -n mathema-backend -g matheo-prod --follow
 
 # 스케일 변경
-az containerapp update -n mathema-backend -g matheo-prod --min-replicas 0 --max-replicas 10
+az containerapp update -n mathema-backend -g matheo-prod --min-replicas 1 --max-replicas 5
+
+# Same-minute Sign-in spike (150+ students): pre-warm 10–15 min before class, then cool down
+npm run loadtest:prewarm    # minReplicas=5, wait until 5 are running
+# ... class / p150 retest ...
+npm run loadtest:cooldown   # minReplicas=1
 
 # DB 접속 (psql)
 az postgres flexible-server connect -n <db-server> -u mathemaadmin -d mathema
@@ -116,7 +121,7 @@ az keyvault secret set --vault-name <kv-name> --name anthropic-api-key --value <
 
 ## 8) 비용 통제
 
-- Container Apps `minReplicas=0` 으로 야간 휴면 → cold start ~0.5–3s, idle 요금 절감
+- Container Apps backend: **1.0 vCPU / 2Gi**, day-to-day `minReplicas=1`, `maxReplicas=5`, HTTP scale at **20** concurrent requests. Do **not** leave `minReplicas=1` for a bell-spike login rush — Azure will not 1→5 in 30s. Use `npm run loadtest:prewarm` (min=5) 10–15 minutes before class, then `npm run loadtest:cooldown`.
 - Application Insights 샘플링: `SamplingPercentage` / `APPINSIGHTS_SAMPLING_PCT=10` (기본) → AI 테이블 ingestion 절감
   - **주의:** AI 샘플링은 Container Apps **콘솔 로그**를 줄이지 않음. stdout/stderr 는 그대로 Log Analytics `ContainerAppConsoleLogs` 로 감
 - Log Analytics `workspaceCapping.dailyQuotaGb=1` → 일일 하드 캡 (Jul 8 의 Redis `MOVED` 스팸 재발 시 상한)
