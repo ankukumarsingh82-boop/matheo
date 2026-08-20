@@ -16,6 +16,8 @@ export type KbFigureWorksheetMeta = {
   needsDiagram: boolean;
   diagramImageUrls: string[];
   diagrams: WorksheetDiagramMeta[];
+  diagramText?: string;
+  diagramTextStatus?: 'ready';
 };
 
 function trimUrl(value: unknown): string | null {
@@ -76,9 +78,16 @@ export function kbFiguresToWorksheetMeta(row: KbFigureSource): KbFigureWorksheet
       diagramVerifyStatus: 'skipped',
     };
   });
+  const captionParts = diagrams
+    .map((diagram) => diagram.diagramText?.trim())
+    .filter((text): text is string => Boolean(text));
+  const combinedCaption = [...new Set(captionParts)].join('\n\n') || fallbackText;
   return {
     needsDiagram: Boolean(row.imageRequired) || urls.length > 0,
     diagramImageUrls: urls,
     diagrams,
+    ...(combinedCaption
+      ? { diagramText: combinedCaption, diagramTextStatus: 'ready' as const }
+      : {}),
   };
 }

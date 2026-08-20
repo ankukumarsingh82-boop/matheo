@@ -72,6 +72,7 @@ export type KbQuestionRow = {
   imageRequired?: boolean | null;
   diagrams?: unknown;
   diagramDescription?: string | null;
+  casePassage?: string | null;
 };
 
 

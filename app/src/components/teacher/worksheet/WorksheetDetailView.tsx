@@ -526,6 +526,7 @@ export default function WorksheetDetailView({
               onSaveEditQuestion={() => void saveEditQuestion()}
               onSectionChange={(patch) => updateSection(sectionIndex, patch)}
               onStartEditQuestion={startEditQuestion}
+              allowDiagramAttach={!isQuick}
               pageAssets={pageAssets}
               saving={saving}
               section={section}

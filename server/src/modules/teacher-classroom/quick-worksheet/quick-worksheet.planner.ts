@@ -250,6 +250,7 @@ export class QuickWorksheetPlanner {
         answer: selected.answer,
         options: selected.options,
         subQuestions: selected.subQuestions,
+        casePassage: selected.casePassage,
         primaryConcept: selected.primaryConcept,
         bloomLevel: selected.bloomLevel,
         difficulty: selected.difficulty,

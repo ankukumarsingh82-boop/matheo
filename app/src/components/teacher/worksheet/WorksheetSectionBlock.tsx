@@ -25,6 +25,7 @@ type WorksheetSectionBlockProps = {
   canMutate: boolean;
   editingQuestionId: string | null;
   saving?: boolean;
+  allowDiagramAttach?: boolean;
   pageAssets?: WorksheetPageAsset[];
   onSectionChange: (patch: Partial<WorksheetSection>) => void;
   onQuestionChange: (questionIndex: number, patch: Partial<WorksheetQuestionSnapshot>) => void;
@@ -53,6 +54,7 @@ export default function WorksheetSectionBlock({
   canMutate,
   editingQuestionId,
   saving = false,
+  allowDiagramAttach = true,
   pageAssets = [],
   onSectionChange,
   onQuestionChange,
@@ -135,6 +137,7 @@ export default function WorksheetSectionBlock({
                 onDiagramMetaSaved={(payload) => onDiagramMetaSaved?.(questionIndex, payload)}
                 onSaveEdit={onSaveEditQuestion}
                 onStartEdit={() => onStartEditQuestion(question.id)}
+                allowDiagramAttach={allowDiagramAttach}
                 pageAssets={pageAssets}
                 saving={saving}
                 showPassage={showPassage}

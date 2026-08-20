@@ -53,6 +53,7 @@ export type QuickWorksheetQuestion = {
   answer: string | null;
   options: unknown;
   subQuestions: unknown;
+  casePassage?: string | null;
   primaryConcept: string | null;
   bloomLevel: string | null;
   difficulty: string | null;

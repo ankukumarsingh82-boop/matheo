@@ -22,6 +22,8 @@ describe('kbFiguresToWorksheetMeta', () => {
     });
     expect(meta.diagramImageUrls).toEqual([KB_URL]);
     expect(meta.needsDiagram).toBe(true);
+    expect(meta.diagramText).toBe('Circle crop');
+    expect(meta.diagramTextStatus).toBe('ready');
     expect(meta.diagrams).toEqual([
       {
         label: null,
@@ -41,6 +43,8 @@ describe('kbFiguresToWorksheetMeta', () => {
       ],
     });
     expect(meta.diagramImageUrls).toEqual([KB_URL, KB_URL_2]);
+    expect(meta.diagramTextStatus).toBe('ready');
+    expect(meta.diagramText).toBe('A\n\nB');
     expect(meta.diagrams.map((diagram) => diagram.label)).toEqual(['Figure 1', 'Figure 2']);
   });
 

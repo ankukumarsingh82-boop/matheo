@@ -376,6 +376,7 @@ export class KbQuestionRepository {
         q.answer,
         q.options,
         q.sub_questions,
+        ${questionColumns.has('case_passage') ? 'q.case_passage' : 'NULL::text AS case_passage'},
         q.concepts,
         q.confidence::float8 AS confidence,
         ${this.figureSelectSql(questionColumns)}
@@ -439,6 +440,7 @@ export class KbQuestionRepository {
         q.answer,
         q.options,
         q.sub_questions,
+        ${questionColumns.has('case_passage') ? 'q.case_passage' : 'NULL::text AS case_passage'},
         q.concepts,
         q.confidence::float8 AS confidence,
         ${this.figureSelectSql(questionColumns)}
@@ -576,6 +578,7 @@ export class KbQuestionRepository {
       imageRequired: row.image_required == null ? null : Boolean(row.image_required),
       diagrams: row.diagrams ?? null,
       diagramDescription: row.diagram_description ? String(row.diagram_description) : null,
+      casePassage: row.case_passage ? String(row.case_passage) : null,
     };
   }
 

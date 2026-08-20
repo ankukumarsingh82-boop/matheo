@@ -87,6 +87,7 @@ import {
 import { PublishWorksheetDto } from './dto/publish-worksheet.dto';
 import { defaultMarksForQuestionKind } from './worksheet-marks.util';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts.util';
+import { resolveQuickCaseStudyPersist } from './quick-case-study-persist';
 import { isQuickGenerateWorksheet, suggestedMarksForPublish } from './worksheet-publish.util';
 import {
   applyAttachQuestionDiagram,
@@ -724,24 +725,21 @@ export class TeacherClassroomService {
           question.questionType,
           kind,
         );
-        const caseStudySubs = parseCaseStudySubQuestions(question.subQuestions, {
-          maxParts: CASE_STUDY_MAX_SUBPARTS,
+        const caseStudy = resolveQuickCaseStudyPersist({
+          questionType: question.questionType,
+          body: question.prompt,
+          casePassage: question.casePassage,
+          subQuestions: question.subQuestions,
         });
-        const isCaseStudy = question.questionType === 'case_study' && caseStudySubs.length > 0;
-        const trimmedSubQuestions = isCaseStudy
-          ? caseStudySubs.map((part) => ({
-              body: part.body,
-              questionNumber: part.questionNumber,
-              marks: part.marks ?? null,
-              questionType: 'short_answer',
-            }))
+        const trimmedSubQuestions = caseStudy.split
+          ? caseStudy.trimmedSubQuestions
           : question.subQuestions;
 
         return [{
           position: question.position,
           kind,
           questionRef: question.kbQuestionId,
-          prompt: isCaseStudy ? question.prompt : normalized.prompt,
+          prompt: caseStudy.split ? caseStudy.prompt : normalized.prompt,
           answer: question.answer,
           marks: question.marks,
           options: this.jsonValue(normalized.options),
@@ -756,9 +754,10 @@ export class TeacherClassroomService {
             bloomLevel: question.bloomLevel,
             difficulty: question.difficulty,
             chapterNumber: question.chapterNumber,
-            passage: isCaseStudy ? question.prompt : undefined,
-            subQuestions: isCaseStudy ? trimmedSubQuestions : undefined,
             ...question.metadata,
+            ...(caseStudy.split
+              ? { passage: caseStudy.passage, subQuestions: trimmedSubQuestions }
+              : {}),
           }),
         }];
       }),

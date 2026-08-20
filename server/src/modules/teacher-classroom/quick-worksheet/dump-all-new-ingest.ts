@@ -151,6 +151,7 @@ export function buildDumpAllWorksheet(
           answer: row.answer,
           options: row.options,
           subQuestions: row.subQuestions,
+          casePassage: row.casePassage,
           primaryConcept: row.primaryConcept,
           bloomLevel: row.bloomLevel,
           difficulty: row.difficulty,

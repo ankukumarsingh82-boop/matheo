@@ -24,6 +24,7 @@ import { parseCorrectorErrorBody, sanitizeGradingErrorForStudent } from './gradi
 import { parseHomeworkStructuredAnswers } from './homework-ui-answers';
 import { HomeworkCaptureService } from '../memory/homework-capture.service';
 import { wrapHomeworkEvidenceEnvelope } from '../memory/homework-evidence.mapper';
+import { quickDiagramDescribeAction } from './quick-diagram-describe';
 import {
   completedGradingProgress,
   gradingProgressFromCorrectorEvent,
@@ -121,6 +122,22 @@ export class AssignmentGradingService {
             data: { metadata: meta as Prisma.InputJsonValue },
           });
         }
+        continue;
+      }
+
+      const describeAction = quickDiagramDescribeAction({
+        metadata: meta,
+        questionRef: question.questionRef,
+      });
+      if (describeAction === 'keep-kb') {
+        meta.diagramTextStatus = 'ready';
+        await this.prisma.worksheetQuestion.update({
+          where: { id: question.id },
+          data: { metadata: meta as Prisma.InputJsonValue },
+        });
+        continue;
+      }
+      if (describeAction === 'skip-empty') {
         continue;
       }
 

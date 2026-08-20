@@ -60,6 +60,8 @@ type WorksheetQuestionCardProps = {
   canMutate: boolean;
   saving?: boolean;
   showPassage?: boolean;
+  /** False on Quick Generate — diagrams come from the KB, not teacher photos. */
+  allowDiagramAttach?: boolean;
   pageAssets?: WorksheetPageAsset[];
   onChange: (patch: Partial<WorksheetQuestionSnapshot>) => void;
   onMarksCommit?: (marks: number) => void;
@@ -89,6 +91,7 @@ export default function WorksheetQuestionCard({
   canMutate,
   saving = false,
   showPassage = true,
+  allowDiagramAttach = true,
   pageAssets = [],
   onChange,
   onMarksCommit,
@@ -301,52 +304,61 @@ export default function WorksheetQuestionCard({
 
   const usablePageAssets = pageAssets.filter((asset) => Boolean(asset.imageUrl));
 
-  const renderAttachChips = (partIndex?: number, hasImage = false) => (
-    <div className="ws-diagram-attach__chips">
-      <button
-        className="teacher-upload-chip"
-        disabled={diagramBusy}
-        onClick={() => openPicker('camera', partIndex)}
-        type="button"
-      >
-        <Camera size={14} />
-        Take photo
-      </button>
-      <button
-        className="teacher-upload-chip"
-        disabled={diagramBusy}
-        onClick={() => openPicker('gallery', partIndex)}
-        type="button"
-      >
-        <ImagePlus size={14} />
-        {hasImage ? 'Replace file' : 'Choose file'}
-      </button>
-      {usablePageAssets.length ? (
-        <button
-          className="teacher-upload-chip"
-          disabled={diagramBusy}
-          onClick={() => {
-            setActivePartIndex(partIndex);
-            setTrayOpen((open) => !open);
-          }}
-          type="button"
-        >
-          From paper
-        </button>
-      ) : null}
-      {hasImage ? (
-        <button
-          className="teacher-upload-chip teacher-upload-chip--danger"
-          disabled={diagramBusy}
-          onClick={() => void removeDiagram(partIndex)}
-          type="button"
-        >
-          <Trash2 size={14} />
-          Remove
-        </button>
-      ) : null}
-    </div>
-  );
+  const renderAttachChips = (partIndex?: number, hasImage = false) => {
+    const showRemove = hasImage;
+    const showAddChips = allowDiagramAttach;
+    if (!showAddChips && !showRemove) return null;
+    return (
+      <div className="ws-diagram-attach__chips">
+        {showAddChips ? (
+          <>
+            <button
+              className="teacher-upload-chip"
+              disabled={diagramBusy}
+              onClick={() => openPicker('camera', partIndex)}
+              type="button"
+            >
+              <Camera size={14} />
+              Take photo
+            </button>
+            <button
+              className="teacher-upload-chip"
+              disabled={diagramBusy}
+              onClick={() => openPicker('gallery', partIndex)}
+              type="button"
+            >
+              <ImagePlus size={14} />
+              {hasImage ? 'Replace file' : 'Choose file'}
+            </button>
+            {usablePageAssets.length ? (
+              <button
+                className="teacher-upload-chip"
+                disabled={diagramBusy}
+                onClick={() => {
+                  setActivePartIndex(partIndex);
+                  setTrayOpen((open) => !open);
+                }}
+                type="button"
+              >
+                From paper
+              </button>
+            ) : null}
+          </>
+        ) : null}
+        {showRemove ? (
+          <button
+            className="teacher-upload-chip teacher-upload-chip--danger"
+            disabled={diagramBusy}
+            onClick={() => void removeDiagram(partIndex)}
+            type="button"
+          >
+            <Trash2 size={14} />
+            Remove
+          </button>
+        ) : null}
+      </div>
+    );
+  };
 
   const renderPageAssetsTray = () => {
     if (!trayOpen || !usablePageAssets.length) return null;
@@ -530,9 +542,9 @@ export default function WorksheetQuestionCard({
                           : undefined
                       }
                     />
-                  ) : (
+                  ) : allowDiagramAttach ? (
                     <p className="ws-diagram-attach__hint">No photo attached yet.</p>
-                  )}
+                  ) : null}
                   {renderAttachChips(index, Boolean(imageUrl))}
                 </div>
               );
@@ -561,44 +573,48 @@ export default function WorksheetQuestionCard({
           />
         ) : null}
 
-        {!hasDiagramParts && !hasSingleDiagramImage && !hasFigureUrl ? (
+        {!hasDiagramParts && !hasSingleDiagramImage && !hasFigureUrl && allowDiagramAttach ? (
           <div className="ws-diagram-attach">
             {renderAttachChips(undefined, false)}
             {renderPageAssetsTray()}
             {diagramBusy ? <p className="ws-diagram-attach__status">Uploading…</p> : null}
             {diagramError ? <p className="ws-diagram-attach__error">{diagramError}</p> : null}
           </div>
-        ) : (
+        ) : (allowDiagramAttach || diagramBusy || diagramError) ? (
           <div className="ws-diagram-attach">
-            {renderPageAssetsTray()}
+            {allowDiagramAttach ? renderPageAssetsTray() : null}
             {diagramBusy ? <p className="ws-diagram-attach__status">Uploading…</p> : null}
             {diagramError ? <p className="ws-diagram-attach__error">{diagramError}</p> : null}
           </div>
-        )}
+        ) : null}
 
-        <input
-          accept="image/*"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) void uploadDiagram(file, activePartIndex);
-          }}
-          ref={galleryInputRef}
-          type="file"
-        />
-        <input
-          accept="image/*"
-          capture="environment"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) void uploadDiagram(file, activePartIndex);
-          }}
-          ref={cameraInputRef}
-          type="file"
-        />
+        {allowDiagramAttach ? (
+          <>
+            <input
+              accept="image/*"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void uploadDiagram(file, activePartIndex);
+              }}
+              ref={galleryInputRef}
+              type="file"
+            />
+            <input
+              accept="image/*"
+              capture="environment"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void uploadDiagram(file, activePartIndex);
+              }}
+              ref={cameraInputRef}
+              type="file"
+            />
+          </>
+        ) : null}
 
         {displayOptions && displayOptions.length > 0 ? (
           <ul className="ws-options">
