@@ -6,6 +6,7 @@ import {
   mapSectionTypeToKbType,
   matchesDifficultyConstraint,
   pickTargetDifficulty,
+  rankShortEasyBloomFallback,
 } from './candidate-ranker';
 import {
   allocateConceptsToSlots,
@@ -364,6 +365,18 @@ describe('quick-worksheet difficulty split', () => {
     expect(matchesDifficultyConstraint('EASY', short)).toBe(false);
     expect(matchesDifficultyConstraint(null, short)).toBe(true);
   });
+
+  it('ranks leftover EASY Short fallback APPLY then UNDERSTAND then REMEMBER', () => {
+    const ranked = rankShortEasyBloomFallback(
+      [
+        { id: 'r', bloomLevel: 'REMEMBER' },
+        { id: 'u', bloomLevel: 'UNDERSTAND' },
+        { id: 'a', bloomLevel: 'APPLY' },
+      ] as KbQuestionRow[],
+      new Set(),
+    );
+    expect(ranked.map((item) => item.id)).toEqual(['a', 'u', 'r']);
+  });
 });
 
 describe('quick-worksheet source fallback order', () => {
@@ -642,6 +655,98 @@ describe('quick-worksheet planner fallback + placeholder graph', () => {
     const short = result.sections.find((section) => section.id === 'c')?.questions.map((q) => q.kbQuestionId) ?? [];
     expect(vsa.sort()).toEqual(['easy-1', 'old-easy']);
     expect(short).toEqual(['med-1']);
+  });
+
+  it('fills leftover Short slots from EASY APPLY then UNDERSTAND then REMEMBER', async () => {
+    const bank = [
+      row({ id: 'med-1', questionType: 'short_answer', difficulty: 'MEDIUM', bloomLevel: 'APPLY' }),
+      row({ id: 'easy-remember', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'REMEMBER' }),
+      row({ id: 'easy-understand', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'UNDERSTAND' }),
+      row({ id: 'easy-apply', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'APPLY' }),
+    ];
+    const planner = mockPlanner(bank);
+    const result = await planner.planQuickWorksheet(
+      baseRequest([
+        {
+          id: 'c',
+          label: 'Section C',
+          questionType: 'short',
+          questionCount: 4,
+          marksPerQuestion: 2,
+        },
+      ]),
+    );
+    expect(result.sections[0].questions.map((question) => question.kbQuestionId).sort()).toEqual([
+      'easy-apply',
+      'easy-remember',
+      'easy-understand',
+      'med-1',
+    ]);
+  });
+
+  it('does not reuse Very Short EASY ids when Short falls back to EASY', async () => {
+    const bank = [
+      row({ id: 'easy-vsa-1', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'REMEMBER' }),
+      row({ id: 'easy-vsa-2', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'REMEMBER' }),
+      row({ id: 'med-1', questionType: 'short_answer', difficulty: 'MEDIUM', bloomLevel: 'APPLY' }),
+      row({ id: 'easy-apply', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'APPLY' }),
+      row({ id: 'easy-understand', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'UNDERSTAND' }),
+      row({ id: 'easy-remember', questionType: 'short_answer', difficulty: 'EASY', bloomLevel: 'REMEMBER' }),
+    ];
+    const planner = mockPlanner(bank);
+    const result = await planner.planQuickWorksheet(
+      baseRequest([
+        {
+          id: 'b',
+          label: 'Section B',
+          questionType: 'very_short',
+          questionCount: 2,
+          marksPerQuestion: 1,
+        },
+        {
+          id: 'c',
+          label: 'Section C',
+          questionType: 'short',
+          questionCount: 4,
+          marksPerQuestion: 2,
+        },
+      ]),
+    );
+    const vsa = result.sections.find((section) => section.id === 'b')?.questions.map((q) => q.kbQuestionId) ?? [];
+    const short = result.sections.find((section) => section.id === 'c')?.questions.map((q) => q.kbQuestionId) ?? [];
+    expect(vsa.sort()).toEqual(['easy-vsa-1', 'easy-vsa-2']);
+    expect(short.sort()).toEqual(['easy-apply', 'easy-remember', 'easy-understand', 'med-1']);
+    expect(short.some((id) => vsa.includes(id))).toBe(false);
+  });
+
+  it('fills 5 Short slots from 2 MEDIUM plus leftover EASY without an availability gap', async () => {
+    const bank = [
+      row({ id: 'med-1', questionType: 'short_answer', difficulty: 'MEDIUM' }),
+      row({ id: 'med-2', questionType: 'short_answer', difficulty: 'MEDIUM' }),
+      ...Array.from({ length: 8 }, (_, index) =>
+        row({
+          id: `easy-${index + 1}`,
+          questionType: 'short_answer',
+          difficulty: 'EASY',
+          bloomLevel: index < 3 ? 'APPLY' : index < 6 ? 'UNDERSTAND' : 'REMEMBER',
+        }),
+      ),
+    ];
+    const planner = mockPlanner(bank);
+    const result = await planner.planQuickWorksheet(
+      baseRequest([
+        {
+          id: 'c',
+          label: 'Section C: Short Answer',
+          questionType: 'short',
+          questionCount: 5,
+          marksPerQuestion: 2,
+        },
+      ]),
+    );
+    expect(result.sections[0].questions).toHaveLength(5);
+    expect(result.validation.warnings.some((warning) => warning.includes('only 2/5'))).toBe(false);
+    expect(result.validation.warnings.some((warning) => /only \d+\/5/.test(warning))).toBe(false);
   });
 
   it('copies KB figure URLs onto planned question metadata', async () => {

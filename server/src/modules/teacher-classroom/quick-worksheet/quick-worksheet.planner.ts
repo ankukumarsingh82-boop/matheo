@@ -16,6 +16,8 @@ import {
   matchesDifficultyConstraint,
   pickTargetDifficulty,
   rankCandidates,
+  rankShortEasyBloomFallback,
+  SHORT_EASY_BLOOM_FALLBACK_CONSTRAINT,
 } from './candidate-ranker';
 import { allocateConceptsToSlots } from './concept-allocator';
 import { canUseCandidate, markCandidateUsed } from './constraints';
@@ -125,13 +127,37 @@ export class QuickWorksheetPlanner {
         }
       }
 
-      if (failedSlots.length) {
-        for (const slot of failedSlots) {
+      let remainingFailed = failedSlots;
+      if (remainingFailed.length) {
+        const stillFailed: PlannerSlot[] = [];
+        for (const slot of remainingFailed) {
           const question = await this.fillSlot(
             { ...slot, concept: '' },
             context,
             request,
             true,
+          );
+          if (question) {
+            sectionQuestions.push(question);
+            const conceptKey = question.primaryConcept ?? 'general';
+            const entry = coverage.get(conceptKey) ?? { planned: 0, actual: 0 };
+            entry.actual += 1;
+            coverage.set(conceptKey, entry);
+          } else {
+            stillFailed.push(slot);
+          }
+        }
+        remainingFailed = stillFailed;
+      }
+
+      if (remainingFailed.length && section.questionType === 'short') {
+        for (const slot of remainingFailed) {
+          const question = await this.fillSlot(
+            { ...slot, concept: '' },
+            context,
+            request,
+            true,
+            { easyBloomFallback: true },
           );
           if (question) {
             sectionQuestions.push(question);
@@ -208,10 +234,13 @@ export class QuickWorksheetPlanner {
     context: PlannerContext,
     request: QuickWorksheetRequest,
     relaxed = false,
+    options?: { easyBloomFallback?: boolean },
   ): Promise<QuickWorksheetQuestion | null> {
     const kbTypes = kbQuestionTypesForSection(slot.sectionQuestionType);
     const kbType = kbTypes[0];
-    const difficultyConstraint = difficultyConstraintForSection(slot.sectionQuestionType);
+    const difficultyConstraint = options?.easyBloomFallback
+      ? SHORT_EASY_BLOOM_FALLBACK_CONSTRAINT
+      : difficultyConstraintForSection(slot.sectionQuestionType);
     const bands = difficultyBandsForProfile(request.difficulty);
     const poolKey = chapterPoolKey(slot);
     const hardExclude =
@@ -234,7 +263,9 @@ export class QuickWorksheetPlanner {
       const eligible = candidates.filter((candidate) =>
         matchesDifficultyConstraint(candidate.difficulty, difficultyConstraint),
       );
-      const ranked = rankCandidates(eligible, slot.targetDifficulty, context.recentUsageIds);
+      const ranked = options?.easyBloomFallback
+        ? rankShortEasyBloomFallback(eligible, context.recentUsageIds)
+        : rankCandidates(eligible, slot.targetDifficulty, context.recentUsageIds);
       const selected = ranked.find((candidate) => canUseCandidate(candidate, context));
       if (!selected) continue;
 

@@ -65,6 +65,35 @@ export function difficultyConstraintForSection(sectionType: string): {
   }
 }
 
+/** Used only after Short MEDIUM/HARD slots fail. */
+export const SHORT_EASY_BLOOM_FALLBACK_CONSTRAINT: {
+  include: string[];
+  allowNull: boolean;
+} = {
+  include: ['EASY'],
+  allowNull: false,
+};
+
+const SHORT_EASY_BLOOM_FALLBACK_ORDER = ['APPLY', 'UNDERSTAND', 'REMEMBER'];
+
+export function shortEasyBloomRank(bloom: string | null | undefined): number {
+  if (!bloom) return 99;
+  const index = SHORT_EASY_BLOOM_FALLBACK_ORDER.indexOf(bloom.toUpperCase());
+  return index === -1 ? 50 : index;
+}
+
+/** Prefer APPLY, then UNDERSTAND, then REMEMBER; quality/recent usage is a tie-break. */
+export function rankShortEasyBloomFallback(
+  candidates: KbQuestionRow[],
+  recentUsageIds: Set<string>,
+): KbQuestionRow[] {
+  return [...candidates].sort((a, b) => {
+    const bloomDiff = shortEasyBloomRank(a.bloomLevel) - shortEasyBloomRank(b.bloomLevel);
+    if (bloomDiff !== 0) return bloomDiff;
+    return candidateScore(b, 'EASY', recentUsageIds) - candidateScore(a, 'EASY', recentUsageIds);
+  });
+}
+
 export function matchesDifficultyConstraint(
   difficulty: string | null | undefined,
   constraint: { include: string[]; allowNull: boolean } | null,
