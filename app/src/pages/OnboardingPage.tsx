@@ -127,7 +127,7 @@ export default function OnboardingPage() {
       if (!active) return;
 
       if (session?.completedAt) {
-        navigate(user.role === 'TEACHER' || user.role === 'ADMIN' ? '/app/teacher' : '/app', { replace: true });
+        navigate(user.role === 'TEACHER' || user.role === 'ADMIN' ? '/app/teacher' : user.role === 'PRINCIPAL' ? '/app/principal' : '/app', { replace: true });
         return;
       }
 

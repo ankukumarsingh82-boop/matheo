@@ -30,6 +30,11 @@ export function formatSubjectLabel(value: string | null | undefined) {
   return subjectLabels[value.toLowerCase()] ?? value;
 }
 
+export function formatClassTeacherName(teacher: { name?: string | null } | null | undefined) {
+  const name = teacher?.name?.trim();
+  return name || 'Teacher to be assigned';
+}
+
 export function buildTeacherClassName(classRoom: Pick<TeacherClassRow, 'gradeLevel' | 'section' | 'name'>) {
   const grade = classRoom.gradeLevel ? formatGradeLabel(classRoom.gradeLevel) : null;
   const section = classRoom.section?.trim();

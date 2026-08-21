@@ -5,6 +5,7 @@ function AdminConsoleNav() {
   const { pathname } = useLocation();
   const onCognitive = pathname.startsWith('/app/admin/cognitive');
   const onReview = pathname.startsWith('/app/admin/review');
+  const onSchools = pathname.startsWith('/app/admin/schools');
 
   return (
     <nav className="admin-review__console-nav" aria-label="Admin dashboards">
@@ -19,6 +20,12 @@ function AdminConsoleNav() {
         className={`admin-review__console-link${onCognitive ? ' admin-review__console-link--active' : ''}`}
       >
         Cognitive / Personalization
+      </Link>
+      <Link
+        to="/app/admin/schools"
+        className={`admin-review__console-link${onSchools ? ' admin-review__console-link--active' : ''}`}
+      >
+        Schools
       </Link>
     </nav>
   );

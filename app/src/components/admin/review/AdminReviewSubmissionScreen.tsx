@@ -22,7 +22,7 @@ type SubmissionDetail = {
     classRoom: {
       id: string;
       name: string;
-      teacher: { id: string; name: string | null; email: string };
+      teacher: { id: string; name: string | null; email: string } | null;
     };
     worksheet: { id: string; title: string } | null;
   };
@@ -121,7 +121,7 @@ export function AdminReviewSubmissionScreen() {
 
   const data = query.data;
   const worksheetId = data?.assignment.worksheet?.id;
-  const teacherId = data?.assignment.classRoom.teacher.id;
+  const teacherId = data?.assignment.classRoom.teacher?.id;
 
   return (
     <ReviewShell
@@ -129,7 +129,7 @@ export function AdminReviewSubmissionScreen() {
         { label: 'Pilot review', to: '/app/admin/review' },
         teacherId
           ? {
-              label: data?.assignment.classRoom.teacher.name ?? 'Teacher',
+              label: data?.assignment.classRoom.teacher?.name ?? 'Teacher to be assigned',
               to: `/app/admin/review/teachers/${teacherId}/classes`,
             }
           : { label: 'Teacher' },

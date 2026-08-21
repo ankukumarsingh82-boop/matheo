@@ -103,7 +103,7 @@ export type TimeVsAccuracy = Array<{ week: string; time: number; accuracy: numbe
 export type FocusItem = { unit: string; area: string; priority: string; color: string; impact: string };
 export type Achievement = { icon: string; title: string; sub: string; color: string };
 export type GradeLevel = 'CLASS_6' | 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_10' | 'CLASS_11' | 'CLASS_12';
-export type UserRole = 'STUDENT' | 'PARENT' | 'TEACHER' | 'ADMIN';
+export type UserRole = 'STUDENT' | 'PARENT' | 'TEACHER' | 'PRINCIPAL' | 'ADMIN';
 export type StudyGoal = 'BOARD' | 'JEE' | 'SCHOOL' | 'CATCHUP';
 export type Me = {
   id: string; name: string; email: string;
@@ -114,6 +114,8 @@ export type Me = {
   studyGoal?: StudyGoal | null;
   role?: UserRole;
   tenantId?: string | null;
+  tenant?: { id: string; name: string; joinToken?: string } | null;
+  impersonatedBy?: { id: string; name: string } | null;
   /** True when email is in ADMIN_EMAILS (admin console / HITL review). */
   adminConsoleAccess?: boolean;
 };
@@ -601,7 +603,7 @@ export type JoinCodePreview = {
   currentChapter?: string | null;
   currentTopic?: string | null;
   syllabusProgress?: number | null;
-  teacher: { id: string; name: string };
+  teacher: { id: string; name: string } | null;
 };
 
 export type StudentClassSummary = {
@@ -613,7 +615,7 @@ export type StudentClassSummary = {
   currentChapter?: string | null;
   currentTopic?: string | null;
   syllabusProgress?: number | null;
-  teacher: { id: string; name: string };
+  teacher: { id: string; name: string } | null;
   announcementCount: number;
   assignmentCount: number;
   pendingAssignmentCount: number;
@@ -697,7 +699,7 @@ export type StudentClassPortal = {
     currentChapter?: string | null;
     currentTopic?: string | null;
     syllabusProgress?: number | null;
-    teacher: { id: string; name: string };
+    teacher: { id: string; name: string } | null;
   };
   announcements: ClassAnnouncement[];
   assignments: StudentClassPortalAssignment[];
@@ -1415,3 +1417,129 @@ export const uploadProblemImage = (files: File | File[], studentAnswer?: string)
   if (studentAnswer?.trim()) fd.append('studentAnswer', studentAnswer.trim());
   return post<UploadAnalysisResult>('/math-helper/ocr-solve', fd, { isMultipart: true });
 };
+
+export const joinSchoolByCode = (code: string) =>
+  post<Me>('/users/me/join-school', { code });
+
+export type AdminSchoolRow = {
+  id: string;
+  name: string;
+  code: string;
+  joinToken: string;
+  contactEmail: string | null;
+  status: string;
+  createdAt: string;
+  teacherCount: number;
+  principalCount: number;
+  classCount: number;
+  studentCount: number;
+};
+
+export const fetchAdminSchools = () => get<{ items: AdminSchoolRow[] }>('/admin/schools');
+export const createAdminSchool = (body: { name: string; contactEmail?: string }) =>
+  post<AdminSchoolRow>('/admin/schools', body);
+export const createAdminPrincipal = (tenantId: string, body: { name: string; email: string }) =>
+  post<{
+    principal: { id: string; name: string; email: string };
+    school: { id: string; name: string };
+    resetLink: string;
+    resetToken: string;
+  }>(`/admin/schools/${tenantId}/principal`, body);
+
+export type PrincipalOverview = {
+  school: { id: string; name: string; code: string; joinToken: string };
+  teacherCount: number;
+  studentCount: number;
+  classCount: number;
+  unassignedClassCount: number;
+  assignmentsPublishedLast7Days: number;
+};
+
+export type PrincipalTeacherRow = {
+  id: string;
+  name: string;
+  email: string;
+  classCount: number;
+  publishedAssignmentCount: number;
+};
+
+export type PrincipalClassRow = {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  section: string | null;
+  joinCode: string | null;
+  teacher: { id: string; name: string } | null;
+  studentCount: number;
+  publishedAssignmentCount: number;
+};
+
+export type PrincipalStudentRow = {
+  id: string;
+  name: string;
+  email: string;
+  classes: Array<{ id: string; name: string }>;
+};
+
+export type PrincipalAssignmentSummary = {
+  id: string;
+  title: string;
+  publishedAt: string | null;
+  totalMarks: number | null;
+  submittedCount: number;
+  totalCount: number;
+};
+
+export type PrincipalTeacherActivityClass = {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  section: string | null;
+  assignments: PrincipalAssignmentSummary[];
+};
+
+export type PrincipalAssignmentStats = {
+  title: string;
+  className: string;
+  totalMarks: number | null;
+  totalStudents: number;
+  submittedCount: number;
+  gradedCount: number;
+  average: { marks: number; pct: number | null } | null;
+  max: { marks: number; pct: number } | null;
+  min: { marks: number; pct: number } | null;
+  ranking: Array<{
+    rank: number | null;
+    studentId: string;
+    name: string;
+    marksScored: number | null;
+    maxMarks: number | null;
+    pct: number | null;
+    status: string;
+  }>;
+};
+
+export const fetchPrincipalOverview = () => get<PrincipalOverview>('/principal/overview');
+export const fetchPrincipalTeachers = () => get<PrincipalTeacherRow[]>('/principal/teachers');
+export const fetchPrincipalTeacherActivity = (teacherId: string) =>
+  get<PrincipalTeacherActivityClass[]>(`/principal/teachers/${teacherId}/activity`);
+export const removePrincipalTeacher = (teacherId: string) =>
+  del<{ ok: boolean }>(`/principal/teachers/${teacherId}`);
+export const fetchPrincipalClasses = () => get<PrincipalClassRow[]>('/principal/classes');
+export const assignPrincipalClass = (classId: string, teacherId: string) =>
+  post<PrincipalClassRow>(`/principal/classes/${classId}/assign`, { teacherId });
+export const unassignPrincipalClass = (classId: string) =>
+  post<PrincipalClassRow>(`/principal/classes/${classId}/unassign`);
+export const fetchPrincipalStudents = (search?: string) =>
+  get<PrincipalStudentRow[]>('/principal/students', search ? { search } : undefined);
+export const addPrincipalStudent = (body: { classId: string; email: string }) =>
+  post<{ id: string; name: string; email: string }>('/principal/students', body);
+export const detachPrincipalStudent = (studentId: string) =>
+  del<{ ok: boolean }>(`/principal/students/${studentId}`);
+export const fetchPrincipalAssignmentStats = (assignmentId: string) =>
+  get<PrincipalAssignmentStats>(`/principal/assignments/${assignmentId}/stats`);
+export const impersonateTeacher = (teacherId: string) =>
+  post<{ accessToken: string; teacher: { id: string; name: string; email: string } }>(
+    `/principal/impersonate/${teacherId}`,
+  );
+

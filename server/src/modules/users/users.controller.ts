@@ -6,6 +6,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateTargetDto } from './dto/update-target.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { JoinSchoolDto } from './dto/join-school.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -14,7 +15,14 @@ export class UsersController {
 
   // TopNav 의 아바타 이름·D-day 계산용
   @Get('me')
-  me(@CurrentUser('id') id: string) { return this.service.findOne(id); }
+  me(@CurrentUser() user: { id: string; impersonatorId?: string }) {
+    return this.service.findOne(user.id, user.impersonatorId);
+  }
+
+  @Post('me/join-school')
+  joinSchool(@CurrentUser('id') id: string, @Body() dto: JoinSchoolDto) {
+    return this.service.joinSchool(id, dto.code);
+  }
 
   @Patch('me')
   updateProfile(@CurrentUser('id') id: string, @Body() dto: UpdateProfileDto) {

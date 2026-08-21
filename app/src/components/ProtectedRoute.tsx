@@ -24,6 +24,7 @@ export default function ProtectedRoute({ children }: { children: JSX.Element }) 
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
   if (session.isLoading) return <FullPageMessage text={t('common.loading')} />;
+  if (user.role === 'PRINCIPAL') return children;
   if (session.data && !session.data.completedAt && session.data.currentStep !== 'done') {
     return <Navigate to="/onboarding?resume=1" replace />;
   }

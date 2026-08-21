@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { HubLayout } from '../../components/student/HubLayout';
 import { SupportCallStrip } from '../../components/support/SupportCallStrip';
 import { fetchStudentClasses } from '../../lib/queries';
-import { buildTeacherClassName } from '../../lib/teacherClassroom';
+import { buildTeacherClassName, formatClassTeacherName } from '../../lib/teacherClassroom';
 
 function JoinClassModal({
   joinCode,
@@ -156,7 +156,7 @@ export default function ClassHubPage() {
                     <Badge variant="chip">{classRoom.pendingAssignmentCount} pending</Badge>
                   ) : null}
                 </div>
-                <div className="student-class-hub-card__teacher">Teacher: {classRoom.teacher.name}</div>
+                <div className="student-class-hub-card__teacher">Teacher: {formatClassTeacherName(classRoom.teacher)}</div>
                 <div className="student-class-hub-card__action">
                   Open class
                   <ArrowRight size={14} />

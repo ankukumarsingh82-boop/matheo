@@ -169,6 +169,7 @@ enum UserRole {
   STUDENT
   PARENT
   TEACHER
+  PRINCIPAL
   ADMIN
 }
 
@@ -1278,6 +1279,29 @@ model AdminAccessLog {
   @@index([path, createdAt])
 }
 
+enum PrincipalAction {
+  IMPERSONATE_START
+  CLASS_ASSIGN
+  CLASS_UNASSIGN
+  TEACHER_REMOVE
+  STUDENT_ADD
+  STUDENT_DETACH
+}
+
+model PrincipalActionLog {
+  id            String          @id @default(uuid())
+  principalId   String
+  tenantId      String
+  action        PrincipalAction
+  targetUserId  String?
+  targetClassId String?
+  metadata      Json?
+  createdAt     DateTime        @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([principalId, createdAt])
+}
+
 // ---------- CONCEPT LEARNING (concept lesson before problem solving) ----------
 //
 // A pre-learning module that operationalizes 6 cognitive-psychology principles as stages:
@@ -1458,7 +1482,7 @@ model Tenant {
 model TeacherClass {
   id                String      @id @default(uuid())
   tenantId          String?
-  teacherId         String
+  teacherId         String?
   name              String
   subject           String      @default("math")
   gradeLevel        GradeLevel?
@@ -1476,7 +1500,7 @@ model TeacherClass {
   archivedAt DateTime?
 
   tenant  Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
-  teacher User    @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher User?   @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
 
   enrollments    ClassEnrollment[]
   knowledgeItems ClassKnowledgeItem[]

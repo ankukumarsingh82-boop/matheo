@@ -11,7 +11,7 @@ type StudentsResponse = {
     classRoom: {
       id: string;
       name: string;
-      teacher: { id: string; name: string | null; email: string };
+      teacher: { id: string; name: string | null; email: string } | null;
     };
   };
   items: Array<{
@@ -54,8 +54,10 @@ export function AdminReviewStudentsScreen() {
         { label: 'Pilot review', to: '/app/admin/review' },
         ws
           ? {
-              label: ws.classRoom.teacher.name ?? 'Teacher',
-              to: `/app/admin/review/teachers/${ws.classRoom.teacher.id}/classes`,
+              label: ws.classRoom.teacher?.name ?? 'Teacher to be assigned',
+              to: ws.classRoom.teacher?.id
+                ? `/app/admin/review/teachers/${ws.classRoom.teacher.id}/classes`
+                : undefined,
             }
           : { label: 'Teacher' },
         ws

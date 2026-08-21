@@ -57,6 +57,7 @@ export class AdminReviewService {
     >();
 
     for (const row of classes) {
+      if (!row.teacherId || !row.teacher) continue;
       if (this.isDenied(row.teacher.email)) continue;
       const existing = byTeacher.get(row.teacherId);
       if (existing) {
@@ -194,7 +195,7 @@ export class AdminReviewService {
       },
     });
     if (!draft) throw new NotFoundException('Worksheet not found');
-    if (this.isDenied(draft.classRoom.teacher.email)) {
+    if (this.isDenied(draft.classRoom.teacher?.email)) {
       throw new NotFoundException('Worksheet not found');
     }
 
@@ -272,7 +273,7 @@ export class AdminReviewService {
       },
     });
     if (!draft) throw new NotFoundException('Worksheet not found');
-    if (this.isDenied(draft.classRoom.teacher.email)) {
+    if (this.isDenied(draft.classRoom.teacher?.email)) {
       throw new NotFoundException('Worksheet not found');
     }
 
@@ -374,7 +375,7 @@ export class AdminReviewService {
     if (!submission) throw new NotFoundException('Submission not found');
     if (
       this.isDenied(submission.student.email) ||
-      this.isDenied(submission.assignment.classRoom.teacher.email)
+      this.isDenied(submission.assignment.classRoom.teacher?.email)
     ) {
       throw new NotFoundException('Submission not found');
     }
@@ -497,7 +498,7 @@ export class AdminReviewService {
       },
     });
     if (!draft) throw new NotFoundException('Worksheet not found');
-    if (this.isDenied(draft.classRoom.teacher.email)) {
+    if (this.isDenied(draft.classRoom.teacher?.email)) {
       throw new NotFoundException('Worksheet not found');
     }
     const buffer = await this.worksheetPdf.buildWorksheetPdf(draft, { includeAnswerKey: false });
@@ -519,7 +520,7 @@ export class AdminReviewService {
       },
     });
     if (!draft?.uploadedFileUrl) throw new NotFoundException('Worksheet file not found');
-    if (this.isDenied(draft.classRoom.teacher.email)) {
+    if (this.isDenied(draft.classRoom.teacher?.email)) {
       throw new NotFoundException('Worksheet file not found');
     }
     const file = await this.storage.read(draft.uploadedFileUrl);
@@ -549,7 +550,7 @@ export class AdminReviewService {
     if (!copy) throw new NotFoundException('File not found');
     if (
       this.isDenied(copy.submission?.student.email) ||
-      this.isDenied(copy.submission?.assignment.classRoom.teacher.email)
+      this.isDenied(copy.submission?.assignment.classRoom.teacher?.email)
     ) {
       throw new NotFoundException('File not found');
     }
@@ -573,7 +574,7 @@ export class AdminReviewService {
       },
     });
     if (!classRoom) throw new NotFoundException('Class not found');
-    if (this.isDenied(classRoom.teacher.email)) throw new NotFoundException('Class not found');
+    if (this.isDenied(classRoom.teacher?.email)) throw new NotFoundException('Class not found');
     return classRoom;
   }
 }

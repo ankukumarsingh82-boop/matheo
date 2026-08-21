@@ -6,14 +6,18 @@ import { AdminAuditInterceptor } from './admin-audit.interceptor';
 import { LegacySeedCleanupBootstrap } from './legacy-seed-cleanup.bootstrap';
 import { AdminCognitiveController } from './admin-cognitive.controller';
 import { AdminCognitiveService } from './admin-cognitive.service';
+import { AdminSchoolsController } from './admin-schools.controller';
+import { AdminSchoolsService } from './admin-schools.service';
 import { MemoryModule } from '../memory/memory.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [MemoryModule],
-  controllers: [AdminController, AdminCognitiveController],
+  imports: [MemoryModule, AuthModule],
+  controllers: [AdminController, AdminCognitiveController, AdminSchoolsController],
   providers: [
     AdminService,
     AdminCognitiveService,
+    AdminSchoolsService,
     AdminGuard,
     AdminAuditInterceptor,
     LegacySeedCleanupBootstrap,

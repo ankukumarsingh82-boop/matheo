@@ -71,6 +71,49 @@ async function main() {
     } as any,
   });
 
+  // ===== Demo school + principal (school console) =====
+  const demoSchool = await prisma.tenant.upsert({
+    where: { code: 'demo-school' },
+    update: {
+      name: 'Demo Public School',
+      joinToken: 'DEMOSCHOOLJOIN',
+      contactEmail: 'principal.demo@vedora.app',
+      status: 'active',
+    },
+    create: {
+      name: 'Demo Public School',
+      code: 'demo-school',
+      joinToken: 'DEMOSCHOOLJOIN',
+      contactEmail: 'principal.demo@vedora.app',
+      status: 'active',
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'principal.demo@vedora.app' },
+    update: {
+      role: 'PRINCIPAL',
+      name: 'Demo Principal',
+      passwordHash: adminPasswordHash,
+      tenantId: demoSchool.id,
+      emailVerifiedAt: new Date(),
+      gradeLevel: null,
+      country: 'IN',
+    } as any,
+    create: {
+      email: 'principal.demo@vedora.app',
+      passwordHash: adminPasswordHash,
+      name: 'Demo Principal',
+      role: 'PRINCIPAL',
+      examDate,
+      targetGrade: 1,
+      gradeLevel: null,
+      country: 'IN' as any,
+      tenantId: demoSchool.id,
+      emailVerifiedAt: new Date(),
+    } as any,
+  });
+
   // ===== Unit + SubUnit (with per-grade mapping) =====
   const units: Record<string, { id: string; subs: Record<string, string> }> = {};
   for (let i = 0; i < UNIT_NAMES.length; i++) {
@@ -360,6 +403,8 @@ async function main() {
 
   console.log(`✅ Seed completed — ${UNIT_NAMES.length} units, ${problemsSpec.length} problems, ${systemMockExams.length} mock exams.`);
   console.log(`👤 Seed user (empty account): ${user.email}`);
+  console.log(`🏫 Demo school: ${demoSchool.code} / join code demo-school-join (stored as ${demoSchool.joinToken})`);
+  console.log(`👩‍💼 Demo principal: principal.demo@vedora.app / password1234`);
   console.log(`📊 Grades: ${Object.entries(GRADE_TO_UNITS).map(([g, u]) => `${g}=${u.length} units`).join(', ')}`);
 }
 

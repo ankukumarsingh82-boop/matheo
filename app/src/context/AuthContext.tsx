@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS } from '../lib/api';
+import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS, startImpersonation, stopImpersonation, isImpersonating } from '../lib/api';
 import { setSessionExpiredHandler } from '../lib/auth-session';
 import type { Me } from '../lib/queries';
+import { impersonateTeacher } from '../lib/queries';
 import { track } from '../lib/analytics';
 
 type AuthState = {
@@ -14,6 +15,8 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<GoogleLoginResult>;
   logout: () => Promise<void>;
+  impersonate: (teacherId: string) => Promise<void>;
+  exitImpersonation: () => Promise<void>;
 };
 
 export type GoogleLoginResult = {
@@ -39,10 +42,12 @@ const DEMO_PASSWORD = (import.meta as any).env?.VITE_DEMO_PASSWORD ?? 'password1
 const APP_HOME = '/app';
 const TEACHER_HOME = '/app/teacher';
 const ADMIN_HOME = '/app/admin/review';
+const PRINCIPAL_HOME = '/app/principal';
 
 export function getHomePathForRole(role?: Me['role']) {
   if (role === 'ADMIN') return ADMIN_HOME;
   if (role === 'TEACHER') return TEACHER_HOME;
+  if (role === 'PRINCIPAL') return PRINCIPAL_HOME;
   return APP_HOME;
 }
 
@@ -116,6 +121,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const access = tokens.get();
       const refresh = tokens.getRefresh();
+      if (isImpersonating()) {
+        if (access) {
+          try {
+            const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
+            setUser(me);
+            setReady(true);
+            return;
+          } catch {
+            /* fall through to restore principal session */
+          }
+        }
+        const restored = stopImpersonation();
+        if (restored) {
+          try {
+            await establishSession(restored.accessToken, restored.refreshToken);
+          } catch {
+            clearSession();
+          }
+        } else {
+          clearSession();
+        }
+        setReady(true);
+        return;
+      }
       if (!access || !refresh) {
         clearSession();
         setReady(true);
@@ -169,7 +198,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   };
 
+  const impersonate = async (teacherId: string) => {
+    const result = await impersonateTeacher(teacherId);
+    startImpersonation(result.accessToken);
+    queryClient.clear();
+    const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
+    setUser(me);
+    navigate(TEACHER_HOME, { replace: true });
+  };
+
+  const exitImpersonation = async () => {
+    const restored = stopImpersonation();
+    queryClient.clear();
+    if (!restored) {
+      setUser(null);
+      navigate('/login', { replace: true });
+      return;
+    }
+    const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
+    setUser(me);
+    navigate(PRINCIPAL_HOME, { replace: true });
+  };
+
   const logout = async () => {
+    if (isImpersonating()) {
+      await exitImpersonation();
+      return;
+    }
     track('auth.logout');
     const refresh = tokens.getRefresh();
     try {
@@ -201,6 +256,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         loginWithGoogle,
         logout,
+        impersonate,
+        exitImpersonation,
       }}
     >
       {children}

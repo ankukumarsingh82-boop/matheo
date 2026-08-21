@@ -1,15 +1,22 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { UsersRepository } from './users.repository';
 import { daysUntil } from '../../common/utils/date.util';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+function normalizeTenantJoinToken(value: string) {
+  return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
 
 @Injectable()
 export class UsersService {
   constructor(
     private readonly repo: UsersRepository,
     private readonly config: ConfigService,
+    private readonly prisma: PrismaService,
   ) {}
 
   create(data: any) { return this.repo.create(data); }
@@ -55,15 +62,71 @@ export class UsersService {
     return this.findOne(id);
   }
 
-  async findOne(id: string) {
-    const u = await this.repo.findById(id);
+  async findOne(id: string, impersonatorId?: string | null) {
+    const u = await this.prisma.user.findUnique({
+      where: { id },
+      include: { tenant: { select: { id: true, name: true, joinToken: true } } },
+    });
     if (!u) return null;
-    const { passwordHash, ...rest } = u;
+    const { passwordHash, tenant, ...rest } = u;
+    const canSeeJoinToken = rest.role === UserRole.TEACHER || rest.role === UserRole.PRINCIPAL;
+    let impersonatedBy: { id: string; name: string } | null = null;
+    if (impersonatorId) {
+      const principal = await this.prisma.user.findUnique({
+        where: { id: impersonatorId },
+        select: { id: true, name: true },
+      });
+      impersonatedBy = principal;
+    }
     return {
       ...rest,
+      tenant: tenant
+        ? {
+            id: tenant.id,
+            name: tenant.name,
+            joinToken: canSeeJoinToken ? tenant.joinToken : undefined,
+          }
+        : null,
+      impersonatedBy,
       dDay: daysUntil(u.examDate),
       adminConsoleAccess: this.isAdminAllowlisted(rest.email),
     };
+  }
+
+  async joinSchool(userId: string, code: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, tenantId: true, deletedAt: true },
+    });
+    if (!user || user.deletedAt) throw new NotFoundException('User not found');
+    if (user.role !== UserRole.TEACHER) {
+      throw new BadRequestException('Only teachers can join a school with a code');
+    }
+    if (user.tenantId) {
+      throw new BadRequestException('This teacher already belongs to a school');
+    }
+
+    const joinToken = normalizeTenantJoinToken(code);
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { joinToken },
+      select: { id: true, name: true, status: true },
+    });
+    if (!tenant || tenant.status !== 'active') {
+      throw new BadRequestException('invalid institute invite code');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { tenantId: tenant.id },
+      });
+      await tx.teacherClass.updateMany({
+        where: { teacherId: userId, tenantId: null },
+        data: { tenantId: tenant.id },
+      });
+    });
+
+    return this.findOne(userId);
   }
 
   private isAdminAllowlisted(email: string): boolean {

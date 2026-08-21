@@ -17,7 +17,7 @@ type WorksheetDetail = {
   classRoom: {
     id: string;
     name: string;
-    teacher: { id: string; name: string | null; email: string };
+    teacher: { id: string; name: string | null; email: string } | null;
   };
   hasUpload: boolean;
   questionPaperOcr: { text?: string; confidence?: number } | null;
@@ -62,7 +62,7 @@ export function AdminReviewWorksheetDetailScreen() {
   const paper = useAuthBlobUrl(tab === 'paper' ? paperPath : null);
 
   const data = query.data;
-  const teacherId = data?.classRoom.teacher.id;
+  const teacherId = data?.classRoom.teacher?.id;
 
   return (
     <ReviewShell
@@ -70,7 +70,7 @@ export function AdminReviewWorksheetDetailScreen() {
         { label: 'Pilot review', to: '/app/admin/review' },
         teacherId
           ? {
-              label: data?.classRoom.teacher.name ?? 'Teacher',
+              label: data?.classRoom.teacher?.name ?? 'Teacher to be assigned',
               to: `/app/admin/review/teachers/${teacherId}/classes`,
             }
           : { label: 'Teacher' },

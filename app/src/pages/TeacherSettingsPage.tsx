@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, LogOut, School, UserRound } from 'lucide-react';
+import { FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { useAuth } from '../context/AuthContext';
-import { fetchMe } from '../lib/queries';
+import { fetchMe, joinSchoolByCode } from '../lib/queries';
 import { formatSubjectLabel } from '../lib/teacherClassroom';
 
 const gradeLabels: Record<string, string> = {
@@ -19,7 +20,16 @@ const gradeLabels: Record<string, string> = {
 
 export default function TeacherSettingsPage() {
   const { logout } = useAuth();
+  const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+  const [joinCode, setJoinCode] = useState('');
+  const join = useMutation({
+    mutationFn: joinSchoolByCode,
+    onSuccess: () => {
+      setJoinCode('');
+      void qc.invalidateQueries({ queryKey: ['me'] });
+    },
+  });
 
   if (me.error) {
     return (
@@ -66,17 +76,40 @@ export default function TeacherSettingsPage() {
                   <div className="teacher-muted">{me.data?.gradeLevel ? gradeLabels[me.data.gradeLevel] ?? me.data.gradeLevel : 'All school levels'}</div>
                 </div>
               </div>
-              {me.data?.tenantId ? (
+              {me.data?.tenant ? (
                 <div className="teacher-feed-item">
                   <div className="teacher-feed-item__icon neutral">
                     <School size={16} />
                   </div>
                   <div className="teacher-stack" style={{ gap: 4 }}>
-                    <strong className="teacher-truncate">{me.data.tenantId}</strong>
-                    <div className="teacher-muted">School / tenant</div>
+                    <strong className="teacher-truncate">{me.data.tenant.name}</strong>
+                    <div className="teacher-muted">School</div>
                   </div>
                 </div>
-              ) : null}
+              ) : (
+                <form
+                  className="teacher-stack"
+                  onSubmit={(event: FormEvent) => {
+                    event.preventDefault();
+                    if (!joinCode.trim()) return;
+                    join.mutate(joinCode.trim());
+                  }}
+                >
+                  <div className="teacher-section-head">
+                    <div>
+                      <h2>Join a school</h2>
+                      <p className="teacher-muted">Enter the join code from your principal.</p>
+                    </div>
+                  </div>
+                  <input
+                    onChange={(event) => setJoinCode(event.target.value)}
+                    placeholder="School join code"
+                    value={joinCode}
+                  />
+                  <Button disabled={join.isPending} type="submit">Join school</Button>
+                  {join.error ? <TeacherErrorState error={join.error} title="Could not join school" /> : null}
+                </form>
+              )}
             </section>
           </section>
 

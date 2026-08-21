@@ -2,7 +2,11 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import TeacherRoute from './components/TeacherRoute';
+import PrincipalRoute from './components/PrincipalRoute';
+import ImpersonationBanner from './components/ImpersonationBanner';
+import { useAuth } from './context/AuthContext';
 import './styles/student-grading-report.css';
+import './styles/principal.css';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 
@@ -25,6 +29,12 @@ const TeacherStudentAnalyticsPage = lazy(() => import('./pages/TeacherStudentAna
 const TeacherSettingsPage = lazy(() => import('./pages/TeacherSettingsPage'));
 const WorksheetPrintPage = lazy(() => import('./pages/WorksheetPrintPage'));
 const JoinClassPage = lazy(() => import('./pages/JoinClassPage'));
+const PrincipalDashboardPage = lazy(() => import('./pages/PrincipalDashboardPage'));
+const PrincipalTeachersPage = lazy(() => import('./pages/PrincipalTeachersPage'));
+const PrincipalTeacherActivityPage = lazy(() => import('./pages/PrincipalTeacherActivityPage'));
+const PrincipalClassesPage = lazy(() => import('./pages/PrincipalClassesPage'));
+const PrincipalStudentsPage = lazy(() => import('./pages/PrincipalStudentsPage'));
+const PrincipalAssignmentStatsPage = lazy(() => import('./pages/PrincipalAssignmentStatsPage'));
 
 function PageViewTracker() {
   const location = useLocation();
@@ -45,9 +55,11 @@ function PageFallback() {
 }
 
 export default function App() {
+  const { user } = useAuth();
   return (
-    <>
+    <div className={user?.impersonatedBy ? 'app-with-impersonation-banner' : undefined}>
       <PageViewTracker />
+      <ImpersonationBanner />
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -190,6 +202,67 @@ export default function App() {
           />
 
           <Route
+            path="/app/principal"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalDashboardPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/principal/teachers"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalTeachersPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/principal/teachers/:teacherId"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalTeacherActivityPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/principal/classes"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalClassesPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/principal/students"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalStudentsPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/principal/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <PrincipalRoute>
+                  <PrincipalAssignmentStatsPage />
+                </PrincipalRoute>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/app/join-class/:joinCode"
             element={
               <ProtectedRoute>
@@ -228,7 +301,7 @@ export default function App() {
         </Routes>
       </Suspense>
       <ToastHost />
-    </>
+    </div>
   );
 }
 

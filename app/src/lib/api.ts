@@ -42,6 +42,9 @@ export const api = axios.create({
 
 const TOKEN_KEY = 'mathema.access';
 const REFRESH_KEY = 'mathema.refresh';
+const PRINCIPAL_ACCESS_KEY = 'mathema.principal.access';
+const PRINCIPAL_REFRESH_KEY = 'mathema.principal.refresh';
+const IMPERSONATING_KEY = 'mathema.impersonating';
 const DEVICE_ID_KEY = 'mathema.device';
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again to continue.';
 let memoryDeviceId: string | null = null;
@@ -115,15 +118,51 @@ function clearSessionToken(key: string) {
 export const tokens = {
   get: () => readSessionToken(TOKEN_KEY),
   getRefresh: () => readSessionToken(REFRESH_KEY),
-  set: (a: string, r: string) => {
+  set: (a: string, r?: string | null) => {
     writeSessionToken(TOKEN_KEY, a);
-    writeSessionToken(REFRESH_KEY, r);
+    if (r) writeSessionToken(REFRESH_KEY, r);
+    else clearSessionToken(REFRESH_KEY);
   },
   clear: () => {
     clearSessionToken(TOKEN_KEY);
     clearSessionToken(REFRESH_KEY);
   },
 };
+
+export function isImpersonating() {
+  return readSessionToken(IMPERSONATING_KEY) === '1';
+}
+
+export function startImpersonation(accessToken: string) {
+  const currentAccess = tokens.get();
+  const currentRefresh = tokens.getRefresh();
+  if (currentAccess) writeSessionToken(PRINCIPAL_ACCESS_KEY, currentAccess);
+  if (currentRefresh) writeSessionToken(PRINCIPAL_REFRESH_KEY, currentRefresh);
+  writeSessionToken(IMPERSONATING_KEY, '1');
+  tokens.set(accessToken, null);
+}
+
+export function stopImpersonation(): { accessToken: string; refreshToken: string } | null {
+  const access = readSessionToken(PRINCIPAL_ACCESS_KEY);
+  const refresh = readSessionToken(PRINCIPAL_REFRESH_KEY);
+  clearSessionToken(PRINCIPAL_ACCESS_KEY);
+  clearSessionToken(PRINCIPAL_REFRESH_KEY);
+  clearSessionToken(IMPERSONATING_KEY);
+  if (!access || !refresh) return null;
+  tokens.set(access, refresh);
+  return { accessToken: access, refreshToken: refresh };
+}
+
+function restoreImpersonationSession() {
+  const restored = stopImpersonation();
+  if (restored && typeof window !== 'undefined') {
+    window.location.replace('/app/principal');
+    return true;
+  }
+  tokens.clear();
+  notifySessionExpired();
+  return false;
+}
 
 api.interceptors.request.use((cfg) => {
   const t = tokens.get();
@@ -146,6 +185,10 @@ api.interceptors.response.use(
   (r) => r,
   async (err: AxiosError) => {
     const original = err.config as AxiosRequestConfig & { _retry?: boolean };
+    if (err.response?.status === 401 && isImpersonating()) {
+      restoreImpersonationSession();
+      return Promise.reject(err);
+    }
     if (
       err.response?.status === 401
       && !original?._retry
@@ -261,6 +304,10 @@ export async function postStream<T>(
   const send = () => fetch(`${API_BASE}${url}`, { method: 'POST', headers: buildHeaders(), body: payload });
 
   let res = await send();
+  if (res.status === 401 && isImpersonating()) {
+    restoreImpersonationSession();
+    throw new Error(SESSION_EXPIRED_MESSAGE);
+  }
   if (res.status === 401 && !isAuthEndpoint(url)) {
     const refreshToken = tokens.getRefresh();
     if (refreshToken) {

@@ -610,6 +610,29 @@ export class AuthService {
     });
   }
 
+  async issuePasswordSetupEmail(userId: string, email: string, requestIp?: string) {
+    const raw = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256').update(raw).digest('hex');
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MIN * 60 * 1000);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      await tx.passwordResetToken.create({
+        data: { userId, tokenHash, expiresAt, requestIp },
+      });
+    });
+
+    await this.mail.sendPasswordResetEmail(email, raw);
+    const origin = this.config.get<string>('app.webOrigin') ?? 'http://localhost:5173';
+    return {
+      token: raw,
+      resetLink: `${origin}/reset-password?token=${encodeURIComponent(raw)}`,
+    };
+  }
+
   async resetPassword(rawToken: string, newPassword: string, ctx: AuthRequestContext = {}) {
     return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
       const tokenHash = createHash('sha256').update(rawToken).digest('hex');

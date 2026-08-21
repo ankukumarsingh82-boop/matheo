@@ -7,7 +7,7 @@ type WorksheetsResponse = {
   classRoom: {
     id: string;
     name: string;
-    teacher: { id: string; name: string | null; email: string };
+    teacher: { id: string; name: string | null; email: string } | null;
   };
   items: Array<{
     id: string;
@@ -31,14 +31,14 @@ export function AdminReviewWorksheetsScreen() {
   });
 
   const className = query.data?.classRoom.name ?? classId;
-  const teacherId = query.data?.classRoom.teacher.id;
+  const teacherId = query.data?.classRoom.teacher?.id;
 
   return (
     <ReviewShell
       crumbs={[
         { label: 'Pilot review', to: '/app/admin/review' },
         teacherId
-          ? { label: query.data?.classRoom.teacher.name ?? 'Teacher', to: `/app/admin/review/teachers/${teacherId}/classes` }
+          ? { label: query.data?.classRoom.teacher?.name ?? 'Teacher to be assigned', to: `/app/admin/review/teachers/${teacherId}/classes` }
           : { label: 'Teacher' },
         { label: className },
       ]}

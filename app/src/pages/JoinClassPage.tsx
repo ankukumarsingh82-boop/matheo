@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import { joinClassByCode, previewClassJoinCode } from '../lib/queries';
-import { buildTeacherClassName, formatSubjectLabel } from '../lib/teacherClassroom';
+import { buildTeacherClassName, formatClassTeacherName, formatSubjectLabel } from '../lib/teacherClassroom';
 import '../styles/teacher-dashboard.css';
 
 export default function JoinClassPage() {
@@ -37,7 +37,7 @@ export default function JoinClassPage() {
                   <span className="teacher-chip">{formatSubjectLabel(preview.data.subject)}</span>
                   {preview.data.currentChapter ? <span className="teacher-chip">{preview.data.currentChapter}</span> : null}
                 </div>
-                <div className="teacher-muted">Teacher: {preview.data.teacher.name}</div>
+                <div className="teacher-muted">Teacher: {formatClassTeacherName(preview.data.teacher)}</div>
               </div>
               <button className="teacher-button" type="button" onClick={() => join.mutate()} disabled={join.isPending}>
                 <CheckCircle2 size={16} /> Join class
