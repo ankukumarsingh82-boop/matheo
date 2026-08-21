@@ -3,7 +3,7 @@ import { BarChart3, BookOpen } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import ClassHubHeader from '../components/teacher/ClassHubHeader';
 import PublishedAssignmentsList from '../components/teacher/PublishedAssignmentsList';
-import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherErrorState, { classLoadErrorAction } from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchClassWorksheets, fetchTeacherClass } from '../lib/queries';
 import { collectRecentPublications } from '../lib/teacherRecentPublications';
@@ -28,7 +28,7 @@ export default function TeacherClassHubPage() {
         <TeacherErrorState
           error={classRoom.error}
           title="Class could not load"
-          action={{ label: 'Try again', onClick: () => void classRoom.refetch() }}
+          action={classLoadErrorAction(classRoom.error, () => void classRoom.refetch())}
         />
       </TeacherShell>
     );

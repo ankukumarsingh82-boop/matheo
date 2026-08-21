@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, LogOut, School, UserRound } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { useAuth } from '../context/AuthContext';
@@ -40,6 +38,7 @@ export default function TeacherSettingsPage() {
   }
 
   const subject = formatSubjectLabel('math');
+  const gradeLabel = me.data?.gradeLevel ? gradeLabels[me.data.gradeLevel] ?? me.data.gradeLevel : 'All school levels';
 
   return (
     <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Settings">
@@ -47,6 +46,7 @@ export default function TeacherSettingsPage() {
         <div className="teacher-page-head">
           <div>
             <h1>Settings</h1>
+            <p className="teacher-muted">Your profile, school membership, and account.</p>
           </div>
         </div>
 
@@ -56,6 +56,7 @@ export default function TeacherSettingsPage() {
               <div className="teacher-section-head">
                 <div>
                   <h2>Profile</h2>
+                  <p className="teacher-muted">How students and the school see you.</p>
                 </div>
               </div>
               <div className="teacher-feed-item">
@@ -63,6 +64,7 @@ export default function TeacherSettingsPage() {
                   <UserRound size={16} />
                 </div>
                 <div className="teacher-stack" style={{ gap: 4 }}>
+                  <span className="teacher-join-card__label">Teacher</span>
                   <strong className="teacher-truncate">{me.data?.name ?? 'Teacher'}</strong>
                   <div className="teacher-muted teacher-truncate">{me.data?.email ?? '—'}</div>
                 </div>
@@ -72,45 +74,55 @@ export default function TeacherSettingsPage() {
                   <BookOpen size={16} />
                 </div>
                 <div className="teacher-stack" style={{ gap: 4 }}>
+                  <span className="teacher-join-card__label">Subject</span>
                   <strong>{subject}</strong>
-                  <div className="teacher-muted">{me.data?.gradeLevel ? gradeLabels[me.data.gradeLevel] ?? me.data.gradeLevel : 'All school levels'}</div>
+                  <div className="teacher-muted">{gradeLabel}</div>
                 </div>
               </div>
-              {me.data?.tenant ? (
-                <div className="teacher-feed-item">
-                  <div className="teacher-feed-item__icon neutral">
-                    <School size={16} />
-                  </div>
-                  <div className="teacher-stack" style={{ gap: 4 }}>
-                    <strong className="teacher-truncate">{me.data.tenant.name}</strong>
-                    <div className="teacher-muted">School</div>
+            </section>
+
+            {me.data?.tenant ? (
+              <section className="teacher-join-card teacher-stack">
+                <span className="teacher-join-card__label">School</span>
+                <strong className="teacher-join-card__code">{me.data.tenant.name}</strong>
+                <p className="teacher-muted">You are linked to this school. Classes you create stay with it.</p>
+              </section>
+            ) : (
+              <form
+                className="teacher-join-entry teacher-form"
+                onSubmit={(event: FormEvent) => {
+                  event.preventDefault();
+                  if (!joinCode.trim()) return;
+                  join.mutate(joinCode.trim());
+                }}
+              >
+                <div className="teacher-section-head">
+                  <div>
+                    <h2>Join a school</h2>
+                    <p className="teacher-muted">Ask your principal for the school join code, then paste it here.</p>
                   </div>
                 </div>
-              ) : (
-                <form
-                  className="teacher-stack"
-                  onSubmit={(event: FormEvent) => {
-                    event.preventDefault();
-                    if (!joinCode.trim()) return;
-                    join.mutate(joinCode.trim());
-                  }}
-                >
-                  <div className="teacher-section-head">
-                    <div>
-                      <h2>Join a school</h2>
-                      <p className="teacher-muted">Enter the join code from your principal.</p>
-                    </div>
+                <div className="teacher-join-card">
+                  <span className="teacher-join-card__label">School join code</span>
+                  <div className="teacher-join-entry__row">
+                    <input
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      disabled={join.isPending}
+                      onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+                      placeholder="ABCD1234"
+                      spellCheck={false}
+                      value={joinCode}
+                    />
+                    <button className="teacher-button" disabled={join.isPending || !joinCode.trim()} type="submit">
+                      <School size={16} />
+                      {join.isPending ? 'Joining…' : 'Join school'}
+                    </button>
                   </div>
-                  <input
-                    onChange={(event) => setJoinCode(event.target.value)}
-                    placeholder="School join code"
-                    value={joinCode}
-                  />
-                  <Button disabled={join.isPending} type="submit">Join school</Button>
-                  {join.error ? <TeacherErrorState error={join.error} title="Could not join school" /> : null}
-                </form>
-              )}
-            </section>
+                </div>
+                {join.error ? <TeacherErrorState error={join.error} title="Could not join school" /> : null}
+              </form>
+            )}
           </section>
 
           <aside className="teacher-stack">
@@ -118,16 +130,19 @@ export default function TeacherSettingsPage() {
               <div className="teacher-section-head">
                 <div>
                   <h2>Account</h2>
+                  <p className="teacher-muted">Sign-in status for this teacher login.</p>
                 </div>
               </div>
               <div className="teacher-page-head__meta">
-                <Badge variant="chip">{me.data?.role ?? 'TEACHER'}</Badge>
-                {me.data?.emailVerifiedAt ? <Badge variant="secondary">Verified</Badge> : null}
+                <span className="teacher-status-pill">{me.data?.role ?? 'TEACHER'}</span>
+                {me.data?.emailVerifiedAt ? <span className="teacher-status-pill success">Verified</span> : (
+                  <span className="teacher-status-pill muted">Email not verified</span>
+                )}
               </div>
-              <Button onClick={() => void logout()} variant="destructive">
-                <LogOut data-icon="inline-start" />
+              <button className="teacher-button ghost" onClick={() => void logout()} type="button">
+                <LogOut size={16} />
                 Sign out
-              </Button>
+              </button>
             </section>
           </aside>
         </div>

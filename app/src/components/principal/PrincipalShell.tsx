@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import CopyTextButton from '../CopyTextButton';
 import '../../styles/teacher-dashboard.css';
 import '../../styles/principal.css';
 
@@ -70,12 +71,10 @@ export default function PrincipalShell({
 
 export function PrincipalCopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
   return (
-    <button
+    <CopyTextButton
       className="teacher-button teacher-button--ghost"
-      onClick={() => void navigator.clipboard.writeText(value)}
-      type="button"
-    >
-      {label}
-    </button>
+      idleLabel={label}
+      value={value}
+    />
   );
 }

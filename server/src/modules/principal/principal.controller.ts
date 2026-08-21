@@ -15,6 +15,11 @@ export class PrincipalController {
     return this.service.overview(principal);
   }
 
+  @Post('join-token/regenerate')
+  regenerateJoinToken(@CurrentPrincipal() principal: PrincipalContext) {
+    return this.service.regenerateJoinToken(principal);
+  }
+
   @Get('teachers')
   listTeachers(@CurrentPrincipal() principal: PrincipalContext) {
     return this.service.listTeachers(principal);

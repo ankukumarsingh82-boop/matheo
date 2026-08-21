@@ -14,7 +14,11 @@ import '../styles/onboarding.css';
 const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
 
 type StepKey = 'welcome' | 'account' | 'verify' | 'role' | 'profile';
-type Role = 'STUDENT' | 'PARENT' | 'TEACHER';
+type Role = 'STUDENT' | 'TEACHER';
+
+function normalizeRole(value: unknown): Role {
+  return value === 'TEACHER' ? 'TEACHER' : 'STUDENT';
+}
 
 type OnboardingSession = {
   currentStep: string;
@@ -110,7 +114,7 @@ export default function OnboardingPage() {
 
       setEmail(pending.email ?? '');
       setName(pending.name ?? '');
-      setRole(pending.role ?? 'STUDENT');
+      setRole(normalizeRole(pending.role));
 
       if (!user) {
         if (pending.awaitingVerification && pending.email) {
@@ -138,7 +142,7 @@ export default function OnboardingPage() {
       const mergedRecord = merged as Record<string, unknown>;
 
       setName(typeof mergedRecord.name === 'string' ? mergedRecord.name : (user.name ?? pending.name ?? ''));
-      setRole((mergedRecord.role as Role | undefined) ?? 'STUDENT');
+      setRole(normalizeRole(mergedRecord.role));
       setStep(mapSessionStep(session?.currentStep));
       setBooting(false);
     };
@@ -800,7 +804,6 @@ function RoleScreen({
   const [busy, setBusy] = useState(false);
   const options: Array<{ id: Role; label: string; sub: string; Icon: any }> = [
     { id: 'STUDENT', label: 'Student', sub: 'Learn, practice, and track progress.', Icon: Glyph.Person },
-    { id: 'PARENT', label: 'Parent', sub: 'Create the account now and link your child later in settings.', Icon: Glyph.Parent },
     { id: 'TEACHER', label: 'Teacher', sub: 'Start solo now. Join an institute later from settings.', Icon: Glyph.Teacher },
   ];
 

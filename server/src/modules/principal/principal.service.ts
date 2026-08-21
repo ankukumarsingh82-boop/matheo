@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -18,6 +19,7 @@ import {
   buildAssignmentRanking,
   isSubmittedStatus,
 } from './assignment-stats';
+import { isUniqueConstraintError, randomSchoolJoinToken } from '../../common/utils/school-join-token';
 
 const ACTIVE_CLASS = { archivedAt: null as Date | null };
 
@@ -70,6 +72,39 @@ export class PrincipalService {
       unassignedClassCount,
       assignmentsPublishedLast7Days,
     };
+  }
+
+  async regenerateJoinToken(principal: PrincipalContext) {
+    const tenant = await this.requireTenant(principal.tenantId);
+    const maxAttempts = 8;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const joinToken = randomSchoolJoinToken();
+      if (joinToken === tenant.joinToken) continue;
+      try {
+        await this.prisma.$transaction(async (tx) => {
+          await tx.tenant.update({
+            where: { id: tenant.id },
+            data: { joinToken },
+          });
+          await tx.principalActionLog.create({
+            data: {
+              principalId: principal.id,
+              tenantId: principal.tenantId,
+              action: PrincipalAction.JOIN_TOKEN_REGENERATE,
+              metadata: { joinToken },
+            },
+          });
+        });
+        return { joinToken };
+      } catch (error) {
+        if (!isUniqueConstraintError(error) || attempt === maxAttempts - 1) {
+          throw error;
+        }
+      }
+    }
+
+    throw new ConflictException('Could not allocate a unique teacher join code');
   }
 
   async listTeachers(principal: PrincipalContext) {

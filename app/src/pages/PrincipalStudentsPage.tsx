@@ -10,11 +10,17 @@ import {
 } from '../lib/queries';
 import { buildTeacherClassName } from '../lib/teacherClassroom';
 
+type PendingDetach = {
+  id: string;
+  name: string;
+};
+
 export default function PrincipalStudentsPage() {
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
   const [email, setEmail] = useState('');
   const [classId, setClassId] = useState('');
+  const [pending, setPending] = useState<PendingDetach | null>(null);
   const students = useQuery({
     queryKey: ['principal-students', search],
     queryFn: () => fetchPrincipalStudents(search || undefined),
@@ -31,6 +37,7 @@ export default function PrincipalStudentsPage() {
   const detach = useMutation({
     mutationFn: detachPrincipalStudent,
     onSuccess: () => {
+      setPending(null);
       void qc.invalidateQueries({ queryKey: ['principal-students'] });
       void qc.invalidateQueries({ queryKey: ['principal-overview'] });
     },
@@ -84,32 +91,75 @@ export default function PrincipalStudentsPage() {
         ) : null}
         {detach.error ? <TeacherErrorState error={detach.error} title="Could not remove student" /> : null}
 
-        {(students.data ?? []).map((student) => (
-          <section className="teacher-panel teacher-stack" key={student.id}>
-            <div>
-              <h2>{student.name}</h2>
-              <div className="teacher-muted">{student.email}</div>
-            </div>
-            <div className="principal-chip-row">
-              {student.classes.map((classRoom) => (
-                <span className="teacher-chip" key={classRoom.id}>{classRoom.name}</span>
-              ))}
-            </div>
-            <button
-              className="teacher-button teacher-button--ghost"
-              onClick={() => {
-                if (window.confirm(`${student.name} will be removed from school classes. Their personal account stays. Continue?`)) {
-                  detach.mutate(student.id);
-                }
-              }}
-              type="button"
-            >
-              Remove from school
-            </button>
-          </section>
-        ))}
+        <div className="teacher-stack">
+          {(students.data ?? []).map((student) => (
+            <section className="teacher-feed-item principal-student-card" key={student.id}>
+              <div className="principal-student-card__person">
+                <span className="teacher-join-card__label">Student</span>
+                <strong>{student.name}</strong>
+                <div className="teacher-muted">{student.email}</div>
+              </div>
+              <div className="principal-student-card__classes">
+                <span className="teacher-join-card__label">Classes</span>
+                <div className="principal-chip-row">
+                  {student.classes.map((classRoom) => (
+                    <span className="teacher-chip" key={classRoom.id}>{classRoom.name}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="principal-student-card__actions">
+                <button
+                  className="teacher-button ghost"
+                  onClick={() => setPending({ id: student.id, name: student.name })}
+                  type="button"
+                >
+                  Remove from school
+                </button>
+              </div>
+            </section>
+          ))}
+        </div>
         {students.data && !students.data.length ? <div className="teacher-empty">No students enrolled in school classes.</div> : null}
       </div>
+
+      {pending ? (
+        <div className="teacher-modal-backdrop" onClick={() => !detach.isPending && setPending(null)} role="presentation">
+          <section
+            aria-labelledby="remove-student-title"
+            aria-modal="true"
+            className="teacher-modal teacher-panel teacher-stack"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <div className="teacher-section-head">
+              <div>
+                <h2 id="remove-student-title">Are you sure you want to remove this student?</h2>
+                <p className="teacher-muted">
+                  {pending.name} will be removed from school classes.
+                </p>
+              </div>
+            </div>
+            <div className="teacher-card-actions">
+              <button
+                className="teacher-button ghost"
+                disabled={detach.isPending}
+                onClick={() => setPending(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="teacher-button"
+                disabled={detach.isPending}
+                onClick={() => detach.mutate(pending.id)}
+                type="button"
+              >
+                {detach.isPending ? 'Removing…' : 'Yes, remove'}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </PrincipalShell>
   );
 }

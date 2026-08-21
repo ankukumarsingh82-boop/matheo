@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Copy, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { regenerateClassJoinCode } from '../../lib/queries';
+import CopyTextButton from '../CopyTextButton';
 import TeacherErrorState from './TeacherErrorState';
 
 type ClassJoinCodePanelProps = {
@@ -28,16 +29,6 @@ export default function ClassJoinCodePanel({
   const code = joinCode?.trim().toUpperCase() || null;
   const joinUrl = code ? `${window.location.origin}/app/join-class/${code}` : '';
 
-  const copyCode = async () => {
-    if (!code) return;
-    await navigator.clipboard?.writeText(code);
-  };
-
-  const copyLink = async () => {
-    if (!joinUrl) return;
-    await navigator.clipboard?.writeText(joinUrl);
-  };
-
   return (
     <section className={`teacher-panel teacher-stack${compact ? ' teacher-join-panel--compact' : ''}`}>
       <div className="teacher-section-head">
@@ -63,12 +54,20 @@ export default function ClassJoinCodePanel({
       </div>
 
       <div className="teacher-card-actions">
-        <button className="teacher-button secondary" disabled={!code} onClick={() => void copyCode()} type="button">
-          <Copy size={16} /> Copy code
-        </button>
-        <button className="teacher-button secondary" disabled={!joinUrl} onClick={() => void copyLink()} type="button">
-          <Copy size={16} /> Copy join link
-        </button>
+        <CopyTextButton
+          className="teacher-button secondary"
+          disabled={!code}
+          idleLabel="Copy code"
+          showIcon
+          value={code ?? ''}
+        />
+        <CopyTextButton
+          className="teacher-button secondary"
+          disabled={!joinUrl}
+          idleLabel="Copy join link"
+          showIcon
+          value={joinUrl}
+        />
         <button className="teacher-button ghost" disabled={regenerate.isPending} onClick={() => regenerate.mutate()} type="button">
           <RefreshCw size={16} /> {code ? 'Regenerate' : 'Generate code'}
         </button>

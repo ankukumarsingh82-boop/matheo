@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import ClassWorksheetPanel from '../components/teacher/ClassWorksheetPanel';
-import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherErrorState, { classLoadErrorAction } from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { fetchTeacherClass } from '../lib/queries';
 import { deriveClassIdentity } from '../lib/teacherClassroom';
@@ -16,11 +16,11 @@ export default function TeacherClassWorksheetsPage() {
 
   if (classRoom.error) {
     return (
-      <TeacherShell backLabel="Back to class" backTo={`/app/teacher/classes/${classId}`} title="Worksheets">
+      <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Worksheets">
         <TeacherErrorState
           error={classRoom.error}
           title="Class could not load"
-          action={{ label: 'Try again', onClick: () => void classRoom.refetch() }}
+          action={classLoadErrorAction(classRoom.error, () => void classRoom.refetch())}
         />
       </TeacherShell>
     );

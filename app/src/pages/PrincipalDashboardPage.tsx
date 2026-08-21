@@ -1,11 +1,28 @@
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
 import PrincipalShell, { PrincipalCopyButton } from '../components/principal/PrincipalShell';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
-import { fetchPrincipalOverview } from '../lib/queries';
+import { fetchPrincipalOverview, regeneratePrincipalJoinToken } from '../lib/queries';
 
 export default function PrincipalDashboardPage() {
+  const qc = useQueryClient();
   const overview = useQuery({ queryKey: ['principal-overview'], queryFn: fetchPrincipalOverview });
+  const regenerate = useMutation({
+    mutationFn: regeneratePrincipalJoinToken,
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['principal-overview'] });
+    },
+  });
+
+  const joinToken = overview.data?.school.joinToken;
+  const onRegenerate = () => {
+    const confirmed = window.confirm(
+      'The current teacher join code will stop working immediately. Teachers already in the school stay. Continue?',
+    );
+    if (!confirmed) return;
+    regenerate.mutate();
+  };
 
   return (
     <PrincipalShell title="Overview">
@@ -48,7 +65,7 @@ export default function PrincipalDashboardPage() {
           </section>
         ) : null}
 
-        {overview.data?.school.joinToken ? (
+        {overview.data?.school ? (
           <section className="teacher-panel teacher-stack">
             <div className="teacher-section-head">
               <div>
@@ -57,9 +74,21 @@ export default function PrincipalDashboardPage() {
               </div>
             </div>
             <div className="principal-form-row">
-              <code className="teacher-chip">{overview.data.school.joinToken}</code>
-              <PrincipalCopyButton value={overview.data.school.joinToken} />
+              <code className="teacher-chip">{joinToken || 'No code yet'}</code>
+              <PrincipalCopyButton value={joinToken ?? ''} />
+              <button
+                className="teacher-button ghost"
+                disabled={regenerate.isPending}
+                onClick={onRegenerate}
+                type="button"
+              >
+                <RefreshCw size={16} />
+                {regenerate.isPending ? 'Regenerating…' : joinToken ? 'Regenerate' : 'Generate code'}
+              </button>
             </div>
+            {regenerate.error ? (
+              <TeacherErrorState error={regenerate.error} title="Could not update teacher join code" />
+            ) : null}
           </section>
         ) : null}
       </div>

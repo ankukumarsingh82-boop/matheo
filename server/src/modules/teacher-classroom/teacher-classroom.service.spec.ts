@@ -52,6 +52,32 @@ describe('TeacherClassroomService', () => {
     );
 
     await expect(service.getAccessibleClass('teacher-1', 'class-1')).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.getAccessibleClass('teacher-1', 'class-1')).rejects.toMatchObject({
+      message: 'This class was assigned to another teacher',
+    });
+  });
+
+  it('allows the assigned teacher to access the class after reassignment', async () => {
+    const classRoom = { id: 'class-1', teacherId: 'teacher-2', tenantId: 'tenant-1' };
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-2', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher 2' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue(classRoom),
+      },
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+
+    await expect(service.getAccessibleClass('teacher-2', 'class-1')).resolves.toEqual(classRoom);
   });
 
   it('returns the teacher student analytics shape', async () => {

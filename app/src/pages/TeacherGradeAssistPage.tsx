@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import TeacherErrorState from '../components/teacher/TeacherErrorState';
+import TeacherErrorState, { classLoadErrorAction } from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { GradeAssistWizard } from '../components/teacher/grade-assist/GradeAssistWizard';
 import { fetchGradeAssistHealth } from '../lib/corrector/grade-assist-stream';
@@ -23,9 +23,9 @@ export default function TeacherGradeAssistPage() {
 
   if (classRoom.error) {
     return (
-      <TeacherShell backLabel="Class" backTo={`/app/teacher/classes/${classId}`} title="Grade Assist">
+      <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Grade Assist">
         <TeacherErrorState
-          action={{ label: 'Try again', onClick: () => void classRoom.refetch() }}
+          action={classLoadErrorAction(classRoom.error, () => void classRoom.refetch())}
           error={classRoom.error}
           title="Class could not load"
         />

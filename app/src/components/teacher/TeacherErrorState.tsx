@@ -1,4 +1,11 @@
 import { AxiosError } from 'axios';
+import { Link } from 'react-router-dom';
+
+type TeacherErrorAction = {
+  label: string;
+  onClick?: () => void;
+  to?: string;
+};
 
 export default function TeacherErrorState({
   error,
@@ -7,7 +14,7 @@ export default function TeacherErrorState({
 }: {
   error: unknown;
   title?: string;
-  action?: { label: string; onClick: () => void };
+  action?: TeacherErrorAction;
 }) {
   const details = getTeacherErrorDetails(error);
 
@@ -16,7 +23,11 @@ export default function TeacherErrorState({
       <h2>{title}</h2>
       <p className="teacher-muted">{details.message}</p>
       {details.status ? <div className="teacher-chip">HTTP {details.status}</div> : null}
-      {action ? (
+      {action?.to ? (
+        <Link className="teacher-button secondary" to={action.to}>
+          {action.label}
+        </Link>
+      ) : action ? (
         <button className="teacher-button secondary" onClick={action.onClick} type="button">
           {action.label}
         </button>
@@ -38,4 +49,11 @@ export function getTeacherErrorDetails(error: unknown) {
     return { status: undefined, message: error.message };
   }
   return { status: undefined, message: 'Something went wrong while loading the teacher workspace.' };
+}
+
+export function classLoadErrorAction(error: unknown, refetch: () => void): TeacherErrorAction {
+  if (getTeacherErrorDetails(error).status === 403) {
+    return { label: 'All classes', to: '/app/teacher' };
+  }
+  return { label: 'Try again', onClick: refetch };
 }

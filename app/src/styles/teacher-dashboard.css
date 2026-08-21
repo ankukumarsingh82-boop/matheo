@@ -2064,6 +2064,38 @@
   text-transform: uppercase;
 }
 
+.teacher-join-entry {
+  display: grid;
+  gap: 12px;
+}
+
+.teacher-join-entry__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.teacher-join-entry input {
+  min-height: 44px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.teacher-join-entry .teacher-button {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+@media (max-width: 640px) {
+  .teacher-join-entry__row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .teacher-error-state {
   gap: 10px;
 }

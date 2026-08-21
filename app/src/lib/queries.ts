@@ -1520,6 +1520,8 @@ export type PrincipalAssignmentStats = {
 };
 
 export const fetchPrincipalOverview = () => get<PrincipalOverview>('/principal/overview');
+export const regeneratePrincipalJoinToken = () =>
+  post<{ joinToken: string }>('/principal/join-token/regenerate', {});
 export const fetchPrincipalTeachers = () => get<PrincipalTeacherRow[]>('/principal/teachers');
 export const fetchPrincipalTeacherActivity = (teacherId: string) =>
   get<PrincipalTeacherActivityClass[]>(`/principal/teachers/${teacherId}/activity`);

@@ -1286,6 +1286,7 @@ enum PrincipalAction {
   TEACHER_REMOVE
   STUDENT_ADD
   STUDENT_DETACH
+  JOIN_TOKEN_REGENERATE
 }
 
 model PrincipalActionLog {

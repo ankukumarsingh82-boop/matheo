@@ -144,8 +144,149 @@
   gap: 6px;
 }
 
+.teacher-feed-item.principal-class-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 0.6fr) minmax(0, 220px);
+  align-items: center;
+  gap: 16px 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+}
+
+.teacher-feed-item.principal-class-card.principal-class-card--unassigned {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 220px);
+}
+
+.principal-class-card__class,
+.principal-class-card__teacher,
+.principal-class-card__stat {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.principal-class-card__class strong,
+.principal-class-card__teacher strong,
+.principal-class-card__stat strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.principal-class-card .principal-class-card__action,
+.principal-class-card .teacher-input {
+  justify-self: stretch;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.teacher-feed-item.principal-teacher-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.7fr) auto;
+  align-items: center;
+  gap: 16px 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+}
+
+.principal-teacher-card__person,
+.principal-teacher-card__stat {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.principal-teacher-card__person strong,
+.principal-teacher-card__stat strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.principal-teacher-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.teacher-feed-item.principal-student-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 16px 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+}
+
+.principal-student-card__person,
+.principal-student-card__classes {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.principal-student-card__person strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.principal-student-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
 @media (max-width: 720px) {
   .principal-nav {
     padding: 12px 16px 0;
+  }
+
+  .teacher-feed-item.principal-class-card,
+  .teacher-feed-item.principal-class-card.principal-class-card--unassigned {
+    grid-template-columns: 1fr;
+  }
+
+  .principal-class-card .principal-class-card__action,
+  .principal-class-card .teacher-input {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .teacher-feed-item.principal-teacher-card {
+    grid-template-columns: 1fr;
+  }
+
+  .principal-teacher-card__actions {
+    justify-content: stretch;
+  }
+
+  .principal-teacher-card__actions .teacher-button {
+    flex: 1 1 100%;
+  }
+
+  .teacher-feed-item.principal-student-card {
+    grid-template-columns: 1fr;
+  }
+
+  .principal-student-card__actions {
+    justify-content: stretch;
+  }
+
+  .principal-student-card__actions .teacher-button {
+    width: 100%;
   }
 }

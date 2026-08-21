@@ -7,6 +7,7 @@ import {
   fetchAdminSchools,
 } from '../lib/queries';
 import { apiErrorMessage } from '../lib/api';
+import CopyTextButton from '../components/CopyTextButton';
 
 export default function AdminSchoolsPage() {
   const qc = useQueryClient();
@@ -59,7 +60,7 @@ export default function AdminSchoolsPage() {
             Code {school.code} · Join {school.joinToken} · {school.teacherCount} teachers · {school.principalCount} principals · {school.classCount} classes · {school.studentCount} students
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <button onClick={() => void navigator.clipboard.writeText(school.joinToken)} type="button">Copy join code</button>
+            <CopyTextButton idleLabel="Copy join code" value={school.joinToken} />
           </div>
           <form
             onSubmit={(event) => {
@@ -86,7 +87,7 @@ export default function AdminSchoolsPage() {
           {resetLinks[school.id] ? (
             <p className="admin-review__meta">
               Set-password link:{' '}
-              <button onClick={() => void navigator.clipboard.writeText(resetLinks[school.id])} type="button">Copy link</button>
+              <CopyTextButton idleLabel="Copy link" value={resetLinks[school.id]} />
               <br />
               <span>{resetLinks[school.id]}</span>
             </p>

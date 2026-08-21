@@ -32,21 +32,26 @@ export default function PrincipalTeachersPage() {
           <TeacherErrorState error={teachers.error} title="Teachers could not load" action={{ label: 'Try again', onClick: () => void teachers.refetch() }} />
         ) : null}
         {remove.error ? <TeacherErrorState error={remove.error} title="Could not remove teacher" /> : null}
-        <div className="teacher-split-grid">
+        <div className="teacher-stack">
           {(teachers.data ?? []).map((teacher) => (
-            <section className="teacher-panel teacher-stack" key={teacher.id}>
-              <div>
-                <h2>{teacher.name}</h2>
+            <section className="teacher-feed-item principal-teacher-card" key={teacher.id}>
+              <div className="principal-teacher-card__person">
+                <span className="teacher-join-card__label">Teacher</span>
+                <strong>{teacher.name}</strong>
                 <div className="teacher-muted">{teacher.email}</div>
               </div>
-              <div className="teacher-meta">
-                <span className="teacher-chip">{teacher.classCount} classes</span>
-                <span className="teacher-chip">{teacher.publishedAssignmentCount} published</span>
+              <div className="principal-teacher-card__stat">
+                <span className="teacher-join-card__label">Classes</span>
+                <strong>{teacher.classCount}</strong>
               </div>
-              <div className="principal-form-row">
+              <div className="principal-teacher-card__stat">
+                <span className="teacher-join-card__label">Published</span>
+                <strong>{teacher.publishedAssignmentCount}</strong>
+              </div>
+              <div className="principal-teacher-card__actions teacher-card-actions">
                 <Link className="teacher-button" to={`/app/principal/teachers/${teacher.id}`}>View activity</Link>
                 <button
-                  className="teacher-button teacher-button--ghost"
+                  className="teacher-button ghost"
                   onClick={() => {
                     if (window.confirm(`Open ${teacher.name}'s workspace? Your actions will be recorded.`)) {
                       void impersonate(teacher.id).catch((error) => window.alert(apiErrorMessage(error)));
@@ -57,7 +62,7 @@ export default function PrincipalTeachersPage() {
                   Login as
                 </button>
                 <button
-                  className="teacher-button teacher-button--ghost"
+                  className="teacher-button ghost"
                   onClick={() => {
                     if (window.confirm(`${teacher.name} will leave the school. Their classes stay, waiting for a new teacher. Continue?`)) {
                       remove.mutate(teacher.id);

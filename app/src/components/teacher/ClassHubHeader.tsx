@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Copy, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { regenerateClassJoinCode } from '../../lib/queries';
+import CopyTextButton from '../CopyTextButton';
 import TeacherErrorState from './TeacherErrorState';
 
 type ClassHubHeaderProps = {
@@ -31,11 +32,6 @@ export default function ClassHubHeader({
 
   const code = joinCode?.trim().toUpperCase() || null;
 
-  const copyCode = async () => {
-    if (!code) return;
-    await navigator.clipboard?.writeText(code);
-  };
-
   return (
     <header className="teacher-class-hub-header">
       <p className="teacher-class-hub-header__eyebrow">{subjectLabel}</p>
@@ -59,9 +55,12 @@ export default function ClassHubHeader({
           <strong className="teacher-class-hub-header__code">{code ?? 'No class code yet'}</strong>
         </span>
         <div className="teacher-class-hub-header__actions">
-          <button className="teacher-button secondary" disabled={!code} onClick={() => void copyCode()} type="button">
-            <Copy size={16} /> Copy
-          </button>
+          <CopyTextButton
+            className="teacher-button secondary"
+            disabled={!code}
+            showIcon
+            value={code ?? ''}
+          />
           <button
             className="teacher-button ghost"
             disabled={regenerate.isPending}

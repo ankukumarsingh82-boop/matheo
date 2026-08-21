@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useMemo, useState } from 'react';
-import { Archive, Copy, RefreshCw, Search, Trash2, UserPlus } from 'lucide-react';
+import { Archive, RefreshCw, Search, Trash2, UserPlus } from 'lucide-react';
+import CopyTextButton from '../CopyTextButton';
 import { Link } from 'react-router-dom';
 import { addStudentToClass, archiveStudentInClass, fetchClassStudents, regenerateClassJoinCode, removeStudentFromClass } from '../../lib/queries';
 import TeacherErrorState from './TeacherErrorState';
@@ -111,9 +112,13 @@ export default function ClassStudentList({
             </div>
           </div>
           <div className="teacher-card-actions">
-            <button className="teacher-button secondary" disabled={!joinUrl} onClick={() => navigator.clipboard?.writeText(joinUrl)} type="button">
-              <Copy size={16} /> Copy join link
-            </button>
+            <CopyTextButton
+              className="teacher-button secondary"
+              disabled={!joinUrl}
+              idleLabel="Copy join link"
+              showIcon
+              value={joinUrl}
+            />
             <button className="teacher-button ghost" onClick={() => regenerate.mutate()} type="button">
               <RefreshCw size={16} /> Regenerate
             </button>

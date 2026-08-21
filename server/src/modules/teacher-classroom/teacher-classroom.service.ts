@@ -3048,7 +3048,9 @@ export class TeacherClassroomService {
     });
     if (!classRoom) throw new NotFoundException('Class not found');
     if (requester.role === UserRole.ADMIN) return classRoom;
-    if (classRoom.teacherId !== userId) throw new ForbiddenException('Cannot access this class');
+    if (classRoom.teacherId !== userId) {
+      throw new ForbiddenException('This class was assigned to another teacher');
+    }
     return classRoom;
   }
 

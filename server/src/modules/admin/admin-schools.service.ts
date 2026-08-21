@@ -3,6 +3,7 @@ import { ClassEnrollmentStatus, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomBytes, randomUUID } from 'crypto';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { randomSchoolJoinToken } from '../../common/utils/school-join-token';
 import { AuthService } from '../auth/auth.service';
 import { CreatePrincipalDto, CreateSchoolDto } from './dto/admin-schools.dto';
 
@@ -14,15 +15,6 @@ function slugifySchoolCode(name: string) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 24);
   return slug || 'school';
-}
-
-function randomJoinToken() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let token = '';
-  for (let i = 0; i < 8; i += 1) {
-    token += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return token;
 }
 
 @Injectable()
@@ -39,7 +31,7 @@ export class AdminSchoolsService {
 
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const code = `${base}-${randomBytes(2).toString('hex')}`;
-      const joinToken = randomJoinToken();
+      const joinToken = randomSchoolJoinToken();
       try {
         const tenant = await this.prisma.tenant.create({
           data: {
