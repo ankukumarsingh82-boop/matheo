@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 PROBES = [
     {
@@ -125,7 +126,45 @@ def main() -> int:
             f"@{body_path}",
         ]
     )
+    # az rest returns before the new revision is visible. The workflow wait
+    # step queries probes immediately and treats an empty payload as failure.
+    _wait_until_probes_live(app_name, rg, image)
     return 0
+
+
+def _wait_until_probes_live(app_name: str, rg: str, image: str, timeout_s: int = 180) -> None:
+    deadline = time.time() + timeout_s
+    last_image = ""
+    last_count = 0
+    last_provisioning = ""
+    while time.time() < deadline:
+        current = json.loads(
+            subprocess.check_output(
+                ["az", "containerapp", "show", "-n", app_name, "-g", rg, "-o", "json"],
+                text=True,
+            )
+        )
+        container = current["properties"]["template"]["containers"][0]
+        probes = container.get("probes") or []
+        last_image = container.get("image") or ""
+        last_count = len(probes) if isinstance(probes, list) else 0
+        last_provisioning = current["properties"].get("provisioningState") or ""
+        print(
+            f"corrector image={last_image} probes={last_count} "
+            f"provisioning={last_provisioning}",
+            flush=True,
+        )
+        if (
+            last_image == image
+            and last_count >= 3
+            and last_provisioning == "Succeeded"
+        ):
+            return
+        time.sleep(5)
+    raise SystemExit(
+        f"timed out waiting for corrector probes (image={last_image} "
+        f"wanted={image} probes={last_count} provisioning={last_provisioning})"
+    )
 
 
 if __name__ == "__main__":
