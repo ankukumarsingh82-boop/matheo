@@ -29,6 +29,14 @@ export function sanitizeGradingErrorForStudent(message: string | null | undefine
   if (lower.includes('no module named') || lower.includes('econnrefused') || lower.includes('fetch failed')) {
     return 'Grading service was temporarily unavailable. Please contact your teacher.';
   }
+  if (
+    lower.includes('upstream connect')
+    || lower.includes('connection termination')
+    || lower.includes('connection reset')
+    || lower.includes('econnreset')
+  ) {
+    return 'Grading service was temporarily unavailable. Please contact your teacher.';
+  }
   if (lower.includes('could not load') || lower.includes('not found') || lower.includes('blob')) {
     return 'We could not read your uploaded files. Please contact your teacher or try submitting again.';
   }
@@ -84,4 +92,40 @@ export function parseCorrectorErrorBody(text: string): string {
   }
 
   return trimmed;
+}
+
+const RETRYABLE_TRANSPORT = [
+  'upstream connect',
+  'connection termination',
+  'connection reset',
+  'econnreset',
+  'socket hang up',
+];
+
+export function isRetryableCorrectorTransportError(message: string | null | undefined): boolean {
+  const lower = (message ?? '').toLowerCase();
+  if (!lower) return false;
+  if (RETRYABLE_TRANSPORT.some((token) => lower.includes(token))) return true;
+  return /\b502\b/.test(lower) || /\b503\b/.test(lower);
+}
+
+export async function runWithOneRetry<T>(
+  fn: () => Promise<T>,
+  options?: {
+    delayMs?: number;
+    isRetryable?: (message: string) => boolean;
+  },
+): Promise<T> {
+  const delayMs = options?.delayMs ?? 2_000;
+  const isRetryable = options?.isRetryable ?? isRetryableCorrectorTransportError;
+  try {
+    return await fn();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!isRetryable(message)) throw error;
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+    return fn();
+  }
 }

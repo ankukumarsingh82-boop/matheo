@@ -7,13 +7,35 @@ import logging
 from typing import Sequence
 
 from app.concurrency_limits import clamp_int
-from app.image_preprocess import preprocess_student_image
-from app.pdf_utils import render_pdf_pages_to_png
+from app.pdf_utils import iter_pdf_pages_as_png
 from app.schemas import UploadFileMeta
 
 logger = logging.getLogger(__name__)
 
 PREPROCESS_CONCURRENCY = clamp_int("PREPROCESS_CONCURRENCY", default=3, lo=1, hi=8)
+
+# Cache so a missing cv2 is logged once, not once per page.
+_student_preprocess_fn = None
+_student_preprocess_loaded = False
+
+
+def _student_image_preprocessor():
+    """Load OpenCV preprocess. A missing cv2 is a deploy bug, not a skip-PDF path."""
+    global _student_preprocess_fn, _student_preprocess_loaded
+    if _student_preprocess_loaded:
+        return _student_preprocess_fn
+    _student_preprocess_loaded = True
+    try:
+        from app.image_preprocess import preprocess_student_image
+
+        _student_preprocess_fn = preprocess_student_image
+    except Exception as exc:  # noqa: BLE001 — ImportError/OSError from missing OpenCV libs
+        logger.error(
+            "OpenCV preprocess unavailable (%s); rasterized pages will be sent without enhance",
+            exc,
+        )
+        _student_preprocess_fn = None
+    return _student_preprocess_fn
 
 
 def _preprocess_image_bytes(
@@ -22,15 +44,19 @@ def _preprocess_image_bytes(
     filename: str,
 ) -> UploadFileMeta | None:
     """Return a preprocessed PNG meta, or None on failure."""
+    preprocess_student_image = _student_image_preprocessor()
+    if preprocess_student_image is None:
+        return None
     try:
         result = preprocess_student_image(data)
     except Exception as exc:  # noqa: BLE001 — fail-open at prepare layer
         logger.warning(
-            "answer-sheet preprocess failed for %s; using original bytes: %s",
+            "answer-sheet preprocess failed for %s; using rasterized page: %s",
             filename,
             exc,
         )
         return None
+    logger.info("preprocess ok file=%s bytes=%s", filename, len(result.png_bytes))
     return UploadFileMeta(
         filename=_png_filename(filename),
         content_type="image/png",
@@ -46,22 +72,30 @@ def _png_filename(filename: str) -> str:
 
 
 def _prepare_one_sync(file: UploadFileMeta) -> list[UploadFileMeta]:
-    """Expand/preprocess one upload; never raises — fail-open to original."""
+    """Expand/preprocess one upload.
+
+    Healthy PDFs are rasterized page-by-page and enhanced immediately so the
+    raw 150 DPI bitmap is not kept for every page at once. Only a corrupt
+    document (no pages rendered) falls back to the original bytes.
+    """
     content_type = (file.content_type or "").lower()
 
     if content_type == "application/pdf" or file.filename.lower().endswith(".pdf"):
-        rendered = render_pdf_pages_to_png(file.data, filename=file.filename)
-        if not rendered:
+        prepared: list[UploadFileMeta] = []
+        for page in iter_pdf_pages_as_png(file.data, filename=file.filename):
+            enhanced = _preprocess_image_bytes(page.data, filename=page.filename)
+            prepared.append(enhanced if enhanced is not None else page)
+        if not prepared:
             logger.warning(
                 "PDF rasterize produced no pages for %s; OCR will use original PDF",
                 file.filename,
             )
             return [file]
-
-        prepared: list[UploadFileMeta] = []
-        for page in rendered:
-            enhanced = _preprocess_image_bytes(page.data, filename=page.filename)
-            prepared.append(enhanced if enhanced is not None else page)
+        logger.info(
+            "answer-sheet PDF %s expanded to %s preprocessed page(s)",
+            file.filename,
+            len(prepared),
+        )
         return prepared
 
     if content_type.startswith("image/") or not content_type:
@@ -82,7 +116,7 @@ async def prepare_answer_sheet_files_for_ocr(
     """Rasterize PDFs, document-enhance images, return OCR-ready metas.
 
     Runs OpenCV work in a thread pool with ``PREPROCESS_CONCURRENCY``.
-    On any per-file/page failure, falls back to original bytes for that item.
+    Corrupt files fall back to original bytes; valid PDFs are expanded to PNGs.
     """
     if not files:
         return []

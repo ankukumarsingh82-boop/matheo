@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 MAX_FILES = max(1, int(os.getenv("CORRECTOR_MAX_FILES", "40")))
 MAX_FILE_BYTES = 12 * 1024 * 1024
 OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
-OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=10, lo=1, hi=10)
+OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=3, lo=1, hi=10)
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 # Azure often drops or 400s a reasoning Responses call; retry cheaper, then none.

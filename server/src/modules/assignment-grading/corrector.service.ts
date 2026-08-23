@@ -1,6 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { parseCorrectorErrorBody } from './grading-error.util';
+import {
+  isRetryableCorrectorTransportError,
+  parseCorrectorErrorBody,
+  runWithOneRetry,
+} from './grading-error.util';
 import {
   toExtractSetupQuestions,
   toMarkingSetup,
@@ -207,6 +211,7 @@ export class CorrectorService {
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    timeout.unref?.();
 
     try {
       const res = await fetch(`${this.baseUrl()}/corrector/extract-questions`, {
@@ -274,6 +279,7 @@ export class CorrectorService {
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    timeout.unref?.();
 
     try {
       const res = await fetch(`${this.baseUrl()}/corrector/mark-candidates`, {
@@ -480,10 +486,10 @@ export class CorrectorService {
     });
   }
 
-  private async postHomeworkOcr(
+  private buildHomeworkOcrForm(
     files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
     setup: CorrectorGradingSetup,
-  ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
+  ): FormData {
     const form = new FormData();
     for (const file of files) {
       form.append(
@@ -499,17 +505,35 @@ export class CorrectorService {
       marks: setup.marks ?? [],
     };
     form.append('setup', JSON.stringify(ocrSetup));
+    return form;
+  }
 
-    const payload = await this.postJson<{
-      text?: string;
-      rawText?: string;
-      latex?: string;
-      stems?: unknown[];
-      error?: string;
-    }>(
-      '/corrector/homework/ocr',
-      form,
-      { isMultipart: true },
+  private async postHomeworkOcr(
+    files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
+    setup: CorrectorGradingSetup,
+  ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
+    const delayMs = this.config.get<number>('corrector.ocrRetryDelayMs') ?? 2_000;
+    const payload = await runWithOneRetry(
+      () =>
+        this.postJson<{
+          text?: string;
+          rawText?: string;
+          latex?: string;
+          stems?: unknown[];
+          error?: string;
+        }>('/corrector/homework/ocr', this.buildHomeworkOcrForm(files, setup), {
+          isMultipart: true,
+        }),
+      {
+        delayMs,
+        isRetryable: (message) => {
+          const retry = isRetryableCorrectorTransportError(message);
+          if (retry) {
+            this.logger.warn(`Homework OCR transport error; retrying once: ${message}`);
+          }
+          return retry;
+        },
+      },
     );
     if (!payload.text?.trim()) {
       throw new Error(payload.error ?? 'OCR returned no text');
@@ -575,6 +599,7 @@ export class CorrectorService {
     const timeoutMs = this.stageTimeoutMs();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    timeout.unref?.();
 
     try {
       const res = await fetch(`${this.baseUrl()}/corrector/homework/mark`, {
@@ -654,6 +679,7 @@ export class CorrectorService {
     const timeoutMs = opts?.timeoutMs ?? this.stageTimeoutMs();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    timeout.unref?.();
 
     try {
       const headers: Record<string, string> = {};

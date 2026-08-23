@@ -14,7 +14,7 @@ from pypdf import PdfWriter
 from app.answer_sheet_preprocess import prepare_answer_sheet_files_for_ocr
 from app.image_preprocess import preprocess_student_image
 from app.ocr import ocr_files
-from app.pdf_utils import render_pdf_pages_to_png
+from app.pdf_utils import iter_pdf_pages_as_png, render_pdf_pages_to_png
 from app.schemas import OcrFileResult, UploadFileMeta
 
 
@@ -75,6 +75,81 @@ def test_prepare_pdf_expands_and_preprocesses():
         assert item.content_type == "image/png"
         assert item.data.startswith(b"\x89PNG")
         assert "preprocessed" in item.filename
+
+
+def test_prepare_pdf_page_at_a_time_three_pages():
+    upload = UploadFileMeta(
+        filename="packet.pdf",
+        content_type="application/pdf",
+        data=_multi_page_pdf_bytes(3),
+    )
+    prepared = asyncio.run(prepare_answer_sheet_files_for_ocr([upload], max_files=40))
+    assert len(prepared) == 3
+    for index, item in enumerate(prepared, start=1):
+        assert item.content_type == "image/png"
+        assert item.data.startswith(b"\x89PNG")
+        assert "preprocessed" in item.filename
+        assert f"page-{index}" in item.filename
+
+
+def test_iter_pdf_pages_yields_one_at_a_time():
+    gen = iter_pdf_pages_as_png(_multi_page_pdf_bytes(3), filename="answers.pdf")
+    first = next(gen)
+    assert first.filename == "answers-page-1.png"
+    rest = list(gen)
+    assert [page.filename for page in rest] == [
+        "answers-page-2.png",
+        "answers-page-3.png",
+    ]
+
+
+def test_prepare_processes_one_page_before_the_next():
+    in_flight: list[str] = []
+    peak = 0
+
+    def fake_iter(data, *, filename="document.pdf", dpi=150):  # noqa: ARG001
+        nonlocal peak
+        for index in range(1, 4):
+            name = f"{filename.rsplit('.', 1)[0]}-page-{index}.png"
+            meta = UploadFileMeta(
+                filename=name,
+                content_type="image/png",
+                data=_png_bytes(np.full((600, 480, 3), 255, dtype=np.uint8)),
+            )
+            in_flight.append(name)
+            peak = max(peak, len(in_flight))
+            yield meta
+            in_flight.remove(name)
+
+    upload = UploadFileMeta(
+        filename="packet.pdf",
+        content_type="application/pdf",
+        data=b"%PDF-placeholder",
+    )
+    with patch("app.answer_sheet_preprocess.iter_pdf_pages_as_png", fake_iter):
+        prepared = asyncio.run(prepare_answer_sheet_files_for_ocr([upload], max_files=40))
+
+    assert peak == 1
+    assert len(prepared) == 3
+    assert all("preprocessed" in item.filename for item in prepared)
+
+
+def test_prepare_pdf_without_opencv_still_rasterizes():
+    upload = UploadFileMeta(
+        filename="packet.pdf",
+        content_type="application/pdf",
+        data=_multi_page_pdf_bytes(2),
+    )
+    with patch(
+        "app.answer_sheet_preprocess._student_image_preprocessor",
+        return_value=None,
+    ):
+        prepared = asyncio.run(prepare_answer_sheet_files_for_ocr([upload], max_files=40))
+    assert len(prepared) == 2
+    for item in prepared:
+        assert item.content_type == "image/png"
+        assert item.data.startswith(b"\x89PNG")
+        assert "page-" in item.filename
 
 
 def test_prepare_fail_open_on_corrupt_image():

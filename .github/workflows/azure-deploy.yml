@@ -410,8 +410,8 @@ jobs:
             MATH_OCR_AZURE_API_VERSION=preview
             MATH_OCR_TIMEOUT_MS=600000
             CORRECTOR_TIMEOUT_MS=600000
-            MARKING_CONCURRENCY=24
-            OCR_CONCURRENCY=10
+            MARKING_CONCURRENCY=8
+            OCR_CONCURRENCY=3
             ANSWER_EXTRACT_CONCURRENCY=8
             ANSWER_EXTRACT_BATCH_PAUSE_S=0
             GRADING_MAX_CHAT_LLM_CALLS=150
@@ -427,7 +427,12 @@ jobs:
             --name "$CORRECTOR_APP" \
             --resource-group "$RESOURCE_GROUP" \
             --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
+            --cpu 1.25 \
+            --memory 2.5Gi \
             --min-replicas 1 \
+            --max-replicas 3 \
+            --scale-rule-name http-scale \
+            --scale-rule-http-concurrency 3 \
             --set-env-vars "${SET_ENV_ARGS[@]}"
 
       - name: Wait for corrector revision

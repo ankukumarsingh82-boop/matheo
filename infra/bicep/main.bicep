@@ -664,7 +664,8 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
         {
           name: 'corrector'
           image: correctorBootstrap ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' : '${acr.properties.loginServer}/mathema-corrector:${containerImageTag}'
-          resources: { cpu: json('0.5'), memory: '1.0Gi' }
+          // 1.0 vCPU / 2.5Gi is not a valid Consumption SKU; 1.25/2.5Gi is the match.
+          resources: { cpu: json('1.25'), memory: '2.5Gi' }
           env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY', secretRef: 'openai-api-key' }
             { name: 'CORRECTOR_TIMEOUT_MS', value: '600000' }
@@ -674,8 +675,8 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AZURE_OPENAI_CHAT_DEPLOYMENT', value: 'gpt-5-mini' }
             { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
             { name: 'AZURE_OPENAI_API_VERSION', value: '2024-08-01-preview' }
-            { name: 'MARKING_CONCURRENCY', value: '24' }
-            { name: 'OCR_CONCURRENCY', value: '10' }
+            { name: 'MARKING_CONCURRENCY', value: '8' }
+            { name: 'OCR_CONCURRENCY', value: '3' }
             { name: 'ANSWER_EXTRACT_CONCURRENCY', value: '8' }
             { name: 'ANSWER_EXTRACT_BATCH_PAUSE_S', value: '0' }
             { name: 'GRADING_MAX_CHAT_LLM_CALLS', value: '150' }
@@ -687,12 +688,16 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
               httpGet: { path: '/health', port: 8030 }
               initialDelaySeconds: 20
               periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 5
             }
             {
               type: 'readiness'
               httpGet: { path: '/health', port: 8030 }
               initialDelaySeconds: 5
               periodSeconds: 15
+              timeoutSeconds: 10
+              failureThreshold: 5
             }
           ]
         }
@@ -703,7 +708,7 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
         rules: [
           {
             name: 'http-scale'
-            http: { metadata: { concurrentRequests: '10' } }
+            http: { metadata: { concurrentRequests: '3' } }
           }
         ]
       }
