@@ -1,9 +1,14 @@
 import type { WorksheetDraft, WorksheetQuestion } from '@prisma/client';
 import { resolveQuestionMarks } from './worksheet-marks.util';
 
-export function isQuickGenerateWorksheet(metadata: unknown): boolean {
+export function isKbSourcedWorksheet(metadata: unknown): boolean {
   if (!metadata || typeof metadata !== 'object') return false;
-  return (metadata as Record<string, unknown>).mode === 'quick';
+  const mode = (metadata as Record<string, unknown>).mode;
+  return mode === 'quick' || mode === 'custom-select';
+}
+
+export function isQuickGenerateWorksheet(metadata: unknown): boolean {
+  return isKbSourcedWorksheet(metadata);
 }
 
 function questionTypeFromMetadata(metadata: unknown): string | null {

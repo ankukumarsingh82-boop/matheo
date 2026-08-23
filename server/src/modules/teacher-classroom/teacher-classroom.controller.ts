@@ -33,7 +33,7 @@ import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { PublishWorksheetDto, ReleaseGradingBulkDto } from './dto/publish-worksheet.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, UpdateWorksheetQuestionMarksDto } from './dto/create-worksheet.dto';
+import { CreateWorksheetDto, CustomSelectWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, UpdateWorksheetQuestionMarksDto } from './dto/create-worksheet.dto';
 import { WorksheetAiEditDto } from './dto/worksheet-ai-edit.dto';
 import { CreateLessonPlanDto, GenerateLessonPlanDto, UpdateLessonPlanDto } from './dto/create-lesson-plan.dto';
 
@@ -259,6 +259,15 @@ export class TeacherClassroomController {
     return this.service.quickGenerateWorksheet(userId, classId, dto);
   }
 
+  @Post(':classId/worksheets/custom-select')
+  customSelectWorksheet(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Body() dto: CustomSelectWorksheetDto,
+  ) {
+    return this.service.customSelectWorksheet(userId, classId, dto);
+  }
+
   @Patch(':classId/worksheets/:worksheetId')
   updateWorksheet(
     @CurrentUser('id') userId: string,
@@ -377,6 +386,31 @@ export class TeacherClassroomController {
     @Query('subject') subject?: string,
   ) {
     return this.service.listKbChapters(userId, classId, { documentId, classLevel, subject });
+  }
+
+  @Get(':classId/kb/questions')
+  listKbQuestions(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Query('classLevel') classLevel?: string,
+    @Query('subject') subject?: string,
+    @Query('canonicalChapterId') canonicalChapterId?: string,
+    @Query('documentId') documentId?: string,
+    @Query('chapterNumber') chapterNumber?: string,
+    @Query('questionType') questionType?: string,
+    @Query('offset') offset?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.listKbQuestions(userId, classId, {
+      classLevel,
+      subject,
+      canonicalChapterId,
+      documentId,
+      chapterNumber,
+      questionType,
+      offset,
+      limit,
+    });
   }
 
   @Get(':classId/kb/new-ingest-type-counts')

@@ -76,6 +76,18 @@ export type KbQuestionRow = {
 };
 
 
+export type KbBrowseRankRow = {
+  id: string;
+  documentId: string;
+  chapterNumber: number;
+  questionType: string;
+  difficulty: string | null;
+  bloomLevel: string | null;
+  qualityScore: number | null;
+  confidence: number | null;
+  options: unknown;
+};
+
 export type KbSlotQuery = {
   documentId?: string;
   chapterNumbers?: number[];

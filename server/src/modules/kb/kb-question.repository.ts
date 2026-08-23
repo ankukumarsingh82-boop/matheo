@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { KbDbProvider } from './kb-db.provider';
 import type {
+  KbBrowseRankRow,
   KbChapter,
   KbChapterQuestionStat,
   KbConceptBlueprint,
@@ -459,6 +460,98 @@ export class KbQuestionRepository {
     return rows.map((row) => this.mapQuestionRow(row));
   }
 
+  async fetchBrowseRankRows(
+    selections: Array<{ documentId: string; chapterNumber: number }>,
+  ): Promise<KbBrowseRankRow[]> {
+    this.assertEnabled();
+    if (!selections.length) return [];
+    const qualitySql = await this.qualityScoreSql();
+    const documentIds = selections.map((item) => item.documentId);
+    const chapterNumbers = selections.map((item) => item.chapterNumber);
+    const rows = await this.kbDb.query<{
+      id: string;
+      document_id: string;
+      chapter_number: number;
+      question_type: string;
+      difficulty: string | null;
+      bloom_level: string | null;
+      quality_score: number | null;
+      confidence: number | null;
+      options: unknown;
+    }>(
+      `
+      SELECT
+        q.id::text AS id,
+        q.document_id,
+        q.chapter_number,
+        q.question_type,
+        q.difficulty,
+        q.bloom_level,
+        ${qualitySql} AS quality_score,
+        q.confidence::float8 AS confidence,
+        q.options
+      FROM questions q
+      WHERE (q.document_id, q.chapter_number) IN (
+        SELECT document_id::uuid, chapter_number
+        FROM unnest($1::text[], $2::int[]) AS pairs(document_id, chapter_number)
+      )
+        AND ${ACTIVE_QUESTION_FILTER}
+      `,
+      [documentIds, chapterNumbers],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      documentId: String(row.document_id),
+      chapterNumber: Number(row.chapter_number),
+      questionType: String(row.question_type),
+      difficulty: row.difficulty ? String(row.difficulty) : null,
+      bloomLevel: row.bloom_level ? String(row.bloom_level) : null,
+      qualityScore: row.quality_score != null ? Number(row.quality_score) : null,
+      confidence: row.confidence != null ? Number(row.confidence) : null,
+      options: row.options,
+    }));
+  }
+
+  async fetchQuestionsByIds(ids: string[]): Promise<KbQuestionRow[]> {
+    this.assertEnabled();
+    const uniqueIds = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+    if (!uniqueIds.length) return [];
+    const conceptSql = await this.conceptSql();
+    const qualitySql = await this.qualityScoreSql();
+    const bodySql = await this.bodySql();
+    const questionColumns = await this.questionColumns();
+    const rows = await this.kbDb.query<Record<string, unknown>>(
+      `
+      SELECT
+        q.id::text AS id,
+        q.document_id,
+        q.chapter_number,
+        q.question_type,
+        q.difficulty,
+        q.bloom_level,
+        ${conceptSql} AS primary_concept,
+        ${questionColumns.has('reasoning_graph') ? 'q.reasoning_graph' : 'NULL::text'} AS reasoning_graph,
+        ${questionColumns.has('duplicate_cluster') ? 'q.duplicate_cluster' : 'NULL::integer'} AS duplicate_cluster,
+        ${qualitySql} AS quality_score,
+        q.marks::float8 AS marks,
+        q.expected_time_sec,
+        ${bodySql} AS body,
+        q.answer,
+        q.options,
+        q.sub_questions,
+        ${questionColumns.has('case_passage') ? 'q.case_passage' : 'NULL::text AS case_passage'},
+        q.concepts,
+        q.confidence::float8 AS confidence,
+        ${this.figureSelectSql(questionColumns)}
+      FROM questions q
+      JOIN unnest($1::uuid[]) WITH ORDINALITY AS ids(id, ord) ON q.id = ids.id
+      WHERE ${ACTIVE_QUESTION_FILTER}
+      ORDER BY ids.ord
+      `,
+      [uniqueIds],
+    );
+    return rows.map((row) => this.mapQuestionRow(row));
+  }
 
   private mapChapterRow(row: {
     document_id: string;

@@ -44,7 +44,11 @@ export default function TeacherClassWorksheetsPage() {
             Back to class hub
           </Link>
         </div>
-        <ClassWorksheetPanel classId={classId} gradeLevel={classRoom.data?.gradeLevel} />
+        <ClassWorksheetPanel
+          classId={classId}
+          gradeLevel={classRoom.data?.gradeLevel}
+          subject={classRoom.data?.subject}
+        />
       </div>
     </TeacherShell>
   );

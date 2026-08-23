@@ -8,6 +8,8 @@ export default function WorksheetSectionCard({
   onUpdate,
   onDelete,
   onCollapse,
+  countLocked = false,
+  hideDelete = false,
 }: {
   section: QuickWorksheetSection;
   color: string;
@@ -15,6 +17,8 @@ export default function WorksheetSectionCard({
   onUpdate: (patch: Partial<QuickWorksheetSection>) => void;
   onDelete: () => void;
   onCollapse: () => void;
+  countLocked?: boolean;
+  hideDelete?: boolean;
 }) {
   const total = section.questionCount * section.marksPerQuestion;
 
@@ -29,9 +33,11 @@ export default function WorksheetSectionCard({
           <button className="teacher-action-chip" onClick={onCollapse} type="button">
             {collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
           </button>
+          {hideDelete ? null : (
           <button className="teacher-action-chip" onClick={onDelete} type="button">
             <Trash2 size={14} />
           </button>
+          )}
         </div>
       </header>
       {!collapsed ? (
@@ -39,9 +45,15 @@ export default function WorksheetSectionCard({
           <div className="teacher-quick-counter">
             <span>Ques</span>
             <div className="teacher-quick-counter__controls">
+            {countLocked ? (
+              <strong>{section.questionCount}</strong>
+            ) : (
+              <>
               <button onClick={() => onUpdate({ questionCount: Math.max(1, section.questionCount - 1) })} type="button"><Minus size={14} /></button>
               <strong>{section.questionCount}</strong>
               <button onClick={() => onUpdate({ questionCount: section.questionCount + 1 })} type="button"><Plus size={14} /></button>
+              </>
+            )}
             </div>
           </div>
           <div className="teacher-quick-counter">

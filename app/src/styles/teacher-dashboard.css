@@ -1093,7 +1093,7 @@
 .teacher-worksheet-mode-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 .teacher-worksheet-mode-card {
@@ -1137,6 +1137,11 @@
 .teacher-worksheet-mode-card__icon--upload {
   background: #f0fdf4;
   color: #16a34a;
+}
+
+.teacher-worksheet-mode-card__icon--custom {
+  background: #f5f3ff;
+  color: #7c3aed;
 }
 
 .teacher-worksheet-subview__head {
@@ -2020,10 +2025,6 @@
   .teacher-class-hero__grid,
   .teacher-app .stitch-launchpad__grid,
   .teacher-app .stitch-generated-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .teacher-worksheet-mode-grid {
     grid-template-columns: 1fr;
   }
 
@@ -4504,4 +4505,229 @@
   .teacher-grade-assist__steps {
     grid-template-columns: 1fr;
   }
+}
+
+.custom-select-flow {
+  min-height: 0;
+}
+
+.custom-select-browse {
+  display: grid;
+  gap: 16px;
+}
+
+.custom-select-sections {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #f1f5f9;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.custom-select-section {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  padding: 10px 8px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.custom-select-section:hover:not(:disabled):not(.is-active) {
+  background: #fff;
+  color: #0f172a;
+}
+
+.custom-select-section strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.custom-select-section__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  min-height: 1.2em;
+}
+
+.custom-select-section__count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #64748b;
+}
+
+.custom-select-section__picked {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.custom-select-section.is-active {
+  background: #fff;
+  border-color: #ddd6fe;
+  color: #5b21b6;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(124, 58, 237, 0.12);
+}
+
+.custom-select-section.is-active .custom-select-section__count {
+  color: #7c3aed;
+}
+
+.custom-select-section.is-active .custom-select-section__picked {
+  background: #7c3aed;
+  color: #fff;
+}
+
+.custom-select-section:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .custom-select-sections {
+    grid-template-columns: repeat(5, minmax(92px, 1fr));
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .custom-select-section {
+    padding: 10px 6px;
+  }
+
+  .custom-select-section strong {
+    font-size: 0.78rem;
+  }
+
+  .custom-select-section__picked {
+    padding: 1px 5px;
+    font-size: 0.64rem;
+  }
+}
+
+.custom-select-list {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 96px;
+}
+
+.custom-select-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.custom-select-card.is-selected {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.custom-select-card__select {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.custom-select-card__check {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.custom-select-card.is-selected .custom-select-card__check {
+  background: #7c3aed;
+  border-color: #7c3aed;
+}
+
+.custom-select-card__body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.custom-select-card__given {
+  display: inline-flex;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.custom-select-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--teacher-bg, #fbf9f6) 24%);
+}
+
+.custom-select-footer__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.custom-select-footer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.custom-select-footer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
 }

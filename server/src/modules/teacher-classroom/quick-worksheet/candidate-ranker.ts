@@ -1,5 +1,5 @@
 import type { KbQuestionRow } from '../../kb/kb.types';
-import type { QuickDifficulty } from './types';
+import type { QuickDifficulty, QuickSectionQuestionType } from './types';
 
 const DIFFICULTY_PROFILES: Record<QuickDifficulty, Record<string, number>> = {
   easy: { EASY: 70, MEDIUM: 30, HARD: 0 },
@@ -127,7 +127,7 @@ export function rankCandidates(
 }
 
 function candidateScore(
-  candidate: KbQuestionRow,
+  candidate: Pick<KbQuestionRow, 'id' | 'qualityScore' | 'confidence' | 'difficulty'>,
   targetDifficulty: string,
   recentUsageIds: Set<string>,
 ): number {
@@ -142,4 +142,48 @@ export function bloomSortValue(bloom: string | null | undefined): number {
   if (!bloom) return 99;
   const index = BLOOM_ORDER.indexOf(bloom.toUpperCase());
   return index === -1 ? 50 : index;
+}
+
+const CASE_STUDY_KB_TYPES = new Set(['case_study', 'case_based', 'source_based', 'passage']);
+
+function hasUsableMcqOptions(options: unknown): boolean {
+  if (options == null) return false;
+  if (typeof options === 'string') {
+    const trimmed = options.trim();
+    return trimmed !== '' && trimmed !== 'null' && trimmed !== '[]' && trimmed !== '{}';
+  }
+  if (Array.isArray(options)) return options.length > 0;
+  if (typeof options === 'object') return Object.keys(options as object).length > 0;
+  return true;
+}
+
+/** Map a KB row onto Quick Generate section types (Very Short = EASY short_answer). */
+export function classifyKbRowToSectionType(row: {
+  questionType: string;
+  difficulty?: string | null;
+  options?: unknown;
+}): QuickSectionQuestionType | null {
+  const type = row.questionType.trim().toLowerCase();
+  if (type === 'mcq') return hasUsableMcqOptions(row.options) ? 'mcq' : null;
+  if (type === 'long_answer') return 'long';
+  if (CASE_STUDY_KB_TYPES.has(type)) return 'case_study';
+  if (type === 'short_answer') {
+    const band = row.difficulty?.trim().toUpperCase() ?? '';
+    if (band === 'EASY') return 'very_short';
+    return 'short';
+  }
+  return null;
+}
+
+/** Catalog order: Quick Generate medium score, then Bloom, then id. Used questions still listed. */
+export function rankBrowseCandidates<
+  T extends Pick<KbQuestionRow, 'id' | 'qualityScore' | 'confidence' | 'difficulty' | 'bloomLevel'>,
+>(candidates: T[], usedIds: Set<string>): T[] {
+  return [...candidates].sort((a, b) => {
+    const scoreDiff = candidateScore(b, 'MEDIUM', usedIds) - candidateScore(a, 'MEDIUM', usedIds);
+    if (scoreDiff !== 0) return scoreDiff;
+    const bloomDiff = bloomSortValue(a.bloomLevel) - bloomSortValue(b.bloomLevel);
+    if (bloomDiff !== 0) return bloomDiff;
+    return a.id.localeCompare(b.id);
+  });
 }

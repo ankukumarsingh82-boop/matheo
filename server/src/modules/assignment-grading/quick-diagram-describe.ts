@@ -6,7 +6,7 @@ function isQuickGenerateQuestion(
   metadata: Record<string, unknown>,
   questionRef?: string | null,
 ): boolean {
-  if (metadata.mode === 'quick' || metadata.dumpAllNewIngest === true) return true;
+  if (metadata.mode === 'quick' || metadata.mode === 'custom-select' || metadata.dumpAllNewIngest === true) return true;
   return Boolean(questionRef?.trim());
 }
 

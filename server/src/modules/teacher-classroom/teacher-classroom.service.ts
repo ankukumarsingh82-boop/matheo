@@ -28,7 +28,7 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
 import { AddStudentDto, UpdateJoinCodeDto } from './dto/manage-student.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
-import { CreateWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, WorksheetQuestionInputDto } from './dto/create-worksheet.dto';
+import { CreateWorksheetDto, CustomSelectWorksheetDto, GenerateWorksheetDto, QuickGenerateWorksheetDto, UpdateWorksheetDto, UpdateWorksheetQuestionMarksDto, WorksheetQuestionInputDto } from './dto/create-worksheet.dto';
 import {
   CreateLessonPlanDto,
   GenerateLessonPlanDto,
@@ -56,6 +56,18 @@ import {
   NO_SIMPLE_MODE_CHAPTER_MESSAGE,
 } from './quick-worksheet/dump-all-new-ingest';
 import type { QuickSectionQuestionType } from './quick-worksheet/types';
+import {
+  buildCustomSelectWorksheet,
+  emptyCustomSelectSectionCounts,
+  mapCustomSelectQuestionKind,
+  resolveCustomSelectMarks,
+} from './custom-select/custom-select';
+import {
+  classifyKbRowToSectionType,
+  rankBrowseCandidates,
+} from './quick-worksheet/candidate-ranker';
+import { kbFiguresToWorksheetMeta } from '../kb/kb-figures';
+import type { KbQuestionRow } from '../kb/kb.types';
 import { WorksheetPdfService } from './worksheet-pdf.service';
 import { WorksheetExtractService, type CorrectorQuestionSetupResult, CORRECTOR_OFFLINE_MESSAGE } from './worksheet-extract.service';
 import { WorksheetAiEditService } from './worksheet-ai-edit.service';
@@ -590,6 +602,259 @@ export class TeacherClassroomService {
       return this.kbRepo.fetchChapters(query.documentId);
     }
     throw new BadRequestException('classLevel and subject, or documentId is required');
+  }
+
+  async listKbQuestions(
+    userId: string,
+    classId: string,
+    query: {
+      classLevel?: string;
+      subject?: string;
+      canonicalChapterId?: string;
+      documentId?: string;
+      chapterNumber?: string;
+      questionType?: string;
+      offset?: string;
+      limit?: string;
+    },
+  ) {
+    await this.getAccessibleClass(userId, classId);
+    const classLevel = query.classLevel?.trim();
+    const subject = query.subject?.trim();
+    if (!classLevel || !subject) {
+      throw new BadRequestException('classLevel and subject are required.');
+    }
+    const questionType = query.questionType?.trim() as QuickSectionQuestionType | undefined;
+    if (
+      !questionType ||
+      !['mcq', 'very_short', 'short', 'long', 'case_study'].includes(questionType)
+    ) {
+      throw new BadRequestException('questionType must be mcq, very_short, short, long, or case_study.');
+    }
+
+    const chapterNumber = query.chapterNumber != null && query.chapterNumber !== ''
+      ? Number(query.chapterNumber)
+      : undefined;
+    const dto = {
+      classLevel,
+      subject,
+      difficulty: 'medium' as const,
+      sections: [{ id: 'a', label: 'A', questionType, questionCount: 1, marksPerQuestion: 1 }],
+      chapterSelections: query.canonicalChapterId?.trim()
+        ? [{ canonicalChapterId: query.canonicalChapterId.trim(), chapterNumber }]
+        : query.documentId?.trim() && Number.isFinite(chapterNumber)
+          ? [{ documentId: query.documentId.trim(), chapterNumber: chapterNumber as number }]
+          : [],
+    };
+    if (!dto.chapterSelections.length) {
+      throw new BadRequestException('Select a chapter to browse questions.');
+    }
+
+    const chapterSelections = await this.resolveQuickChapterSelections(dto);
+    const rankRows = await this.kbRepo.fetchBrowseRankRows(chapterSelections);
+    const classified = rankRows.flatMap((row) => {
+      const sectionType = classifyKbRowToSectionType(row);
+      return sectionType ? [{ ...row, sectionType }] : [];
+    });
+
+    const sectionCounts = emptyCustomSelectSectionCounts();
+    for (const row of classified) {
+      sectionCounts[row.sectionType] += 1;
+    }
+
+    const usageRows = await this.prisma.worksheetQuestionUsage.findMany({
+      where: { classId },
+      select: { questionId: true, usedAt: true },
+      orderBy: { usedAt: 'desc' },
+    });
+    const lastUsedAtById = new Map<string, Date>();
+    for (const row of usageRows) {
+      if (!lastUsedAtById.has(row.questionId)) lastUsedAtById.set(row.questionId, row.usedAt);
+    }
+    const usedIds = new Set(lastUsedAtById.keys());
+
+    const ranked = rankBrowseCandidates(
+      classified.filter((row) => row.sectionType === questionType),
+      usedIds,
+    );
+    const offset = Math.max(0, Number.parseInt(query.offset ?? '0', 10) || 0);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(query.limit ?? '20', 10) || 20));
+    const page = ranked.slice(offset, offset + limit);
+    const hydrated = page.length
+      ? await this.kbRepo.fetchQuestionsByIds(page.map((row) => row.id))
+      : [];
+    const rowById = new Map(hydrated.map((row) => [row.id, row]));
+
+    return {
+      items: page.flatMap((rankRow) => {
+        const row = rowById.get(rankRow.id);
+        if (!row) return [];
+        const lastUsedAt = lastUsedAtById.get(rankRow.id) ?? null;
+        return [this.mapKbBrowseQuestion(row, {
+          questionType: rankRow.sectionType,
+          usedInClass: usedIds.has(rankRow.id),
+          lastUsedAt,
+          figures: kbFiguresToWorksheetMeta(row),
+        })];
+      }),
+      total: ranked.length,
+      offset,
+      limit,
+      sectionCounts,
+    };
+  }
+
+  async customSelectWorksheet(userId: string, classId: string, dto: CustomSelectWorksheetDto) {
+    const classRoom = await this.getAccessibleClass(userId, classId);
+    const orderedIds = [...new Set(dto.questionIds.map((id) => id.trim()).filter(Boolean))];
+    if (!orderedIds.length) {
+      throw new BadRequestException('Select at least one question.');
+    }
+
+    const rows = await this.kbRepo.fetchQuestionsByIds(orderedIds);
+    const rowsById = new Map(rows.map((row) => [row.id, row]));
+    const missing = orderedIds.filter((id) => !rowsById.has(id));
+    if (missing.length) {
+      throw new BadRequestException('One or more selected questions are no longer available.');
+    }
+
+    const marksByType = resolveCustomSelectMarks(dto.marksByType);
+    const title =
+      dto.title?.trim()
+      || buildQuickWorksheetTitle(dto.chapterSelections ?? [])
+      || `Class ${dto.classLevel ?? ''} ${dto.subject ?? classRoom.subject} Worksheet`.trim();
+    const planned = buildCustomSelectWorksheet({
+      rowsById,
+      orderedIds,
+      marksByType,
+      title,
+    });
+    if (!planned.summary.itemCount) {
+      throw new BadRequestException('None of the selected questions can be added to a worksheet.');
+    }
+
+    const gradeLevel =
+      this.parseClassLevelToGradeLevel(dto.classLevel ?? '') ?? classRoom.gradeLevel;
+    const chapterLabel = (dto.chapterSelections ?? [])
+      .map((selection) => selection.chapterNumber)
+      .filter((value): value is number => Number.isFinite(value))
+      .map((chapterNumber) => `Ch ${chapterNumber}`)
+      .join(', ') || null;
+
+    const questions = planned.sections.flatMap((section) =>
+      section.questions.flatMap((question) => {
+        const kind = mapCustomSelectQuestionKind(question.questionType);
+        const normalized = normalizeQuestionOptionsForStorage(
+          question.options,
+          question.prompt,
+          question.questionType,
+          kind,
+        );
+        const caseStudy = resolveQuickCaseStudyPersist({
+          questionType: question.questionType,
+          body: question.prompt,
+          casePassage: question.casePassage,
+          subQuestions: question.subQuestions,
+        });
+        const trimmedSubQuestions = caseStudy.split
+          ? caseStudy.trimmedSubQuestions
+          : question.subQuestions;
+
+        return [{
+          position: question.position,
+          kind,
+          questionRef: question.kbQuestionId,
+          prompt: caseStudy.split ? caseStudy.prompt : normalized.prompt,
+          answer: question.answer,
+          marks: question.marks,
+          options: this.jsonValue(normalized.options),
+          solution: this.jsonValue(trimmedSubQuestions),
+          sourceLabel: 'KB',
+          metadata: this.jsonValue({
+            mode: 'custom-select',
+            sectionId: section.id,
+            sectionLabel: section.label,
+            questionType: question.questionType,
+            primaryConcept: question.primaryConcept,
+            bloomLevel: question.bloomLevel,
+            difficulty: question.difficulty,
+            chapterNumber: question.chapterNumber,
+            ...question.metadata,
+            ...(caseStudy.split
+              ? { passage: caseStudy.passage, subQuestions: trimmedSubQuestions }
+              : {}),
+          }),
+        }];
+      }),
+    );
+
+    return this.prisma.$transaction(async (tx) => {
+      return tx.worksheetDraft.create({
+        data: {
+          tenantId: classRoom.tenantId,
+          classId,
+          teacherId: userId,
+          title: planned.title,
+          sourceKind: WorksheetSourceKind.NCERT,
+          subject: dto.subject ?? classRoom.subject,
+          gradeLevel,
+          bookLabel: null,
+          chapterLabel,
+          exerciseLabel: null,
+          instructions: `Complete all sections. Total marks: ${planned.summary.totalPoints}.`,
+          status: WorksheetDraftStatus.READY,
+          metadata: this.jsonValue({
+            mode: 'custom-select',
+            classLevel: dto.classLevel,
+            chapterSelections: dto.chapterSelections ?? [],
+            summary: planned.summary,
+            sections: planned.sections.map((section) => ({
+              id: section.id,
+              label: section.label,
+              questionType: section.questionType,
+              marksPerQuestion: section.marksPerQuestion,
+              sectionPoints: section.sectionPoints,
+            })),
+          }),
+          questions: questions.length ? { create: questions } : undefined,
+        },
+        include: {
+          questions: { orderBy: { position: 'asc' } },
+          publishedAssignments: {
+            select: { id: true, title: true, status: true, dueAt: true, publishedAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      });
+    });
+  }
+
+  private mapKbBrowseQuestion(
+    row: Pick<KbQuestionRow, 'id' | 'documentId' | 'chapterNumber' | 'body' | 'answer' | 'options' | 'subQuestions' | 'casePassage' | 'difficulty' | 'bloomLevel'> & { body?: string },
+    extras: {
+      questionType: QuickSectionQuestionType;
+      usedInClass: boolean;
+      lastUsedAt: Date | null;
+      figures: ReturnType<typeof kbFiguresToWorksheetMeta>;
+    },
+  ) {
+    return {
+      id: row.id,
+      documentId: row.documentId,
+      chapterNumber: row.chapterNumber,
+      questionType: extras.questionType,
+      body: row.body ?? '',
+      answer: row.answer ?? null,
+      options: row.options ?? null,
+      subQuestions: 'subQuestions' in row ? row.subQuestions : null,
+      casePassage: 'casePassage' in row ? row.casePassage ?? null : null,
+      difficulty: row.difficulty,
+      bloomLevel: row.bloomLevel,
+      diagrams: extras.figures.diagrams,
+      diagramImageUrls: extras.figures.diagramImageUrls,
+      usedInClass: extras.usedInClass,
+      lastUsedAt: extras.lastUsedAt ? extras.lastUsedAt.toISOString() : null,
+    };
   }
 
   async listNewIngestTypeCounts(

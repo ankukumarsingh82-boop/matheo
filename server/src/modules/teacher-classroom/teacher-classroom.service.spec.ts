@@ -1151,3 +1151,314 @@ describe('TeacherClassroomService quick-generate usage', () => {
     expect(created.data.metadata.dumpAllNewIngest).toBe(true);
   });
 });
+
+describe('TeacherClassroomService custom-select', () => {
+  const classRoom = {
+    id: 'class-9a',
+    teacherId: 'teacher-1',
+    tenantId: 'tenant-1',
+    subject: 'Mathematics',
+    gradeLevel: 'CLASS_9',
+  };
+
+  function makeService(overrides: {
+    kbRepo?: Record<string, unknown>;
+    kbQuickCanonical?: Record<string, unknown>;
+    prisma?: Record<string, unknown>;
+  } = {}) {
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'teacher-1',
+          role: 'TEACHER',
+          tenantId: 'tenant-1',
+          name: 'Teacher',
+        }),
+      },
+      teacherClass: { findUnique: jest.fn().mockResolvedValue(classRoom) },
+      worksheetQuestionUsage: { findMany: jest.fn().mockResolvedValue([]) },
+      $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({
+        worksheetDraft: { create: jest.fn().mockResolvedValue({ id: 'ws-custom', questions: [], publishedAssignments: [] }) },
+      })),
+      ...overrides.prisma,
+    };
+    return new TeacherClassroomService(
+      prisma as any,
+      { isEnabled: () => true, ...overrides.kbRepo } as any,
+      {
+        fetchCanonicalChaptersForQuickGenerate: jest.fn().mockResolvedValue([]),
+        expandCanonicalChapterSelections: jest.fn().mockResolvedValue([
+          { documentId: 'doc-1', chapterNumber: 1, canonicalChapterId: 'ch-1' },
+        ]),
+        ...overrides.kbQuickCanonical,
+      } as any,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+    );
+  }
+
+  it('ranks browse results and marks used-in-class questions', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-high',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-used',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: null,
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.9,
+            marks: null,
+            expectedTimeSec: null,
+            body: `Body ${id}`,
+            answer: 'A',
+            options: ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.9,
+          })),
+        ),
+      },
+      prisma: {
+        worksheetQuestionUsage: {
+          findMany: jest.fn().mockResolvedValue([
+            { questionId: 'q-used', usedAt: new Date('2026-08-01T00:00:00.000Z') },
+          ]),
+        },
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'ch-1',
+      questionType: 'mcq',
+    });
+
+    expect(result.total).toBe(2);
+    expect(result.items[0].id).toBe('q-high');
+    expect(result.items[0].usedInClass).toBe(false);
+    expect(result.items[1].id).toBe('q-used');
+    expect(result.items[1].usedInClass).toBe(true);
+    expect(result.items[1].lastUsedAt).toBe('2026-08-01T00:00:00.000Z');
+    expect(result.sectionCounts.mcq).toBe(2);
+  });
+
+  it('paginates ranked browse results without dropping used questions', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-low',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.1,
+            confidence: 0.1,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-high',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-mid',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'short_answer',
+            difficulty: 'HARD',
+            bloomLevel: 'APPLY',
+            qualityScore: 0.8,
+            confidence: 0.8,
+            options: null,
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: id === 'q-mid' ? 'short_answer' : 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: null,
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.5,
+            marks: null,
+            expectedTimeSec: null,
+            body: `Body ${id}`,
+            answer: 'A',
+            options: id === 'q-mid' ? null : ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.5,
+          })),
+        ),
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'ch-1',
+      questionType: 'mcq',
+      offset: '1',
+      limit: '1',
+    });
+
+    expect(result.total).toBe(2);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].id).toBe('q-low');
+    expect(result.offset).toBe(1);
+    expect(result.limit).toBe(1);
+    expect(result.sectionCounts).toEqual({
+      mcq: 2,
+      very_short: 0,
+      short: 1,
+      long: 0,
+      case_study: 0,
+    });
+  });
+
+  it('requires a chapter before listing questions', async () => {
+    const service = makeService();
+    await expect(
+      service.listKbQuestions('teacher-1', 'class-9a', {
+        classLevel: '9',
+        subject: 'Mathematics',
+        questionType: 'mcq',
+      }),
+    ).rejects.toThrow('Select a chapter to browse questions.');
+  });
+
+  it('creates a READY custom-select draft grouped by type', async () => {
+    const draftCreate = jest.fn().mockResolvedValue({ id: 'ws-custom', questions: [{ id: '1' }], publishedAssignments: [] });
+    const service = makeService({
+      kbRepo: {
+        fetchQuestionsByIds: jest.fn().mockResolvedValue([
+          {
+            id: '11111111-1111-1111-1111-111111111111',
+            documentId: 'doc-1',
+            chapterNumber: 2,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'APPLY',
+            primaryConcept: 'alg',
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.8,
+            marks: 4,
+            expectedTimeSec: null,
+            body: 'MCQ body',
+            answer: 'A',
+            options: ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.8,
+          },
+          {
+            id: '22222222-2222-2222-2222-222222222222',
+            documentId: 'doc-1',
+            chapterNumber: 2,
+            questionType: 'short_answer',
+            difficulty: 'HARD',
+            bloomLevel: 'APPLY',
+            primaryConcept: 'alg',
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.8,
+            marks: 4,
+            expectedTimeSec: null,
+            body: 'Short body',
+            answer: '42',
+            options: null,
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.8,
+          },
+        ]),
+      },
+      prisma: {
+        $transaction: jest.fn(async (fn: (tx: { worksheetDraft: { create: typeof draftCreate } }) => unknown) =>
+          fn({ worksheetDraft: { create: draftCreate } }),
+        ),
+      },
+    });
+
+    await service.customSelectWorksheet('teacher-1', 'class-9a', {
+      questionIds: [
+        '22222222-2222-2222-2222-222222222222',
+        '11111111-1111-1111-1111-111111111111',
+      ],
+      classLevel: '9',
+      subject: 'Mathematics',
+      chapterSelections: [{ title: 'Polynomials', chapterNumber: 2 }],
+    });
+
+    const created = draftCreate.mock.calls[0][0];
+    expect(created.data.status).toBe('READY');
+    expect(created.data.metadata.mode).toBe('custom-select');
+    expect(created.data.questions.create[0].questionRef).toBe('11111111-1111-1111-1111-111111111111');
+    expect(created.data.questions.create[0].marks).toBe(1);
+    expect(created.data.questions.create[1].questionRef).toBe('22222222-2222-2222-2222-222222222222');
+    expect(created.data.questions.create[1].marks).toBe(3);
+    expect(created.data.metadata.sections.map((section: { questionType: string }) => section.questionType)).toEqual([
+      'mcq',
+      'short',
+    ]);
+  });
+
+  it('rejects selected questions that are no longer in the bank', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchQuestionsByIds: jest.fn().mockResolvedValue([]),
+      },
+    });
+    await expect(
+      service.customSelectWorksheet('teacher-1', 'class-9a', {
+        questionIds: ['11111111-1111-1111-1111-111111111111'],
+      }),
+    ).rejects.toThrow('One or more selected questions are no longer available.');
+  });
+});
+

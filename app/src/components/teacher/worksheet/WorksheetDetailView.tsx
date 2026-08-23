@@ -98,7 +98,7 @@ export default function WorksheetDetailView({
   const coverage = Array.isArray(metadata.coverageReport)
     ? (metadata.coverageReport as Array<{ concept: string; planned: number; actual: number }>)
     : [];
-  const isQuick = metadata.mode === 'quick';
+  const isQuick = metadata.mode === 'quick' || metadata.mode === 'custom-select';
   const isUpload = metadata.mode === 'upload';
   const questionPaperOcr = metadata.questionPaperOcr as
     | { text?: string; confidence?: number | null }
@@ -383,7 +383,9 @@ export default function WorksheetDetailView({
               ← Back
             </button>
           ) : null}
-          <div className="teacher-eyebrow">{isQuick ? 'Quick worksheet' : 'Uploaded worksheet'}</div>
+          <div className="teacher-eyebrow">
+            {metadata.mode === 'custom-select' ? 'Custom worksheet' : isQuick ? 'Quick worksheet' : 'Uploaded worksheet'}
+          </div>
           {subtitle ? <p className="teacher-muted">{subtitle}</p> : null}
         </div>
       </div>

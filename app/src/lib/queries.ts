@@ -833,6 +833,69 @@ export const fetchKbChapters = (
   params: { classLevel: string; subject: string } | { documentId: string },
 ) => get<KbChapter[]>(`/teacher/classes/${classId}/kb/chapters`, params);
 
+export type CustomSelectQuestionType = 'mcq' | 'very_short' | 'short' | 'long' | 'case_study';
+
+export type KbBrowseQuestion = {
+  id: string;
+  documentId: string;
+  chapterNumber: number;
+  questionType: CustomSelectQuestionType;
+  body: string;
+  answer: string | null;
+  options: unknown;
+  subQuestions: unknown;
+  casePassage: string | null;
+  difficulty: string | null;
+  bloomLevel: string | null;
+  diagrams: Array<{
+    label: string | null;
+    diagramImageUrl: string;
+    diagramText?: string;
+  }>;
+  diagramImageUrls: string[];
+  usedInClass: boolean;
+  lastUsedAt: string | null;
+};
+
+export type KbBrowseQuestionsResponse = {
+  items: KbBrowseQuestion[];
+  total: number;
+  offset: number;
+  limit: number;
+  sectionCounts: Record<CustomSelectQuestionType, number>;
+};
+
+export const fetchKbQuestions = (
+  classId: string,
+  params: {
+    classLevel: string;
+    subject: string;
+    questionType: CustomSelectQuestionType;
+    canonicalChapterId?: string;
+    documentId?: string;
+    chapterNumber?: number;
+    offset?: number;
+    limit?: number;
+  },
+) => get<KbBrowseQuestionsResponse>(`/teacher/classes/${classId}/kb/questions`, params);
+
+export const customSelectWorksheet = (
+  classId: string,
+  body: {
+    questionIds: string[];
+    marksByType?: Partial<Record<CustomSelectQuestionType, number>>;
+    classLevel?: string;
+    subject?: string;
+    title?: string;
+    chapterSelections?: Array<{
+      canonicalChapterId?: string;
+      documentId?: string;
+      chapterNumber?: number;
+      title?: string;
+    }>;
+  },
+) => post<WorksheetDraft>(`/teacher/classes/${classId}/worksheets/custom-select`, body);
+
 export type NewIngestTypeCountsResponse = {
   available: boolean;
   mcq: number;

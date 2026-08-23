@@ -99,7 +99,7 @@ function parseOrBranches(raw: unknown): Array<{ label: string; text: string }> |
 
 function questionSource(draft: WorksheetDraft): WorksheetQuestionSource {
   const mode = (draft.metadata as Record<string, unknown> | null)?.mode;
-  return mode === 'quick' ? 'generated' : 'kb';
+  return mode === 'quick' || mode === 'custom-select' ? 'generated' : 'kb';
 }
 
 function questionToSnapshot(

@@ -1,4 +1,6 @@
 import {
+  ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -314,4 +316,70 @@ export class QuickGenerateWorksheetDto {
   @IsBoolean()
   @Transform(({ value }) => value === true || value === 'true')
   dumpAllNewIngest?: boolean;
+}
+
+export class CustomSelectMarksByTypeDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  mcq?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  very_short?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  short?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  long?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  case_study?: number;
+}
+
+export class CustomSelectWorksheetDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  questionIds!: string[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CustomSelectMarksByTypeDto)
+  marksByType?: CustomSelectMarksByTypeDto;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  classLevel?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  subject?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  title?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => QuickChapterSelectionDto)
+  chapterSelections?: QuickChapterSelectionDto[];
 }

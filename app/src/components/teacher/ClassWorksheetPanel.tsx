@@ -41,6 +41,7 @@ import { isLocalQuestionDumpEnabled } from '../../lib/worksheet/local-dump';
 import SectionsStep from './worksheet/SectionsStep';
 import TopicsStep, { type QuickTopicsState } from './worksheet/TopicsStep';
 import WorksheetWizardShell from './worksheet/WorksheetWizardShell';
+import CustomSelectFlow from './worksheet/CustomSelectFlow';
 
 const GENERATED_ASSESSMENT_KEY = 'vedora.teacher.generated-assessment';
 const QUICK_WIZARD_KEY = 'vedora.teacher.quick-wizard';
@@ -63,7 +64,8 @@ type TeacherWorksheetView =
   | 'custom-paper'
   | 'quick-topics'
   | 'quick-sections'
-  | 'quick-detail';
+  | 'quick-detail'
+  | 'custom-browse';
 
 type GeneratedAssessmentState = {
   assessment: MathHelperAssessmentResponse;
@@ -286,12 +288,20 @@ function ConfigSelect({
   );
 }
 
+function kbSubjectFromClass(subject?: string | null) {
+  const lower = (subject ?? '').toLowerCase();
+  if (lower.includes('science')) return 'Science';
+  return 'Mathematics';
+}
+
 export default function ClassWorksheetPanel({
   classId,
   gradeLevel,
+  subject,
 }: {
   classId: string;
   gradeLevel?: string | null;
+  subject?: string | null;
 }) {
   const qc = useQueryClient();
   const defaultClassLevel = gradeLevelToNumber(gradeLevel);
@@ -327,7 +337,7 @@ export default function ClassWorksheetPanel({
     const legacySelections = (base as QuickTopicsState | undefined)?.chapterSelections;
     return {
       classLevel: base?.classLevel ?? String(defaultClassLevel),
-      subject: base?.subject ?? 'Mathematics',
+      subject: base?.subject ?? kbSubjectFromClass(subject),
       difficulty: base?.difficulty ?? initialQuick?.difficulty ?? 'medium',
       chapterSelections: legacySelections ?? [],
       bookTitle: base?.bookTitle ?? '',
@@ -933,6 +943,14 @@ export default function ClassWorksheetPanel({
               <strong>Upload worksheet</strong>
               <span className="teacher-muted">Upload one PDF, or take multiple photos of each page.</span>
             </button>
+
+            <button className="teacher-worksheet-mode-card" onClick={() => setView('custom-browse')} type="button">
+              <span className="teacher-worksheet-mode-card__icon teacher-worksheet-mode-card__icon--custom">
+                <ListChecks size={22} />
+              </span>
+              <strong>Custom Question Selection</strong>
+              <span className="teacher-muted">Browse the bank and pick the exact questions for your worksheet.</span>
+            </button>
           </div>
           {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
         </section>
@@ -1221,6 +1239,21 @@ export default function ClassWorksheetPanel({
             chapterSelections={quickTopics.chapterSelections}
           />
         </WorksheetWizardShell>
+      ) : null}
+
+      {view === 'custom-browse' ? (
+        <CustomSelectFlow
+          classId={classId}
+          classLevel={String(defaultClassLevel)}
+          onBack={() => setView('launchpad')}
+          onCreated={async (worksheet) => {
+            setQuickDetailWorksheet(worksheet);
+            setView('quick-detail');
+            setMessage('Worksheet created from your selected questions.');
+            await invalidateWorksheets();
+          }}
+          subject={kbSubjectFromClass(subject)}
+        />
       ) : null}
 
       {view === 'quick-detail' && quickDetailWorksheet ? (
