@@ -7,7 +7,7 @@ import logging
 from typing import Sequence
 
 from app.concurrency_limits import clamp_int
-from app.pdf_utils import iter_pdf_pages_as_png
+from app.pdf_utils import PdfRasterizeEmptyError, iter_pdf_pages_as_png
 from app.schemas import UploadFileMeta
 
 logger = logging.getLogger(__name__)
@@ -75,19 +75,28 @@ def _prepare_one_sync(file: UploadFileMeta) -> list[UploadFileMeta]:
     """Expand/preprocess one upload.
 
     Healthy PDFs are rasterized page-by-page and enhanced immediately so the
-    raw 150 DPI bitmap is not kept for every page at once. Only a corrupt
-    document (no pages rendered) falls back to the original bytes.
+    raw 150 DPI bitmap is not kept for every page at once. A PDF that cannot
+    be opened falls back to the original bytes. A PDF that opens but yields
+    no pages raises ValueError so the original (possibly huge) file is not
+    sent to OCR.
     """
     content_type = (file.content_type or "").lower()
 
     if content_type == "application/pdf" or file.filename.lower().endswith(".pdf"):
         prepared: list[UploadFileMeta] = []
-        for page in iter_pdf_pages_as_png(file.data, filename=file.filename):
-            enhanced = _preprocess_image_bytes(page.data, filename=page.filename)
-            prepared.append(enhanced if enhanced is not None else page)
+        try:
+            for page in iter_pdf_pages_as_png(file.data, filename=file.filename):
+                enhanced = _preprocess_image_bytes(page.data, filename=page.filename)
+                prepared.append(enhanced if enhanced is not None else page)
+        except PdfRasterizeEmptyError as exc:
+            logger.error(
+                "PDF %s opened but produced no rasterized pages; refusing original bytes",
+                file.filename,
+            )
+            raise ValueError("Could not rasterize answer sheet PDF") from exc
         if not prepared:
             logger.warning(
-                "PDF rasterize produced no pages for %s; OCR will use original PDF",
+                "PDF rasterize could not open %s; OCR will use original PDF",
                 file.filename,
             )
             return [file]

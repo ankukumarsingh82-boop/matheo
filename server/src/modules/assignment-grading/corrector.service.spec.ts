@@ -16,7 +16,7 @@ describe('CorrectorService homework OCR retry', () => {
           url: 'http://corrector.test',
           timeoutMs: 60_000,
           stageTimeoutMs: 60_000,
-          ocrRetryDelayMs: 0,
+          ocrRetryDelaysMs: [0, 0, 0],
         },
       }),
     );
@@ -73,5 +73,28 @@ describe('CorrectorService homework OCR retry', () => {
 
     await expect(postOcr(service())).rejects.toThrow(/99 page/);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries on the exact status text Bad Gateway then succeeds', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 502,
+        statusText: 'Bad Gateway',
+        text: async () => 'Bad Gateway',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({ text: 'Q1: 7', rawText: 'Q1: 7', latex: '', stems: [] }),
+      });
+    global.fetch = fetchMock as typeof fetch;
+
+    const result = await postOcr(service());
+
+    expect(result.text).toBe('Q1: 7');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

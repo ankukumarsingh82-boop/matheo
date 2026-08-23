@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   isRetryableCorrectorTransportError,
   parseCorrectorErrorBody,
-  runWithOneRetry,
+  runWithRetries,
 } from './grading-error.util';
 import {
   toExtractSetupQuestions,
@@ -512,8 +512,9 @@ export class CorrectorService {
     files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
     setup: CorrectorGradingSetup,
   ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
-    const delayMs = this.config.get<number>('corrector.ocrRetryDelayMs') ?? 2_000;
-    const payload = await runWithOneRetry(
+    const delaysMs =
+      this.config.get<number[]>('corrector.ocrRetryDelaysMs') ?? [5_000, 20_000, 45_000];
+    const payload = await runWithRetries(
       () =>
         this.postJson<{
           text?: string;
@@ -525,11 +526,11 @@ export class CorrectorService {
           isMultipart: true,
         }),
       {
-        delayMs,
+        delaysMs,
         isRetryable: (message) => {
           const retry = isRetryableCorrectorTransportError(message);
           if (retry) {
-            this.logger.warn(`Homework OCR transport error; retrying once: ${message}`);
+            this.logger.warn(`Homework OCR transport error; retrying: ${message}`);
           }
           return retry;
         },

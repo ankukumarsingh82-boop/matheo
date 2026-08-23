@@ -226,6 +226,20 @@ def test_preprocess_resizes_long_edge():
     assert max(result.meta["width"], result.meta["height"]) <= 1000
 
 
+def test_preprocess_early_resizes_oversized_decode():
+    page = _ruled_page(width=3000, height=4000, margin=200)
+    result = preprocess_student_image(_png_bytes(page), max_long_edge=2048)
+    assert "resize_long_edge" in result.meta["steps"]
+    assert max(result.meta["width"], result.meta["height"]) <= 2048
+
+
+def test_preprocess_does_not_early_resize_small_photo():
+    page = _ruled_page(width=800, height=1000, margin=80)
+    result = preprocess_student_image(_png_bytes(page), max_long_edge=2048)
+    assert "resize_long_edge" not in result.meta["steps"]
+    assert result.meta["resized"] is False
+
+
 def test_preprocess_crops_dark_surroundings():
     page = _ruled_page(width=700, height=900, margin=90)
     result = preprocess_student_image(_png_bytes(_on_dark_table(page, pad=160)))

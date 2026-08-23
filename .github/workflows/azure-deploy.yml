@@ -423,17 +423,10 @@ jobs:
               "AZURE_DOCUMENT_INTELLIGENCE_API_VERSION=2024-11-30"
             )
           fi
-          az containerapp update \
-            --name "$CORRECTOR_APP" \
-            --resource-group "$RESOURCE_GROUP" \
-            --image "${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" \
-            --cpu 1.25 \
-            --memory 2.5Gi \
-            --min-replicas 1 \
-            --max-replicas 3 \
-            --scale-rule-name http-scale \
-            --scale-rule-http-concurrency 3 \
-            --set-env-vars "${SET_ENV_ARGS[@]}"
+          IMAGE="${{ steps.acr.outputs.name }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}"
+          export CORRECTOR_APP RESOURCE_GROUP IMAGE
+          printf '%s\n' "${SET_ENV_ARGS[@]}" > /tmp/corrector-setenv.txt
+          python3 infra/scripts/patch-corrector-containerapp.py --setenv-file /tmp/corrector-setenv.txt
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'
@@ -444,6 +437,14 @@ jobs:
             echo "Corrector runningState=$RUNNING"
             if [ "$RUNNING" = "Running" ] || [ "$RUNNING" = "ScaledToZero" ]; then
               echo "Corrector active revision is ready (state=$RUNNING)"
+              PROBES=$(az containerapp show -n "$CORRECTOR_APP" -g "$RESOURCE_GROUP" \
+                --query "properties.template.containers[0].probes" -o json)
+              echo "Corrector probes=$PROBES"
+              COUNT=$(printf '%s' "$PROBES" | python3 -c "import json,sys; data=json.load(sys.stdin); print(len(data) if isinstance(data, list) else 0)")
+              if [ "$COUNT" -lt 3 ]; then
+                echo "::error::Corrector probes missing or incomplete (count=$COUNT)"
+                exit 1
+              fi
               exit 0
             fi
             echo "Attempt $i/18 — waiting 10s..."

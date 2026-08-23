@@ -3,6 +3,7 @@ import {
   isRetryableCorrectorTransportError,
   parseCorrectorErrorBody,
   runWithOneRetry,
+  runWithRetries,
   sanitizeGradingErrorForStudent,
 } from './grading-error.util';
 
@@ -51,7 +52,28 @@ describe('grading-error.util', () => {
       ),
     ).toBe(true);
     expect(isRetryableCorrectorTransportError('Corrector request failed (502)')).toBe(true);
+    expect(isRetryableCorrectorTransportError('Bad Gateway')).toBe(true);
     expect(isRetryableCorrectorTransportError('Answer sheet expands to 99 page(s)')).toBe(false);
+  });
+
+  it('maps Bad Gateway to the unavailable student message', () => {
+    expect(sanitizeGradingErrorForStudent('Bad Gateway')).toBe(
+      'Grading service was temporarily unavailable. Please contact your teacher.',
+    );
+  });
+
+  it('runWithRetries with zero delays retries three times', async () => {
+    let calls = 0;
+    await expect(
+      runWithRetries(
+        async () => {
+          calls += 1;
+          throw new Error('Bad Gateway');
+        },
+        { delaysMs: [0, 0, 0] },
+      ),
+    ).rejects.toThrow(/Bad Gateway/);
+    expect(calls).toBe(4);
   });
 
   it('retries a transport error once then returns', async () => {

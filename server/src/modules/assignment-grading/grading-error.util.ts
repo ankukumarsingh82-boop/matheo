@@ -34,10 +34,16 @@ export function sanitizeGradingErrorForStudent(message: string | null | undefine
     || lower.includes('connection termination')
     || lower.includes('connection reset')
     || lower.includes('econnreset')
+    || lower.includes('bad gateway')
   ) {
     return 'Grading service was temporarily unavailable. Please contact your teacher.';
   }
-  if (lower.includes('could not load') || lower.includes('not found') || lower.includes('blob')) {
+  if (
+    lower.includes('could not load')
+    || lower.includes('not found')
+    || lower.includes('blob')
+    || lower.includes('could not rasterize')
+  ) {
     return 'We could not read your uploaded files. Please contact your teacher or try submitting again.';
   }
   if (
@@ -100,6 +106,7 @@ const RETRYABLE_TRANSPORT = [
   'connection reset',
   'econnreset',
   'socket hang up',
+  'bad gateway',
 ];
 
 export function isRetryableCorrectorTransportError(message: string | null | undefined): boolean {
@@ -109,6 +116,34 @@ export function isRetryableCorrectorTransportError(message: string | null | unde
   return /\b502\b/.test(lower) || /\b503\b/.test(lower);
 }
 
+export async function runWithRetries<T>(
+  fn: () => Promise<T>,
+  options?: {
+    delaysMs?: number[];
+    isRetryable?: (message: string) => boolean;
+  },
+): Promise<T> {
+  const delaysMs = options?.delaysMs ?? [];
+  const isRetryable = options?.isRetryable ?? isRetryableCorrectorTransportError;
+  let lastError: unknown;
+  const attempts = delaysMs.length + 1;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      const hasRetryLeft = i < delaysMs.length;
+      if (!hasRetryLeft || !isRetryable(message)) throw error;
+      const delayMs = delaysMs[i] ?? 0;
+      if (delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export async function runWithOneRetry<T>(
   fn: () => Promise<T>,
   options?: {
@@ -116,16 +151,8 @@ export async function runWithOneRetry<T>(
     isRetryable?: (message: string) => boolean;
   },
 ): Promise<T> {
-  const delayMs = options?.delayMs ?? 2_000;
-  const isRetryable = options?.isRetryable ?? isRetryableCorrectorTransportError;
-  try {
-    return await fn();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!isRetryable(message)) throw error;
-    if (delayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-    }
-    return fn();
-  }
+  return runWithRetries(fn, {
+    delaysMs: [options?.delayMs ?? 2_000],
+    isRetryable: options?.isRetryable,
+  });
 }

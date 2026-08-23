@@ -699,6 +699,14 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
               timeoutSeconds: 10
               failureThreshold: 5
             }
+            {
+              type: 'startup'
+              httpGet: { path: '/health', port: 8030 }
+              initialDelaySeconds: 10
+              periodSeconds: 5
+              timeoutSeconds: 5
+              failureThreshold: 12
+            }
           ]
         }
       ]

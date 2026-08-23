@@ -528,6 +528,15 @@ def preprocess_student_image(
     bgr = _decode_image(data)
     orientation = _exif_orientation(data)
 
+    did_resize = False
+    try:
+        bgr, resized_early = _resize_long_edge(bgr, max_long_edge)
+        if resized_early:
+            steps.append("resize_long_edge")
+            did_resize = True
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("early resize failed; continuing at decoded size: %s", exc)
+
     page, crop_step, crop_meta = _extract_page(bgr)
     steps.append(crop_step)
 
@@ -546,13 +555,16 @@ def preprocess_student_image(
         steps.append("scanner_whiten_skipped")
 
     try:
-        final, did_resize = _resize_long_edge(balanced, max_long_edge)
-        if did_resize:
-            steps.append("resize_long_edge")
+        final, resized_late = _resize_long_edge(balanced, max_long_edge)
+        if resized_late:
+            if "resize_long_edge" not in steps:
+                steps.append("resize_long_edge")
+            did_resize = True
     except Exception as exc:  # noqa: BLE001
         logger.warning("resize failed; using full size: %s", exc)
-        final, did_resize = balanced, False
-        steps.append("resize_skipped")
+        final = balanced
+        if not did_resize:
+            steps.append("resize_skipped")
 
     png_bytes = _encode_png(final)
     h, w = final.shape[:2]

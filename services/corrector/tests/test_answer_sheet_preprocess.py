@@ -14,7 +14,12 @@ from pypdf import PdfWriter
 from app.answer_sheet_preprocess import prepare_answer_sheet_files_for_ocr
 from app.image_preprocess import preprocess_student_image
 from app.ocr import ocr_files
-from app.pdf_utils import iter_pdf_pages_as_png, render_pdf_pages_to_png
+from app.pdf_utils import (
+    PdfRasterizeEmptyError,
+    iter_pdf_pages_as_png,
+    pdf_render_scale,
+    render_pdf_pages_to_png,
+)
 from app.schemas import OcrFileResult, UploadFileMeta
 
 
@@ -298,3 +303,37 @@ def test_preprocess_survives_optional_step_failure(monkeypatch):
     result = preprocess_student_image(_png_bytes(page), max_long_edge=800)
     assert result.png_bytes.startswith(b"\x89PNG")
     assert "scanner_whiten_skipped" in result.meta["steps"]
+
+
+def test_pdf_render_scale_caps_huge_page():
+    scale = pdf_render_scale(20000, 20000, dpi=150)
+    assert scale <= 2048 / 20000
+    assert scale < 150 / 72
+
+
+def test_render_huge_point_page_stays_under_cap():
+    writer = PdfWriter()
+    writer.add_blank_page(width=20000, height=20000)
+    buf = io.BytesIO()
+    writer.write(buf)
+    pages = render_pdf_pages_to_png(buf.getvalue(), filename="huge.pdf")
+    assert len(pages) == 1
+    image = cv2.imdecode(np.frombuffer(pages[0].data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    assert image is not None
+    assert max(image.shape[0], image.shape[1]) <= 2048
+
+
+def test_prepare_opened_empty_does_not_return_original_pdf():
+    original = b"%PDF-placeholder-original"
+    upload = UploadFileMeta(
+        filename="packet.pdf",
+        content_type="application/pdf",
+        data=original,
+    )
+
+    with patch(
+        "app.answer_sheet_preprocess.iter_pdf_pages_as_png",
+        side_effect=PdfRasterizeEmptyError("opened but empty"),
+    ):
+        with pytest.raises(ValueError, match="Could not rasterize"):
+            asyncio.run(prepare_answer_sheet_files_for_ocr([upload], max_files=40))
