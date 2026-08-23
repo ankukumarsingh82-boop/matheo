@@ -32,9 +32,39 @@ PROBES = [
         "initialDelaySeconds": 10,
         "periodSeconds": 5,
         "timeoutSeconds": 5,
-        "failureThreshold": 12,
+        # ARM Container Apps 2024-03-01 allows failureThreshold 1–10 only.
+        "failureThreshold": 10,
     },
 ]
+
+
+def _without_none(value):
+    if isinstance(value, dict):
+        return {key: _without_none(item) for key, item in value.items() if item is not None}
+    if isinstance(value, list):
+        return [_without_none(item) for item in value]
+    return value
+
+
+def _template_for_patch(template: dict) -> dict:
+    """Keep a 2024-03-01-safe template.
+
+    `az containerapp show` returns newer scale fields (cooldownPeriod,
+    pollingInterval). PATCH with api-version 2024-03-01 rejects them.
+    """
+    scale = template.get("scale") or {}
+    allowed_scale = {
+        key: scale[key]
+        for key in ("minReplicas", "maxReplicas", "rules")
+        if scale.get(key) is not None
+    }
+    patched: dict = {"containers": list(template.get("containers") or [])}
+    if allowed_scale:
+        patched["scale"] = allowed_scale
+    for key in ("volumes", "initContainers"):
+        if template.get(key):
+            patched[key] = template[key]
+    return _without_none(patched)
 
 
 def _parse_setenv(path: str) -> list[tuple[str, str]]:
@@ -81,7 +111,7 @@ def main() -> int:
 
     body_path = "/tmp/corrector-patch.json"
     with open(body_path, "w", encoding="utf-8") as fh:
-        json.dump({"properties": {"template": template}}, fh)
+        json.dump({"properties": {"template": _template_for_patch(template)}}, fh)
 
     subprocess.check_call(
         [

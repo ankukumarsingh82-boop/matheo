@@ -705,7 +705,7 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
               initialDelaySeconds: 10
               periodSeconds: 5
               timeoutSeconds: 5
-              failureThreshold: 12
+              failureThreshold: 10
             }
           ]
         }
