@@ -5,6 +5,14 @@ import json
 import logging
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+# Host uvicorn does not inherit compose env_file. Load local .env before any
+# os.getenv / layout_configured checks. Existing process env still wins.
+_APP_FILE = Path(__file__).resolve()
+load_dotenv(_APP_FILE.parents[1] / ".env")
+load_dotenv(_APP_FILE.parents[3] / ".env")
+
 from fastapi import FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
@@ -13,6 +21,7 @@ from pydantic import ValidationError
 
 from app.auth import BasicAuthMiddleware
 from app.answer_extractor import EXTRACT_CONCURRENCY
+from app.azure_layout import layout_configured
 from app.llm import GRADING_MAX_CHAT_LLM_CALLS, chat_llm_budget, settings
 from app.ocr import OCR_CONCURRENCY
 from app.pipeline import (
@@ -31,11 +40,12 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 logger.info(
-    "corrector concurrency: OCR=%s MARKING=%s EXTRACT=%s chat_llm_budget=%s",
+    "corrector concurrency: OCR=%s MARKING=%s EXTRACT=%s chat_llm_budget=%s layout_di=%s",
     OCR_CONCURRENCY,
     MARKING_CONCURRENCY,
     EXTRACT_CONCURRENCY,
     GRADING_MAX_CHAT_LLM_CALLS,
+    layout_configured(),
 )
 
 app = FastAPI(title="AI Math Corrector", version="3.0.0")

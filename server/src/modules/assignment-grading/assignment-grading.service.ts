@@ -10,6 +10,8 @@ import { CorrectorService } from './corrector.service';
 import { buildGradingSummary, type PerQuestionMarking } from './grading-summary.builder';
 import type { CorrectorGradingSetup } from './grading-setup.mapper';
 import {
+  appendDiagramCaptionToStem,
+  buildGradingSetupFromWorksheetQuestions,
   collectDiagramImageUrls,
   collectReadyDiagramCaption,
   isExamHeaderPrompt,
@@ -223,6 +225,7 @@ export class AssignmentGradingService {
     const assignment = await this.prisma.classAssignment.findUnique({
       where: { id: assignmentId },
       include: {
+        classRoom: { select: { gradeLevel: true } },
         worksheetDraft: {
           include: { questions: { orderBy: { position: 'asc' } } },
         },
@@ -234,27 +237,25 @@ export class AssignmentGradingService {
     );
     if (!unsolved.length) return 0;
 
+    const classLevel = gradeLevelToClassNumber(assignment?.classRoom?.gradeLevel);
+    const marksByQuestionId = new Map(
+      unsolved.map((question) => [question.id, question.marks ?? 1]),
+    );
+    const assembled = buildGradingSetupFromWorksheetQuestions(
+      unsolved,
+      marksByQuestionId,
+      classLevel,
+    );
     const setup: CorrectorGradingSetup = {
-      questions: unsolved.map((question) => {
-        const questionNumber = questionNumberForWorksheetQuestion(question);
-        const metadata = (question.metadata ?? {}) as Record<string, unknown>;
-        const prompt = question.prompt.trim();
+      ...assembled,
+      questions: assembled.questions.map((item, index) => {
+        const metadata = (unsolved[index]?.metadata ?? {}) as Record<string, unknown>;
         const caption = collectReadyDiagramCaption(metadata);
-        const questionBody = caption
-          ? `${prompt}${prompt ? '\n\n' : ''}${caption}`
-          : prompt;
         return {
-          questionNumber,
-          questionLabel: `Q${questionNumber}`,
-          question: questionBody,
-          passage: typeof metadata.passage === 'string' ? metadata.passage : null,
-          confidence: 1,
+          ...item,
+          question: appendDiagramCaptionToStem(item.question, caption),
         };
       }),
-      marks: unsolved.map((question) => ({
-        questionNumber: questionNumberForWorksheetQuestion(question),
-        maxMarks: question.marks ?? 1,
-      })),
     };
 
     this.logger.log(
@@ -281,6 +282,7 @@ export class AssignmentGradingService {
         where: { id: question.id },
         data: {
           solution: {
+            solution: normalized.solution ?? null,
             steps: normalized.steps,
             finalAnswer: normalized.finalAnswer ?? null,
             keyIdea: normalized.keyIdea ?? null,

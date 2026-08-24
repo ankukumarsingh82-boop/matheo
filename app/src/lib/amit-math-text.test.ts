@@ -58,3 +58,25 @@ describe('prepareMathText — Try6 solution steps', () => {
     assert.equal(countDelim(out, '\\('), countDelim(out, '\\)'), `unbalanced: ${out}`)
   })
 })
+
+describe('prepareMathText — bare trig must not eat English words', () => {
+  it('leaves cosine, sine, tangent, second, and secant as prose', () => {
+    const input =
+      'The cosine function and the sine of the angle give the tangent of the circle on the second attempt, not the secant.'
+    const out = prepareMathText(input, 'auto')
+    assert.ok(out.includes('cosine'), out)
+    assert.ok(out.includes('sine'), out)
+    assert.ok(out.includes('tangent'), out)
+    assert.ok(out.includes('second'), out)
+    assert.ok(out.includes('secant'), out)
+    assert.ok(!out.includes('\\cos ine') && !out.includes('\\(\\cos\\) ine'), out)
+    assert.ok(!out.includes('\\sin e') && !out.includes('\\(\\sin e\\)'), out)
+    assert.ok(!out.includes('\\tan gent') && !out.includes('\\(\\tan\\) gent'), out)
+    assert.ok(!out.includes('\\sec ond') && !out.includes('\\(\\sec\\) ond'), out)
+  })
+
+  it('still wraps a real trig argument like tan t', () => {
+    const out = prepareMathText('The slope is tan t at that point.', 'auto')
+    assert.ok(/\\tan\s+t/.test(out) || out.includes('\\tan t'), out)
+  })
+})

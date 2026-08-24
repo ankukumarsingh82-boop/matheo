@@ -4926,6 +4926,7 @@
 
 .edvera-main-app .student-attempt-shell {
   background: linear-gradient(180deg, #fcfaf5 0%, var(--app-bg) 100%);
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: auto 1fr;
   max-width: 100%;
@@ -4938,13 +4939,15 @@
 
 .edvera-main-app .student-attempt-shell__bar {
   align-items: center;
+  box-sizing: border-box;
   display: flex;
   gap: 12px;
   justify-content: space-between;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 16px max(18px, env(safe-area-inset-right)) 16px max(18px, env(safe-area-inset-left));
   position: sticky;
   top: 0;
+  width: 100%;
   z-index: 10;
 }
 
@@ -4961,12 +4964,15 @@
 }
 
 .edvera-main-app .student-attempt-shell__body {
+  box-sizing: border-box;
   display: grid;
   gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
   min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 18px 24px;
+  padding: 0 max(18px, env(safe-area-inset-right)) 24px max(18px, env(safe-area-inset-left));
   width: 100%;
 }
 
@@ -5077,6 +5083,7 @@
   box-sizing: border-box;
   display: grid;
   gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 100%;
   min-width: 0;
   padding: 18px;
@@ -5179,9 +5186,11 @@
 /* Student grading report styles: see student-grading-report.css (eager import in App.tsx). */
 
 .edvera-main-app .student-attempt-submission-files,
-.edvera-main-app .student-attempt-graded-report {
+.edvera-main-app .student-attempt-graded-report,
+.edvera-main-app .student-attempt-graded-copy-toggle {
   display: grid;
   gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 100%;
   min-width: 0;
 }
@@ -5202,10 +5211,20 @@
   background: #fff;
   border: 1px solid rgba(70, 72, 212, 0.1);
   border-radius: 20px;
+  box-sizing: border-box;
   max-width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
   padding: 16px;
+}
+
+.edvera-main-app .student-attempt-shell--graded-view .student-attempt-graded-report,
+.edvera-main-app .student-attempt-shell--graded-view .student-grading-report,
+.edvera-main-app .student-attempt-shell--graded-view .corrector-report .candidate-items,
+.edvera-main-app .student-attempt-shell--graded-view .corrector-report .result-card {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .edvera-main-app .student-attempt-graded-view__header {
@@ -5304,7 +5323,7 @@
   .edvera-main-app .corrector-report .result-card {
     max-width: 100%;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: auto;
     padding: 14px;
   }
 

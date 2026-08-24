@@ -115,7 +115,10 @@ const SQRT_PAREN_RE = /sqrt\s*\(\s*([^)]+)\s*\)/gi
 const SQRT_UNICODE_RE = /√\s*\(?\s*([^)\s;,]+)\s*\)?/g
 const BARE_FRAC_RE =
   /((?:[0-9]*\\[a-zA-Z]+(?:\{[^}]*\})?|[0-9]+(?:\^[0-9{}]+)?|\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?)(?:\+(?:[0-9]*\\[a-zA-Z]+|[0-9]+|\\?[a-zA-Z]+))*)\s*\/\s*((?:[0-9]*\\[a-zA-Z]+(?:\{[^}]*\})?|[0-9]+(?:\^[0-9{}]+)?|\\?[a-zA-Z]+(?:\{[^}]*\}|[x0-9])?)(?:\+(?:[0-9]*\\[a-zA-Z]+|[0-9]+|\\?[a-zA-Z]+))*)/g
-const BARE_TRIG_RE = /(?<!\\)\b(sin|cos|tan|cot|sec|cosec|csc)\s*(\(|([a-zA-Z]))/gi
+// Function name must not prefix a longer word ("sine", "second"); argument
+// letter must not start a longer word. Keeps "tan t" while leaving "tangent".
+const BARE_TRIG_RE =
+  /(?<!\\)\b(sin|cos|tan|cot|sec|cosec|csc)(?![a-zA-Z])\s*(\(|([a-zA-Z])(?![a-zA-Z]))/gi
 const STRAY_TEXT_BRACE_RE = /\\text\{([^{}]*)\}\s*\}/g
 const MCQ_TEXT_LABEL_RE = /\\text\{[a-dA-D]\}/
 const MCQ_PAREN_LABEL_RE = /\([a-dA-D]\)/gi

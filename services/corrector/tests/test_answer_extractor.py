@@ -202,3 +202,9 @@ def test_merge_batch_results_dedupes_and_stubs_missing():
     assert by_num["2"].studentWork == "two"
     assert by_num["3"].hasStudentWork is False
     assert [item.questionNumber for item in merged.items] == ["1", "2", "3"]
+
+
+def test_answer_extract_prompt_covers_numeric_crossed_out_rewrite():
+    assert "Ans 1 [STRIKE]123[ENDSTRIKE] 242" in ANSWER_EXTRACT_PROMPT
+    assert 'studentAnswer is "242"' in ANSWER_EXTRACT_PROMPT
+    assert 'studentAnswer is "5,000"' in ANSWER_EXTRACT_PROMPT

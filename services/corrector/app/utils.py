@@ -128,6 +128,156 @@ def _last_non_rejected_mcq_match(
     return survivors[-1]
 
 
+# Leading answer-label prefix on a single line: "Ans 3 ", "Answer 4:", "3.",
+# "Q7)". A bare number NOT followed by [.):] (e.g. "5,000") is never stripped.
+_ANSWER_LINE_HEADER_RE = re.compile(
+    r"^\s*(?:(?:Ans(?:wer)?|Sol(?:ution)?|Q(?:uestion)?)\s*[-:=]?\s*\d+\s*[\.\):]?|\d+\s*[\.\):])\s*",
+    re.IGNORECASE,
+)
+_TRAILING_REJECTED_MARKER_RE = re.compile(
+    r"\s*\(\s*(?:crossed\s*out|cancelled|canceled|struck|strike|rejected)\s*\)\s*$",
+    re.IGNORECASE,
+)
+_STRIKE_SPAN_RE = re.compile(
+    r"\[STRIKE\](.*?)(?:\[ENDSTRIKE\]|\[/STRIKE\])",
+    re.IGNORECASE | re.DOTALL,
+)
+_UNCLOSED_STRIKE_RE = re.compile(r"\[STRIKE\].*$", re.IGNORECASE | re.DOTALL)
+_STRAY_ENDSTRIKE_RE = re.compile(r"\[ENDSTRIKE\]|\[/STRIKE\]", re.IGNORECASE)
+_STRIKE_OPEN_RE = re.compile(r"\[STRIKE\]", re.IGNORECASE)
+_STRIKE_CLOSE_ALIAS_RE = re.compile(r"\[/STRIKE\]", re.IGNORECASE)
+
+
+def canonicalize_strike_tags(text: str) -> str:
+    """Rewrite [/STRIKE] to [ENDSTRIKE] so math-repair cannot treat the slash as a fraction."""
+    if not text:
+        return text
+    return _STRIKE_CLOSE_ALIAS_RE.sub("[ENDSTRIKE]", text)
+
+
+def strip_rejected_spans(line: str) -> str:
+    """Remove [STRIKE]...[ENDSTRIKE] contents; leftover is live ink on the line.
+
+    An unclosed [STRIKE] strikes through to the end of the line. A stray
+    [ENDSTRIKE] is dropped. Surrounding whitespace is collapsed.
+    [/STRIKE] is treated as [ENDSTRIKE] (vision models often emit that closer).
+    """
+    if not line:
+        return ""
+    result = canonicalize_strike_tags(line)
+    result = _STRIKE_SPAN_RE.sub(" ", result)
+    result = _UNCLOSED_STRIKE_RE.sub(" ", result)
+    result = _STRAY_ENDSTRIKE_RE.sub(" ", result)
+    return re.sub(r"\s+", " ", result).strip()
+
+
+def _has_strike_span(line: str) -> bool:
+    return bool(_STRIKE_OPEN_RE.search(line) or _STRAY_ENDSTRIKE_RE.search(line))
+
+
+def _strike_span_contents(line: str) -> list[str]:
+    line = canonicalize_strike_tags(line)
+    contents = [
+        match.group(1).strip()
+        for match in _STRIKE_SPAN_RE.finditer(line)
+        if match.group(1).strip()
+    ]
+    leftover = _STRIKE_SPAN_RE.sub("", line)
+    unclosed = re.search(r"\[STRIKE\](.*)$", leftover, re.IGNORECASE | re.DOTALL)
+    if unclosed and unclosed.group(1).strip():
+        contents.append(unclosed.group(1).strip())
+    return contents
+
+
+def _live_remainder(line: str) -> str | None:
+    """Live text on a line, or None if the line is fully rejected.
+
+    Strike spans: leftover outside the tags is live (empty leftover = rejected).
+    Legacy phrase marker with no spans: the whole line is rejected.
+    """
+    if _has_strike_span(line):
+        remainder = strip_rejected_spans(line)
+        return remainder or None
+    if _MCQ_REJECTED_CONTEXT_RE.search(line):
+        return None
+    return line
+
+
+def _rejected_value_sources(line: str) -> list[str]:
+    """Ink that should not be chosen as studentAnswer (span interiors / legacy lines)."""
+    if _has_strike_span(line):
+        return _strike_span_contents(line)
+    if _MCQ_REJECTED_CONTEXT_RE.search(line):
+        return [line]
+    return []
+
+
+def _answer_value_key(line: str) -> str:
+    """Digit/letter-normalized value for comparing answers: '4,000' == '4000'."""
+    stripped = _ANSWER_LINE_HEADER_RE.sub("", line)
+    stripped = _TRAILING_REJECTED_MARKER_RE.sub("", stripped)
+    return re.sub(r"[^0-9a-z]", "", stripped.lower())
+
+
+def _clean_answer_line(line: str) -> str:
+    stripped = _ANSWER_LINE_HEADER_RE.sub("", line)
+    return _TRAILING_REJECTED_MARKER_RE.sub("", stripped).strip()
+
+
+def prefer_final_non_rejected_answer(
+    student_answer: str | None,
+    student_work: str | None,
+) -> str | None:
+    """When OCR marked ink as crossed out, return the last live answer value.
+
+    No-op (returns ``student_answer`` unchanged) when neither field contains a
+    rejection marker, so unmarked sheets keep byte-identical behavior.
+    Strike spans keep live text on the same line; a legacy ``(crossed out)``
+    phrase with no spans still rejects the whole line.
+    """
+    answer = (student_answer or "").strip()
+    work = (student_work or "").strip()
+    if not _MCQ_REJECTED_CONTEXT_RE.search(f"{answer}\n{work}"):
+        return student_answer
+
+    answer_lines = [line.strip() for line in answer.splitlines() if line.strip()]
+    work_lines = [line.strip() for line in work.splitlines() if line.strip()]
+    live_work = [remainder for line in work_lines if (remainder := _live_remainder(line))]
+    live_answer = [remainder for line in answer_lines if (remainder := _live_remainder(line))]
+    rejected_work = [
+        source
+        for line in work_lines
+        for source in _rejected_value_sources(line)
+    ]
+
+    answer_is_struck = bool(answer) and (
+        bool(_MCQ_REJECTED_CONTEXT_RE.search(answer)) or _live_remainder(answer) != answer
+    )
+    if answer and not answer_is_struck and len(answer_lines) == 1:
+        key = _answer_value_key(answer)
+        if len(key) < 2:
+            return student_answer
+        on_rejected = any(key in _answer_value_key(source) for source in rejected_work)
+        on_clean = any(key in _answer_value_key(line) for line in live_work)
+        if not on_rejected or on_clean:
+            return student_answer
+        answer_is_struck = True
+
+    if answer and not answer_is_struck and len(answer_lines) <= 1:
+        return student_answer
+
+    for source in (live_work, live_answer):
+        for line in reversed(source):
+            candidate = _clean_answer_line(line)
+            if candidate:
+                return candidate
+    if answer:
+        last = answer_lines[-1] if answer_lines else ""
+        remainder = _clean_answer_line(strip_rejected_spans(last)) if last else ""
+        return remainder or None
+    return student_answer
+
+
 def extract_mcq_choice(text: str | None) -> str | None:
     if not text:
         return None
@@ -1182,6 +1332,7 @@ def normalize_question_text(text: str) -> tuple[str, bool]:
     if not text:
         return text, False
     result = strip_file_wrappers(text)
+    result = canonicalize_strike_tags(result)
     result = dedupe_text(result)
     result, repaired = _repair_math_notation(result)
     return result, repaired
@@ -1273,6 +1424,12 @@ def normalize_extraction(item: ExtractedStudentAnswer) -> ExtractedStudentAnswer
         item.hasStudentWork = True
     elif not item.studentWork and item.studentAnswer and extract_mcq_choice(item.studentAnswer):
         item.hasStudentWork = False
+    # Crossed-out rewrite (marker-gated no-op otherwise): the final answer is
+    # the last unstruck line, mirroring _last_non_rejected_mcq_match for MCQ.
+    if not (item.studentAnswer and extract_mcq_choice(item.studentAnswer)):
+        preferred = prefer_final_non_rejected_answer(item.studentAnswer, item.studentWork)
+        if preferred != item.studentAnswer:
+            item.studentAnswer = preferred
     return item
 
 

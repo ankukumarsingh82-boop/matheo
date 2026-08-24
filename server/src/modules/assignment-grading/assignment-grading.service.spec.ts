@@ -547,7 +547,10 @@ describe('AssignmentGradingService', () => {
           if (args?.select?.gradingSetup) {
             return { gradingSetup: { questions: [], marks: [], solutionsStatus: 'pending' } };
           }
-          return { worksheetDraft: { questions: [question] } };
+          return {
+            classRoom: { gradeLevel: 'CLASS_8' },
+            worksheetDraft: { questions: [question] },
+          };
         }),
         update: assignmentUpdate,
       },
@@ -582,9 +585,106 @@ describe('AssignmentGradingService', () => {
     await service.solveAssignmentQuestions('a1');
 
     expect(solveQuestions).toHaveBeenCalledTimes(2);
+    expect(solveQuestions.mock.calls[0][0].classLevel).toBe(8);
     expect(questionUpdate).toHaveBeenCalled();
     const readyUpdate = assignmentUpdate.mock.calls.at(-1)?.[0];
     expect(readyUpdate.data.gradingSetup.solutionsStatus).toBe('ready');
     expect(readyUpdate.data.gradingSetup.solutionsStoredAt).toBeTruthy();
+  });
+
+  it('sends assembled Q4 options and Q10 (a)(b)(c) in the solve payload', async () => {
+    const q4 = {
+      id: 'wq4',
+      position: 3,
+      prompt: 'A number is called a supercell when:',
+      answer: null,
+      marks: 1,
+      kind: 'MCQ',
+      options: {
+        choices: [
+          { key: 'A', text: 'it is greater than all its neighbours' },
+          { key: 'B', text: 'it is smaller than all its neighbours' },
+          { key: 'C', text: 'it is equal to the sum of its neighbours' },
+          { key: 'D', text: 'it is a prime number' },
+        ],
+      },
+      metadata: { originalQuestionNumber: '4' },
+      solution: null as unknown,
+    };
+    const q10 = {
+      id: 'wq10',
+      position: 9,
+      prompt: [
+        'Use the digits 3, 5, 7, 9 only once.',
+        '(a) Make the largest number',
+        '(b) Make the smallest number',
+        '(c) Find the difference of the two numbers',
+      ].join('\n'),
+      answer: null,
+      marks: 3,
+      kind: 'SHORT_ANSWER',
+      options: null,
+      metadata: { originalQuestionNumber: '10' },
+      solution: null as unknown,
+    };
+
+    const prisma = {
+      classAssignment: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingSetup?: boolean } }) => {
+          if (args?.select?.gradingSetup) {
+            return { gradingSetup: { questions: [], marks: [], solutionsStatus: 'pending' } };
+          }
+          return {
+            classRoom: { gradeLevel: 'CLASS_6' },
+            worksheetDraft: { questions: [q4, q10] },
+          };
+        }),
+        update: jest.fn().mockResolvedValue({}),
+      },
+      worksheetQuestion: {
+        update: jest.fn().mockResolvedValue({}),
+      },
+    } as unknown as PrismaService;
+
+    const solveQuestions = jest.fn().mockResolvedValue([
+      {
+        questionNumber: '4',
+        steps: [{ id: 's1', text: 'A supercell is greater than its neighbours.' }],
+        finalAnswer: '(A) it is greater than all its neighbours',
+        keyIdea: 'Compare with neighbours',
+      },
+      {
+        questionNumber: '10',
+        steps: [{ id: 's1', text: 'Largest 9753, smallest 3579, difference 6174.' }],
+        finalAnswer: '(a) 9753; (b) 3579; (c) 6174',
+        keyIdea: 'Place value',
+      },
+    ]);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: StorageService, useValue: {} },
+        { provide: CorrectorService, useValue: { solveQuestions } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    await moduleRef.get(AssignmentGradingService).solveAssignmentQuestions('a1');
+
+    expect(solveQuestions).toHaveBeenCalledTimes(1);
+    const payload = solveQuestions.mock.calls[0][0] as {
+      questions: Array<{ questionNumber: string; question: string }>;
+    };
+    const q4Text = payload.questions.find((item) => item.questionNumber === '4')?.question ?? '';
+    const q10Text = payload.questions.find((item) => item.questionNumber === '10')?.question ?? '';
+    expect(q4Text).toContain('(A) it is greater than all its neighbours');
+    expect(q4Text).toContain('(B) it is smaller than all its neighbours');
+    expect(q4Text).toContain('(C) it is equal to the sum of its neighbours');
+    expect(q4Text).toContain('(D) it is a prime number');
+    expect(q10Text).toContain('(a) Make the largest number');
+    expect(q10Text).toContain('(b) Make the smallest number');
+    expect(q10Text).toContain('(c) Find the difference of the two numbers');
   });
 });

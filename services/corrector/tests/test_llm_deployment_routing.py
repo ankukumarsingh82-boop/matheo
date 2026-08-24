@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 import app.llm as llm
-from app.llm import diagram_describe_deployment, get_chat_llm, get_llm_for, settings
+from app.llm import (
+    diagram_describe_deployment,
+    get_chat_llm,
+    get_llm_for,
+    settings,
+    solver_deployment,
+)
 
 
 def test_default_args_reuse_the_shared_chat_client(monkeypatch):
@@ -42,3 +48,23 @@ def test_describe_deployment_prefers_explicit_then_vision(monkeypatch):
     monkeypatch.setattr(settings, "math_ocr_azure_api_version", "preview")
     # The vision deployment travels with its own API version, not the chat one.
     assert diagram_describe_deployment() == ("gpt-5.4-mini", "preview")
+
+
+def test_solver_deployment_defaults_to_gpt_54_mini_with_chat_api_version(monkeypatch):
+    monkeypatch.setattr(settings, "solver_deployment", "gpt-5.4-mini")
+    monkeypatch.setattr(settings, "solver_api_version", "")
+    monkeypatch.setattr(settings, "azure_openai_api_version", "2024-08-01-preview")
+    assert solver_deployment() == ("gpt-5.4-mini", "2024-08-01-preview")
+
+
+def test_solver_deployment_uses_explicit_override(monkeypatch):
+    monkeypatch.setattr(settings, "solver_deployment", "gpt-5.4")
+    monkeypatch.setattr(settings, "solver_api_version", "2025-01-01-preview")
+    assert solver_deployment() == ("gpt-5.4", "2025-01-01-preview")
+
+
+def test_solver_deployment_empty_falls_back_to_gpt_54_mini(monkeypatch):
+    monkeypatch.setattr(settings, "solver_deployment", "  ")
+    monkeypatch.setattr(settings, "solver_api_version", "")
+    monkeypatch.setattr(settings, "azure_openai_api_version", "2024-08-01-preview")
+    assert solver_deployment() == ("gpt-5.4-mini", "2024-08-01-preview")

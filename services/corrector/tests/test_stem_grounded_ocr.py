@@ -164,3 +164,20 @@ def test_ocr_reasoning_uses_shorter_read_timeout(monkeypatch):
     plain = ocr_request_timeout(config, reasoning=False)
     assert reasoning.read == 120.0
     assert plain.read == 600.0
+
+
+def test_stem_grounded_prompt_marks_crossed_out_instead_of_dropping():
+    prompt = STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+    assert "[STRIKE]" in prompt
+    assert "[ENDSTRIKE]" in prompt
+    assert "Ans 1 [STRIKE]123[ENDSTRIKE] 242" in prompt
+    assert "[STRIKE]Ans 3 4,000[ENDSTRIKE]" in prompt
+    assert "Ans 3 5,000" in prompt
+    assert "fraction bar, not a cancellation" in prompt
+    assert "a rewrite is not a duplicate" in prompt
+    assert "Never output only the struck value" in prompt
+    assert "Never write [/STRIKE]" in prompt
+    assert "at the end of that line" not in prompt
+    # The old lossy instruction must be gone.
+    assert "include only the replacement" not in prompt
+    assert "Ignore clearly crossed-out, cancelled, or struck-through work." not in prompt

@@ -55,6 +55,15 @@ function CollapsibleSection({
   );
 }
 
+function modelSolutionBody(solution: NonNullable<ReportItem['modelSolution']>): string {
+  const continuous = solution.solution?.trim();
+  if (continuous) return continuous;
+  return solution.steps
+    .map((step) => step.text.trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 function ModelSolutionSection({ item }: { item: ReportItem }) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -69,7 +78,8 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  if (!solution || !solution.steps.length) {
+  const body = solution ? modelSolutionBody(solution) : '';
+  if (!solution || !body) {
     return (
       <section className="model-solution">
         <p className="model-solution__unavailable" role="status">
@@ -110,13 +120,9 @@ function ModelSolutionSection({ item }: { item: ReportItem }) {
             </div>
 
             <div className="model-solution-modal__body">
-              <ol className="model-solution__steps">
-                {solution.steps.map((step) => (
-                  <li className="model-solution__step" key={step.id}>
-                    <CorrectorMathText mode="block" text={step.text} />
-                  </li>
-                ))}
-              </ol>
+              <div className="model-solution__prose">
+                <CorrectorMathText mode="block" text={body} />
+              </div>
 
               {solution.finalAnswer ? (
                 <p className="model-solution__final">
@@ -248,18 +254,18 @@ function ResultCard({
                     {weakness.severity}
                   </span>
                 </div>
-                <p>
-                  <CorrectorMathText mode="inline" text={weakness.description} />
-                </p>
+                <div>
+                  <CorrectorMathText mode="auto" text={weakness.description} />
+                </div>
                 {weakness.evidence ? (
-                  <p className="weakness-evidence">
-                    <em>From your work:</em> <CorrectorMathText mode="inline" text={weakness.evidence} />
-                  </p>
+                  <div className="weakness-evidence">
+                    <em>From your work:</em> <CorrectorMathText mode="auto" text={weakness.evidence} />
+                  </div>
                 ) : null}
                 {weakness.remediation ? (
-                  <p className="weakness-remediation">
-                    <em>Try this:</em> <CorrectorMathText mode="inline" text={weakness.remediation} />
-                  </p>
+                  <div className="weakness-remediation">
+                    <em>Try this:</em> <CorrectorMathText mode="auto" text={weakness.remediation} />
+                  </div>
                 ) : null}
               </li>
             ))}

@@ -349,7 +349,8 @@
  * On real device builds (Capacitor / iOS / Android), safe-area-inset accounts
  * for the system status bar at top and gesture bar at bottom. */
 .mathema-viewport {
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   height: 100vh;
   height: 100dvh; /* dynamic viewport units — accounts for mobile chrome */
   background: var(--p-bg);

@@ -5,6 +5,7 @@ import {
   isExamHeaderPrompt,
   normalizeModelSolution,
   parseQuestionSolution,
+  modelSolutionBody,
   questionNumberForWorksheetQuestion,
   sanitizeGradingSetup,
   filterExamHeaderQuestions,
@@ -137,6 +138,58 @@ describe('grading-setup.mapper', () => {
     expect(setup.questions[0].question).toContain('(D) 8[π/6 - √3/4] cm^2');
   });
 
+  it('assembles Q4-style MCQ stems with (A)–(D) choice lines for solve and mark', () => {
+    const q4 = {
+      ...baseQuestion,
+      id: 'q-4',
+      prompt: 'A number is called a supercell when:',
+      kind: WorksheetQuestionKind.MCQ,
+      options: {
+        choices: [
+          { key: 'A', text: 'it is greater than all its neighbours' },
+          { key: 'B', text: 'it is smaller than all its neighbours' },
+          { key: 'C', text: 'it is equal to the sum of its neighbours' },
+          { key: 'D', text: 'it is a prime number' },
+        ],
+      },
+      metadata: { originalQuestionNumber: '4', questionType: 'mcq' },
+    };
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      [q4],
+      new Map([[q4.id, 1]]),
+    );
+    expect(setup.questions[0].question).toContain('A number is called a supercell when:');
+    expect(setup.questions[0].question).toContain('(A) it is greater than all its neighbours');
+    expect(setup.questions[0].question).toContain('(B) it is smaller than all its neighbours');
+    expect(setup.questions[0].question).toContain('(C) it is equal to the sum of its neighbours');
+    expect(setup.questions[0].question).toContain('(D) it is a prime number');
+  });
+
+  it('keeps Q10 lettered Make/Find parts in the assembled stem', () => {
+    const q10Prompt = [
+      'Use the digits 3, 5, 7, 9 only once.',
+      '(a) Make the largest number',
+      '(b) Make the smallest number',
+      '(c) Find the difference of the two numbers',
+    ].join('\n');
+    const q10 = {
+      ...baseQuestion,
+      id: 'q-10',
+      prompt: q10Prompt,
+      kind: WorksheetQuestionKind.SHORT_ANSWER,
+      options: null,
+      metadata: { originalQuestionNumber: '10' },
+    };
+    const setup = buildGradingSetupFromWorksheetQuestions(
+      [q10],
+      new Map([[q10.id, 3]]),
+    );
+    expect(setup.questions[0].question).toContain('(a) Make the largest number');
+    expect(setup.questions[0].question).toContain('(b) Make the smallest number');
+    expect(setup.questions[0].question).toContain('(c) Find the difference of the two numbers');
+    expect(setup.questions[0].question).not.toMatch(/^\(A\)/m);
+  });
+
   it('detects exam header prompts', () => {
     expect(
       isExamHeaderPrompt(
@@ -155,6 +208,7 @@ describe('grading-setup.mapper', () => {
       }),
     ).toEqual({
       steps: [{ id: 'answer', text: '(c) 4' }],
+      solution: '(c) 4',
       finalAnswer: '(c) 4',
       keyIdea: null,
     });
@@ -166,9 +220,47 @@ describe('grading-setup.mapper', () => {
       }),
     ).toEqual({
       steps: [{ id: 'answer', text: '42' }],
+      solution: '42',
       finalAnswer: '42',
       keyIdea: 'Use Pythagoras',
     });
+  });
+
+  it('prefers continuous solution text and synthesizes a step when steps are missing', () => {
+    expect(
+      parseQuestionSolution({
+        solution: 'Using the chain rule, dy/dx = 2x.',
+        steps: [],
+        finalAnswer: '2x',
+        keyIdea: 'Chain rule',
+      }),
+    ).toEqual({
+      steps: [{ id: 's1', text: 'Using the chain rule, dy/dx = 2x.' }],
+      solution: 'Using the chain rule, dy/dx = 2x.',
+      finalAnswer: '2x',
+      keyIdea: 'Chain rule',
+    });
+  });
+
+  it('joins legacy steps when continuous solution is absent', () => {
+    const parsed = parseQuestionSolution({
+      steps: [
+        { id: 's1', text: 'First.' },
+        { id: 's2', text: 'Second.' },
+      ],
+      finalAnswer: '1',
+      keyIdea: null,
+    });
+    expect(parsed?.solution).toBe('First.\n\nSecond.');
+    expect(parsed?.steps).toHaveLength(2);
+    expect(
+      modelSolutionBody({
+        steps: [
+          { id: 's1', text: 'First.' },
+          { id: 's2', text: 'Second.' },
+        ],
+      }),
+    ).toBe('First.\n\nSecond.');
   });
 
   it('filters headers and keeps surviving paper numbers', () => {

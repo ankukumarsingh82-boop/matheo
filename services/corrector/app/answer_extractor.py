@@ -41,9 +41,13 @@ FIDELITY (most important):
 - Known questions are for pairing only — never as an answer key. Never rewrite student work to match the question paper.
 - Preserve genuine CONTENT mistakes and unmarked mid-solution transitions (e.g. OCR has a+bx then later a-bx → keep both;
   never homogenize to one form because it appears more often). This does NOT apply to explicitly rejected attempts:
-  if OCR marks a line/option as crossed out, cancelled, struck, or replaced after "Retry:", exclude that rejected
-  content from studentAnswer; you may retain it in studentWork with the OCR's crossed-out markers for context.
-  Put the final non-rejected answer in studentAnswer when visible. Do not invent strike/cross-out marks absent from OCR.
+  if OCR wraps ink in [STRIKE]...[ENDSTRIKE], that span is rejected — text outside the spans on the same line is live.
+  Keep the spans verbatim in studentWork. Put the last live (non-span) value in studentAnswer.
+  Put the final non-rejected answer in studentAnswer when visible.
+  A legacy whole-line "(crossed out)" / cancelled / struck phrase with no spans still means the whole line is rejected.
+  Do not invent strike/cross-out marks absent from OCR.
+  Numeric example: OCR has "Ans 1 [STRIKE]123[ENDSTRIKE] 242" → studentWork keeps the spans; studentAnswer is "242".
+  Whole-line rewrite: "[STRIKE]Ans 3 4,000[ENDSTRIKE]" then "Ans 3 5,000" → studentAnswer is "5,000".
 - Allowed edits only:
   (1) LaTeX formatting / delimiters;
   (2) CHANNEL (lookalike) glyph repairs (e.g. rare q that is clearly a; 1og → log).

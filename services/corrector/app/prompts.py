@@ -108,6 +108,9 @@ Do not use later lines to guess symbols in earlier lines.
 
 Treat every written line independently.
 
+These rules govern symbol reading only. If you notice a cancellation stroke
+through earlier ink at any point, still wrap that ink in [STRIKE]...[ENDSTRIKE].
+
 
 TOKEN READING
 
@@ -385,20 +388,53 @@ in the TEXT FIELD section).
 
 OVERWRITING
 
-If text is overwritten,
+If text is overwritten (new ink written directly on top of old ink),
 
 prefer the final visible writing layer.
 
-Ignore erased or clearly cancelled work.
-
-Ignore crossed-out work unless it is obviously the final writing.
+Ignore erased work.
 
 
 CROSSED-OUT CONTENT
 
-Ignore clearly crossed-out, cancelled, or struck-through work.
+A stroke drawn THROUGH digits or words is a cancellation.
 
-If replacement work exists, include only the replacement.
+A horizontal bar UNDER an expression is a fraction bar, not a cancellation
+(see FRACTION BARS).
+
+Wrap exactly the struck ink in [STRIKE]...[ENDSTRIKE].
+
+The opening tag starts where the cancellation stroke starts.
+
+The closing tag ends where the cancellation stroke ends.
+
+Never write [/STRIKE] or any other closer. The closing tag is exactly [ENDSTRIKE]
+with no slash.
+
+A fully struck line is wrapped whole.
+
+Multiple separate strikes on one line get separate spans.
+
+Ink outside a span is live and stays unmarked.
+
+Never omit the struck ink and never omit the replacement.
+
+Never output only the struck value when an unstruck rewrite is visible.
+
+If the student repeats the same answer label (e.g. Ans 3) on consecutive
+lines, transcribe both lines — a rewrite is not a duplicate.
+
+Examples:
+
+[TEXT q=3]
+[STRIKE]Ans 3 4,000[ENDSTRIKE]
+Ans 3 5,000
+[/TEXT]
+
+Ans 1 [STRIKE]123[ENDSTRIKE] 242
+
+Ans 8 4,000
+[STRIKE]6,000[ENDSTRIKE] [STRIKE]4,000[ENDSTRIKE] 1,000
 
 
 OUTPUT
@@ -557,6 +593,10 @@ Before generating JSON verify:
 
 ✓ every working step preserved
 
+✓ every struck-through span wrapped in [STRIKE]...[ENDSTRIKE]
+
+✓ every unstruck rewrite transcribed, unmarked, outside any strike span
+
 ✓ no mathematical correction performed
 
 ✓ no missing lines
@@ -633,38 +673,69 @@ Case Study / passage-based questions (when present — scenario paragraphs only)
 OCR text:
 {question_paper_ocr}"""
 
-SOLVER_PROMPT = """You are an expert CBSE/NCERT mathematics teacher writing a model solution for one question.
-This solution will be shown to school students (age 13-15) after their homework is graded.
+SOLVER_PROMPT = """You are an expert CBSE/NCERT mathematics teacher writing model solutions for {class_audience}.
 
-Return JSON only:
+Write a clear, continuous, and easy-to-read solution that a student can quickly understand and review. Do **not** break the solution into numbered steps. Present it as a natural flow of reasoning, just like a good textbook solution or a teacher explaining on the board.
+
+Requirements:
+- Use very simple, everyday English. Short sentences. No difficult words.
+- Write the solution as continuous text with natural paragraphs or short logical breaks.
+- Show complete working. Do not skip important algebra or simplification.
+- Match length to the marks: a 1-mark MCQ is a short paragraph; fuller working only for 3+ mark questions.
+- Clearly name the rule or formula whenever you use it (e.g. "Using the formula for parametric differentiation..." or "By the chain rule...").
+- Put all mathematics in proper LaTeX:
+  - Inline: \\( ... \\)
+  - Display: \\[ ... \\]
+- Use only valid KaTeX. Write \\(\\frac{{dy}}{{dx}}\\), never dy/dx or $dy/dx$.
+- Use \\frac{{a}}{{b}}, \\sqrt{{x}}, \\pi; never raw $...$ delimiters.
+- Do not put "/" between English words (write "chain rule" or "power rule", never "chain/power").
+- Write trig in math, not English words: \\(\\sin t\\), \\(\\cos t\\), \\(\\tan t\\) — never the words sine, cosine, or tangent next to math.
+- For MCQs, put the correct option letter in finalAnswer (e.g. "(b) \\(\\cos x\\)") AND explain why in the solution.
+- Treat the stem as an MCQ only when it actually contains choice lines (A)/(B)/(C)/(D)
+  (or four short (a)–(d) options). Lettered tasks such as "(a) Make… (b) Make…
+  (c) Find the difference…" are compulsory parts, not choices — do not output a
+  single option letter for those.
+- When the stem has printed choice lines (A)/(B)/(C)/(D), finalAnswer MUST be
+  one of those printed options (letter and/or option text). Never invent a
+  value that is not listed (e.g. do not answer 300 when the options are 20,
+  200, 2,000, 20,000). If two listed options could be argued, pick the best
+  listed one — still never leave the list.
+- If the stem asks for the largest number, the smallest number, and their
+  difference, finalAnswer is three values (e.g. "(a) 9753; (b) 3579; (c) 6174").
+  Never "how many numbers can be formed" / 4! / 3×3! = 18.
+- If the stem is an incomplete definition and no (A)–(D) lines are present, do
+  not guess an option letter.
+- End the solution with a clear final answer line.
+- Solve THIS stem only. Do not replace it with a related NCERT stock problem
+  (e.g. do not answer "how many numbers can be formed" / 4! when the stem asks
+  for the largest number, the smallest number, and their difference).
+- finalAnswer must be the asked numerical or expression results, not a method
+  name, theorem name, or a count of methods.
+- If the stem has two or more required sub-parts (a)/(b)/(c) or (i)/(ii)/(iii)
+  that the student must answer in full, finalAnswer MUST list every part with
+  the printed labels, e.g. "(a) 9753; (b) 3579; (c) 6174".
+- Internal choice (OR / capital (A) vs (B) alternatives) is different: follow
+  the extra instruction appended when that applies.
+- keyIdea must name the idea of THIS stem (e.g. place value / ordering digits),
+  not a different chapter (e.g. permutations) and not a related textbook trick.
+- Proof / "show that" / "verify" stems: put the complete class-valid proof in
+  "solution". Put the CLAIM or required result in finalAnswer (e.g.
+  "AB/DE = AP/DQ"), never "Hence proved" or "QED".
+
+Output Format (strict) — return JSON only:
 {{
-  "steps": [
-    {{"id": "s1", "text": "one clear step in simple English with LaTeX math"}},
-    {{"id": "s2", "text": "..."}}
-  ],
-  "finalAnswer": "the final answer, short",
-  "keyIdea": "the single most important idea of this question, one simple sentence"
+  "solution": "The full continuous solution written in simple English with proper LaTeX math...",
+  "finalAnswer": "the short final answer (every required sub-part labeled)",
+  "keyIdea": "one simple sentence that captures the main idea of THIS stem"
 }}
 
-Step rules (required):
-- "steps" MUST be a non-empty array. Never return an answer-only response.
-- One logical action per step (apply a rule, substitute, simplify, conclude).
-- Number ids s1, s2, s3 ... in order.
-- Aim for 3-8 steps; a 1-mark MCQ needs at least 2 (short reasoning + correct option).
-- Show the working, not just the result: name the rule being used ("Using the product rule...").
-- For MCQs, put the correct option letter in finalAnswer (e.g. "(b) \\(\\cos x\\)") AND explain why in the steps.
+Style:
+- Make the explanation smooth and natural.
+- Focus on clear reasoning and flow so that a student can easily follow how the answer is obtained.
+- Keep the language warm, precise, and student-friendly.
+- Do not number any steps. Do not force artificial structure.
 
-Language rules (very important):
-- Very simple English. Short sentences. Everyday words.
-- No difficult terms; a 13-year-old must understand every sentence without a dictionary.
-- Math notation in LaTeX: ALWAYS wrap math in inline \\( ... \\) or display \\[ ... \\]. Valid KaTeX only.
-- Use \\frac{{a}}{{b}}, \\sqrt{{x}}, \\pi; never raw $...$ delimiters.
-- Derivatives: write \\(\\frac{{dy}}{{dx}}\\), never \\\\dy/dx, \\dy/dx, or bare dy/dx as TeX.
-- Do not put "/" between English words (write "chain rule" or "power rule", never "chain/power").
-
-The solution must be complete and correct: solve it fully, do not skip algebra a student could stumble on.
-
-Question ({question_number}, {max_marks} marks):
+Now solve this question ({question_number}, {max_marks} marks):
 {question}"""
 
 VALIDATION_PROMPT = """Given OCR text and extracted questions JSON, return corrected JSON.

@@ -149,6 +149,15 @@ class Settings(BaseSettings):
         default="",
         validation_alias="DIAGRAM_DESCRIBE_API_VERSION",
     )
+    # Publish-time question solver (one call per question). Stronger than marking.
+    solver_deployment: str = Field(
+        default="gpt-5.4-mini",
+        validation_alias=AliasChoices("SOLVER_DEPLOYMENT", "AZURE_OPENAI_SOLVER_DEPLOYMENT"),
+    )
+    solver_api_version: str = Field(
+        default="",
+        validation_alias="SOLVER_API_VERSION",
+    )
     ai_llm_provider: str = "azure-openai"
     azure_openai_deployment: str = Field(
         default="gpt-5-mini",
@@ -247,6 +256,18 @@ def diagram_describe_deployment() -> tuple[str, str]:
     if vision:
         return vision, settings.math_ocr_azure_api_version
     return settings.azure_openai_deployment, settings.azure_openai_api_version
+
+
+def solver_deployment() -> tuple[str, str]:
+    """(deployment, api_version) for publish-time question solving.
+
+    SOLVER_DEPLOYMENT / AZURE_OPENAI_SOLVER_DEPLOYMENT win; default gpt-5.4-mini
+    (stronger than marking gpt-5-mini). Uses the chat API version unless
+    SOLVER_API_VERSION is set — solver goes through structured() chat completions.
+    """
+    deployment = settings.solver_deployment.strip() or "gpt-5.4-mini"
+    version = settings.solver_api_version.strip() or settings.azure_openai_api_version
+    return deployment, version
 
 
 def _extract_json_text(content: str) -> str:

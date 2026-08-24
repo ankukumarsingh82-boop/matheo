@@ -42,6 +42,17 @@ class QuestionSolution(BaseModel):
     """AI- or teacher-provided model solution for one question."""
 
     steps: list[SolutionStep] = Field(default_factory=list)
+    # Continuous textbook-style write-up (solver). Legacy rows may omit this
+    # and only have steps[]; the student UI joins steps in that case.
+    solution: Optional[str] = None
+    finalAnswer: Optional[str] = None
+    keyIdea: Optional[str] = None
+
+
+class SolverOutput(BaseModel):
+    """Structured LLM output for the homework solver (no numbered steps)."""
+
+    solution: str = ""
     finalAnswer: Optional[str] = None
     keyIdea: Optional[str] = None
 

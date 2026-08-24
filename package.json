@@ -42,6 +42,8 @@
     "db:seed-student-dev": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server run db:seed-student-dev",
     "db:seed-dev": "npm run db:seed && npm -w server run db:seed-teacher-demo && npm run db:seed-student-dev",
     "db:seed-local": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server run db:seed-local",
+    "db:seed:corrector-test": "npm run db:up && npm run sync:env && npm run prisma:ensure && npm -w server run db:seed:corrector-test",
+    "submit:corrector-test": "npm -w server run submit:corrector-test",
     "db:studio": "npm run sync:env && npm -w server exec -- prisma studio",
     "sync:env": "node scripts/sync-env.cjs",
     "postinstall": "node scripts/sync-env.cjs",

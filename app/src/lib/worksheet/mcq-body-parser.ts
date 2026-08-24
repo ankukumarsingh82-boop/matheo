@@ -289,7 +289,7 @@ export function isInternalChoiceBody(body: string): boolean {
 }
 
 const SUBQUESTION_START_RE =
-  /^(?:complete|which|what|how|why|when|where|suggest|write|explain|name|fill|on which)\b/i;
+  /^(?:complete|which|what|how|why|when|where|suggest|write|explain|name|fill|on which|make|find|calculate|compute|form|arrange|evaluate|identify|state|give|draw|construct)\b/i;
 
 /** Lettered (a)–(d) prompts that are themselves questions, not A–D choices. */
 export function optionTextLooksLikeSubquestion(text: string): boolean {

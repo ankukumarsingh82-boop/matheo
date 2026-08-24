@@ -14,6 +14,7 @@ from app.utils import (
     normalize_extraction,
     normalize_question_number,
     normalize_question_text,
+    prefer_final_non_rejected_answer,
     split_ocr_top_level_questions,
     validate_question_only_setup,
 )
@@ -282,3 +283,138 @@ def test_split_ocr_does_not_treat_one_unit_as_header():
     numbers = [n for n, _ in split_ocr_top_level_questions(ocr)]
     assert numbers == ["11"]
     assert "1 unit" in split_ocr_top_level_questions(ocr)[0][1]
+
+
+def test_prefer_final_non_rejected_answer_numeric_rewrite_from_work():
+    item = ExtractedStudentAnswer(
+        questionNumber="3",
+        questionLabel="Q3",
+        question=None,
+        studentWork="Ans 3 4,000 (crossed out)\nAns 3 5,000",
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "5,000"
+
+
+def test_prefer_final_non_rejected_answer_corrects_struck_llm_answer():
+    item = ExtractedStudentAnswer(
+        questionNumber="3",
+        questionLabel="Q3",
+        question=None,
+        studentWork="Ans 3 4,000 (crossed out)\nAns 3 5,000",
+        studentAnswer="4,000",
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "5,000"
+
+
+def test_prefer_final_non_rejected_answer_noop_without_markers():
+    # Ans 7 style column addition: no markers → nothing changes.
+    assert prefer_final_non_rejected_answer("164", "6\n+75\n135\n+29\n164") == "164"
+    assert prefer_final_non_rejected_answer(None, "6\n+75\n135\n+29\n164") is None
+    assert prefer_final_non_rejected_answer("2,000", None) == "2,000"
+
+
+def test_prefer_final_non_rejected_answer_keeps_clean_answer_alongside_marked_work():
+    # The answer value also appears on an unmarked line → keep it.
+    work = "Ans 3 4,000 (crossed out)\nAns 3 5,000"
+    assert prefer_final_non_rejected_answer("5,000", work) == "5,000"
+
+
+def test_prefer_final_non_rejected_answer_mcq_path_untouched():
+    # MCQ reselection still goes through extract_mcq_choice, not the new helper.
+    item = ExtractedStudentAnswer(
+        questionNumber="11",
+        questionLabel="Q11",
+        question=None,
+        studentWork="selected option B (crossed out), selected option C",
+        studentAnswer=None,
+        hasStudentWork=False,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "C"
+
+
+def test_prefer_final_non_rejected_answer_mixed_line_keeps_live_value():
+    item = ExtractedStudentAnswer(
+        questionNumber="1",
+        questionLabel="Q1",
+        question=None,
+        studentWork="Ans 1 [STRIKE]123[ENDSTRIKE] 242",
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "242"
+
+
+def test_prefer_final_non_rejected_answer_multiple_spans_keeps_last_live():
+    item = ExtractedStudentAnswer(
+        questionNumber="8",
+        questionLabel="Q8",
+        question=None,
+        studentWork="Ans 8 4,000\n[STRIKE]6,000[ENDSTRIKE] [STRIKE]4,000[ENDSTRIKE] 1,000",
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "1,000"
+
+
+def test_prefer_final_non_rejected_answer_fully_wrapped_line_plus_rewrite():
+    item = ExtractedStudentAnswer(
+        questionNumber="3",
+        questionLabel="Q3",
+        question=None,
+        studentWork="[STRIKE]Ans 3 4,000[ENDSTRIKE]\nAns 3 5,000",
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "5,000"
+
+
+def test_extract_mcq_choice_skips_strike_span_selection():
+    assert (
+        extract_mcq_choice("[STRIKE]SELECTED: B[ENDSTRIKE]\nSELECTED: C") == "C"
+    )
+
+
+def test_normalize_question_text_leaves_strike_spans_intact():
+    text = "[STRIKE]123[ENDSTRIKE] 242"
+    repaired, _ = normalize_question_text(text)
+    assert "[STRIKE]123[ENDSTRIKE]" in repaired
+    assert "242" in repaired
+    assert r"\frac" not in repaired
+
+
+def test_prefer_final_non_rejected_answer_slash_closer_alias():
+    item = ExtractedStudentAnswer(
+        questionNumber="1",
+        questionLabel="Q1",
+        question=None,
+        studentWork="ANS-1 [STRIKE]123[/STRIKE] 242",
+        studentAnswer=None,
+        hasStudentWork=True,
+        confidence=0.9,
+    )
+    result = normalize_extraction(item)
+    assert result.studentAnswer == "242"
+
+
+def test_normalize_question_text_canonicalizes_slash_closer_before_frac_repair():
+    text = "[STRIKE]123[/STRIKE] 242"
+    repaired, _ = normalize_question_text(text)
+    assert "[ENDSTRIKE]" in repaired
+    assert "[/STRIKE]" not in repaired
+    assert "242" in repaired
+    assert r"\frac" not in repaired

@@ -15,11 +15,30 @@ export type SolutionStep = {
 /** Model solution stored on WorksheetQuestion.solution and injected into marking. */
 export type QuestionSolution = {
   steps: SolutionStep[];
+  /** Continuous textbook-style write-up. Legacy rows may omit this. */
+  solution?: string | null;
   finalAnswer?: string | null;
   keyIdea?: string | null;
 };
 
 export type ModelSolution = QuestionSolution & { questionNumber: string };
+
+function joinSolutionSteps(steps: SolutionStep[]): string {
+  return steps
+    .map((step) => step.text.trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Body shown to students: continuous text, else joined legacy steps. */
+export function modelSolutionBody(
+  solution: Pick<QuestionSolution, 'steps' | 'solution'> | null | undefined,
+): string {
+  if (!solution) return '';
+  const continuous = solution.solution?.trim();
+  if (continuous) return continuous;
+  return joinSolutionSteps(solution.steps);
+}
 
 /**
  * Parse a WorksheetQuestion.solution Json column into a typed solution, or null.
@@ -31,6 +50,10 @@ export function parseQuestionSolution(value: unknown): QuestionSolution | null {
   const record = value as Record<string, unknown>;
   const finalAnswer = typeof record.finalAnswer === 'string' ? record.finalAnswer : null;
   const keyIdea = typeof record.keyIdea === 'string' ? record.keyIdea : null;
+  const continuous =
+    typeof record.solution === 'string' && record.solution.trim()
+      ? record.solution.trim()
+      : '';
 
   const steps: SolutionStep[] = [];
   if (Array.isArray(record.steps)) {
@@ -45,19 +68,24 @@ export function parseQuestionSolution(value: unknown): QuestionSolution | null {
   }
 
   if (!steps.length) {
-    const answerText = finalAnswer?.trim() || '';
-    const ideaText = keyIdea?.trim() || '';
-    if (answerText) {
-      steps.push({ id: 'answer', text: answerText });
-    } else if (ideaText) {
-      steps.push({ id: 'key-idea', text: ideaText });
+    if (continuous) {
+      steps.push({ id: 's1', text: continuous });
     } else {
-      return null;
+      const answerText = finalAnswer?.trim() || '';
+      const ideaText = keyIdea?.trim() || '';
+      if (answerText) {
+        steps.push({ id: 'answer', text: answerText });
+      } else if (ideaText) {
+        steps.push({ id: 'key-idea', text: ideaText });
+      } else {
+        return null;
+      }
     }
   }
 
   return {
     steps,
+    solution: continuous || joinSolutionSteps(steps),
     finalAnswer,
     keyIdea,
   };
@@ -65,9 +93,10 @@ export function parseQuestionSolution(value: unknown): QuestionSolution | null {
 
 /** Normalize a Corrector solve payload before persisting (same rules as parse). */
 export function normalizeModelSolution(
-  solved: Pick<ModelSolution, 'steps' | 'finalAnswer' | 'keyIdea'>,
+  solved: Pick<ModelSolution, 'steps' | 'finalAnswer' | 'keyIdea' | 'solution'>,
 ): QuestionSolution | null {
   return parseQuestionSolution({
+    solution: solved.solution ?? null,
     steps: solved.steps ?? [],
     finalAnswer: solved.finalAnswer ?? null,
     keyIdea: solved.keyIdea ?? null,
@@ -263,6 +292,49 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
   };
 }
 
+/**
+ * Stem + MCQ choices + case-study parts. Same string mark and solve send.
+ * Diagram captions stay separate (`collectReadyDiagramCaption`) so OCR never
+ * sees them; solve/mark fold them in afterwards.
+ */
+export function assembleQuestionText(
+  question: Pick<WorksheetQuestion, 'prompt' | 'options' | 'kind' | 'metadata' | 'solution'>,
+): string {
+  const metadata = (question.metadata ?? {}) as Record<string, unknown>;
+  const prompt = question.prompt.trim();
+  const caseStudyParts = parseCaseStudySubQuestions(
+    metadata.subQuestions ??
+      (question.solution && typeof question.solution === 'object'
+        ? (question.solution as Record<string, unknown>).subParts
+        : undefined),
+  );
+  let questionText =
+    caseStudyParts.length > 0
+      ? [
+          prompt,
+          ...caseStudyParts.map(
+            (part) =>
+              `${part.questionNumber ? `${part.questionNumber} ` : ''}${part.body}`.trim(),
+          ),
+        ]
+          .filter(Boolean)
+          .join('\n\n')
+      : prompt;
+  const mcqOptions = parseWorksheetQuestionOptions(
+    question.options,
+    question.prompt,
+    typeof metadata.questionType === 'string' ? metadata.questionType : null,
+    question.kind,
+  );
+  if (mcqOptions?.length) {
+    const optionsBlock = mcqOptions
+      .map((option) => `(${option.key}) ${option.text}`.trim())
+      .join('\n');
+    questionText = `${questionText}\n\n${optionsBlock}`.trim();
+  }
+  return stripTableWrappers(questionText);
+}
+
 export function buildGradingSetupFromWorksheetQuestions(
   questions: WorksheetQuestion[],
   marksByQuestionId: Map<string, number>,
@@ -278,38 +350,7 @@ export function buildGradingSetupFromWorksheetQuestions(
     const questionNumber = uniqueQuestionNumber(preferred, question.position, usedNumbers);
     usedNumbers.add(questionNumber);
     const metadata = (question.metadata ?? {}) as Record<string, unknown>;
-    const prompt = question.prompt.trim();
-    const caseStudyParts = parseCaseStudySubQuestions(
-      metadata.subQuestions ??
-        (question.solution && typeof question.solution === 'object'
-          ? (question.solution as Record<string, unknown>).subParts
-          : undefined),
-    );
-    let questionText =
-      caseStudyParts.length > 0
-        ? [
-            prompt,
-            ...caseStudyParts.map(
-              (part) =>
-                `${part.questionNumber ? `${part.questionNumber} ` : ''}${part.body}`.trim(),
-            ),
-          ]
-            .filter(Boolean)
-            .join('\n\n')
-        : prompt;
-    const mcqOptions = parseWorksheetQuestionOptions(
-      question.options,
-      question.prompt,
-      typeof metadata.questionType === 'string' ? metadata.questionType : null,
-      question.kind,
-    );
-    if (mcqOptions?.length) {
-      const optionsBlock = mcqOptions
-        .map((option) => `(${option.key}) ${option.text}`.trim())
-        .join('\n');
-      questionText = `${questionText}\n\n${optionsBlock}`.trim();
-    }
-    questionText = stripTableWrappers(questionText);
+    let questionText = assembleQuestionText(question);
     const referenceImageUrls = collectDiagramImageUrls(metadata);
     const orBranches = parseMetadataOrBranches(metadata.orBranches);
     setupQuestions.push({

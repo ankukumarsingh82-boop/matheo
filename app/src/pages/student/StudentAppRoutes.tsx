@@ -19,6 +19,7 @@ import { MockResultDetailScreen } from '../../components/main/MockResultDetailSc
 function StudentHomeEntry() {
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   if (me.isLoading) return <div className="student-class-page">Loading…</div>;
+  if (me.data?.adminConsoleAccess) return <Navigate to="/app/admin/review" replace />;
   if (me.data?.role === 'STUDENT') return <ClassHubPage />;
   return <HomeScreen />;
 }

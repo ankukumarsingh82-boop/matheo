@@ -329,6 +329,20 @@ describe('mcq-body-parser', () => {
     expect(stripMcqOptionsFromPrompt(body, [])).toContain('most books borrowed?');
   });
 
+  it('does not treat lettered Make/Find/Find-difference tasks as MCQ options (Q10 digits)', () => {
+    const body = [
+      'Use the digits 3, 5, 7, 9 only once.',
+      '(a) Make the largest number',
+      '(b) Make the smallest number',
+      '(c) Find the difference of the two numbers',
+    ].join('\n');
+    expect(parseMcqBody(body)).toBeNull();
+    expect(isMcqBody(body)).toBe(false);
+    expect(extractMcqOptionsByLabelBoundaries(body)).toEqual([]);
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('(a) Make the largest number');
+    expect(stripMcqOptionsFromPrompt(body, [])).toContain('(c) Find the difference of the two numbers');
+  });
+
   it('splits two-column qquad so B and C are not one option', () => {
     const body = [
       'The pair of equations has (A) unique solution \\qquad (B) infinitely many solutions',

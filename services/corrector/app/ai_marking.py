@@ -192,6 +192,11 @@ Using the method-aligned reference solution from Part A (alignedSolution):
 
 Other rules:
 - Award partial credit when the method is partially correct but incomplete or has calculation errors.
+- Lines marked "(crossed out)" (or cancelled/struck) with no span tags are work the student rejected: never treat them as
+  the final answer, and do not deduct marks for errors inside them when an unmarked replacement follows.
+  Content inside [STRIKE]...[ENDSTRIKE] is likewise rejected; text outside those spans on the same line is live work.
+  Never copy rejected ink into evidenceQuote for a credit-bearing step.
+  Rejected work may still count as evidence of method understanding in strengths.
 - If no student attempt is visible, set awardedMarks to 0.
 {internal_choice_rules}- For MCQs, check the selected option against the correct answer.
 - For case-study sub-parts, mark only what the student attempted for this specific question.

@@ -59,6 +59,7 @@ export type TeacherGradingReportItem = {
   improvementFocus?: string;
   modelSolution?: {
     steps: Array<{ id: string; text: string }>;
+    solution?: string | null;
     finalAnswer?: string | null;
     keyIdea?: string | null;
   } | null;
