@@ -16,7 +16,7 @@ export interface WorksheetQuestionMeta {
   extractionConfidence?: number;
   passage?: string;
   /** Internal choice ("OR"): two alternatives, student answers either for the same marks. */
-  orBranches?: Array<{ label: string; text: string }>;
+  orBranches?: Array<{ label: string; text: string; subParts?: string[] }>;
   validationIssues?: string[];
   needsDiagram?: boolean;
   diagramText?: string;

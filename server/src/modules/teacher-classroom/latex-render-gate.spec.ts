@@ -105,4 +105,36 @@ describe('gateQuestionLatex', () => {
     expect(gated.issues).toEqual([]);
     expect(gated.body).toContain('| Class | VI-A | VI-B |');
   });
+
+  it('unwraps English sentences trapped in math mode', () => {
+    const gated = gateQuestionLatex(
+      '\\(For two prime numbers x and y (x < y), HCF(x, y) = x and LCM(x, y) = y.\\)',
+    );
+    expect(gated.body).toContain('For two prime numbers');
+    expect(gated.body).not.toMatch(/^\\\(/);
+    expect(gated.body).toContain('HCF');
+    expect(gated.body).toContain('LCM');
+    expect(gated.issues).toContain('Unwrapped prose from math mode');
+  });
+
+  it('preserves the full Q38-like passage when unwrapping mixed prose and math', () => {
+    const passage =
+      '\\(Anurag purchased a farmhouse having a piece of land in the shape of a semicircle of diameter 70 m. An angle of 30° is marked at A. In part I, he planted saplings of Mango tree, in part II, he grew tomatoes and in part III, he grew oranges. Based on given information, answer the following questions.\\)';
+    const gated = gateQuestionLatex(passage);
+    expect(gated.body).toContain('Anurag purchased a farmhouse');
+    expect(gated.body).toContain('70 m');
+    expect(gated.body).toContain('30°');
+    expect(gated.body).toContain('In part I, he planted saplings');
+    expect(gated.body).toContain('Based on given information');
+  });
+
+  it('leaves genuine math spans wrapped', () => {
+    const fraction = gateQuestionLatex('\\(\\frac{AD}{BD} = \\frac{AE}{EC}\\)');
+    expect(fraction.body).toBe('\\(\\frac{AD}{BD} = \\frac{AE}{EC}\\)');
+    expect(fraction.issues).not.toContain('Unwrapped prose from math mode');
+
+    const trig = gateQuestionLatex('\\(\\sin^4\\theta + \\cos^4\\theta\\)');
+    expect(trig.body).toBe('\\(\\sin^4\\theta + \\cos^4\\theta\\)');
+    expect(trig.issues).not.toContain('Unwrapped prose from math mode');
+  });
 });

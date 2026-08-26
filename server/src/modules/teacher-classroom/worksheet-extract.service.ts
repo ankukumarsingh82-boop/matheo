@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
-import { filterExamHeaderQuestions } from '../assignment-grading/grading-setup.mapper';
+import { filterExamHeaderQuestions, isExamHeaderPrompt } from '../assignment-grading/grading-setup.mapper';
 import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues, isInternalChoiceBody, mcqBoundaryOptionsAreReliable } from './mcq-body-parser';
 import { normalizeCaseStudyLabel } from './case-study-parts.util';
 import { gateQuestionLatex } from './latex-render-gate';
@@ -51,6 +51,21 @@ type CaseStudySubQuestion = {
 };
 
 const ROMAN_MARKER_RE = /\(\s*(i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)/gi;
+const CASE_STUDY_DIRECTIVE_RE =
+  /Based on (the )?(above|given) information[^.]*[.:]/gi;
+
+/** Directive line for the case-study stem; never equal to the passage. */
+export function caseStudyDirectiveOrEmpty(
+  source: string | undefined,
+  passage: string,
+): string {
+  const haystack = source ?? '';
+  const matches = [...haystack.matchAll(CASE_STUDY_DIRECTIVE_RE)];
+  const last = matches.at(-1)?.[0]?.trim() ?? '';
+  const trimmedPassage = passage.trim();
+  if (last && last !== trimmedPassage) return last;
+  return '';
+}
 
 function findRomanMarkers(text: string): Array<{ roman: string; index: number }> {
   const found: Array<{ roman: string; index: number }> = [];
@@ -63,11 +78,42 @@ function findRomanMarkers(text: string): Array<{ roman: string; index: number }>
 }
 
 function serializeOrBranches(
-  branches: Array<{ label: string; text: string }>,
+  branches: Array<{ label: string; text: string; subParts?: string[] }>,
 ): string {
   return branches
-    .map((branch) => `(${branch.label}) ${branch.text}`.trim())
+    .map((branch, index) => {
+      const label = branch.label.replace(/^\(+/, '').replace(/\)+$/, '').trim() ||
+        (index === 0 ? 'a' : 'b');
+      const extras = (branch.subParts ?? []).filter((part) => {
+        const needle = part.replace(/\s+/g, ' ').trim().toLowerCase();
+        return needle && !branch.text.replace(/\s+/g, ' ').toLowerCase().includes(needle);
+      });
+      const text = extras.length ? `${branch.text.trim()}\n${extras.join('\n')}` : branch.text.trim();
+      const stripped = text.replace(
+        new RegExp(
+          `^\\s*\\(?\\(?${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)?\\)?[.):]?\\s*`,
+          'i',
+        ),
+        '',
+      );
+      return `(${label}) ${stripped}`.trim();
+    })
     .join('\nOR\n');
+}
+
+function normalizeExtractText(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+const FIG_DISPLAY_STRIP_RE = /\[\s*FIG[_ ]?[\w?]*\s*\]/gi;
+
+function stripFigDisplayTokens(text: string | undefined | null): string {
+  if (!text) return '';
+  return text
+    .replace(FIG_DISPLAY_STRIP_RE, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
 }
 
 function bodyForSubpart(item: ExtractedWorksheetQuestion): string {
@@ -116,8 +162,17 @@ export function normalizeUnsplitCaseStudies(
 ): ExtractedWorksheetQuestion[] {
   return questions.map((question) => {
     if ((question.subQuestions?.length ?? 0) >= 2) {
+      const existingPassage = (question.passage ?? '').trim();
+      const existingBody = (question.body ?? '').trim();
       return {
         ...question,
+        body:
+          existingPassage && existingBody === existingPassage
+            ? caseStudyDirectiveOrEmpty(
+                `${question.passage ?? ''}\n${question.body ?? ''}`,
+                existingPassage,
+              )
+            : question.body,
         questionType: 'case_study',
         originalQuestionNumber: parentQuestionNumberOf(question),
         questionNumber: parentQuestionNumberOf(question),
@@ -169,10 +224,14 @@ export function normalizeUnsplitCaseStudies(
     if (subQuestions.length < 2) return question;
 
     const parent = parentQuestionNumberOf(question);
+    const resolvedPassage = passage || question.passage || '';
     return {
       ...question,
-      body: passage || question.body,
-      passage: passage || question.passage,
+      body: caseStudyDirectiveOrEmpty(
+        `${preamble}\n${question.body ?? ''}`,
+        resolvedPassage,
+      ),
+      passage: resolvedPassage || undefined,
       questionType: 'case_study',
       originalQuestionNumber: parent,
       questionNumber: parent,
@@ -291,9 +350,13 @@ function buildMergedCaseStudy(
     .map((item) => item.extractionConfidence)
     .filter((value): value is number => typeof value === 'number');
 
+  const directiveSource = group
+    .map((item) => `${item.passage ?? ''}\n${item.body ?? ''}`)
+    .join('\n');
+
   return {
     id: group[0]!.id,
-    body: passage,
+    body: caseStudyDirectiveOrEmpty(directiveSource, passage),
     questionType: 'case_study',
     questionNumber: parent,
     originalQuestionNumber: parent,
@@ -428,10 +491,17 @@ export type CorrectorExtractedQuestion = {
   questionLabel?: string;
   question?: string;
   passage?: string | null;
-  orBranches?: Array<{ label?: string; text?: string }> | null;
+  orBranches?: Array<{ label?: string; text?: string; subParts?: string[] }> | null;
   confidence?: number;
   validationIssues?: string[];
   questionType?: string;
+  marks?: number | null;
+  options?: Array<{ key?: string; text?: string }> | null;
+  subQuestions?: Array<{
+    body?: string;
+    questionNumber?: string;
+    marks?: number | null;
+  }> | null;
   needsDiagram?: boolean;
   diagramText?: string | null;
   diagramSvg?: string | null;
@@ -656,6 +726,9 @@ export class WorksheetExtractService {
   mapCorrectorSetupToExtractedQuestions(
     setup: CorrectorQuestionSetupResult,
   ): ExtractedWorksheetQuestion[] {
+    if (setup.extractionPipeline === 'layout-v2') {
+      return this.mapTrustedLayoutV2Questions(setup);
+    }
     const mapped = setup.questions.map((item, index) => {
       const rawBody = (item.question ?? '').trim();
       const originalQuestionNumber =
@@ -663,8 +736,9 @@ export class WorksheetExtractService {
       const hasOrBranches =
         Array.isArray(item.orBranches) &&
         item.orBranches.filter((branch) => branch?.text?.trim()).length === 2;
-      const skipMcq =
+      const detectedInternalChoice =
         hasOrBranches || isInternalChoiceBody(rawBody);
+      const skipMcq = detectedInternalChoice;
       const assertionReason = skipMcq ? null : applyAssertionReasonOptions(rawBody);
       const parsedMcq = skipMcq ? null : assertionReason ?? parseMcqBody(rawBody);
       const candidateOptions = skipMcq
@@ -672,9 +746,11 @@ export class WorksheetExtractService {
         : parsedMcq?.options?.length && parsedMcq.options.length >= 2
           ? parsedMcq.options
           : extractMcqOptionsByLabelBoundaries(rawBody);
-      const options = mcqBoundaryOptionsAreReliable(candidateOptions, rawBody)
-        ? candidateOptions
-        : undefined;
+      const options = detectedInternalChoice
+        ? undefined
+        : mcqBoundaryOptionsAreReliable(candidateOptions, rawBody)
+          ? candidateOptions
+          : undefined;
       const questionType = options
         ? 'mcq'
         : hasOrBranches
@@ -693,8 +769,13 @@ export class WorksheetExtractService {
 
       // Never persist LaTeX the teacher UI cannot render; repair, else flag it.
       const gated = gateQuestionLatex(numberedBody, options);
-      const body = gated.body;
-      const gatedOptions = gated.options?.length ? gated.options : undefined;
+      const body = stripFigDisplayTokens(gated.body);
+      const gatedOptions = gated.options?.length
+        ? gated.options.map((option) => ({
+            ...option,
+            text: stripFigDisplayTokens(option.text),
+          }))
+        : undefined;
       if (gated.issues.length) {
         this.logger.warn(
           `Question ${originalQuestionNumber} has unrenderable LaTeX: ${gated.issues.join('; ')}`,
@@ -705,7 +786,7 @@ export class WorksheetExtractService {
         ? item.orBranches
             .map((branch, branchIndex) => ({
               label: branch.label?.trim() || (branchIndex === 0 ? 'A' : 'B'),
-              text: branch.text?.trim() ?? '',
+              text: stripFigDisplayTokens(branch.text?.trim() ?? ''),
             }))
             .filter((branch) => Boolean(branch.text))
         : [];
@@ -717,7 +798,7 @@ export class WorksheetExtractService {
         options: gatedOptions,
         questionNumber: item.questionNumber ?? originalQuestionNumber,
         originalQuestionNumber,
-        passage: item.passage?.trim() || undefined,
+        passage: stripFigDisplayTokens(item.passage?.trim()) || undefined,
         orBranches: orBranches.length === 2 ? orBranches : undefined,
         extractionConfidence:
           typeof item.confidence === 'number'
@@ -833,6 +914,209 @@ export class WorksheetExtractService {
       ? error.message
       : '';
     return detail ? `${CORRECTOR_OFFLINE_MESSAGE} (${detail})` : CORRECTOR_OFFLINE_MESSAGE;
+  }
+
+  private mapTrustedLayoutV2Questions(
+    setup: CorrectorQuestionSetupResult,
+  ): ExtractedWorksheetQuestion[] {
+    const mapped = setup.questions.map((item, index) => {
+      const rawBody = (item.question ?? '').trim();
+      const originalQuestionNumber =
+        item.originalQuestionNumber ?? item.questionNumber ?? String(index + 1);
+      const orBranches = Array.isArray(item.orBranches)
+        ? item.orBranches
+            .map((branch, branchIndex) => ({
+              label: branch.label?.trim() || (branchIndex === 0 ? 'A' : 'B'),
+              text: stripFigDisplayTokens(branch.text?.trim() ?? ''),
+              subParts: Array.isArray(branch.subParts)
+                ? branch.subParts.map((part) => part.trim()).filter(Boolean)
+                : undefined,
+            }))
+            .filter((branch) => Boolean(branch.text))
+        : [];
+      const hasOrBranches = orBranches.length === 2;
+      const incomingOptions =
+        !hasOrBranches && Array.isArray(item.options)
+          ? item.options
+              .map((option) => ({
+                key: (option.key ?? '').trim(),
+                text: stripFigDisplayTokens(option.text?.trim() ?? ''),
+              }))
+              .filter((option) => Boolean(option.key) && Boolean(option.text))
+          : [];
+      const options = incomingOptions.length >= 2 ? incomingOptions : undefined;
+      const numberedBody = stripLeadingQuestionNumber(rawBody, originalQuestionNumber);
+      const gated = gateQuestionLatex(numberedBody, options);
+      const body = stripFigDisplayTokens(gated.body);
+      const gatedOptions = gated.options?.length
+        ? gated.options.map((option) => ({
+            ...option,
+            text: stripFigDisplayTokens(option.text),
+          }))
+        : undefined;
+      if (gated.issues.length) {
+        this.logger.warn(
+          `Question ${originalQuestionNumber} has unrenderable LaTeX: ${gated.issues.join('; ')}`,
+        );
+      }
+      const questionType = gatedOptions
+        ? 'mcq'
+        : hasOrBranches
+          ? item.questionType && item.questionType !== 'mcq'
+            ? item.questionType
+            : rawBody.length > 280
+              ? 'long_answer'
+              : 'short_answer'
+          : (item.questionType ?? this.inferQuestionType(rawBody));
+      const subQuestions = Array.isArray(item.subQuestions)
+        ? item.subQuestions
+            .map((part) => ({
+              body: stripFigDisplayTokens(part.body?.trim() ?? ''),
+              questionNumber: part.questionNumber?.trim() || undefined,
+              marks: typeof part.marks === 'number' ? part.marks : null,
+            }))
+            .filter((part) => Boolean(part.body))
+        : undefined;
+      const effectiveBody =
+        body ||
+        (hasOrBranches ? serializeOrBranches(orBranches) : '') ||
+        (subQuestions?.length
+          ? subQuestions
+              .map((part) =>
+                part.questionNumber ? `(${part.questionNumber}) ${part.body}` : part.body,
+              )
+              .join('\n')
+          : '');
+      let finalBody = effectiveBody;
+      let finalSubQuestions = subQuestions?.length ? subQuestions : undefined;
+      let outputOrBranches = hasOrBranches
+        ? orBranches.map((branch) => ({
+            label: branch.label,
+            text: branch.text,
+            subParts: branch.subParts?.length ? branch.subParts : undefined,
+          }))
+        : undefined;
+      let passage = stripFigDisplayTokens(item.passage?.trim()) || undefined;
+
+      if (finalSubQuestions && questionType !== 'case_study') {
+        const bodyNorm = normalizeExtractText(finalBody);
+        const missing = finalSubQuestions.filter(
+          (part) => part.body && !bodyNorm.includes(normalizeExtractText(part.body)),
+        );
+        if (missing.length) {
+          const extraLines = missing.map((part) =>
+            part.questionNumber ? `(${part.questionNumber}) ${part.body}` : part.body,
+          );
+          finalBody = [finalBody, ...extraLines].filter(Boolean).join('\n');
+          if (outputOrBranches?.length === 2) {
+            const last = outputOrBranches[1];
+            const lastNorm = normalizeExtractText(last.text);
+            const leftover = extraLines.filter(
+              (line) => !lastNorm.includes(normalizeExtractText(line)),
+            );
+            if (leftover.length) {
+              outputOrBranches = [
+                outputOrBranches[0],
+                { ...last, text: [last.text, ...leftover].filter(Boolean).join('\n') },
+              ];
+            }
+          }
+        }
+        finalSubQuestions = undefined;
+      }
+
+      if (questionType === 'case_study' && hasOrBranches && finalSubQuestions?.length) {
+        const romanLabels = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+        const nextRoman =
+          romanLabels[finalSubQuestions.length] ?? String(finalSubQuestions.length + 1);
+        finalSubQuestions = [
+          ...finalSubQuestions,
+          {
+            body: serializeOrBranches(orBranches),
+            questionNumber: `(${nextRoman})`,
+            marks: null,
+          },
+        ];
+        outputOrBranches = undefined;
+      }
+
+      if (
+        questionType === 'case_study' &&
+        finalBody &&
+        passage &&
+        !normalizeExtractText(passage).includes(normalizeExtractText(finalBody)) &&
+        !/answer the following|based on/i.test(finalBody)
+      ) {
+        passage = `${finalBody}\n\n${passage}`;
+        finalBody = '';
+      }
+
+      return {
+        id: randomUUID(),
+        body: finalBody,
+        questionType,
+        options: hasOrBranches ? undefined : gatedOptions,
+        marks: typeof item.marks === 'number' ? item.marks : undefined,
+        questionNumber: item.questionNumber ?? originalQuestionNumber,
+        originalQuestionNumber,
+        passage,
+        subQuestions: finalSubQuestions,
+        orBranches: outputOrBranches,
+        extractionConfidence:
+          typeof item.confidence === 'number'
+            ? Math.min(1, Math.max(0, item.confidence))
+            : undefined,
+        validationIssues: mergeValidationIssues(item.validationIssues, gated.issues),
+        needsDiagram: false,
+        diagramText: undefined,
+        diagramSvg: item.diagramSvg?.trim() || undefined,
+        diagramImageUrls: Array.isArray(item.diagramImageUrls)
+          ? item.diagramImageUrls.map((url) => url.trim()).filter(Boolean)
+          : undefined,
+        diagramVerifyStatus: item.diagramVerifyStatus ?? undefined,
+        referenceImages: Array.isArray(item.referenceImages)
+          ? item.referenceImages
+              .map((image) => ({
+                mimeType: image.mimeType?.trim() || 'image/png',
+                dataBase64: image.dataBase64?.trim() || '',
+                label: image.label?.trim() || null,
+              }))
+              .filter((image) => Boolean(image.dataBase64))
+          : undefined,
+        diagrams: Array.isArray(item.diagrams)
+          ? item.diagrams
+              .map((diagram) => ({
+                label: diagram.label?.trim() || null,
+                diagramText: (diagram.diagramText ?? '').trim(),
+                diagramSvg: diagram.diagramSvg?.trim() || null,
+                diagramImageUrl: diagram.diagramImageUrl?.trim() || null,
+                diagramVerifyStatus: diagram.diagramVerifyStatus ?? 'skipped',
+                assetId: diagram.assetId?.trim() || null,
+                lowConfidence: Boolean(diagram.lowConfidence),
+                imageBase64: diagram.imageBase64?.trim() || null,
+                mimeType: diagram.mimeType?.trim() || null,
+              }))
+              .filter(
+                (diagram) =>
+                  Boolean(diagram.diagramImageUrl) ||
+                  Boolean(diagram.imageBase64) ||
+                  Boolean(diagram.diagramText),
+              )
+          : undefined,
+      };
+    });
+    const gradable = mapped.filter(
+      (question) =>
+        Boolean(question.orBranches?.length) ||
+        Boolean(question.subQuestions?.length) ||
+        Boolean(question.options?.length) ||
+        Boolean(question.passage) ||
+        !isExamHeaderPrompt(question.body),
+    );
+    return capByParentQuestionNumber(
+      gradable.length ? gradable : mapped,
+      MAX_QUESTION_PARENTS,
+    );
   }
 
   private inferQuestionType(body: string): string {

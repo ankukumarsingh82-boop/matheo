@@ -79,7 +79,9 @@ function resolveCorrectOption(answer: string | null, options?: WorksheetQuestion
   return match?.key;
 }
 
-function parseOrBranches(raw: unknown): Array<{ label: string; text: string }> | undefined {
+function parseOrBranches(
+  raw: unknown,
+): Array<{ label: string; text: string; subParts?: string[] }> | undefined {
   if (!Array.isArray(raw)) return undefined;
   const branches = raw
     .map((entry, index) => {
@@ -91,9 +93,15 @@ function parseOrBranches(raw: unknown): Array<{ label: string; text: string }> |
           : index === 0
             ? 'A'
             : 'B';
-      return text ? { label, text } : null;
+      const subParts = Array.isArray(branch.subParts)
+        ? branch.subParts.map((part) => String(part).trim()).filter(Boolean)
+        : undefined;
+      return text ? { label, text, ...(subParts?.length ? { subParts } : {}) } : null;
     })
-    .filter((branch): branch is { label: string; text: string } => branch != null);
+    .filter(
+      (branch): branch is { label: string; text: string; subParts?: string[] } =>
+        branch != null,
+    );
   return branches.length === 2 ? branches : undefined;
 }
 
@@ -171,9 +179,18 @@ function questionToSnapshot(
         : subPartsFromMeta
       : [];
 
-  // Case study: keep the stem as the question body (CBSE style); avoid empty "23. [5]" row.
-  if (resolvedQuestionType === 'case_study' && subParts.length > 0 && !body.trim()) {
-    body = typeof meta.passage === 'string' ? meta.passage : question.prompt;
+  // Case study: keep an empty stem when the passage is already shown above
+  // the card, so the prompt is not duplicated.
+  if (
+    resolvedQuestionType === 'case_study' &&
+    subParts.length > 0 &&
+    !body.trim()
+  ) {
+    const passageText =
+      typeof meta.passage === 'string' ? meta.passage.trim() : '';
+    if (!passageText) {
+      body = question.prompt;
+    }
   }
 
   return {

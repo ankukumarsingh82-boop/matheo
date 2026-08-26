@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
+import OrChoiceBlock from '../../worksheet/OrChoiceBlock';
 import AiEditModal, { formatAiEditError } from './AiEditModal';
 import {
   applyAssertionReasonOptions,
@@ -454,20 +455,11 @@ export default function WorksheetQuestionCard({
                 value={content.body}
                 onChange={(event) => onChange({ body: event.target.value })}
               />
-            ) : content.body ? (
+            ) : orBranches ||
+              (content.body && content.body.trim() !== passage) ? (
               <div className="ws-question-card__prompt">
                 {orBranches ? (
-                  <span className="ws-or-choice">
-                    <span className="ws-or-choice__branch">
-                      <MathText text={orBranches[0].text} />
-                    </span>
-                    <span aria-label="or" className="ws-or-choice__divider">
-                      <span>OR</span>
-                    </span>
-                    <span className="ws-or-choice__branch">
-                      <MathText text={orBranches[1].text} />
-                    </span>
-                  </span>
+                  <OrChoiceBlock body={displayBody} orBranches={orBranches} />
                 ) : (
                   <MathText text={displayBody} />
                 )}

@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import os
 import re
 from collections.abc import AsyncIterator, Sequence
 
-from app.azure_layout import analyze_layout, layout_configured
-from app.layout_pipeline import bind_figures_to_questions, linearize_layout_document
+from app.azure_layout import LayoutDocumentResult, LayoutPageResult, analyze_layout, layout_configured
+from app.layout_pipeline import (
+    bind_figures_to_questions,
+    linearize_layout_document,
+    strip_fig_tokens_for_display,
+)
 from app.ocr import MAX_FILES, ocr_files
 from app.pdf_utils import split_pdf_into_pages
 from app.question_extractor import extract_questions
@@ -25,6 +31,74 @@ from app.stream_utils import heartbeat_while
 logger = logging.getLogger(__name__)
 
 FIG_PLACEHOLDER_RE = re.compile(r"\[FIG\]", re.IGNORECASE)
+
+# How many pages to send to Azure Document Intelligence at once.
+LAYOUT_CONCURRENCY = max(1, int(os.getenv("LAYOUT_CONCURRENCY", "3")))
+
+
+async def run_layout_pages(page_files: Sequence[UploadFileMeta]) -> LayoutDocumentResult:
+    """Analyze every page with DI concurrently, keeping page order stable."""
+    semaphore = asyncio.Semaphore(LAYOUT_CONCURRENCY)
+
+    async def _one(page: UploadFileMeta) -> LayoutDocumentResult:
+        async with semaphore:
+            return await analyze_layout(
+                page.data,
+                content_type=page.content_type,
+                filename=page.filename,
+            )
+
+    # gather() preserves input order: results[i] is page i+1.
+    results = await asyncio.gather(*(_one(page) for page in page_files))
+
+    merged_content_parts: list[str] = []
+    all_figures = []
+    all_tables = []
+    merged_pages: list[LayoutPageResult] = []
+    for page_index, result in enumerate(results, start=1):
+        if result.content:
+            merged_content_parts.append(result.content)
+        for fig in result.figures:
+            # Per-page PDFs always report DI pageNumber=1 — remap to real order.
+            fig.page = page_index
+            all_figures.append(fig)
+        for table in result.tables:
+            table.page = page_index
+            all_tables.append(table)
+        if result.pages:
+            page = result.pages[0]
+            page.page = page_index
+            merged_pages.append(page)
+        else:
+            merged_pages.append(
+                LayoutPageResult(
+                    page=page_index,
+                    width=0,
+                    height=0,
+                    text=result.content or "",
+                    figures=[fig for fig in result.figures],
+                    tables=[table for table in result.tables],
+                )
+            )
+    for index, fig in enumerate(all_figures, start=1):
+        fig.id = str(index)
+    return LayoutDocumentResult(
+        pages=merged_pages,
+        content="\n\n".join(merged_content_parts),
+        figures=all_figures,
+        tables=all_tables,
+    )
+
+
+def _strip_fig_tokens_from_questions(questions) -> None:
+    """Drop machine [FIG_n] tokens from student-facing fields after binding."""
+    for question in questions:
+        question.question = strip_fig_tokens_for_display(question.question)
+        if question.passage:
+            question.passage = strip_fig_tokens_for_display(question.passage)
+        if question.orBranches:
+            for branch in question.orBranches:
+                branch.text = strip_fig_tokens_for_display(branch.text)
 
 
 def _emit(event) -> str:
@@ -86,6 +160,20 @@ def _merge_layout_and_ocr(
 async def run_extract_questions_stream(
     question_paper_files: Sequence[UploadFileMeta],
 ) -> AsyncIterator[str]:
+    pipeline = (os.getenv("EXTRACT_PIPELINE") or "layout-v1").strip().lower()
+    if pipeline == "layout-v2":
+        from app.extract_v2 import run_extract_questions_stream_v2
+
+        async for line in run_extract_questions_stream_v2(question_paper_files):
+            yield line
+        return
+    async for line in run_extract_questions_stream_v1(question_paper_files):
+        yield line
+
+
+async def run_extract_questions_stream_v1(
+    question_paper_files: Sequence[UploadFileMeta],
+) -> AsyncIterator[str]:
     try:
         if not layout_configured():
             raise RuntimeError(
@@ -116,38 +204,10 @@ async def run_extract_questions_stream(
             )
         )
 
-        from app.azure_layout import LayoutDocumentResult, LayoutFigure, LayoutTable
-
-        merged_content_parts: list[str] = []
-        all_figures: list[LayoutFigure] = []
-        all_tables: list[LayoutTable] = []
-
-        async def _run_layout() -> LayoutDocumentResult:
-            nonlocal merged_content_parts, all_figures, all_tables
-            for page_index, page in enumerate(page_files, start=1):
-                result = await analyze_layout(
-                    page.data,
-                    content_type=page.content_type,
-                    filename=page.filename,
-                )
-                if result.content:
-                    merged_content_parts.append(result.content)
-                for fig in result.figures:
-                    # Per-page PDFs always report DI pageNumber=1 — remap to real order.
-                    fig.page = page_index
-                    all_figures.append(fig)
-                for table in result.tables:
-                    table.page = page_index
-                    all_tables.append(table)
-            for index, fig in enumerate(all_figures, start=1):
-                fig.id = str(index)
-            return LayoutDocumentResult(
-                pages=[],
-                content="\n\n".join(merged_content_parts),
-                figures=all_figures,
-                tables=all_tables,
-            )
-        async for item in heartbeat_while(_run_layout(), message="Detecting layout…"):
+        async for item in heartbeat_while(
+            run_layout_pages(page_files),
+            message="Detecting layout…",
+        ):
             if isinstance(item, str):
                 yield item
             else:
@@ -223,6 +283,7 @@ async def run_extract_questions_stream(
             questions_result.items,
             linearized,
         )
+        _strip_fig_tokens_from_questions(bound_questions)
 
         result = QuestionSetupResult(
             questions=bound_questions,
@@ -233,4 +294,5 @@ async def run_extract_questions_stream(
         yield _emit(QuestionSetupResultEvent(data=result))
     except Exception as exc:
         logger.exception("extract pipeline failed")
-        yield _emit(ErrorEvent(message=str(exc)))
+        message = str(exc).strip() or type(exc).__name__
+        yield _emit(ErrorEvent(message=message))

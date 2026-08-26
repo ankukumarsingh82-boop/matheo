@@ -1,0 +1,586 @@
+"""layout-v2 extract: segment → transcribe → geometric figure bind."""
+
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import os
+import time
+from collections.abc import AsyncIterator, Callable, Sequence
+from pathlib import Path
+
+from app.azure_layout import LayoutDocumentResult, layout_configured
+from app.figure_binding_v2 import bind_figures, recrop_bound_figure
+from app.figure_recovery import render_pdf_page_png
+from app.layout_pipeline import _attach_figure, _figure_to_asset, strip_fig_tokens_for_display
+from app.marks_column import cross_check_marks, extract_marks, learn_marks_band
+from app.ocr import MAX_FILES
+from app.or_choice import detect_or_branches
+from app.pdf_utils import split_pdf_into_pages
+from app.question_setup_pipeline import (
+    _emit,
+    run_extract_questions_stream_v1,
+    run_layout_pages,
+)
+from app.question_transcribe import (
+    QuestionTranscription,
+    crop_box_px,
+    crop_page_region_png,
+    transcribe_one,
+    transcribe_segments,
+    transcription_has_content,
+)
+from app.schemas import (
+    ErrorEvent,
+    ExtractedOption,
+    ExtractedQuestion,
+    ExtractedSubQuestion,
+    OcrAggregate,
+    OrBranch,
+    QuestionSetupResult,
+    QuestionSetupResultEvent,
+    StageEvent,
+    UploadFileMeta,
+)
+from app.segmenter import Segment, segment_document
+from app.stream_utils import heartbeat_while
+
+logger = logging.getLogger(__name__)
+
+
+def should_fallback_to_v1(segments: list[Segment]) -> bool:
+    if not segments:
+        return True
+    max_printed = max(segment.number for segment in segments)
+    if max_printed <= 0:
+        return True
+    return len(segments) < 0.6 * max_printed
+
+
+def transcription_to_question(
+    segment: Segment,
+    transcription: QuestionTranscription,
+    *,
+    marks: int | None,
+    extra_issues: list[str],
+) -> ExtractedQuestion:
+    issues = list(transcription.validationIssues) + list(extra_issues)
+    if segment.flagged:
+        issues.append("Recovered missing question number from a gap in printed anchors")
+    stem = strip_fig_tokens_for_display(transcription.stem or "")
+    if transcription.tablesMarkdown:
+        tables = "\n".join(
+            f"\n[TABLE]\n{block.strip()}\n[/TABLE]"
+            for block in transcription.tablesMarkdown
+            if block and block.strip()
+        )
+        if tables:
+            stem = f"{stem}\n{tables}".strip()
+    passage = (
+        strip_fig_tokens_for_display(transcription.passage)
+        if transcription.passage
+        else None
+    )
+    or_branches = None
+    if transcription.orBranches and len(transcription.orBranches) == 2:
+        or_branches = [
+            OrBranch(
+                label=branch.label or ("A" if index == 0 else "B"),
+                text=strip_fig_tokens_for_display(branch.text),
+                subParts=list(branch.subParts or []),
+            )
+            for index, branch in enumerate(transcription.orBranches)
+        ]
+    else:
+        detected = detect_or_branches(stem)
+        if detected and len(detected) == 2:
+            or_branches = detected
+
+    options = None
+    if transcription.options:
+        options = [
+            ExtractedOption(key=option.key, text=strip_fig_tokens_for_display(option.text))
+            for option in transcription.options
+            if option.text.strip()
+        ] or None
+
+    sub_questions = None
+    if transcription.subParts:
+        sub_questions = [
+            ExtractedSubQuestion(
+                body=strip_fig_tokens_for_display(part.text),
+                questionNumber=part.label,
+                marks=part.marks,
+            )
+            for part in transcription.subParts
+            if part.text.strip()
+        ] or None
+
+    question_type = transcription.questionType
+    if or_branches and question_type == "mcq":
+        question_type = "short_answer"
+
+    if not stem.strip():
+        if or_branches:
+            stem = "\nOR\n".join(
+                f"({branch.label}) {branch.text}".strip() for branch in or_branches
+            )
+        elif sub_questions:
+            stem = "\n".join(
+                f"({part.questionNumber}) {part.body}".strip()
+                if part.questionNumber
+                else part.body
+                for part in sub_questions
+            )
+
+    return ExtractedQuestion(
+        questionNumber=str(segment.number),
+        originalQuestionNumber=str(segment.number),
+        questionLabel=f"Q{segment.number}",
+        question=stem,
+        passage=passage,
+        confidence=transcription.confidence,
+        validationIssues=issues,
+        orBranches=or_branches,
+        hasInternalChoice=bool(or_branches),
+        questionType=question_type,
+        marks=marks,
+        options=options,
+        subQuestions=sub_questions,
+    )
+
+
+def _apply_printed_number_reconciliation(
+    segments: list[Segment],
+    transcriptions: list[QuestionTranscription],
+    questions: list[ExtractedQuestion],
+) -> None:
+    """Relabel only when printedNumber fills an unclaimed hole; otherwise flag."""
+    segment_numbers = {segment.number for segment in segments}
+    for index, segment in enumerate(segments):
+        if index >= len(transcriptions) or index >= len(questions):
+            break
+        printed = transcriptions[index].printedNumber
+        if printed is None or printed == segment.number:
+            continue
+        claimed_by_other_segment = any(
+            other.number == printed for j, other in enumerate(segments) if j != index
+        )
+        claimed_by_other_print = any(
+            j != index and transcriptions[j].printedNumber == printed
+            for j in range(len(transcriptions))
+        )
+        if printed not in segment_numbers and not claimed_by_other_segment and not claimed_by_other_print:
+            questions[index].originalQuestionNumber = str(printed)
+            questions[index].questionLabel = f"Q{printed}"
+            continue
+        owner_agrees = any(
+            j != index
+            and segments[j].number == printed
+            and transcriptions[j].printedNumber in (None, printed)
+            for j in range(len(segments))
+        )
+        if owner_agrees:
+            questions[index].question = (
+                f"Question {segment.number} could not be extracted from the paper — "
+                "please add it manually."
+            )
+            questions[index].passage = None
+            questions[index].options = None
+            questions[index].orBranches = None
+            questions[index].subQuestions = None
+            questions[index].hasInternalChoice = False
+            questions[index].confidence = 0.1
+            questions[index].validationIssues.append(
+                f"Duplicate content detected: this crop actually shows question {printed}. "
+                "Original content removed — add the real question manually."
+            )
+            continue
+        questions[index].validationIssues.append(
+            f"Transcription reports printed number {printed} but segment "
+            f"anchor says {segment.number} — verify numbering"
+        )
+
+
+def assemble_questions_v2(
+    segments: list[Segment],
+    transcriptions: list[QuestionTranscription],
+    *,
+    marks_by_number: dict[int, int | None] | None = None,
+    issues_by_number: dict[int, list[str]] | None = None,
+) -> list[ExtractedQuestion]:
+    marks_by_number = marks_by_number or {}
+    issues_by_number = issues_by_number or {}
+    questions: list[ExtractedQuestion] = []
+    for index, segment in enumerate(segments):
+        transcription = (
+            transcriptions[index]
+            if index < len(transcriptions)
+            else QuestionTranscription(
+                stem="",
+                confidence=0.0,
+                validationIssues=["transcription failed"],
+            )
+        )
+        questions.append(
+            transcription_to_question(
+                segment,
+                transcription,
+                marks=marks_by_number.get(segment.number),
+                extra_issues=issues_by_number.get(segment.number, []),
+            )
+        )
+    _apply_printed_number_reconciliation(segments, transcriptions, questions)
+    for index, item in enumerate(questions, start=1):
+        item.questionNumber = str(index)
+        item.questionLabel = f"Q{index}"
+    return questions
+
+
+def missing_neighbour_number(
+    segment: Segment,
+    claimed: set[int],
+) -> int | None:
+    preferred = segment.number + 1
+    if preferred not in claimed:
+        return preferred
+    return None
+
+
+def copy_segment_as(segment: Segment, number: int, *, flagged: bool = True) -> Segment:
+    return Segment(
+        number=number,
+        page_start=segment.page_start,
+        page_end=segment.page_end,
+        y_start=segment.y_start,
+        y_end=segment.y_end,
+        content_start=segment.content_start,
+        content_end=segment.content_end,
+        lines=list(segment.lines),
+        flagged=flagged,
+        page_height=segment.page_height,
+        page_width=segment.page_width,
+    )
+
+
+async def recover_swallowed_questions(
+    jobs: list[tuple[Segment, list[dict[str, str]]]],
+    segments: list[Segment],
+    transcriptions: list[QuestionTranscription],
+    *,
+    transcribe_one_fn: Callable = transcribe_one,
+) -> tuple[list[Segment], list[QuestionTranscription]]:
+    """Re-transcribe a crop that contains two question starts, at most once per segment."""
+    claimed = {segment.number for segment in segments}
+    claimed.update(
+        transcription.printedNumber
+        for transcription in transcriptions
+        if transcription.printedNumber
+    )
+    max_segment_number = max((segment.number for segment in segments), default=0)
+    extra_segments: list[Segment] = []
+    extra_transcriptions: list[QuestionTranscription] = []
+    for index, segment in enumerate(segments):
+        if index >= len(transcriptions):
+            break
+        transcription = transcriptions[index]
+        if not transcription.containsOtherQuestionStart:
+            continue
+        missing = missing_neighbour_number(segment, claimed)
+        if missing is None:
+            continue
+        if missing > max_segment_number:
+            continue
+        images = jobs[index][1] if index < len(jobs) else []
+        if not images:
+            continue
+        retry = await transcribe_one_fn(images, expected_number=missing)
+        if not transcription_has_content(retry):
+            continue
+        if retry.printedNumber != missing:
+            logger.info(
+                "recovery for %s discarded: crop shows printed number %s",
+                missing,
+                retry.printedNumber,
+            )
+            continue
+        extra = copy_segment_as(segment, missing, flagged=True)
+        retry.validationIssues.append(
+            "Recovered from a crop that contained two questions — verify"
+        )
+        extra_transcriptions.append(retry)
+        extra_segments.append(extra)
+        claimed.add(missing)
+        if retry.printedNumber:
+            claimed.add(retry.printedNumber)
+
+    if not extra_segments:
+        return segments, transcriptions
+
+    merged = list(zip(segments, transcriptions)) + list(
+        zip(extra_segments, extra_transcriptions)
+    )
+    merged.sort(key=lambda pair: pair[0].number)
+    return [pair[0] for pair in merged], [pair[1] for pair in merged]
+
+
+def _dump_debug_artifacts(
+    segments: list[Segment],
+    transcriptions: list[QuestionTranscription],
+    questions: list[ExtractedQuestion],
+    marks_by_number: dict[int, int | None],
+    layout_doc: LayoutDocumentResult | None = None,
+) -> None:
+    debug_dir = (os.getenv("EXTRACT_V2_DEBUG_DIR") or "").strip()
+    if not debug_dir:
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return
+        debug_dir = str(Path(__file__).resolve().parent.parent / "artifacts" / "extract-debug")
+    try:
+        out = Path(debug_dir) / time.strftime("%Y%m%d-%H%M%S")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "segments.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "number": segment.number,
+                        "page_start": segment.page_start,
+                        "page_end": segment.page_end,
+                        "y_start": segment.y_start,
+                        "y_end": segment.y_end,
+                        "flagged": segment.flagged,
+                        "line_count": len(segment.lines),
+                        "preview": " ".join(
+                            str(line.get("content") or "")
+                            for line in segment.lines[:8]
+                        )[:500],
+                    }
+                    for segment in segments
+                ],
+                indent=2,
+                default=str,
+            )
+        )
+        (out / "transcriptions.json").write_text(
+            json.dumps(
+                [item.model_dump() for item in transcriptions],
+                indent=2,
+                default=str,
+            )
+        )
+        (out / "questions.json").write_text(
+            json.dumps(
+                [
+                    item.model_dump(exclude={"referenceImages", "diagrams"})
+                    for item in questions
+                ],
+                indent=2,
+                default=str,
+            )
+        )
+        (out / "marks.json").write_text(
+            json.dumps({str(key): value for key, value in marks_by_number.items()}, indent=2)
+        )
+        if layout_doc is not None:
+            (out / "di_pages.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "page": page.page,
+                            "width": page.width,
+                            "height": page.height,
+                            "unit": page.unit,
+                            "lines": page.lines,
+                            "words": page.words,
+                        }
+                        for page in layout_doc.pages
+                    ],
+                    indent=2,
+                    default=str,
+                )
+            )
+    except Exception:
+        logger.exception("debug artifact dump failed")
+
+
+def _raster_page(
+    page_files: Sequence[UploadFileMeta], page_number: int
+) -> tuple[bytes, int, int] | None:
+    if page_number < 1 or page_number > len(page_files):
+        return None
+    try:
+        return render_pdf_page_png(page_files[page_number - 1].data, dpi=150)
+    except Exception as exc:
+        logger.warning("Could not rasterize page %s: %s", page_number, exc)
+        return None
+
+
+def build_transcribe_jobs(
+    segments: list[Segment],
+    page_files: Sequence[UploadFileMeta],
+    marks_band: tuple[float, float] | None,
+    *,
+    raster_fn=_raster_page,
+) -> tuple[list[tuple[Segment, list[dict[str, str]]]], dict[int, tuple[bytes, int, int]]]:
+    jobs: list[tuple[Segment, list[dict[str, str]]]] = []
+    page_pngs: dict[int, tuple[bytes, int, int]] = {}
+    for segment in segments:
+        images: list[dict[str, str]] = []
+        for page_number in range(segment.page_start, segment.page_end + 1):
+            if page_number not in page_pngs:
+                raster = raster_fn(page_files, page_number)
+                if raster:
+                    page_pngs[page_number] = raster
+            raster = page_pngs.get(page_number)
+            if not raster:
+                continue
+            png_bytes, _px_w, _px_h = raster
+            box = crop_box_px(
+                y_start=segment.y_start if page_number == segment.page_start else 0.0,
+                y_end=segment.y_end if page_number == segment.page_end else segment.page_height,
+                page_width_in=segment.page_width,
+                page_height_in=segment.page_height,
+                marks_band=marks_band,
+            )
+            cropped = crop_page_region_png(png_bytes, box)
+            images.append(
+                {
+                    "mimeType": "image/png",
+                    "dataBase64": base64.b64encode(cropped).decode("ascii"),
+                    "label": f"Q{segment.number} p{page_number}",
+                }
+            )
+        jobs.append((segment, images))
+    return jobs, page_pngs
+
+
+async def run_extract_questions_stream_v2(
+    question_paper_files: Sequence[UploadFileMeta],
+) -> AsyncIterator[str]:
+    try:
+        if not layout_configured():
+            raise RuntimeError(
+                "Layout-first extract requires Azure Document Intelligence. "
+                "Set AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT and AZURE_DOCUMENT_INTELLIGENCE_KEY."
+            )
+
+        yield _emit(StageEvent(node="split_pages", stage="Preparing pages…"))
+        page_files: list[UploadFileMeta] = []
+        for upload in question_paper_files:
+            page_files.extend(split_pdf_into_pages(upload))
+        if len(page_files) > MAX_FILES:
+            raise ValueError(
+                f"PDF has {len(page_files)} pages; maximum {MAX_FILES} pages allowed per upload. "
+                "Split the document or upload fewer pages."
+            )
+
+        yield _emit(
+            StageEvent(
+                node="layout_detect",
+                stage="Detecting layout (text, tables, figures)…",
+            )
+        )
+        layout_doc = None
+        async for item in heartbeat_while(
+            run_layout_pages(page_files),
+            message="Detecting layout…",
+        ):
+            if isinstance(item, str):
+                yield item
+            else:
+                layout_doc = item
+        if layout_doc is None:
+            raise RuntimeError("Layout detection returned no document")
+
+        yield _emit(StageEvent(node="segment", stage="Anchoring questions from layout…"))
+        segments, sections = segment_document(layout_doc)
+        if should_fallback_to_v1(segments):
+            logger.warning(
+                "layout-v2 falling back to layout-v1 (segments=%s)",
+                len(segments),
+            )
+            async for line in run_extract_questions_stream_v1(question_paper_files):
+                yield line
+            return
+
+        marks_band = learn_marks_band(layout_doc.pages)
+        marks_by_number: dict[int, int | None] = {}
+        issues_by_number: dict[int, list[str]] = {}
+        for segment in segments:
+            marks, excluded = extract_marks(segment, marks_band)
+            marks_by_number[segment.number] = marks
+            issues_by_number.setdefault(segment.number, []).extend(
+                cross_check_marks(marks, sections, segment.number)
+            )
+            for line in excluded:
+                if line in segment.lines:
+                    segment.lines.remove(line)
+
+        yield _emit(StageEvent(node="transcribe", stage="Transcribing each question…"))
+        jobs, page_pngs = build_transcribe_jobs(segments, page_files, marks_band)
+        transcriptions: list[QuestionTranscription] = []
+        async for item in heartbeat_while(
+            transcribe_segments(jobs),
+            message="Transcribing questions…",
+        ):
+            if isinstance(item, str):
+                yield item
+            else:
+                transcriptions = item
+
+        segments, transcriptions = await recover_swallowed_questions(
+            jobs, segments, transcriptions
+        )
+
+        yield _emit(StageEvent(node="bind_figures", stage="Attaching figure crops to questions…"))
+        bound = bind_figures(segments, layout_doc.figures)
+        questions = assemble_questions_v2(
+            segments,
+            transcriptions,
+            marks_by_number=marks_by_number,
+            issues_by_number=issues_by_number,
+        )
+        _dump_debug_artifacts(
+            segments, transcriptions, questions, marks_by_number, layout_doc=layout_doc
+        )
+        for segment, question in zip(segments, questions):
+            for figure in bound.get(segment.number, []):
+                raster = page_pngs.get(figure.page)
+                if raster:
+                    recrop_bound_figure(
+                        figure,
+                        segment,
+                        raster[0],
+                        marks_band=marks_band,
+                    )
+                note = (
+                    "Figure auto-attached to gap-recovered question — confirm in review"
+                    if segment.flagged
+                    else None
+                )
+                _attach_figure(question, f"FIG_{figure.id}", figure, note=note)
+
+        questions.sort(
+            key=lambda item: int(item.originalQuestionNumber or item.questionNumber or 0)
+        )
+        for index, item in enumerate(questions, start=1):
+            item.questionNumber = str(index)
+            item.questionLabel = f"Q{index}"
+
+        page_assets = [
+            _figure_to_asset(f"FIG_{figure.id or index}", figure, index)
+            for index, figure in enumerate(layout_doc.figures, start=1)
+        ]
+
+        result = QuestionSetupResult(
+            questions=questions,
+            questionPaperOcr=OcrAggregate(text="", confidence=None),
+            pageAssets=page_assets,
+            extractionPipeline="layout-v2",
+        )
+        yield _emit(QuestionSetupResultEvent(data=result))
+    except Exception as exc:
+        logger.exception("extract pipeline v2 failed")
+        message = str(exc).strip() or type(exc).__name__
+        yield _emit(ErrorEvent(message=message))

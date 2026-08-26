@@ -12,6 +12,7 @@ from app.schemas import ExtractedQuestion, PageAsset, QuestionDiagram, QuestionR
 
 FIG_TOKEN_RE = re.compile(r"\[FIG_(\d+)\]", re.IGNORECASE)
 FIG_LABEL_RE = re.compile(r"Fig(?:ure)?\.?\s*(\d+(?:\.\d+)*)", re.IGNORECASE)
+FIG_DISPLAY_STRIP_RE = re.compile(r"\[\s*FIG[_ ]?[\w?]*\s*\]", re.IGNORECASE)
 
 
 @dataclass
@@ -334,7 +335,7 @@ def bind_figures_to_questions(
 
 def strip_fig_tokens_for_display(text: str) -> str:
     """Remove machine [FIG_n] tokens from student-facing text."""
-    cleaned = FIG_TOKEN_RE.sub("", text or "")
+    cleaned = FIG_DISPLAY_STRIP_RE.sub("", text or "")
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
     cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)

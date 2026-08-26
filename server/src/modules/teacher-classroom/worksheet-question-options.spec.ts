@@ -239,6 +239,15 @@ describe('parseOrBranches', () => {
       { label: '(i)', text: 'A' },
       { label: '(ii)', text: 'B' },
     ]);
+    expect(
+      parseOrBranches([
+        { label: 'A', text: 'Prove' },
+        { label: 'B', text: 'Let p, q, r', subParts: ['(i) composite'] },
+      ]),
+    ).toEqual([
+      { label: 'A', text: 'Prove' },
+      { label: 'B', text: 'Let p, q, r', subParts: ['(i) composite'] },
+    ]);
   });
 });
 

@@ -11,12 +11,26 @@ from typing import Any, Optional
 
 import httpx
 
+from app.ocr import _parse_timeout_schedule
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_API_VERSION = "2024-11-30"
 FIGURE_CONFIDENCE_DEFAULT = 0.85
 # Below this, teacher review is suggested (still auto-attached).
 LOW_CONFIDENCE_THRESHOLD = float(os.getenv("LAYOUT_FIGURE_CONFIDENCE_THRESHOLD", "0.55"))
+LAYOUT_MAX_ATTEMPTS = max(1, int(os.getenv("LAYOUT_ANALYZE_MAX_ATTEMPTS", "3")))
+LAYOUT_RETRY_BASE_DELAY_S = float(os.getenv("LAYOUT_ANALYZE_RETRY_BASE_DELAY_S", "2"))
+LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S = _parse_timeout_schedule(
+    os.getenv("LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S", ""), [8.0, 14.0, 25.0]
+)
+LAYOUT_REQUEST_TIMEOUT_S = float(os.getenv("LAYOUT_REQUEST_TIMEOUT_S", "120"))
+LAYOUT_RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+def layout_connect_timeout_for_attempt(attempt: int) -> float:
+    index = min(max(attempt, 1), len(LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S)) - 1
+    return LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S[index]
 
 
 @dataclass
@@ -49,6 +63,7 @@ class LayoutPageResult:
     text: str
     unit: str = "inch"
     lines: list[dict[str, Any]] = field(default_factory=list)
+    words: list[dict[str, Any]] = field(default_factory=list)
     figures: list[LayoutFigure] = field(default_factory=list)
     tables: list[LayoutTable] = field(default_factory=list)
 
@@ -132,11 +147,60 @@ def _guess_fig_label(caption: Optional[str], content: str, span_offset: int | No
     return None
 
 
+def _is_retryable_layout_error(exc: BaseException) -> bool:
+    if isinstance(exc, httpx.TransportError):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError) and exc.response is not None:
+        return exc.response.status_code in LAYOUT_RETRYABLE_STATUS
+    return False
+
+
 async def analyze_layout(
     data: bytes,
     *,
     content_type: str,
     filename: str = "document",
+) -> LayoutDocumentResult:
+    """Run prebuilt-layout with figure crops, retrying Azure connect drops."""
+    last_error: BaseException | None = None
+    for attempt in range(1, LAYOUT_MAX_ATTEMPTS + 1):
+        try:
+            return await _analyze_layout_once(
+                data,
+                content_type=content_type,
+                filename=filename,
+                attempt=attempt,
+            )
+        except Exception as exc:
+            last_error = exc
+            if not _is_retryable_layout_error(exc) or attempt >= LAYOUT_MAX_ATTEMPTS:
+                break
+            delay_s = LAYOUT_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
+            logger.warning(
+                "Azure layout network error for %s — retry %s/%s in %.1fs: %s",
+                filename,
+                attempt,
+                LAYOUT_MAX_ATTEMPTS,
+                delay_s,
+                str(exc).strip() or type(exc).__name__,
+            )
+            await asyncio.sleep(delay_s)
+
+    if last_error and not _is_retryable_layout_error(last_error):
+        raise last_error
+    detail = str(last_error).strip() or type(last_error).__name__ if last_error else "unknown error"
+    raise RuntimeError(
+        f"Azure Document Intelligence timed out while reading {filename} ({detail}). "
+        "Please retry the upload."
+    ) from last_error
+
+
+async def _analyze_layout_once(
+    data: bytes,
+    *,
+    content_type: str,
+    filename: str = "document",
+    attempt: int = 1,
 ) -> LayoutDocumentResult:
     """Run prebuilt-layout with figure crops."""
     endpoint = _endpoint()
@@ -152,8 +216,20 @@ async def analyze_layout(
         "Content-Type": content_type or "application/octet-stream",
     }
 
-    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=30.0)) as client:
+    timeout = httpx.Timeout(
+        LAYOUT_REQUEST_TIMEOUT_S,
+        connect=layout_connect_timeout_for_attempt(attempt),
+    )
+    # Bind IPv4 so macOS/httpx does not stall on IPv4-mapped IPv6 addresses.
+    transport = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+    async with httpx.AsyncClient(timeout=timeout, transport=transport) as client:
         submit = await client.post(analyze_url, headers=headers, content=data)
+        if submit.status_code in LAYOUT_RETRYABLE_STATUS:
+            raise httpx.HTTPStatusError(
+                f"Azure layout analyze failed ({submit.status_code})",
+                request=submit.request,
+                response=submit,
+            )
         if submit.status_code not in (200, 202):
             raise RuntimeError(
                 f"Azure layout analyze failed ({submit.status_code}): {submit.text[:500]}"
@@ -269,6 +345,7 @@ async def analyze_layout(
             page_height = float(page.get("height") or 0)
             page_unit = str(page.get("unit") or "inch")
             page_lines = list(page.get("lines") or [])
+            page_words = list(page.get("words") or [])
             page_results.append(
                 LayoutPageResult(
                     page=page_num,
@@ -277,6 +354,7 @@ async def analyze_layout(
                     text="",
                     unit=page_unit,
                     lines=page_lines,
+                    words=page_words,
                     figures=[f for f in figures if f.page == page_num],
                     tables=[t for t in tables if t.page == page_num],
                 )
@@ -340,6 +418,88 @@ async def analyze_layout(
             figures=figures,
             tables=tables,
         )
+
+
+def layout_from_analyze_result(analyze: dict[str, Any]) -> LayoutDocumentResult:
+    """Parse a cached Document Intelligence analyzeResult (polygons/lines only)."""
+    content = str(analyze.get("content") or "")
+    pages_raw = analyze.get("pages") or []
+    figures_raw = analyze.get("figures") or []
+    tables_raw = analyze.get("tables") or []
+
+    figures: list[LayoutFigure] = []
+    for index, fig in enumerate(figures_raw):
+        fig_id = str(fig.get("id") or f"{index + 1}")
+        regions = fig.get("boundingRegions") or []
+        page = int(regions[0].get("pageNumber") or 1) if regions else 1
+        polygon = list(regions[0].get("polygon") or []) if regions else []
+        caption_obj = fig.get("caption") or {}
+        caption = (
+            str(caption_obj.get("content") or "").strip()
+            if isinstance(caption_obj, dict)
+            else None
+        )
+        figures.append(
+            LayoutFigure(
+                id=fig_id,
+                page=page,
+                polygon=polygon,
+                caption=caption or None,
+            )
+        )
+
+    tables: list[LayoutTable] = []
+    for table in tables_raw:
+        regions = table.get("boundingRegions") or []
+        page = int(regions[0].get("pageNumber") or 1) if regions else 1
+        polygon = list(regions[0].get("polygon") or []) if regions else []
+        spans = table.get("spans") or []
+        span_offset = int(spans[0].get("offset")) if spans else None
+        tables.append(
+            LayoutTable(
+                page=page,
+                row_count=int(table.get("rowCount") or 0),
+                column_count=int(table.get("columnCount") or 0),
+                markdown=_table_to_markdown(table),
+                polygon=polygon,
+                span_offset=span_offset,
+            )
+        )
+
+    page_results: list[LayoutPageResult] = []
+    for page in pages_raw:
+        page_num = int(page.get("pageNumber") or 1)
+        page_results.append(
+            LayoutPageResult(
+                page=page_num,
+                width=float(page.get("width") or 0),
+                height=float(page.get("height") or 0),
+                text="",
+                unit=str(page.get("unit") or "inch"),
+                lines=list(page.get("lines") or []),
+                words=list(page.get("words") or []),
+                figures=[item for item in figures if item.page == page_num],
+                tables=[item for item in tables if item.page == page_num],
+            )
+        )
+    if not page_results:
+        page_results.append(
+            LayoutPageResult(
+                page=1,
+                width=0,
+                height=0,
+                text=content,
+                figures=figures,
+                tables=tables,
+            )
+        )
+    return LayoutDocumentResult(
+        pages=page_results,
+        content=content,
+        figures=figures,
+        tables=tables,
+    )
+
 
 def is_low_confidence(figure: LayoutFigure) -> bool:
     return figure.confidence < LOW_CONFIDENCE_THRESHOLD

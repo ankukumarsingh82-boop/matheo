@@ -3,6 +3,7 @@ import { prepareSolutionSteps } from '../../../../lib/worksheet/normalize-soluti
 import { displayQuestionContent } from '../../../../lib/worksheet/worksheet-document';
 import type { WorksheetDocument } from '../../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset } from '../../../../lib/worksheet/worksheet-export';
+import OrChoiceBlock from '../../../worksheet/OrChoiceBlock';
 
 export default function PrintSolutions({
   doc,
@@ -45,19 +46,7 @@ export default function PrintSolutions({
                   </p>
                   {orBranches ? (
                     <div style={{ marginTop: '0.25rem' }}>
-                      <span className="ws-or-choice">
-                        <span className="ws-or-choice__branch">
-                          <strong>({orBranches[0].label}) </strong>
-                          <MathText text={orBranches[0].text} />
-                        </span>
-                        <span className="ws-or-choice__divider">
-                          <span>OR</span>
-                        </span>
-                        <span className="ws-or-choice__branch">
-                          <strong>({orBranches[1].label}) </strong>
-                          <MathText text={orBranches[1].text} />
-                        </span>
-                      </span>
+                      <OrChoiceBlock body={content.body} orBranches={orBranches} />
                     </div>
                   ) : (
                     <div style={{ marginTop: '0.25rem' }}>

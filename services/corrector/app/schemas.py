@@ -107,6 +107,18 @@ class OrBranch(BaseModel):
 
     label: str  # "A" | "B"
     text: str
+    subParts: list[str] = Field(default_factory=list)
+
+
+class ExtractedOption(BaseModel):
+    key: str
+    text: str
+
+
+class ExtractedSubQuestion(BaseModel):
+    body: str
+    questionNumber: Optional[str] = None
+    marks: Optional[int] = None
 
 
 class ExtractedQuestion(BaseModel):
@@ -120,6 +132,10 @@ class ExtractedQuestion(BaseModel):
     # Internal choice: student may answer either branch; graded out of the same marks.
     orBranches: Optional[list[OrBranch]] = None
     hasInternalChoice: bool = False
+    questionType: Optional[str] = None
+    marks: Optional[int] = None
+    options: Optional[list[ExtractedOption]] = None
+    subQuestions: Optional[list[ExtractedSubQuestion]] = None
     # Structured diagram description for grading; produced at publish-time only.
     # Teacher-attached images (diagramImageUrls / referenceImages) are the preferred visual reference.
     needsDiagram: bool = False

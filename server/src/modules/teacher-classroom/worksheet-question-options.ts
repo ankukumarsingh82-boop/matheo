@@ -314,7 +314,7 @@ function resolveSectionLabels(worksheetMetadata?: unknown) {
   return { sectionLabels, sectionTypes };
 }
 
-export type WorksheetOrBranch = { label: string; text: string };
+export type WorksheetOrBranch = { label: string; text: string; subParts?: string[] };
 
 export function parseOrBranches(value: unknown): WorksheetOrBranch[] | undefined {
   if (!Array.isArray(value) || value.length !== 2) return undefined;
@@ -329,7 +329,10 @@ export function parseOrBranches(value: unknown): WorksheetOrBranch[] | undefined
         : index === 0
           ? '(i)'
           : '(ii)';
-    return { label, text };
+    const subParts = Array.isArray(row.subParts)
+      ? row.subParts.map((part) => String(part).trim()).filter(Boolean)
+      : undefined;
+    return { label, text, ...(subParts?.length ? { subParts } : {}) };
   });
   if (branches[0] && branches[1]) return [branches[0], branches[1]];
   return undefined;

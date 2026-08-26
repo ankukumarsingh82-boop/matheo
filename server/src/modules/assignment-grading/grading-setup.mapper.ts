@@ -383,13 +383,22 @@ export function parseMetadataOrBranches(
   const branches = raw
     .map((entry, index) => {
       const branch = (entry ?? {}) as Record<string, unknown>;
-      const text = typeof branch.text === 'string' ? branch.text.trim() : '';
+      let text = typeof branch.text === 'string' ? branch.text.trim() : '';
       const label =
         typeof branch.label === 'string' && branch.label.trim()
           ? branch.label.trim()
           : index === 0
             ? 'A'
             : 'B';
+      if (Array.isArray(branch.subParts)) {
+        for (const part of branch.subParts) {
+          const piece = String(part ?? '').trim();
+          if (!piece) continue;
+          if (!text.toLowerCase().includes(piece.toLowerCase())) {
+            text = text ? `${text}\n${piece}` : piece;
+          }
+        }
+      }
       return text ? { label, text } : null;
     })
     .filter((branch): branch is { label: string; text: string } => branch != null);

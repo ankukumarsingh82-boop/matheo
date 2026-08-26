@@ -1,0 +1,238 @@
+from app.azure_layout import LayoutPageResult
+from app.segmenter import layout_from_pages, segment_document
+
+
+def line(text: str, x: float, y: float, page: int = 1, offset: int = 0, width: float = 2.0, height: float = 0.2):
+    return {
+        "content": text,
+        "polygon": [x, y, x + width, y, x + width, y + height, x, y + height],
+        "spans": [{"offset": offset, "length": len(text)}],
+    }
+
+
+def _page(lines, page: int = 1, width: float = 7.0, height: float = 10.0) -> LayoutPageResult:
+    return LayoutPageResult(
+        page=page,
+        width=width,
+        height=height,
+        text="\n".join(item["content"] for item in lines),
+        lines=lines,
+    )
+
+
+def test_happy_path_three_anchors_ignores_option_and_footer() -> None:
+    lines = [
+        line("1. First question", 0.85, 1.0, offset=0),
+        line("2. Second question", 0.85, 2.0, offset=20),
+        line("3. Third question", 0.85, 3.0, offset=40),
+        line("(A) 4", 1.2, 3.4, offset=60),
+        line("15 | Page", 3.0, 9.5, offset=80),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _sections = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3]
+
+
+def test_gap_recovers_missing_28() -> None:
+    lines = [
+        line("26. Prove that cot theta = 0", 0.85, 1.0),
+        line("27. In the adjoining figure", 0.85, 3.0),
+        line("29. Find the zeroes", 0.85, 6.0),
+        line("30. Next", 0.85, 8.0),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _ = segment_document(layout)
+    numbers = [segment.number for segment in segments]
+    assert numbers == [26, 27, 28, 29, 30]
+    flagged = next(segment for segment in segments if segment.number == 28)
+    q27 = next(segment for segment in segments if segment.number == 27)
+    assert flagged.flagged is True
+    assert (flagged.y_start, flagged.y_end) == (q27.y_start, q27.y_end)
+
+
+def test_misread_23_dropped_then_gap_recovers_28() -> None:
+    lines = [
+        line("26. First", 0.85, 1.0),
+        line("27. Second", 0.85, 2.5),
+        line("23. Misread of 28", 0.85, 4.5),
+        line("29. Fourth", 0.85, 6.5),
+        line("30. Fifth", 0.85, 8.0),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _ = segment_document(layout)
+    numbers = [segment.number for segment in segments]
+    assert 23 not in numbers
+    assert 28 in numbers
+    recovered = next(segment for segment in segments if segment.number == 28)
+    assert recovered.flagged is True
+    assert recovered.y_start <= 4.5 <= recovered.y_end or recovered.y_start >= 2.5
+
+
+def test_section_header_harvested_and_excluded() -> None:
+    lines = [
+        line("1. Q one", 0.85, 1.0),
+        line("2. Q two", 0.85, 2.0),
+        line("SECTION – C", 0.85, 3.5),
+        line("This section has 6 short answer type questions of 3 marks each.", 0.9, 3.8),
+        line("26. Prove", 0.85, 4.5),
+        line("27. Next", 0.85, 6.0),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, sections = segment_document(layout)
+    assert any(section.label == "C" and section.marks_per_question == 3 for section in sections)
+    blob = " ".join(
+        str(line.get("content") or "")
+        for segment in segments
+        for line in segment.lines
+    )
+    assert "SECTION" not in blob
+    assert "This section has" not in blob
+
+
+def test_section_ranges_do_not_span_prior_questions() -> None:
+    lines = [
+        line("SECTION – A", 0.85, 0.4),
+        line("This section consists of 20 multiple choice questions of 1 mark each.", 0.9, 0.6),
+        line("1. Q one", 0.85, 1.0),
+        line("2. Q two", 0.85, 2.0),
+        line("SECTION – C", 0.85, 3.5),
+        line("This section has 6 short answer type questions of 3 marks each.", 0.9, 3.8),
+        line("26. Prove", 0.85, 4.5),
+        line("27. Next", 0.85, 6.0),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, sections = segment_document(layout)
+    by_label = {section.label: section for section in sections}
+    assert by_label["A"].question_range == (1, 2)
+    assert by_label["C"].question_range == (26, 27)
+    assert [segment.number for segment in segments] == [1, 2, 26, 27]
+
+
+def test_last_question_on_page_does_not_swallow_next_page() -> None:
+    page1 = _page(
+        [
+            line("1. First", 0.85, 1.0, offset=0),
+            line("2. Last on page 1", 0.85, 5.0, offset=20),
+            line("2 body", 0.85, 6.0, offset=40),
+        ],
+        page=1,
+    )
+    page2 = _page(
+        [
+            line("3. First on page 2", 0.85, 1.0, offset=60),
+            line("3 body", 0.85, 2.0, offset=80),
+        ],
+        page=2,
+    )
+    layout = layout_from_pages([page1, page2])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3]
+    q2 = next(segment for segment in segments if segment.number == 2)
+    q3 = next(segment for segment in segments if segment.number == 3)
+    q2_text = " ".join(str(item.get("content") or "") for item in q2.lines)
+    q3_text = " ".join(str(item.get("content") or "") for item in q3.lines)
+    assert "Last on page 1" in q2_text
+    assert "First on page 2" not in q2_text
+    assert "First on page 2" in q3_text
+    assert q2.page_end == 2
+    assert q3.page_start == 2
+
+
+def test_too_few_anchors_returns_empty() -> None:
+    lines = [
+        line("1. Only one", 0.85, 1.0),
+        line("2. Only two", 0.85, 2.0),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, sections = segment_document(layout)
+    assert segments == []
+    assert sections == []
+
+
+def word(
+    text: str,
+    x: float,
+    y: float,
+    offset: int = 0,
+    width: float = 0.3,
+    height: float = 0.15,
+):
+    return {
+        "content": text,
+        "polygon": [x, y, x + width, y, x + width, y + height, x, y + height],
+        "span": {"offset": offset, "length": len(text)},
+    }
+
+
+def test_word_anchors_survive_merged_lines() -> None:
+    # DI glued "(D) irrational number 4. Which..." into one line, but words are separate.
+    lines = [
+        line("3. sqrt(0.4) is a/an", 0.85, 1.0, offset=0),
+        line(
+            "(A) natural number (B) integer (C) rational number (D) irrational number 4. Which of the following",
+            0.85,
+            2.0,
+            offset=25,
+        ),
+        line("5. Next question", 0.85, 4.0, offset=150),
+    ]
+    words = [
+        word("3.", 0.85, 1.0, offset=0),
+        word("4.", 0.85, 3.0, offset=100),
+        word("5.", 0.85, 4.0, offset=150),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [3, 4, 5]
+    q3 = segments[0]
+    assert q3.y_end == 3.0  # ends at word-anchor 4, not at a line boundary
+
+
+def test_line_fallback_when_no_words() -> None:
+    lines = [
+        line("1. First question", 0.85, 1.0, offset=0),
+        line("2. Second question", 0.85, 2.0, offset=20),
+        line("3. Third question", 0.85, 3.0, offset=40),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3]
+
+
+def test_gap_placeholder_does_not_stretch_previous_segment() -> None:
+    # 33 missing between 32 and 34: segment 32 must end at anchor 34, not page bottom.
+    lines = [
+        line("32. Data question", 0.85, 3.55, offset=0),
+        line("34. Pencil question", 0.85, 7.94, offset=200),
+        line("35. Cube question", 0.85, 9.5, offset=400),
+    ]
+    layout = layout_from_pages([_page(lines, height=11.7)])
+    segments, _ = segment_document(layout)
+    numbers = [segment.number for segment in segments]
+    assert numbers == [32, 33, 34, 35]
+    q32 = next(s for s in segments if s.number == 32)
+    q33 = next(s for s in segments if s.number == 33)
+    assert q32.y_end == 7.94
+    assert q33.flagged is True
+    assert (q33.y_start, q33.y_end) == (q32.y_start, q32.y_end)
+
+
+def test_split_number_word_then_dot_word() -> None:
+    lines = [
+        line("10. A", 0.85, 1.0, offset=0),
+        line("11. B", 0.85, 2.0, offset=10),
+        line("12. C", 0.85, 3.0, offset=20),
+    ]
+    words = [
+        word("10", 0.85, 1.0, offset=0),
+        word(".", 1.05, 1.0, offset=2),
+        word("11.", 0.85, 2.0, offset=10),
+        word("12.", 0.85, 3.0, offset=20),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [10, 11, 12]

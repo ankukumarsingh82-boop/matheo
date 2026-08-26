@@ -82,13 +82,28 @@ describe('mergeCaseStudySubparts', () => {
     expect(merged[0].originalQuestionNumber).toBe('37');
     expect(merged[1].questionType).toBe('case_study');
     expect(merged[1].originalQuestionNumber).toBe('38');
-    expect(merged[1].body).toBe(passage);
+    expect(merged[1].passage).toBe(passage);
+    expect(merged[1].body).not.toBe(passage);
     expect(merged[1].subQuestions).toHaveLength(3);
     expect(merged[1].subQuestions?.[0].questionNumber).toBe('(i)');
     expect(merged[1].marks).toBe(5);
     expect(merged[1].diagrams?.[0]?.diagramImageUrl).toContain('gate.png');
     expect(merged[1].orBranches).toBeUndefined();
     expect(merged[2].originalQuestionNumber).toBe('39');
+  });
+
+  it('does not set body equal to the shared bag-of-cards passage', () => {
+    const passage =
+      'A bag contains cards which are numbered from 5 to 100 such that each card bears a different number. A card is drawn at random. Find the probability that number on the card is';
+    const merged = mergeCaseStudySubparts([
+      casePart('22(i)', 'a perfect square', passage, { marks: 1 }),
+      casePart('22(ii)', 'a 2-digit number', passage, { marks: 1 }),
+    ]);
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0].passage).toBe(passage);
+    expect(merged[0].body).not.toBe(passage);
+    expect(merged[0].body.trim()).not.toBe(passage.trim());
   });
 
   it('dedupes diagrams that share one assetId across case-study subparts', () => {
@@ -200,7 +215,32 @@ describe('normalizeUnsplitCaseStudies', () => {
     expect(normalized[0].subQuestions).toHaveLength(3);
     expect(normalized[0].subQuestions?.[0].questionNumber).toBe('(i)');
     expect(normalized[0].subQuestions?.[2].body).toContain('OR');
-    expect(normalized[0].body).toBe(passage);
+    expect(normalized[0].passage).toBe(passage);
+    expect(normalized[0].body).not.toBe(passage);
+  });
+
+  it('extracts the directive as body and keeps the sports-day passage distinct', () => {
+    const body =
+      'In order to organise, Annual Sports Day, a school prepared an eight lane running track with an integrated football field inside the track area as shown below. The length of innermost lane of the track is 400 m and each subsequent lane is 7.6 m longer than the preceding lane. Based on given information, answer the following questions, using concept of Arithmetic Progression. (i) What is the length of the 6th lane? (ii) How long is the 8th lane than that of 4th lane? (iii) (a) While practicing for a race a student took one round of the 3rd lane. Find the distance covered. OR (b) A student took one round each in lane 4 to lane 8. Find the total distance covered.';
+    const normalized = normalizeUnsplitCaseStudies([
+      {
+        id: 'id-36',
+        body,
+        questionType: 'case_study',
+        originalQuestionNumber: '36',
+        questionNumber: '36',
+      },
+    ]);
+
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0].subQuestions?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(normalized[0].passage).toBeTruthy();
+    expect(normalized[0].passage).toContain('eight lane running track');
+    expect(normalized[0].passage).not.toMatch(/^\(i\)/i);
+    expect(normalized[0].body).not.toBe(normalized[0].passage);
+    expect(normalized[0].body.toLowerCase()).toMatch(
+      /based on given information|^\s*$/,
+    );
   });
 
   it('leaves top-level OR with roman markers in a branch unchanged', () => {
@@ -306,6 +346,36 @@ describe('mapCorrectorSetupToExtractedQuestions OR typing', () => {
     expect(q24.orBranches).toHaveLength(2);
     expect(q24.questionType).not.toBe('mcq');
     expect(q24.questionType).not.toBe('case_study');
+  });
+
+  it('hard-blocks MCQ conversion when orBranches are present on a collapsed (a)/OR/(b) body', () => {
+    const q23Body =
+      '(a) Solve the following pair of equations algebraically : 101x + 102y = 304 102x + 101y = 305 OR (b) In a pair of supplementary angles, the greater angle exceeds the smaller by 50°. Express the given situation as a system of linear equations in two variables and hence obtain the measure of each angle.';
+    const service = new WorksheetExtractService(new ConfigService({}));
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      questions: [
+        {
+          questionNumber: '23',
+          originalQuestionNumber: '23',
+          question: q23Body,
+          orBranches: [
+            {
+              label: 'A',
+              text: 'Solve the following pair of equations algebraically : 101x + 102y = 304 102x + 101y = 305',
+            },
+            {
+              label: 'B',
+              text: 'In a pair of supplementary angles, the greater angle exceeds the smaller by 50°. Express the given situation as a system of linear equations in two variables and hence obtain the measure of each angle.',
+            },
+          ],
+        },
+      ],
+    } as never);
+
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].options).toBeUndefined();
+    expect(mapped[0].questionType).not.toBe('mcq');
+    expect(mapped[0].orBranches).toHaveLength(2);
   });
 
   it('keeps recovered Q11 tally sub-questions instead of dropping them as an exam header', () => {
@@ -458,5 +528,378 @@ describe('WorksheetExtractService.assertCorrectorHealthy', () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true }) as any;
     const service = new WorksheetExtractService(new ConfigService({}));
     await expect(service.assertCorrectorHealthy()).resolves.toBeUndefined();
+  });
+});
+
+describe('mapCorrectorSetupToExtractedQuestions layout-v2 trust-and-map', () => {
+  const service = new WorksheetExtractService(new ConfigService({}));
+
+  const v1Payload = {
+    extractionPipeline: 'layout-v1' as const,
+    questionPaperOcr: { text: '' },
+    questions: [
+      {
+        questionNumber: '1',
+        originalQuestionNumber: '1',
+        question:
+          'The system of equations has\n(A) No solution\n(B) Unique solution\n(C) Two solutions\n(D) Infinite solutions',
+        confidence: 0.91,
+      },
+      {
+        questionNumber: '24',
+        originalQuestionNumber: '24',
+        question:
+          '(A) A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.\nOR\n(B) Find the area of the major segment of a circle of radius 7 cm.',
+        orBranches: [
+          {
+            label: 'A',
+            text: 'A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.',
+          },
+          {
+            label: 'B',
+            text: 'Find the area of the major segment of a circle of radius 7 cm.',
+          },
+        ],
+        confidence: 0.8,
+      },
+    ],
+  };
+
+  function mappingSnapshot(questions: ExtractedWorksheetQuestion[]) {
+    return questions.map((item) => ({
+      originalQuestionNumber: item.originalQuestionNumber,
+      questionNumber: item.questionNumber,
+      questionType: item.questionType,
+      body: item.body,
+      options: item.options,
+      orBranches: item.orBranches,
+      passage: item.passage,
+      marks: item.marks,
+      subQuestions: item.subQuestions,
+    }));
+  }
+
+  it('keeps v1 payload mapping unchanged (deep-equal freeze)', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions(v1Payload as never);
+    expect(mappingSnapshot(mapped)).toEqual([
+      {
+        originalQuestionNumber: '1',
+        questionNumber: '1',
+        questionType: 'mcq',
+        body: 'The system of equations has',
+        options: [
+          { key: 'A', text: 'No solution' },
+          { key: 'B', text: 'Unique solution' },
+          { key: 'C', text: 'Two solutions' },
+          { key: 'D', text: 'Infinite solutions' },
+        ],
+        orBranches: undefined,
+        passage: undefined,
+        marks: undefined,
+        subQuestions: undefined,
+      },
+      {
+        originalQuestionNumber: '24',
+        questionNumber: '24',
+        questionType: 'short_answer',
+        body: '(A) A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.\nOR\n(B) Find the area of the major segment of a circle of radius 7 cm.',
+        options: undefined,
+        orBranches: [
+          {
+            label: 'A',
+            text: 'A horse, a cow and a goat are tied, each by ropes of length 7m. Find the area.',
+          },
+          {
+            label: 'B',
+            text: 'Find the area of the major segment of a circle of radius 7 cm.',
+          },
+        ],
+        passage: undefined,
+        marks: undefined,
+        subQuestions: undefined,
+      },
+    ]);
+  });
+
+  it('uses v2 orBranches directly and hard-blocks options', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '23',
+          originalQuestionNumber: '23',
+          question:
+            '(a) Solve the following pair of equations algebraically : 101x + 102y = 304 102x + 101y = 305 OR (b) In a pair of supplementary angles, the greater angle exceeds the smaller by 50°.',
+          questionType: 'short_answer',
+          marks: 2,
+          orBranches: [
+            {
+              label: 'A',
+              text: 'Solve the following pair of equations algebraically : 101x + 102y = 304 102x + 101y = 305',
+            },
+            {
+              label: 'B',
+              text: 'In a pair of supplementary angles, the greater angle exceeds the smaller by 50°.',
+              subParts: ['(i) keep me'],
+            },
+          ],
+          options: [
+            { key: 'A', text: 'should be ignored' },
+            { key: 'B', text: 'also ignored' },
+          ],
+        },
+      ],
+    } as never);
+
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].options).toBeUndefined();
+    expect(mapped[0].orBranches).toHaveLength(2);
+    expect(mapped[0].orBranches?.[1].subParts).toEqual(['(i) keep me']);
+    expect(mapped[0].questionType).not.toBe('mcq');
+    expect(mapped[0].marks).toBe(2);
+  });
+
+  it('maps a v2 case-study payload without re-deriving subparts', () => {
+    const passage =
+      'In order to organise, Annual Sports Day, a school prepared an eight lane running track.';
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '36',
+          originalQuestionNumber: '36',
+          question:
+            'Based on given information, answer the following questions, using concept of Arithmetic Progression.',
+          passage,
+          questionType: 'case_study',
+          marks: 4,
+          subQuestions: [
+            { body: 'What is the length of the 6th lane?', questionNumber: '(i)', marks: 1 },
+            {
+              body: 'How long is the 8th lane than that of 4th lane?',
+              questionNumber: '(ii)',
+              marks: 1,
+            },
+            {
+              body: '(a) While practicing for a race... OR (b) A student took one round each in lane 4 to lane 8...',
+              questionNumber: '(iii)',
+              marks: 2,
+            },
+          ],
+        },
+      ],
+    } as never);
+
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].questionType).toBe('case_study');
+    expect(mapped[0].passage).toBe(passage);
+    expect(mapped[0].body).not.toBe(mapped[0].passage);
+    expect(mapped[0].body).toContain('Based on given information');
+    expect(mapped[0].subQuestions).toHaveLength(3);
+    expect(mapped[0].marks).toBe(4);
+  });
+
+  it('propagates v2 marks and skips MCQ parsers for trusted options', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '11',
+          originalQuestionNumber: '11',
+          question: 'In the adjoining figure, PA and PB are tangents.',
+          questionType: 'mcq',
+          marks: 1,
+          options: [
+            { key: 'A', text: '3\\sqrt{2} cm' },
+            { key: 'B', text: '6\\sqrt{2} cm' },
+            { key: 'C', text: '3 cm' },
+            { key: 'D', text: '6 cm' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mapped[0].marks).toBe(1);
+    expect(mapped[0].questionType).toBe('mcq');
+    expect(mapped[0].options).toHaveLength(4);
+    expect(mapped[0].body).toBe('In the adjoining figure, PA and PB are tangents.');
+  });
+
+  it('keeps empty-stem OR questions and synthesizes a body', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '23',
+          originalQuestionNumber: '23',
+          question: '',
+          questionType: 'short_answer',
+          orBranches: [
+            { label: 'A', text: 'Solve the pair of equations.' },
+            { label: 'B', text: 'Find the supplementary angles.' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].orBranches).toHaveLength(2);
+    expect(mapped[0].body).toContain('Solve the pair of equations.');
+    expect(mapped[0].body).toContain('OR');
+    expect(mapped[0].body).toContain('Find the supplementary angles.');
+  });
+
+  it('appends short-answer subparts to the body exactly once', () => {
+    const mappedMissing = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '22',
+          originalQuestionNumber: '22',
+          question: 'Find the probability that number on the card is',
+          questionType: 'short_answer',
+          subQuestions: [
+            { body: 'a prime number', questionNumber: 'i' },
+            { body: 'a perfect square', questionNumber: 'ii' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mappedMissing[0].subQuestions).toBeUndefined();
+    expect(mappedMissing[0].body).toContain('Find the probability that number on the card is');
+    expect(mappedMissing[0].body).toContain('(i) a prime number');
+    expect(mappedMissing[0].body).toContain('(ii) a perfect square');
+    expect(mappedMissing[0].body.split('a prime number')).toHaveLength(2);
+
+    const mappedAlreadyInBody = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '22',
+          originalQuestionNumber: '22',
+          question:
+            'Find the probability that number on the card is\n(i) a prime number\n(ii) a perfect square',
+          questionType: 'short_answer',
+          subQuestions: [
+            { body: 'a prime number', questionNumber: 'i' },
+            { body: 'a perfect square', questionNumber: 'ii' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mappedAlreadyInBody[0].subQuestions).toBeUndefined();
+    expect(mappedAlreadyInBody[0].body.split('a prime number')).toHaveLength(2);
+  });
+
+  it('folds leftover short-answer subparts into the last OR branch as well as the body', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '28',
+          originalQuestionNumber: '28',
+          question: 'Prove that sqrt 5 is irrational.',
+          questionType: 'long_answer',
+          orBranches: [
+            { label: 'A', text: 'Prove that sqrt 5 is irrational.' },
+            {
+              label: 'B',
+              text: 'Let p, q and r be three distinct primes such that',
+            },
+          ],
+          subQuestions: [
+            { body: 'pqr + 1 is a composite number.', questionNumber: 'i' },
+            { body: 'pqr + 1 is a prime number.', questionNumber: 'ii' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mapped[0].subQuestions).toBeUndefined();
+    expect(mapped[0].orBranches?.[1].text).toContain('(i) pqr + 1 is a composite number.');
+    expect(mapped[0].orBranches?.[1].text).toContain('(ii) pqr + 1 is a prime number.');
+    expect(mapped[0].body).toContain('(i) pqr + 1 is a composite number.');
+  });
+
+  it('folds case-study top-level OR into a final subpart and keeps printed order', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '37',
+          originalQuestionNumber: '37',
+          question: 'Based on given information, answer the following questions.',
+          passage: 'Situation I and Situation II describe the statue.',
+          questionType: 'case_study',
+          subQuestions: [
+            { body: 'Represent Situation I with a diagram.', questionNumber: '(i)' },
+            { body: 'Represent Situation II with a diagram.', questionNumber: '(ii)' },
+          ],
+          orBranches: [
+            { label: 'A', text: 'Calculate the height of the Statue excluding the base.' },
+            { label: 'B', text: 'Find the horizontal distance of point B from the Statue.' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].orBranches).toBeUndefined();
+    expect(mapped[0].subQuestions).toHaveLength(3);
+    expect(mapped[0].subQuestions?.[0].body).toContain('Situation I');
+    expect(mapped[0].subQuestions?.[1].body).toContain('Situation II');
+    expect(mapped[0].subQuestions?.[2].questionNumber).toBe('(iii)');
+    expect(mapped[0].subQuestions?.[2].body).toContain('OR');
+    expect(mapped[0].subQuestions?.[2].body).toContain('Calculate the height');
+  });
+
+  it('prepends a non-directive stem onto a truncated case-study passage', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '38',
+          originalQuestionNumber: '38',
+          question:
+            'Anurag purchased a farmhouse having a piece of land in the shape of a semicircle of diameter 70 m.',
+          passage:
+            'In part I, he planted saplings of Mango tree, in part II, he grew tomatoes and in part III, he grew oranges.',
+          questionType: 'case_study',
+          subQuestions: [
+            { body: 'What is the measure of angle POA?', questionNumber: '(i)' },
+          ],
+        },
+      ],
+    } as never);
+    expect(mapped[0].passage).toMatch(/^Anurag purchased a farmhouse/);
+    expect(mapped[0].passage).toContain('In part I, he planted saplings');
+    expect(mapped[0].body).toBe('');
+  });
+
+  it('still drops a genuinely empty item as an exam header', () => {
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '1',
+          originalQuestionNumber: '1',
+          question: 'Find the HCF of 12 and 18.',
+          questionType: 'short_answer',
+        },
+        {
+          questionNumber: '2',
+          originalQuestionNumber: '2',
+          question: '',
+          questionType: 'short_answer',
+        },
+      ],
+    } as never);
+    expect(mapped.map((item) => item.originalQuestionNumber)).toEqual(['1']);
   });
 });

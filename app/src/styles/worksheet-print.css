@@ -295,6 +295,11 @@
   display: block;
 }
 
+.ws-or-choice__stem {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
 .ws-or-choice__branch {
   display: block;
 }

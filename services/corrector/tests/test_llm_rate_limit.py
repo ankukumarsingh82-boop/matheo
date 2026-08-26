@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import httpx
+
 from app.llm import (
     MARKING_LLM_RETRY_BASE_DELAY_S,
     MARKING_LLM_RETRY_MAX_DELAY_S,
+    _is_connection_error,
     _is_rate_limit_error,
     _rate_limit_delay,
     _retry_after_seconds,
@@ -67,3 +70,12 @@ def test_rate_limit_delay_honours_retry_after_header():
 def test_rate_limit_delay_caps_long_retry_after():
     exc = _FakeRateLimitError("rate limited", retry_after="120")
     assert _rate_limit_delay(exc, 0) == MARKING_LLM_RETRY_MAX_DELAY_S
+
+
+def test_connection_errors_are_detected():
+    assert _is_connection_error(httpx.ConnectTimeout("timed out"))
+    assert _is_connection_error(ConnectionError("reset"))
+    wrapped = RuntimeError("outer")
+    wrapped.__cause__ = httpx.ConnectError("no route")
+    assert _is_connection_error(wrapped)
+    assert not _is_connection_error(ValueError("bad json"))

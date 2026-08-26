@@ -222,13 +222,87 @@ export type GatedQuestionLatex = {
  * Run the gate over a question's stem and options, returning repaired text plus
  * validation issues for anything still unrenderable.
  */
+const MATH_WORD_RE = /\\?[A-Za-z]+/g;
+const MATH_IDENTIFIERS = new Set([
+  'sin',
+  'cos',
+  'tan',
+  'sec',
+  'cot',
+  'csc',
+  'log',
+  'ln',
+  'hcf',
+  'lcm',
+  'gcd',
+  'frac',
+  'sqrt',
+  'text',
+  'left',
+  'right',
+  'theta',
+  'alpha',
+  'beta',
+  'gamma',
+  'delta',
+  'pi',
+  'infty',
+  'inf',
+  'cdot',
+  'times',
+  'div',
+  'leq',
+  'geq',
+  'neq',
+  'quad',
+  'qquad',
+  'overline',
+  'underline',
+  'mathrm',
+  'mathbf',
+  'mathit',
+]);
+
+function isProseMathSpan(inner: string): boolean {
+  const tokens = inner.match(MATH_WORD_RE) ?? [];
+  const longWords: string[] = [];
+  for (const raw of tokens) {
+    const word = raw.replace(/^\\+/, '').toLowerCase();
+    if (word.length < 3) continue;
+    longWords.push(word);
+  }
+  if (longWords.length === 0) return false;
+  const proseCount = longWords.filter((word) => !MATH_IDENTIFIERS.has(word)).length;
+  return proseCount / longWords.length >= 0.6;
+}
+
+function unwrapProseMathSpans(text: string): { text: string; unwrapped: boolean } {
+  const tokens = tokenizeMathSegments(text);
+  let unwrapped = false;
+  const next = tokens.map((token) => {
+    if (token.startsWith('\\(') && token.endsWith('\\)')) {
+      const inner = token.slice(2, -2);
+      if (isProseMathSpan(inner)) {
+        unwrapped = true;
+        return inner;
+      }
+    }
+    return token;
+  });
+  return { text: next.join(''), unwrapped };
+}
+
 export function gateQuestionLatex(
   body: string,
   options?: Array<{ key: string; text: string }>,
 ): GatedQuestionLatex {
   const issues: string[] = [];
+  const prose = unwrapProseMathSpans(body);
+  if (prose.unwrapped) {
+    issues.push('Unwrapped prose from math mode');
+  }
 
-  const bodyResult = validateWorksheetLatex(body);
+  const bodyResult = validateWorksheetLatex(prose.text);
   if (bodyResult.status === 'failed') {
     issues.push(`LaTeX may not render in the question text: ${bodyResult.reason}`);
   }
@@ -242,7 +316,7 @@ export function gateQuestionLatex(
   });
 
   return {
-    body: bodyResult.text || body,
+    body: bodyResult.text || prose.text || body,
     options: gatedOptions,
     issues,
   };

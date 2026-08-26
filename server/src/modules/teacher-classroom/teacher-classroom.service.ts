@@ -1417,7 +1417,10 @@ export class TeacherClassroomService {
             kind,
           );
           const prompt = isCaseStudy
-            ? (question.passage ?? question.body)
+            ? ((question.body ?? '').trim() &&
+              (question.body ?? '').trim() !== (question.passage ?? '').trim()
+                ? question.body
+                : '')
             : normalized.prompt;
 
           const diagramImageUrls: string[] = [];

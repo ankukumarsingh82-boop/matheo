@@ -285,7 +285,10 @@ export function isInternalChoiceBody(body: string): boolean {
   const keys = parenLabels.map((label) => label.key).sort().join('');
   if (keys !== 'AB') return false;
   const between = body.slice(parenLabels[0]!.labelStart, parenLabels[1]!.labelStart);
-  return /(?:^|\n)\s*OR\s*(?:\n|$)/.test(between);
+  return (
+    /(?:^|\n)\s*OR\s*(?:\n|$)/.test(between) ||
+    /[.?!)\]0-9°]\s+OR\s+/.test(between)
+  );
 }
 
 const SUBQUESTION_START_RE =
@@ -392,8 +395,7 @@ export function sanitizeMcqFragment(text: string): string {
   let result = text.trim();
   // Remove machine figure tokens / captions first so trailing `\)` becomes peelable.
   result = result
-    .replace(/\[FIG_\d+\]/gi, '')
-    .replace(/\[FIG\]/gi, '')
+    .replace(/\[\s*FIG[_ ]?[\w?]*\s*\]/gi, '')
     .replace(/\s*\\text\{\s*Fig\.?[^}]*\}/gi, '')
     .replace(/\s+Fig(?:ure)?\.?\s*\d+(?:\.\d+)*\s*$/gi, '')
     // Exam provenance tags trail the last option: `… \frac{q}{r} [CBSE 2024]`.
@@ -734,28 +736,39 @@ export function stripLeadingQuestionNumber(body: string, label?: string): string
   let result = body.trim();
   if (!result) return result;
 
+  const labelNumber = label?.match(/^(\d+)/)?.[1] ?? null;
+  let lastStripped: string | null = null;
   let previous = '';
   while (result !== previous) {
     previous = result;
-    if (label) {
-      const numeric = label.match(/^(\d+)/);
-      if (numeric) {
-        const escaped = numeric[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Allow "14.The" (no space) as well as "14. The" / "14) The".
-        result = result.replace(new RegExp(`^${escaped}[.)]\\s*`, 'i'), '');
-      }
-      const subPart = label.match(/\((i{1,3}|iv|v|vi{0,3}|ix|x|[a-d])\)$/i);
-      if (subPart) {
-        const escaped = subPart[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        result = result.replace(new RegExp(`^\\(${escaped}\\)\\s*`, 'i'), '');
+    const match = /^(\d{1,2})[.)]\s*/.exec(result);
+    if (match) {
+      const num = match[1]!;
+      const allowed =
+        (labelNumber != null && num === labelNumber) ||
+        (lastStripped != null && num === lastStripped) ||
+        (labelNumber == null && lastStripped == null);
+      if (allowed) {
+        result = result.slice(match[0].length).trimStart();
+        lastStripped = num;
+        continue;
       }
     }
-    // Always peel a leading N. / N) — covers double "14. 14.The" and missing labels.
-    result = result.replace(/^\d+[.)]\s*/, '');
-    result = result.trim();
+    if (label) {
+      const subPart = label.match(/\((i{1,3}|iv|v|vi{0,3}|ix|x|[a-d])\)$/i);
+      if (subPart) {
+        const escaped = subPart[1]!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const next = result.replace(new RegExp(`^\\(${escaped}\\)\\s*`, 'i'), '');
+        if (next !== result) {
+          result = next.trimStart();
+          continue;
+        }
+      }
+    }
+    break;
   }
 
-  return result;
+  return result.trim();
 }
 
 export function stripMcqOptionsFromPrompt(
@@ -826,7 +839,7 @@ const REASON_MARKER_RE = /Reason\s*\(\s*R\s*\)/i;
 const HAS_A_MARKER_RE = /\(\s*A\s*\)/;
 const HAS_R_MARKER_RE = /\(\s*R\s*\)/;
 const AR_RUBRIC_LINE_RE =
-  /(?:Both\s+Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is\s+true|correct\s+explanation|ASSERTION[\s\-]*REASON\s+BASED)/i;
+  /(?:Both\s+Assertion|Both\s+A\s+and\s+R|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is\s+true|correct\s+explanation|ASSERTION[\s\-]*REASON\s+BASED|A\s+true,?\s+R\s+false|A\s+false,?\s+R\s+true)/i;
 
 export function isAssertionReasonBody(body: string): boolean {
   if (!body?.trim()) return false;
@@ -857,17 +870,28 @@ function looksLikeAssertionReasonRubricFragment(text: string): boolean {
   if (AR_RUBRIC_LINE_RE.test(trimmed) && !/Statement\s*[–\-]?\s*[12]\s*\(/i.test(trimmed)) {
     // Rubric option prose, not the actual Statement-1 (A): … stem.
     if (/^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})/i.test(trimmed)) return true;
-    if (/^(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is)/i.test(trimmed)) {
+    if (/^(?:Both Assertion|Both\s+A\s+and\s+R|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is|A\s+true,?\s+R\s+false|A\s+false,?\s+R\s+true)/i.test(trimmed)) {
       return true;
     }
   }
-  return /^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Statement\s*[–\-]?\s*1\s+is|Assertion\s*\(\s*A\s*\)\s+is)/i.test(
+  return /^(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Both\s+A\s+and\s+R|Statement\s*[–\-]?\s*1\s+is|Assertion\s*\(\s*A\s*\)\s+is|A\s+true,?\s+R\s+false|A\s+false,?\s+R\s+true)/i.test(
     trimmed,
   );
 }
 
 export function stripAssertionReasonChoiceLines(body: string): string {
   let text = body.replace(/\\qquad+/gi, '\n').replace(/\r\n/g, '\n');
+
+  const chooseMatch = /\bChoose\s*:?\s*\(A\)/i.exec(text);
+  if (chooseMatch && chooseMatch.index != null) {
+    const tail = text.slice(chooseMatch.index);
+    const labels = new Set(
+      [...tail.matchAll(/\(([A-D])\)/gi)].map((match) => match[1]!.toUpperCase()),
+    );
+    if (labels.size >= 2) {
+      text = text.slice(0, chooseMatch.index).trim();
+    }
+  }
 
   const lines = text.split(/\n/);
   const kept: string[] = [];
@@ -884,7 +908,7 @@ export function stripAssertionReasonChoiceLines(body: string): string {
       // Keep labeled Assertion/Reason/Statement lines; drop rubric choices.
       if (
         /^(?:Assertion|Reason|Statement)\b/i.test(withoutLabel) &&
-        !/is\s+true|is\s+false|correct\s+explanation/i.test(withoutLabel)
+        !/is\s+true|is\s+false|correct\s+explanation|Both\s+A\s+and\s+R/i.test(withoutLabel)
       ) {
         kept.push(withoutLabel);
       }
@@ -896,7 +920,7 @@ export function stripAssertionReasonChoiceLines(body: string): string {
 
   let stem = kept.join('\n').trim();
   stem = stem.replace(
-    /\s+(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is)[\s\S]*$/i,
+    /\s+(?:\([a-d]\)|[a-d][.)]|\\text\{[a-d]\})\s+(?:Both Assertion|Both\s+A\s+and\s+R|Assertion\s*\(\s*A\s*\)\s+is|Statement\s*[–\-]?\s*1\s+is|A\s+true,?\s+R\s+false|A\s+false,?\s+R\s+true)[\s\S]*$/i,
     '',
   );
   stem = stem.replace(/\s*ASSERTION[\s\-]*REASON\s+BASED[\s\S]*?(?=(?:Statement|Assertion|Reason|\d+[.)]\s)|$)/gi, ' ');

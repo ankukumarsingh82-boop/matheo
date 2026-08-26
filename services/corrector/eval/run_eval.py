@@ -141,4 +141,9 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--layout-v2" in sys.argv:
+        from eval.run_layout_v2_eval import main as layout_v2_main
+
+        args = [arg for arg in sys.argv[1:] if arg != "--layout-v2"]
+        raise SystemExit(layout_v2_main(args))
     raise SystemExit(asyncio.run(main()))

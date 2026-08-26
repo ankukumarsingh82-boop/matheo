@@ -1,5 +1,6 @@
 import MathText from '../../../MathText';
 import AuthBlobImage from '../../../AuthBlobImage';
+import OrChoiceBlock from '../../../worksheet/OrChoiceBlock';
 import { sectionTotalMarks } from '../../../../lib/worksheet/section-builder';
 import { displayQuestionContent } from '../../../../lib/worksheet/worksheet-document';
 import type { WorksheetPaperPreset, WorksheetPrintMeta } from '../../../../lib/worksheet/worksheet-export';
@@ -51,17 +52,7 @@ export default function PrintQuestionPaper({
                   <div>
                     <strong>{num}.</strong>{' '}
                     {orBranches ? (
-                      <span className="ws-or-choice">
-                        <span className="ws-or-choice__branch">
-                          <MathText text={orBranches[0].text} />
-                        </span>
-                        <span className="ws-or-choice__divider">
-                          <span>OR</span>
-                        </span>
-                        <span className="ws-or-choice__branch">
-                          <MathText text={orBranches[1].text} />
-                        </span>
-                      </span>
+                      <OrChoiceBlock body={content.body} orBranches={orBranches} />
                     ) : (
                       <MathText text={content.body} />
                     )}

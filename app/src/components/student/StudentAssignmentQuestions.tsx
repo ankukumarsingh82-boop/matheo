@@ -1,5 +1,6 @@
 import MathText from '../MathText';
 import DiagramSvg from '../worksheet/DiagramSvg';
+import OrChoiceBlock from '../worksheet/OrChoiceBlock';
 import AuthBlobImage from '../AuthBlobImage';
 import { parseWorksheetQuestionOptions } from '../../lib/worksheet/parse-question-options';
 import '../../styles/worksheet-ui.css';
@@ -14,7 +15,7 @@ export type StudentAssignmentQuestion = {
   sectionLabel: string | null;
   options: Array<{ key: string; text: string }>;
   subParts?: Array<{ body: string; questionNumber?: string; marks?: number }>;
-  orBranches?: Array<{ label: string; text: string }>;
+  orBranches?: Array<{ label: string; text: string; subParts?: string[] }>;
   diagramSvg?: string | null;
   diagramText?: string | null;
   diagramImageUrls?: string[];
@@ -88,17 +89,7 @@ export default function StudentAssignmentQuestions({
               <div className="student-assignment-questions__prompt">
                 <span className="student-assignment-questions__number">{question.position + 1}.</span>
                 {orBranches ? (
-                  <span className="ws-or-choice">
-                    <span className="ws-or-choice__branch">
-                      <MathText text={orBranches[0].text} />
-                    </span>
-                    <span aria-label="or" className="ws-or-choice__divider">
-                      <span>OR</span>
-                    </span>
-                    <span className="ws-or-choice__branch">
-                      <MathText text={orBranches[1].text} />
-                    </span>
-                  </span>
+                  <OrChoiceBlock body={question.prompt} orBranches={orBranches} />
                 ) : (
                   <MathText text={question.prompt} />
                 )}

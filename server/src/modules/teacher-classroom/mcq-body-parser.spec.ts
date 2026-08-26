@@ -7,6 +7,7 @@ import {
   isMcqBody,
   parseMcqBody,
   sanitizeMcqFragment,
+  stripAssertionReasonChoiceLines,
   stripLeadingQuestionNumber,
   stripMcqOptionsFromPrompt,
 } from './mcq-body-parser';
@@ -74,12 +75,23 @@ describe('mcq-body-parser', () => {
     expect(stripLeadingQuestionNumber('6. 6.If |x-1|', '6')).toBe('If |x-1|');
     expect(stripLeadingQuestionNumber('14.The shaded part', '14')).toBe('The shaded part');
     expect(stripLeadingQuestionNumber('14. 14.The shaded part', '14')).toBe('The shaded part');
+    expect(stripLeadingQuestionNumber('26. 26. (a) Prove that: …', '26')).toMatch(
+      /^\(a\) Prove/,
+    );
+    expect(stripLeadingQuestionNumber('26. 26. (a) Prove that: …', undefined)).toMatch(
+      /^\(a\) Prove/,
+    );
+    expect(stripLeadingQuestionNumber('2025 is the year. Find x.', '1')).toBe(
+      '2025 is the year. Find x.',
+    );
   });
 
   it('sanitizes FIG tokens and Fig captions from option fragments', () => {
     expect(
       sanitizeMcqFragment('x \\in (5, \\infty)\\) [FIG_3] \\text{Fig. 6.5}'),
     ).toBe('x \\in (5, \\infty)');
+    expect(sanitizeMcqFragment('6 cm [FIG_?]')).toBe('6 cm');
+    expect(sanitizeMcqFragment('as shown [FIG7] below')).toBe('as shown below');
   });
 
   it('parses stem-only first chunk with double-wrapped option parts (Abhishekh)', () => {
@@ -401,5 +413,28 @@ describe('mcq-body-parser', () => {
       'unique solution (C) is not used here',
     );
     expect(parsed!.options.map((option) => option.key)).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('detects collapsed lowercase (a)/OR/(b) as internal choice, not MCQ', () => {
+    const body =
+      '(a) Solve the following pair of equations algebraically : 101x + 102y = 304 102x + 101y = 305 OR (b) In a pair of supplementary angles, the greater angle exceeds the smaller by 50°. Express the given situation as a system of linear equations in two variables and hence obtain the measure of each angle.';
+    expect(isInternalChoiceBody(body)).toBe(true);
+    expect(parseMcqBody(body)).toBeNull();
+  });
+
+  it('strips inline Choose: (A) Both A and R rubric from assertion-reason stems', () => {
+    const input =
+      'Assertion (A): For two prime numbers x and y (x < y), HCF(x, y) = x and LCM(x, y) = y. Reason (R): HCF(x, y) ≤ LCM(x, y), where x, y are any two natural numbers. Choose: (A) Both A and R true and R is correct explanation of A. (B) Both A and R true but R is not correct explanation of A. (C) A true, R false. (D) A false, R true.';
+    const stem = stripAssertionReasonChoiceLines(input);
+    expect(stem).toContain('Assertion (A):');
+    expect(stem).toContain('Reason (R):');
+    expect(stem).not.toMatch(/Choose/i);
+    expect(stem).not.toContain('Both A and R');
+    expect(stem).not.toContain('(C) A true');
+    const parsed = applyAssertionReasonOptions(input);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.options).toHaveLength(4);
+    expect(parsed!.stem).toContain('Assertion (A):');
+    expect(parsed!.stem).toContain('Reason (R):');
   });
 });

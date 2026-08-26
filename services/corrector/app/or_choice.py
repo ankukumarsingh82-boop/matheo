@@ -20,21 +20,24 @@ from app.schemas import ExtractedQuestion, OrBranch
 
 # Printed OR centered on its own line (optionally parenthesised).
 _STANDALONE_OR_RE = re.compile(r"(?m)^[ \t]*\(?OR\)?[ \t]*$")
-# Uppercase OR between sentences: "... = 1. OR Prove that ...". Requires a
-# sentence boundary before it so prose like "5 OR 6" never matches.
-_INLINE_OR_RE = re.compile(r"(?<=[.?!\]])[ \t]+OR[ \t]+")
+# Uppercase OR with spaces: "... = 305 OR (b) ...". Lowercase "or" never matches.
+# Short sides like "5 OR 6" are rejected later by MIN_BRANCH_LEN.
+_INLINE_OR_RE = re.compile(r"[ \t]+OR[ \t]+")
 _BRANCH_LABEL_RE = re.compile(r"^\s*\(?\s*([AB])\s*\)[\s.:]*", re.IGNORECASE)
 _QUESTION_SIGNAL_RE = re.compile(
     r"\b(find|prove|show|calculate|evaluate|determine|solve|draw|construct|"
-    r"verify|justify|state|write|which|what|how|is|are)\b|\?",
+    r"verify|justify|state|write|which|what|how|is|are|express|obtain)\b|\?",
     re.IGNORECASE,
 )
 _OPTION_LABEL_RE = re.compile(r"\(\s*([a-eA-E])\s*\)")
 # Alternative label at the start of a line, optionally behind a roman sub-part
 # marker: "(A) ...", "(iii) (B) ...". Capitals only — lowercase (a)/(b) are
-# ordinary sub-parts the student must answer in full.
+# ordinary sub-parts unless a printed OR sits between them.
 _ALTERNATIVE_LABEL_RE = re.compile(
     r"(?m)^[ \t]*(?:\(\s*[ivx]+\s*\)[ \t.:]*)?\(\s*([A-D])\s*\)[ \t.:]*"
+)
+_LOWERCASE_LABEL_RE = re.compile(
+    r"(?m)^[ \t]*(?:\(\s*[ivx]+\s*\)[ \t.:]*)?\(\s*([ab])\s*\)[ \t.:]*"
 )
 
 # Roman sub-part marker at a line start: "(i)", "(ii) ...".
@@ -108,6 +111,32 @@ def _split_on_or_separator(text: str) -> Optional[list[OrBranch]]:
     return [branch_a, branch_b]
 
 
+def _split_on_lowercase_labels(text: str) -> Optional[list[OrBranch]]:
+    """Lowercase (a)/(b) branches only when a printed OR sits strictly between them."""
+    if "OR" not in text:
+        return None
+    separator = _STANDALONE_OR_RE.search(text) or _INLINE_OR_RE.search(text)
+    if not separator:
+        return None
+    matches = list(_LOWERCASE_LABEL_RE.finditer(text))
+    if len(matches) != 2:
+        return None
+    if [match.group(1).lower() for match in matches] != ["a", "b"]:
+        return None
+    if not (matches[0].end() <= separator.start() < matches[1].start()):
+        return None
+    first = text[matches[0].end() : separator.start()]
+    second = text[separator.end() :]
+    if not _is_valid_branch(first) or not _is_valid_branch(second):
+        return None
+    if _choice_is_only_for_a_subpart(text[: matches[1].start()]):
+        return None
+    return [
+        OrBranch(label="A", text=first.strip()),
+        OrBranch(label="B", text=second.strip()),
+    ]
+
+
 def _split_on_alternative_labels(text: str) -> Optional[list[OrBranch]]:
     """Fallback for papers whose centred OR line is lost in OCR/extraction."""
     matches = list(_ALTERNATIVE_LABEL_RE.finditer(text))
@@ -136,7 +165,11 @@ def detect_or_branches(text: str | None) -> Optional[list[OrBranch]]:
         return None
     if _looks_like_mcq(text):
         return None
-    return _split_on_or_separator(text) or _split_on_alternative_labels(text)
+    return (
+        _split_on_or_separator(text)
+        or _split_on_lowercase_labels(text)
+        or _split_on_alternative_labels(text)
+    )
 
 
 def annotate_or_branches(items: list[ExtractedQuestion]) -> list[ExtractedQuestion]:

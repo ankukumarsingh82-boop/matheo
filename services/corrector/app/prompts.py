@@ -612,6 +612,7 @@ LaTeX formatting rules:
 - Use \\( ... \\) for inline math and \\[ ... \\] for display math.
 - Do not use raw $...$ or $$...$$ delimiters.
 - Use valid KaTeX-compatible syntax.
+- Never wrap English sentences in \\( ... \\); math delimiters are for mathematical expressions only. Words inside math must use \\text{{...}}.
 - MCQ options: put each option in its own \\( ... \\) span separated by \\qquad; never wrap all options in one delimiter block.
 - Every \\text{{...}} must have balanced braces; never emit \\text{{a}} }} with a stray closing brace.
 - Keep JSON valid.
@@ -775,3 +776,24 @@ OCR text:
 
 Extracted questions:
 {extracted_json}"""
+
+QUESTION_TRANSCRIBE_PROMPT = """Transcribe this single exam question exactly as printed.
+
+Rules:
+- Copy the stem verbatim; do not paraphrase.
+- Put MCQ choices into options A–D; do not repeat them in the stem.
+- When two alternatives are separated by a printed OR, put them in orBranches and keep both.
+- Case-study passages go in passage; list subParts (i)/(ii)/(iii) in the exact order printed on the paper.
+- If ONE subpart contains an internal OR choice, keep that choice inside that subPart's text as "(a) ... OR (b) ..." — do NOT lift it into the top-level orBranches.
+- Use top-level orBranches ONLY when the whole question offers two alternatives separated by a standalone OR line.
+- passage must contain the COMPLETE introductory text verbatim, from the first word after the question number up to the first subpart. Never summarize or skip sentences.
+- Set printedNumber to the question number actually printed at the start of the crop.
+- Set containsOtherQuestionStart to true if the crop also shows the START of a different question (another "N." anchor after the first).
+- Use \\( ... \\) for mathematical expressions only. Never wrap English sentences in math delimiters; words inside math must use \\text{{...}}.
+- Do not include the marks digit printed at the right margin.
+- Do not describe figures; set figurePresent if a diagram is visible.
+- Keep JSON valid.
+
+Return JSON only matching the schema.
+"""
+

@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any, Iterator, Sequence, TypeVar
 
+import httpx
 from langchain_core.messages import HumanMessage
 from langchain_openai import AzureChatOpenAI
 from pydantic import AliasChoices, BaseModel, Field
@@ -85,6 +86,20 @@ def _is_rate_limit_error(exc: BaseException) -> bool:
     # Walk the exception chain — LangChain wraps openai.RateLimitError.
     cause = exc.__cause__ or getattr(exc, "__context__", None)
     return _is_rate_limit_error(cause) if isinstance(cause, BaseException) else False
+
+
+def _is_connection_error(exc: BaseException) -> bool:
+    """True for transport-level failures (connection never established / dropped)."""
+    current: BaseException | None = exc
+    seen: set[int] = set()
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, (httpx.TransportError, ConnectionError, asyncio.TimeoutError)):
+            return True
+        if type(current).__name__ in ("APIConnectionError", "APITimeoutError"):
+            return True
+        current = current.__cause__ or getattr(current, "__context__", None)
+    return False
 
 
 def _retry_after_seconds(exc: BaseException) -> float | None:
@@ -351,6 +366,16 @@ async def structured(
             # fallback invoke that would double-burn under 429 storms.
             if _is_rate_limit_error(exc):
                 break
+            if _is_connection_error(exc) and attempt < max_attempts - 1:
+                delay = min(30.0, 2.0 * (2**attempt))
+                logger.warning(
+                    "Marking LLM connection error (attempt %s/%s), retrying in %.1fs",
+                    attempt + 1,
+                    max_attempts,
+                    delay,
+                )
+                await asyncio.sleep(delay)
+                continue
             logger.warning("Structured output attempt %s failed: %s", attempt + 1, exc)
             try:
                 raw = await llm.ainvoke([HumanMessage(content=_message_content())])

@@ -229,3 +229,59 @@ def test_annotate_or_branches_fills_items() -> None:
     assert annotated[0].orBranches is not None
     assert len(annotated[0].orBranches) == 2
     assert annotated[1].orBranches is None
+
+
+Q23_COLLAPSED = (
+    "(a) Solve the following pair of equations algebraically : 101x + 102y = 304 "
+    "102x + 101y = 305 OR (b) In a pair of supplementary angles, the greater angle "
+    "exceeds the smaller by 50°. Express the given situation as a system of linear "
+    "equations in two variables and hence obtain the measure of each angle."
+)
+
+Q28_OR_WITH_SUBPARTS = (
+    "(a) Prove that \\(\\sqrt{5}\\) is an irrational number.\n"
+    "OR\n"
+    "(b) Let p, q and r be three distinct prime numbers. Check whether p·q·r + q "
+    "is a composite number or not. Further, give an example for 3 distinct primes "
+    "p, q, r such that (i) p·q·r + 1 is a composite number. (ii) p·q·r + 1 is a "
+    "prime number."
+)
+
+
+def test_q23_collapsed_lowercase_or_after_digit() -> None:
+    branches = detect_or_branches(Q23_COLLAPSED)
+    assert branches is not None
+    assert [b.label for b in branches] == ["A", "B"]
+    assert "101x" in branches[0].text
+    assert "102x" in branches[0].text
+    assert branches[1].text.startswith("In a pair of supplementary angles")
+
+
+def test_q28_keeps_roman_subparts_inside_branch_b() -> None:
+    branches = detect_or_branches(Q28_OR_WITH_SUBPARTS)
+    assert branches is not None
+    assert len(branches) == 2
+    assert "(i)" in branches[1].text
+    assert "(ii)" in branches[1].text
+
+
+def test_compulsory_lowercase_subparts_without_or_are_not_choice() -> None:
+    text = (
+        "(a) Make the largest four digit number. (b) Make the smallest four digit number."
+    )
+    assert detect_or_branches(text) is None
+
+
+def test_prose_or_never_triggers() -> None:
+    assert detect_or_branches("State whether the number is rational or irrational.") is None
+
+
+def test_four_option_mcq_is_not_internal_choice() -> None:
+    text = (
+        "The system of equations x + 5 = 0 and 2x - 1 = 0 has\n"
+        "(A) No solution\n"
+        "(B) Unique solution\n"
+        "(C) Two solutions\n"
+        "(D) Infinite solutions"
+    )
+    assert detect_or_branches(text) is None

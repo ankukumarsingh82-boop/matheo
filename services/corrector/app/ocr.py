@@ -25,6 +25,26 @@ OCR_MAX_ATTEMPTS = max(1, int(os.getenv("OCR_MAX_ATTEMPTS", "3")))
 OCR_CONCURRENCY = clamp_int("OCR_CONCURRENCY", default=3, lo=1, hi=10)
 OCR_RETRY_BASE_DELAY_S = 2.0
 OCR_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def _parse_timeout_schedule(raw: str, default: list[float]) -> list[float]:
+    """Parse "8,14,25" into [8.0, 14.0, 25.0]; fall back to default on any bad input."""
+    try:
+        values = [float(part.strip()) for part in raw.split(",") if part.strip()]
+    except ValueError:
+        return default
+    return values if values else default
+
+
+OCR_CONNECT_TIMEOUT_SCHEDULE_S = _parse_timeout_schedule(
+    os.getenv("OCR_CONNECT_TIMEOUT_SCHEDULE_S", ""), [8.0, 14.0, 25.0]
+)
+
+
+def connect_timeout_for_attempt(attempt: int) -> float:
+    """attempt is 1-based; attempts beyond the schedule use the last value."""
+    index = min(max(attempt, 1), len(OCR_CONNECT_TIMEOUT_SCHEDULE_S)) - 1
+    return OCR_CONNECT_TIMEOUT_SCHEDULE_S[index]
 # Azure often drops or 400s a reasoning Responses call; retry cheaper, then none.
 OCR_REASONING_FALLBACK = {
     "xhigh": "high",
@@ -94,14 +114,15 @@ def apply_ocr_reasoning(body: dict[str, Any], effort: str | None) -> None:
         body["max_output_tokens"] = tokens
 
 
-def ocr_request_timeout(config: dict[str, Any], *, reasoning: bool) -> httpx.Timeout:
+def ocr_request_timeout(config: dict[str, Any], *, reasoning: bool, attempt: int = 1) -> httpx.Timeout:
     full_s = max(1.0, float(config["timeout_ms"]) / 1000)
+    connect_s = connect_timeout_for_attempt(attempt)
     if not reasoning:
-        return httpx.Timeout(full_s)
+        return httpx.Timeout(full_s, connect=connect_s)
     raw = (os.getenv("MATH_OCR_REASONING_TIMEOUT_MS") or "").strip()
     reasoning_ms = int(raw) if raw.isdigit() else OCR_DEFAULT_REASONING_TIMEOUT_MS
     reasoning_s = min(full_s, max(15.0, reasoning_ms / 1000))
-    return httpx.Timeout(connect=30.0, read=reasoning_s, write=120.0, pool=30.0)
+    return httpx.Timeout(connect=connect_s, read=reasoning_s, write=120.0, pool=30.0)
 
 
 def question_stems_for_ocr(questions: Sequence[Any] | None) -> list[dict[str, Any]]:
@@ -317,7 +338,9 @@ async def ocr_single_file(
     last_error: Exception | None = None
     async with httpx.AsyncClient(timeout=default_timeout) as client:
         for attempt in range(1, OCR_MAX_ATTEMPTS + 1):
-            request_timeout = ocr_request_timeout(config, reasoning=bool(current_effort))
+            request_timeout = ocr_request_timeout(
+                config, reasoning=bool(current_effort), attempt=attempt
+            )
             try:
                 response = await client.post(
                     url, headers=headers, json=body, timeout=request_timeout,
@@ -383,10 +406,23 @@ async def ocr_single_file(
                 last_error = exc
                 can_fallback, next_effort = next_ocr_reasoning_fallback(current_effort)
                 status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
-                drop_reasoning = can_fallback and (
-                    isinstance(exc, httpx.RequestError)
-                    or status in OCR_REASONING_DROP_STATUS_CODES
-                )
+
+                if isinstance(exc, httpx.RequestError):
+                    # Transport failure: request never reached Azure (or reply was lost).
+                    # The request content was fine — retry the SAME effort immediately.
+                    logger.warning(
+                        "OCR %s transport error with reasoning=%s (%s) — retry %s/%s same effort",
+                        file.filename,
+                        current_effort or "api-default",
+                        str(exc).strip() or type(exc).__name__,
+                        attempt,
+                        OCR_MAX_ATTEMPTS,
+                    )
+                    if attempt >= OCR_MAX_ATTEMPTS:
+                        raise
+                    continue
+
+                drop_reasoning = can_fallback and status in OCR_REASONING_DROP_STATUS_CODES
                 if drop_reasoning:
                     logger.warning(
                         "OCR %s failed with reasoning=%s (%s); retrying with %s",
@@ -416,18 +452,7 @@ async def ocr_single_file(
                     await asyncio.sleep(delay_s)
                     continue
 
-                if attempt >= OCR_MAX_ATTEMPTS:
-                    raise
-                delay_s = OCR_RETRY_BASE_DELAY_S * (2 ** (attempt - 1))
-                logger.warning(
-                    "OCR network error for %s — retry %s/%s in %.1fs: %s",
-                    file.filename,
-                    attempt,
-                    OCR_MAX_ATTEMPTS,
-                    delay_s,
-                    exc,
-                )
-                await asyncio.sleep(delay_s)
+                raise
 
     if last_error:
         raise last_error

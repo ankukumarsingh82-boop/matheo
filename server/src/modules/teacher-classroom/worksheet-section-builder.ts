@@ -15,7 +15,7 @@ export type ExtractedWorksheetQuestion = {
     marks?: number | null;
   }>;
   /** Internal choice: student answers either branch for the same marks. */
-  orBranches?: Array<{ label: string; text: string }>;
+  orBranches?: Array<{ label: string; text: string; subParts?: string[] }>;
   extractionConfidence?: number;
   validationIssues?: string[];
   needsDiagram?: boolean;

@@ -1,4 +1,13 @@
-from app.azure_layout import LayoutDocumentResult, LayoutTable, _table_to_markdown
+import httpx
+
+from app.azure_layout import (
+    LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S,
+    LayoutDocumentResult,
+    LayoutTable,
+    _is_retryable_layout_error,
+    _table_to_markdown,
+    layout_connect_timeout_for_attempt,
+)
 from app.layout_pipeline import insert_tables_in_reading_order, linearize_layout_document
 
 
@@ -52,3 +61,19 @@ def test_linearize_does_not_dump_tables_only_at_eof():
     )
     paper = linearize_layout_document(layout)
     assert paper.text.index("[TABLE]") < paper.text.index("Q8.")
+
+
+def test_layout_connect_timeout_is_retryable():
+    assert _is_retryable_layout_error(httpx.ConnectTimeout("timed out"))
+    assert not _is_retryable_layout_error(RuntimeError("Azure layout analyze failed (400)"))
+
+
+def test_layout_default_schedule():
+    assert LAYOUT_CONNECT_TIMEOUT_SCHEDULE_S == [8.0, 14.0, 25.0]
+
+
+def test_layout_connect_timeout_escalates_and_clamps():
+    assert layout_connect_timeout_for_attempt(1) == 8.0
+    assert layout_connect_timeout_for_attempt(2) == 14.0
+    assert layout_connect_timeout_for_attempt(3) == 25.0
+    assert layout_connect_timeout_for_attempt(10) == 25.0
