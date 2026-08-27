@@ -159,6 +159,20 @@ Not 2-\frac{(x^{2}-1)^{2}}{2}
 A short bar under only one term stays a mixed expression. Transcribe that mixed form exactly.
 
 
+BOTTOM OF PAGE
+
+The lowest ink on a page is often the denominator of the final line's stacked fraction.
+
+Before closing the transcription of a page, re-check the region below the last fraction bar you transcribed.
+
+If a fraction bar is visible with any digits or symbols below it, you MUST transcribe the full \frac{numerator}{denominator}.
+
+Never output a bare numerator for the last line when a bar with ink below it is visible.
+
+Example: final line ends with a bar under 25 and 8 below it, near the page edge → \frac{25}{8}
+Not 25
+
+
 QUESTION STEMS
 
 The provided question JSON is a decoder prior only.

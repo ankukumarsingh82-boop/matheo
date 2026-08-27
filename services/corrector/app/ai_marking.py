@@ -24,8 +24,9 @@ from app.schemas import (
     MatchedQuestionAnswer,
     QuestionSolution,
 )
+from app.solver import _letters_in_answer, parse_mcq_choices
 from app.trace import trace_label
-from app.utils import format_prompt_template
+from app.utils import extract_mcq_choice, format_prompt_template
 
 
 class MarkWithPrompt(NamedTuple):
@@ -452,6 +453,104 @@ def _normalize_mark_ledger(result: AiMarkingResult, max_marks: float) -> AiMarki
     return result
 
 
+def _student_mcq_option_letter(
+    item: MatchedQuestionAnswer,
+    choice_labels: set[str],
+) -> str | None:
+    """Best-effort selected MCQ letter from answer/work/OCR (must be a printed option)."""
+    for text in (item.studentAnswer, item.studentWork, item.ocrSliceText):
+        choice = extract_mcq_choice(text)
+        if choice and choice in choice_labels:
+            return choice
+    answer = (item.studentAnswer or "").strip()
+    if answer:
+        letters = _letters_in_answer(answer) & choice_labels
+        if len(letters) == 1:
+            return next(iter(letters))
+    return None
+
+
+def _official_mcq_option_letter(
+    solution: QuestionSolution | None,
+    choice_labels: set[str],
+) -> str | None:
+    """Official option letter from publish-time finalAnswer when uniquely identifiable."""
+    if solution is None:
+        return None
+    blob = (solution.finalAnswer or "").strip()
+    if not blob:
+        return None
+    choice = extract_mcq_choice(blob)
+    if choice and choice in choice_labels:
+        return choice
+    letters = _letters_in_answer(blob) & choice_labels
+    if len(letters) == 1:
+        return next(iter(letters))
+    return None
+
+
+def _apply_correct_one_mark_mcq_full_award(
+    result: AiMarkingResult,
+    item: MatchedQuestionAnswer,
+) -> AiMarkingResult:
+    """Deterministic guard: correct 1-mark MCQ option → full marks (no working required).
+
+    Only fires when the stem is a clear printed MCQ, maxMarks ≤ 1, and both the
+    student selection and official finalAnswer resolve to the same option letter.
+    Otherwise leaves the LLM ledger untouched.
+    """
+    max_marks = round_half(float(item.maxMarks))
+    if max_marks <= 0 or max_marks > 1.0 + 1e-9:
+        return result
+    if result.awardedMarks >= max_marks - 1e-9:
+        return result
+
+    choices = parse_mcq_choices(item.question or "")
+    if not choices:
+        return result
+    choice_labels = {label for label, _ in choices}
+
+    official = _official_mcq_option_letter(item.solution, choice_labels)
+    if not official:
+        return result
+    selected = _student_mcq_option_letter(item, choice_labels)
+    if not selected or selected != official:
+        return result
+
+    evidence = selected
+    result.awardedMarks = max_marks
+    result.totalMarks = max_marks
+    result.finalAnswerCorrect = True
+    result.stepResults = [
+        MarkingStepResult(
+            stepId="s1",
+            order=1,
+            criterion="Correct option selected",
+            maxMarks=max_marks,
+            awardedMarks=max_marks,
+            status="AWARDED",
+            evidenceQuote=evidence,
+            reason=(
+                f"Correct option {selected} on a 1-mark MCQ; "
+                "full marks without requiring working."
+            ),
+            isSatisfied=True,
+        )
+    ]
+    result.satisfiedSteps = ["Correct option selected"]
+    result.missingSteps = []
+    result.conceptualWeaknesses = []
+    result.overallFeedback = f"You selected the correct option {selected}."
+    result.markingRationale = (
+        f"1-mark MCQ: selected option {selected} matches the answer key; "
+        "awarded full marks without requiring working."
+    )
+    result.improvementFocus = ""
+    if not result.strengths:
+        result.strengths = [f"Selected the correct option {selected}."]
+    return result
+
+
 def _ensure_minimal_evidence(
     result: AiMarkingResult,
     item: MatchedQuestionAnswer,
@@ -617,14 +716,16 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
                 images=reference_images or None,
             )
     except Exception:
+        fallback = _fallback_mark_result(item, max_marks=float(item.maxMarks))
         return MarkWithPrompt(
-            result=_fallback_mark_result(item, max_marks=float(item.maxMarks)),
+            result=_apply_correct_one_mark_mcq_full_award(fallback, item),
             rendered_prompt=prompt,
         )
 
     if not combined.stepResults and not combined.criteria:
+        fallback = _fallback_mark_result(item, max_marks=float(item.maxMarks))
         return MarkWithPrompt(
-            result=_fallback_mark_result(item, max_marks=float(item.maxMarks)),
+            result=_apply_correct_one_mark_mcq_full_award(fallback, item),
             rendered_prompt=prompt,
         )
 
@@ -649,5 +750,6 @@ async def mark_with_ai(item: MatchedQuestionAnswer) -> MarkWithPrompt:
     result = _to_ai_marking_result(combined)
     result = _normalize_mark_ledger(result, float(item.maxMarks))
     result = _ensure_minimal_evidence(result, item, strategy_used=strategy)
+    result = _apply_correct_one_mark_mcq_full_award(result, item)
 
     return MarkWithPrompt(result=result, rendered_prompt=prompt)

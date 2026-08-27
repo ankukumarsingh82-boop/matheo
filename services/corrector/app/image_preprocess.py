@@ -554,6 +554,17 @@ def preprocess_student_image(
         balanced = deskewed
         steps.append("scanner_whiten_skipped")
 
+    # Vision models under-attend ink touching the image border; pad the bottom
+    # so a last-line fraction denominator never sits at the edge.
+    try:
+        pad_px = max(24, int(round(balanced.shape[0] * 0.03)))
+        balanced = cv2.copyMakeBorder(
+            balanced, 0, pad_px, 0, 0, cv2.BORDER_CONSTANT, value=(255, 255, 255)
+        )
+        steps.append("bottom_pad")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("bottom pad failed; continuing without: %s", exc)
+
     try:
         final, resized_late = _resize_long_edge(balanced, max_long_edge)
         if resized_late:

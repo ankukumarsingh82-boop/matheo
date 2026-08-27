@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, patch
 from app.ai_marking import (
     AI_MARKING_PROMPT,
     COMBINED_MARK_PROMPT,
+    _apply_correct_one_mark_mcq_full_award,
     _normalize_mark_ledger,
     build_combined_mark_prompt,
     mark_with_ai,
@@ -751,3 +752,174 @@ def test_normalize_mark_ledger_half_marks_scales_awards_and_deducted_status():
     for step in zeroed:
         assert step.status == "DEDUCTED"
         assert step.evidenceQuote not in {"", "(none)"}
+
+
+_TRIG_MCQ_STEM = (
+    r"If \( x = \cos 30^\circ - \sin 30^\circ \) and "
+    r"\( y = \tan 60^\circ - \cot 60^\circ \), then"
+    "\n\n(A) \\( x = y \\)\n(B) \\( x > y \\)\n"
+    "(C) \\( x < y \\)\n(D) \\( x > 1, y < 1 \\)"
+)
+
+
+def _partial_one_mark_result() -> AiMarkingResult:
+    return AiMarkingResult(
+        awardedMarks=0.5,
+        totalMarks=1.0,
+        finalAnswerCorrect=True,
+        overallFeedback="Correct option but no working.",
+        markingRationale="Deducted for missing working.",
+        strengths=["Selected the correct option C."],
+        conceptualWeaknesses=[
+            ConceptualWeakness(
+                area="Presentation / Justification",
+                description="No calculations shown.",
+                severity="moderate",
+                evidence="(none)",
+                remediation="Show working.",
+            )
+        ],
+        improvementFocus="Show working",
+        stepResults=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="Correct option",
+                maxMarks=0.5,
+                awardedMarks=0.5,
+                status="AWARDED",
+                evidenceQuote="C",
+                reason="correct",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="s2",
+                order=2,
+                criterion="Show working",
+                maxMarks=0.5,
+                awardedMarks=0.0,
+                status="NOT_ATTEMPTED",
+                evidenceQuote="(none)",
+                reason="no working",
+                isSatisfied=False,
+            ),
+        ],
+        satisfiedSteps=["Correct option"],
+        missingSteps=["Show working"],
+    )
+
+
+def test_one_mark_mcq_correct_option_gets_full_marks_without_working():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="12",
+        questionLabel="Q12",
+        question=_TRIG_MCQ_STEM,
+        maxMarks=1,
+        studentAnswer="C",
+        hasStudentWork=False,
+        solution=QuestionSolution(finalAnswer="(C) \\( x < y \\)", keyIdea="Compare values"),
+    )
+    out = _apply_correct_one_mark_mcq_full_award(_partial_one_mark_result(), item)
+    assert out.awardedMarks == 1.0
+    assert out.totalMarks == 1.0
+    assert out.finalAnswerCorrect is True
+    assert out.conceptualWeaknesses == []
+    assert len(out.stepResults) == 1
+    assert out.stepResults[0].awardedMarks == 1.0
+    assert out.stepResults[0].status == "AWARDED"
+
+
+def test_one_mark_mcq_wrong_option_is_not_overridden():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="12",
+        questionLabel="Q12",
+        question=_TRIG_MCQ_STEM,
+        maxMarks=1,
+        studentAnswer="A",
+        hasStudentWork=False,
+        solution=QuestionSolution(finalAnswer="(C) \\( x < y \\)"),
+    )
+    original = _partial_one_mark_result()
+    out = _apply_correct_one_mark_mcq_full_award(original, item)
+    assert out.awardedMarks == 0.5
+
+
+def test_two_mark_mcq_correct_option_is_not_overridden():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="12",
+        questionLabel="Q12",
+        question=_TRIG_MCQ_STEM,
+        maxMarks=2,
+        studentAnswer="C",
+        hasStudentWork=False,
+        solution=QuestionSolution(finalAnswer="(C) \\( x < y \\)"),
+    )
+    result = AiMarkingResult(
+        awardedMarks=1.0,
+        totalMarks=2.0,
+        finalAnswerCorrect=True,
+        overallFeedback="Need working",
+        markingRationale="partial",
+        strengths=[],
+        conceptualWeaknesses=[],
+        improvementFocus="",
+        stepResults=[],
+    )
+    out = _apply_correct_one_mark_mcq_full_award(result, item)
+    assert out.awardedMarks == 1.0
+
+
+def test_mark_with_ai_applies_one_mark_mcq_full_award_after_llm():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="12",
+        questionLabel="Q12",
+        question=_TRIG_MCQ_STEM,
+        maxMarks=1,
+        studentAnswer="C",
+        hasStudentWork=False,
+        solution=QuestionSolution(finalAnswer="(C) \\( x < y \\)"),
+    )
+    combined = _combined(
+        awarded=0.5,
+        total=1.0,
+        criteria=[
+            MarkingCriterion(stepId="s1", order=1, criterion="Correct option", maxMarks=0.5),
+            MarkingCriterion(stepId="s2", order=2, criterion="Show working", maxMarks=0.5),
+        ],
+        step_results=[
+            MarkingStepResult(
+                stepId="s1",
+                order=1,
+                criterion="Correct option",
+                maxMarks=0.5,
+                awardedMarks=0.5,
+                status="AWARDED",
+                evidenceQuote="C",
+                reason="ok",
+                isSatisfied=True,
+            ),
+            MarkingStepResult(
+                stepId="s2",
+                order=2,
+                criterion="Show working",
+                maxMarks=0.5,
+                awardedMarks=0.0,
+                status="NOT_ATTEMPTED",
+                evidenceQuote="(none)",
+                reason="none",
+                isSatisfied=False,
+            ),
+        ],
+        finalAnswerCorrect=True,
+        overallFeedback="Correct but no working",
+    )
+    with patch("app.ai_marking.structured", new_callable=AsyncMock) as mock_structured:
+        mock_structured.return_value = combined
+        marked = asyncio.run(mark_with_ai(item))
+    assert marked.result.awardedMarks == 1.0
+    assert marked.result.finalAnswerCorrect is True
+    assert "correct option" in marked.result.overallFeedback.lower()
