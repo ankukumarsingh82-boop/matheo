@@ -9,8 +9,10 @@ from typing import Any
 
 from app.azure_layout import LayoutDocumentResult, LayoutPageResult
 
-ANCHOR_RE = re.compile(r"^\s*(\d{1,2})\s*[.)]")
+# Matches "24." / "24)" and CBSE OR headers "24 (A)".
+ANCHOR_RE = re.compile(r"^\s*(\d{1,2})(?:\s*[.)]|\s+(?=\())")
 WORD_ANCHOR_RE = re.compile(r"^(\d{1,2})[.)]$")
+OR_CHOICE_WORD_RE = re.compile(r"^\([A-Ea-e]\)$")
 SECTION_HEADER_RE = re.compile(r"^\s*SECTION\s*[–\-]\s*([A-E])\b", re.IGNORECASE)
 SECTION_MARKS_RE = re.compile(
     r"This section\s+(?:consists of|has)\s+(\d+)\s+.*?(\d+)\s+marks?",
@@ -152,7 +154,9 @@ def _harvest_word_anchors(layout: LayoutDocumentResult) -> list[_Anchor]:
             elif content.isdigit() and len(content) <= 2:
                 nxt = words[index + 1] if index + 1 < len(words) else None
                 nxt_content = str((nxt or {}).get("content") or "").strip()
-                if nxt is not None and nxt_content in (".", ")"):
+                if nxt is not None and (
+                    nxt_content in (".", ")") or OR_CHOICE_WORD_RE.match(nxt_content)
+                ):
                     number = int(content)
             if number is None:
                 continue

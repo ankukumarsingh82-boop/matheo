@@ -5,6 +5,7 @@ import base64
 import json
 import logging
 import os
+import time
 from typing import Any, Sequence
 
 import httpx
@@ -385,6 +386,14 @@ async def ocr_single_file(
 
                 response.raise_for_status()
                 result = _parse_ocr_response(response.json())
+                logger.info(
+                    "OCR success file=%s document_type=%s effort=%s attempt=%s/%s",
+                    file.filename,
+                    document_type,
+                    current_effort or "none",
+                    attempt,
+                    OCR_MAX_ATTEMPTS,
+                )
                 write_trace(
                     "ocr",
                     prompt=prompt,
@@ -408,6 +417,22 @@ async def ocr_single_file(
                 status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
 
                 if isinstance(exc, httpx.RequestError):
+                    # ReadTimeout on a reasoning call usually means the model
+                    # is too slow; drop effort instead of retrying medium 3×.
+                    if isinstance(exc, httpx.ReadTimeout) and can_fallback:
+                        logger.warning(
+                            "OCR %s read timeout with reasoning=%s — retry %s/%s with %s",
+                            file.filename,
+                            current_effort,
+                            attempt,
+                            OCR_MAX_ATTEMPTS,
+                            next_effort or "api-default",
+                        )
+                        current_effort = next_effort
+                        apply_ocr_reasoning(body, current_effort)
+                        if attempt >= OCR_MAX_ATTEMPTS:
+                            raise
+                        continue
                     # Transport failure: request never reached Azure (or reply was lost).
                     # The request content was fine — retry the SAME effort immediately.
                     logger.warning(
@@ -474,6 +499,7 @@ async def ocr_files(
 
     async def _one(index: int, file: UploadFileMeta) -> tuple[int, OcrFileResult]:
         async with semaphore:
+            started = time.perf_counter()
             try:
                 ocr = await ocr_single_file(
                     file,
@@ -481,7 +507,21 @@ async def ocr_files(
                     question_stems=stems,
                 )
             except Exception as exc:
+                elapsed_ms = int((time.perf_counter() - started) * 1000)
+                logger.warning(
+                    "OCR failed for file %s after %sms: %s",
+                    file.filename,
+                    elapsed_ms,
+                    exc,
+                )
                 raise RuntimeError(f"OCR failed for file {file.filename}: {exc}") from exc
+            elapsed_ms = int((time.perf_counter() - started) * 1000)
+            logger.info(
+                "OCR completed file=%s document_type=%s elapsed_ms=%s",
+                file.filename,
+                document_type,
+                elapsed_ms,
+            )
             return index, ocr
 
     gathered = await asyncio.gather(

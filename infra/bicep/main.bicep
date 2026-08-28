@@ -494,6 +494,9 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'INLINE_ASSIGNMENT_GRADING', value: 'true' }
             { name: 'ASSIGNMENT_GRADING_CONCURRENCY', value: '2' }
             { name: 'GRADING_RECOVERY_CONCURRENCY', value: '2' }
+            { name: 'CORRECTOR_TIMEOUT_MS',    value: '600000' }
+            { name: 'CORRECTOR_STAGE_TIMEOUT_MS', value: '600000' }
+            { name: 'CORRECTOR_OCR_TIMEOUT_MS', value: '480000' }
             { name: 'MATH_HELPER_TIMEOUT_MS',  value: '600000' }
             { name: 'MATH_OCR_MODEL',          value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }
@@ -669,9 +672,12 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat(backendLlmEnv, [
             { name: 'OPENAI_API_KEY', secretRef: 'openai-api-key' }
             { name: 'CORRECTOR_TIMEOUT_MS', value: '600000' }
+            { name: 'EXTRACT_PIPELINE', value: 'layout-v2' }
+            { name: 'TRANSCRIBE_CONCURRENCY', value: '5' }
             { name: 'MATH_OCR_DEPLOYMENT', value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
             { name: 'MATH_OCR_TIMEOUT_MS', value: '600000' }
+            { name: 'MATH_OCR_REASONING_TIMEOUT_MS', value: '90000' }
             { name: 'AZURE_OPENAI_CHAT_DEPLOYMENT', value: 'gpt-5-mini' }
             { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
             { name: 'AZURE_OPENAI_API_VERSION', value: '2024-08-01-preview' }

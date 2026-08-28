@@ -16,6 +16,7 @@ describe('CorrectorService homework OCR retry', () => {
           url: 'http://corrector.test',
           timeoutMs: 60_000,
           stageTimeoutMs: 60_000,
+          ocrStageTimeoutMs: 48_000,
           ocrRetryDelaysMs: [0, 0, 0],
         },
       }),
@@ -96,5 +97,21 @@ describe('CorrectorService homework OCR retry', () => {
 
     expect(result.text).toBe('Q1: 7');
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the dedicated OCR stage timeout for homework OCR', async () => {
+    const instance = service();
+    const spy = jest.spyOn(instance as any, 'postJson').mockResolvedValue({
+      text: 'Q1: 1',
+      rawText: 'Q1: 1',
+      latex: '',
+      stems: [],
+    });
+    await postOcr(instance);
+    expect(spy).toHaveBeenCalledWith(
+      '/corrector/homework/ocr',
+      expect.anything(),
+      expect.objectContaining({ isMultipart: true, timeoutMs: 48_000 }),
+    );
   });
 });

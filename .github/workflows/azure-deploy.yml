@@ -172,7 +172,8 @@ jobs:
             "MATH_HELPER_URL=${{ steps.math_helper.outputs.url }}"
             "CORRECTOR_URL=${{ steps.corrector.outputs.url }}"
             "CORRECTOR_TIMEOUT_MS=600000"
-            "CORRECTOR_STAGE_TIMEOUT_MS=230000"
+            "CORRECTOR_STAGE_TIMEOUT_MS=600000"
+            "CORRECTOR_OCR_TIMEOUT_MS=480000"
             "INLINE_ASSIGNMENT_GRADING=true"
             "ASSIGNMENT_GRADING_CONCURRENCY=2"
             "GRADING_RECOVERY_CONCURRENCY=2"
@@ -409,7 +410,10 @@ jobs:
             MATH_OCR_DEPLOYMENT=gpt-5.4-mini
             MATH_OCR_AZURE_API_VERSION=preview
             MATH_OCR_TIMEOUT_MS=600000
+            MATH_OCR_REASONING_TIMEOUT_MS=90000
             CORRECTOR_TIMEOUT_MS=600000
+            EXTRACT_PIPELINE=layout-v2
+            TRANSCRIBE_CONCURRENCY=5
             MARKING_CONCURRENCY=8
             OCR_CONCURRENCY=3
             ANSWER_EXTRACT_CONCURRENCY=8

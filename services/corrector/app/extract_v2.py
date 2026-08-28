@@ -15,7 +15,12 @@ from pathlib import Path
 from app.azure_layout import LayoutDocumentResult, layout_configured
 from app.figure_binding_v2 import bind_figures, recrop_bound_figure
 from app.figure_recovery import render_pdf_page_png
-from app.layout_pipeline import _attach_figure, _figure_to_asset, strip_fig_tokens_for_display
+from app.layout_pipeline import (
+    _attach_figure,
+    _figure_to_asset,
+    linearize_layout_document,
+    strip_fig_tokens_for_display,
+)
 from app.marks_column import cross_check_marks, extract_marks, learn_marks_band
 from app.ocr import MAX_FILES
 from app.or_choice import detect_or_branches
@@ -47,11 +52,14 @@ from app.schemas import (
 )
 from app.segmenter import Segment, segment_document
 from app.stream_utils import heartbeat_while
+from app.utils import ensure_top_level_question_coverage
 
 logger = logging.getLogger(__name__)
 
 
-_LEADING_NUMBER_RE_TEMPLATE = r"^\s*(?:Q(?:uestion)?\s*)?{number}\s*[.)\:]\s*"
+_LEADING_NUMBER_RE_TEMPLATE = (
+    r"^\s*(?:Q(?:uestion)?\s*)?{number}(?:\s*[.)\:]|\s+\([^)]+\))\s*"
+)
 
 
 def _segment_ocr_stem(segment: Segment) -> str:
@@ -270,6 +278,58 @@ def assemble_questions_v2(
         item.questionNumber = str(index)
         item.questionLabel = f"Q{index}"
     return questions
+
+
+def _layout_coverage_text(layout_doc: LayoutDocumentResult | None) -> str:
+    if layout_doc is None:
+        return ""
+    linearized = linearize_layout_document(layout_doc).text.strip()
+    if linearized:
+        return linearized
+    page_texts = [
+        (page.text or "").strip()
+        for page in (layout_doc.pages or [])
+        if (page.text or "").strip()
+    ]
+    if page_texts:
+        return "\n".join(page_texts)
+    line_texts: list[str] = []
+    for page in layout_doc.pages or []:
+        for line in page.lines or []:
+            content = str(line.get("content") or "").strip()
+            if content:
+                line_texts.append(content)
+    return "\n".join(line_texts)
+
+
+def apply_layout_coverage(
+    questions: list[ExtractedQuestion],
+    layout_doc: LayoutDocumentResult | None,
+    *,
+    extra_text: str = "",
+) -> list[ExtractedQuestion]:
+    """Recover missing printed numbers from linearized layout / OCR text."""
+    layout_text = _layout_coverage_text(layout_doc)
+    ocr_text = extra_text.strip() or layout_text
+    if not ocr_text and not layout_text:
+        return questions
+    recovered = ensure_top_level_question_coverage(
+        ocr_text,
+        questions,
+        layout_text=layout_text or None,
+    )
+    if len(recovered) > len(questions):
+        logger.info(
+            "layout-v2 coverage recovered %s missing question(s)",
+            len(recovered) - len(questions),
+        )
+    recovered.sort(
+        key=lambda item: int(item.originalQuestionNumber or item.questionNumber or 0)
+    )
+    for index, item in enumerate(recovered, start=1):
+        item.questionNumber = str(index)
+        item.questionLabel = f"Q{index}"
+    return recovered
 
 
 def missing_neighbour_number(
@@ -626,9 +686,7 @@ async def run_extract_questions_stream_v2(
         questions.sort(
             key=lambda item: int(item.originalQuestionNumber or item.questionNumber or 0)
         )
-        for index, item in enumerate(questions, start=1):
-            item.questionNumber = str(index)
-            item.questionLabel = f"Q{index}"
+        questions = apply_layout_coverage(questions, layout_doc)
 
         page_assets = [
             _figure_to_asset(f"FIG_{figure.id or index}", figure, index)

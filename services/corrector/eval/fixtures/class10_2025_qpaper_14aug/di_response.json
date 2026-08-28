@@ -972,7 +972,7 @@
             ]
           },
           {
-            "content": "23. Question 23 stem",
+            "content": "23 (A) Question 23 stem",
             "polygon": [
               0.85,
               4.2,
@@ -986,7 +986,7 @@
             "spans": [
               {
                 "offset": 0,
-                "length": 20
+                "length": 23
               }
             ]
           },
@@ -1048,7 +1048,7 @@
             ]
           },
           {
-            "content": "24. Question 24 stem",
+            "content": "24 (A) Question 24 stem",
             "polygon": [
               0.85,
               5.7,
@@ -1062,7 +1062,7 @@
             "spans": [
               {
                 "offset": 0,
-                "length": 20
+                "length": 23
               }
             ]
           },
@@ -1208,7 +1208,7 @@
             ]
           },
           {
-            "content": "26. Question 26 stem",
+            "content": "26 (A) Question 26 stem",
             "polygon": [
               0.85,
               1.2,
@@ -1222,7 +1222,7 @@
             "spans": [
               {
                 "offset": 0,
-                "length": 20
+                "length": 23
               }
             ]
           },
@@ -1322,7 +1322,7 @@
             ]
           },
           {
-            "content": "28. Question 28 stem",
+            "content": "28 (A) Question 28 stem",
             "polygon": [
               0.85,
               4.8,
@@ -1336,7 +1336,7 @@
             "spans": [
               {
                 "offset": 0,
-                "length": 20
+                "length": 23
               }
             ]
           },

@@ -146,6 +146,77 @@ def test_ocr_reasoning_fallback_ladder():
     assert next_ocr_reasoning_fallback(None) == (False, None)
 
 
+def test_read_timeout_drops_reasoning_effort(monkeypatch):
+    """httpx.ReadTimeout on medium should drop to low, not retry medium 3x."""
+    import asyncio
+
+    import httpx
+
+    import app.ocr as ocr_module
+    from app.ocr import ocr_single_file
+    from app.schemas import UploadFileMeta
+
+    sent_bodies: list[str | None] = []
+    calls = {"n": 0}
+
+    class _FakeResponse:
+        status_code = 200
+        headers: dict = {}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": '{"text": "ok", "latex": "", "confidence": 0.9}',
+                            }
+                        ],
+                    }
+                ]
+            }
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def post(self, url, headers=None, json=None, timeout=None):
+            calls["n"] += 1
+            sent_bodies.append((json or {}).get("reasoning", {}).get("effort"))
+            if calls["n"] == 1:
+                raise httpx.ReadTimeout("read timed out")
+            return _FakeResponse()
+
+    monkeypatch.setattr(ocr_module.httpx, "AsyncClient", _FakeClient)
+    monkeypatch.setattr(
+        ocr_module,
+        "get_ocr_config",
+        lambda: {
+            "endpoint": "https://example.test",
+            "api_version": "v1",
+            "deployment": "gpt-test",
+            "api_key": "k",
+            "timeout_ms": 60_000,
+        },
+    )
+    monkeypatch.setattr(ocr_module, "write_trace", lambda *a, **k: None)
+    file = UploadFileMeta(filename="sheet.png", content_type="image/png", data=b"x")
+    asyncio.run(ocr_single_file(file, reasoning_effort="medium"))
+    assert calls["n"] == 2
+    assert sent_bodies == ["medium", "low"]
+
+
 def test_apply_ocr_reasoning_caps_output_tokens(monkeypatch):
     monkeypatch.delenv("MATH_OCR_MAX_OUTPUT_TOKENS", raising=False)
     body: dict = {}

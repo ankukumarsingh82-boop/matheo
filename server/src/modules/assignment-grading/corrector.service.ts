@@ -185,6 +185,12 @@ export class CorrectorService {
     return Math.min(configured, stageCap);
   }
 
+  private ocrStageTimeoutMs(): number {
+    const configured = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
+    const ocrCap = this.config.get<number>('corrector.ocrStageTimeoutMs') ?? 480_000;
+    return Math.min(configured, ocrCap, this.stageTimeoutMs());
+  }
+
   private solveTimeoutMs(): number {
     return this.config.get<number>('corrector.solveTimeoutMs') ?? 720_000;
   }
@@ -524,6 +530,7 @@ export class CorrectorService {
           error?: string;
         }>('/corrector/homework/ocr', this.buildHomeworkOcrForm(files, setup), {
           isMultipart: true,
+          timeoutMs: this.ocrStageTimeoutMs(),
         }),
       {
         delaysMs,

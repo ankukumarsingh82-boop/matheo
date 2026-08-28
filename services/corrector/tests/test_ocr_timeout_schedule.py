@@ -128,3 +128,45 @@ def test_transport_error_retries_same_effort(monkeypatch):
 
     assert calls["n"] == 2
     assert sent_bodies[0].get("reasoning") == {"effort": "medium"}
+
+
+def test_read_timeout_falls_back_reasoning_effort(monkeypatch):
+    sent_bodies: list[str | None] = []
+    calls = {"n": 0}
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def post(self, url, headers=None, json=None, timeout=None):
+            calls["n"] += 1
+            sent_bodies.append((json or {}).get("reasoning", {}).get("effort"))
+            if calls["n"] == 1:
+                raise httpx.ReadTimeout("read timed out")
+            return _FakeResponse()
+
+    monkeypatch.setattr(ocr_module.httpx, "AsyncClient", _FakeClient)
+    monkeypatch.setattr(
+        ocr_module,
+        "get_ocr_config",
+        lambda: {
+            "endpoint": "https://example.test",
+            "api_version": "v1",
+            "deployment": "gpt-test",
+            "api_key": "k",
+            "timeout_ms": 60_000,
+        },
+    )
+    monkeypatch.setattr(ocr_module, "write_trace", lambda *a, **k: None)
+
+    file = UploadFileMeta(filename="p1.png", content_type="image/png", data=b"x")
+    asyncio.run(ocr_single_file(file, reasoning_effort="medium"))
+
+    assert calls["n"] == 2
+    assert sent_bodies == ["medium", "low"]

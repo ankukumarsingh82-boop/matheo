@@ -135,7 +135,7 @@ def build_synthetic_analyze_result() -> dict:
             continue
         y = y0
         for number in numbers:
-            add(page, f"{number}. Question {number} stem", 0.85, y)
+            add(page, f"{number} (A) Question {number} stem" if number in {23, 24, 26, 28} else f"{number}. Question {number} stem", 0.85, y)
             if number in {23, 24, 26, 28}:
                 add(page, "2" if number < 26 else "3", 6.3, y, 0.3)
                 add(page, "OR", 2.4, y + 0.45, 0.4)

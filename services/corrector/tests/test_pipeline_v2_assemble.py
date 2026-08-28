@@ -6,9 +6,10 @@ import json
 
 from PIL import Image
 
-from app.azure_layout import LayoutDocumentResult
+from app.azure_layout import LayoutDocumentResult, LayoutPageResult
 from app.extract_v2 import (
     _raster_page,
+    apply_layout_coverage,
     assemble_questions_v2,
     build_transcribe_jobs,
     recover_swallowed_questions,
@@ -479,3 +480,48 @@ def test_transcription_to_question_stays_empty_without_lines() -> None:
     empty = QuestionTranscription(stem="", confidence=0.0, validationIssues=[])
     question = transcription_to_question(segment, empty, marks=None, extra_issues=[])
     assert question.question == ""
+
+
+def test_v2_coverage_recovers_missing_24_from_layout_text() -> None:
+    segments = [_segment(23), _segment(25)]
+    transcriptions = [
+        QuestionTranscription(stem="If AP and DQ are medians", confidence=0.9, printedNumber=23),
+        QuestionTranscription(stem="A triangle ABC is drawn to circumscribe a circle", confidence=0.9, printedNumber=25),
+    ]
+    questions = assemble_questions_v2(segments, transcriptions)
+    layout = LayoutDocumentResult(
+        pages=[
+            LayoutPageResult(
+                page=1,
+                width=8.5,
+                height=11.0,
+                text=(
+                    "23. If AP and DQ are medians of triangles ABC and DEF.\n"
+                    "24 (A) A horse, a cow and a goat are tied, each by ropes of "
+                    "length seven metres at the vertices of a triangular field. "
+                    "Find the area of the field that cannot be grazed by the animals.\n"
+                    "OR\n"
+                    "(B) Find the area of the major segment of a circle of radius seven centimetres.\n"
+                    "25. A triangle ABC is drawn to circumscribe a circle of radius four centimetres.\n"
+                ),
+                lines=[],
+            )
+        ],
+        content=(
+            "23. If AP and DQ are medians of triangles ABC and DEF.\n"
+            "24 (A) A horse, a cow and a goat are tied, each by ropes of "
+            "length seven metres at the vertices of a triangular field. "
+            "Find the area of the field that cannot be grazed by the animals.\n"
+            "OR\n"
+            "(B) Find the area of the major segment of a circle of radius seven centimetres.\n"
+            "25. A triangle ABC is drawn to circumscribe a circle of radius four centimetres.\n"
+        ),
+        figures=[],
+        tables=[],
+    )
+    recovered = apply_layout_coverage(questions, layout)
+    numbers = [item.originalQuestionNumber for item in recovered]
+    assert "24" in numbers
+    q24 = next(item for item in recovered if item.originalQuestionNumber == "24")
+    assert "horse" in q24.question.lower()
+    assert any("Recovered from OCR" in issue for issue in q24.validationIssues)

@@ -382,3 +382,55 @@ def test_sparse_guard_rejects_midpage_spurious_keeps_left_singleton() -> None:
     assert 12 not in [segment.number for segment in segments]
     q4 = next(segment for segment in segments if segment.number == 4)
     assert q4.page_start == 3
+
+
+def test_line_anchor_24_space_paren_a() -> None:
+    lines = [
+        line("23. If AP and DQ are medians", 0.85, 1.0, offset=0),
+        line("24 (A) A horse, a cow and a goat are tied", 0.85, 3.0, offset=40),
+        line("25. A triangle ABC is drawn", 0.85, 6.0, offset=120),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [23, 24, 25]
+    q24 = next(segment for segment in segments if segment.number == 24)
+    assert q24.flagged is False
+    blob = " ".join(str(item.get("content") or "") for item in q24.lines)
+    assert "horse" in blob.lower()
+
+
+def test_word_anchor_24_space_paren_a() -> None:
+    lines = [
+        line("23. Medians", 0.85, 1.0, offset=0),
+        line("24 (A) A horse, a cow and a goat are tied", 0.85, 3.0, offset=40),
+        line("25. Circumscribe", 0.85, 6.0, offset=120),
+    ]
+    words = [
+        word("23.", 0.85, 1.0, offset=0),
+        word("24", 0.85, 3.0, offset=40),
+        word("(A)", 1.15, 3.0, offset=43),
+        word("25.", 0.85, 6.0, offset=120),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [23, 24, 25]
+    q24 = next(segment for segment in segments if segment.number == 24)
+    assert q24.flagged is False
+    assert q24.y_start == 3.0
+
+
+def test_gap_not_needed_when_loose_or_header_detected() -> None:
+    lines = [
+        line("23. Prove similarity", 0.85, 1.0, offset=0),
+        line("24 (A) A horse, a cow and a goat", 0.85, 3.0, offset=40),
+        line("OR", 2.4, 4.0, offset=80),
+        line("(B) Find the area of the major segment", 0.85, 4.5, offset=90),
+        line("25. Circumscribe a circle", 0.85, 7.0, offset=150),
+    ]
+    layout = layout_from_pages([_page(lines)])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [23, 24, 25]
+    q24 = next(segment for segment in segments if segment.number == 24)
+    assert q24.flagged is False

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Sequence
 
 from app.concurrency_limits import clamp_int
@@ -136,6 +137,7 @@ async def prepare_answer_sheet_files_for_ocr(
         async with semaphore:
             return await asyncio.to_thread(_prepare_one_sync, file)
 
+    started = time.perf_counter()
     batches = await asyncio.gather(*(_one(f) for f in files))
     prepared: list[UploadFileMeta] = []
     for batch in batches:
@@ -148,10 +150,12 @@ async def prepare_answer_sheet_files_for_ocr(
             "Split the PDF or upload fewer pages."
         )
 
+    elapsed_ms = int((time.perf_counter() - started) * 1000)
     logger.info(
-        "answer-sheet preprocess ready inputs=%s outputs=%s concurrency=%s",
+        "answer-sheet preprocess ready inputs=%s outputs=%s concurrency=%s elapsed_ms=%s",
         len(files),
         len(prepared),
         PREPROCESS_CONCURRENCY,
+        elapsed_ms,
     )
     return prepared
