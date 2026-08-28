@@ -48,11 +48,11 @@ Demo auto-login is **off** by default (`VITE_ENABLE_DEMO_AUTO_LOGIN=false`).
 ## What you get
 
 ### Student flow (after login)
-- **Home** — today's plan, mastery snapshot
-- **Learn** — NCERT chapter list (79 ConceptLessons across Class 7-12) → 5-step concept viewer (HOOK → CONCRETE → PICTORIAL → ABSTRACT → WORKED) → practice with 3-step MC (CONCEPT / PROCESS / ANSWER)
-- **Notes** — wrong notes with SM-2 spaced repetition
-- **Mocks** — 4 exam types (AI Diagnostic / Mini per-unit / Wrong-redo / Real grade-wide), score trajectory, result detail
+- **Classes** — teacher homework, graded copies, learning reflections
+- **Library** — wrong notes with SM-2 spaced repetition
 - **Me** — weekly report (mentor message + time × accuracy + next focus), settings (DPDP consent, data export, account delete)
+
+Concept learning (`ConceptLesson` → 3-step practice) remains in the codebase for future use; it is not on the primary student nav today.
 
 ### Admin flow (`ADMIN_EMAILS` allow-list)
 - **Content ingestion** — PDF upload / HTTP API source / JSON bulk → automatic
@@ -105,7 +105,7 @@ That is almost always a **stale Service Worker / Cache Storage** on your normal 
                              ↓
 ┌──────────────────────────────────────────────────────────────┐
 │  Server (server/)                                            │
-│    NestJS 10 modules (auth/users/problems/mock-exams/...)    │
+│    NestJS 10 modules (auth/users/problems/wrong-notes/...)    │
 │    Prisma 5 → PostgreSQL 16                                  │
 │    Redis 7 (cache + rate limit + queue)                      │
 │    Anthropic SDK (LLM analysis + content draft)              │
@@ -123,7 +123,7 @@ That is almost always a **stale Service Worker / Cache Storage** on your normal 
 - `User` (STUDENT/TEACHER/PARENT/ADMIN) · `Consent` (DPDP 2023)
 - `ConceptLesson` (NCERT 79 chapters · 5 ConceptStep each) → `Problem` (3-step MC, 5 choices)
 - `Attempt` (per-step, with `confidence`, `errorCodes`, `stepByStepInput`) → `WrongNote` (SM-2)
-- `MockExamResult` · `MasterySnapshot` · `RecommendationLog`
+- `MasterySnapshot` · `RecommendationLog`
 - `ContentIngestJob` + `ContentDraft` (PDF/API → LLM draft → admin review → publish)
 
 ### Source-agnostic content ingestion

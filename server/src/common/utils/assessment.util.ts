@@ -1,4 +1,4 @@
-import { Difficulty, GradeLevel } from '@prisma/client';
+import { Difficulty } from '@prisma/client';
 
 export type AssessmentQuestionPayload = {
   questionId: string;

@@ -27,12 +27,6 @@ export class ReportsService {
       : 0;
     const accuracyDelta = prev ? Math.round(r.accuracyPct - prev.accuracyPct) : 0;
 
-    // topPercentile — 가장 최근 모의고사 백분위 기반 (상위 %). 응시 X 면 null.
-    const lastMock = await this.prisma.mockExamResult.findFirst({
-      where: { userId }, orderBy: { takenAt: 'desc' },
-    });
-    const topPercentile: number | null = lastMock ? Math.max(1, 100 - lastMock.percentile) : null;
-
     return {
       totalHours: r.totalHours,
       hoursDelta,
@@ -41,7 +35,7 @@ export class ReportsService {
       accuracyPct: Math.round(r.accuracyPct),
       accuracyDelta,
       aiScore: Math.round(r.aiScore * 10) / 10,
-      topPercentile,
+      topPercentile: null,
     };
   }
 

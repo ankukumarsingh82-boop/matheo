@@ -360,28 +360,6 @@ async function seedWrongNotes(userId: string) {
   await prisma.wrongNote.createMany({ data: rows, skipDuplicates: true });
 }
 
-async function seedMockResults(userId: string) {
-  const mockExams = await prisma.mockExam.findMany({
-    orderBy: { createdAt: 'asc' },
-    take: 2,
-  });
-
-  if (!mockExams.length) return;
-
-  const rows: Prisma.MockExamResultCreateManyInput[] = mockExams.map((mockExam, index) => ({
-    id: `dev-mock-result-${userId}-${mockExam.id}`,
-    userId,
-    mockExamId: mockExam.id,
-    score: 58 + index * 11,
-    grade: 6 - index,
-    percentile: 42 + index * 14,
-    durationMin: 42 + index * 8,
-    takenAt: recentDate(8 - index * 3, 10),
-  }));
-
-  await prisma.mockExamResult.createMany({ data: rows, skipDuplicates: true });
-}
-
 async function seedWeeklyReport(userId: string) {
   const now = new Date();
   const weekStart = recentDate(6, 0);
@@ -418,14 +396,13 @@ async function main() {
   await seedDailyActivity(user.id);
   await seedMasteryAndAttempts(user.id, classes);
   await seedWrongNotes(user.id);
-  await seedMockResults(user.id);
   await seedWeeklyReport(user.id);
 
   console.log('\nDev student ready:');
   console.log(`  Email:    ${DEV_EMAIL}`);
   console.log(`  Password: ${DEV_PASSWORD}`);
   console.log(`  Classes:  ${ENROLLED_CLASS_CODES.join(', ')}`);
-  console.log('  Progress: concept lessons, streak, mastery, wrong notes, mocks, weekly report');
+  console.log('  Progress: concept lessons, streak, mastery, wrong notes, weekly report');
 }
 
 main()

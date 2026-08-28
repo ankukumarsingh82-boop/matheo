@@ -35,7 +35,6 @@ import { ProblemsModule } from './modules/problems/problems.module';
 import { WrongNotesModule } from './modules/wrong-notes/wrong-notes.module';
 import { AttemptsModule } from './modules/attempts/attempts.module';
 import { StudySessionsModule } from './modules/study-sessions/study-sessions.module';
-import { MockExamsModule } from './modules/mock-exams/mock-exams.module';
 import { RecommendationsModule } from './modules/recommendations/recommendations.module';
 import { MasteryModule } from './modules/mastery/mastery.module';
 import { ActivityModule } from './modules/activity/activity.module';
@@ -60,7 +59,6 @@ import { TeacherClassroomModule } from './modules/teacher-classroom/teacher-clas
 import { TeacherAnalyticsModule } from './modules/teacher-analytics/teacher-analytics.module';
 import { AssignmentGradingModule } from './modules/assignment-grading/assignment-grading.module';
 import { GradeAssistModule } from './modules/grade-assist/grade-assist.module';
-import { AssessmentsModule } from './modules/assessments/assessments.module';
 import { LearningEventsModule } from './modules/learning-events/learning-events.module';
 import { EvidenceModule } from './modules/evidence/evidence.module';
 import { MemoryModule } from './modules/memory/memory.module';
@@ -115,7 +113,6 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     AttemptsModule,
     WrongNotesModule,
     StudySessionsModule,
-    MockExamsModule,
     MasteryModule,
     ActivityModule,
     RecommendationsModule,
@@ -140,7 +137,6 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     TeacherAnalyticsModule,
     AssignmentGradingModule,
     GradeAssistModule,
-    AssessmentsModule,
     PrincipalModule,
   ],
   providers: [

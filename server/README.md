@@ -44,7 +44,6 @@ follows the standard NestJS pattern (`*.module.ts`, `*.controller.ts`,
 | `attempts`         | Recording every attempt (per-step), feeds analytics                             |
 | `wrong-notes`      | Wrong notes with SM-2 spaced repetition                                         |
 | `study-sessions`   | Practice / review sessions, time-on-task                                        |
-| `mock-exams`       | AI Diagnostic / Mini / Wrong-redo / Real grade-wide exams + result detail      |
 | `mastery`          | Per-unit mastery snapshots and trajectories                                     |
 | `activity`         | Streaks, daily/weekly heatmaps                                                  |
 | `recommendations`  | Next-problem / next-chapter recommendations with rationale logging              |
@@ -87,7 +86,7 @@ truth. Highlights:
 - `Problem` → `ProblemStep` (3 steps: CONCEPT / PROCESS / ANSWER) → `ProblemChoice` (5 choices, exactly 1 correct)
 - `Attempt` (per-step, includes `confidence`, `errorCodes[]`, `stepByStepInput`)
 - `WrongNote` (SM-2 due dates)
-- `MockExamResult`, `MasterySnapshot`, `RecommendationLog`
+- `MasterySnapshot`, `RecommendationLog`
 - `ContentIngestJob` + `ContentDraft` (admin content pipeline)
 
 ---

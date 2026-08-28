@@ -1,4 +1,4 @@
-from app.azure_layout import LayoutPageResult
+from app.azure_layout import LayoutPageResult, normalize_pixel_pages
 from app.segmenter import layout_from_pages, segment_document
 
 
@@ -236,3 +236,149 @@ def test_split_number_word_then_dot_word() -> None:
     layout = layout_from_pages([page])
     segments, _ = segment_document(layout)
     assert [segment.number for segment in segments] == [10, 11, 12]
+
+
+def _pixel_anchor(number: int, x: float, y: float, offset: int):
+    """Word + line pair matching the class-6 photo dump (960x1280 pixels)."""
+    label = f"{number}."
+    body = f"{label} Question {number}"
+    return (
+        {
+            "content": label,
+            "polygon": [x, y, x + 20, y, x + 20, y + 24, x, y + 24],
+            "span": {"offset": offset, "length": len(label)},
+        },
+        {
+            "content": body,
+            "polygon": [x, y, x + 240, y, x + 240, y + 24, x, y + 24],
+            "spans": [{"offset": offset, "length": len(body)}],
+        },
+    )
+
+
+def _photo_pages(*, q8_x: float = 145.0) -> list[LayoutPageResult]:
+    # Real geometry from extract-debug 20260826-162215 (unit=pixel, 960x1280).
+    # Dump Q8 was at x=92; after 8.5/960 scaling that is 0.81" vs a ~1.40" median
+    # (0.59" > LEFT_BAND_PAD_IN). Use the page-1 column (x=145, same as Q6) for
+    # the eight-anchor continuation case; the dump x is covered separately.
+    anchors = [
+        (1, 158, 96, 0, 1),
+        (2, 159, 151, 40, 1),
+        (3, 159, 204, 80, 1),
+        (4, 160, 257, 120, 1),
+        (5, 161, 477, 160, 1),
+        (6, 145, 848, 200, 1),
+        (7, 144, 877, 240, 1),
+        (8, q8_x, 591, 280, 2),
+    ]
+    pages: dict[int, LayoutPageResult] = {}
+    for number, x, y, offset, page_num in anchors:
+        word_dict, line_dict = _pixel_anchor(number, x, y, offset)
+        page = pages.get(page_num)
+        if page is None:
+            page = LayoutPageResult(
+                page=page_num,
+                width=960.0,
+                height=1280.0,
+                text="",
+                unit="pixel",
+                lines=[],
+                words=[],
+            )
+            pages[page_num] = page
+        page.words.append(word_dict)
+        page.lines.append(line_dict)
+        page.text = "\n".join(item["content"] for item in page.lines)
+    return [pages[1], pages[2]]
+
+
+def test_pixel_unit_photo_drops_anchors_without_normalize() -> None:
+    # Per-page banding is not a substitute for inch scaling: page-1 pixel
+    # band is still 0.5px (median 159), so Q1 at 158 and Q4–Q7 drop. Page 2's
+    # singleton 8. survives the sparse guard, and greedy keeps 8 after 3.
+    layout = layout_from_pages(_photo_pages())
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [2, 3, 8]
+
+
+def test_pixel_unit_photo_keeps_eight_anchors_after_normalize() -> None:
+    pages = _photo_pages()
+    normalize_pixel_pages(pages, [], [])
+    layout = layout_from_pages(pages)
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert [segment.page_start for segment in segments] == [1, 1, 1, 1, 1, 1, 1, 2]
+    q7 = next(segment for segment in segments if segment.number == 7)
+    q8 = next(segment for segment in segments if segment.number == 8)
+    assert q7.page_end == 2
+    assert q8.page_start == 2
+
+
+def test_pixel_unit_photo_dump_q8_kept_with_per_page_band() -> None:
+    pages = _photo_pages(q8_x=92.0)
+    normalize_pixel_pages(pages, [], [])
+    layout = layout_from_pages(pages)
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert segments[-1].page_start == 2
+    q7 = next(segment for segment in segments if segment.number == 7)
+    q8 = next(segment for segment in segments if segment.number == 8)
+    assert q7.page_end == 2
+    assert q8.page_start == 2
+
+
+def test_teacher_pdf_shifted_margin_keeps_page2_column() -> None:
+    # Inch-unit teacher PDF/scan: page 2 column is >0.5" from a combined median,
+    # so a global band would drop 4–6. Per-page columns keep all six.
+    page1 = _page(
+        [
+            line("1. First", 0.85, 1.0, offset=0),
+            line("2. Second", 0.85, 2.0, offset=20),
+            line("3. Third", 0.85, 3.0, offset=40),
+        ],
+        page=1,
+        width=8.5,
+        height=11.0,
+    )
+    page2 = _page(
+        [
+            line("4. Fourth", 2.0, 1.0, offset=60),
+            line("5. Fifth", 2.0, 2.0, offset=80),
+            line("6. Sixth", 2.0, 3.0, offset=100),
+        ],
+        page=2,
+        width=8.5,
+        height=11.0,
+    )
+    layout = layout_from_pages([page1, page2])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3, 4, 5, 6]
+    assert [segment.page_start for segment in segments] == [1, 1, 1, 2, 2, 2]
+
+
+def test_sparse_guard_rejects_midpage_spurious_keeps_left_singleton() -> None:
+    page1 = _page(
+        [
+            line("1. First", 0.85, 1.0, offset=0),
+            line("2. Second", 0.85, 2.0, offset=20),
+            line("3. Third", 0.85, 3.0, offset=40),
+        ],
+        page=1,
+    )
+    page2 = _page(
+        [line("12. Formula residue", 4.2, 2.0, offset=60)],
+        page=2,
+    )
+    page3 = _page(
+        [
+            line("4. Continuation", 0.8, 1.0, offset=80),
+            line("4 body", 0.8, 2.0, offset=100),
+        ],
+        page=3,
+    )
+    layout = layout_from_pages([page1, page2, page3])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3, 4]
+    assert 12 not in [segment.number for segment in segments]
+    q4 = next(segment for segment in segments if segment.number == 4)
+    assert q4.page_start == 3

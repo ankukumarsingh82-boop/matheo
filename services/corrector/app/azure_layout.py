@@ -76,6 +76,51 @@ class LayoutDocumentResult:
     tables: list[LayoutTable]
 
 
+# Heuristic constants downstream (segmenter, marks_column, figure_recovery)
+# are calibrated in inches for letter-width pages. DI reports pixel units for
+# image uploads; rescale those pages so width == 8.5 "pseudo-inches".
+NORMALIZED_PAGE_WIDTH_IN = 8.5
+
+
+def _scale_polygon(polygon: list[float], scale: float) -> list[float]:
+    return [value * scale for value in polygon]
+
+
+def normalize_pixel_pages(
+    pages: list[LayoutPageResult],
+    figures: list[LayoutFigure],
+    tables: list[LayoutTable],
+) -> None:
+    """Convert pixel-unit pages (image uploads) to pseudo-inch coordinates in place."""
+    scales: dict[int, float] = {}
+    for page in pages:
+        if page.unit != "pixel" or page.width <= 0:
+            continue
+        scale = NORMALIZED_PAGE_WIDTH_IN / page.width
+        scales[page.page] = scale
+        page.width = page.width * scale
+        page.height = page.height * scale
+        page.unit = "inch"
+        for line in page.lines:
+            polygon = line.get("polygon")
+            if polygon:
+                line["polygon"] = _scale_polygon(list(polygon), scale)
+        for word in page.words:
+            polygon = word.get("polygon")
+            if polygon:
+                word["polygon"] = _scale_polygon(list(polygon), scale)
+    if not scales:
+        return
+    for figure in figures:
+        scale = scales.get(figure.page)
+        if scale and figure.polygon:
+            figure.polygon = _scale_polygon(figure.polygon, scale)
+    for table in tables:
+        scale = scales.get(table.page)
+        if scale and table.polygon:
+            table.polygon = _scale_polygon(table.polygon, scale)
+
+
 def layout_configured() -> bool:
     endpoint = (os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT") or "").strip()
     key = (os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY") or "").strip()
@@ -372,6 +417,8 @@ async def _analyze_layout_once(
                 )
             )
 
+        normalize_pixel_pages(page_results, figures, tables)
+
         # Drop letterhead/logo "figures", then recover maths crops from Fig. labels.
         from app.figure_recovery import (
             filter_question_figures,
@@ -493,6 +540,7 @@ def layout_from_analyze_result(analyze: dict[str, Any]) -> LayoutDocumentResult:
                 tables=tables,
             )
         )
+    normalize_pixel_pages(page_results, figures, tables)
     return LayoutDocumentResult(
         pages=page_results,
         content=content,

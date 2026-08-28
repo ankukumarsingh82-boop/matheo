@@ -19,6 +19,9 @@ SECTION_MARKS_RE = re.compile(
 LEFT_BAND_PAD_IN = 0.5
 MIN_ANCHORS = 3
 SLIVER_SPAN_IN = 0.05
+# Fraction of page width an anchor may sit at on pages with too few
+# anchors to trust their own median (photos/teacher scans framed loosely).
+SPARSE_PAGE_LEFT_FRACTION = 0.40
 
 
 @dataclass
@@ -203,6 +206,33 @@ def _greedy_increasing(candidates: list[_Anchor]) -> list[_Anchor]:
     return kept
 
 
+def _band_anchors_by_page(candidates: list[_Anchor]) -> list[_Anchor]:
+    """Keep anchors in each page's own question-number column.
+
+    Photos and teacher-made PDFs often shift the printed column per page, so a
+    global x-median drops continuation questions. Pages with fewer than
+    MIN_ANCHORS cannot trust their own median; keep those only if they sit in
+    the left portion of the page.
+    """
+    by_page: dict[int, list[_Anchor]] = {}
+    for item in candidates:
+        by_page.setdefault(item.page, []).append(item)
+    banded: list[_Anchor] = []
+    for page in sorted(by_page):
+        items = by_page[page]
+        if len(items) < MIN_ANCHORS:
+            banded.extend(
+                item
+                for item in items
+                if item.x <= item.page_width * SPARSE_PAGE_LEFT_FRACTION
+            )
+            continue
+        center = median(anchor.x for anchor in items)
+        lo, hi = center - LEFT_BAND_PAD_IN, center + LEFT_BAND_PAD_IN
+        banded.extend(item for item in items if lo <= item.x <= hi)
+    return banded
+
+
 def _is_section_header_line(text: str) -> bool:
     return bool(SECTION_HEADER_RE.match(text) or SECTION_MARKS_RE.search(text))
 
@@ -267,10 +297,7 @@ def segment_document(
     if len(raw_candidates) < MIN_ANCHORS:
         return [], []
 
-    xs = [anchor.x for anchor in raw_candidates]
-    center = median(xs)
-    band = (center - LEFT_BAND_PAD_IN, center + LEFT_BAND_PAD_IN)
-    banded = [item for item in raw_candidates if band[0] <= item.x <= band[1]]
+    banded = _band_anchors_by_page(raw_candidates)
     if len(banded) < MIN_ANCHORS:
         return [], []
 

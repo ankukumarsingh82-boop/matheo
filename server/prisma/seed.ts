@@ -9,7 +9,6 @@ import { seedNcertPracticeFromMmd } from './seed-ncert-practice';
 const prisma = new PrismaClient();
 
 type DifficultyValue = 'MIDDLE' | 'UPPER_MIDDLE' | 'SEMI_KILLER' | 'KILLER';
-type MockExamTypeValue = 'HAKPYEONG' | 'MOPYEONG' | 'SUNEUNG' | 'RECOMMENDED' | 'MINI' | 'WRONG_REDO' | 'REAL';
 
 /**
  * PoC seed — NCERT Class 7~12 units + English sample problems for Class 8~11.
@@ -371,7 +370,7 @@ async function main() {
   //  Production policy:
   //  - All user cumulative data must come from real usage only.
   //  - The seed creates content only (Unit / SubUnit / Problem /
-  //    ProblemChoice / MockExam / ConceptLesson / ConceptStep).
+  //    ProblemChoice / ConceptLesson / ConceptStep).
   //  - The seed user exists for the dev quick-login and starts with an empty account.
   //
   //  Idempotency — on re-seed, wipe any past fake data.
@@ -384,24 +383,7 @@ async function main() {
   await prisma.weeklyReport.deleteMany({  where: { userId: user.id } });
   await prisma.conceptProgress.deleteMany({ where: { userId: user.id } });
 
-  // ===== MockExam (system content) — register only the available mock exams that can be taken =====
-  // User results (MockExamResult) are never seeded — they only exist after a real attempt.
-  const systemMockExams: Array<{ name: string; type: MockExamTypeValue; totalProblems: number; totalMinutes: number }> = [
-    { name: 'AI Diagnostic Mock',        type: 'RECOMMENDED', totalProblems: 30, totalMinutes: 100 },
-    { name: 'Mini · per unit (Class 11)', type: 'MINI',       totalProblems: 10, totalMinutes: 25  },
-    { name: 'Mini · per unit (Class 12)', type: 'MINI',       totalProblems: 10, totalMinutes: 25  },
-    { name: 'Wrong-note Redo',           type: 'WRONG_REDO',  totalProblems: 15, totalMinutes: 40  },
-    { name: 'Board Simulation · Class 10', type: 'REAL',      totalProblems: 30, totalMinutes: 100 },
-    { name: 'Board Simulation · Class 12', type: 'REAL',      totalProblems: 30, totalMinutes: 100 },
-  ];
-  for (const m of systemMockExams) {
-    const exists = await prisma.mockExam.findFirst({ where: { name: m.name } });
-    if (!exists) {
-      await prisma.mockExam.create({ data: m });
-    }
-  }
-
-  console.log(`✅ Seed completed — ${UNIT_NAMES.length} units, ${problemsSpec.length} problems, ${systemMockExams.length} mock exams.`);
+  console.log(`✅ Seed completed — ${UNIT_NAMES.length} units, ${problemsSpec.length} problems.`);
   console.log(`👤 Seed user (empty account): ${user.email}`);
   console.log(`🏫 Demo school: ${demoSchool.code} / join code demo-school-join (stored as ${demoSchool.joinToken})`);
   console.log(`👩‍💼 Demo principal: principal.demo@vedora.app / password1234`);

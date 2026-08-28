@@ -66,19 +66,30 @@ def crop_box_px(
     *,
     y_start: float,
     y_end: float,
-    page_width_in: float,
-    page_height_in: float,
-    dpi: int = CROP_DPI,
+    page_width: float,
+    page_height: float,
+    px_width: int,
+    px_height: int,
     marks_band: tuple[float, float] | None = None,
-    margin_in: float = CROP_MARGIN_IN,
 ) -> tuple[int, int, int, int]:
-    """Return (left, top, right, bottom) pixels for a segment crop."""
-    top = max(0.0, (y_start - margin_in) * dpi)
-    bottom = min(page_height_in * dpi, (y_end + margin_in) * dpi)
+    """Return (left, top, right, bottom) raster pixels for a segment crop.
+
+    ``y_start``/``y_end``/``marks_band``/``page_*`` are in DI units (inches for
+    PDFs, pixels for image uploads). ``px_*`` is the raster size. Scaling by
+    the ratio makes the math unit-agnostic.
+    """
+    if page_width <= 0 or page_height <= 0 or px_width <= 0 or px_height <= 0:
+        return 0, 0, max(1, px_width), max(1, px_height)
+    scale_x = px_width / page_width
+    scale_y = px_height / page_height
+    # CROP_MARGIN_IN inches on an 11in page ~= margin fraction of page height.
+    margin = (CROP_MARGIN_IN / 11.0) * page_height
+    top = max(0.0, (y_start - margin) * scale_y)
+    bottom = min(float(px_height), (y_end + margin) * scale_y)
     left = 0.0
-    right = page_width_in * dpi
+    right = float(px_width)
     if marks_band is not None:
-        right = min(right, marks_band[0] * dpi)
+        right = min(right, marks_band[0] * scale_x)
     if bottom <= top:
         bottom = top + 1
     if right <= left:
@@ -180,6 +191,12 @@ async def transcribe_segments(
     semaphore = asyncio.Semaphore(limit)
 
     async def _run(segment: Segment, images: list[dict[str, str]]) -> QuestionTranscription:
+        if not images:
+            logger.warning(
+                "No crop image for question %s — skipping vision transcription",
+                segment.number,
+            )
+            return _empty_transcription("no crop image available")
         async with semaphore:
             try:
                 return await transcribe_one(

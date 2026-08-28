@@ -15,7 +15,7 @@ import { MEMORY_SCHEMA_VERSIONS } from '../../common/constants/memory-schema.con
 import { ConceptResolverService } from '../../common/curriculum/concept-resolver.service';
 import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { difficultyFromLevel } from '../assessments/assessment.util';
+import { difficultyFromLevel } from '../../common/utils/assessment.util';
 import { LearningCaptureOrchestrator } from './learning-capture.orchestrator';
 import {
   ATTEMPT_OBSERVATION_SCHEMA,

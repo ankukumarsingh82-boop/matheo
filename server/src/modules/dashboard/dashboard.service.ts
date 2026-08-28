@@ -19,7 +19,7 @@ export class DashboardService {
     const w2Start = new Date(now);
     w2Start.setDate(w2Start.getDate() - 14);
 
-    const [todayAct, streak, weeklyCounts, recentResults] = await Promise.all([
+    const [todayAct, streak, weeklyCounts] = await Promise.all([
       this.prisma.dailyActivity.findUnique({
         where: { userId_date: { userId, date: today } },
         select: { durationMin: true },
@@ -46,12 +46,6 @@ export class DashboardService {
         where "userId" = ${userId}
           and "createdAt" >= ${w2Start}
       `),
-      this.prisma.mockExamResult.findMany({
-        where: { userId },
-        orderBy: { takenAt: 'desc' },
-        take: 2,
-        select: { grade: true },
-      }),
     ]);
     const counts = weeklyCounts[0] ?? {
       thisWeekTotal: 0,
@@ -66,8 +60,6 @@ export class DashboardService {
     const lastWeeklyAccuracy = accuracy(counts.lastWeekCorrect, counts.lastWeekTotal);
     const weeklyAccuracyDelta =
       counts.lastWeekTotal === 0 ? 0 : weeklyAccuracy - lastWeeklyAccuracy;
-    const expectedGrade: number | null = recentResults[0]?.grade ?? null;
-    const expectedGradeFrom: number | null = recentResults[1]?.grade ?? expectedGrade;
 
     return {
       todayMinutes: todayAct?.durationMin ?? 0,
@@ -75,8 +67,8 @@ export class DashboardService {
       streakDays: streak.days,
       weeklyAccuracy,
       weeklyAccuracyDelta,
-      expectedGrade,
-      expectedGradeFrom,
+      expectedGrade: null,
+      expectedGradeFrom: null,
     };
   }
 }

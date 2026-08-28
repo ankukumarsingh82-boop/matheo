@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
 import os
+import re
 import time
 from collections.abc import AsyncIterator, Callable, Sequence
 from pathlib import Path
@@ -47,6 +49,31 @@ from app.segmenter import Segment, segment_document
 from app.stream_utils import heartbeat_while
 
 logger = logging.getLogger(__name__)
+
+
+_LEADING_NUMBER_RE_TEMPLATE = r"^\s*(?:Q(?:uestion)?\s*)?{number}\s*[.)\:]\s*"
+
+
+def _segment_ocr_stem(segment: Segment) -> str:
+    """Join the segment's DI OCR lines into a fallback stem.
+
+    Used only when vision transcription returned no content. Strips the
+    printed question number so the editor does not show it twice.
+    """
+    text = " ".join(
+        str(line.get("content") or "").strip()
+        for line in segment.lines
+        if str(line.get("content") or "").strip()
+    ).strip()
+    if not text:
+        return ""
+    text = re.sub(
+        _LEADING_NUMBER_RE_TEMPLATE.format(number=segment.number),
+        "",
+        text,
+        count=1,
+    )
+    return text.strip()
 
 
 def should_fallback_to_v1(segments: list[Segment]) -> bool:
@@ -133,6 +160,13 @@ def transcription_to_question(
                 else part.body
                 for part in sub_questions
             )
+        elif not passage and not options:
+            ocr_stem = _segment_ocr_stem(segment)
+            if ocr_stem:
+                stem = ocr_stem
+                issues.append(
+                    "Stem recovered from layout OCR — verify against the paper"
+                )
 
     return ExtractedQuestion(
         questionNumber=str(segment.number),
@@ -409,10 +443,23 @@ def _raster_page(
 ) -> tuple[bytes, int, int] | None:
     if page_number < 1 or page_number > len(page_files):
         return None
+    file = page_files[page_number - 1]
+    if file.content_type == "application/pdf":
+        try:
+            return render_pdf_page_png(file.data, dpi=150)
+        except Exception as exc:
+            logger.warning("Could not rasterize page %s: %s", page_number, exc)
+            return None
+    # Image upload (photo/scan): the bytes ARE the raster. Re-encode to PNG.
     try:
-        return render_pdf_page_png(page_files[page_number - 1].data, dpi=150)
+        from PIL import Image
+
+        image = Image.open(io.BytesIO(file.data)).convert("RGB")
+        buf = io.BytesIO()
+        image.save(buf, format="PNG")
+        return buf.getvalue(), image.width, image.height
     except Exception as exc:
-        logger.warning("Could not rasterize page %s: %s", page_number, exc)
+        logger.warning("Could not decode image page %s: %s", page_number, exc)
         return None
 
 
@@ -422,7 +469,10 @@ def build_transcribe_jobs(
     marks_band: tuple[float, float] | None,
     *,
     raster_fn=_raster_page,
+    page_dims: dict[int, tuple[float, float]] | None = None,
 ) -> tuple[list[tuple[Segment, list[dict[str, str]]]], dict[int, tuple[bytes, int, int]]]:
+    """page_dims maps page number -> (DI width, DI height). Falls back to the
+    segment's anchor-page dims when a page is missing (uniform-page PDFs)."""
     jobs: list[tuple[Segment, list[dict[str, str]]]] = []
     page_pngs: dict[int, tuple[bytes, int, int]] = {}
     for segment in segments:
@@ -435,12 +485,17 @@ def build_transcribe_jobs(
             raster = page_pngs.get(page_number)
             if not raster:
                 continue
-            png_bytes, _px_w, _px_h = raster
+            png_bytes, px_w, px_h = raster
+            dims = (page_dims or {}).get(page_number)
+            page_width = dims[0] if dims else segment.page_width
+            page_height = dims[1] if dims else segment.page_height
             box = crop_box_px(
                 y_start=segment.y_start if page_number == segment.page_start else 0.0,
-                y_end=segment.y_end if page_number == segment.page_end else segment.page_height,
-                page_width_in=segment.page_width,
-                page_height_in=segment.page_height,
+                y_end=segment.y_end if page_number == segment.page_end else page_height,
+                page_width=page_width,
+                page_height=page_height,
+                px_width=px_w,
+                px_height=px_h,
                 marks_band=marks_band,
             )
             cropped = crop_page_region_png(png_bytes, box)
@@ -518,7 +573,14 @@ async def run_extract_questions_stream_v2(
                     segment.lines.remove(line)
 
         yield _emit(StageEvent(node="transcribe", stage="Transcribing each question…"))
-        jobs, page_pngs = build_transcribe_jobs(segments, page_files, marks_band)
+        page_dims = {
+            page.page: (float(page.width or 0), float(page.height or 0))
+            for page in layout_doc.pages
+            if (page.width or 0) > 0 and (page.height or 0) > 0
+        }
+        jobs, page_pngs = build_transcribe_jobs(
+            segments, page_files, marks_band, page_dims=page_dims
+        )
         transcriptions: list[QuestionTranscription] = []
         async for item in heartbeat_while(
             transcribe_segments(jobs),

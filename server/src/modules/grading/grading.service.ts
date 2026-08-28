@@ -1,8 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ErrorCode, ErrorType } from '@prisma/client';
-import { calcGrade, calcPercentile } from '../../common/utils/grade-calculator.util';
 import { errorTypeFromErrorCodes } from '../../common/utils/error-classification.util';
-import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 export interface AttemptGradingSignals {
   isCorrect: boolean;
@@ -23,8 +21,6 @@ export interface AttemptGradingResult {
 
 @Injectable()
 export class GradingService {
-  constructor(private readonly prisma: PrismaService) {}
-
   gradeAttempt(signals: AttemptGradingSignals): AttemptGradingResult {
     if (signals.isCorrect) {
       return { errorCodes: [], legacyErrorType: ErrorType.OTHER };
@@ -68,32 +64,5 @@ export class GradingService {
     const legacyErrorType = errorTypeFromErrorCodes(errorCodes, ErrorType.OTHER);
 
     return { errorCodes, legacyErrorType };
-  }
-
-  async gradeMockExamResult(resultId: string, dto?: { totalScore?: number | null }) {
-    const attempts = await this.prisma.attempt.findMany({
-      where: { mockExamResultId: resultId },
-      select: { isCorrect: true, durationSec: true },
-    });
-
-    let score = 0;
-    let durationMin = 0;
-
-    if (attempts.length > 0) {
-      const correct = attempts.filter((attempt) => attempt.isCorrect).length;
-      score = Math.round((correct / attempts.length) * 100);
-      durationMin = Math.round(
-        attempts.reduce((sum, attempt) => sum + attempt.durationSec, 0) / 60,
-      );
-    } else if (typeof dto?.totalScore === 'number') {
-      score = dto.totalScore;
-    }
-
-    return {
-      score,
-      grade: calcGrade(score),
-      percentile: calcPercentile(score),
-      durationMin,
-    };
   }
 }

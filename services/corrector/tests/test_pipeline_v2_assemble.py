@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import json
+
+from PIL import Image
 
 from app.azure_layout import LayoutDocumentResult
 from app.extract_v2 import (
+    _raster_page,
     assemble_questions_v2,
+    build_transcribe_jobs,
     recover_swallowed_questions,
     run_extract_questions_stream_v2,
     should_fallback_to_v1,
@@ -401,3 +406,76 @@ def test_recovery_not_attempted_for_nonadjacent_gap() -> None:
     )
     assert calls == []
     assert [segment.number for segment in merged_segments] == [2, 10, 11]
+
+
+def _png_bytes(width: int, height: int) -> bytes:
+    image = Image.new("RGB", (width, height), color=(255, 255, 255))
+    buf = io.BytesIO()
+    image.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_build_transcribe_jobs_image_upload_produces_crops() -> None:
+    files = [
+        UploadFileMeta(
+            filename="page1.png",
+            content_type="image/png",
+            data=_png_bytes(960, 1280),
+        )
+    ]
+    segments = [
+        Segment(
+            number=1,
+            page_start=1,
+            page_end=1,
+            y_start=96.0,
+            y_end=151.0,
+            content_start=0,
+            content_end=1,
+            page_width=960.0,
+            page_height=1280.0,
+        )
+    ]
+    jobs, page_pngs = build_transcribe_jobs(
+        segments, files, None, raster_fn=_raster_page,
+        page_dims={1: (960.0, 1280.0)},
+    )
+    assert 1 in page_pngs
+    assert len(jobs) == 1
+    _segment, images = jobs[0]
+    assert len(images) == 1
+    assert images[0]["mimeType"] == "image/png"
+    assert images[0]["dataBase64"]
+
+
+def test_transcription_to_question_falls_back_to_ocr_lines() -> None:
+    segment = Segment(
+        number=2,
+        page_start=1,
+        page_end=1,
+        y_start=151.0,
+        y_end=204.0,
+        content_start=0,
+        content_end=1,
+        lines=[
+            {"content": "2. Can you think of pictorial ways to"},
+            {"content": "visualise the sequence of Powers of 2?"},
+        ],
+    )
+    empty = QuestionTranscription(
+        stem="", confidence=0.0, validationIssues=["no crop image available"]
+    )
+    question = transcription_to_question(segment, empty, marks=None, extra_issues=[])
+    assert "pictorial ways" in question.question
+    assert not question.question.lstrip().startswith("2.")
+    assert any("recovered from layout OCR" in issue for issue in question.validationIssues)
+
+
+def test_transcription_to_question_stays_empty_without_lines() -> None:
+    segment = Segment(
+        number=3, page_start=1, page_end=1, y_start=0, y_end=1,
+        content_start=0, content_end=1, lines=[],
+    )
+    empty = QuestionTranscription(stem="", confidence=0.0, validationIssues=[])
+    question = transcription_to_question(segment, empty, marks=None, extra_issues=[])
+    assert question.question == ""
