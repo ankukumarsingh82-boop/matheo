@@ -79,16 +79,18 @@ export class KbQuickCanonicalRepository {
       document_id: string;
       source_chapter_number: number;
       sort_order: number;
+      weight: string | number | null;
     }>(
       `
       SELECT
         m.canonical_chapter_id,
         m.document_id::text AS document_id,
         m.source_chapter_number,
-        m.sort_order
+        m.sort_order,
+        m.weight
       FROM quick_chapter_source_mappings m
       WHERE m.canonical_chapter_id = ANY($1::text[])
-      ORDER BY m.canonical_chapter_id, m.sort_order, m.document_id, m.source_chapter_number
+      ORDER BY m.canonical_chapter_id, m.sort_order, m.weight DESC NULLS LAST, m.document_id, m.source_chapter_number
       `,
       [canonicalChapterIds],
     );
@@ -98,6 +100,7 @@ export class KbQuickCanonicalRepository {
       documentId: row.document_id,
       chapterNumber: row.source_chapter_number,
       sortOrder: row.sort_order,
+      weight: row.weight == null ? undefined : Number(row.weight),
     }));
   }
 

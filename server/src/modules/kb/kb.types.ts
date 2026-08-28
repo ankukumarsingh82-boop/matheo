@@ -34,6 +34,8 @@ export type KbChapterSelection = {
   canonicalChapterId?: string;
   /** 0 = preferred source (new ingest). Higher = fallback books. */
   sortOrder?: number;
+  /** Higher weight lists first within the same sortOrder (RD Sharma vs exercise PDFs). */
+  weight?: number;
 };
 
 export type KbChapterQuestionStat = {

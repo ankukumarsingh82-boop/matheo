@@ -175,11 +175,52 @@ export function classifyKbRowToSectionType(row: {
   return null;
 }
 
-/** Catalog order: Quick Generate medium score, then Bloom, then id. Used questions still listed. */
+/** Catalog order: source priority, then Quick Generate medium score, then Bloom, then id. */
+export type BrowseSourcePriority = {
+  sortOrder: number;
+  weight: number;
+};
+
+function sourcePriority(
+  documentId: string | undefined,
+  sourceByDocument?: Map<string, BrowseSourcePriority>,
+): BrowseSourcePriority {
+  if (!sourceByDocument) return { sortOrder: 0, weight: 0 };
+  if (!documentId) return { sortOrder: Number.POSITIVE_INFINITY, weight: 0 };
+  return sourceByDocument.get(documentId) ?? { sortOrder: Number.POSITIVE_INFINITY, weight: 0 };
+}
+
+export function browseSourcePriorityByDocument(
+  selections: Array<{ documentId: string; sortOrder?: number; weight?: number }>,
+): Map<string, BrowseSourcePriority> {
+  const sourceByDocument = new Map<string, BrowseSourcePriority>();
+  for (const selection of selections) {
+    const next = {
+      sortOrder: selection.sortOrder ?? 0,
+      weight: selection.weight ?? 0,
+    };
+    const current = sourceByDocument.get(selection.documentId);
+    if (
+      !current ||
+      next.sortOrder < current.sortOrder ||
+      (next.sortOrder === current.sortOrder && next.weight > current.weight)
+    ) {
+      sourceByDocument.set(selection.documentId, next);
+    }
+  }
+  return sourceByDocument;
+}
+
 export function rankBrowseCandidates<
-  T extends Pick<KbQuestionRow, 'id' | 'qualityScore' | 'confidence' | 'difficulty' | 'bloomLevel'>,
->(candidates: T[], usedIds: Set<string>): T[] {
+  T extends Pick<KbQuestionRow, 'id' | 'qualityScore' | 'confidence' | 'difficulty' | 'bloomLevel'> & {
+    documentId?: string;
+  },
+>(candidates: T[], usedIds: Set<string>, sourceByDocument?: Map<string, BrowseSourcePriority>): T[] {
   return [...candidates].sort((a, b) => {
+    const aSrc = sourcePriority(a.documentId, sourceByDocument);
+    const bSrc = sourcePriority(b.documentId, sourceByDocument);
+    if (aSrc.sortOrder !== bSrc.sortOrder) return aSrc.sortOrder - bSrc.sortOrder;
+    if (aSrc.weight !== bSrc.weight) return bSrc.weight - aSrc.weight;
     const scoreDiff = candidateScore(b, 'MEDIUM', usedIds) - candidateScore(a, 'MEDIUM', usedIds);
     if (scoreDiff !== 0) return scoreDiff;
     const bloomDiff = bloomSortValue(a.bloomLevel) - bloomSortValue(b.bloomLevel);

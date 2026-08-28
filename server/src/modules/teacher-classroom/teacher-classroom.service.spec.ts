@@ -1274,6 +1274,74 @@ describe('TeacherClassroomService custom-select', () => {
     expect(result.sectionCounts.mcq).toBe(2);
   });
 
+  it('lists worksheet_simple document questions before older-book questions', async () => {
+    const service = makeService({
+      kbQuickCanonical: {
+        expandCanonicalChapterSelections: jest.fn().mockResolvedValue([
+          { documentId: 'simple', chapterNumber: 6, canonicalChapterId: 'class12_mathematics_06', sortOrder: 0, weight: 1 },
+          { documentId: 'old', chapterNumber: 6, canonicalChapterId: 'class12_mathematics_06', sortOrder: 1, weight: 1 },
+        ]),
+      },
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'old-high',
+            documentId: 'old',
+            chapterNumber: 6,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.99,
+            confidence: 0.99,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'simple-low',
+            documentId: 'simple',
+            chapterNumber: 6,
+            questionType: 'mcq',
+            difficulty: 'HARD',
+            bloomLevel: 'CREATE',
+            qualityScore: 0.1,
+            confidence: 0.1,
+            options: ['A', 'B'],
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: id === 'simple-low' ? 'simple' : 'old',
+            chapterNumber: 6,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: null,
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.5,
+            marks: null,
+            expectedTimeSec: null,
+            body: `Body ${id}`,
+            answer: 'A',
+            options: ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.5,
+          })),
+        ),
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '12',
+      subject: 'Mathematics',
+      canonicalChapterId: 'class12_mathematics_06',
+      questionType: 'mcq',
+    });
+
+    expect(result.items.map((item) => item.id)).toEqual(['simple-low', 'old-high']);
+  });
+
   it('paginates ranked browse results without dropping used questions', async () => {
     const service = makeService({
       kbRepo: {

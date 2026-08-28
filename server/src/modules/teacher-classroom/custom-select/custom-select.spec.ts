@@ -3,6 +3,7 @@ import type { KbQuestionRow } from '../../kb/kb.types';
 import {
   classifyKbRowToSectionType,
   rankBrowseCandidates,
+  browseSourcePriorityByDocument,
 } from '../quick-worksheet/candidate-ranker';
 import {
   buildCustomSelectWorksheet,
@@ -71,6 +72,66 @@ describe('custom-select browse ranking', () => {
       'used',
       'low',
     ]);
+  });
+
+  it('lists all primary-document questions before fallback even when fallback quality is higher', () => {
+    const primary = Array.from({ length: 40 }, (_, index) =>
+      row({
+        id: `primary-${String(index).padStart(2, '0')}`,
+        documentId: 'worksheet-simple',
+        questionType: 'mcq',
+        qualityScore: 0.1,
+        difficulty: 'HARD',
+        bloomLevel: 'CREATE',
+      }),
+    );
+    const fallback = Array.from({ length: 60 }, (_, index) =>
+      row({
+        id: `fallback-${String(index).padStart(2, '0')}`,
+        documentId: 'old-book',
+        questionType: 'mcq',
+        qualityScore: 0.99,
+        difficulty: 'MEDIUM',
+        bloomLevel: 'REMEMBER',
+      }),
+    );
+    const sourceByDocument = browseSourcePriorityByDocument([
+      { documentId: 'worksheet-simple', sortOrder: 0, weight: 1 },
+      { documentId: 'old-book', sortOrder: 1, weight: 1 },
+    ]);
+    const ranked = rankBrowseCandidates([...fallback, ...primary], new Set(), sourceByDocument);
+    expect(ranked.slice(0, 40).map((item) => item.documentId)).toEqual(Array(40).fill('worksheet-simple'));
+    expect(ranked.slice(40).map((item) => item.documentId)).toEqual(Array(60).fill('old-book'));
+  });
+
+  it('lists RD Sharma (higher weight) before exercise PDFs at the same sort_order', () => {
+    const sourceByDocument = browseSourcePriorityByDocument([
+      { documentId: 'rd-sharma', sortOrder: 0, weight: 1 },
+      { documentId: 'exercise', sortOrder: 0, weight: 0.9 },
+    ]);
+    const ranked = rankBrowseCandidates(
+      [
+        row({
+          id: 'ex-high',
+          documentId: 'exercise',
+          questionType: 'mcq',
+          qualityScore: 0.99,
+          difficulty: 'MEDIUM',
+          bloomLevel: 'REMEMBER',
+        }),
+        row({
+          id: 'rd-low',
+          documentId: 'rd-sharma',
+          questionType: 'mcq',
+          qualityScore: 0.1,
+          difficulty: 'HARD',
+          bloomLevel: 'CREATE',
+        }),
+      ],
+      new Set(),
+      sourceByDocument,
+    );
+    expect(ranked.map((item) => item.id)).toEqual(['rd-low', 'ex-high']);
   });
 });
 

@@ -65,6 +65,7 @@ import {
 import {
   classifyKbRowToSectionType,
   rankBrowseCandidates,
+  browseSourcePriorityByDocument,
 } from './quick-worksheet/candidate-ranker';
 import { kbFiguresToWorksheetMeta } from '../kb/kb-figures';
 import type { KbQuestionRow } from '../kb/kb.types';
@@ -672,10 +673,12 @@ export class TeacherClassroomService {
       if (!lastUsedAtById.has(row.questionId)) lastUsedAtById.set(row.questionId, row.usedAt);
     }
     const usedIds = new Set(lastUsedAtById.keys());
+    const sourceByDocument = browseSourcePriorityByDocument(chapterSelections);
 
     const ranked = rankBrowseCandidates(
       classified.filter((row) => row.sectionType === questionType),
       usedIds,
+      sourceByDocument,
     );
     const offset = Math.max(0, Number.parseInt(query.offset ?? '0', 10) || 0);
     const limit = Math.min(50, Math.max(1, Number.parseInt(query.limit ?? '20', 10) || 20));
