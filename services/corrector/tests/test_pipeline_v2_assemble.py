@@ -6,7 +6,7 @@ import json
 
 from PIL import Image
 
-from app.azure_layout import LayoutDocumentResult, LayoutPageResult
+from app.azure_layout import LayoutDocumentResult, LayoutFigure, LayoutPageResult
 from app.extract_v2 import (
     _raster_page,
     apply_layout_coverage,
@@ -18,7 +18,7 @@ from app.extract_v2 import (
     transcription_to_question,
 )
 from app.question_transcribe import QuestionTranscription, TranscribeBranch, TranscribeSubPart
-from app.schemas import QuestionSetupResult, UploadFileMeta
+from app.schemas import ExtractedQuestion, QuestionSetupResult, UploadFileMeta
 from app.segmenter import Segment
 
 
@@ -525,3 +525,50 @@ def test_v2_coverage_recovers_missing_24_from_layout_text() -> None:
     q24 = next(item for item in recovered if item.originalQuestionNumber == "24")
     assert "horse" in q24.question.lower()
     assert any("Recovered from OCR" in issue for issue in q24.validationIssues)
+
+
+def test_coverage_falls_back_to_lines_when_linearized_is_only_fig_tokens() -> None:
+    questions = [
+        ExtractedQuestion(
+            questionNumber="11",
+            originalQuestionNumber="11",
+            questionLabel="Q11",
+            question="In the adjoining figure, PA and PB are tangents to a circle.",
+            confidence=0.9,
+        )
+    ]
+    layout = LayoutDocumentResult(
+        pages=[
+            LayoutPageResult(
+                page=1,
+                width=8.5,
+                height=11.0,
+                text="",
+                lines=[
+                    {
+                        "content": (
+                            "1. The system of equations x + 5 = 0 and 2x - 1 = 0 has "
+                            "a unique solution in this paper."
+                        ),
+                        "polygon": [0.85, 1.0, 6.0, 1.0, 6.0, 1.2, 0.85, 1.2],
+                    },
+                    {
+                        "content": (
+                            "11. In the adjoining figure, PA and PB are tangents to a circle "
+                            "with centre O such that angle P is 90 degrees."
+                        ),
+                        "polygon": [0.85, 3.0, 6.0, 3.0, 6.0, 3.2, 0.85, 3.2],
+                    },
+                ],
+            )
+        ],
+        content="",
+        figures=[
+            LayoutFigure(id="1", page=1, polygon=[1.0, 4.0, 3.0, 4.0, 3.0, 5.0, 1.0, 5.0]),
+        ],
+        tables=[],
+    )
+    recovered = apply_layout_coverage(questions, layout)
+    numbers = [item.originalQuestionNumber for item in recovered]
+    assert "1" in numbers
+    assert "11" in numbers

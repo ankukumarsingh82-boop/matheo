@@ -111,6 +111,8 @@ class _Anchor:
     x: float
     y: float
     content_offset: int
+    # "primary" = "24." / "24)"; "or_loose" = left-column "24 (A)".
+    kind: str = "primary"
 
 
 def _iter_page_lines(layout: LayoutDocumentResult) -> list[_PageLine]:
@@ -144,20 +146,30 @@ def _harvest_word_anchors(layout: LayoutDocumentResult) -> list[_Anchor]:
     anchors: list[_Anchor] = []
     running = 0
     for page in layout.pages or []:
+        page_width = page.width or 8.5
         words = page.words or []
         for index, word in enumerate(words):
             content = str(word.get("content") or "").strip()
             number: int | None = None
+            kind = "primary"
             match = WORD_ANCHOR_RE.match(content)
             if match:
                 number = int(match.group(1))
             elif content.isdigit() and len(content) <= 2:
                 nxt = words[index + 1] if index + 1 < len(words) else None
                 nxt_content = str((nxt or {}).get("content") or "").strip()
-                if nxt is not None and (
-                    nxt_content in (".", ")") or OR_CHOICE_WORD_RE.match(nxt_content)
-                ):
+                if nxt is not None and nxt_content in (".", ")"):
                     number = int(content)
+                elif nxt is not None and OR_CHOICE_WORD_RE.match(nxt_content):
+                    poly_probe = list(word.get("polygon") or [])
+                    xs_probe = poly_probe[0::2]
+                    x_probe = min(xs_probe) if xs_probe else page_width
+                    # Marks-column "1" + MCQ "(A)" sits on the right; real
+                    # OR headers "24 (A)" sit in the question-number column.
+                    if x_probe > page_width * SPARSE_PAGE_LEFT_FRACTION:
+                        continue
+                    number = int(content)
+                    kind = "or_loose"
             if number is None:
                 continue
             poly = list(word.get("polygon") or [])
@@ -169,11 +181,12 @@ def _harvest_word_anchors(layout: LayoutDocumentResult) -> list[_Anchor]:
                 _Anchor(
                     number=number,
                     page=page.page,
-                    page_width=page.width or 8.5,
+                    page_width=page_width,
                     page_height=page.height or 11.0,
                     x=min(xs),
                     y=min(ys),
                     content_offset=running + _word_offset(word),
+                    kind=kind,
                 )
             )
         running += len(page.text or "") + 2
@@ -217,6 +230,10 @@ def _band_anchors_by_page(candidates: list[_Anchor]) -> list[_Anchor]:
     global x-median drops continuation questions. Pages with fewer than
     MIN_ANCHORS cannot trust their own median; keep those only if they sit in
     the left portion of the page.
+
+    The median is computed from primary ``N.`` / ``N)`` anchors so a
+    marks-column ``1`` + MCQ ``(A)`` cannot slide the band off the left
+    number column.
     """
     by_page: dict[int, list[_Anchor]] = {}
     for item in candidates:
@@ -224,14 +241,15 @@ def _band_anchors_by_page(candidates: list[_Anchor]) -> list[_Anchor]:
     banded: list[_Anchor] = []
     for page in sorted(by_page):
         items = by_page[page]
-        if len(items) < MIN_ANCHORS:
+        primary = [item for item in items if item.kind != "or_loose"]
+        if len(items) < MIN_ANCHORS or not primary:
             banded.extend(
                 item
                 for item in items
                 if item.x <= item.page_width * SPARSE_PAGE_LEFT_FRACTION
             )
             continue
-        center = median(anchor.x for anchor in items)
+        center = median(anchor.x for anchor in primary)
         lo, hi = center - LEFT_BAND_PAD_IN, center + LEFT_BAND_PAD_IN
         banded.extend(item for item in items if lo <= item.x <= hi)
     return banded

@@ -421,6 +421,54 @@ def test_word_anchor_24_space_paren_a() -> None:
     assert q24.y_start == 3.0
 
 
+def test_mcq_marks_one_plus_option_a_does_not_drop_left_column() -> None:
+    """Right-column marks '1' + next word '(A)' must not steal the x-median."""
+    lines = [
+        line("10. Two coins are tossed", 0.85, 1.0, offset=0),
+        line("11. In the adjoining figure, PA and PB are tangents", 0.85, 3.0, offset=40),
+        line("12. The value of k is", 0.85, 6.0, offset=120),
+    ]
+    words = [
+        word("10.", 0.85, 1.0, offset=0),
+        word("1", 6.3, 1.0, offset=20),
+        word("(A)", 6.6, 1.0, offset=22),
+        word("11.", 0.85, 3.0, offset=40),
+        word("1", 6.3, 3.0, offset=80),
+        word("(A)", 6.6, 3.0, offset=82),
+        word("12.", 0.85, 6.0, offset=120),
+        word("1", 6.3, 6.0, offset=150),
+        word("(A)", 6.6, 6.0, offset=152),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [10, 11, 12]
+    q11 = next(segment for segment in segments if segment.number == 11)
+    blob = " ".join(str(item.get("content") or "") for item in q11.lines)
+    assert "tangent" in blob.lower()
+
+
+def test_mcq_marks_pollution_does_not_skip_sequence() -> None:
+    lines = [
+        line("10. Probability", 0.85, 1.0, offset=0),
+        line("11. PA and PB are tangents", 0.85, 3.0, offset=40),
+        line("12. Next", 0.85, 6.0, offset=120),
+    ]
+    words = [
+        word("10.", 0.85, 1.0, offset=0),
+        word("11.", 0.85, 3.0, offset=40),
+        word("1", 7.2, 3.0, offset=70),
+        word("(A)", 7.5, 3.0, offset=72),
+        word("12.", 0.85, 6.0, offset=120),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [10, 11, 12]
+
+
 def test_gap_not_needed_when_loose_or_header_detected() -> None:
     lines = [
         line("23. Prove similarity", 0.85, 1.0, offset=0),

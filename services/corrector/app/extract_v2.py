@@ -52,7 +52,7 @@ from app.schemas import (
 )
 from app.segmenter import Segment, segment_document
 from app.stream_utils import heartbeat_while
-from app.utils import ensure_top_level_question_coverage
+from app.utils import ensure_top_level_question_coverage, inventoried_parent_numbers
 
 logger = logging.getLogger(__name__)
 
@@ -283,23 +283,30 @@ def assemble_questions_v2(
 def _layout_coverage_text(layout_doc: LayoutDocumentResult | None) -> str:
     if layout_doc is None:
         return ""
+
+    def _join_page_text() -> str:
+        page_texts = [
+            (page.text or "").strip()
+            for page in (layout_doc.pages or [])
+            if (page.text or "").strip()
+        ]
+        if page_texts:
+            return "\n".join(page_texts)
+        line_texts: list[str] = []
+        for page in layout_doc.pages or []:
+            for line in page.lines or []:
+                content = str(line.get("content") or "").strip()
+                if content:
+                    line_texts.append(content)
+        return "\n".join(line_texts)
+
     linearized = linearize_layout_document(layout_doc).text.strip()
-    if linearized:
+    if linearized and inventoried_parent_numbers(linearized):
         return linearized
-    page_texts = [
-        (page.text or "").strip()
-        for page in (layout_doc.pages or [])
-        if (page.text or "").strip()
-    ]
-    if page_texts:
-        return "\n".join(page_texts)
-    line_texts: list[str] = []
-    for page in layout_doc.pages or []:
-        for line in page.lines or []:
-            content = str(line.get("content") or "").strip()
-            if content:
-                line_texts.append(content)
-    return "\n".join(line_texts)
+    page_text = _join_page_text()
+    if page_text:
+        return page_text
+    return linearized
 
 
 def apply_layout_coverage(

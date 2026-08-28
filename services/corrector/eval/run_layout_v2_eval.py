@@ -44,6 +44,14 @@ def _line(text: str, x: float, y: float, width: float = 2.4, height: float = 0.1
     }
 
 
+def _word(text: str, x: float, y: float, width: float = 0.3, height: float = 0.15, offset: int = 0) -> dict:
+    return {
+        "content": text,
+        "polygon": [x, y, x + width, y, x + width, y + height, x, y + height],
+        "span": {"offset": offset, "length": len(text)},
+    }
+
+
 def _figure(fig_id: str, page: int, cx: float, cy: float) -> dict:
     x0, y0, x1, y1 = cx - 0.8, cy - 0.35, cx + 0.8, cy + 0.35
     return {
@@ -58,10 +66,17 @@ def build_synthetic_analyze_result() -> dict:
     """Geometry for Class 10 2025 30/6/2, used until a live DI cache exists."""
     page_width, page_height = 7.0, 10.0
     pages: dict[int, list[dict]] = {n: [] for n in range(1, 11)}
+    words: dict[int, list[dict]] = {n: [] for n in range(1, 11)}
     figures: list[dict] = []
+    word_offset = 0
 
     def add(page: int, text: str, x: float, y: float, width: float = 2.4) -> None:
         pages[page].append(_line(text, x, y, width=width))
+
+    def add_word(page: int, text: str, x: float, y: float, width: float = 0.3) -> None:
+        nonlocal word_offset
+        words[page].append(_word(text, x, y, width=width, offset=word_offset))
+        word_offset += len(text) + 1
 
     add(1, "SECTION – A", 2.2, 0.35, 2.0)
     add(1, "This section consists of 20 multiple choice questions of 1 mark each.", 0.9, 0.55, 5.0)
@@ -89,31 +104,38 @@ def build_synthetic_analyze_result() -> dict:
     for page, numbers, y0, gap in layout:
         if page == 7:
             add(page, "30. Check consistent", 0.85, 0.7)
+            add_word(page, "30.", 0.85, 0.7)
             add(page, "3", 6.3, 0.7, 0.3)
             y_by_q[30] = (page, 0.7)
             add(page, "31. Parallelogram", 0.85, 2.0)
+            add_word(page, "31.", 0.85, 2.0)
             add(page, "3", 6.3, 2.0, 0.3)
             y_by_q[31] = (page, 2.0)
             add(page, "SECTION – D", 2.2, 3.2, 2.0)
             add(page, "This section has 4 long answer questions of 5 marks each.", 0.9, 3.4, 5.0)
             add(page, "32. Following data shows", 0.85, 3.8)
+            add_word(page, "32.", 0.85, 3.8)
             add(page, "5", 6.3, 3.8, 0.3)
             y_by_q[32] = (page, 3.8)
             add(page, "33. Circular park", 0.85, 5.4)
+            add_word(page, "33.", 0.85, 5.4)
             add(page, "5", 6.3, 5.4, 0.3)
             add(page, "5", 6.3, 6.4, 0.3)
             y_by_q[33] = (page, 5.4)
             add(page, "34. Riya sharpened her pencil", 0.85, 7.4)
+            add_word(page, "34.", 0.85, 7.4)
             add(page, "5", 6.3, 7.4, 0.3)
             y_by_q[34] = (page, 7.4)
             continue
         if page == 8:
             add(page, "35. Solid cube of side 14 cm", 0.85, 0.7)
+            add_word(page, "35.", 0.85, 0.7)
             add(page, "5", 6.3, 0.7, 0.3)
             y_by_q[35] = (page, 0.7)
             add(page, "SECTION – E", 2.2, 2.4, 2.0)
             add(page, "This section has 3 case study based questions of 4 marks each.", 0.9, 2.6, 5.0)
             add(page, "36. Annual Sports Day", 0.85, 3.0)
+            add_word(page, "36.", 0.85, 3.0)
             add(page, "1", 6.3, 5.0, 0.3)
             add(page, "1", 6.3, 5.6, 0.3)
             add(page, "2", 6.3, 6.4, 0.3)
@@ -121,6 +143,7 @@ def build_synthetic_analyze_result() -> dict:
             continue
         if page == 9:
             add(page, "37. Statue of Unity", 0.85, 0.8)
+            add_word(page, "37.", 0.85, 0.8)
             add(page, "1", 6.3, 6.0, 0.3)
             add(page, "1", 6.3, 6.6, 0.3)
             add(page, "2", 6.3, 7.4, 0.3)
@@ -128,6 +151,7 @@ def build_synthetic_analyze_result() -> dict:
             continue
         if page == 10:
             add(page, "38. Semicircle farmhouse", 0.85, 0.8)
+            add_word(page, "38.", 0.85, 0.8)
             add(page, "1", 6.3, 6.0, 0.3)
             add(page, "1", 6.3, 6.6, 0.3)
             add(page, "2", 6.3, 7.4, 0.3)
@@ -135,17 +159,29 @@ def build_synthetic_analyze_result() -> dict:
             continue
         y = y0
         for number in numbers:
-            add(page, f"{number} (A) Question {number} stem" if number in {23, 24, 26, 28} else f"{number}. Question {number} stem", 0.85, y)
+            if number == 11:
+                stem = f"{number}. In the adjoining figure, PA and PB are tangents"
+            elif number in {23, 24, 26, 28}:
+                stem = f"{number} (A) Question {number} stem"
+            else:
+                stem = f"{number}. Question {number} stem"
+            add(page, stem, 0.85, y)
             if number in {23, 24, 26, 28}:
+                add_word(page, str(number), 0.85, y)
+                add_word(page, "(A)", 1.15, y)
                 add(page, "2" if number < 26 else "3", 6.3, y, 0.3)
                 add(page, "OR", 2.4, y + 0.45, 0.4)
                 add(page, "2" if number < 26 else "3", 6.3, y + 0.7, 0.3)
-            elif number <= 20:
-                add(page, "1", 6.3, y, 0.3)
-            elif number <= 25:
-                add(page, "2", 6.3, y, 0.3)
-            elif number <= 31:
-                add(page, "3", 6.3, y, 0.3)
+            else:
+                add_word(page, f"{number}.", 0.85, y)
+                if number <= 20:
+                    add(page, "1", 6.3, y, 0.3)
+                    add_word(page, "1", 6.3, y)
+                    add_word(page, "(A)", 6.6, y)
+                elif number <= 25:
+                    add(page, "2", 6.3, y, 0.3)
+                elif number <= 31:
+                    add(page, "3", 6.3, y, 0.3)
             y_by_q[number] = (page, y)
             y += gap
 
@@ -163,6 +199,7 @@ def build_synthetic_analyze_result() -> dict:
                 "height": page_height,
                 "unit": "inch",
                 "lines": pages[page_number],
+                "words": words[page_number],
             }
         )
     return {"content": "", "pages": di_pages, "figures": figures, "tables": []}
@@ -189,6 +226,16 @@ def evaluate(analyze: dict, ground_truth: list[dict]) -> dict:
     figure_fail = 0
     rows = []
     by_number = {item["number"]: item for item in ground_truth}
+    q11 = next((segment for segment in segments if segment.number == 11), None)
+    q11_blob = " ".join(
+        str(line.get("content") or "") for line in (q11.lines if q11 else [])
+    )
+    q11_stem_ok = bool(q11) and (
+        "tangent" in q11_blob.lower()
+        or ("pa" in q11_blob.lower() and "pb" in q11_blob.lower())
+    )
+    missing_early = [n for n in range(1, 11) if n not in got_numbers]
+    missing_mid = [n for n in (17, 18, 19, 20) if n not in got_numbers]
     for number in expected_numbers:
         truth = by_number[number]
         present = number in got_numbers
@@ -226,12 +273,18 @@ def evaluate(analyze: dict, ground_truth: list[dict]) -> dict:
         "marks_ok": marks_ok,
         "figure_fail": figure_fail,
         "misplaced_figures": misplaced,
+        "q11_stem_ok": q11_stem_ok,
+        "missing_early": missing_early,
+        "missing_mid": missing_mid,
         "rows": rows,
         "pass": (
             segments_ok
             and len(got_numbers) == ACCEPT_SEGMENTS
             and figure_fail <= ACCEPT_MISBOUND
             and marks_ok >= ACCEPT_MARKS
+            and q11_stem_ok
+            and not missing_early
+            and not missing_mid
         ),
     }
 
@@ -259,6 +312,7 @@ def cache_di_from_pdf(pdf_path: Path, dest: Path) -> None:
                     "height": page.height,
                     "unit": page.unit,
                     "lines": page.lines,
+                    "words": page.words,
                 }
                 for page in layout.pages
             ],
@@ -329,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"marks correct {report['marks_ok']}/{len(ground_truth)} (need ≥{ACCEPT_MARKS})")
     print(f"figure failures {report['figure_fail']} (need ≤{ACCEPT_MISBOUND})")
+    print(
+        "Q11 stem "
+        f"{'OK' if report['q11_stem_ok'] else 'FAIL'} "
+        f"early_missing={report['missing_early']} mid_missing={report['missing_mid']}"
+    )
     for row in report["rows"]:
         flags = []
         if not row["segment"]:
