@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Bot, Home, Library, Search, Settings, Users } from 'lucide-react';
+import { Bot, Home, Library, Search, Settings, Users } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SupportMenu } from '@/components/support/SupportMenu';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-type TabId = 'home' | 'classes' | 'corrector' | 'notes' | 'mocks';
+type TabId = 'home' | 'classes' | 'corrector' | 'notes';
 type TabBarVariant = 'studio' | 'dashboard';
-const GENERATED_ASSESSMENT_STORAGE_KEY = 'mathema.generated-assessment';
 
 const baseTabs: Array<{
   id: TabId;
@@ -20,26 +19,7 @@ const baseTabs: Array<{
   { id: 'home', label: 'Dashboard', hint: 'Plan', path: '/app', icon: Home },
   { id: 'corrector', label: 'Corrector', hint: 'Review', path: '/app/corrector', icon: Bot },
   { id: 'notes', label: 'Library', hint: 'Notes', path: '/app/notes', icon: Library },
-  { id: 'mocks', label: 'Tests', hint: 'Exam prep', path: '/app/mocks', icon: BarChart3 },
 ];
-
-function hasStoredGeneratedAssessment() {
-  if (typeof window === 'undefined') return false;
-
-  try {
-    const raw = sessionStorage.getItem(GENERATED_ASSESSMENT_STORAGE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as {
-      sessionId?: string;
-      assessment?: { questions?: unknown[] };
-      source?: unknown;
-    } | null;
-    if (parsed?.sessionId) return true;
-    return !!parsed?.assessment && Array.isArray(parsed.assessment.questions) && typeof parsed.source === 'string';
-  } catch {
-    return false;
-  }
-}
 
 export function TabBar({
   profileInitials = 'A',
@@ -60,11 +40,6 @@ export function TabBar({
     : baseTabs;
 
   const navigateToTab = (tab: typeof tabs[number]) => {
-    if (tab.id === 'mocks' && hasStoredGeneratedAssessment()) {
-      navigate('/app/mocks/generated');
-      return;
-    }
-
     navigate(tab.path);
   };
 
@@ -72,8 +47,7 @@ export function TabBar({
     location.pathname.startsWith('/app/classes') ? 'classes'
       : location.pathname.startsWith('/app/corrector') ? 'corrector'
         : location.pathname.startsWith('/app/notes') ? 'notes'
-          : location.pathname.startsWith('/app/mocks') ? 'mocks'
-            : 'home';
+          : 'home';
   const isSettingsRoute = location.pathname.startsWith('/app/me');
 
   if (variant === 'dashboard') {

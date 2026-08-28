@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, BookOpen } from 'lucide-react';
+import { ArrowUpRight, BarChart3, BookOpen } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import ClassHubHeader from '../components/teacher/ClassHubHeader';
 import PublishedAssignmentsList from '../components/teacher/PublishedAssignmentsList';
@@ -54,12 +54,16 @@ export default function TeacherClassHubPage() {
         />
 
         <div className="teacher-hub-grid">
-          <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/analytics`}>
-            <span className="teacher-hub-card__icon">
+          <Link className="teacher-hub-card teacher-hub-card--insights" to={`/app/teacher/classes/${classId}/analytics`}>
+            <span className="teacher-hub-card__icon" aria-hidden="true">
               <BarChart3 size={24} />
             </span>
+            <span className="teacher-hub-card__view" aria-hidden="true">
+              View
+              <ArrowUpRight size={16} />
+            </span>
             <strong>Class Analytics</strong>
-            <span className="teacher-muted">Student roster and published assignment performance.</span>
+            <span className="teacher-muted">View student progress and performance across your class.</span>
           </Link>
 
           <Link className="teacher-hub-card" to={`/app/teacher/classes/${classId}/worksheets`}>

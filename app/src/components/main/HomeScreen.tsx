@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
-  BarChart3,
   Bot,
   Clock3,
   Flame,
@@ -49,13 +48,6 @@ export function HomeScreen() {
       subtitle: 'Notes, sheets, and references',
       icon: Library,
       action: () => navigate('/app/notes'),
-    },
-    {
-      key: 'tests',
-      title: 'Tests',
-      subtitle: 'Mocks and scoreboards',
-      icon: BarChart3,
-      action: () => navigate('/app/mocks'),
     },
     {
       key: 'check-week',

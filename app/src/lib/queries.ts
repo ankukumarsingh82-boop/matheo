@@ -78,19 +78,6 @@ export type Diagnosis = {
 export type MentorMessage = { week: string; generatedAt: string; message: string; strength: string; nextGoal: string };
 export type Heatmap = Array<{ day: number; intensity: number }>;
 export type ActivityStats = { avgMinutesPerDay: number; totalProblems: number; avgAccuracy: number };
-export type Trajectory = Array<{ name: string; score: number; grade: number; target: number | null }>;
-export type ExamResult = { id: string; name: string; date: string; score: number; grade: number; percentile: number; time: string };
-export type MockSummary = {
-  lastScore: number | null; expectedGrade: number | null;
-  reliability: number | null; pointsToNextGrade: number | null;
-  percentile: number | null;
-  // 신규
-  bestScore: number | null;
-  avgScore: number | null;
-  attemptCount: number;
-  improvementSinceFirst: number | null;
-  scoreDelta: number | null;
-};
 export type ReportCurrent = {
   totalHours: number; hoursDelta: number;
   problemsSolved: number; problemsPerDay: number;
@@ -135,9 +122,6 @@ export const fetchMentorMessage = () => get<MentorMessage>('/ai-coach/mentor-mes
 export const fetchHeatmap = (weeks = 12) => get<Heatmap>('/activity/heatmap', { weeks });
 export const fetchStreak = () => get<{ days: number }>('/activity/streak');
 export const fetchActivityStats = () => get<ActivityStats>('/activity/stats');
-export const fetchTrajectory = () => get<Trajectory>('/mock-exams/trajectory');
-export const fetchExamResults = () => get<ExamResult[]>('/mock-exams/results');
-export const fetchMockSummary = () => get<MockSummary>('/mock-exams/summary');
 export const fetchReportCurrent = () => get<ReportCurrent>('/reports/weekly/current');
 export const fetchTimeVsAccuracy = () => get<TimeVsAccuracy>('/reports/weekly/time-vs-accuracy');
 export const fetchNextFocus = () => get<FocusItem[]>('/reports/weekly/next-focus');

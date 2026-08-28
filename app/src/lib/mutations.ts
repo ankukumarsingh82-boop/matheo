@@ -84,23 +84,6 @@ export const startStudySessionFromProblem = (problemId: string) =>
     `/study-sessions/start-from-problem/${problemId}`, {},
   );
 
-export type ExamStepAnswerResponse = {
-  id: string;
-  isCorrect: boolean;
-  choice: {
-    id: string; choiceIndex: number; text: string; isCorrect: boolean;
-    distractorType: string | null; rationale: string | null;
-  } | null;
-};
-export const submitExamStepAnswer = (resultId: string, body: {
-  problemId: string; choiceId: string; stepIndex: number; durationSec: number; confidence?: number;
-}) => post<ExamStepAnswerResponse>(`/mock-exams/results/${resultId}/answer`, body);
-
-export const finalizeExam = (resultId: string) =>
-  post<{ id: string; score: number; grade: number; percentile: number; durationMin: number }>(
-    `/mock-exams/results/${resultId}/finalize`, {},
-  );
-
 export type StudyAnswerResponse = {
   id: string;
   isCorrect: boolean;
@@ -126,36 +109,3 @@ export const advanceStudyStep = (sessionId: string) =>
 
 export const endStudySession = (sessionId: string) =>
   post<{ id: string; endedAt: string }>(`/study-sessions/${sessionId}/end`);
-
-// ===== Mock Exams =====
-export type ExamProblem = {
-  id: string; source: string; difficulty: string; body: string;
-  formula: string | null; hint: string | null; imageUrl: string | null;
-  // 객관식 3단계 (CONCEPT/PROCESS/ANSWER)
-  steps?: Array<{
-    id: string; stepIndex: number; stepType: 'CONCEPT' | 'PROCESS' | 'ANSWER';
-    prompt: string;
-    choices: Array<{ id: string; choiceIndex: number; text: string }>;
-  }>;
-};
-export type ExamPackage = {
-  resultId: string | null; name: string; totalMinutes: number; problems: ExamProblem[];
-};
-
-export const startRecommendedExam = () =>
-  post<ExamPackage>('/mock-exams/recommended/start');
-
-export const startTypedExam = (kind: 'mini' | 'wrong-redo' | 'real') =>
-  post<ExamPackage>(`/mock-exams/types/${kind}/start`);
-
-export const submitExamResult = (
-  resultId: string,
-  body: {
-    answers: Array<{
-      problemId: string; answer: string; durationSec: number;
-      confidence?: number; choiceIds?: string[];
-    }>;
-  },
-) => post<{ id: string; score: number; grade: number; percentile: number; durationMin: number }>(
-  `/mock-exams/results/${resultId}/submit`, body,
-);

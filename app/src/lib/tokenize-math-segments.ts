@@ -63,7 +63,8 @@ export function tokenizeMathSegments(src: string): string[] {
   return tokens;
 }
 
-function takeDelimited(
+/** Depth-aware scan for matching `\(...\)` / `\[...\]` (and similar pairs). */
+export function takeDelimited(
   src: string,
   start: number,
   open: string,

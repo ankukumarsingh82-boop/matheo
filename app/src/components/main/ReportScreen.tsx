@@ -158,7 +158,7 @@ export function ReportScreen() {
                   ))}
                 </div>
               ) : (
-                <EmptyState description="Lessons, mocks, and review loops unlock these." title="No achievements yet" />
+                <EmptyState description="Lessons and review loops unlock these." title="No achievements yet" />
               )}
             </CardContent>
           </Card>

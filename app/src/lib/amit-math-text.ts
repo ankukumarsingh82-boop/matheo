@@ -1,6 +1,81 @@
+import { takeDelimited } from './tokenize-math-segments.ts'
+
 /** Remove LaTeX line breaks immediately before close delimiters (common LLM mistake). */
 export function repairTrailingDelimiters(text: string): string {
   return text.replace(/\\+\)/g, '\\)').replace(/\\+\]/g, '\\]')
+}
+
+/**
+ * Unwrap redundant nested math wrappers from LLM solve output, e.g.
+ * `\[ \(y=...\) \]` → `\[ y=... \]` and `\( \(...\) \)` → `\( ... \)`.
+ * Uses depth-aware scans so inner nested `\(` does not truncate the peel.
+ */
+export function unwrapNestedMathWrappers(text: string): string {
+  let result = text
+  let guard = 0
+  while (guard < 8) {
+    guard += 1
+    const next = unwrapNestedMathWrappersOnce(result)
+    if (next === result) break
+    result = next
+  }
+  return result
+}
+
+function unwrapNestedMathWrappersOnce(text: string): string {
+  let i = 0
+  let out = ''
+
+  while (i < text.length) {
+    if (text.startsWith('\\[', i)) {
+      const span = takeDelimited(text, i, '\\[', '\\]')
+      if (span) {
+        const core = text.slice(i + 2, span.end - 2)
+        const trimmed = core.trim()
+        if (trimmed.startsWith('\\(')) {
+          const inner = takeDelimited(trimmed, 0, '\\(', '\\)')
+          if (inner && inner.end === trimmed.length) {
+            const lead = core.match(/^\s*/)?.[0] ?? ''
+            const trail = core.match(/\s*$/)?.[0] ?? ''
+            const body = trimmed.slice(2, inner.end - 2)
+            out += `\\[${lead}${body}${trail}\\]`
+            i = span.end
+            continue
+          }
+        }
+        out += span.text
+        i = span.end
+        continue
+      }
+    }
+
+    if (text.startsWith('\\(', i)) {
+      const span = takeDelimited(text, i, '\\(', '\\)')
+      if (span) {
+        const core = text.slice(i + 2, span.end - 2)
+        const trimmed = core.trim()
+        if (trimmed.startsWith('\\(')) {
+          const inner = takeDelimited(trimmed, 0, '\\(', '\\)')
+          if (inner && inner.end === trimmed.length) {
+            const lead = core.match(/^\s*/)?.[0] ?? ''
+            const trail = core.match(/\s*$/)?.[0] ?? ''
+            const body = trimmed.slice(2, inner.end - 2)
+            out += `\\(${lead}${body}${trail}\\)`
+            i = span.end
+            continue
+          }
+        }
+        out += span.text
+        i = span.end
+        continue
+      }
+    }
+
+    out += text[i]
+    i += 1
+  }
+
+  return out
 }
 
 /** Fix invalid commands produced by OCR / extraction (e.g. \\log \\x). */
@@ -83,6 +158,10 @@ export function normalizeMathDelimiters(text: string): string {
         .replace(/\\\\(?![()[\]])/g, '\n'),
     ),
   )
+    // Solver write-ups often end a prose line with a lone LaTeX `\` line-break.
+    // That is not a command (`\frac`, `\(`) and would otherwise render as a
+    // literal backslash and trick prose wrapping into math ("weget").
+    .replace(/(^|\s)\\(?=\s|$)/gm, '$1')
 }
 
 export type MathSegmentKind = 'text' | 'math'
@@ -216,6 +295,7 @@ export function splitMathSegments(line: string): MathSegment[] {
     for (const pattern of DELIMITER_PATTERNS) {
       const pos = line.indexOf(pattern.open, cursor)
       if (pos === -1) continue
+      // Prefer earlier opens; at the same index prefer longer ($$ over $).
       if (
         nextMathStart === -1 ||
         pos < nextMathStart ||
@@ -238,6 +318,29 @@ export function splitMathSegments(line: string): MathSegment[] {
     }
 
     const openEnd = nextMathStart + matchedPattern.open.length
+    const useDepth =
+      matchedPattern.open === '\\[' || matchedPattern.open === '\\('
+
+    if (useDepth) {
+      const span = takeDelimited(
+        line,
+        nextMathStart,
+        matchedPattern.open,
+        matchedPattern.close,
+      )
+      if (!span) {
+        segments.push({ kind: 'text', content: line.slice(nextMathStart) })
+        break
+      }
+      segments.push({
+        kind: 'math',
+        content: line.slice(openEnd, span.end - matchedPattern.close.length),
+        display: matchedPattern.display,
+      })
+      cursor = span.end
+      continue
+    }
+
     const closeIndex = line.indexOf(matchedPattern.close, openEnd)
     if (closeIndex === -1) {
       segments.push({ kind: 'text', content: line.slice(nextMathStart) })
@@ -435,10 +538,27 @@ export function repairMcqOptionsLine(line: string): string {
   return parts.map(wrapPart).join(' \\qquad ')
 }
 
+/**
+ * Strip `\(`/`\)`/`\[`/`\]` that LLM nesting left inside an already-open
+ * math span. Those tokens are delimiters, not KaTeX math commands.
+ */
+export function stripInnerMathDelimiters(content: string): string {
+  return content
+    .replace(/\\\(/g, '')
+    .replace(/\\\)/g, '')
+    .replace(/\\\[/g, '')
+    .replace(/\\\]/g, '')
+}
+
+function lineHasMathDelimiters(line: string): boolean {
+  return /\\\(|\\\[|\$\$|(?<![\\$])\$(?!\$)/.test(line)
+}
+
 /** Repairs inside an existing math segment (content without delimiters). */
 export function repairMathSegment(content: string): string {
   if (!content.trim()) return content
-  let result = repairMathSegmentTrailingBackslashes(content)
+  let result = stripInnerMathDelimiters(content)
+  result = repairMathSegmentTrailingBackslashes(result)
   result = repairDerivativeShorthands(result)
   result = repairStrayTextBraces(result)
   result = repairMathSymbols(result)
@@ -685,7 +805,7 @@ export function prepareMathText(
   text: string,
   mode: 'inline' | 'block' | 'auto' | 'raw' = 'auto',
 ): string {
-  const normalized = normalizeMathDelimiters(text)
+  const normalized = unwrapNestedMathWrappers(normalizeMathDelimiters(text))
   if (mode === 'raw') {
     return repairMathNotation(normalized)
   }
@@ -695,8 +815,15 @@ export function prepareMathText(
     .map((line) => {
       const closed = balanceMathDelimiters(line)
       const wrapped = wrapBareMathInLine(closed)
-      const balanced = balanceMathDelimiters(wrapped)
-      if (mode === 'block' && balanced === closed && isPureMathLine(closed)) {
+      const balanced = unwrapNestedMathWrappers(balanceMathDelimiters(wrapped))
+      // Never wrap a line that already has delimiters — nested \[ \( ... \) \]
+      // breaks KaTeX auto-render (Can't use function '\(' in math mode).
+      if (
+        mode === 'block' &&
+        balanced === closed &&
+        isPureMathLine(closed) &&
+        !lineHasMathDelimiters(closed)
+      ) {
         return `\\[${repairMathNotation(closed.trim())}\\]`
       }
       return balanced

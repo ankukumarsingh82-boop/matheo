@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '../../context/AuthContext';
-import { fetchDashboardSummary, fetchMe, fetchMockSummary, fetchReportCurrent } from '../../lib/queries';
+import { fetchDashboardSummary, fetchMe, fetchReportCurrent } from '../../lib/queries';
 import {
   AppScaffold,
   AppTopBar,
@@ -34,7 +34,6 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
   const summary = useQuery({ queryKey: ['dashboard-me'], queryFn: fetchDashboardSummary });
   const report = useQuery({ queryKey: ['report-current-me'], queryFn: fetchReportCurrent });
-  const mocks = useQuery({ queryKey: ['mock-summary-me'], queryFn: fetchMockSummary });
   const { canInstall, install, installed } = usePwaInstall();
   const userName = getDisplayName(me.data?.name);
   const initials = getInitials(me.data?.name);
@@ -73,7 +72,7 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
             <MetricPanel label="Streak" meta="current rhythm" value={`${summary.data?.streakDays ?? 0}d`} />
             <MetricPanel label="Study time" meta="this week" value={`${(report.data?.totalHours ?? 0).toFixed(1)}h`} />
             <MetricPanel label="Problems" meta="this week" value={`${report.data?.problemsSolved ?? 0}`} />
-            <MetricPanel label="Best mock" meta="recent record" value={mocks.data?.bestScore != null ? `${mocks.data.bestScore}` : '—'} />
+            <MetricPanel label="Accuracy" meta="this week" value={`${Math.round(report.data?.accuracyPct ?? 0)}%`} />
           </div>
 
           <Card>

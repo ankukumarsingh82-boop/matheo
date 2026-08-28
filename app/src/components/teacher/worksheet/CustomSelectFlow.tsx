@@ -1,5 +1,6 @@
 import { Check, ListChecks } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import {
   customSelectWorksheet,
@@ -223,6 +224,7 @@ export default function CustomSelectFlow({
     for (const item of basket) counts[item.questionType] += 1;
     return counts;
   }, [basket]);
+  const selectedTypes = SECTION_ORDER.filter((type) => selectedByType[type] > 0);
 
   const toggleQuestion = (questionId: string, questionType: QuickSectionQuestionType) => {
     if (!chapter) return;
@@ -312,7 +314,7 @@ export default function CustomSelectFlow({
           sections={marksSections}
         />
       ) : (
-        <div className="custom-select-browse">
+        <div className={`custom-select-browse${basket.length ? ' custom-select-browse--with-bucket' : ''}`}>
           <div>
             <div className="teacher-eyebrow">Custom selection</div>
             <h2>Pick questions from the bank</h2>
@@ -327,6 +329,7 @@ export default function CustomSelectFlow({
                   className={`topics-pill${classLevel === String(level) ? ' is-active' : ''}`}
                   key={level}
                   onClick={() => {
+                    if (classLevel === String(level)) return;
                     setClassLevel(String(level));
                     setChapter(null);
                   }}
@@ -451,37 +454,53 @@ export default function CustomSelectFlow({
             ) : null}
           </div>
 
-          <div className="custom-select-footer">
-            <div className="custom-select-footer__meta">
-              <ListChecks size={16} />
-              <strong>{basket.length}</strong>
-              <span>selected</span>
-              {basket.length > 8 ? (
-                <button className="teacher-button secondary" onClick={() => setBasket([])} type="button">
-                  Clear
-                </button>
-              ) : (
-                <span className="custom-select-footer__chips">
-                  {SECTION_ORDER.filter((type) => selectedByType[type] > 0).map((type) => (
-                    <button
-                      className="custom-select-footer__chip"
-                      key={type}
-                      onClick={() =>
-                        setBasket((current) => current.filter((item) => item.questionType !== type))
-                      }
-                      type="button"
-                    >
-                      {CATALOG_SECTION_LABELS[type]} {selectedByType[type]}
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  ))}
-                </span>
-              )}
-            </div>
-            <button className="teacher-button" disabled={!basket.length} onClick={goToMarks} type="button">
-              Continue
-            </button>
-          </div>
+          {basket.length > 0 && typeof document !== 'undefined'
+            ? createPortal(
+                <div className="custom-select-footer" role="region" aria-label="Selected questions">
+                  <div className="custom-select-footer__meta">
+                    <ListChecks aria-hidden="true" size={16} />
+                    <strong>{basket.length}</strong>
+                    <span>selected</span>
+                    {selectedTypes.length > 1 ? (
+                      <button className="custom-select-footer__clear" onClick={() => setBasket([])} type="button">
+                        Clear all
+                      </button>
+                    ) : null}
+                    <span className="custom-select-footer__chips">
+                      {selectedTypes.map((type) => (
+                        <span className="custom-select-footer__chip" key={type}>
+                          <button
+                            className="custom-select-footer__chip-label"
+                            onClick={() => setSectionType(type)}
+                            type="button"
+                          >
+                            {CATALOG_SECTION_LABELS[type]} {selectedByType[type]}
+                          </button>
+                          <button
+                            aria-label={`Remove ${CATALOG_SECTION_LABELS[type]} selections`}
+                            className="custom-select-footer__chip-remove"
+                            onClick={() =>
+                              setBasket((current) => current.filter((item) => item.questionType !== type))
+                            }
+                            type="button"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                  <button
+                    className="teacher-button custom-select-footer__continue"
+                    onClick={goToMarks}
+                    type="button"
+                  >
+                    Continue
+                  </button>
+                </div>,
+                document.body,
+              )
+            : null}
         </div>
       )}
     </section>

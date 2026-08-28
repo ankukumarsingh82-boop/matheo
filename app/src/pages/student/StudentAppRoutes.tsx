@@ -8,13 +8,7 @@ import ClassHomeworkPage from './ClassHomeworkPage';
 import ClassHomeworkAttemptPage from './ClassHomeworkAttemptPage';
 import ClassResultsPage from './ClassResultsPage';
 import { StudentLearningReflectionPage } from '../../components/student/StudentLearningReflectionPage';
-import { ClassLibraryPage, ClassTestsPage } from './ClassToolPages';
-import { GeneratedAssessmentScreen } from '../../components/main/GeneratedAssessmentScreen';
-import { AssessmentPlayScreen } from '../../components/main/AssessmentPlayScreen';
-import { AssessmentResultScreen } from '../../components/main/AssessmentResultScreen';
-import { CustomQuestionPaperScreen } from '../../components/main/CustomQuestionPaperScreen';
-import { MockExamPlayScreen } from '../../components/main/MockExamPlayScreen';
-import { MockResultDetailScreen } from '../../components/main/MockResultDetailScreen';
+import { ClassLibraryPage } from './ClassToolPages';
 
 function StudentHomeEntry() {
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -22,13 +16,6 @@ function StudentHomeEntry() {
   if (me.data?.adminConsoleAccess) return <Navigate to="/app/admin/review" replace />;
   if (me.data?.role === 'STUDENT') return <ClassHubPage />;
   return <HomeScreen />;
-}
-
-function StudentGlobalRedirect() {
-  const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
-  if (me.isLoading) return null;
-  if (me.data?.role === 'STUDENT') return <Navigate to="/app" replace />;
-  return null;
 }
 
 export function StudentClassRoutes() {
@@ -42,13 +29,7 @@ export function StudentClassRoutes() {
       <Route path="solve" element={<Navigate to=".." replace />} />
       <Route path="notes" element={<ClassLibraryPage />} />
       <Route path="results" element={<ClassResultsPage />} />
-      <Route path="mocks" element={<ClassTestsPage />} />
-      <Route path="mocks/generated" element={<GeneratedAssessmentScreen />} />
-      <Route path="mocks/play-assessment/:sessionId" element={<AssessmentPlayScreen />} />
-      <Route path="mocks/assessment-result/:sessionId" element={<AssessmentResultScreen />} />
-      <Route path="mocks/custom-paper" element={<CustomQuestionPaperScreen />} />
-      <Route path="mocks/play/:resultId" element={<MockExamPlayScreen />} />
-      <Route path="mocks/result/:resultId" element={<MockResultDetailScreen />} />
+      <Route path="mocks/*" element={<Navigate to="." replace />} />
       <Route path="*" element={<Navigate to="." replace />} />
     </Routes>
   );
