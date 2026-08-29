@@ -4541,6 +4541,18 @@
   gap: 16px;
 }
 
+.custom-select-filters {
+  display: grid;
+  grid-template-columns: minmax(92px, 0.55fr) minmax(200px, 1.5fr) minmax(180px, 1.2fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.custom-select-filters .stitch-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .custom-select-browse--with-bucket {
   padding-bottom: var(--custom-select-bar-space);
 }
@@ -4634,6 +4646,12 @@
 .custom-select-section:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .custom-select-filters {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {

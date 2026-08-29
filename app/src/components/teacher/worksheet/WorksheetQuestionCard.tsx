@@ -35,6 +35,7 @@ import { CORRECT_PRINT_INSTRUCTION } from '../../../lib/worksheet/correct-print'
 import AuthBlobImage from '../../AuthBlobImage';
 import { formatPageAssetCaption } from '../../../lib/worksheet/format-crop-confidence';
 import { commitMarksInput, isPersistedQuestionId, parseMarksInput } from '../../../lib/worksheet/parse-marks-input';
+import { resolveCaseStudyStem } from '../../../lib/worksheet/case-study-display';
 import { metaFromQuestionPayload } from '../../../lib/worksheet/diagram-slots';
 
 export type WorksheetPageAsset = {
@@ -407,12 +408,14 @@ export default function WorksheetQuestionCard({
     content.meta.orBranches?.length === 2 ? content.meta.orBranches : undefined;
 
   const passage = content.meta.passage?.trim() ?? '';
+  const { hideBody } = resolveCaseStudyStem(passage, content.body);
   const hideAssertionReasonPassage =
     Boolean(passage) &&
     (isAssertionReasonBody(content.body) || isAssertionReasonBody(passage)) &&
     /ASSERTION[\s\-]*REASON\s+BASED|Both Assertion|Statement\s*[–\-]?\s*1\s+is\s+true|correct\s+explanation/i.test(
       passage,
     );
+  const skipPrompt = hideBody && !hideAssertionReasonPassage;
 
   const runCorrectPrint = async () => {
     if (!isPersistedQuestionId(item.id) || correcting) return;
@@ -455,14 +458,13 @@ export default function WorksheetQuestionCard({
                 value={content.body}
                 onChange={(event) => onChange({ body: event.target.value })}
               />
-            ) : orBranches ||
-              (content.body && content.body.trim() !== passage) ? (
+            ) : orBranches ? (
               <div className="ws-question-card__prompt">
-                {orBranches ? (
-                  <OrChoiceBlock body={displayBody} orBranches={orBranches} />
-                ) : (
-                  <MathText text={displayBody} />
-                )}
+                <OrChoiceBlock body={displayBody} orBranches={orBranches} />
+              </div>
+            ) : skipPrompt ? null : content.body ? (
+              <div className="ws-question-card__prompt">
+                <MathText text={displayBody} />
               </div>
             ) : null}
             <label className="ws-question-card__marks" title="Marks for this question">

@@ -817,6 +817,22 @@ export const fetchKbChapters = (
   params: { classLevel: string; subject: string } | { documentId: string },
 ) => get<KbChapter[]>(`/teacher/classes/${classId}/kb/chapters`, params);
 
+export type KbConceptOption = {
+  code: string;
+  name: string;
+};
+
+export const fetchKbConcepts = (
+  classId: string,
+  params: {
+    classLevel: string;
+    subject: string;
+    canonicalChapterId?: string;
+    documentId?: string;
+    chapterNumber?: number;
+  },
+) => get<{ items: KbConceptOption[] }>(`/teacher/classes/${classId}/kb/concepts`, params);
+
 export type CustomSelectQuestionType = 'mcq' | 'very_short' | 'short' | 'long' | 'case_study';
 
 export type KbBrowseQuestion = {
@@ -858,6 +874,7 @@ export const fetchKbQuestions = (
     canonicalChapterId?: string;
     documentId?: string;
     chapterNumber?: number;
+    concept?: string;
     offset?: number;
     limit?: number;
   },

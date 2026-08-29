@@ -1177,6 +1177,7 @@ describe('TeacherClassroomService custom-select', () => {
       },
       teacherClass: { findUnique: jest.fn().mockResolvedValue(classRoom) },
       worksheetQuestionUsage: { findMany: jest.fn().mockResolvedValue([]) },
+      ontologyConcept: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({
         worksheetDraft: { create: jest.fn().mockResolvedValue({ id: 'ws-custom', questions: [], publishedAssignments: [] }) },
       })),
@@ -1421,6 +1422,124 @@ describe('TeacherClassroomService custom-select', () => {
     expect(result.limit).toBe(1);
     expect(result.sectionCounts).toEqual({
       mcq: 2,
+      very_short: 0,
+      short: 1,
+      long: 0,
+      case_study: 0,
+    });
+  });
+
+  it('lists chapter concepts with ontology names instead of raw IDs', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchChapterQuestionStatsForSelections: jest.fn().mockResolvedValue([
+          { documentId: 'doc-1', chapterNumber: 1, concept: 'C0232', questionType: 'mcq', count: 4 },
+          { documentId: 'doc-1', chapterNumber: 1, concept: 'C0232', questionType: 'short_answer', count: 2 },
+          { documentId: 'doc-1', chapterNumber: 1, concept: 'real_numbers', questionType: 'mcq', count: 3 },
+          { documentId: 'doc-1', chapterNumber: 1, concept: 'general', questionType: 'mcq', count: 1 },
+          { documentId: 'doc-1', chapterNumber: 1, concept: 'CON_MISSING', questionType: 'mcq', count: 1 },
+        ]),
+      },
+      prisma: {
+        ontologyConcept: {
+          findMany: jest.fn().mockResolvedValue([
+            { conceptCode: 'C0232', conceptId: 'concept-232', conceptName: 'Polynomials' },
+          ]),
+        },
+      },
+    });
+
+    const result = await service.listKbConcepts('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'ch-1',
+    });
+
+    expect(result.items).toEqual([
+      { code: 'C0232', name: 'Polynomials' },
+      { code: 'real_numbers', name: 'Real Numbers' },
+    ]);
+    expect(result.items.some((item) => /C0232|CON_/i.test(item.name))).toBe(false);
+  });
+
+  it('filters browse questions by concept and recounts section tabs', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-poly-mcq',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'C0232',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-other-mcq',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'C0999',
+            qualityScore: 0.8,
+            confidence: 0.8,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-poly-short',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'short_answer',
+            difficulty: 'HARD',
+            bloomLevel: 'APPLY',
+            primaryConcept: 'C0232',
+            qualityScore: 0.7,
+            confidence: 0.7,
+            options: null,
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: id === 'q-poly-short' ? 'short_answer' : 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'C0232',
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.5,
+            marks: null,
+            expectedTimeSec: null,
+            body: `Body ${id}`,
+            answer: 'A',
+            options: id === 'q-poly-short' ? null : ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.5,
+          })),
+        ),
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'ch-1',
+      questionType: 'mcq',
+      concept: 'C0232',
+    });
+
+    expect(result.items.map((item) => item.id)).toEqual(['q-poly-mcq']);
+    expect(result.total).toBe(1);
+    expect(result.sectionCounts).toEqual({
+      mcq: 1,
       very_short: 0,
       short: 1,
       long: 0,

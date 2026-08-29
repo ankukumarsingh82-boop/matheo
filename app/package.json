@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint src --ext .ts,.tsx",
     "test:math": "node --test --experimental-strip-types src/lib/amit-math-text.test.ts src/lib/format-math-text.test.ts src/lib/display-tables.test.ts src/lib/math-render-gate.test.ts src/reports/reportText.test.ts",
+    "test:custom-select": "node --loader ts-node/esm --test src/components/teacher/worksheet/custom-select-filters.test.ts src/lib/worksheet/case-study-display.test.ts",
     "cap:add:android": "npx cap add android",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",

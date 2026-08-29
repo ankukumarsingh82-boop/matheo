@@ -5,6 +5,7 @@ import {
   rankBrowseCandidates,
   browseSourcePriorityByDocument,
 } from '../quick-worksheet/candidate-ranker';
+import { mapConceptTagsToOptions } from './concept-labels';
 import {
   buildCustomSelectWorksheet,
   CUSTOM_SELECT_MARKS_DEFAULTS,
@@ -132,6 +133,20 @@ describe('custom-select browse ranking', () => {
       sourceByDocument,
     );
     expect(ranked.map((item) => item.id)).toEqual(['rd-low', 'ex-high']);
+  });
+});
+
+describe('custom-select concept labels', () => {
+  it('prefers ontology names and drops opaque IDs without a name', () => {
+    expect(
+      mapConceptTagsToOptions(
+        ['C0232', 'general', 'CON_MISSING', '11111111-1111-1111-1111-111111111111', 'real_numbers'],
+        [{ conceptCode: 'C0232', conceptId: 'concept-232', conceptName: 'Polynomials' }],
+      ),
+    ).toEqual([
+      { code: 'C0232', name: 'Polynomials' },
+      { code: 'real_numbers', name: 'Real Numbers' },
+    ]);
   });
 });
 

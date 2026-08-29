@@ -388,6 +388,25 @@ export class TeacherClassroomController {
     return this.service.listKbChapters(userId, classId, { documentId, classLevel, subject });
   }
 
+  @Get(':classId/kb/concepts')
+  listKbConcepts(
+    @CurrentUser('id') userId: string,
+    @Param('classId') classId: string,
+    @Query('classLevel') classLevel?: string,
+    @Query('subject') subject?: string,
+    @Query('canonicalChapterId') canonicalChapterId?: string,
+    @Query('documentId') documentId?: string,
+    @Query('chapterNumber') chapterNumber?: string,
+  ) {
+    return this.service.listKbConcepts(userId, classId, {
+      classLevel,
+      subject,
+      canonicalChapterId,
+      documentId,
+      chapterNumber,
+    });
+  }
+
   @Get(':classId/kb/questions')
   listKbQuestions(
     @CurrentUser('id') userId: string,
@@ -398,6 +417,7 @@ export class TeacherClassroomController {
     @Query('documentId') documentId?: string,
     @Query('chapterNumber') chapterNumber?: string,
     @Query('questionType') questionType?: string,
+    @Query('concept') concept?: string,
     @Query('offset') offset?: string,
     @Query('limit') limit?: string,
   ) {
@@ -408,6 +428,7 @@ export class TeacherClassroomController {
       documentId,
       chapterNumber,
       questionType,
+      concept,
       offset,
       limit,
     });

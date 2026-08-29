@@ -62,6 +62,7 @@ import {
   mapCustomSelectQuestionKind,
   resolveCustomSelectMarks,
 } from './custom-select/custom-select';
+import { mapConceptTagsToOptions } from './custom-select/concept-labels';
 import {
   classifyKbRowToSectionType,
   rankBrowseCandidates,
@@ -605,6 +606,25 @@ export class TeacherClassroomService {
     throw new BadRequestException('classLevel and subject, or documentId is required');
   }
 
+  async listKbConcepts(
+    userId: string,
+    classId: string,
+    query: {
+      classLevel?: string;
+      subject?: string;
+      canonicalChapterId?: string;
+      documentId?: string;
+      chapterNumber?: string;
+    },
+  ) {
+    await this.getAccessibleClass(userId, classId);
+    const { chapterSelections } = await this.resolveCustomSelectBrowseChapter(query);
+    const stats = await this.kbRepo.fetchChapterQuestionStatsForSelections(chapterSelections);
+    const tags = stats.map((row) => row.concept);
+    const ontology = await this.fetchOntologyConceptNames(tags);
+    return { items: mapConceptTagsToOptions(tags, ontology) };
+  }
+
   async listKbQuestions(
     userId: string,
     classId: string,
@@ -615,16 +635,12 @@ export class TeacherClassroomService {
       documentId?: string;
       chapterNumber?: string;
       questionType?: string;
+      concept?: string;
       offset?: string;
       limit?: string;
     },
   ) {
     await this.getAccessibleClass(userId, classId);
-    const classLevel = query.classLevel?.trim();
-    const subject = query.subject?.trim();
-    if (!classLevel || !subject) {
-      throw new BadRequestException('classLevel and subject are required.');
-    }
     const questionType = query.questionType?.trim() as QuickSectionQuestionType | undefined;
     if (
       !questionType ||
@@ -633,33 +649,19 @@ export class TeacherClassroomService {
       throw new BadRequestException('questionType must be mcq, very_short, short, long, or case_study.');
     }
 
-    const chapterNumber = query.chapterNumber != null && query.chapterNumber !== ''
-      ? Number(query.chapterNumber)
-      : undefined;
-    const dto = {
-      classLevel,
-      subject,
-      difficulty: 'medium' as const,
-      sections: [{ id: 'a', label: 'A', questionType, questionCount: 1, marksPerQuestion: 1 }],
-      chapterSelections: query.canonicalChapterId?.trim()
-        ? [{ canonicalChapterId: query.canonicalChapterId.trim(), chapterNumber }]
-        : query.documentId?.trim() && Number.isFinite(chapterNumber)
-          ? [{ documentId: query.documentId.trim(), chapterNumber: chapterNumber as number }]
-          : [],
-    };
-    if (!dto.chapterSelections.length) {
-      throw new BadRequestException('Select a chapter to browse questions.');
-    }
-
-    const chapterSelections = await this.resolveQuickChapterSelections(dto);
+    const { chapterSelections } = await this.resolveCustomSelectBrowseChapter(query);
     const rankRows = await this.kbRepo.fetchBrowseRankRows(chapterSelections);
+    const concept = query.concept?.trim();
     const classified = rankRows.flatMap((row) => {
       const sectionType = classifyKbRowToSectionType(row);
       return sectionType ? [{ ...row, sectionType }] : [];
     });
+    const scoped = concept
+      ? classified.filter((row) => (row.primaryConcept ?? '').trim() === concept)
+      : classified;
 
     const sectionCounts = emptyCustomSelectSectionCounts();
-    for (const row of classified) {
+    for (const row of scoped) {
       sectionCounts[row.sectionType] += 1;
     }
 
@@ -676,7 +678,7 @@ export class TeacherClassroomService {
     const sourceByDocument = browseSourcePriorityByDocument(chapterSelections);
 
     const ranked = rankBrowseCandidates(
-      classified.filter((row) => row.sectionType === questionType),
+      scoped.filter((row) => row.sectionType === questionType),
       usedIds,
       sourceByDocument,
     );
@@ -3863,6 +3865,57 @@ export class TeacherClassroomService {
     return Object.values(WorksheetQuestionKind).includes(value as WorksheetQuestionKind)
       ? (value as WorksheetQuestionKind)
       : null;
+  }
+
+  private async resolveCustomSelectBrowseChapter(query: {
+    classLevel?: string;
+    subject?: string;
+    canonicalChapterId?: string;
+    documentId?: string;
+    chapterNumber?: string;
+  }): Promise<{ classLevel: string; subject: string; chapterSelections: KbChapterSelection[] }> {
+    const classLevel = query.classLevel?.trim();
+    const subject = query.subject?.trim();
+    if (!classLevel || !subject) {
+      throw new BadRequestException('classLevel and subject are required.');
+    }
+    const chapterNumber = query.chapterNumber != null && query.chapterNumber !== ''
+      ? Number(query.chapterNumber)
+      : undefined;
+    const dto = {
+      classLevel,
+      subject,
+      difficulty: 'medium' as const,
+      sections: [{ id: 'a', label: 'A', questionType: 'mcq' as const, questionCount: 1, marksPerQuestion: 1 }],
+      chapterSelections: query.canonicalChapterId?.trim()
+        ? [{ canonicalChapterId: query.canonicalChapterId.trim(), chapterNumber }]
+        : query.documentId?.trim() && Number.isFinite(chapterNumber)
+          ? [{ documentId: query.documentId.trim(), chapterNumber: chapterNumber as number }]
+          : [],
+    };
+    if (!dto.chapterSelections.length) {
+      throw new BadRequestException('Select a chapter to browse questions.');
+    }
+    return {
+      classLevel,
+      subject,
+      chapterSelections: await this.resolveQuickChapterSelections(dto),
+    };
+  }
+
+  private async fetchOntologyConceptNames(tags: string[]) {
+    const codes = [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))];
+    if (!codes.length) return [];
+    return this.prisma.ontologyConcept.findMany({
+      where: {
+        status: 'active',
+        OR: [
+          { conceptCode: { in: codes } },
+          { conceptId: { in: codes } },
+        ],
+      },
+      select: { conceptCode: true, conceptId: true, conceptName: true },
+    });
   }
 
   private async resolveQuickChapterSelections(

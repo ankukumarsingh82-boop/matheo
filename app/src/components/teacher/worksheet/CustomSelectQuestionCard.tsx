@@ -2,6 +2,7 @@ import MathText from '../../MathText';
 import AuthBlobImage from '../../AuthBlobImage';
 import { parseWorksheetQuestionOptions } from '../../../lib/worksheet/parse-question-options';
 import { parseCaseStudySubQuestions } from '../../../lib/worksheet/case-study-parts';
+import { resolveCaseStudyStem } from '../../../lib/worksheet/case-study-display';
 import type { KbBrowseQuestion } from '../../../lib/queries';
 
 function formatGivenDate(value: string | null) {
@@ -28,6 +29,7 @@ export default function CustomSelectQuestionCard({
   );
   const subParts = parseCaseStudySubQuestions(question.subQuestions);
   const givenDate = formatGivenDate(question.lastUsedAt);
+  const { stem, hideBody } = resolveCaseStudyStem(question.casePassage, question.body);
 
   return (
     <article className={`custom-select-card${selected ? ' is-selected' : ''}`}>
@@ -41,14 +43,11 @@ export default function CustomSelectQuestionCard({
               Given{givenDate ? ` · ${givenDate}` : ''}
             </span>
           ) : null}
-          {question.casePassage ? (
-            <div className="custom-select-card__passage">
-              <MathText text={question.casePassage} />
+          {stem ? (
+            <div className={hideBody ? 'custom-select-card__passage' : 'custom-select-card__prompt'}>
+              <MathText text={stem} />
             </div>
           ) : null}
-          <div className="custom-select-card__prompt">
-            <MathText text={question.body} />
-          </div>
           {question.diagrams?.length ? (
             <div className="ws-diagrams">
               {question.diagrams.map((diagram, index) => (

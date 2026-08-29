@@ -465,6 +465,7 @@ export class KbQuestionRepository {
   ): Promise<KbBrowseRankRow[]> {
     this.assertEnabled();
     if (!selections.length) return [];
+    const conceptSql = await this.conceptSql();
     const qualitySql = await this.qualityScoreSql();
     const documentIds = selections.map((item) => item.documentId);
     const chapterNumbers = selections.map((item) => item.chapterNumber);
@@ -475,6 +476,7 @@ export class KbQuestionRepository {
       question_type: string;
       difficulty: string | null;
       bloom_level: string | null;
+      primary_concept: string | null;
       quality_score: number | null;
       confidence: number | null;
       options: unknown;
@@ -487,6 +489,7 @@ export class KbQuestionRepository {
         q.question_type,
         q.difficulty,
         q.bloom_level,
+        ${conceptSql} AS primary_concept,
         ${qualitySql} AS quality_score,
         q.confidence::float8 AS confidence,
         q.options
@@ -506,6 +509,7 @@ export class KbQuestionRepository {
       questionType: String(row.question_type),
       difficulty: row.difficulty ? String(row.difficulty) : null,
       bloomLevel: row.bloom_level ? String(row.bloom_level) : null,
+      primaryConcept: row.primary_concept ? String(row.primary_concept) : null,
       qualityScore: row.quality_score != null ? Number(row.quality_score) : null,
       confidence: row.confidence != null ? Number(row.confidence) : null,
       options: row.options,

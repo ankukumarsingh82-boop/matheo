@@ -85,6 +85,7 @@ export type KbBrowseRankRow = {
   questionType: string;
   difficulty: string | null;
   bloomLevel: string | null;
+  primaryConcept: string | null;
   qualityScore: number | null;
   confidence: number | null;
   options: unknown;

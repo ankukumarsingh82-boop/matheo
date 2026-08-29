@@ -1,10 +1,11 @@
-import { Check, ListChecks } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ListChecks } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import {
   customSelectWorksheet,
   fetchKbChapters,
+  fetchKbConcepts,
   fetchKbQuestions,
   type CustomSelectQuestionType,
   type WorksheetDraft,
@@ -19,6 +20,15 @@ import { buildQuickWorksheetTitle } from '../../../lib/worksheet/worksheet-title
 import type { QuickChapterSelection } from './TopicsStep';
 import CustomSelectMarksStep from './CustomSelectMarksStep';
 import CustomSelectQuestionCard from './CustomSelectQuestionCard';
+import {
+  ALL_CONCEPTS_VALUE,
+  chapterSelectLabel,
+  conceptOptionStillValid,
+  customSelectConceptDisabled,
+  customSelectTypeTabsEnabled,
+  nextCustomSelectOnChapterChange,
+  nextCustomSelectOnClassChange,
+} from './custom-select-filters';
 
 const STORAGE_PREFIX = 'vedora.teacher.custom-select.';
 const PAGE_SIZE = 20;
@@ -52,6 +62,7 @@ type BasketItem = {
 type StoredCustomSelect = {
   classLevel: string;
   chapter: QuickChapterSelection | null;
+  conceptCode: string;
   sectionType: QuickSectionQuestionType;
   basket: BasketItem[];
   step: 'browse' | 'marks';
@@ -66,7 +77,11 @@ function loadStored(classId: string): StoredCustomSelect | null {
   try {
     const raw = sessionStorage.getItem(storageKey(classId));
     if (!raw) return null;
-    return JSON.parse(raw) as StoredCustomSelect;
+    const parsed = JSON.parse(raw) as StoredCustomSelect;
+    return {
+      ...parsed,
+      conceptCode: typeof parsed.conceptCode === 'string' ? parsed.conceptCode : ALL_CONCEPTS_VALUE,
+    };
   } catch {
     return null;
   }
@@ -108,6 +123,37 @@ function sectionsFromBasket(basket: BasketItem[]): QuickWorksheetSection[] {
   return nextSections;
 }
 
+function FilterSelect({
+  children,
+  disabled,
+  label,
+  onChange,
+  value,
+}: {
+  children: ReactNode;
+  disabled?: boolean;
+  label: string;
+  onChange: (value: string) => void;
+  value: string;
+}) {
+  return (
+    <label className="stitch-test-config-card__field custom-select-filter">
+      <span>{label}</span>
+      <div className="stitch-select-wrap">
+        <select
+          className="stitch-select"
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          value={value}
+        >
+          {children}
+        </select>
+        <ChevronDown className="stitch-select__icon" size={16} />
+      </div>
+    </label>
+  );
+}
+
 export default function CustomSelectFlow({
   classId,
   classLevel: defaultClassLevel,
@@ -125,6 +171,7 @@ export default function CustomSelectFlow({
   const [step, setStep] = useState<'browse' | 'marks'>(stored?.step ?? 'browse');
   const [classLevel, setClassLevel] = useState(stored?.classLevel ?? defaultClassLevel);
   const [chapter, setChapter] = useState<QuickChapterSelection | null>(stored?.chapter ?? null);
+  const [conceptCode, setConceptCode] = useState(stored?.conceptCode ?? ALL_CONCEPTS_VALUE);
   const [sectionType, setSectionType] = useState<QuickSectionQuestionType>(stored?.sectionType ?? 'mcq');
   const [basket, setBasket] = useState<BasketItem[]>(stored?.basket ?? []);
   const [marksSections, setMarksSections] = useState<QuickWorksheetSection[]>(() =>
@@ -132,15 +179,24 @@ export default function CustomSelectFlow({
   );
   const [createError, setCreateError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const lastBrowsedChapterId = useRef<string | undefined>(stored?.chapter?.id);
+  const lastBrowseKey = useRef<string | undefined>(
+    stored?.chapter ? `${stored.chapter.id}:${stored.conceptCode ?? ALL_CONCEPTS_VALUE}` : undefined,
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     sessionStorage.setItem(
       storageKey(classId),
-      JSON.stringify({ classLevel, chapter, sectionType, basket, step } satisfies StoredCustomSelect),
+      JSON.stringify({
+        classLevel,
+        chapter,
+        conceptCode,
+        sectionType,
+        basket,
+        step,
+      } satisfies StoredCustomSelect),
     );
-  }, [basket, chapter, classId, classLevel, sectionType, step]);
+  }, [basket, chapter, classId, classLevel, conceptCode, sectionType, step]);
 
   const kbChapters = useQuery({
     queryKey: ['kb-chapters', classId, classLevel, subject],
@@ -162,6 +218,42 @@ export default function CustomSelectFlow({
     [kbChapters.data],
   );
 
+  useEffect(() => {
+    if (!kbChapters.isSuccess || !chapter) return;
+    if (!chapterOptions.some((option) => option.id === chapter.id)) {
+      const next = nextCustomSelectOnChapterChange(null);
+      setChapter(next.chapter);
+      setConceptCode(next.conceptCode);
+    }
+  }, [chapter, chapterOptions, kbChapters.isSuccess]);
+
+  const chapterQuery = chapter
+    ? chapter.canonicalChapterId
+      ? { canonicalChapterId: chapter.canonicalChapterId, chapterNumber: chapter.chapterNumber }
+      : { documentId: chapter.documentId, chapterNumber: chapter.chapterNumber }
+    : null;
+
+  const kbConcepts = useQuery({
+    queryKey: ['kb-concepts', classId, classLevel, subject, chapter?.canonicalChapterId ?? chapter?.id],
+    queryFn: () =>
+      fetchKbConcepts(classId, {
+        classLevel,
+        subject,
+        ...chapterQuery!,
+      }),
+    enabled: Boolean(chapter && chapterQuery),
+    retry: false,
+  });
+
+  const conceptItems = kbConcepts.data?.items ?? [];
+
+  useEffect(() => {
+    if (!kbConcepts.isSuccess) return;
+    if (!conceptOptionStillValid(conceptCode, kbConcepts.data?.items ?? [])) {
+      setConceptCode(ALL_CONCEPTS_VALUE);
+    }
+  }, [conceptCode, kbConcepts.data, kbConcepts.isSuccess]);
+
   const questionsQuery = useInfiniteQuery({
     queryKey: [
       'kb-browse-questions',
@@ -169,6 +261,7 @@ export default function CustomSelectFlow({
       classLevel,
       subject,
       chapter?.canonicalChapterId ?? chapter?.id,
+      conceptCode,
       sectionType,
     ],
     queryFn: ({ pageParam }) =>
@@ -178,16 +271,15 @@ export default function CustomSelectFlow({
         questionType: sectionType as CustomSelectQuestionType,
         offset: pageParam,
         limit: PAGE_SIZE,
-        ...(chapter?.canonicalChapterId
-          ? { canonicalChapterId: chapter.canonicalChapterId, chapterNumber: chapter.chapterNumber }
-          : { documentId: chapter?.documentId, chapterNumber: chapter?.chapterNumber }),
+        ...(conceptCode ? { concept: conceptCode } : {}),
+        ...chapterQuery!,
       }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, pages) => {
       const loaded = pages.reduce((sum, page) => sum + page.items.length, 0);
       return loaded < lastPage.total ? loaded : undefined;
     },
-    enabled: Boolean(chapter),
+    enabled: Boolean(chapter && chapterQuery),
     retry: false,
   });
 
@@ -200,17 +292,18 @@ export default function CustomSelectFlow({
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
-  }, [chapter?.id, sectionType]);
+  }, [chapter?.id, conceptCode, sectionType]);
 
   useEffect(() => {
     if (!chapter || !sectionCounts) return;
-    const chapterChanged = lastBrowsedChapterId.current !== chapter.id;
-    lastBrowsedChapterId.current = chapter.id;
-    if (!chapterChanged) return;
+    const key = `${chapter.id}:${conceptCode}`;
+    const browseChanged = lastBrowseKey.current !== key;
+    lastBrowseKey.current = key;
+    if (!browseChanged) return;
     if ((sectionCounts[sectionType] ?? 0) > 0) return;
     const nextSection = firstSectionWithQuestions(sectionCounts);
     if (nextSection) setSectionType(nextSection);
-  }, [chapter, sectionCounts, sectionType]);
+  }, [chapter, conceptCode, sectionCounts, sectionType]);
 
   const selectedIds = useMemo(() => new Set(basket.map((item) => item.id)), [basket]);
   const selectedByType = useMemo(() => {
@@ -225,6 +318,22 @@ export default function CustomSelectFlow({
     return counts;
   }, [basket]);
   const selectedTypes = SECTION_ORDER.filter((type) => selectedByType[type] > 0);
+  const typeTabsEnabled = customSelectTypeTabsEnabled(chapter);
+  const conceptDisabled = customSelectConceptDisabled(chapter);
+
+  const changeClassLevel = (nextClassLevel: string) => {
+    const next = nextCustomSelectOnClassChange(nextClassLevel, classLevel, { chapter, conceptCode });
+    setClassLevel(next.classLevel);
+    setChapter(next.chapter);
+    setConceptCode(next.conceptCode);
+  };
+
+  const changeChapter = (chapterId: string) => {
+    const nextChapter = chapterOptions.find((option) => option.id === chapterId) ?? null;
+    const next = nextCustomSelectOnChapterChange(nextChapter);
+    setChapter(next.chapter);
+    setConceptCode(next.conceptCode);
+  };
 
   const toggleQuestion = (questionId: string, questionType: QuickSectionQuestionType) => {
     if (!chapter) return;
@@ -318,78 +427,69 @@ export default function CustomSelectFlow({
           <div>
             <div className="teacher-eyebrow">Custom selection</div>
             <h2>Pick questions from the bank</h2>
-            <p className="teacher-muted">Choose a chapter, switch sections, and add the questions you want.</p>
+            <p className="teacher-muted">
+              Choose a class and chapter, then add questions. Concept is optional and only narrows the list.
+            </p>
           </div>
 
-          <div className="topics-field">
-            <span className="topics-field__label">Class</span>
-            <div className="topics-pill-row" role="group" aria-label="Class">
+          <div className="custom-select-filters">
+            <FilterSelect label="Class" onChange={changeClassLevel} value={classLevel}>
               {CLASS_OPTIONS.map((level) => (
-                <button
-                  className={`topics-pill${classLevel === String(level) ? ' is-active' : ''}`}
-                  key={level}
-                  onClick={() => {
-                    if (classLevel === String(level)) return;
-                    setClassLevel(String(level));
-                    setChapter(null);
-                  }}
-                  type="button"
-                >
-                  {level}
-                </button>
+                <option key={level} value={String(level)}>
+                  Class {level}
+                </option>
               ))}
-            </div>
+            </FilterSelect>
+
+            <FilterSelect
+              disabled={kbChapters.isLoading}
+              label="Chapter"
+              onChange={changeChapter}
+              value={chapter?.id ?? ''}
+            >
+              <option value="">
+                {kbChapters.isLoading
+                  ? 'Loading chapters…'
+                  : chapterOptions.length
+                    ? 'Select a chapter'
+                    : 'No chapters found'}
+              </option>
+              {chapter && !chapterOptions.some((option) => option.id === chapter.id) ? (
+                <option value={chapter.id}>{chapterSelectLabel(chapter)}</option>
+              ) : null}
+              {chapterOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {chapterSelectLabel(option)}
+                </option>
+              ))}
+            </FilterSelect>
+
+            <FilterSelect
+              disabled={conceptDisabled}
+              label="Concept"
+              onChange={setConceptCode}
+              value={conceptCode}
+            >
+              <option value={ALL_CONCEPTS_VALUE}>All concepts</option>
+              {conceptCode && !conceptItems.some((item) => item.code === conceptCode) ? (
+                <option value={conceptCode}>{kbConcepts.isLoading ? 'Loading…' : 'Selected concept'}</option>
+              ) : null}
+              {conceptItems.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name}
+                </option>
+              ))}
+            </FilterSelect>
           </div>
 
-          <div className="topics-field topics-field--chapters">
-            <div className="topics-field__head">
-              <span className="topics-field__label">Chapter</span>
-              <span className="topics-field__hint">
-                {chapter ? chapter.title : 'Select one chapter to browse'}
-              </span>
-            </div>
-            {kbChapters.isLoading ? (
-              <div className="topics-chapter-grid topics-chapter-grid--loading">
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <div className="topics-chapter-card topics-chapter-card--skeleton" key={index} />
-                ))}
-              </div>
-            ) : chapterOptions.length ? (
-              <div className="topics-chapter-grid">
-                {chapterOptions.map((option) => {
-                  const selected = chapter?.id === option.id;
-                  return (
-                    <button
-                      className={`topics-chapter-card${selected ? ' is-selected' : ''}`}
-                      key={option.id}
-                      onClick={() => setChapter(option)}
-                      type="button"
-                    >
-                      <span className="topics-chapter-card__index">{option.chapterNumber}</span>
-                      <span className="topics-chapter-card__body">
-                        <strong>{option.title}</strong>
-                        {option.partLabel ? <span>{option.partLabel}</span> : null}
-                      </span>
-                      <span className="topics-chapter-card__check" aria-hidden="true">
-                        {selected ? <Check size={16} /> : null}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="topics-empty">
-                {kbChapters.isError
-                  ? kbChaptersErrorMessage(kbChapters.error)
-                  : 'No chapters found for this class.'}
-              </div>
-            )}
-            {kbChapters.isError ? (
+          {kbChapters.isError ? (
+            <div className="teacher-stack">
+              <div className="topics-empty">{kbChaptersErrorMessage(kbChapters.error)}</div>
               <button className="teacher-button secondary" onClick={() => void kbChapters.refetch()} type="button">
                 Retry chapters
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
           <div className="custom-select-sections" role="tablist" aria-label="Question sections">
             {SECTION_TYPE_OPTIONS.map((option) => {
@@ -400,7 +500,7 @@ export default function CustomSelectFlow({
                   aria-label={`${CATALOG_SECTION_LABELS[option.value]}, ${bankCount} questions${picked ? `, ${picked} selected` : ''}`}
                   aria-selected={sectionType === option.value}
                   className={`custom-select-section${sectionType === option.value ? ' is-active' : ''}`}
-                  disabled={!chapter}
+                  disabled={!typeTabsEnabled}
                   key={option.value}
                   onClick={() => setSectionType(option.value)}
                   role="tab"
@@ -431,7 +531,11 @@ export default function CustomSelectFlow({
                 </button>
               </div>
             ) : !questions.length ? (
-              <div className="topics-empty">No questions in this section for the selected chapter.</div>
+              <div className="topics-empty">
+                {conceptCode
+                  ? 'No questions in this section for the selected concept.'
+                  : 'No questions in this section for the selected chapter.'}
+              </div>
             ) : (
               questions.map((question) => (
                 <CustomSelectQuestionCard
