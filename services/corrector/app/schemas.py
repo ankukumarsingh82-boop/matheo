@@ -423,6 +423,19 @@ class StageEvent(BaseModel):
 class HeartbeatEvent(BaseModel):
     type: Literal["heartbeat"] = "heartbeat"
     stage: str
+    node: Optional[str] = None
+
+
+class HomeworkOcrResultPayload(BaseModel):
+    text: str
+    latex: str = ""
+    rawText: str = ""
+    stems: list[dict[str, Any]] = []
+
+
+class OcrResultEvent(BaseModel):
+    type: Literal["ocr_result"] = "ocr_result"
+    data: HomeworkOcrResultPayload
 
 
 class QuestionSetupResultEvent(BaseModel):
@@ -476,5 +489,6 @@ StreamEvent = (
     | MappingEvent
     | CandidateResultEvent
     | BatchResultEvent
+    | OcrResultEvent
     | ErrorEvent
 )

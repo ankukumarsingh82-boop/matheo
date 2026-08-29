@@ -23,6 +23,35 @@ describe('CorrectorService homework OCR retry', () => {
     );
   }
 
+  function jsonResponse(body: unknown, status = 200) {
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      statusText: status === 502 ? 'Bad Gateway' : 'OK',
+      headers: { get: (name: string) => (name === 'content-type' ? 'application/json' : null) },
+      text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+    };
+  }
+
+  function ndjsonResponse(lines: string[]) {
+    const payload = `${lines.join('\n')}\n`;
+    return {
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      headers: {
+        get: (name: string) =>
+          name === 'content-type' ? 'application/x-ndjson; charset=utf-8' : null,
+      },
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(payload));
+          controller.close();
+        },
+      }),
+    };
+  }
+
   async function postOcr(instance: CorrectorService) {
     return (
       instance as unknown as {
@@ -40,19 +69,13 @@ describe('CorrectorService homework OCR retry', () => {
   it('retries once on Envoy 502 then succeeds', async () => {
     const fetchMock = jest
       .fn()
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 502,
-        statusText: 'Bad Gateway',
-        text: async () =>
+      .mockResolvedValueOnce(
+        jsonResponse(
           'upstream connect error or disconnect/reset before headers. reset reason: connection termination',
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: async () =>
-          JSON.stringify({ text: 'Q1: 42', rawText: 'Q1: 42', latex: '', stems: [] }),
-      });
+          502,
+        ),
+      )
+      .mockResolvedValueOnce(jsonResponse({ text: 'Q1: 42', rawText: 'Q1: 42', latex: '', stems: [] }));
     global.fetch = fetchMock as typeof fetch;
 
     const result = await postOcr(service());
@@ -64,12 +87,9 @@ describe('CorrectorService homework OCR retry', () => {
   });
 
   it('does not retry a non-transport error', async () => {
-    const fetchMock = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      statusText: 'Bad Request',
-      text: async () => JSON.stringify({ error: 'Answer sheet expands to 99 page(s)' }),
-    });
+    const fetchMock = jest.fn().mockResolvedValue(
+      jsonResponse({ error: 'Answer sheet expands to 99 page(s)' }, 400),
+    );
     global.fetch = fetchMock as typeof fetch;
 
     await expect(postOcr(service())).rejects.toThrow(/99 page/);
@@ -79,18 +99,8 @@ describe('CorrectorService homework OCR retry', () => {
   it('retries on the exact status text Bad Gateway then succeeds', async () => {
     const fetchMock = jest
       .fn()
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 502,
-        statusText: 'Bad Gateway',
-        text: async () => 'Bad Gateway',
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: async () =>
-          JSON.stringify({ text: 'Q1: 7', rawText: 'Q1: 7', latex: '', stems: [] }),
-      });
+      .mockResolvedValueOnce(jsonResponse('Bad Gateway', 502))
+      .mockResolvedValueOnce(jsonResponse({ text: 'Q1: 7', rawText: 'Q1: 7', latex: '', stems: [] }));
     global.fetch = fetchMock as typeof fetch;
 
     const result = await postOcr(service());
@@ -99,19 +109,43 @@ describe('CorrectorService homework OCR retry', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('uses the dedicated OCR stage timeout for homework OCR', async () => {
-    const instance = service();
-    const spy = jest.spyOn(instance as any, 'postJson').mockResolvedValue({
-      text: 'Q1: 1',
-      rawText: 'Q1: 1',
-      latex: '',
-      stems: [],
-    });
-    await postOcr(instance);
-    expect(spy).toHaveBeenCalledWith(
-      '/corrector/homework/ocr',
-      expect.anything(),
-      expect.objectContaining({ isMultipart: true, timeoutMs: 48_000 }),
+  it('parses streamed OCR progress and the final ocr_result event', async () => {
+    const fetchMock = jest.fn().mockResolvedValue(
+      ndjsonResponse([
+        JSON.stringify({
+          type: 'heartbeat',
+          node: 'ocr_answer_sheet',
+          stage: 'Reading your answer sheet (OCR)… 1/2',
+        }),
+        JSON.stringify({
+          type: 'ocr_result',
+          data: { text: 'Q1: 9', rawText: 'Q1: 9', latex: '', stems: [] },
+        }),
+      ]),
     );
+    global.fetch = fetchMock as typeof fetch;
+
+    const events: Array<{ type?: string; stage?: string }> = [];
+    const instance = service();
+    const result = await (
+      instance as unknown as {
+        postHomeworkOcr: (
+          files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
+          setup: { questions: unknown[]; marks: unknown[] },
+          onEvent?: (event: { type?: string; stage?: string }) => void,
+        ) => Promise<{ text: string }>;
+      }
+    ).postHomeworkOcr(
+      [{ filename: 'sheet.pdf', buffer: Buffer.from('%PDF-1.4'), mimeType: 'application/pdf' }],
+      { questions: [], marks: [] },
+      (event) => {
+        events.push(event);
+      },
+    );
+
+    expect(result.text).toBe('Q1: 9');
+    expect(events.some((event) => event.stage?.includes('1/2'))).toBe(true);
+    const form = fetchMock.mock.calls[0]?.[1]?.body as FormData;
+    expect(form.get('stream')).toBe('true');
   });
 });

@@ -29,6 +29,7 @@ from app.pipeline import (
     run_homework_extract_stage,
     run_homework_mark_stage,
     run_homework_ocr_stage,
+    run_homework_ocr_stage_stream,
     run_mark_candidates_stream,
 )
 from app.question_setup_pipeline import run_extract_questions_stream
@@ -395,6 +396,7 @@ async def homework_ocr(
     answerSheet: list[UploadFile] = File(...),
     setup: str | None = Form(None),
     questions: str | None = Form(None),
+    stream: bool = Form(False),
 ):
     if not answerSheet:
         return JSONResponse({"error": "answerSheet is required"}, status_code=400)
@@ -420,6 +422,29 @@ async def homework_ocr(
             stem_questions = raw
     except (json.JSONDecodeError, ValueError, TypeError) as exc:
         return JSONResponse({"error": f"Invalid setup/questions: {exc}"}, status_code=400)
+
+    if stream:
+        async def stream_ocr():
+            try:
+                async with asyncio.timeout(timeout_seconds):
+                    async for line in run_homework_ocr_stage_stream(
+                        answer_files,
+                        questions=stem_questions,
+                    ):
+                        yield line
+            except TimeoutError:
+                yield (
+                    '{"type":"error","message":"OCR timed out. Try fewer or smaller images."}\n'
+                )
+            except Exception as exc:
+                logger.exception("homework OCR stream failed")
+                yield json.dumps({"type": "error", "message": str(exc)}, ensure_ascii=False) + "\n"
+
+        return StreamingResponse(
+            stream_ocr(),
+            media_type="application/x-ndjson; charset=utf-8",
+            headers=_ndjson_headers(),
+        )
 
     try:
         async with asyncio.timeout(timeout_seconds):

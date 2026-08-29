@@ -11,10 +11,11 @@ T = TypeVar("T")
 HEARTBEAT_INTERVAL_SECONDS = 5.0
 
 
-def emit_heartbeat(message: str = "Still processing…") -> str:
+def emit_heartbeat(message: str = "Still processing…", *, node: str | None = None) -> str:
     import json
 
-    return json.dumps(HeartbeatEvent(stage=message).model_dump(), ensure_ascii=False) + "\n"
+    event = HeartbeatEvent(stage=message, node=node)
+    return json.dumps(event.model_dump(exclude_none=True), ensure_ascii=False) + "\n"
 
 
 async def heartbeat_while(
@@ -22,6 +23,7 @@ async def heartbeat_while(
     *,
     message: str = "Still processing…",
     interval: float = HEARTBEAT_INTERVAL_SECONDS,
+    node: str | None = None,
 ) -> AsyncIterator[str | T]:
     """Yield heartbeat NDJSON lines while awaiting a long-running coroutine."""
     task = asyncio.create_task(coro)
@@ -30,7 +32,7 @@ async def heartbeat_while(
             done, _ = await asyncio.wait({task}, timeout=interval)
             if task in done:
                 break
-            yield emit_heartbeat(message)
+            yield emit_heartbeat(message, node=node)
         yield await task
     except Exception:
         if not task.done():

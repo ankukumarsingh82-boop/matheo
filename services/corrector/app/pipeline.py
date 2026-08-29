@@ -12,7 +12,7 @@ from app.answer_extractor import extract_answers
 from app.answer_slicer import build_slice_hints, slice_answer_sheet
 from app.concurrency_limits import clamp_int
 from app.extraction_validator import apply_grounding_and_merge, ensure_coverage
-from app.ocr import ocr_files, question_stems_for_ocr
+from app.ocr import ocr_files, question_stems_for_ocr, OcrProgressCallback
 from app.question_answer_mapper import map_questions_to_answers
 from app.schemas import (
     BatchMarkResult,
@@ -23,14 +23,16 @@ from app.schemas import (
     ExtractedQuestion,
     ExtractedSummary,
     FinalPerQuestionResult,
+    HomeworkOcrResultPayload,
     ItemResultEvent,
     MappingEvent,
     MappingItem,
+    OcrResultEvent,
     QuestionOnlySetup,
     StageEvent,
     UploadFileMeta,
 )
-from app.stream_utils import heartbeat_while
+from app.stream_utils import emit_heartbeat, heartbeat_while
 from app.utils import (
     normalize_question_number,
     prepare_answer_sheet_ocr_for_extraction,
@@ -116,12 +118,14 @@ def _mapping_items_from_matched(matched_items: list) -> list[MappingItem]:
 async def run_homework_ocr_stage(
     answer_sheet_files: Sequence[UploadFileMeta],
     questions: Sequence[ExtractedQuestion | dict] | None = None,
+    on_progress: OcrProgressCallback | None = None,
 ) -> HomeworkOcrStageResult:
     stems = question_stems_for_ocr(questions)
     _, answer_sheet_ocr = await ocr_files(
         answer_sheet_files,
         document_type="answer_sheet",
         question_stems=stems,
+        on_progress=on_progress,
     )
     return HomeworkOcrStageResult(
         text=answer_sheet_ocr.text,
@@ -129,6 +133,91 @@ async def run_homework_ocr_stage(
         rawText=answer_sheet_ocr.rawText or answer_sheet_ocr.text,
         stems=stems,
     )
+
+
+def _ocr_progress_stage(done: int, total: int) -> str:
+    if total <= 0:
+        return "Preparing your answer sheet for OCR…"
+    return f"Reading your answer sheet (OCR)… {done}/{total}"
+
+
+async def run_homework_ocr_stage_stream(
+    answer_sheet_files: Sequence[UploadFileMeta],
+    questions: Sequence[ExtractedQuestion | dict] | None = None,
+) -> AsyncIterator[str]:
+    """NDJSON progress so Nest/Azure keep the homework OCR hop alive."""
+    yield _emit(
+        StageEvent(
+            node="ocr_answer_sheet",
+            stage="Preparing your answer sheet for OCR…",
+        )
+    )
+
+    queue: asyncio.Queue[tuple[str, object]] = asyncio.Queue()
+
+    async def on_progress(done: int, total: int, _filename: str) -> None:
+        await queue.put(
+            (
+                "progress",
+                emit_heartbeat(_ocr_progress_stage(done, total), node="ocr_answer_sheet"),
+            )
+        )
+
+    async def worker() -> None:
+        try:
+            result = await run_homework_ocr_stage(
+                answer_sheet_files,
+                questions=questions,
+                on_progress=on_progress,
+            )
+            await queue.put(("result", result))
+        except Exception as exc:  # noqa: BLE001 — stream error event to the client
+            await queue.put(("error", exc))
+        finally:
+            await queue.put(("done", None))
+
+    task = asyncio.create_task(worker())
+    try:
+        while True:
+            try:
+                kind, payload = await asyncio.wait_for(queue.get(), timeout=5.0)
+            except TimeoutError:
+                yield emit_heartbeat(
+                    "Reading your answer sheet (OCR)…",
+                    node="ocr_answer_sheet",
+                )
+                continue
+            if kind == "done":
+                break
+            if kind == "progress":
+                yield str(payload)
+            elif kind == "result":
+                result = payload
+                if not isinstance(result, HomeworkOcrStageResult):
+                    raise TypeError("homework OCR stream expected HomeworkOcrStageResult")
+                yield _emit(
+                    OcrResultEvent(
+                        data=HomeworkOcrResultPayload(
+                            text=result.text,
+                            latex=result.latex,
+                            rawText=result.rawText,
+                            stems=result.stems,
+                        )
+                    )
+                )
+            elif kind == "error":
+                if isinstance(payload, BaseException):
+                    raise payload
+                raise RuntimeError(str(payload))
+        await task
+    except Exception:
+        if not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+        raise
 
 
 async def run_homework_extract_stage(

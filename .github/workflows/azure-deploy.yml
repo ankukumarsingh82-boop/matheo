@@ -70,6 +70,7 @@ jobs:
               - 'services/corrector/**'
               - 'server/src/modules/assignment-grading/**'
               - 'infra/bicep/main.bicep'
+              - 'infra/scripts/**'
               - '.github/workflows/azure-deploy.yml'
 
   deploy-backend:
@@ -415,7 +416,7 @@ jobs:
             EXTRACT_PIPELINE=layout-v2
             TRANSCRIBE_CONCURRENCY=5
             MARKING_CONCURRENCY=8
-            OCR_CONCURRENCY=3
+            OCR_CONCURRENCY=10
             ANSWER_EXTRACT_CONCURRENCY=8
             ANSWER_EXTRACT_BATCH_PAUSE_S=0
             GRADING_MAX_CHAT_LLM_CALLS=150
@@ -431,6 +432,10 @@ jobs:
           export CORRECTOR_APP RESOURCE_GROUP IMAGE
           printf '%s\n' "${SET_ENV_ARGS[@]}" > /tmp/corrector-setenv.txt
           python3 infra/scripts/patch-corrector-containerapp.py --setenv-file /tmp/corrector-setenv.txt
+
+      - name: Raise corrector HTTP timeout
+        if: steps.app.outputs.exists == 'true'
+        run: python3 infra/scripts/patch-corrector-http-timeout.py
 
       - name: Wait for corrector revision
         if: steps.app.outputs.exists == 'true'

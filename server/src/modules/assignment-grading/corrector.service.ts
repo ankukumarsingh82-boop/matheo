@@ -374,7 +374,9 @@ export class CorrectorService {
     });
 
     const ocrStartedAt = Date.now();
+    let sawStreamHeartbeat = false;
     const ocrHeartbeat = setInterval(() => {
+      if (sawStreamHeartbeat) return;
       const elapsedS = Math.max(1, Math.round((Date.now() - ocrStartedAt) / 1000));
       void options?.onEvent?.({
         type: 'heartbeat',
@@ -389,7 +391,12 @@ export class CorrectorService {
       stems?: unknown[];
     };
     try {
-      ocr = await this.postHomeworkOcr(input.files, input.setup);
+      ocr = await this.postHomeworkOcr(input.files, input.setup, async (event) => {
+        if (event.type === 'heartbeat' || event.type === 'stage') {
+          sawStreamHeartbeat = event.type === 'heartbeat';
+          await options?.onEvent?.(event);
+        }
+      });
     } finally {
       clearInterval(ocrHeartbeat);
     }
@@ -511,27 +518,132 @@ export class CorrectorService {
       marks: setup.marks ?? [],
     };
     form.append('setup', JSON.stringify(ocrSetup));
+    form.append('stream', 'true');
     return form;
+  }
+
+  private isNdjsonResponse(res: Response): boolean {
+    const contentType = res.headers?.get?.('content-type') ?? '';
+    return contentType.includes('ndjson');
+  }
+
+  private async readHomeworkOcrStream(
+    body: ReadableStream<Uint8Array>,
+    onEvent?: (event: CorrectorStreamEvent) => void | Promise<void>,
+  ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let result: { text: string; rawText?: string; latex?: string; stems?: unknown[] } | null = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line) as CorrectorStreamEvent & {
+          data?: { text?: string; rawText?: string; latex?: string; stems?: unknown[] };
+        };
+        await onEvent?.(event);
+        if (event.type === 'ocr_result' && event.data && typeof event.data.text === 'string') {
+          result = {
+            text: event.data.text,
+            rawText: event.data.rawText,
+            latex: event.data.latex,
+            stems: event.data.stems,
+          };
+        } else if (event.type === 'error') {
+          throw new Error(event.message ?? 'OCR returned no text');
+        }
+      }
+    }
+
+    if (buffer.trim()) {
+      const event = JSON.parse(buffer) as CorrectorStreamEvent & {
+        data?: { text?: string; rawText?: string; latex?: string; stems?: unknown[] };
+      };
+      await onEvent?.(event);
+      if (event.type === 'ocr_result' && event.data && typeof event.data.text === 'string') {
+        result = {
+          text: event.data.text,
+          rawText: event.data.rawText,
+          latex: event.data.latex,
+          stems: event.data.stems,
+        };
+      } else if (event.type === 'error') {
+        throw new Error(event.message ?? 'OCR returned no text');
+      }
+    }
+
+    if (!result?.text?.trim()) {
+      throw new Error('OCR returned no text');
+    }
+    return {
+      text: result.text,
+      rawText: result.rawText?.trim() ? result.rawText : result.text,
+      latex: result.latex ?? '',
+      stems: Array.isArray(result.stems) ? result.stems : [],
+    };
   }
 
   private async postHomeworkOcr(
     files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
     setup: CorrectorGradingSetup,
+    onEvent?: (event: CorrectorStreamEvent) => void | Promise<void>,
   ): Promise<{ text: string; rawText: string; latex: string; stems: unknown[] }> {
     const delaysMs =
       this.config.get<number[]>('corrector.ocrRetryDelaysMs') ?? [5_000, 20_000, 45_000];
     const payload = await runWithRetries(
-      () =>
-        this.postJson<{
-          text?: string;
-          rawText?: string;
-          latex?: string;
-          stems?: unknown[];
-          error?: string;
-        }>('/corrector/homework/ocr', this.buildHomeworkOcrForm(files, setup), {
-          isMultipart: true,
-          timeoutMs: this.ocrStageTimeoutMs(),
-        }),
+      async () => {
+        const timeoutMs = this.ocrStageTimeoutMs();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
+        timeout.unref?.();
+        try {
+          const res = await fetch(`${this.baseUrl()}/corrector/homework/ocr`, {
+            method: 'POST',
+            body: this.buildHomeworkOcrForm(files, setup),
+            signal: controller.signal,
+          });
+
+          if (this.isNdjsonResponse(res) && res.body) {
+            if (!res.ok) {
+              const text = await res.text();
+              throw new Error(parseCorrectorErrorBody(text || res.statusText));
+            }
+            return this.readHomeworkOcrStream(res.body, onEvent);
+          }
+
+          const text = await res.text();
+          let jsonPayload: {
+            text?: string;
+            rawText?: string;
+            latex?: string;
+            stems?: unknown[];
+            error?: string;
+          };
+          try {
+            jsonPayload = JSON.parse(text) as {
+              text?: string;
+              rawText?: string;
+              latex?: string;
+              stems?: unknown[];
+              error?: string;
+            };
+          } catch {
+            throw new Error(parseCorrectorErrorBody(text || res.statusText));
+          }
+          if (!res.ok) {
+            throw new Error(parseCorrectorErrorBody(jsonPayload.error ?? text));
+          }
+          return jsonPayload;
+        } finally {
+          clearTimeout(timeout);
+        }
+      },
       {
         delaysMs,
         isRetryable: (message) => {
@@ -544,7 +656,11 @@ export class CorrectorService {
       },
     );
     if (!payload.text?.trim()) {
-      throw new Error(payload.error ?? 'OCR returned no text');
+      const message =
+        'error' in payload && typeof payload.error === 'string' && payload.error
+          ? payload.error
+          : 'OCR returned no text';
+      throw new Error(message);
     }
     return {
       text: payload.text,

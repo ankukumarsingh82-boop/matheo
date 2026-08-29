@@ -682,7 +682,7 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AI_LLM_MODEL', value: 'gpt-5-mini' }
             { name: 'AZURE_OPENAI_API_VERSION', value: '2024-08-01-preview' }
             { name: 'MARKING_CONCURRENCY', value: '8' }
-            { name: 'OCR_CONCURRENCY', value: '3' }
+            { name: 'OCR_CONCURRENCY', value: '10' }
             { name: 'ANSWER_EXTRACT_CONCURRENCY', value: '8' }
             { name: 'ANSWER_EXTRACT_BATCH_PAUSE_S', value: '0' }
             { name: 'GRADING_MAX_CHAT_LLM_CALLS', value: '150' }
@@ -726,6 +726,19 @@ resource correctorApp 'Microsoft.App/containerApps@2024-03-01' = {
           }
         ]
       }
+    }
+  }
+}
+
+// Nest → corrector homework OCR can run 5–10 minutes on a 33-page booklet.
+// Default Envoy/service-discovery timeout is 240s; this policy matches Nest's 600s stage budget.
+resource correctorResiliency 'Microsoft.App/containerApps/resiliencyPolicies@2023-11-02-preview' = {
+  parent: correctorApp
+  name: 'long-ocr'
+  properties: {
+    timeoutPolicy: {
+      responseTimeoutInSeconds: 600
+      connectionTimeoutInSeconds: 30
     }
   }
 }

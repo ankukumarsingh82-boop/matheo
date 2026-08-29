@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import inspect
 import json
 import logging
 import os
 import time
+from collections.abc import Awaitable, Callable
 from typing import Any, Sequence
 
 import httpx
@@ -484,20 +486,42 @@ async def ocr_single_file(
     raise RuntimeError(f"OCR failed for {file.filename} after {OCR_MAX_ATTEMPTS} attempts")
 
 
+OcrProgressCallback = Callable[[int, int, str], Awaitable[None] | None]
+
+
+async def _notify_ocr_progress(
+    on_progress: OcrProgressCallback | None,
+    done: int,
+    total: int,
+    filename: str = "",
+) -> None:
+    if on_progress is None:
+        return
+    result = on_progress(done, total, filename)
+    if inspect.isawaitable(result):
+        await result
+
+
 async def ocr_files(
     files: Sequence[UploadFileMeta],
     document_type: str = "default",
     question_stems: Sequence[dict[str, Any]] | None = None,
+    on_progress: OcrProgressCallback | None = None,
 ) -> tuple[list[OcrResult], OcrAggregate]:
     validate_files(files)
+    await _notify_ocr_progress(on_progress, 0, 0, "")
     if document_type == "answer_sheet":
         from app.answer_sheet_preprocess import prepare_answer_sheet_files_for_ocr
 
         files = await prepare_answer_sheet_files_for_ocr(files, max_files=MAX_FILES)
     stems = list(question_stems) if question_stems is not None else None
     semaphore = asyncio.Semaphore(OCR_CONCURRENCY)
+    await _notify_ocr_progress(on_progress, 0, len(files), "")
+    completed = 0
+    progress_lock = asyncio.Lock()
 
     async def _one(index: int, file: UploadFileMeta) -> tuple[int, OcrFileResult]:
+        nonlocal completed
         async with semaphore:
             started = time.perf_counter()
             try:
@@ -522,7 +546,11 @@ async def ocr_files(
                 document_type,
                 elapsed_ms,
             )
-            return index, ocr
+        async with progress_lock:
+            completed += 1
+            done = completed
+        await _notify_ocr_progress(on_progress, done, len(files), file.filename)
+        return index, ocr
 
     gathered = await asyncio.gather(
         *(_one(index, file) for index, file in enumerate(files))
