@@ -63,7 +63,7 @@ import {
   mapCustomSelectQuestionKind,
   resolveCustomSelectMarks,
 } from './custom-select/custom-select';
-import { kbQuestionLatexFailed } from './latex-render-gate';
+import { kbQuestionLatexFailed, gateKbQuestionRow } from './latex-render-gate';
 import { conceptCodesForSelection } from './custom-select/concept-labels';
 import {
   catalogMathChapterCode,
@@ -740,7 +740,15 @@ export class TeacherClassroomService {
         const row = rowById.get(rankRow.id);
         if (!row) return [];
         const lastUsedAt = lastUsedAtById.get(rankRow.id) ?? null;
-        return [this.mapKbBrowseQuestion(row, {
+        const gated = gateKbQuestionRow(row);
+        if (gated.failed) return [];
+        return [this.mapKbBrowseQuestion({
+          ...row,
+          body: gated.body,
+          options: gated.options ?? row.options,
+          casePassage: gated.casePassage,
+          subQuestions: gated.subQuestions,
+        }, {
           questionType: rankRow.sectionType,
           usedInClass: usedIds.has(rankRow.id),
           lastUsedAt,
@@ -810,23 +818,26 @@ export class TeacherClassroomService {
           ? caseStudy.trimmedSubQuestions
           : question.subQuestions;
 
-        if (kbQuestionLatexFailed({
+        const gated = gateKbQuestionRow({
           body: caseStudy.split ? caseStudy.prompt : normalized.prompt,
           options: normalized.options?.choices ?? question.options,
           casePassage: caseStudy.split ? caseStudy.passage : question.casePassage,
-        })) {
-          return [];
-        }
+          subQuestions: trimmedSubQuestions,
+        });
+        if (gated.failed) return [];
+        const persistOptions = gated.options?.length
+          ? { choices: gated.options }
+          : normalized.options;
 
         return [{
           position: question.position,
           kind,
           questionRef: question.kbQuestionId,
-          prompt: caseStudy.split ? caseStudy.prompt : normalized.prompt,
+          prompt: gated.body,
           answer: question.answer,
           marks: question.marks,
-          options: this.jsonValue(normalized.options),
-          solution: this.jsonValue(trimmedSubQuestions),
+          options: this.jsonValue(persistOptions),
+          solution: this.jsonValue(gated.subQuestions),
           sourceLabel: 'KB',
           metadata: this.jsonValue({
             mode: 'custom-select',
@@ -839,7 +850,7 @@ export class TeacherClassroomService {
             chapterNumber: question.chapterNumber,
             ...question.metadata,
             ...(caseStudy.split
-              ? { passage: caseStudy.passage, subQuestions: trimmedSubQuestions }
+              ? { passage: gated.casePassage, subQuestions: gated.subQuestions }
               : {}),
           }),
         }];
@@ -1062,23 +1073,26 @@ export class TeacherClassroomService {
           ? caseStudy.trimmedSubQuestions
           : question.subQuestions;
 
-        if (kbQuestionLatexFailed({
+        const gated = gateKbQuestionRow({
           body: caseStudy.split ? caseStudy.prompt : normalized.prompt,
           options: normalized.options?.choices ?? question.options,
           casePassage: caseStudy.split ? caseStudy.passage : question.casePassage,
-        })) {
-          return [];
-        }
+          subQuestions: trimmedSubQuestions,
+        });
+        if (gated.failed) return [];
+        const persistOptions = gated.options?.length
+          ? { choices: gated.options }
+          : normalized.options;
 
         return [{
           position: question.position,
           kind,
           questionRef: question.kbQuestionId,
-          prompt: caseStudy.split ? caseStudy.prompt : normalized.prompt,
+          prompt: gated.body,
           answer: question.answer,
           marks: question.marks,
-          options: this.jsonValue(normalized.options),
-          solution: this.jsonValue(trimmedSubQuestions),
+          options: this.jsonValue(persistOptions),
+          solution: this.jsonValue(gated.subQuestions),
           sourceLabel: dto.bookTitle ?? 'KB',
           metadata: this.jsonValue({
             mode: 'quick',
@@ -1091,7 +1105,7 @@ export class TeacherClassroomService {
             chapterNumber: question.chapterNumber,
             ...question.metadata,
             ...(caseStudy.split
-              ? { passage: caseStudy.passage, subQuestions: trimmedSubQuestions }
+              ? { passage: gated.casePassage, subQuestions: gated.subQuestions }
               : {}),
           }),
         }];

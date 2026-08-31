@@ -10,23 +10,46 @@ const DIFFICULTY_PROFILES: Record<QuickDifficulty, Record<string, number>> = {
 
 const BLOOM_ORDER = ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'];
 
-export function difficultyBandsForProfile(difficulty: QuickDifficulty): string[] {
-  const profile = DIFFICULTY_PROFILES[difficulty];
-  return Object.entries(profile)
-    .sort((a, b) => b[1] - a[1])
-    .map(([band]) => band);
+function isScienceOrPhysicsSubject(subject?: string | null): boolean {
+  const value = subject?.trim().toLowerCase() ?? '';
+  return value === 'science' || value === 'physics';
 }
 
-export function pickTargetDifficulty(difficulty: QuickDifficulty, slotIndex: number): string {
+/** Class 9 Science/Physics banks have no HARD rows yet — treat HARD as MEDIUM. */
+export function remapDifficultyBandForSubject(band: string, subject?: string | null): string {
+  const normalized = band.trim().toUpperCase() || 'MEDIUM';
+  if (normalized === 'HARD' && isScienceOrPhysicsSubject(subject)) return 'MEDIUM';
+  return normalized;
+}
+
+export function difficultyBandsForProfile(difficulty: QuickDifficulty, subject?: string | null): string[] {
+  const profile = DIFFICULTY_PROFILES[difficulty];
+  const bands = Object.entries(profile)
+    .filter(([, weight]) => weight > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([band]) => band);
+  if (!isScienceOrPhysicsSubject(subject)) return bands;
+  return [...new Set(bands.map((band) => remapDifficultyBandForSubject(band, subject)))];
+}
+
+export function pickTargetDifficulty(
+  difficulty: QuickDifficulty,
+  slotIndex: number,
+  subject?: string | null,
+): string {
   const profile = DIFFICULTY_PROFILES[difficulty];
   const entries = Object.entries(profile).filter(([, weight]) => weight > 0);
-  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  const total = entries.reduce((sum, [, weight]) => weight + sum, 0);
   let cursor = slotIndex % total;
-  for (const [band, weight] of entries) {
-    if (cursor < weight) return band;
+  let band = 'MEDIUM';
+  for (const [nextBand, weight] of entries) {
+    if (cursor < weight) {
+      band = nextBand;
+      break;
+    }
     cursor -= weight;
   }
-  return 'MEDIUM';
+  return remapDifficultyBandForSubject(band, subject);
 }
 
 export function mapSectionTypeToKbType(sectionType: string): string {

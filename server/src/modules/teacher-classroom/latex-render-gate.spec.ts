@@ -1,4 +1,4 @@
-import { gateQuestionLatex, validateWorksheetLatex } from './latex-render-gate';
+import { gateKbQuestionRow, gateQuestionLatex, kbQuestionLatexFailed, validateWorksheetLatex } from './latex-render-gate';
 import { parseMcqBody } from './mcq-body-parser';
 
 describe('validateWorksheetLatex', () => {
@@ -164,5 +164,37 @@ describe('gateQuestionLatex', () => {
     ]);
     expect(gated.failed).toBe(false);
     expect(gated.body).toContain('\\[\\begin{cases}');
+  });
+
+  it('unwraps a physics stem wrapped entirely in math mode', () => {
+    const gated = gateQuestionLatex(
+      String.raw`\(A body’s velocity changes from 10\,\mathrm{m/s} to 40\,\mathrm{m/s} in 5\,\mathrm{s}. What is its average acceleration?\)`,
+    );
+    expect(gated.failed).toBe(false);
+    expect(gated.body).toContain('average acceleration');
+    expect(gated.body).not.toMatch(/^\\\(/);
+    expect(gated.issues).toContain('Unwrapped prose from math mode');
+  });
+});
+
+describe('kbQuestionLatexFailed', () => {
+  it('fails when a case-study sub-question cannot render', () => {
+    expect(kbQuestionLatexFailed({
+      body: 'A pulley lifts a beam.',
+      subQuestions: [{ body: '\\frac{1}{' }],
+    })).toBe(true);
+  });
+
+  it('repairs prose-wrapped sub-questions without failing the row', () => {
+    const gated = gateKbQuestionRow({
+      body: 'Read the passage.',
+      casePassage: 'A machine lifts a load.',
+      subQuestions: [
+        { body: String.raw`\(Name the physical quantity whose SI unit is \(\mathrm{m/s}\).\)` },
+      ],
+    });
+    expect(gated.failed).toBe(false);
+    const parts = gated.subQuestions as Array<{ body: string }>;
+    expect(parts[0].body).toContain('Name the physical quantity');
   });
 });

@@ -31,6 +31,7 @@ import {
 } from '../../lib/mathHelper';
 import {
   DEFAULT_QUICK_SECTIONS,
+  defaultQuickSectionsForSubject,
   type QuickDifficulty,
   type QuickWorksheetSection,
 } from '../../lib/worksheet/section-presets';
@@ -344,9 +345,24 @@ export default function ClassWorksheetPanel({
       dumpAllNewIngest: Boolean(base?.dumpAllNewIngest) && isLocalQuestionDumpEnabled(),
     };
   });
-  const [quickSections, setQuickSections] = useState<QuickWorksheetSection[]>(
-    () => initialQuick?.sections ?? DEFAULT_QUICK_SECTIONS.map((section) => ({ ...section })),
-  );
+  const [quickSections, setQuickSections] = useState<QuickWorksheetSection[]>(() => {
+    const base = initialQuick?.topics;
+    const storedMatches =
+      base?.classLevel === lockedClassLevel && base?.subject === lockedKbSubject;
+    const stored = storedMatches ? initialQuick?.sections : undefined;
+    if (stored?.length) {
+      const staleMathDefault =
+        (lockedKbSubject === 'Science' || lockedKbSubject === 'Physics') &&
+        stored.length === DEFAULT_QUICK_SECTIONS.length &&
+        stored.every(
+          (section, index) =>
+            section.questionType === DEFAULT_QUICK_SECTIONS[index]?.questionType &&
+            section.questionCount === DEFAULT_QUICK_SECTIONS[index]?.questionCount,
+        );
+      if (!staleMathDefault) return stored;
+    }
+    return defaultQuickSectionsForSubject(lockedKbSubject);
+  });
   const [quickDetailWorksheet, setQuickDetailWorksheet] = useState<WorksheetDraft | null>(null);
   const [quickGenerateError, setQuickGenerateError] = useState<string | null>(null);
 

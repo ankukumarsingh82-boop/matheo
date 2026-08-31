@@ -10,6 +10,10 @@ export type QuickWorksheetSection = {
 
 export type QuickDifficulty = 'easy' | 'medium' | 'hard' | 'mixed';
 
+function cloneSections(sections: QuickWorksheetSection[]): QuickWorksheetSection[] {
+  return sections.map((section) => ({ ...section }));
+}
+
 export const SECTION_TYPE_OPTIONS: Array<{
   value: QuickSectionQuestionType;
   label: string;
@@ -29,6 +33,22 @@ export const DEFAULT_QUICK_SECTIONS: QuickWorksheetSection[] = [
   { id: 'section-d', label: 'Section D: Long Answer', questionType: 'long', questionCount: 2, marksPerQuestion: 5 },
   { id: 'section-e', label: 'Section E: Case Study', questionType: 'case_study', questionCount: 1, marksPerQuestion: 5 },
 ];
+
+/** Lighter Class 9 Science / Physics default. Teachers can still add Case Study. */
+export const DEFAULT_PHYSICS_QUICK_SECTIONS: QuickWorksheetSection[] = [
+  { id: 'section-a', label: 'Section A: Multiple Choice', questionType: 'mcq', questionCount: 8, marksPerQuestion: 1 },
+  { id: 'section-b', label: 'Section B: Very Short Answer', questionType: 'very_short', questionCount: 4, marksPerQuestion: 1 },
+  { id: 'section-c', label: 'Section C: Short Answer', questionType: 'short', questionCount: 4, marksPerQuestion: 2 },
+  { id: 'section-d', label: 'Section D: Long Answer', questionType: 'long', questionCount: 2, marksPerQuestion: 5 },
+];
+
+export function defaultQuickSectionsForSubject(subject?: string | null): QuickWorksheetSection[] {
+  const value = subject?.trim().toLowerCase() ?? '';
+  if (value === 'science' || value === 'physics') {
+    return cloneSections(DEFAULT_PHYSICS_QUICK_SECTIONS);
+  }
+  return cloneSections(DEFAULT_QUICK_SECTIONS);
+}
 
 export function summarizeQuickSections(sections: QuickWorksheetSection[]) {
   const itemCount = sections.reduce((sum, section) => sum + section.questionCount, 0);

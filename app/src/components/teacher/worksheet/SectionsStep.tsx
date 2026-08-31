@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { QuickWorksheetSection } from '../../../lib/worksheet/section-presets';
 import {
-  DEFAULT_QUICK_SECTIONS,
+  defaultQuickSectionsForSubject,
   SECTION_TYPE_OPTIONS,
   nextSectionLabel,
   sectionColor,
@@ -93,7 +93,8 @@ export default function SectionsStep({
     ]);
   };
 
-  const resetPreset = () => onSectionsChange(DEFAULT_QUICK_SECTIONS.map((section) => ({ ...section })));
+  const resetPreset = () =>
+    onSectionsChange(defaultQuickSectionsForSubject(subject));
 
   return (
     <div className="teacher-stack teacher-quick-sections">

@@ -1,6 +1,7 @@
 import { expandSectionsToSlots, summarizeSections } from './section-expander';
 import { allocateChaptersToSlots } from './chapter-allocator';
 import {
+  difficultyBandsForProfile,
   difficultyConstraintForSection,
   kbQuestionTypesForSection,
   mapSectionTypeToKbType,
@@ -115,6 +116,15 @@ describe('quick-worksheet candidate-ranker', () => {
   it('cycles target difficulty bands', () => {
     expect(pickTargetDifficulty('easy', 0)).toBe('EASY');
     expect(['EASY', 'MEDIUM', 'HARD']).toContain(pickTargetDifficulty('hard', 2));
+  });
+
+  it('maps HARD onto MEDIUM for Science and Physics', () => {
+    expect(pickTargetDifficulty('hard', 50)).toBe('HARD');
+    expect(pickTargetDifficulty('hard', 50, 'Science')).toBe('MEDIUM');
+    expect(pickTargetDifficulty('hard', 50, 'physics')).toBe('MEDIUM');
+    expect(pickTargetDifficulty('hard', 50, 'Mathematics')).toBe('HARD');
+    expect(difficultyBandsForProfile('hard', 'Science')).toEqual(['MEDIUM', 'EASY']);
+    expect(difficultyBandsForProfile('hard')).toEqual(['HARD', 'MEDIUM', 'EASY']);
   });
 });
 

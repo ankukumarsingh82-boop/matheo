@@ -115,6 +115,15 @@ function katexRejects(tex: string, displayMode: boolean): string | null {
   }
 }
 
+function katexRejectsCommandFragments(probe: string): string | null {
+  const fragments = probe.match(/\\[A-Za-z]+(?:\s*\{[^{}]*\})*/g) ?? [];
+  for (const fragment of fragments) {
+    const failure = katexRejects(fragment, false);
+    if (failure) return failure;
+  }
+  return null;
+}
+
 /** Any TeX command means the app will wrap a bare fragment in math mode. */
 const HAS_TEX_COMMAND_RE = /\\[A-Za-z]+/;
 const HAS_MATH_DELIMITER_RE = /\$\$|\$|\\\[|\\\(/;
@@ -256,7 +265,12 @@ function findRenderProblem(fragment: string): string | null {
   }
 
   // Bare math (`-x \le -7`) gets wrapped by the renderer, so validate it wrapped.
+  // After unwrapping a prose sentence, leftover `\mathrm{m/s}` must not send the
+  // whole English sentence through KaTeX.
   if (!HAS_MATH_DELIMITER_RE.test(probe) && HAS_TEX_COMMAND_RE.test(probe)) {
+    if (isProseMathSpan(probe)) {
+      return katexRejectsCommandFragments(probe);
+    }
     const failure = katexRejects(probe, false);
     if (failure) return failure;
   }
@@ -361,16 +375,24 @@ function isProseMathSpan(inner: string): boolean {
   return proseCount / longWords.length >= 0.6;
 }
 
+function mathSpanInner(token: string): string | null {
+  if (token.startsWith('$$') && token.endsWith('$$') && token.length >= 4) return token.slice(2, -2);
+  if (token.startsWith('\\[') && token.endsWith('\\]') && token.length >= 4) return token.slice(2, -2);
+  if (token.startsWith('\\(') && token.endsWith('\\)') && token.length >= 4) return token.slice(2, -2);
+  if (token.startsWith('$') && token.endsWith('$') && token.length >= 2 && !token.startsWith('$$')) {
+    return token.slice(1, -1);
+  }
+  return null;
+}
+
 function unwrapProseMathSpans(text: string): { text: string; unwrapped: boolean } {
   const tokens = tokenizeMathSegments(text);
   let unwrapped = false;
   const next = tokens.map((token) => {
-    if (token.startsWith('\\(') && token.endsWith('\\)')) {
-      const inner = token.slice(2, -2);
-      if (isProseMathSpan(inner)) {
-        unwrapped = true;
-        return inner;
-      }
+    const inner = mathSpanInner(token);
+    if (inner != null && isProseMathSpan(inner)) {
+      unwrapped = true;
+      return inner;
     }
     return token;
   });
@@ -418,6 +440,7 @@ function optionsForLatexGate(options: unknown): Array<{ key: string; text: strin
         const text = item.trim();
         return text ? [{ key: String.fromCharCode(65 + index), text }] : [];
       }
+      if (item && typeof item !== 'object') return [];
       if (item && typeof item === 'object') {
         const record = item as { key?: unknown; text?: unknown };
         const text = typeof record.text === 'string' ? record.text.trim() : '';
@@ -438,17 +461,82 @@ function optionsForLatexGate(options: unknown): Array<{ key: string; text: strin
   return undefined;
 }
 
+function repairSubQuestions(value: unknown): { value: unknown; failed: boolean } {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const record = value as Record<string, unknown>;
+    const nestedKey = Array.isArray(record.subParts)
+      ? 'subParts'
+      : Array.isArray(record.sub_questions)
+        ? 'sub_questions'
+        : null;
+    if (nestedKey) {
+      const nested = repairSubQuestions(record[nestedKey]);
+      return { value: { ...record, [nestedKey]: nested.value }, failed: nested.failed };
+    }
+  }
+  if (!Array.isArray(value)) return { value, failed: false };
+  let failed = false;
+  const next = value.map((item) => {
+    if (typeof item === 'string') {
+      const gated = gateQuestionLatex(item);
+      if (gated.failed) failed = true;
+      return gated.body;
+    }
+    if (!item || typeof item !== 'object') return item;
+    const record = item as Record<string, unknown>;
+    const repaired = { ...record };
+    for (const key of ['body', 'latexBody', 'prompt', 'text'] as const) {
+      const text = record[key];
+      if (typeof text !== 'string' || !text.trim()) continue;
+      const gated = gateQuestionLatex(text);
+      if (gated.failed) failed = true;
+      repaired[key] = gated.body;
+    }
+    return repaired;
+  });
+  return { value: next, failed };
+}
+
+export type GatedKbQuestion = {
+  failed: boolean;
+  body: string;
+  options?: Array<{ key: string; text: string }>;
+  casePassage: string | null;
+  subQuestions: unknown;
+};
+
+export function gateKbQuestionRow(row: {
+  body?: string | null;
+  options?: unknown;
+  casePassage?: string | null;
+  subQuestions?: unknown;
+}): GatedKbQuestion {
+  const bodyGate = gateQuestionLatex(row.body ?? '', optionsForLatexGate(row.options));
+  let failed = bodyGate.failed;
+  let casePassage = row.casePassage ?? null;
+  const passage = row.casePassage?.trim();
+  if (passage) {
+    const passageGate = gateQuestionLatex(passage);
+    failed = failed || passageGate.failed;
+    casePassage = passageGate.body;
+  }
+  const subQuestions = repairSubQuestions(row.subQuestions);
+  failed = failed || subQuestions.failed;
+  return {
+    failed,
+    body: bodyGate.body,
+    options: bodyGate.options,
+    casePassage,
+    subQuestions: subQuestions.value,
+  };
+}
+
 /** True when a KB row would still show raw/broken TeX after wrap + repair. */
 export function kbQuestionLatexFailed(row: {
   body?: string | null;
   options?: unknown;
   casePassage?: string | null;
+  subQuestions?: unknown;
 }): boolean {
-  const bodyGate = gateQuestionLatex(row.body ?? '', optionsForLatexGate(row.options));
-  if (bodyGate.failed) return true;
-  const passage = row.casePassage?.trim();
-  if (passage) {
-    return gateQuestionLatex(passage).failed;
-  }
-  return false;
+  return gateKbQuestionRow(row).failed;
 }

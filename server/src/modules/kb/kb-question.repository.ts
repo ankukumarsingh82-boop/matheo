@@ -1,5 +1,6 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { KbDbProvider } from './kb-db.provider';
+import { kbSubjectMatchSql } from './kb-subject-match';
 import type {
   KbBrowseRankRow,
   KbChapter,
@@ -42,7 +43,7 @@ export class KbQuestionRepository {
     }
     if (subject) {
       params.push(subject);
-      filters.push(this.subjectMatchSql('q.subject', `$${params.length}`));
+      filters.push(kbSubjectMatchSql('q.subject', `$${params.length}`));
     }
 
     const rows = await this.kbDb.query<{
@@ -134,7 +135,7 @@ export class KbQuestionRepository {
         AND q.chapter_number IS NOT NULL
         AND ${ACTIVE_QUESTION_FILTER}
         AND ${this.classLevelMatchSql('q.class_level', '$1')}
-        AND ${this.subjectMatchSql('q.subject', '$2')}
+        AND ${kbSubjectMatchSql('q.subject', '$2')}
         AND NOT (
           LOWER(COALESCE(q.book, d.source_name, '')) LIKE '%rd%sharma%'
         )
@@ -595,15 +596,6 @@ export class KbQuestionRepository {
 
   private classLevelMatchSql(column: string, param: string): string {
     return `REGEXP_REPLACE(COALESCE(${column}, ''), '^class_0?', '') = REGEXP_REPLACE(${param}::text, '^0+', '')`;
-  }
-
-  private subjectMatchSql(column: string, param: string): string {
-    return `(
-      LOWER(${column}) = LOWER(${param})
-      OR (LOWER(${param}) IN ('mathematics', 'maths', 'math') AND LOWER(${column}) IN ('mathematics', 'maths', 'math'))
-      OR (LOWER(${param}) IN ('science') AND LOWER(${column}) IN ('science'))
-      OR (LOWER(${param}) IN ('physics') AND LOWER(${column}) IN ('physics'))
-    )`;
   }
 
   private async questionColumns(): Promise<Set<string>> {

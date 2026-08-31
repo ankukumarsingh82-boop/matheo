@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { KbDbProvider } from './kb-db.provider';
+import { kbSubjectMatchSql } from './kb-subject-match';
 import type { KbCanonicalChapter, KbChapterSelection } from './kb.types';
 
 const ACTIVE_QUESTION_FILTER = `(q.status IS NULL OR q.status NOT IN ('rejected', 'deleted', 'archived'))`;
@@ -49,8 +50,9 @@ export class KbQuickCanonicalRepository {
        AND q.chapter_number = m.source_chapter_number
        AND ${ACTIVE_QUESTION_FILTER}
       WHERE ${this.classLevelMatchSql('c.class_level', '$1')}
-        AND ${this.subjectMatchSql('c.subject', '$2')}
+        AND ${kbSubjectMatchSql('c.subject', '$2')}
       GROUP BY c.id, c.chapter_number, c.title, c.book_label, c.board
+      HAVING COUNT(q.id) > 0
       ORDER BY c.chapter_number
       `,
       [classLevel, subject],
@@ -105,14 +107,5 @@ export class KbQuickCanonicalRepository {
 
   private classLevelMatchSql(column: string, param: string): string {
     return `REGEXP_REPLACE(COALESCE(${column}, ''), '^class_0?', '') = REGEXP_REPLACE(${param}::text, '^0+', '')`;
-  }
-
-  private subjectMatchSql(column: string, param: string): string {
-    return `(
-      LOWER(${column}) = LOWER(${param})
-      OR (LOWER(${param}) IN ('mathematics', 'maths', 'math') AND LOWER(${column}) IN ('mathematics', 'maths', 'math'))
-      OR (LOWER(${param}) IN ('science') AND LOWER(${column}) IN ('science'))
-      OR (LOWER(${param}) IN ('physics') AND LOWER(${column}) IN ('physics'))
-    )`;
   }
 }

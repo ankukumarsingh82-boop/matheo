@@ -99,7 +99,7 @@ export class QuickWorksheetPlanner {
       const conceptSlots = allocateConceptsToSlots(
         sectionSlots.map((slot, index) => ({
           ...slot,
-          targetDifficulty: pickTargetDifficulty(request.difficulty, index),
+          targetDifficulty: pickTargetDifficulty(request.difficulty, index, request.subject),
         })),
         unusedStats,
         kbTypes,
@@ -241,7 +241,7 @@ export class QuickWorksheetPlanner {
     const difficultyConstraint = options?.easyBloomFallback
       ? SHORT_EASY_BLOOM_FALLBACK_CONSTRAINT
       : difficultyConstraintForSection(slot.sectionQuestionType);
-    const bands = difficultyBandsForProfile(request.difficulty);
+    const bands = difficultyBandsForProfile(request.difficulty, request.subject);
     const poolKey = chapterPoolKey(slot);
     const hardExclude =
       context.hardExcludeByChapterAndKbType.get(hardExcludePoolKey(poolKey, kbType)) ?? new Set<string>();
