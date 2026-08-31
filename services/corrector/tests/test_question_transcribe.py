@@ -6,9 +6,13 @@ import httpx
 
 from app.question_transcribe import (
     QuestionTranscription,
+    TranscribeBranch,
+    TranscribeOption,
+    TranscribeSubPart,
     crop_box_px,
     transcribe_one,
     transcribe_segments,
+    transcription_quality_issues,
 )
 from app.segmenter import Segment
 
@@ -125,6 +129,28 @@ def test_expected_number_injected_into_prompt() -> None:
     assert result.stem == "ok"
     assert captured
     assert "question 17" in captured[0]
+    assert "Transcribe this single exam question" in captured[0]
+
+
+def test_physics_subject_uses_physics_transcribe_prompt() -> None:
+    captured: list[str] = []
+
+    async def fake_structured(prompt, _schema, **_kwargs):
+        captured.append(prompt)
+        return QuestionTranscription(stem="ok", confidence=0.9, printedNumber=4)
+
+    asyncio.run(
+        transcribe_one(
+            [{"mimeType": "image/png", "dataBase64": "abc"}],
+            expected_number=4,
+            structured_fn=fake_structured,
+            subject="physics",
+        )
+    )
+    assert captured
+    assert "CBSE physics exam question" in captured[0]
+    assert "Given / Data / constants" in captured[0]
+    assert "Transcribe this single exam question exactly as printed." not in captured[0]
 
 
 def test_crop_box_pixel_unit_page() -> None:
@@ -180,3 +206,127 @@ def test_transcribe_segments_skips_llm_on_empty_images() -> None:
     assert not calls
     assert results[0].stem == ""
     assert any("no crop image" in issue for issue in results[0].validationIssues)
+
+
+def test_quality_issues_flags_garbage_shapes() -> None:
+    empty_branches = QuestionTranscription(
+        stem="",
+        confidence=0.2,
+        orBranches=[
+            TranscribeBranch(label="First alternative", text=""),
+            TranscribeBranch(label="Second alternative", text=""),
+        ],
+    )
+    issues = transcription_quality_issues(empty_branches)
+    assert any("all orBranches texts empty" in item for item in issues)
+
+    json_parts = QuestionTranscription(
+        stem="ok",
+        confidence=0.2,
+        orBranches=[
+            TranscribeBranch(
+                label="A",
+                text="",
+                subParts=['{"label":"(a)","text":"A potential difference"}'],
+            ),
+            TranscribeBranch(label="B", text="other"),
+        ],
+    )
+    issues = transcription_quality_issues(json_parts)
+    assert any("JSON/garbage" in item for item in issues)
+
+    compound = QuestionTranscription(
+        stem="passage",
+        confidence=0.6,
+        options=[
+            TranscribeOption(key="iA", text="go straight"),
+            TranscribeOption(key="iB", text="circular"),
+        ],
+    )
+    issues = transcription_quality_issues(compound)
+    assert any("non-A-D option keys" in item for item in issues)
+
+    invalid_json = QuestionTranscription(
+        stem="",
+        confidence=0.1,
+        orBranches=[TranscribeBranch(label="", text="", subParts=[":{"])],
+        validationIssues=["Invalid JSON structure"],
+    )
+    issues = transcription_quality_issues(invalid_json)
+    assert any("model reported invalid JSON" in item for item in issues)
+
+    mixed = QuestionTranscription(
+        stem="When radiation is incident on a metal surface.",
+        confidence=0.7,
+        questionType="mcq",
+        orBranches=[
+            TranscribeBranch(label="a", text="(a) A photon of 3.8 eV"),
+            TranscribeBranch(label="b", text="(b) The work function is 2.21 eV"),
+        ],
+        subParts=[
+            TranscribeSubPart(label="(ii)", text="Saturation current depends on :"),
+            TranscribeSubPart(label="(iii)", text="The stopping potential is 0.40 V."),
+        ],
+    )
+    issues = transcription_quality_issues(mixed)
+    assert any("orBranches combined with subParts" in item for item in issues)
+
+
+def test_transcribe_one_retries_low_quality_then_returns_good() -> None:
+    calls = {"n": 0}
+
+    async def fake_structured(_prompt, _schema, **_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return QuestionTranscription(
+                stem="",
+                confidence=0.2,
+                questionType="long_answer",
+                orBranches=[
+                    TranscribeBranch(label="", text="", subParts=[":{"]),
+                    TranscribeBranch(label="", text="", subParts=[]),
+                ],
+                validationIssues=["Invalid JSON structure"],
+            )
+        return QuestionTranscription(
+            stem="A series LCR circuit",
+            confidence=0.9,
+            printedNumber=32,
+        )
+
+    result = asyncio.run(
+        transcribe_one(
+            [{"mimeType": "image/png", "dataBase64": "abc"}],
+            expected_number=32,
+            structured_fn=fake_structured,
+        )
+    )
+    assert result.stem == "A series LCR circuit"
+    assert calls["n"] == 2
+
+
+def test_transcribe_one_returns_flagged_last_result_when_all_low_quality() -> None:
+    calls = {"n": 0}
+
+    async def fake_structured(_prompt, _schema, **_kwargs):
+        calls["n"] += 1
+        return QuestionTranscription(
+            stem="",
+            confidence=0.1,
+            questionType="long_answer",
+            orBranches=[
+                TranscribeBranch(label="", text="", subParts=[":{"]),
+                TranscribeBranch(label="", text=""),
+            ],
+            validationIssues=["Invalid JSON structure"],
+        )
+
+    result = asyncio.run(
+        transcribe_one(
+            [{"mimeType": "image/png", "dataBase64": "abc"}],
+            expected_number=32,
+            structured_fn=fake_structured,
+        )
+    )
+    assert calls["n"] == 3
+    assert any("Transcription quality" in issue for issue in result.validationIssues)

@@ -407,6 +407,67 @@ describe('TeacherClassroomService', () => {
     }));
   });
 
+  it('strips NUL bytes from extracted prompts before saving a worksheet draft', async () => {
+    worksheetExtract.extractQuestionsFromUploads.mockResolvedValueOnce({
+      questions: [
+        {
+          id: 'q1',
+          body: 'A charge of 2\u0000 C is placed in a field.',
+          questionType: 'short_answer',
+          originalQuestionNumber: '1',
+          questionNumber: '1',
+        },
+      ],
+      setup: { questions: [], questionPaperOcr: { text: 'OCR\u0000text' } },
+    });
+    const save = jest.fn().mockResolvedValue({
+      key: 'teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+      sizeBytes: 512,
+      url: '/uploads/teacher-classroom/class-1/worksheets/teacher-1/upload.pdf',
+    });
+    const createWorksheet = jest.fn().mockResolvedValue({ id: 'worksheet-1' });
+    const prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'teacher-1', role: 'TEACHER', tenantId: 'tenant-1', name: 'Teacher' }),
+      },
+      teacherClass: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'class-1', teacherId: 'teacher-1', tenantId: 'tenant-1', subject: 'physics', gradeLevel: 'CLASS_12', name: 'Class 12 A' }),
+      },
+      worksheetDraft: {
+        create: createWorksheet,
+      },
+    };
+    const service = new TeacherClassroomService(
+      prisma as any,
+      kbRepo,
+      kbQuickCanonical,
+      quickPlanner,
+      worksheetPdf,
+      worksheetExtract,
+      worksheetAiEdit,
+      undefined,
+      { save } as any,
+    );
+
+    await service.uploadWorksheet(
+      'teacher-1',
+      'class-1',
+      { title: 'Paper\u0000 1', sourceKind: 'TEACHER_UPLOAD' } as any,
+      [
+        {
+          buffer: Buffer.from('pdf'),
+          originalname: 'paper.pdf',
+          mimetype: 'application/pdf',
+        } as Express.Multer.File,
+      ],
+    );
+
+    const createArg = createWorksheet.mock.calls[0][0];
+    expect(JSON.stringify(createArg)).not.toContain('\u0000');
+    expect(createArg.data.title).toBe('Paper 1');
+    expect(createArg.data.questions.create[0].prompt).toBe('A charge of 2 C is placed in a field.');
+  });
+
   it('does not create a placeholder draft when extract-stream errors', async () => {
     worksheetExtract.assertCorrectorHealthy.mockResolvedValue(undefined);
     worksheetExtract.streamExtractFromCorrectorFiles.mockImplementation(async function* () {

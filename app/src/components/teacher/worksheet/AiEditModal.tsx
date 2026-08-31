@@ -20,6 +20,12 @@ export function formatAiEditError(error: unknown) {
   if (/LLM_PROVIDER_NOT_CONFIGURED|AZURE_OPENAI_NOT_CONFIGURED|Set AZURE_OPENAI_API_KEY/i.test(message)) {
     return cleaned || 'AI edit needs Azure OpenAI configured in .env. Restart the backend after adding keys.';
   }
+  if (/fetch failed/i.test(message)) {
+    return 'Could not reach Azure OpenAI. Try again.';
+  }
+  if (/empty (response|content|body)/i.test(message)) {
+    return 'The model returned no text. Try again.';
+  }
   return cleaned.replace(/^AI edit failed:\s*/i, '') || 'AI edit failed';
 }
 

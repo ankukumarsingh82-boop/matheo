@@ -117,6 +117,43 @@ describe('normalizeQuestionOptionsForStorage', () => {
     expect(result.options?.choices?.[0]).toEqual({ key: 'A', text: '-x < -7' });
     expect(result.prompt).toBe('If $x < 7$, then');
   });
+
+  it('persists teacher/AI assertion-reason options instead of the canned rubric', () => {
+    const prompt =
+      'Assertion (A) : The impurities in p-type Si are not pentavalent atoms. Reason (R) : The hole density in valence band in p-type semiconductor is almost equal to the acceptor density.';
+    const custom = [
+      { key: 'A', text: 'Custom A wording' },
+      { key: 'B', text: 'Custom B wording' },
+      { key: 'C', text: 'Custom C wording' },
+      { key: 'D', text: 'Custom D wording' },
+    ];
+    const result = normalizeQuestionOptionsForStorage(custom, prompt, 'mcq', 'MCQ');
+    expect(result.prompt).toContain('valence band');
+    expect(result.options?.choices).toEqual(custom);
+  });
+
+  it('keeps Correct Print MCQ options when the stem still has qquad labels', () => {
+    const prompt =
+      'If $x < 7$, then a) old-a \\qquad b) old-b \\qquad c) old-c \\qquad d) old-d';
+    const repaired = [
+      { key: 'A', text: '-x < -7' },
+      { key: 'B', text: '-x \\le -7' },
+      { key: 'C', text: '-x > -7' },
+      { key: 'D', text: '-x \\ge -7' },
+    ];
+    const result = normalizeQuestionOptionsForStorage(repaired, prompt, 'mcq', 'MCQ');
+    expect(result.options?.choices).toEqual(repaired);
+    expect(result.prompt).toContain('If $x < 7$, then');
+    expect(result.prompt).not.toContain('old-a');
+  });
+
+  it('does not promote a long-answer with (a)/(b) parts to MCQ', () => {
+    const prompt = `(a) Derive the expression for the magnetic field near the centre of a long solenoid carrying current I.
+(b) A charged particle moving with velocity v enters a region of uniform magnetic field B. Would the particle gain any energy? Explain.`;
+    const result = normalizeQuestionOptionsForStorage(null, prompt, 'long_answer', 'LONG_ANSWER');
+    expect(result.options).toBeNull();
+    expect(result.prompt).toBe(prompt);
+  });
 });
 
 describe('mapStudentAssignmentQuestions', () => {

@@ -7,7 +7,7 @@ import '../../styles/teacher-dashboard.css';
 
 export default function TeacherShell({
   children,
-  title = 'Mathematics',
+  title = 'Classes',
   backTo,
   backLabel = 'All classes',
   showSettings = true,

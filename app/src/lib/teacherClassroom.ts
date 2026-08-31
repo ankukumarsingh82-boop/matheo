@@ -1,4 +1,5 @@
 import type { TeacherClassRow } from './queries';
+import { subjectLabel } from './subject';
 
 const gradeLabels: Record<string, string> = {
   CLASS_6: 'Class 6',
@@ -8,11 +9,6 @@ const gradeLabels: Record<string, string> = {
   CLASS_10: 'Class 10',
   CLASS_11: 'Class 11',
   CLASS_12: 'Class 12',
-};
-
-const subjectLabels: Record<string, string> = {
-  math: 'Mathematics',
-  mathematics: 'Mathematics',
 };
 
 type ClassIdentityInput = Pick<
@@ -26,8 +22,7 @@ export function formatGradeLabel(value: string | null | undefined) {
 }
 
 export function formatSubjectLabel(value: string | null | undefined) {
-  if (!value) return 'Mathematics';
-  return subjectLabels[value.toLowerCase()] ?? value;
+  return subjectLabel(value);
 }
 
 export function formatClassTeacherName(teacher: { name?: string | null } | null | undefined) {

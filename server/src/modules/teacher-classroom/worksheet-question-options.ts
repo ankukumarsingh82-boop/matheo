@@ -8,6 +8,7 @@ import {
   parseMcqBody,
   sanitizeMcqFragment,
   sanitizeMcqStem,
+  storedMcqOptionsAreUsable,
   stripMcqOptionsFromPrompt as stripMcqOptionsFromPromptShared,
 } from './mcq-body-parser';
 import { gateQuestionLatex } from './latex-render-gate';
@@ -226,6 +227,11 @@ export function parseWorksheetQuestionOptions(
   return undefined;
 }
 
+function isLongFormQuestionType(questionType?: string | null, kind?: string | null): boolean {
+  const raw = String(questionType ?? kind ?? '').toLowerCase();
+  return raw === 'long_answer' || raw === 'long' || raw === 'case_study';
+}
+
 export function normalizeQuestionOptionsForStorage(
   options: unknown,
   prompt: string,
@@ -236,10 +242,35 @@ export function normalizeQuestionOptionsForStorage(
     return { prompt, options: null };
   }
 
+  const incoming = parseOptionsValue(options);
+  const incomingUsable = storedMcqOptionsAreUsable(incoming);
+
+  const persistChoices = (
+    body: string,
+    choices: WorksheetQuestionOption[],
+  ): { prompt: string; options: { choices: WorksheetQuestionOption[] } | null } => {
+    const sanitized = choices.map((option) => ({
+      key: option.key,
+      text: sanitizeMcqFragment(option.text),
+    }));
+    const gated = gateQuestionLatex(
+      sanitizeMcqStem(stripMcqOptionsFromPrompt(body, sanitized)),
+      sanitized,
+    );
+    return {
+      prompt: gated.body,
+      options: { choices: gated.options?.length ? gated.options : sanitized },
+    };
+  };
+
   const assertionReason = applyAssertionReasonOptions(prompt);
   if (assertionReason) {
+    const stem = assertionReason.stem.trim() || prompt;
+    if (incomingUsable && incoming?.length) {
+      return persistChoices(stem, incoming);
+    }
     return {
-      prompt: assertionReason.stem,
+      prompt: stem,
       options: {
         choices: assertionReason.options.map((option) => ({
           key: option.key,
@@ -247,6 +278,14 @@ export function normalizeQuestionOptionsForStorage(
         })),
       },
     };
+  }
+
+  if (incomingUsable && incoming?.length) {
+    return persistChoices(prompt, incoming);
+  }
+
+  if (isLongFormQuestionType(questionType, kind)) {
+    return { prompt, options: null };
   }
 
   const parsedFromBody = parseMcqBody(prompt);
@@ -278,22 +317,7 @@ export function normalizeQuestionOptionsForStorage(
     return { prompt, options: null };
   }
 
-  const choices = parsed.map((option) => ({
-    key: option.key,
-    text: sanitizeMcqFragment(option.text),
-  }));
-
-  // Gate the save/edit path too, so hand-edited or re-imported LaTeX cannot
-  // persist in a state the teacher card would render as raw TeX.
-  const gated = gateQuestionLatex(
-    sanitizeMcqStem(stripMcqOptionsFromPrompt(prompt, choices)),
-    choices,
-  );
-
-  return {
-    prompt: gated.body,
-    options: { choices: gated.options?.length ? gated.options : choices },
-  };
+  return persistChoices(prompt, parsed);
 }
 
 function resolveSectionLabels(worksheetMetadata?: unknown) {

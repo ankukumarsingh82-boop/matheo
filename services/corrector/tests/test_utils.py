@@ -156,6 +156,23 @@ def test_copula_mcq_stem_without_options_is_not_a_header():
     assert is_title_or_header_question(sum_pairs) is False
 
 
+def test_physics_exam_title_is_a_header_but_ohms_law_is_not():
+    title = ExtractedQuestion(
+        questionNumber="0",
+        questionLabel="Q0",
+        question="PHYSICS\nTime : 3 Hours\nMaximum Marks : 70",
+        confidence=1,
+    )
+    assert is_title_or_header_question(title) is True
+    ohms = ExtractedQuestion(
+        questionNumber="1",
+        questionLabel="Q1",
+        question="State Ohm’s law. Draw a circuit diagram to verify it.",
+        confidence=1,
+    )
+    assert is_title_or_header_question(ohms) is False
+
+
 def test_validate_question_only_setup_rejects_zero_marks():
     setup = QuestionOnlySetup(
         questions=[

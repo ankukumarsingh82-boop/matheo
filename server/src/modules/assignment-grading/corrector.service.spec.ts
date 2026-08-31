@@ -148,4 +148,59 @@ describe('CorrectorService homework OCR retry', () => {
     const form = fetchMock.mock.calls[0]?.[1]?.body as FormData;
     expect(form.get('stream')).toBe('true');
   });
+
+  it('includes subject and classLevel on the homework OCR setup payload', async () => {
+    const fetchMock = jest.fn().mockResolvedValue(
+      jsonResponse({ text: 'Q1', rawText: 'Q1', latex: '', stems: [] }),
+    );
+    global.fetch = fetchMock as typeof fetch;
+
+    await (
+      service() as unknown as {
+        postHomeworkOcr: (
+          files: Array<{ filename: string; buffer: Buffer; mimeType: string }>,
+          setup: { questions: unknown[]; marks: unknown[]; subject?: string; classLevel?: number },
+        ) => Promise<{ text: string }>;
+      }
+    ).postHomeworkOcr(
+      [{ filename: 'sheet.pdf', buffer: Buffer.from('%PDF-1.4'), mimeType: 'application/pdf' }],
+      { questions: [], marks: [], subject: 'physics', classLevel: 12 },
+    );
+
+    const form = fetchMock.mock.calls[0]?.[1]?.body as FormData;
+    const setup = JSON.parse(String(form.get('setup')));
+    expect(setup.subject).toBe('physics');
+    expect(setup.classLevel).toBe(12);
+  });
+
+  it('includes subject on the homework extract payload', async () => {
+    const fetchMock = jest.fn().mockResolvedValue(
+      jsonResponse({ items: [{ questionNumber: '1' }], slices: {} }),
+    );
+    global.fetch = fetchMock as typeof fetch;
+
+    await (
+      service() as unknown as {
+        postHomeworkExtract: (
+          setup: {
+            questions: Array<{ questionNumber: string; questionLabel: string; question: string }>;
+            marks: Array<{ questionNumber: string; maxMarks: number }>;
+            subject?: string;
+          },
+          ocrText: string,
+        ) => Promise<unknown>;
+      }
+    ).postHomeworkExtract(
+      {
+        questions: [{ questionNumber: '1', questionLabel: 'Q1', question: 'Find g' }],
+        marks: [{ questionNumber: '1', maxMarks: 2 }],
+        subject: 'science',
+      },
+      'student work',
+    );
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.setup.subject).toBe('science');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/corrector/homework/extract');
+  });
 });

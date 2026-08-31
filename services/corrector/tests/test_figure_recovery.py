@@ -39,6 +39,20 @@ def test_number_line_figure_not_logo():
     assert is_header_logo_figure(fig, page_width=10.0, page_height=14.0) is False
 
 
+def test_midpage_circuit_crop_is_not_logo():
+    circuit = LayoutFigure(
+        id="3",
+        page=1,
+        polygon=[1.0, 3.0, 8.0, 3.0, 8.0, 5.5, 1.0, 5.5],
+        confidence=0.8,
+        image_bytes=b"png",
+        caption="circuit with ammeter and key",
+        fig_label="Fig. 12.4",
+    )
+    assert is_header_logo_figure(circuit, page_width=10.0, page_height=14.0) is False
+    assert question_needs_figure("Draw the circuit diagram of a series combination")
+
+
 def test_question_needs_figure():
     assert question_needs_figure("The inequality representing the following graph is")
     assert question_needs_figure("as shown in Fig. 6.3")

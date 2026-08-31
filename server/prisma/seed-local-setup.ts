@@ -12,6 +12,8 @@ const LOCAL_PASSWORD = 'password1234';
 const TEACHER_ID = 'local-teacher-priya-verma';
 const CLASS_ID = 'local-class-12a';
 const JOIN_CODE = 'VED-12A1';
+const PHYSICS_CLASS_ID = 'local-class-12a-physics';
+const PHYSICS_JOIN_CODE = 'PHY-12A1';
 
 const teacherSeed = {
   id: TEACHER_ID,
@@ -164,6 +166,60 @@ async function main() {
     await enroll(classRoom.id, student.id);
   }
 
+  const existingPhysics = await prisma.teacherClass.findFirst({
+    where: {
+      teacherId: teacherSeed.id,
+      subject: 'physics',
+      gradeLevel: GradeLevel.CLASS_12,
+      archivedAt: null,
+    },
+  });
+  const physicsClass = existingPhysics
+    ? await prisma.teacherClass.update({
+        where: { id: existingPhysics.id },
+        data: {
+          teacherId: teacherSeed.id,
+          name: 'Class 12A',
+          subject: 'physics',
+          gradeLevel: GradeLevel.CLASS_12,
+          section: 'A',
+          currentChapter: 'Electrostatics',
+          currentTopic: 'Electric Charges and Fields',
+          joinCodeEnabled: true,
+          joinCodeExpiresAt: null,
+        },
+      })
+    : await prisma.teacherClass.upsert({
+        where: { id: PHYSICS_CLASS_ID },
+        update: {
+          teacherId: teacherSeed.id,
+          name: 'Class 12A',
+          subject: 'physics',
+          gradeLevel: GradeLevel.CLASS_12,
+          section: 'A',
+          currentChapter: 'Electrostatics',
+          currentTopic: 'Electric Charges and Fields',
+          syllabusProgress: 8,
+          joinCode: PHYSICS_JOIN_CODE,
+          joinCodeEnabled: true,
+          joinCodeExpiresAt: null,
+        },
+        create: {
+          id: PHYSICS_CLASS_ID,
+          teacherId: teacherSeed.id,
+          name: 'Class 12A',
+          subject: 'physics',
+          gradeLevel: GradeLevel.CLASS_12,
+          section: 'A',
+          currentChapter: 'Electrostatics',
+          currentTopic: 'Electric Charges and Fields',
+          syllabusProgress: 8,
+          joinCode: PHYSICS_JOIN_CODE,
+          joinCodeEnabled: true,
+        },
+      });
+  await enroll(physicsClass.id, studentSeeds[0].id);
+
   const class6 = await prisma.teacherClass.findFirst({
     where: { joinCode: 'MAT-FX9R' },
     select: { id: true, name: true, joinCode: true },
@@ -233,8 +289,9 @@ async function main() {
   if (walkthroughStudent) {
     console.log(`Walkthrough student enrolled: ${walkthroughStudent.email}`);
   }
-  console.log(`Class:    Class 12A (${CLASS_ID})`);
-  console.log(`Join code: ${JOIN_CODE}`);
+  console.log(`Class:    Class 12A Maths (${CLASS_ID}) join ${JOIN_CODE}`);
+  console.log(`Physics:  Class 12A Physics (${physicsClass.id}) join ${physicsClass.joinCode}`);
+  console.log(`Linked:   ${studentSeeds[0].email} enrolled in Physics Class 12A`);
   if (class6) {
     console.log(`Also enrolled student5/student6 in ${class6.name} (join ${class6.joinCode})`);
   }

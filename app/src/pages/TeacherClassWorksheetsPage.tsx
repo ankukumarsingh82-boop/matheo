@@ -38,7 +38,10 @@ export default function TeacherClassWorksheetsPage() {
         <div className="teacher-page-head">
           <div>
             <h1>Make and publish worksheet</h1>
-            <p className="teacher-muted">Create, edit, and publish worksheets for {identity?.className ?? 'this class'}.</p>
+            <p className="teacher-muted">
+              Create, edit, and publish worksheets for {identity?.className ?? 'this class'}
+              {identity?.subjectLabel ? ` · ${identity.subjectLabel}` : ''}.
+            </p>
           </div>
           <Link className="teacher-button secondary" to={`/app/teacher/classes/${classId}`}>
             Back to class hub

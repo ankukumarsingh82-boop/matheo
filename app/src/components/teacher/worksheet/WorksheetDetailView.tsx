@@ -347,6 +347,7 @@ export default function WorksheetDetailView({
     questionIndex: number,
     suggested: import('../../../lib/worksheet/worksheet-document').WorksheetQuestionSnapshot,
   ) => {
+    dirtyRef.current = true;
     const nextDraft = (() => {
       const sections = draft.sections.map((section, index) => {
         if (index !== sectionIndex) return section;
@@ -364,7 +365,7 @@ export default function WorksheetDetailView({
     try {
       await persistDraft(nextDraft);
     } catch {
-      // Error already surfaced.
+      // Keep nextDraft on screen; error already surfaced.
     }
   };
 

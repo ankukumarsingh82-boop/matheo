@@ -10,47 +10,23 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.llm import diagram_describe_deployment, get_ocr_config, settings, structured
+from app.prompt_pack import prompts_for
 from app.utils import format_prompt_template
 
 logger = logging.getLogger(__name__)
 
-DESCRIBE_PROMPT = """Describe this maths question-paper figure for an AI grader.
-Be factual and compact. Include shape type, labels, marked lengths/angles, axes, shaded regions, and Fig. number if visible.
-Do NOT invent measurements that are not visible.
-Return JSON: {"diagramText": "...", "confidence": 0.0}
-diagramText should be plain text (no [DIAGRAM] wrappers).
-confidence is 0..1."""
 
-# When the question is known, the caption must answer it: a generic caption that
-# omits (or miscounts) the feature the question hinges on makes the figure useless.
-QUESTION_GROUNDED_DESCRIBE_PROMPT = """Describe this maths question-paper figure for an AI grader who cannot see the image.
-
-Read the question first. It tells you exactly which features of the figure matter.
-
-Question this figure belongs to:
-{question_text}
-
-How to describe (Follow these principles strictly):
-- As you are GIVEN the question text, try to understand what the diagram is trying to express and make sure to include that — don't be a nitpick; try to understand what the diagram is trying to express.
-- Systematic Visual Scan: Do not assume repeating patterns. Scan the image systematically (e.g., shape-by-shape or left-to-right). Treat every single region, overlap, or component as unique. Identify every distinct geometric shape, graph element, or structure.
-- Localized Detailing: Look closely at every shape and intersection. Explicitly state the presence of any localized annotations: letter labels, points, line segments (chords, tangents), shaded/dotted areas, tick marks, or angle arcs. State exactly where they are located.
-- Strict Anti-Hallucination: Act as a literal visual translator. You MUST NOT invent, assume, or infer any numbers, measurements, or labels that are not explicitly printed on the image. Do not use outside knowledge of typical math problems to fill in blanks.
-- Mathematical Interpretation: Use correct mathematical terminology (e.g., chord, vertex, parallel arrows, coordinate axes) to describe the visual ink.
-- Factual and Compact Synthesis: Combine your observations into a clear, concise description. Focus only on what IS visibly present. Do not waste words listing absent features. Ensure the description includes the specific structural details needed to get close to the answer.
-- Do not solve the question and do not state the answer.
-
-Return JSON: {{"diagramText": "...", "confidence": 0.0}}
-diagramText should be a plain text paragraph synthesizing the steps above (no [DIAGRAM] wrappers).
-confidence is 0..1 — lower it when the image is blurry, or you are unsure of a label or count."""
-
-
-def build_describe_prompt(question_text: str | None) -> str:
+def build_describe_prompt(
+    question_text: str | None,
+    subject: str | None = None,
+) -> str:
     """Question-grounded prompt when the stem is known, generic caption otherwise."""
+    pack = prompts_for(subject)
     stem = (question_text or "").strip()
     if not stem:
-        return format_prompt_template(DESCRIBE_PROMPT)
+        return format_prompt_template(pack.describe)
     return format_prompt_template(
-        QUESTION_GROUNDED_DESCRIBE_PROMPT,
+        pack.describe_grounded,
         question_text=stem,
     )
 
@@ -72,6 +48,7 @@ class DiagramDescribeRequestImage(BaseModel):
 class DiagramDescribeRequest(BaseModel):
     images: list[DiagramDescribeRequestImage] = Field(default_factory=list)
     maxRetries: int = 2
+    subject: Optional[str] = None
 
 
 class DiagramDescribeItemResult(BaseModel):
@@ -187,8 +164,9 @@ async def describe_diagram_image(
     max_retries: int = 2,
     label: Optional[str] = None,
     question_text: Optional[str] = None,
+    subject: Optional[str] = None,
 ) -> DiagramDescribeItemResult:
-    prompt = build_describe_prompt(question_text)
+    prompt = build_describe_prompt(question_text, subject=subject)
     image = {"mimeType": mime_type, "dataBase64": data_base64}
     deployment, api_version = diagram_describe_deployment()
 
@@ -296,6 +274,7 @@ async def describe_diagrams(request: DiagramDescribeRequest) -> DiagramDescribeR
                 max_retries=request.maxRetries,
                 label=image.label,
                 question_text=image.questionText,
+                subject=request.subject,
             )
         )
     combined = "\n\n".join(

@@ -77,10 +77,11 @@ def is_grounded(
 async def _default_retry(
     cleaned_ocr: str,
     missing: list[ExtractedQuestion],
+    subject: str | None = None,
 ) -> list[ExtractedStudentAnswer]:
     from app.answer_extractor import extract_answers
 
-    result = await extract_answers(cleaned_ocr, missing)
+    result = await extract_answers(cleaned_ocr, missing, subject=subject)
     return result.items
 
 
@@ -89,6 +90,7 @@ async def ensure_coverage(
     cleaned_ocr: str,
     questions: list[ExtractedQuestion],
     retry_fn: RetryFn | None = None,
+    subject: str | None = None,
 ) -> tuple[list[ExtractedStudentAnswer], bool]:
     """Guarantee one extraction item per published question.
 
@@ -109,7 +111,10 @@ async def ensure_coverage(
         missing_numbers = [question.questionNumber for question in missing]
         logger.info("extract coverage retry for questions: %s", missing_numbers)
         try:
-            retry_items = await (retry_fn or _default_retry)(cleaned_ocr, missing)
+            if retry_fn is not None:
+                retry_items = await retry_fn(cleaned_ocr, missing)
+            else:
+                retry_items = await _default_retry(cleaned_ocr, missing, subject=subject)
         except Exception:
             logger.exception("coverage retry failed; falling back to no-attempt items")
             retry_items = []

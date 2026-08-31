@@ -42,6 +42,7 @@ import SectionsStep from './worksheet/SectionsStep';
 import TopicsStep, { type QuickTopicsState } from './worksheet/TopicsStep';
 import WorksheetWizardShell from './worksheet/WorksheetWizardShell';
 import CustomSelectFlow from './worksheet/CustomSelectFlow';
+import { canonicalSubject, kbSubject } from '../../lib/subject';
 
 const GENERATED_ASSESSMENT_KEY = 'vedora.teacher.generated-assessment';
 const QUICK_WIZARD_KEY = 'vedora.teacher.quick-wizard';
@@ -288,12 +289,6 @@ function ConfigSelect({
   );
 }
 
-function kbSubjectFromClass(subject?: string | null) {
-  const lower = (subject ?? '').toLowerCase();
-  if (lower.includes('science')) return 'Science';
-  return 'Mathematics';
-}
-
 export default function ClassWorksheetPanel({
   classId,
   gradeLevel,
@@ -305,6 +300,9 @@ export default function ClassWorksheetPanel({
 }) {
   const qc = useQueryClient();
   const defaultClassLevel = gradeLevelToNumber(gradeLevel);
+  const lockedClassLevel = String(defaultClassLevel);
+  const lockedKbSubject = kbSubject(subject);
+  const isMathClass = canonicalSubject(subject) === 'math';
   const storageKey = useMemo(() => `${GENERATED_ASSESSMENT_KEY}.${classId}`, [classId]);
   const quickWizardKey = useMemo(() => `${QUICK_WIZARD_KEY}.${classId}`, [classId]);
   const [view, setView] = useState<TeacherWorksheetView>('launchpad');
@@ -335,12 +333,14 @@ export default function ClassWorksheetPanel({
   const [quickTopics, setQuickTopics] = useState<QuickTopicsState>(() => {
     const base = initialQuick?.topics;
     const legacySelections = (base as QuickTopicsState | undefined)?.chapterSelections;
+    const storedMatches =
+      base?.classLevel === lockedClassLevel && base?.subject === lockedKbSubject;
     return {
-      classLevel: base?.classLevel ?? String(defaultClassLevel),
-      subject: base?.subject ?? kbSubjectFromClass(subject),
+      classLevel: lockedClassLevel,
+      subject: lockedKbSubject,
       difficulty: base?.difficulty ?? initialQuick?.difficulty ?? 'medium',
-      chapterSelections: legacySelections ?? [],
-      bookTitle: base?.bookTitle ?? '',
+      chapterSelections: storedMatches ? legacySelections ?? [] : [],
+      bookTitle: storedMatches ? base?.bookTitle ?? '' : '',
       dumpAllNewIngest: Boolean(base?.dumpAllNewIngest) && isLocalQuestionDumpEnabled(),
     };
   });
@@ -351,6 +351,21 @@ export default function ClassWorksheetPanel({
   const [quickGenerateError, setQuickGenerateError] = useState<string | null>(null);
 
   useEffect(() => {
+    setQuickTopics((current) => {
+      if (current.classLevel === lockedClassLevel && current.subject === lockedKbSubject) {
+        return current;
+      }
+      return {
+        ...current,
+        classLevel: lockedClassLevel,
+        subject: lockedKbSubject,
+        chapterSelections: [],
+        bookTitle: '',
+      };
+    });
+  }, [lockedClassLevel, lockedKbSubject]);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     sessionStorage.setItem(quickWizardKey, JSON.stringify({
       topics: quickTopics,
@@ -358,7 +373,11 @@ export default function ClassWorksheetPanel({
     }));
   }, [quickSections, quickTopics, quickWizardKey]);
 
-  const chapters = useQuery({ queryKey: ['math-helper-chapters'], queryFn: fetchMathHelperChapters });
+  const chapters = useQuery({
+    queryKey: ['math-helper-chapters'],
+    queryFn: fetchMathHelperChapters,
+    enabled: isMathClass,
+  });
   const customPaper = useQuery({ queryKey: ['custom-question-paper'], queryFn: fetchCustomQuestionPaper });
   const worksheets = useQuery({
     queryKey: ['class-worksheets', classId],
@@ -405,6 +424,7 @@ export default function ClassWorksheetPanel({
       title: payload?.title ?? (title || undefined),
       sourceKind: payload?.sourceKind ?? sourceKind,
       gradeLevel: payload?.gradeLevel ?? gradeLevel ?? undefined,
+      subject: canonicalSubject(subject),
       bookLabel: payload?.bookLabel ?? (bookLabel || undefined),
       chapterLabel: payload?.chapterLabel ?? (chapterLabel || undefined),
       exerciseLabel: payload?.exerciseLabel ?? (exerciseLabel || undefined),
@@ -468,6 +488,7 @@ export default function ClassWorksheetPanel({
       if (nextTitle.trim()) formData.set('title', nextTitle.trim());
       formData.set('sourceKind', 'TEACHER_UPLOAD');
       if (gradeLevel) formData.set('gradeLevel', gradeLevel);
+      formData.set('subject', canonicalSubject(subject));
       return uploadAndExtractWorksheet(classId, formData, {
         onProgress: (message) => {
           setMessage(message);
@@ -546,6 +567,7 @@ export default function ClassWorksheetPanel({
         title: generatedAssessment.title,
         sourceKind: 'TEACHER_FREEFORM',
         gradeLevel: generatedAssessment.classLevel ? `CLASS_${generatedAssessment.classLevel}` : gradeLevel ?? undefined,
+        subject: canonicalSubject(subject),
         bookLabel: 'Chapter-wise test',
         chapterLabel: generatedAssessment.chapterCode ?? (chapterCode || undefined),
         instructions: 'Solve all questions carefully and show complete working.',
@@ -598,6 +620,7 @@ export default function ClassWorksheetPanel({
         title: customPaper.data?.title ?? 'Custom Question Paper',
         sourceKind: 'TEACHER_FREEFORM',
         gradeLevel: gradeLevel ?? undefined,
+        subject: canonicalSubject(subject),
         bookLabel: 'Custom paper',
         instructions: 'Solve all questions carefully and show complete working.',
         questions: questions ?? customPaperQuestions.map((item, index) => assessmentQuestionToWorksheetQuestion(item.question, index)),
@@ -971,6 +994,7 @@ export default function ClassWorksheetPanel({
           </div>
 
           <div className="teacher-worksheet-tool-grid">
+            {isMathClass ? (
             <section className="teacher-subpanel teacher-stack">
               <div>
                 <div className="teacher-eyebrow">Student logic</div>
@@ -1014,6 +1038,7 @@ export default function ClassWorksheetPanel({
                 ) : null}
               </div>
             </section>
+            ) : null}
 
             <section className="teacher-subpanel teacher-stack">
               <div>
@@ -1041,7 +1066,7 @@ export default function ClassWorksheetPanel({
               </form>
             </section>
           </div>
-          {chapters.isError ? <div className="stitch-inline-note stitch-inline-note--warning">Could not load chapters.</div> : null}
+          {isMathClass && chapters.isError ? <div className="stitch-inline-note stitch-inline-note--warning">Could not load chapters.</div> : null}
           {message ? <div className="stitch-inline-note stitch-inline-note--warning">{message}</div> : null}
         </WorksheetSubviewShell>
         ) : null}
@@ -1252,7 +1277,7 @@ export default function ClassWorksheetPanel({
             setMessage('Worksheet created from your selected questions.');
             await invalidateWorksheets();
           }}
-          subject={kbSubjectFromClass(subject)}
+          subject={lockedKbSubject}
         />
       ) : null}
 

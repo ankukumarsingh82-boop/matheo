@@ -21,6 +21,18 @@ def test_prompt_without_question_stays_generic():
     assert "Question this figure belongs to" not in prompt
 
 
+def test_physics_describe_prompt_uses_physics_wording():
+    prompt = build_describe_prompt(None, subject="physics")
+    assert "Describe this physics question-paper figure" in prompt
+    assert "circuit" in prompt.lower()
+    assert "Describe this maths question-paper figure" not in prompt
+
+    grounded = build_describe_prompt("Draw the circuit for Ohm's law.", subject="science")
+    assert "Draw the circuit for Ohm's law." in grounded
+    assert "ray diagrams" in grounded
+    assert "maths question-paper figure" not in grounded
+
+
 def test_prompt_includes_question_and_grounding_principles():
     prompt = build_describe_prompt(OLYMPIC_QUESTION)
     assert "Total area of all the dotted regions" in prompt

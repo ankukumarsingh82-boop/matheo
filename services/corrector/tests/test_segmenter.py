@@ -482,3 +482,97 @@ def test_gap_not_needed_when_loose_or_header_detected() -> None:
     assert [segment.number for segment in segments] == [23, 24, 25]
     q24 = next(segment for segment in segments if segment.number == 24)
     assert q24.flagged is False
+
+
+def test_zero_word_anchors_do_not_evict_real_question() -> None:
+    page1 = _page(
+        [
+            line("27. First", 0.47, 1.0, offset=0),
+            line("28. Charge at (-1 m, 0, 0)", 0.47, 3.0, offset=20),
+        ],
+        page=1,
+        width=8.26,
+        height=11.0,
+    )
+    page1.words = [
+        word("27.", 0.47, 1.0, offset=0),
+        word("28.", 0.47, 3.0, offset=20),
+        word("0", 2.8, 3.5, offset=40),
+        word(")", 3.0, 3.5, offset=42),
+    ]
+    page2 = _page(
+        [line("29. A particle of mass m", 0.47, 2.0, offset=80)],
+        page=2,
+        width=8.26,
+        height=11.0,
+    )
+    page2.words = [
+        word("0", 2.84, 1.0, offset=60),
+        word(")", 3.1, 1.0, offset=62),
+        word("0", 7.2, 1.2, offset=64),
+        word(")", 7.4, 1.2, offset=66),
+        word("29.", 0.47, 2.0, offset=80),
+    ]
+    page3 = _page(
+        [line("30. Photoelectric", 0.47, 1.0, offset=120)],
+        page=3,
+        width=8.26,
+        height=11.0,
+    )
+    page3.words = [word("30.", 0.47, 1.0, offset=120)]
+    layout = layout_from_pages([page1, page2, page3])
+    segments, _ = segment_document(layout)
+    numbers = [segment.number for segment in segments]
+    assert 29 in numbers
+    q29 = next(segment for segment in segments if segment.number == 29)
+    assert q29.flagged is False
+    assert q29.page_start == 2
+
+
+def test_last_segment_extends_to_document_end() -> None:
+    page1 = _page(
+        [
+            line("1. First", 0.85, 1.0, offset=0),
+            line("2. Second", 0.85, 3.0, offset=20),
+            line("3. Starts here", 0.85, 6.0, offset=40),
+        ],
+        page=1,
+        height=10.0,
+    )
+    page2 = _page(
+        [line("continuation of 3 and the OR alternative", 0.85, 1.0, offset=80)],
+        page=2,
+        height=11.5,
+    )
+    layout = layout_from_pages([page1, page2])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [1, 2, 3]
+    last = next(segment for segment in segments if segment.number == 3)
+    assert last.page_end == 2
+    assert last.y_end == 11.5
+    blob = " ".join(str(item.get("content") or "") for item in last.lines)
+    assert "OR alternative" in blob
+
+
+def test_boundary_line_attaches_to_next_segment() -> None:
+    lines = [
+        line("31. Circuit question", 0.85, 0.5, offset=0),
+        line("32. (a) Using a phasor diagram, derive", 0.85, 1.232, offset=40),
+        line("33. A small bulb", 0.85, 4.0, offset=80),
+    ]
+    words = [
+        word("31.", 0.85, 0.5, offset=0),
+        word("32.", 0.85, 1.2418, offset=40),
+        word("33.", 0.85, 4.0, offset=80),
+    ]
+    page = _page(lines)
+    page.words = words
+    layout = layout_from_pages([page])
+    segments, _ = segment_document(layout)
+    assert [segment.number for segment in segments] == [31, 32, 33]
+    q31 = next(segment for segment in segments if segment.number == 31)
+    q32 = next(segment for segment in segments if segment.number == 32)
+    q31_text = " ".join(str(item.get("content") or "") for item in q31.lines)
+    q32_text = " ".join(str(item.get("content") or "") for item in q32.lines)
+    assert "phasor" not in q31_text.lower()
+    assert "phasor" in q32_text.lower()

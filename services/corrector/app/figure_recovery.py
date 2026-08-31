@@ -16,6 +16,11 @@ LOGO_TEXT_RE = re.compile(
     r"\b(institute|academy|school|college|your success|logo)\b",
     re.IGNORECASE,
 )
+PHYSICS_FIGURE_HINT_RE = re.compile(
+    r"\b(circuit|ray diagram|free[- ]body|fbd|lens|mirror|prism|solenoid|"
+    r"field lines?|force arrow|v[–-]t|s[–-]t graph)\b",
+    re.IGNORECASE,
+)
 
 # Header band: DI often tags letterheads/logos here, not question diagrams.
 HEADER_BAND_RATIO = 0.12
@@ -55,21 +60,26 @@ def is_header_logo_figure(
     """True for page letterheads / corner logos that should not bind to questions."""
     if page_height <= 0:
         return False
+    blob = f"{figure.caption or ''} {figure.fig_label or ''}"
+    if PHYSICS_FIGURE_HINT_RE.search(blob):
+        return False
     bbox = polygon_bbox(figure.polygon)
     if not bbox:
         # No geometry — keep unless caption looks like branding.
-        blob = f"{figure.caption or ''} {figure.fig_label or ''}"
         return bool(LOGO_TEXT_RE.search(blob))
 
     _x0, y0, _x1, y1 = bbox
     height = max(0.0, y1 - y0)
+    width = max(0.0, _x1 - _x0)
+    # Wide diagrams sitting below the letterhead (circuits, graphs) are not logos.
+    if width >= page_width * 0.35 and y0 > page_height * 0.08:
+        return bool(LOGO_TEXT_RE.search(blob))
     # Entirely (or mostly) inside the top header band.
     if y1 <= page_height * HEADER_BAND_RATIO:
         return True
     if y0 <= page_height * 0.08 and height <= max(1.3, page_height * 0.1):
         return True
     # Small square-ish mark in the top-left corner (common school logos).
-    width = max(0.0, _x1 - _x0)
     if (
         y0 <= page_height * 0.1
         and _x0 <= page_width * 0.25
@@ -77,7 +87,6 @@ def is_header_logo_figure(
         and height <= page_height * 0.12
     ):
         return True
-    blob = f"{figure.caption or ''} {figure.fig_label or ''}"
     return bool(LOGO_TEXT_RE.search(blob))
 
 
@@ -320,7 +329,8 @@ def question_needs_figure(text: str) -> bool:
         return True
     return bool(
         re.search(
-            r"\b(following graph|number line|shaded part|as shown|diagram|figure)\b",
+            r"\b(following graph|number line|shaded part|as shown|diagram|figure|"
+            r"circuit|ray diagram|free[- ]body|fbd)\b",
             blob,
             re.IGNORECASE,
         )

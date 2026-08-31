@@ -1,16 +1,10 @@
 import type { WorksheetDraft, WorksheetQuestion } from '../queries';
 import { CASE_STUDY_MAX_SUBPARTS, parseCaseStudySubQuestions } from './case-study-parts';
 import { isPersistedQuestionId } from './parse-marks-input';
-import { parseMcqBody, parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
-import {
-  applyAssertionReasonOptions,
-  extractMcqOptionsByLabelBoundaries,
-  mcqBoundaryOptionsAreReliable,
-  mcqOptionsLookTruncated,
-  sanitizeMcqStem,
-  stripMcqOptionsFromPrompt,
-} from './mcq-body-parser';
+import { parseWorksheetQuestionOptions, stripLeadingQuestionNumber } from './parse-question-options';
+import { resolveLoadedMcqContent } from './mcq-stored-trust';
 import { resolveWorksheetDisplayTitle } from './worksheet-title';
+import { subjectLabel } from '../subject';
 import type {
   WorksheetDocument,
   WorksheetQuestionItem,
@@ -119,7 +113,7 @@ function questionToSnapshot(
   const questionType = resolveQuestionType(question, sectionType);
   const meta = (question.metadata ?? {}) as Record<string, unknown>;
   const rawQuestionType = String(meta.questionType ?? sectionType ?? question.kind ?? '');
-  let options = parseOptions(question.options, question.prompt, rawQuestionType, question.kind);
+  let options = parseOptions(question.options, '', rawQuestionType, question.kind);
   let body = question.prompt;
   let resolvedQuestionType = questionType;
   const originalQuestionNumber =
@@ -127,42 +121,14 @@ function questionToSnapshot(
       ? meta.originalQuestionNumber
       : undefined;
 
-  const assertionReason = applyAssertionReasonOptions(body);
-  if (assertionReason) {
-    options = assertionReason.options;
-    body = assertionReason.stem.trim() || body;
-    resolvedQuestionType = 'mcq';
-  } else {
-    const needsMcqReparse = !options?.length || /\\qquad/i.test(body);
-    if (needsMcqReparse) {
-      const parsedMcq = parseMcqBody(body);
-      if (
-        (parsedMcq?.options.length ?? 0) >= 2 &&
-        !mcqOptionsLookTruncated(parsedMcq!.options)
-      ) {
-        options = parsedMcq!.options;
-        body = parsedMcq!.stem.trim() || body;
-        resolvedQuestionType = 'mcq';
-      } else {
-        const fromBody = parseWorksheetQuestionOptions(null, body, 'mcq', question.kind);
-        const boundary = fromBody?.length
-          ? fromBody
-          : extractMcqOptionsByLabelBoundaries(body);
-        if (mcqBoundaryOptionsAreReliable(boundary, body)) {
-          options = boundary;
-          body = stripMcqOptionsFromPrompt(body, boundary);
-          if (/\\qquad/i.test(body)) {
-            const cut = body.search(/\\qquad/i);
-            body = cut >= 0 ? body.slice(0, cut).trim() : body;
-          }
-          body = sanitizeMcqStem(body);
-          resolvedQuestionType = 'mcq';
-        }
-      }
-    } else if (options && options.length >= 2) {
-      resolvedQuestionType = 'mcq';
-    }
-  }
+  const loaded = resolveLoadedMcqContent({
+    body,
+    storedOptions: options,
+    questionType: resolvedQuestionType,
+  });
+  body = loaded.body;
+  options = loaded.options;
+  resolvedQuestionType = loaded.questionType as typeof resolvedQuestionType;
 
   body = stripLeadingQuestionNumber(body, originalQuestionNumber);
 
@@ -398,7 +364,7 @@ export function toWorksheetDocument(draft: WorksheetDraft): WorksheetDocument {
     id: draft.id,
     title: resolveWorksheetDisplayTitle(draft),
     classLevel: formatClassLevel(draft.gradeLevel),
-    subject: draft.subject,
+    subject: subjectLabel(draft.subject),
     instructions: draft.instructions,
     sections,
     createdAt: draft.publishedAt ?? new Date().toISOString(),

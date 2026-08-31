@@ -148,7 +148,7 @@ def test_coerce_keeps_existing_steps():
     assert coerced.solution == "Work it out."
 
 
-def _minimal_setup(*, class_level: int | None = None) -> QuestionOnlySetup:
+def _minimal_setup(*, class_level: int | None = None, subject: str | None = None) -> QuestionOnlySetup:
     return QuestionOnlySetup(
         questions=[
             ExtractedQuestion(
@@ -160,6 +160,7 @@ def _minimal_setup(*, class_level: int | None = None) -> QuestionOnlySetup:
         ],
         marks=[QuestionMarks(questionNumber="1", maxMarks=1)],
         classLevel=class_level,
+        subject=subject,
     )
 
 
@@ -209,6 +210,25 @@ def test_solver_prompt_falls_back_when_class_level_missing():
         asyncio.run(solve_questions(_minimal_setup()))
     prompt = mock_structured.await_args_list[0].args[0]
     assert "Class 9-10 students (age 13-15)" in prompt
+    assert "mathematics teacher" in prompt
+
+
+def test_solver_prompt_uses_physics_pack_for_science_and_physics():
+    with patch(
+        "app.solver.structured",
+        new_callable=AsyncMock,
+        return_value=SolverOutput(
+            solution="V = IR so I = 2 A.",
+            finalAnswer="2 A",
+            keyIdea="Ohm's law",
+        ),
+    ) as mock_structured:
+        asyncio.run(solve_questions(_minimal_setup(class_level=10, subject="science")))
+    prompt = mock_structured.await_args_list[0].args[0]
+    assert "physics teacher" in prompt
+    assert "SI unit" in prompt
+    assert "Class 9–10 Science" in prompt or "Class 9-10 Science" in prompt
+    assert "mathematics teacher" not in prompt
 
 
 def test_solver_requests_both_alternatives_for_internal_choice():

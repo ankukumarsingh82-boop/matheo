@@ -1,6 +1,7 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { AiService } from '../../infrastructure/ai/ai.service';
 import { LlmProvider } from '../../infrastructure/ai/providers/llm.provider';
+import { correctorSubject } from '../../common/subject';
 
 export type WorksheetAiEditQuestion = {
   id: string;
@@ -56,8 +57,9 @@ export class WorksheetAiEditService {
     instruction?: string;
     worksheetTitle?: string;
     userId: string;
+    subject?: string | null;
   }): Promise<WorksheetAiEditResult> {
-    const { current, instruction, worksheetTitle, userId } = opts;
+    const { current, instruction, worksheetTitle, userId, subject } = opts;
 
     if (!this.llm.isReady()) {
       throw new ServiceUnavailableException(this.llm.configurationMessage());
@@ -65,11 +67,16 @@ export class WorksheetAiEditService {
 
     const isCorrectPrint = isCorrectPrintInstruction(instruction);
     const teacherInstruction = resolveAiEditInstruction(instruction);
+    const pack = correctorSubject(subject);
+    const subjectLine =
+      pack === 'physics'
+        ? 'You edit a single NCERT/CBSE physics worksheet question. Keep SI units, vector arrows, and printed data tables. Do not rewrite the question as mathematics.'
+        : 'You edit a single NCERT/CBSE mathematics worksheet question.';
 
     try {
       const response = await this.ai.generateText(
         {
-          system: `You edit a single NCERT/CBSE math or physics worksheet question.
+          system: `${subjectLine}
 Return ONLY valid JSON matching this shape:
 {
   "body": "string with LaTeX inline math using $...$ or \\(...\\)",
@@ -98,7 +105,7 @@ Rules:
             },
           }),
           temperature: 0.4,
-          maxTokens: isCorrectPrint ? 3500 : 1500,
+          maxTokens: isCorrectPrint ? 6000 : 4000,
           jsonObject: true,
         },
         { userId, allowStale: false },

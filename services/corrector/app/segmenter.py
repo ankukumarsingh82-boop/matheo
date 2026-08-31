@@ -138,7 +138,10 @@ def _iter_page_lines(layout: LayoutDocumentResult) -> list[_PageLine]:
 def _anchor_number(text: str) -> int | None:
     match = ANCHOR_RE.match(text or "")
     if match:
-        return int(match.group(1))
+        number = int(match.group(1))
+        if number < 1:
+            return None
+        return number
     return None
 
 
@@ -170,7 +173,7 @@ def _harvest_word_anchors(layout: LayoutDocumentResult) -> list[_Anchor]:
                         continue
                     number = int(content)
                     kind = "or_loose"
-            if number is None:
+            if number is None or number < 1:
                 continue
             poly = list(word.get("polygon") or [])
             xs = poly[0::2]
@@ -353,8 +356,13 @@ def segment_document(
             y_end = next_real.y
             content_end = next_real.content_offset
         else:
-            page_end = anchor.page
-            y_end = anchor.page_height
+            last_page = (layout.pages or [])[-1] if layout.pages else None
+            page_end = max(anchor.page, last_page.page if last_page else anchor.page)
+            y_end = (
+                float(last_page.height or anchor.page_height)
+                if last_page and page_end != anchor.page
+                else anchor.page_height
+            )
             content_end = anchor.content_offset + 10_000
         same_page = page_end == anchor.page
         extent_end = max(y_end, y_start + SLIVER_SPAN_IN) if same_page else y_end
@@ -383,17 +391,17 @@ def segment_document(
                 continue
             if page_line.page == segment.page_start and y < segment.y_start - 0.02:
                 continue
-            if page_line.page == segment.page_end and y >= segment.y_end - 0.001:
+            if page_line.page == segment.page_end and y >= segment.y_end - 0.02:
                 continue
             if segment.page_start == segment.page_end:
-                if segment.y_start - 0.02 <= y < segment.y_end:
+                if segment.y_start - 0.02 <= y < segment.y_end - 0.02:
                     segment.lines.append(page_line.line)
                     break
             else:
                 if page_line.page == segment.page_start and y >= segment.y_start - 0.02:
                     segment.lines.append(page_line.line)
                     break
-                if page_line.page == segment.page_end and y < segment.y_end:
+                if page_line.page == segment.page_end and y < segment.y_end - 0.02:
                     segment.lines.append(page_line.line)
                     break
                 if segment.page_start < page_line.page < segment.page_end:

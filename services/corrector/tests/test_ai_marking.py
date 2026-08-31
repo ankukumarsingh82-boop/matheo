@@ -923,3 +923,35 @@ def test_mark_with_ai_applies_one_mark_mcq_full_award_after_llm():
     assert marked.result.awardedMarks == 1.0
     assert marked.result.finalAnswerCorrect is True
     assert "correct option" in marked.result.overallFeedback.lower()
+
+
+def test_combined_mark_prompt_uses_physics_examiner_for_physics_subject():
+    item = MatchedQuestionAnswer(
+        index=0,
+        questionNumber="29",
+        questionLabel="Q29",
+        question="A charge q is placed at the origin.",
+        maxMarks=3,
+        subject="physics",
+        studentWork="F = k q1 q2 / r^2",
+        studentAnswer="F = k q1 q2 / r^2",
+        hasStudentWork=True,
+    )
+    prompt = build_combined_mark_prompt(
+        item,
+        student_work=item.studentWork or "",
+        student_answer=item.studentAnswer or "",
+    )
+    assert "physics examiner" in prompt
+    assert "mathematics examiner" not in prompt
+    assert "kirchhoff_loop" in prompt
+    assert "Do not mark this as if it were a mathematics paper" in prompt
+
+    math_item = item.model_copy(update={"subject": None})
+    math_prompt = build_combined_mark_prompt(
+        math_item,
+        student_work=math_item.studentWork or "",
+        student_answer=math_item.studentAnswer or "",
+    )
+    assert "mathematics examiner" in math_prompt
+    assert "physics examiner" not in math_prompt

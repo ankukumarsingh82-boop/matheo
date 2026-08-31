@@ -978,6 +978,18 @@ export function mcqOptionsLookTruncated(options: McqOption[] | null | undefined)
   return options.some((option) => optionTextLooksTruncated(option.text));
 }
 
+/** True when persisted A–D rows are complete enough to trust instead of re-parsing the stem. */
+export function storedMcqOptionsAreUsable(options: McqOption[] | null | undefined): boolean {
+  if (!options || options.length < 2) return false;
+  if (mcqOptionsLookTruncated(options)) return false;
+  return !options.some((option) => {
+    const text = option.text.trim();
+    if (!text) return true;
+    if (/^\\[\s(]/.test(text) || /\\[()]/.test(text)) return true;
+    return latexFragmentLooksDamaged(text);
+  });
+}
+
 export function assertMcqOptionsComplete(
   options: McqOption[] | null | undefined,
 ): string[] {

@@ -22,6 +22,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AiService } from '../../infrastructure/ai/ai.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { MathHelperService } from '../math-helper/math-helper.service';
+import { assertSubjectForGrade, correctorSubject } from '../../common/subject';
 import { CreateClassDto } from './dto/create-class.dto';
 import { CreateKnowledgeItemDto } from './dto/create-knowledge-item.dto';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
@@ -231,14 +232,20 @@ export class TeacherClassroomService {
   async createClass(userId: string, dto: CreateClassDto) {
     const requester = await this.getRequester(userId);
     this.assertTeacherOrAdmin(requester);
+    let subject: string;
     try {
-      const joinCode = await this.generateUniqueJoinCode(dto.subject ?? 'math');
+      subject = assertSubjectForGrade(dto.subject, dto.gradeLevel);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : 'Invalid subject');
+    }
+    try {
+      const joinCode = await this.generateUniqueJoinCode(subject);
       const classRoom = await this.prisma.teacherClass.create({
         data: {
           teacherId: userId,
           tenantId: requester.tenantId,
           name: dto.name,
-          subject: dto.subject ?? 'math',
+          subject,
           gradeLevel: dto.gradeLevel,
           section: dto.section,
           currentChapter: dto.currentChapter,
@@ -1366,6 +1373,7 @@ export class TeacherClassroomService {
       instruction: dto.instruction,
       worksheetTitle: full.title,
       userId,
+      subject: full.subject,
     });
   }
 
@@ -1479,12 +1487,14 @@ export class TeacherClassroomService {
             question.questionType,
             kind,
           );
-          const prompt = isCaseStudy
-            ? ((question.body ?? '').trim() &&
-              (question.body ?? '').trim() !== (question.passage ?? '').trim()
-                ? question.body
-                : '')
-            : normalized.prompt;
+          const prompt = this.pgText(
+            isCaseStudy
+              ? ((question.body ?? '').trim() &&
+                (question.body ?? '').trim() !== (question.passage ?? '').trim()
+                  ? question.body
+                  : '')
+              : normalized.prompt,
+          );
 
           const diagramImageUrls: string[] = [];
           const diagramsMeta: Array<Record<string, unknown>> = [];
@@ -1566,7 +1576,7 @@ export class TeacherClassroomService {
             solution: isCaseStudy
               ? this.jsonValue({ subParts: trimmedSubQuestions })
               : Prisma.JsonNull,
-            sourceLabel: primaryUpload?.fileName ?? null,
+            sourceLabel: this.pgText(primaryUpload?.fileName ?? null),
             metadata: this.jsonValue({
               sectionId: question.sectionId,
               questionType: isCaseStudy ? 'case_study' : question.questionType,
@@ -1616,14 +1626,14 @@ export class TeacherClassroomService {
         tenantId: classRoom.tenantId,
         classId,
         teacherId: userId,
-        title,
+        title: this.pgText(title),
         sourceKind: dto.sourceKind ?? WorksheetSourceKind.TEACHER_UPLOAD,
         subject: dto.subject ?? classRoom.subject,
         gradeLevel: dto.gradeLevel ?? classRoom.gradeLevel,
-        bookLabel: dto.bookLabel,
-        chapterLabel: dto.chapterLabel,
-        exerciseLabel: dto.exerciseLabel,
-        instructions: dto.instructions,
+        bookLabel: this.pgText(dto.bookLabel),
+        chapterLabel: this.pgText(dto.chapterLabel),
+        exerciseLabel: this.pgText(dto.exerciseLabel),
+        instructions: this.pgText(dto.instructions),
         status: extractedQuestions ? WorksheetDraftStatus.READY : WorksheetDraftStatus.DRAFT,
         metadata: this.jsonValue({
           mode: 'upload',
@@ -1645,7 +1655,7 @@ export class TeacherClassroomService {
           pageAssets: pageAssetsMeta,
         }),
         uploadedFileUrl: primaryUpload?.url,
-        uploadedFileName: primaryUpload?.fileName,
+        uploadedFileName: this.pgText(primaryUpload?.fileName),
         questions: questionRows.length ? { create: questionRows } : undefined,
       },
       include: {
@@ -1707,6 +1717,7 @@ export class TeacherClassroomService {
           mimeType: file.mimetype,
           fileName: savedUploads[index]?.fileName ?? file.originalname ?? `upload-${index + 1}`,
         })),
+        classRoom.subject,
       )) {
         const trimmed = line.trim();
         if (!trimmed) continue;
@@ -1791,6 +1802,7 @@ export class TeacherClassroomService {
             mimeType: file.mimetype,
             fileName: savedUploads[index]?.fileName ?? file.originalname ?? `upload-${index + 1}`,
           })),
+          classRoom.subject,
         );
         setup = result.setup;
         extractedQuestions = buildPdfOrderWorksheetSections(result.questions);
@@ -1877,10 +1889,12 @@ export class TeacherClassroomService {
     }
 
     const classLevel = this.gradeLevelToNumber(classRoom.gradeLevel) ?? null;
+    const packSubject = correctorSubject(classRoom.subject);
     const gradingSetupPreview = buildGradingSetupFromWorksheetQuestions(
       worksheet.questions,
       marksByQuestionId,
       classLevel,
+      packSubject,
     );
     if (!gradingSetupPreview.questions.length) {
       throw new BadRequestException('Grading setup has no questions');
@@ -1931,6 +1945,7 @@ export class TeacherClassroomService {
         worksheet.questions,
         marksByQuestionId,
         classLevel,
+        packSubject,
       );
       const totalMarks = worksheet.questions.reduce((sum, question) => sum + (question.marks ?? 0), 0);
       const publishedAt = new Date();
@@ -2925,7 +2940,7 @@ export class TeacherClassroomService {
         totalMarks: true,
         gradingEnabled: true,
         gradingSetup: true,
-        classRoom: { select: { gradeLevel: true } },
+        classRoom: { select: { gradeLevel: true, subject: true } },
         worksheetDraft: {
           select: {
             title: true,
@@ -3151,7 +3166,7 @@ export class TeacherClassroomService {
   private async ensureAssignmentGradingSetup(assignment: {
     id: string;
     gradingSetup: Prisma.JsonValue | null;
-    classRoom: { gradeLevel: GradeLevel | null };
+    classRoom: { gradeLevel: GradeLevel | null; subject?: string | null };
     worksheetDraft: {
       questions: Array<{
         id: string;
@@ -3184,6 +3199,7 @@ export class TeacherClassroomService {
       questions as unknown as Parameters<typeof buildGradingSetupFromWorksheetQuestions>[0],
       marksByQuestionId,
       classLevel,
+      correctorSubject(assignment.classRoom.subject),
     );
     if (!setup.questions.length) {
       this.logger.warn(`Rebuilt gradingSetup empty for assignment ${assignment.id}`);
@@ -3508,6 +3524,7 @@ export class TeacherClassroomService {
       worksheet.questions,
       marksByQuestionId,
       classLevel,
+      correctorSubject(classRoom.subject),
     );
     for (const assignment of worksheet.publishedAssignments) {
       if (!assignment.gradingSetup) continue;
@@ -3588,12 +3605,12 @@ export class TeacherClassroomService {
           position: index,
           kind: question.kind ?? WorksheetQuestionKind.FREE_RESPONSE,
           questionRef: question.questionRef,
-          prompt: normalized.prompt,
-          answer: question.answer,
+          prompt: this.pgText(normalized.prompt),
+          answer: this.pgText(question.answer),
           marks: question.marks,
           options: this.jsonValue(normalized.options ?? question.options ?? undefined),
           solution: this.jsonValue(question.solution),
-          sourceLabel: question.sourceLabel,
+          sourceLabel: this.pgText(question.sourceLabel),
           metadata: this.jsonValue(question.metadata),
         };
       });
@@ -4199,6 +4216,12 @@ export class TeacherClassroomService {
   private jsonValue(value: unknown) {
     if (value === undefined) return undefined;
     return this.stripNullBytesForJson(value) as Prisma.InputJsonValue;
+  }
+
+  /** Postgres text columns reject \\u0000; OCR/LLM extract sometimes includes them. */
+  private pgText<T extends string | null | undefined>(value: T): T {
+    if (typeof value !== 'string') return value;
+    return (value.includes('\u0000') ? value.replace(/\u0000/g, '') : value) as T;
   }
 
   /** Postgres text/json rejects \\u0000; SVG/OCR payloads sometimes include them. */

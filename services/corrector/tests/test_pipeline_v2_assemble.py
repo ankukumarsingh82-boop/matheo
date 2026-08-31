@@ -17,7 +17,12 @@ from app.extract_v2 import (
     should_fallback_to_v1,
     transcription_to_question,
 )
-from app.question_transcribe import QuestionTranscription, TranscribeBranch, TranscribeSubPart
+from app.question_transcribe import (
+    QuestionTranscription,
+    TranscribeBranch,
+    TranscribeOption,
+    TranscribeSubPart,
+)
 from app.schemas import ExtractedQuestion, QuestionSetupResult, UploadFileMeta
 from app.segmenter import Segment
 
@@ -109,7 +114,7 @@ def test_v2_stream_emits_one_result(monkeypatch) -> None:
     )
     monkeypatch.setattr("app.extract_v2.build_transcribe_jobs", lambda *a, **k: ([], {}))
 
-    async def fake_transcribe(_jobs):
+    async def fake_transcribe(_jobs, **_kwargs):
         return transcriptions
 
     monkeypatch.setattr("app.extract_v2.transcribe_segments", fake_transcribe)
@@ -152,7 +157,7 @@ def test_v2_falls_back_to_v1_when_too_few_segments(monkeypatch) -> None:
     monkeypatch.setattr("app.extract_v2.run_layout_pages", fake_layout)
     monkeypatch.setattr("app.extract_v2.segment_document", lambda _layout: ([], []))
 
-    async def fake_v1(_files):
+    async def fake_v1(_files, **_kwargs):
         yield json.dumps(
             {
                 "type": "question_setup_result",
@@ -186,7 +191,7 @@ def test_extract_pipeline_flag_dispatches_v2(monkeypatch) -> None:
     monkeypatch.setenv("EXTRACT_PIPELINE", "layout-v2")
     called = {"v2": False}
 
-    async def fake_v2(_files):
+    async def fake_v2(_files, **_kwargs):
         called["v2"] = True
         yield json.dumps({"type": "question_setup_result", "data": {"questions": [], "questionPaperOcr": {"text": ""}}}) + "\n"
 
@@ -572,3 +577,199 @@ def test_coverage_falls_back_to_lines_when_linearized_is_only_fig_tokens() -> No
     numbers = [item.originalQuestionNumber for item in recovered]
     assert "1" in numbers
     assert "11" in numbers
+
+def test_repairs_empty_branch_text_from_json_subparts() -> None:
+    segment = _segment(31)
+    question = transcription_to_question(
+        segment,
+        QuestionTranscription(
+            stem="",
+            confidence=0.72,
+            questionType="long_answer",
+            orBranches=[
+                TranscribeBranch(
+                    label="First alternative",
+                    text="",
+                    subParts=[
+                        '{"label":"(a)","text":"A potential difference V is applied.","marks":null}',
+                        '{"label":"(b)","text":"In the given circuit diagram, find VBD.","marks":null}',
+                    ],
+                ),
+                TranscribeBranch(
+                    label="Second alternative",
+                    text="",
+                    subParts=[
+                        '{"label":"(a)","text":"A cell of emf E.","marks":null}',
+                        '{"label":"(b)","text":"The resistance of a heating coil.","marks":null}',
+                    ],
+                ),
+            ],
+        ),
+        marks=5,
+        extra_issues=[],
+    )
+    assert "First alternative" not in question.question
+    assert question.orBranches is not None
+    assert len(question.orBranches) == 2
+    assert "potential difference" in question.orBranches[0].text.lower()
+    assert "heating coil" in question.orBranches[1].text.lower()
+
+
+def test_empty_branch_texts_fall_back_to_ocr_stem() -> None:
+    segment = _segment(32)
+    segment.lines = [
+        {"content": "32. Using a phasor diagram, derive an expression", "polygon": []},
+    ]
+    question = transcription_to_question(
+        segment,
+        QuestionTranscription(
+            stem="",
+            confidence=0.5,
+            questionType="long_answer",
+            orBranches=[
+                TranscribeBranch(label="A", text="", subParts=[]),
+                TranscribeBranch(label="B", text="", subParts=[]),
+            ],
+        ),
+        marks=5,
+        extra_issues=[],
+    )
+    assert "phasor" in question.question.lower()
+    assert question.orBranches is None
+    assert any("layout OCR" in issue for issue in question.validationIssues)
+
+
+def test_case_study_inlines_compound_options_and_keeps_empty_stem() -> None:
+    passage = (
+        "A particle of mass m and charge q experiences a force in an electric field."
+    )
+    question = transcription_to_question(
+        _segment(29),
+        QuestionTranscription(
+            stem="",
+            passage=passage,
+            confidence=0.62,
+            questionType="case_study",
+            options=[
+                TranscribeOption(key="iA", text="go straight, undeviated"),
+                TranscribeOption(key="iB", text="describe a circular path"),
+                TranscribeOption(key="iC", text="describe a semicircular path"),
+                TranscribeOption(key="iD", text="describe a helical path"),
+                TranscribeOption(key="ii_a_A", text="0.11 μs"),
+                TranscribeOption(key="ii_a_B", text="0.28 μs"),
+                TranscribeOption(key="ii_a_C", text="0.014 μs"),
+                TranscribeOption(key="ii_a_D", text="0.024 μs"),
+                TranscribeOption(key="ii_b_A", text="1.00 m"),
+                TranscribeOption(key="ii_b_B", text="2.00 m"),
+                TranscribeOption(key="ii_b_C", text="3.00 m"),
+                TranscribeOption(key="ii_b_D", text="4.00 m"),
+                TranscribeOption(key="iiiA", text="120 N/C k-hat"),
+                TranscribeOption(key="iiiB", text="-300 N/C k-hat"),
+                TranscribeOption(key="iiiC", text="600 N/C j-hat"),
+                TranscribeOption(key="iiiD", text="-150 N/C i-hat"),
+                TranscribeOption(key="ivA", text="mg dl k / I"),
+                TranscribeOption(key="ivB", text="mg j / I"),
+                TranscribeOption(key="ivC", text="- mg i / I dl"),
+                TranscribeOption(key="ivD", text="- I dl k / mg"),
+            ],
+            subParts=[
+                TranscribeSubPart(
+                    label="(i)",
+                    text="A negative ion enters a region of uniform magnetic field. It will :",
+                ),
+                TranscribeSubPart(
+                    label="(ii)",
+                    text=(
+                        "(a) An electron is moving in a circular path.\n\nOR\n\n"
+                        "(b) An alpha particle moves in a circular path. The radius is :"
+                    ),
+                ),
+                TranscribeSubPart(
+                    label="(iii)",
+                    text="A charged particle enters with velocity v. Then E equals :",
+                ),
+                TranscribeSubPart(
+                    label="(iv)",
+                    text="A current-element is held in air. B equal to :",
+                ),
+            ],
+        ),
+        marks=4,
+        extra_issues=[],
+    )
+    assert question.questionType == "case_study"
+    assert question.options is None
+    assert question.passage == passage
+    assert not question.question.strip()
+    assert question.subQuestions is not None
+    assert len(question.subQuestions) == 4
+    first = question.subQuestions[0].body
+    assert "(A) go straight, undeviated" in first
+    second = question.subQuestions[1].body
+    assert "For (a):" in second
+    assert "(A) 0.11 μs" in second
+    assert "For (b):" in second
+
+
+def test_mcq_typed_transcription_with_subparts_becomes_case_study() -> None:
+    question = transcription_to_question(
+        _segment(30),
+        QuestionTranscription(
+            stem="When radiation is incident on a metal surface.",
+            confidence=0.78,
+            questionType="mcq",
+            subParts=[
+                TranscribeSubPart(label="(i)", text="A photon of 3.8 eV is incident."),
+                TranscribeSubPart(label="(ii)", text="Saturation current depends on :"),
+                TranscribeSubPart(label="(iii)", text="The stopping potential is 0.40 V."),
+                TranscribeSubPart(label="(iv)", text="A graph between frequency and V0."),
+            ],
+        ),
+        marks=4,
+        extra_issues=[],
+    )
+    assert question.questionType == "case_study"
+    assert question.subQuestions is not None
+    assert len(question.subQuestions) == 4
+
+
+def test_folds_lifted_internal_or_into_first_subpart() -> None:
+    passage_stem = (
+        "When radiation of suitable frequency is incident on a metal surface, "
+        "electrons are emitted from the surface."
+    )
+    question = transcription_to_question(
+        _segment(30),
+        QuestionTranscription(
+            stem=passage_stem,
+            confidence=0.78,
+            questionType="mcq",
+            orBranches=[
+                TranscribeBranch(
+                    label="a",
+                    text="(a) A photon of 3.8 eV energy is incident.\n(A) 1.6e-19 J\n(B) 3.2e-19 J",
+                ),
+                TranscribeBranch(
+                    label="b",
+                    text="(b) The work function is 2.21 eV.\n(A) 4.8e14 Hz\n(B) 5.3e14 Hz",
+                ),
+            ],
+            subParts=[
+                TranscribeSubPart(label="(ii)", text="Saturation current depends on :"),
+                TranscribeSubPart(label="(iii)", text="The stopping potential is 0.40 V."),
+                TranscribeSubPart(label="(iv)", text="A graph between frequency and V0."),
+            ],
+        ),
+        marks=4,
+        extra_issues=[],
+    )
+    assert question.questionType == "case_study"
+    assert question.orBranches is None
+    assert question.passage == passage_stem
+    assert not question.question.strip()
+    assert question.subQuestions is not None
+    assert len(question.subQuestions) == 4
+    assert question.subQuestions[0].questionNumber == "(i)"
+    assert "photon of 3.8 eV" in question.subQuestions[0].body
+    assert "OR" in question.subQuestions[0].body
+    assert question.subQuestions[1].questionNumber == "(ii)"

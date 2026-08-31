@@ -117,7 +117,7 @@ def test_extract_answers_batches_large_papers(monkeypatch):
     ]
     calls: list[dict] = []
 
-    async def fake_once(ocr, batch, student_answer_override=None, slice_hints=None):
+    async def fake_once(ocr, batch, student_answer_override=None, slice_hints=None, subject=None):
         calls.append(
             {
                 "nums": [q.questionNumber for q in (batch or [])],

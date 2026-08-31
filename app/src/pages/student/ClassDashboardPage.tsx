@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
 import { fetchStudentClassPortal, fetchStudentClasses } from '../../lib/queries';
-import { buildTeacherClassName, formatClassTeacherName } from '../../lib/teacherClassroom';
+import { buildTeacherClassName, formatClassTeacherName, formatSubjectLabel } from '../../lib/teacherClassroom';
 
 type DashboardCard = {
   key: string;
@@ -78,7 +78,7 @@ export default function ClassDashboardPage() {
             <span className="student-class-hub__eyebrow">Class dashboard</span>
             <h1>{buildTeacherClassName(classRoom)}</h1>
             <p>
-              {classRoom.subject}
+              {formatSubjectLabel(classRoom.subject)}
               {' · '}
               Teacher: {formatClassTeacherName(classRoom.teacher)}
             </p>

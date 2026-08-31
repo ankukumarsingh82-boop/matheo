@@ -134,6 +134,8 @@ export type CorrectorGradingSetup = {
   marks: CorrectorQuestionMarks[];
   /** NCERT class 1–12 from classroom gradeLevel; optional for older clients. */
   classLevel?: number | null;
+  /** Stored class subject (math/science/physics). Omitted → math prompt pack. */
+  subject?: string | null;
 };
 
 /** Map Prisma GradeLevel (CLASS_7) to a numeric class level for the corrector. */
@@ -146,7 +148,7 @@ export function gradeLevelToClassNumber(gradeLevel: string | null | undefined): 
 }
 
 const QUESTION_VERB_RE =
-  /\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|if\s+.+\s+then)\b/i;
+  /\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|state|define|distinguish|justify|if\s+.+\s+then)\b/i;
 
 /** Drop machine [TABLE] wrappers; keep the GFM rows for the marker. */
 export function stripTableWrappers(prompt: string): string {
@@ -179,7 +181,7 @@ export function isExamHeaderPrompt(prompt: string): boolean {
     stripped.length < 220 &&
     !hasMath &&
     !QUESTION_VERB_RE.test(stripped) &&
-    (/\b(mathematics|maths|mob\.|colony)\b/i.test(lower) ||
+    (/\b(mathematics|maths|physics|science|mob\.|colony)\b/i.test(lower) ||
       (/\bschool\b/i.test(lower) && !/\bto\s+school\b/i.test(lower)) ||
       /\bm\.?m\.?\s*\d+/i.test(lower))
   ) {
@@ -231,6 +233,13 @@ function uniqueQuestionNumber(
   return `${preferred}-${suffix}`;
 }
 
+export function optionalSetupFields(setup: CorrectorGradingSetup): Pick<CorrectorGradingSetup, 'classLevel' | 'subject'> {
+  return {
+    ...(setup.classLevel != null ? { classLevel: setup.classLevel } : {}),
+    ...(setup.subject ? { subject: setup.subject } : {}),
+  };
+}
+
 export type SanitizedGradingSetup = {
   setup: CorrectorGradingSetup;
   /** Corrector numbering → original worksheet question number */
@@ -251,7 +260,7 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
       setup: {
         questions: setup.questions,
         marks: setup.marks,
-        ...(setup.classLevel != null ? { classLevel: setup.classLevel } : {}),
+        ...optionalSetupFields(setup),
       },
       questionNumberMap: new Map(
         setup.questions.map((question) => [question.questionNumber, question.questionNumber]),
@@ -286,7 +295,7 @@ export function sanitizeGradingSetup(setup: CorrectorGradingSetup): SanitizedGra
     setup: {
       questions,
       marks,
-      ...(setup.classLevel != null ? { classLevel: setup.classLevel } : {}),
+      ...optionalSetupFields(setup),
     },
     questionNumberMap,
   };
@@ -339,6 +348,7 @@ export function buildGradingSetupFromWorksheetQuestions(
   questions: WorksheetQuestion[],
   marksByQuestionId: Map<string, number>,
   classLevel?: number | null,
+  subject?: string | null,
 ): CorrectorGradingSetup {
   const sorted = [...questions].sort((a, b) => a.position - b.position);
   const setupQuestions: CorrectorExtractedQuestion[] = [];
@@ -372,6 +382,7 @@ export function buildGradingSetupFromWorksheetQuestions(
     questions: setupQuestions,
     marks,
     ...(classLevel != null ? { classLevel } : {}),
+    ...(subject ? { subject } : {}),
   }).setup;
 }
 

@@ -13,7 +13,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.llm import structured
-from app.prompts import QUESTION_TRANSCRIBE_PROMPT
+from app.prompt_pack import prompts_for
 from app.segmenter import Segment
 
 logger = logging.getLogger(__name__)
@@ -54,6 +54,7 @@ class QuestionTranscription(BaseModel):
         "long_answer",
         "case_study",
         "assertion_reason",
+        "numerical",
     ] = "short_answer"
     figurePresent: bool = False
     confidence: float = 0.0
@@ -127,13 +128,17 @@ def _empty_transcription(reason: str) -> QuestionTranscription:
     )
 
 
-def build_transcribe_prompt(expected_number: int | None = None) -> str:
+def build_transcribe_prompt(
+    expected_number: int | None = None,
+    subject: str | None = None,
+) -> str:
+    template = prompts_for(subject).question_transcribe
     if expected_number is None:
-        return QUESTION_TRANSCRIBE_PROMPT
+        return template
     return (
         f"This crop should contain question {expected_number}. "
         f"Transcribe ONLY question {expected_number}.\n\n"
-        + QUESTION_TRANSCRIBE_PROMPT
+        + template
     )
 
 
@@ -151,21 +156,73 @@ def transcription_has_content(transcription: QuestionTranscription) -> bool:
     return False
 
 
+_PLAIN_OPTION_KEYS = frozenset({"A", "B", "C", "D"})
+
+
+def transcription_quality_issues(transcription: QuestionTranscription) -> list[str]:
+    """Structural red flags that warrant a retry (model disobeyed the contract)."""
+    issues: list[str] = []
+    if not transcription_has_content(transcription):
+        issues.append("empty transcription")
+    if transcription.orBranches and all(
+        not (branch.text or "").strip() for branch in transcription.orBranches
+    ):
+        issues.append("all orBranches texts empty")
+    for branch in transcription.orBranches or []:
+        for part in branch.subParts or []:
+            stripped = part.strip()
+            if stripped.startswith("{") or stripped == ":{":
+                issues.append("orBranches subParts contain JSON/garbage")
+                break
+        else:
+            continue
+        break
+    bad_keys = [
+        option.key
+        for option in (transcription.options or [])
+        if option.key.strip().strip("()").upper() not in _PLAIN_OPTION_KEYS
+    ]
+    if bad_keys:
+        issues.append(f"non-A-D option keys: {bad_keys[:4]}")
+    if any("invalid json" in (issue or "").lower() for issue in transcription.validationIssues):
+        issues.append("model reported invalid JSON")
+    if transcription.orBranches and transcription.subParts:
+        issues.append("orBranches combined with subParts")
+    return issues
+
+
 async def transcribe_one(
     images: list[dict[str, str]],
     *,
     expected_number: int | None = None,
     structured_fn=structured,
+    subject: str | None = None,
 ) -> QuestionTranscription:
     last_error: Exception | None = None
-    prompt = build_transcribe_prompt(expected_number)
+    last_result: QuestionTranscription | None = None
+    prompt = build_transcribe_prompt(expected_number, subject=subject)
     for attempt in range(1, TRANSCRIBE_ATTEMPTS + 1):
         try:
-            return await structured_fn(
+            result = await structured_fn(
                 prompt,
                 QuestionTranscription,
                 images=images,
             )
+            problems = transcription_quality_issues(result)
+            if problems and attempt < TRANSCRIBE_ATTEMPTS:
+                logger.warning(
+                    "transcribe attempt %s low quality (%s), retrying",
+                    attempt,
+                    problems,
+                )
+                last_result = result
+                continue
+            if problems:
+                result.validationIssues.extend(
+                    f"Transcription quality: {problem} — verify against the paper"
+                    for problem in problems
+                )
+            return result
         except httpx.RequestError as exc:
             last_error = exc
             logger.warning("transcribe attempt %s failed: %s", attempt, exc)
@@ -174,6 +231,13 @@ async def transcribe_one(
             last_error = exc
             logger.warning("transcribe attempt %s failed: %s", attempt, exc)
             break
+    if last_result is not None:
+        leftover = transcription_quality_issues(last_result)
+        last_result.validationIssues.extend(
+            f"Transcription quality: {problem} — verify against the paper"
+            for problem in leftover
+        )
+        return last_result
     return _empty_transcription(
         "transcription failed"
         if last_error is None
@@ -186,6 +250,7 @@ async def transcribe_segments(
     *,
     structured_fn=structured,
     concurrency: int | None = None,
+    subject: str | None = None,
 ) -> list[QuestionTranscription]:
     limit = concurrency or TRANSCRIBE_CONCURRENCY
     semaphore = asyncio.Semaphore(limit)
@@ -203,6 +268,7 @@ async def transcribe_segments(
                     images,
                     expected_number=segment.number,
                     structured_fn=structured_fn,
+                    subject=subject,
                 )
             except Exception as exc:
                 logger.exception("transcribe task crashed")

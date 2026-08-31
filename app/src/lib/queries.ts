@@ -732,6 +732,7 @@ export const createClassWorksheet = (classId: string, body: {
   title: string;
   sourceKind: string;
   gradeLevel?: string;
+  subject?: string;
   bookLabel?: string;
   chapterLabel?: string;
   exerciseLabel?: string;
@@ -777,6 +778,7 @@ export const generateClassWorksheet = (classId: string, body: {
   title?: string;
   sourceKind?: string;
   gradeLevel?: string;
+  subject?: string;
   bookLabel?: string;
   chapterLabel?: string;
   exerciseLabel?: string;

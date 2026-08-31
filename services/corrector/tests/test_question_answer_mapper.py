@@ -13,6 +13,7 @@ def _setup(
     numbers: list[str],
     marks: float = 3,
     class_level: int | None = None,
+    subject: str | None = None,
 ) -> QuestionOnlySetup:
     return QuestionOnlySetup(
         questions=[
@@ -26,6 +27,7 @@ def _setup(
         ],
         marks=[QuestionMarks(questionNumber=number, maxMarks=marks) for number in numbers],
         classLevel=class_level,
+        subject=subject,
     )
 
 
@@ -60,6 +62,12 @@ def test_map_questions_to_answers_copies_class_level():
     setup = _setup(["1"], class_level=7)
     matched = map_questions_to_answers(setup, [_item("1", "work")])
     assert matched[0].classLevel == 7
+
+
+def test_map_questions_to_answers_copies_subject():
+    setup = _setup(["1"], subject="physics")
+    matched = map_questions_to_answers(setup, [_item("1", "work")])
+    assert matched[0].subject == "physics"
 
 
 def test_duplicate_key_prefers_content_bearing_item():

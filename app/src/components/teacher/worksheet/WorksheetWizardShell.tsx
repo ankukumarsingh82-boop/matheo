@@ -29,8 +29,8 @@ export default function WorksheetWizardShell({
           <span className={step === 2 ? 'active' : ''}>2. Sections</span>
         </div>
         <div className="teacher-meta">
-          {step === 2 && classLevel ? <span className="teacher-chip subtle">Class {classLevel}</span> : null}
-          {step === 2 && subject ? <span className="teacher-chip subtle">{subject}</span> : null}
+          {classLevel ? <span className="teacher-chip subtle">Class {classLevel}</span> : null}
+          {subject ? <span className="teacher-chip subtle">{subject === 'Mathematics' ? 'Maths' : subject}</span> : null}
           {step === 2 && level ? (
             <span className="teacher-chip subtle">{level.charAt(0).toUpperCase() + level.slice(1)}</span>
           ) : null}

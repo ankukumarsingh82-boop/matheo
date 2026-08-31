@@ -130,6 +130,80 @@ describe('AssignmentGradingService', () => {
     expect(gradeCreate.data.marking.evidence).toBeDefined();
   });
 
+  it('backfills physics pack subject from the classroom when gradingSetup omits it', async () => {
+    const updateMock = jest.fn().mockResolvedValue({});
+    const prisma = {
+      assignmentSubmission: {
+        findUnique: jest.fn().mockImplementation(async (args: { select?: { gradingArtifacts?: boolean } }) => {
+          if (args?.select?.gradingArtifacts) {
+            return { gradingArtifacts: null };
+          }
+          return {
+            id: 'sub-physics',
+            studentId: 'student-1',
+            submittedAt: new Date('2026-07-08T10:00:00Z'),
+            student: { id: 'student-1', name: 'Ankit' },
+            answerCopies: [{
+              blobKey: 'student-submissions/test.pdf',
+              fileUrl: '/uploads/student-submissions/test.pdf',
+              fileName: 'test.pdf',
+              mimeType: 'application/pdf',
+            }],
+            assignment: {
+              title: 'Physics HW',
+              gradingEnabled: true,
+              autoReleaseGrades: false,
+              gradingSetup: { questions: [], marks: [] },
+              classRoom: { gradeLevel: 'CLASS_12', subject: 'physics' },
+              worksheetDraft: { questions: [], chapterLabel: 'Electrostatics' },
+            },
+          };
+        }),
+        update: updateMock,
+      },
+      assignmentQuestionGrade: {
+        deleteMany: jest.fn().mockResolvedValue({}),
+        create: jest.fn().mockResolvedValue({}),
+      },
+      $transaction: jest.fn(async (callback: (tx: typeof prisma) => Promise<void>) => callback(prisma)),
+    } as unknown as PrismaService;
+
+    const markCandidate = jest.fn().mockResolvedValue({
+      totalAwarded: 0,
+      totalPossible: 0,
+      items: [],
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AssignmentGradingService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: StorageService,
+          useValue: {
+            resolveKey: jest.fn((key: string) => key),
+            read: jest.fn().mockResolvedValue({
+              buffer: Buffer.from('pdf'),
+              key: 'student-submissions/test.pdf',
+              contentType: 'application/pdf',
+            }),
+          },
+        },
+        { provide: CorrectorService, useValue: { markCandidate } },
+        { provide: HomeworkCaptureService, useValue: { afterHomeworkGraded: jest.fn() } },
+      ],
+    }).compile();
+
+    await moduleRef.get(AssignmentGradingService).gradeSubmission({
+      submissionId: 'sub-physics',
+      assignmentId: 'assignment-1',
+      studentId: 'student-1',
+    });
+
+    expect(markCandidate).toHaveBeenCalled();
+    expect(markCandidate.mock.calls[0][0].setup.subject).toBe('physics');
+  });
+
   it('persists extract and mapping HITL artifacts via mid-stage callbacks', async () => {
     const updateMock = jest.fn().mockResolvedValue({});
     const prisma = {

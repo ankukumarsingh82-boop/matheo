@@ -1,3 +1,4 @@
+import { correctorSubject } from '../../common/subject';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   AssignmentGradingStatus,
@@ -103,6 +104,7 @@ export class AssignmentGradingService {
     const assignment = await this.prisma.classAssignment.findUnique({
       where: { id: assignmentId },
       include: {
+        classRoom: { select: { subject: true } },
         worksheetDraft: {
           include: { questions: { orderBy: { position: 'asc' } } },
         },
@@ -184,7 +186,11 @@ export class AssignmentGradingService {
           continue;
         }
 
-        const described = await this.corrector.describeDiagrams({ images, maxRetries: 2 });
+        const described = await this.corrector.describeDiagrams({
+          images,
+          maxRetries: 2,
+          subject: correctorSubject(assignment?.classRoom?.subject),
+        });
         const captions = (described.items ?? [])
           .filter((item) => item.status === 'ready' && item.diagramText?.trim())
           .map((item) => item.diagramText.trim());
@@ -225,7 +231,7 @@ export class AssignmentGradingService {
     const assignment = await this.prisma.classAssignment.findUnique({
       where: { id: assignmentId },
       include: {
-        classRoom: { select: { gradeLevel: true } },
+        classRoom: { select: { gradeLevel: true, subject: true } },
         worksheetDraft: {
           include: { questions: { orderBy: { position: 'asc' } } },
         },
@@ -245,6 +251,7 @@ export class AssignmentGradingService {
       unsolved,
       marksByQuestionId,
       classLevel,
+      correctorSubject(assignment?.classRoom?.subject),
     );
     const setup: CorrectorGradingSetup = {
       ...assembled,
@@ -344,7 +351,7 @@ export class AssignmentGradingService {
         answerCopies: true,
         assignment: {
           include: {
-            classRoom: { select: { gradeLevel: true } },
+            classRoom: { select: { gradeLevel: true, subject: true } },
             worksheetDraft: {
               include: { questions: { orderBy: { position: 'asc' } } },
             },
@@ -364,6 +371,9 @@ export class AssignmentGradingService {
     if (setup.classLevel == null) {
       const fromClassroom = gradeLevelToClassNumber(submission.assignment.classRoom?.gradeLevel);
       if (fromClassroom != null) setup.classLevel = fromClassroom;
+    }
+    if (!setup.subject) {
+      setup.subject = correctorSubject(submission.assignment.classRoom?.subject);
     }
     const totalQuestions = setup.questions?.length ?? 0;
     const progressSeed = initialGradingProgress();

@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, ClipboardList, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { TeacherClassRow } from '../../lib/queries';
+import { formatSubjectLabel } from '../../lib/teacherClassroom';
 
 export default function ClassCard({ classRoom }: { classRoom: TeacherClassRow }) {
   return (
@@ -10,7 +11,7 @@ export default function ClassCard({ classRoom }: { classRoom: TeacherClassRow })
           <h2>{classRoom.name}</h2>
           <div className="teacher-meta">
             <span className="teacher-chip">{classRoom.gradeLevel?.replace('CLASS_', 'Class ') ?? 'Mixed grade'}</span>
-            <span className="teacher-chip">{classRoom.subject}</span>
+            <span className="teacher-chip">{formatSubjectLabel(classRoom.subject)}</span>
             {classRoom.section ? <span className="teacher-chip">Section {classRoom.section}</span> : null}
           </div>
         </div>

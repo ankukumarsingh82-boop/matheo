@@ -1,20 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, LogOut, School, UserRound } from 'lucide-react';
+import { LogOut, School, UserRound } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import TeacherShell from '../components/teacher/TeacherShell';
 import { useAuth } from '../context/AuthContext';
 import { fetchMe, joinSchoolByCode } from '../lib/queries';
-import { formatSubjectLabel } from '../lib/teacherClassroom';
-
-const gradeLabels: Record<string, string> = {
-  CLASS_7: 'Class 7',
-  CLASS_8: 'Class 8',
-  CLASS_9: 'Class 9',
-  CLASS_10: 'Class 10',
-  CLASS_11: 'Class 11',
-  CLASS_12: 'Class 12',
-};
 
 export default function TeacherSettingsPage() {
   const { logout } = useAuth();
@@ -36,9 +26,6 @@ export default function TeacherSettingsPage() {
       </TeacherShell>
     );
   }
-
-  const subject = formatSubjectLabel('math');
-  const gradeLabel = me.data?.gradeLevel ? gradeLabels[me.data.gradeLevel] ?? me.data.gradeLevel : 'All school levels';
 
   return (
     <TeacherShell backLabel="All classes" backTo="/app/teacher" title="Settings">
@@ -67,16 +54,6 @@ export default function TeacherSettingsPage() {
                   <span className="teacher-join-card__label">Teacher</span>
                   <strong className="teacher-truncate">{me.data?.name ?? 'Teacher'}</strong>
                   <div className="teacher-muted teacher-truncate">{me.data?.email ?? '—'}</div>
-                </div>
-              </div>
-              <div className="teacher-feed-item">
-                <div className="teacher-feed-item__icon neutral">
-                  <BookOpen size={16} />
-                </div>
-                <div className="teacher-stack" style={{ gap: 4 }}>
-                  <span className="teacher-join-card__label">Subject</span>
-                  <strong>{subject}</strong>
-                  <div className="teacher-muted">{gradeLabel}</div>
                 </div>
               </div>
             </section>

@@ -8,7 +8,7 @@ import { ClassLayout } from '../../components/student/ClassLayout';
 import { EmptyState } from '../../components/main/AppScaffold';
 import MathText from '../../components/MathText';
 import { fetchStudentClassPortal } from '../../lib/queries';
-import { buildTeacherClassName } from '../../lib/teacherClassroom';
+import { buildTeacherClassName, formatSubjectLabel } from '../../lib/teacherClassroom';
 import { openFileUrl } from '../../lib/utils';
 
 function assignmentSortScore(assignment: {
@@ -74,7 +74,7 @@ export default function ClassHomeworkPage() {
           <h1>Homework</h1>
           <p>
             {classRoom
-              ? `${buildTeacherClassName(classRoom)} · ${classRoom.subject}`
+              ? `${buildTeacherClassName(classRoom)} · ${formatSubjectLabel(classRoom.subject)}`
               : 'Assignments from your teacher'}
           </p>
         </header>

@@ -207,6 +207,7 @@ async def preprocess_preview_ui():
 async def extract_questions(
     questionPaper: list[UploadFile] = File(...),
     stream: bool = Form(True),
+    subject: str = Form("math"),
 ):
     if not questionPaper:
         return JSONResponse({"error": "questionPaper is required"}, status_code=400)
@@ -215,7 +216,7 @@ async def extract_questions(
 
     if not stream:
         lines: list[str] = []
-        async for line in run_extract_questions_stream(question_files):
+        async for line in run_extract_questions_stream(question_files, subject=subject):
             lines.append(line)
         for line in reversed(lines):
             event = json.loads(line)
@@ -239,7 +240,9 @@ async def extract_questions(
             ) + "\n"
 
             async with asyncio.timeout(timeout_seconds):
-                async for line in run_extract_questions_stream(question_files):
+                async for line in run_extract_questions_stream(
+                    question_files, subject=subject
+                ):
                     yield line
         except TimeoutError:
             yield (
@@ -404,11 +407,15 @@ async def homework_ocr(
     answer_files = await _read_upload_files(answerSheet)
     timeout_seconds = settings.corrector_timeout_ms / 1000
     stem_questions = None
+    ocr_subject = None
     try:
         if setup and setup.strip():
             raw_setup = json.loads(setup)
             if isinstance(raw_setup, dict):
                 stem_questions = raw_setup.get("questions") or []
+                raw_subject = raw_setup.get("subject")
+                if isinstance(raw_subject, str) and raw_subject.strip():
+                    ocr_subject = raw_subject.strip()
             elif isinstance(raw_setup, list):
                 stem_questions = raw_setup
             else:
@@ -430,6 +437,7 @@ async def homework_ocr(
                     async for line in run_homework_ocr_stage_stream(
                         answer_files,
                         questions=stem_questions,
+                        subject=ocr_subject,
                     ):
                         yield line
             except TimeoutError:
@@ -448,7 +456,9 @@ async def homework_ocr(
 
     try:
         async with asyncio.timeout(timeout_seconds):
-            ocr = await run_homework_ocr_stage(answer_files, questions=stem_questions)
+            ocr = await run_homework_ocr_stage(
+                answer_files, questions=stem_questions, subject=ocr_subject
+            )
         return {
             "text": ocr.text,
             "latex": ocr.latex,

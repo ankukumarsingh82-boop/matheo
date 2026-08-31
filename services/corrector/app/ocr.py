@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from app.concurrency_limits import clamp_int
 from app.llm import get_ocr_config
-from app.prompts import OCR_PROMPT, STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT
+from app.prompt_pack import prompts_for
 from app.schemas import OcrAggregate, OcrFileResult, OcrResult, UploadFileMeta
 from app.trace import get_trace_label, write_trace
 from app.utils import dedupe_text, format_prompt_template
@@ -144,11 +144,14 @@ def question_stems_for_ocr(questions: Sequence[Any] | None) -> list[dict[str, An
     return stems
 
 
-def build_answer_sheet_ocr_prompt(question_stems: Sequence[dict[str, Any]] | None = None) -> str:
+def build_answer_sheet_ocr_prompt(
+    question_stems: Sequence[dict[str, Any]] | None = None,
+    subject: str | None = None,
+) -> str:
     stems = list(question_stems) if question_stems is not None else []
     questions_json = json.dumps(stems, ensure_ascii=False) if stems else "(none)"
     return format_prompt_template(
-        STEM_GROUNDED_ANSWER_SHEET_OCR_PROMPT,
+        prompts_for(subject).answer_sheet_ocr,
         questions_json=questions_json,
     )
 
@@ -156,10 +159,11 @@ def build_answer_sheet_ocr_prompt(question_stems: Sequence[dict[str, Any]] | Non
 def _prompt_for_document_type(
     document_type: str,
     question_stems: Sequence[dict[str, Any]] | None = None,
+    subject: str | None = None,
 ) -> str:
     if document_type == "answer_sheet":
-        return build_answer_sheet_ocr_prompt(question_stems)
-    return OCR_PROMPT
+        return build_answer_sheet_ocr_prompt(question_stems, subject=subject)
+    return prompts_for(subject).ocr
 
 
 def validate_files(files: Sequence[UploadFileMeta]) -> None:
@@ -308,12 +312,15 @@ async def ocr_single_file(
     *,
     image_first: bool = False,
     reasoning_effort: str | None = None,
+    subject: str | None = None,
 ) -> OcrFileResult:
     config = get_ocr_config()
     endpoint = config["endpoint"]
     api_version = config["api_version"]
     url = f"{endpoint}/openai/v1/responses?api-version={api_version}"
-    prompt = _prompt_for_document_type(document_type, question_stems=question_stems)
+    prompt = _prompt_for_document_type(
+        document_type, question_stems=question_stems, subject=subject
+    )
 
     text_part = {"type": "input_text", "text": prompt}
     image_part = _build_content_part(file)
@@ -507,6 +514,7 @@ async def ocr_files(
     document_type: str = "default",
     question_stems: Sequence[dict[str, Any]] | None = None,
     on_progress: OcrProgressCallback | None = None,
+    subject: str | None = None,
 ) -> tuple[list[OcrResult], OcrAggregate]:
     validate_files(files)
     await _notify_ocr_progress(on_progress, 0, 0, "")
@@ -529,6 +537,7 @@ async def ocr_files(
                     file,
                     document_type=document_type,
                     question_stems=stems,
+                    subject=subject,
                 )
             except Exception as exc:
                 elapsed_ms = int((time.perf_counter() - started) * 1000)

@@ -529,6 +529,55 @@ describe('WorksheetExtractService.assertCorrectorHealthy', () => {
     const service = new WorksheetExtractService(new ConfigService({}));
     await expect(service.assertCorrectorHealthy()).resolves.toBeUndefined();
   });
+
+  it('sends the Physics pack subject on the extract form for Science classes', async () => {
+    const encoder = new TextEncoder();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(`${JSON.stringify({ type: 'stage', node: 'receive', stage: 'ok' })}\n`),
+          );
+          controller.close();
+        },
+      }),
+    }) as any;
+    const service = new WorksheetExtractService(new ConfigService({}));
+    const lines: string[] = [];
+    for await (const line of service.streamExtractFromCorrectorFiles(
+      [{ buffer: Buffer.from('%PDF'), mimeType: 'application/pdf', fileName: 'paper.pdf' }],
+      'science',
+    )) {
+      lines.push(line);
+    }
+    expect(global.fetch).toHaveBeenCalled();
+    const form = (global.fetch as jest.Mock).mock.calls[0][1].body as FormData;
+    expect(form.get('subject')).toBe('physics');
+    expect(form.get('stream')).toBe('true');
+    expect(lines.join('')).toContain('"stage":"ok"');
+  });
+
+  it('defaults the extract form subject to math when omitted', async () => {
+    const encoder = new TextEncoder();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode(`${JSON.stringify({ type: 'heartbeat', stage: 'ok' })}\n`));
+          controller.close();
+        },
+      }),
+    }) as any;
+    const service = new WorksheetExtractService(new ConfigService({}));
+    for await (const _line of service.streamExtractFromCorrectorFiles([
+      { buffer: Buffer.from('%PDF'), mimeType: 'application/pdf', fileName: 'paper.pdf' },
+    ])) {
+      /* drain */
+    }
+    const form = (global.fetch as jest.Mock).mock.calls[0][1].body as FormData;
+    expect(form.get('subject')).toBe('math');
+  });
 });
 
 describe('mapCorrectorSetupToExtractedQuestions layout-v2 trust-and-map', () => {
@@ -901,5 +950,48 @@ describe('mapCorrectorSetupToExtractedQuestions layout-v2 trust-and-map', () => 
       ],
     } as never);
     expect(mapped.map((item) => item.originalQuestionNumber)).toEqual(['1']);
+  });
+
+  it('keeps a case-study with compound-key options as case_study with subparts', () => {
+    const passage =
+      'A particle of mass m and charge q experiences a force in an electric field.';
+    const subQuestions = [
+      { body: 'A negative ion enters a region of uniform magnetic field. It will :', questionNumber: '(i)' },
+      {
+        body: '(a) An electron is moving in a circular path.\nOR\n(b) An alpha particle moves in a circular path.',
+        questionNumber: '(ii)',
+      },
+      { body: 'A charged particle enters with velocity v. Then E equals :', questionNumber: '(iii)' },
+      { body: 'A current-element is held in air. B equal to :', questionNumber: '(iv)' },
+    ];
+    const mapped = service.mapCorrectorSetupToExtractedQuestions({
+      extractionPipeline: 'layout-v2',
+      questionPaperOcr: { text: '' },
+      questions: [
+        {
+          questionNumber: '29',
+          originalQuestionNumber: '29',
+          question: subQuestions
+            .map((part) => `(${part.questionNumber}) ${part.body}`)
+            .join('\n'),
+          passage,
+          questionType: 'case_study',
+          subQuestions,
+          options: [
+            { key: 'iA', text: 'go straight, undeviated' },
+            { key: 'iB', text: 'describe a circular path' },
+            { key: 'ii_a_A', text: '0.11 μs' },
+            { key: 'ii_a_B', text: '0.28 μs' },
+          ],
+        },
+      ],
+    } as never);
+
+    expect(mapped).toHaveLength(1);
+    expect(mapped[0].questionType).toBe('case_study');
+    expect(mapped[0].subQuestions).toHaveLength(4);
+    expect(mapped[0].options).toBeUndefined();
+    expect(mapped[0].passage).toBe(passage);
+    expect(mapped[0].passage).not.toContain('negative ion');
   });
 });

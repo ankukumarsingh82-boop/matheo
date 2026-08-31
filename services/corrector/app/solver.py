@@ -12,7 +12,7 @@ import os
 import re
 
 from app.llm import solver_deployment, structured
-from app.prompts import SOLVER_PROMPT
+from app.prompt_pack import prompts_for
 from app.schemas import (
     ModelSolution,
     QuestionOnlySetup,
@@ -354,7 +354,7 @@ def _build_prompt(
     question = setup.questions[index]
     stem = format_question_text(question.passage, question.question)
     prompt = format_prompt_template(
-        SOLVER_PROMPT,
+        prompts_for(setup.subject).solver,
         class_audience=render_class_audience(setup.classLevel),
         question_number=question.questionNumber,
         max_marks=_marks_for(setup, question.questionNumber),

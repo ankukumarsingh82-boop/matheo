@@ -198,6 +198,8 @@ class QuestionOnlySetup(BaseModel):
     marks: list[QuestionMarks]
     # NCERT class 1–12 from classroom gradeLevel; optional for older clients.
     classLevel: Optional[int] = None
+    # Stored class subject (math/science/physics). Omitted → math prompt pack.
+    subject: Optional[str] = None
 
 
 class QuestionSetupResult(BaseModel):
@@ -350,6 +352,8 @@ class MatchedQuestionAnswer(BaseModel):
     maxMarks: float
     # NCERT class 1–12 copied from QuestionOnlySetup.classLevel when present.
     classLevel: Optional[int] = None
+    # Stored class subject (math/science/physics). Omitted → math prompt pack.
+    subject: Optional[str] = None
     studentWork: Optional[str] = None
     studentAnswer: Optional[str] = None
     hasStudentWork: bool = False

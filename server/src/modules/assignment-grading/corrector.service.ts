@@ -6,6 +6,7 @@ import {
   runWithRetries,
 } from './grading-error.util';
 import {
+  optionalSetupFields,
   toExtractSetupQuestions,
   toMarkingSetup,
   toOcrSetupQuestions,
@@ -205,6 +206,7 @@ export class CorrectorService {
 
   async *streamExtractQuestions(
     file: { buffer: Buffer; mimeType: string; filename: string },
+    subject?: string,
   ): AsyncGenerator<string> {
     const form = new FormData();
     form.append(
@@ -213,6 +215,7 @@ export class CorrectorService {
       file.filename || 'question-paper',
     );
     form.set('stream', 'true');
+    form.set('subject', subject?.trim() || 'math');
 
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
@@ -480,6 +483,7 @@ export class CorrectorService {
       questionText?: string | null;
     }>;
     maxRetries?: number;
+    subject?: string | null;
   }): Promise<{
     items: Array<{
       label?: string | null;
@@ -493,6 +497,7 @@ export class CorrectorService {
     return this.postJson('/corrector/diagram/describe', JSON.stringify({
       images: input.images,
       maxRetries: input.maxRetries ?? 2,
+      ...(input.subject ? { subject: input.subject } : {}),
     }), {
       contentType: 'application/json',
       timeoutMs: this.stageTimeoutMs(),
@@ -516,6 +521,7 @@ export class CorrectorService {
     const ocrSetup = {
       questions: toOcrSetupQuestions(setup.questions ?? []),
       marks: setup.marks ?? [],
+      ...optionalSetupFields(setup),
     };
     form.append('setup', JSON.stringify(ocrSetup));
     form.append('stream', 'true');
@@ -685,6 +691,7 @@ export class CorrectorService {
     const extractSetup = {
       questions: toExtractSetupQuestions(setup.questions ?? []),
       marks: setup.marks ?? [],
+      ...optionalSetupFields(setup),
     };
     const payload = await this.postJson<{
       items?: unknown[];

@@ -589,6 +589,7 @@ export class KbQuestionRepository {
     const lower = value.toLowerCase();
     if (lower === 'mathematics' || lower === 'maths' || lower === 'math') return 'Mathematics';
     if (lower === 'science') return 'Science';
+    if (lower === 'physics') return 'Physics';
     return value.charAt(0).toUpperCase() + value.slice(1);
   }
 
@@ -600,7 +601,8 @@ export class KbQuestionRepository {
     return `(
       LOWER(${column}) = LOWER(${param})
       OR (LOWER(${param}) IN ('mathematics', 'maths', 'math') AND LOWER(${column}) IN ('mathematics', 'maths', 'math'))
-      OR (LOWER(${param}) = 'science' AND LOWER(${column}) = 'science')
+      OR (LOWER(${param}) IN ('science') AND LOWER(${column}) IN ('science'))
+      OR (LOWER(${param}) IN ('physics') AND LOWER(${column}) IN ('physics'))
     )`;
   }
 

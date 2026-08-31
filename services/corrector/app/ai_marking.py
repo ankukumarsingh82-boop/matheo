@@ -43,15 +43,17 @@ Do not return two JSON objects.
 """
 
 # Part A: existing METHOD_ALIGN_PROMPT with only the minimal single-pass wording tweaks.
-_PART_A_PROMPT = (
-    METHOD_ALIGN_PROMPT.replace(
+def _part_a_from(method_align: str) -> str:
+    return method_align.replace(
         "Your job is NOT to mark yet. You must:",
         "First complete this method plan (Part A). You must:",
     ).replace(
         "Return JSON only matching this schema:",
         "Include these Part A fields in the single JSON response:",
     )
-)
+
+
+_PART_A_PROMPT = _part_a_from(METHOD_ALIGN_PROMPT)
 
 # Part B: same examiner/tutor rules as before; evidence/Bloom/9-D block removed (1A);
 # "already frozen" language adjusted for same-response criteria (2A).
@@ -239,6 +241,20 @@ COMBINED_MARK_PROMPT = (
     + "\n=== PART B: MARKING ===\n"
     + AI_MARKING_PROMPT
 )
+
+
+def combined_mark_template(subject: str | None = None) -> str:
+    """Part A + Part B template for the given class subject (maths default)."""
+    from app.prompt_pack import prompts_for
+
+    pack = prompts_for(subject)
+    return (
+        COMBINED_GLUE
+        + "\n=== PART A: METHOD PLAN ===\n"
+        + _part_a_from(pack.method_align)
+        + "\n=== PART B: MARKING ===\n"
+        + pack.ai_marking
+    )
 
 
 def render_internal_choice_rules(item: MatchedQuestionAnswer) -> str:
@@ -663,7 +679,7 @@ def render_class_level_for_prompt(class_level: int | None) -> str:
 def build_combined_mark_prompt(item: MatchedQuestionAnswer, *, student_work: str, student_answer: str) -> str:
     """Stitch Part A (align) + Part B (mark) with shared field substitution."""
     return format_prompt_template(
-        COMBINED_MARK_PROMPT,
+        combined_mark_template(item.subject),
         max_marks=item.maxMarks,
         question_number=item.questionNumber,
         question=item.question,

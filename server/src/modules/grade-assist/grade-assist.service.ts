@@ -1,6 +1,10 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { correctorSubject } from '../../common/subject';
 import { CorrectorService } from '../assignment-grading/corrector.service';
-import type { CorrectorGradingSetup } from '../assignment-grading/grading-setup.mapper';
+import {
+  gradeLevelToClassNumber,
+  type CorrectorGradingSetup,
+} from '../assignment-grading/grading-setup.mapper';
 import { TeacherClassroomService } from '../teacher-classroom/teacher-classroom.service';
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -42,14 +46,17 @@ export class GradeAssistService {
     classId: string,
     file: Express.Multer.File,
   ): AsyncGenerator<string> {
-    await this.assertClassAccess(userId, classId);
+    const classRoom = await this.classroom.getAccessibleClass(userId, classId);
     this.assertQuestionPaperFile(file);
 
-    yield* this.corrector.streamExtractQuestions({
-      buffer: file.buffer,
-      mimeType: file.mimetype,
-      filename: file.originalname || 'question-paper',
-    });
+    yield* this.corrector.streamExtractQuestions(
+      {
+        buffer: file.buffer,
+        mimeType: file.mimetype,
+        filename: file.originalname || 'question-paper',
+      },
+      correctorSubject(classRoom.subject),
+    );
   }
 
   parseMarkRequest(body: Record<string, unknown>, files: Express.Multer.File[]): {
@@ -118,8 +125,13 @@ export class GradeAssistService {
     body: Record<string, unknown>,
     files: Express.Multer.File[],
   ): AsyncGenerator<string> {
-    await this.assertClassAccess(userId, classId);
+    const classRoom = await this.classroom.getAccessibleClass(userId, classId);
     const { setup, candidates } = this.parseMarkRequest(body, files);
+    setup.subject = correctorSubject(classRoom.subject);
+    if (setup.classLevel == null) {
+      const fromClassroom = gradeLevelToClassNumber(classRoom.gradeLevel);
+      if (fromClassroom != null) setup.classLevel = fromClassroom;
+    }
     this.logger.log(
       `Grade assist mark stream for class=${classId} teacher=${userId} candidates=${candidates.length}`,
     );

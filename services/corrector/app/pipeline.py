@@ -61,6 +61,7 @@ def _emit(event) -> str:
 async def _extract_answers(
     answer_sheet_ocr: str,
     questions: list,
+    subject: str | None = None,
 ) -> tuple[list, dict[str, str], dict[str, object], str, str]:
     """Always-LLM extraction with slicer anchors and deterministic validators.
 
@@ -78,9 +79,12 @@ async def _extract_answers(
         questions,
         slice_hints=hints,
         answer_slices=slices,
+        subject=subject,
     )
     logger.info("extract stage: coverage check (%s items)", len(answers_result.items))
-    items, retried = await ensure_coverage(answers_result.items, cleaned, questions)
+    items, retried = await ensure_coverage(
+        answers_result.items, cleaned, questions, subject=subject
+    )
     logger.info("extract stage: grounding merge (retried=%s)", retried)
     merged, grounding_failures = apply_grounding_and_merge(items, slices, cleaned, questions)
     logger.info(
@@ -119,6 +123,7 @@ async def run_homework_ocr_stage(
     answer_sheet_files: Sequence[UploadFileMeta],
     questions: Sequence[ExtractedQuestion | dict] | None = None,
     on_progress: OcrProgressCallback | None = None,
+    subject: str | None = None,
 ) -> HomeworkOcrStageResult:
     stems = question_stems_for_ocr(questions)
     _, answer_sheet_ocr = await ocr_files(
@@ -126,6 +131,7 @@ async def run_homework_ocr_stage(
         document_type="answer_sheet",
         question_stems=stems,
         on_progress=on_progress,
+        subject=subject,
     )
     return HomeworkOcrStageResult(
         text=answer_sheet_ocr.text,
@@ -144,6 +150,7 @@ def _ocr_progress_stage(done: int, total: int) -> str:
 async def run_homework_ocr_stage_stream(
     answer_sheet_files: Sequence[UploadFileMeta],
     questions: Sequence[ExtractedQuestion | dict] | None = None,
+    subject: str | None = None,
 ) -> AsyncIterator[str]:
     """NDJSON progress so Nest/Azure keep the homework OCR hop alive."""
     yield _emit(
@@ -169,6 +176,7 @@ async def run_homework_ocr_stage_stream(
                 answer_sheet_files,
                 questions=questions,
                 on_progress=on_progress,
+                subject=subject,
             )
             await queue.put(("result", result))
         except Exception as exc:  # noqa: BLE001 — stream error event to the client
@@ -224,7 +232,7 @@ async def run_homework_extract_stage(
     setup: QuestionOnlySetup,
     ocr_text: str,
 ) -> tuple[list, dict[str, str], dict[str, object], str, str]:
-    return await _extract_answers(ocr_text, setup.questions)
+    return await _extract_answers(ocr_text, setup.questions, subject=setup.subject)
 
 
 async def run_homework_mark_stage(
@@ -319,6 +327,7 @@ async def run_candidate_marking_stream(
             answer_sheet_files,
             document_type="answer_sheet",
             question_stems=stems,
+            subject=setup.subject,
         ),
         message=f"OCR answer sheet for {candidate_name}…",
     ):
@@ -334,7 +343,7 @@ async def run_candidate_marking_stream(
         )
     )
     async for heartbeat in heartbeat_while(
-        _extract_answers(answer_sheet_ocr.text, setup.questions),
+        _extract_answers(answer_sheet_ocr.text, setup.questions, subject=setup.subject),
         message=f"Splitting answers for {candidate_name}…",
     ):
         if isinstance(heartbeat, str):

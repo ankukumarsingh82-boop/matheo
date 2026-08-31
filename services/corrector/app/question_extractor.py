@@ -8,7 +8,7 @@ import re
 from app.case_study_passage import fill_case_study_passages
 from app.llm import structured
 from app.or_choice import annotate_or_branches
-from app.prompts import QUESTION_EXTRACT_PROMPT, VALIDATION_PROMPT
+from app.prompt_pack import prompts_for
 from app.schemas import ExtractedQuestion, QuestionExtractResult
 from app.utils import (
     format_prompt_template,
@@ -67,6 +67,7 @@ def _warn_parent_number_gaps(
 async def validate_extracted_questions(
     question_paper_ocr: str,
     items: list[ExtractedQuestion],
+    subject: str | None = None,
 ) -> list[ExtractedQuestion]:
     if not items:
         return items
@@ -76,7 +77,7 @@ async def validate_extracted_questions(
         ensure_ascii=False,
     )
     prompt = format_prompt_template(
-        VALIDATION_PROMPT,
+        prompts_for(subject).validation,
         question_paper_ocr=question_paper_ocr,
         extracted_json=extracted_json,
     )
@@ -109,13 +110,14 @@ async def validate_extracted_questions(
 async def extract_questions(
     question_paper_ocr: str,
     layout_text: str | None = None,
+    subject: str | None = None,
 ) -> QuestionExtractResult:
     cleaned_ocr = prepare_question_paper_ocr_for_extraction(question_paper_ocr)
     cleaned_layout = (
         prepare_question_paper_ocr_for_extraction(layout_text) if layout_text else None
     )
     prompt = format_prompt_template(
-        QUESTION_EXTRACT_PROMPT,
+        prompts_for(subject).question_extract,
         question_paper_ocr=cleaned_ocr,
     )
     result = await structured(prompt, QuestionExtractResult)
@@ -134,7 +136,9 @@ async def extract_questions(
         item for item in result.items if not is_title_or_header_question(item)
     ]
     if _validation_enabled():
-        result.items = await validate_extracted_questions(cleaned_ocr, result.items)
+        result.items = await validate_extracted_questions(
+            cleaned_ocr, result.items, subject=subject
+        )
     result.items = ensure_top_level_question_coverage(
         cleaned_ocr,
         result.items,

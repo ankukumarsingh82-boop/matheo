@@ -1,27 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import MathText from '../../MathText';
 import DiagramSvg from '../../worksheet/DiagramSvg';
 import OrChoiceBlock from '../../worksheet/OrChoiceBlock';
 import AiEditModal, { formatAiEditError } from './AiEditModal';
-import {
-  applyAssertionReasonOptions,
-  isAssertionReasonBody,
-  latexFragmentLooksDamaged,
-  mcqBoundaryOptionsAreReliable,
-  mcqOptionsLookTruncated,
-  parseMcqBody,
-  sanitizeMcqFragment,
-  sanitizeMcqStem,
-  stripLeadingQuestionNumber,
-  stripMcqOptionsFromPrompt,
-} from '../../../lib/worksheet/mcq-body-parser';
-import { extractMcqOptionsFromBody } from '../../../lib/worksheet/parse-question-options';
+import { isAssertionReasonBody } from '../../../lib/worksheet/mcq-body-parser';
+import { resolveQuestionCardDisplay } from '../../../lib/worksheet/question-card-display';
 import {
   displayQuestionContent,
   type WorksheetQuestionItem,
   type WorksheetQuestionMeta,
-  type WorksheetQuestionOption,
   type WorksheetQuestionSnapshot,
 } from '../../../lib/worksheet/worksheet-document';
 import {
@@ -120,97 +108,38 @@ export default function WorksheetQuestionCard({
   const [trayOpen, setTrayOpen] = useState(false);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
-  const { displayBody, displayOptions } = useMemo(() => {
-    const stored = content.options ?? [];
-    const assertionReason = applyAssertionReasonOptions(content.body);
-    if (assertionReason) {
-      return {
-        displayBody: stripLeadingQuestionNumber(
-          assertionReason.stem,
-          content.meta.originalQuestionNumber,
-        ),
-        displayOptions: assertionReason.options.map((option) => ({
-          key: option.key,
-          text: option.text,
-        })),
-      };
+  const { displayBody, displayOptions } = useMemo(
+    () =>
+      resolveQuestionCardDisplay({
+        body: content.body,
+        options: content.options,
+        originalQuestionNumber: content.meta.originalQuestionNumber,
+        isEditing,
+        hasEditedContent: Boolean(item.editedContent),
+      }),
+    [
+      content.body,
+      content.meta.originalQuestionNumber,
+      content.options,
+      isEditing,
+      item.editedContent,
+    ],
+  );
+  const editSeededRef = useRef(false);
+  useEffect(() => {
+    if (!isEditing) {
+      editSeededRef.current = false;
+      return;
     }
-
-    const bodyHasQquad = /\\qquad/i.test(content.body);
-    const storedDamaged =
-      stored.length > 0 &&
-      (mcqOptionsLookTruncated(stored) ||
-        stored.some(
-          (option) =>
-            /^\\[\s(]/.test(option.text.trim()) ||
-            /\\[()]/.test(option.text) ||
-            // Legacy rows stored as `} -x \le -7` must be re-derived from body.
-            latexFragmentLooksDamaged(option.text),
-        ));
-
-    const parsedFallback =
-      !stored.length || bodyHasQquad || storedDamaged
-        ? parseMcqBody(content.body)
-        : null;
-    const boundaryFallback =
-      (!parsedFallback?.options.length && (!stored.length || storedDamaged || bodyHasQquad))
-        ? extractMcqOptionsFromBody(content.body)
-        : [];
-
-    const preferParsed =
-      (bodyHasQquad || storedDamaged) &&
-      (parsedFallback?.options?.length ?? 0) >= 2 &&
-      !mcqOptionsLookTruncated(parsedFallback!.options);
-
-    let options: WorksheetQuestionOption[] | undefined;
-    if (preferParsed) {
-      options = parsedFallback!.options;
-    } else if (stored.length && !storedDamaged && !bodyHasQquad) {
-      options = stored;
-    } else if (parsedFallback?.options?.length) {
-      options = parsedFallback.options;
-    } else if (mcqBoundaryOptionsAreReliable(boundaryFallback, content.body)) {
-      options = boundaryFallback;
-    } else if (stored.length) {
-      options = stored;
+    if (editSeededRef.current) return;
+    if ((content.options?.length ?? 0) >= 2) {
+      editSeededRef.current = true;
+      return;
     }
-
-    const sanitizedOptions = options?.map((option) => ({
-      key: option.key,
-      text: sanitizeMcqFragment(option.text),
-    }));
-
-    let bodyCandidate =
-      (preferParsed || storedDamaged || bodyHasQquad
-        ? parsedFallback?.stem?.trim()
-        : null) ||
-      parsedFallback?.stem?.trim() ||
-      content.body;
-
-    if (sanitizedOptions && sanitizedOptions.length >= 2) {
-      const stripped = stripMcqOptionsFromPrompt(content.body, sanitizedOptions);
-      if (stripped?.trim() && !/\\qquad/i.test(stripped)) {
-        bodyCandidate = stripped;
-      } else if (parsedFallback?.stem?.trim()) {
-        bodyCandidate = parsedFallback.stem;
-      } else {
-        // Last resort: cut at first \qquad so options never stay in the stem.
-        const cut = content.body.search(/\\qquad/i);
-        if (cut >= 0) {
-          bodyCandidate = content.body.slice(0, cut).trim() || bodyCandidate;
-        }
-      }
-      bodyCandidate = sanitizeMcqStem(bodyCandidate);
-    }
-
-    return {
-      displayBody: stripLeadingQuestionNumber(
-        sanitizeMcqStem(bodyCandidate),
-        content.meta.originalQuestionNumber,
-      ),
-      displayOptions: sanitizedOptions,
-    };
-  }, [content.body, content.meta.originalQuestionNumber, content.options]);
+    if ((displayOptions?.length ?? 0) < 2) return;
+    editSeededRef.current = true;
+    onChange({ options: displayOptions });
+  }, [content.options, displayOptions, isEditing, onChange]);
   const confidence = content.meta.extractionConfidence;
   const validationIssues = content.meta.validationIssues ?? [];
   const showLowConfidenceBadge =

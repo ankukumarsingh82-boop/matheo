@@ -4,6 +4,7 @@ import { VisionProvider, VisionParseResult } from './providers/vision.provider';
 import { EmbeddingProvider } from './providers/embedding.provider';
 import { RedisService } from '../redis/redis.service';
 import { createHash } from 'crypto';
+import { isLlmCallRetriable } from './llm-retry.util';
 
 /**
  * 모든 도메인 모듈이 의존하는 단일 AI facade.
@@ -50,16 +51,17 @@ export class AiService {
     const freshKey = this.cacheKey('fresh', req);
     const staleKey = this.cacheKey('stale', req);
 
-    // 2. Fresh cache hit
+    // 2. Fresh cache hit — skip empty payloads left by older builds
     const fresh = await this.redis.get(freshKey);
-    if (fresh) return JSON.parse(fresh) as LlmResponse;
+    const freshCached = this.cachedResponse(fresh);
+    if (freshCached) return freshCached;
 
     // 3. Circuit breaker — 차단 중이면 stale fallback 시도
     if (await this.isCircuitOpen()) {
-      const stale = await this.redis.get(staleKey);
-      if (stale && ctx.allowStale !== false) {
+      const staleCached = this.cachedResponse(await this.redis.get(staleKey));
+      if (staleCached && ctx.allowStale !== false) {
         this.logger.warn('Circuit open — returning stale cache');
-        return { ...(JSON.parse(stale) as LlmResponse), stale: true };
+        return { ...staleCached, stale: true };
       }
       throw new HttpException('AI service temporarily unavailable', HttpStatus.SERVICE_UNAVAILABLE);
     }
@@ -67,8 +69,10 @@ export class AiService {
     // 4. Retry loop
     try {
       const result = await this.callWithRetry(req);
-      await this.redis.set(freshKey, JSON.stringify(result), AiService.FRESH_TTL_SEC);
-      await this.redis.set(staleKey, JSON.stringify(result), AiService.STALE_TTL_SEC);
+      if (result.text?.trim()) {
+        await this.redis.set(freshKey, JSON.stringify(result), AiService.FRESH_TTL_SEC);
+        await this.redis.set(staleKey, JSON.stringify(result), AiService.STALE_TTL_SEC);
+      }
       await this.recordOutcome(true);
       return result;
     } catch (err) {
@@ -76,10 +80,10 @@ export class AiService {
       this.logger.warn(`LLM call failed: ${(err as Error).message}`);
 
       // 5. Stale fallback
-      const stale = await this.redis.get(staleKey);
-      if (stale && ctx.allowStale !== false) {
+      const staleCached = this.cachedResponse(await this.redis.get(staleKey));
+      if (staleCached && ctx.allowStale !== false) {
         this.logger.log('Returning stale cache after failure');
-        return { ...(JSON.parse(stale) as LlmResponse), stale: true };
+        return { ...staleCached, stale: true };
       }
       throw err;
     }
@@ -102,23 +106,13 @@ export class AiService {
         return await this.llm.generate(req);
       } catch (err) {
         lastErr = err;
-        if (!this.isRetriable(err) || attempt === AiService.MAX_ATTEMPTS) throw err;
+        if (!isLlmCallRetriable(err) || attempt === AiService.MAX_ATTEMPTS) throw err;
         const delayMs = Math.min(2 ** attempt * 500 + Math.random() * 200, 8000);
         this.logger.debug(`LLM retry ${attempt}/${AiService.MAX_ATTEMPTS} in ${Math.round(delayMs)}ms`);
         await new Promise((r) => setTimeout(r, delayMs));
       }
     }
     throw lastErr ?? new Error('LLM retry exhausted');
-  }
-
-  /** 재시도해도 무의미한 오류(인증·구문 등)는 즉시 throw. 429/5xx/네트워크는 재시도. */
-  private isRetriable(err: any): boolean {
-    const status = err?.status ?? err?.statusCode ?? err?.response?.status;
-    if (status === 429) return true;
-    if (typeof status === 'number' && status >= 500 && status < 600) return true;
-    const code = err?.code;
-    if (['ETIMEDOUT', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED'].includes(code)) return true;
-    return false;
   }
 
   private async assertRateLimit(userId: string): Promise<void> {
@@ -136,6 +130,16 @@ export class AiService {
   private cacheKey(ns: 'fresh' | 'stale', req: LlmRequest): string {
     const sig = createHash('sha256').update(JSON.stringify(req)).digest('hex');
     return `ai:cache:${ns}:${sig}`;
+  }
+
+  private cachedResponse(raw: string | null): LlmResponse | null {
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as LlmResponse;
+      return parsed.text?.trim() ? parsed : null;
+    } catch {
+      return null;
+    }
   }
 
   // ---- Circuit breaker ----

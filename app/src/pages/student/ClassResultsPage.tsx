@@ -5,7 +5,7 @@ import { ClassLayout } from '../../components/student/ClassLayout';
 import { DownloadGradingReportButton } from '../../components/grading/DownloadGradingReportButton';
 import { AssignmentReportCard, ClassResultsEmpty } from '../../components/student/StudentGradingReportPanel';
 import { fetchMe, fetchStudentClassPortal, fetchStudentGradingResult } from '../../lib/queries';
-import { buildTeacherClassName } from '../../lib/teacherClassroom';
+import { buildTeacherClassName, formatSubjectLabel } from '../../lib/teacherClassroom';
 import { getFirstName } from '../../lib/user-name';
 
 function ReleasedReportActions({
@@ -70,7 +70,7 @@ export default function ClassResultsPage() {
           <h1>Results</h1>
           <p>
             {classRoom
-              ? `${buildTeacherClassName(classRoom)} · ${classRoom.subject}`
+              ? `${buildTeacherClassName(classRoom)} · ${formatSubjectLabel(classRoom.subject)}`
               : 'Your class performance'}
           </p>
         </header>

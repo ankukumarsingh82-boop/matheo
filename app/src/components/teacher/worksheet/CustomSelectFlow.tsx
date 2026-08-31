@@ -27,13 +27,11 @@ import {
   customSelectConceptDisabled,
   customSelectTypeTabsEnabled,
   nextCustomSelectOnChapterChange,
-  nextCustomSelectOnClassChange,
   nextStoredConceptCode,
 } from './custom-select-filters';
 
 const STORAGE_PREFIX = 'vedora.teacher.custom-select.';
 const PAGE_SIZE = 20;
-const CLASS_OPTIONS = [7, 8, 9, 10, 11, 12] as const;
 const SECTION_ORDER: QuickSectionQuestionType[] = ['mcq', 'very_short', 'short', 'long', 'case_study'];
 const CATALOG_SECTION_LABELS: Record<QuickSectionQuestionType, string> = {
   mcq: 'MCQ',
@@ -172,19 +170,20 @@ export default function CustomSelectFlow({
   onCreated: (worksheet: WorksheetDraft) => void;
 }) {
   const stored = useMemo(() => loadStored(classId), [classId]);
-  const [step, setStep] = useState<'browse' | 'marks'>(stored?.step ?? 'browse');
-  const [classLevel, setClassLevel] = useState(stored?.classLevel ?? defaultClassLevel);
-  const [chapter, setChapter] = useState<QuickChapterSelection | null>(stored?.chapter ?? null);
-  const [conceptCode, setConceptCode] = useState(stored?.conceptCode ?? ALL_CONCEPTS_VALUE);
-  const [sectionType, setSectionType] = useState<QuickSectionQuestionType>(stored?.sectionType ?? 'mcq');
-  const [basket, setBasket] = useState<BasketItem[]>(stored?.basket ?? []);
+  const storedMatchesClass = stored?.classLevel === defaultClassLevel;
+  const classLevel = defaultClassLevel;
+  const [step, setStep] = useState<'browse' | 'marks'>(storedMatchesClass ? stored?.step ?? 'browse' : 'browse');
+  const [chapter, setChapter] = useState<QuickChapterSelection | null>(storedMatchesClass ? stored?.chapter ?? null : null);
+  const [conceptCode, setConceptCode] = useState(storedMatchesClass ? stored?.conceptCode ?? ALL_CONCEPTS_VALUE : ALL_CONCEPTS_VALUE);
+  const [sectionType, setSectionType] = useState<QuickSectionQuestionType>(storedMatchesClass ? stored?.sectionType ?? 'mcq' : 'mcq');
+  const [basket, setBasket] = useState<BasketItem[]>(storedMatchesClass ? stored?.basket ?? [] : []);
   const [marksSections, setMarksSections] = useState<QuickWorksheetSection[]>(() =>
-    stored?.step === 'marks' ? sectionsFromBasket(stored.basket) : [],
+    storedMatchesClass && stored?.step === 'marks' ? sectionsFromBasket(stored.basket) : [],
   );
   const [createError, setCreateError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const lastBrowseKey = useRef<string | undefined>(
-    stored?.chapter ? `${stored.chapter.id}:${stored.conceptCode ?? ALL_CONCEPTS_VALUE}` : undefined,
+    storedMatchesClass && stored?.chapter ? `${stored.chapter.id}:${stored.conceptCode ?? ALL_CONCEPTS_VALUE}` : undefined,
   );
 
   useEffect(() => {
@@ -324,13 +323,6 @@ export default function CustomSelectFlow({
   const typeTabsEnabled = customSelectTypeTabsEnabled(chapter);
   const conceptDisabled = customSelectConceptDisabled(chapter);
 
-  const changeClassLevel = (nextClassLevel: string) => {
-    const next = nextCustomSelectOnClassChange(nextClassLevel, classLevel, { chapter, conceptCode });
-    setClassLevel(next.classLevel);
-    setChapter(next.chapter);
-    setConceptCode(next.conceptCode);
-  };
-
   const changeChapter = (chapterId: string) => {
     const nextChapter = chapterOptions.find((option) => option.id === chapterId) ?? null;
     const next = nextCustomSelectOnChapterChange(nextChapter);
@@ -431,19 +423,11 @@ export default function CustomSelectFlow({
             <div className="teacher-eyebrow">Custom selection</div>
             <h2>Pick questions from the bank</h2>
             <p className="teacher-muted">
-              Choose a class and chapter, then add questions.
+              Choose a chapter, then add questions.
             </p>
           </div>
 
           <div className="custom-select-filters">
-            <FilterSelect label="Class" onChange={changeClassLevel} value={classLevel}>
-              {CLASS_OPTIONS.map((level) => (
-                <option key={level} value={String(level)}>
-                  Class {level}
-                </option>
-              ))}
-            </FilterSelect>
-
             <FilterSelect
               disabled={kbChapters.isLoading}
               label="Chapter"

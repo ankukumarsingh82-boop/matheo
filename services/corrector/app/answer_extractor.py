@@ -239,9 +239,12 @@ async def _extract_answers_once(
     questions: list[ExtractedQuestion] | None = None,
     student_answer_override: str | None = None,
     slice_hints: str | None = None,
+    subject: str | None = None,
 ) -> AnswerExtractResult:
+    from app.prompt_pack import prompts_for
+
     prompt = format_prompt_template(
-        ANSWER_EXTRACT_PROMPT,
+        prompts_for(subject).answer_extract,
         questions_json=_questions_json_for_extract(questions),
         student_answer_override=student_answer_override or "",
         slice_hints=slice_hints or "(none)",
@@ -258,6 +261,7 @@ async def extract_answers(
     student_answer_override: str | None = None,
     slice_hints: str | None = None,
     answer_slices: dict[str, str] | None = None,
+    subject: str | None = None,
 ) -> AnswerExtractResult:
     # Exclude model solutions: the extractor must transcribe what the student
     # wrote, never be primed with the correct answer.
@@ -270,6 +274,7 @@ async def extract_answers(
             known,
             student_answer_override=student_answer_override,
             slice_hints=hints,
+            subject=subject,
         )
 
     batches = [
@@ -298,6 +303,7 @@ async def extract_answers(
                     batch,
                     student_answer_override=student_answer_override,
                     slice_hints=batch_hints,
+                    subject=subject,
                 )
         logger.info(
             "extract_answers batch %s/%s done (%s items)",

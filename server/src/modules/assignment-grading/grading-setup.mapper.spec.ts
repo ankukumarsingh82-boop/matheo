@@ -14,6 +14,7 @@ import {
   toExtractSetupQuestions,
   toMarkingSetup,
   toOcrSetupQuestions,
+  optionalSetupFields,
 } from '../assignment-grading/grading-setup.mapper';
 
 describe('grading-setup.mapper', () => {
@@ -99,6 +100,26 @@ describe('grading-setup.mapper', () => {
     expect(setup.classLevel).toBe(7);
     const { setup: sanitized } = sanitizeGradingSetup(setup);
     expect(sanitized.classLevel).toBe(7);
+  });
+
+  it('omits subject when not provided so legacy rows stay math-default', () => {
+    const marks = new Map([[baseQuestion.id, 1]]);
+    const setup = buildGradingSetupFromWorksheetQuestions([baseQuestion], marks);
+    expect(setup.subject).toBeUndefined();
+    const { setup: sanitized } = sanitizeGradingSetup({
+      questions: setup.questions,
+      marks: setup.marks,
+    });
+    expect(sanitized.subject).toBeUndefined();
+  });
+
+  it('persists science as the stored class subject, not a dropped field', () => {
+    const marks = new Map([[baseQuestion.id, 1]]);
+    const setup = buildGradingSetupFromWorksheetQuestions([baseQuestion], marks, 10, 'science');
+    expect(setup.subject).toBe('science');
+    const { setup: sanitized } = sanitizeGradingSetup(setup);
+    expect(sanitized.subject).toBe('science');
+    expect(sanitized.classLevel).toBe(10);
   });
 
   it('strips trailing diagram captions from student-facing prompts', () => {
@@ -197,6 +218,10 @@ describe('grading-setup.mapper', () => {
       ),
     ).toBe(true);
     expect(isExamHeaderPrompt('If x = a cos^3 t, find dy/dx')).toBe(false);
+    expect(isExamHeaderPrompt('PHYSICS\nTime : 3 Hours\nMaximum Marks : 70')).toBe(true);
+    expect(isExamHeaderPrompt("State Ohm’s law. Draw a circuit diagram to verify it.")).toBe(
+      false,
+    );
   });
 
   it('synthesizes minimal steps from finalAnswer when steps are empty', () => {
@@ -394,5 +419,26 @@ describe('grading-setup.mapper', () => {
     expect(marking.questions[0].question).toContain('broken polyline');
     expect(marking.questions[0].referenceImages).toEqual(questions[0].referenceImages);
     expect(marking.questions[0]).not.toHaveProperty('diagramCaption');
+  });
+
+  it('keeps classLevel and subject on OCR/extract/mark payloads', () => {
+    expect(optionalSetupFields({ questions: [], marks: [] })).toEqual({});
+    expect(
+      optionalSetupFields({
+        questions: [],
+        marks: [],
+        classLevel: 12,
+        subject: 'physics',
+      }),
+    ).toEqual({ classLevel: 12, subject: 'physics' });
+
+    const marking = toMarkingSetup({
+      questions: [{ questionNumber: '1', questionLabel: 'Q1', question: 'Find g', confidence: 1 }],
+      marks: [{ questionNumber: '1', maxMarks: 2 }],
+      classLevel: 12,
+      subject: 'science',
+    });
+    expect(marking.subject).toBe('science');
+    expect(marking.classLevel).toBe(12);
   });
 });

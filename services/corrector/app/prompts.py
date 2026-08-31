@@ -800,6 +800,19 @@ Rules:
 - Case-study passages go in passage; list subParts (i)/(ii)/(iii) in the exact order printed on the paper.
 - If ONE subpart contains an internal OR choice, keep that choice inside that subPart's text as "(a) ... OR (b) ..." — do NOT lift it into the top-level orBranches.
 - Use top-level orBranches ONLY when the whole question offers two alternatives separated by a standalone OR line.
+- Case-study sub-MCQs: when a subpart is itself an MCQ, keep its choice lines INSIDE that
+  subPart's text, each on its own line exactly as printed: "(A) ...", "(B) ...", "(C) ...",
+  "(D) ...". NEVER move subpart choices into the top-level options field.
+- The top-level options field is ONLY for a question that is a single plain MCQ with no
+  subParts. If subParts is non-empty, options MUST be null.
+- Every options key must be a single letter A, B, C or D. Never invent compound keys like
+  "iA" or "ii_a_B".
+- orBranches labels must be the printed label only, e.g. "a", "b", "A", "B". Never invent
+  labels like "First alternative" or "Alternative 1".
+- Each orBranches text must contain that alternative's COMPLETE verbatim text, including all
+  of its own (a)/(b)/(i)/(ii)/(I)/(II) parts and their marks labels. Never leave text empty.
+- orBranches subParts entries, when used, must be plain printed text lines. Never put JSON,
+  braces, or key-value syntax inside them.
 - passage must contain the COMPLETE introductory text verbatim, from the first word after the question number up to the first subpart. Never summarize or skip sentences.
 - Set printedNumber to the question number actually printed at the start of the crop.
 - Set containsOtherQuestionStart to true if the crop also shows the START of a different question (another "N." anchor after the first).
@@ -810,4 +823,31 @@ Rules:
 
 Return JSON only matching the schema.
 """
+
+DESCRIBE_PROMPT = """Describe this maths question-paper figure for an AI grader.
+Be factual and compact. Include shape type, labels, marked lengths/angles, axes, shaded regions, and Fig. number if visible.
+Do NOT invent measurements that are not visible.
+Return JSON: {"diagramText": "...", "confidence": 0.0}
+diagramText should be plain text (no [DIAGRAM] wrappers).
+confidence is 0..1."""
+
+QUESTION_GROUNDED_DESCRIBE_PROMPT = """Describe this maths question-paper figure for an AI grader who cannot see the image.
+
+Read the question first. It tells you exactly which features of the figure matter.
+
+Question this figure belongs to:
+{question_text}
+
+How to describe (Follow these principles strictly):
+- As you are GIVEN the question text, try to understand what the diagram is trying to express and make sure to include that — don't be a nitpick; try to understand what the diagram is trying to express.
+- Systematic Visual Scan: Do not assume repeating patterns. Scan the image systematically (e.g., shape-by-shape or left-to-right). Treat every single region, overlap, or component as unique. Identify every distinct geometric shape, graph element, or structure.
+- Localized Detailing: Look closely at every shape and intersection. Explicitly state the presence of any localized annotations: letter labels, points, line segments (chords, tangents), shaded/dotted areas, tick marks, or angle arcs. State exactly where they are located.
+- Strict Anti-Hallucination: Act as a literal visual translator. You MUST NOT invent, assume, or infer any numbers, measurements, or labels that are not explicitly printed on the image. Do not use outside knowledge of typical math problems to fill in blanks.
+- Mathematical Interpretation: Use correct mathematical terminology (e.g., chord, vertex, parallel arrows, coordinate axes) to describe the visual ink.
+- Factual and Compact Synthesis: Combine your observations into a clear, concise description. Focus only on what IS visibly present. Do not waste words listing absent features. Ensure the description includes the specific structural details needed to get close to the answer.
+- Do not solve the question and do not state the answer.
+
+Return JSON: {{"diagramText": "...", "confidence": 0.0}}
+diagramText should be a plain text paragraph synthesizing the steps above (no [DIAGRAM] wrappers).
+confidence is 0..1 — lower it when the image is blurry, or you are unsure of a label or count."""
 

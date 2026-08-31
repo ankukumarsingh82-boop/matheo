@@ -10,7 +10,7 @@ _SUBPART_RE = re.compile(
     re.IGNORECASE,
 )
 _QUESTION_VERB_RE = re.compile(
-    r"\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive)\b",
+    r"\b(find|prove|show|calculate|evaluate|determine|solve|differentiate|integrate|simplify|verify|establish|derive|state|define|distinguish|justify)\b",
     re.IGNORECASE,
 )
 _IF_THEN_RE = re.compile(r"\bif\b.+\bthen\b", re.IGNORECASE | re.DOTALL)
@@ -483,6 +483,8 @@ def _is_ungradable_header_body(text: str) -> bool:
         and not _QUESTION_VERB_RE.search(stripped)
     ):
         return True
+    if _is_short_subject_title(stripped):
+        return True
     return False
 
 
@@ -805,6 +807,23 @@ def _looks_like_passage_only(text: str) -> bool:
     return True
 
 
+_SUBJECT_TITLE_RE = re.compile(
+    r"\b(mathematics|maths|physics|science)\b",
+    re.IGNORECASE,
+)
+_HAS_MATH_RE = re.compile(r"\\frac|\\sin|\\cos|\\tan|\\log|=\s*[^=]|\$[^$]+\$|\\\(|\\\[")
+
+
+def _is_short_subject_title(stripped: str) -> bool:
+    if len(stripped) >= 220:
+        return False
+    if _HAS_MATH_RE.search(stripped) or "?" in stripped:
+        return False
+    if _QUESTION_VERB_RE.search(stripped):
+        return False
+    return bool(_SUBJECT_TITLE_RE.search(stripped))
+
+
 def is_title_or_header_question(question: ExtractedQuestion) -> bool:
     """True for exam headers / title blocks that are not gradable questions."""
     text = format_question_text(question.passage, question.question)
@@ -823,6 +842,8 @@ def is_title_or_header_question(question: ExtractedQuestion) -> bool:
         and "?" not in stripped
         and not _QUESTION_VERB_RE.search(stripped)
     ):
+        return True
+    if _is_short_subject_title(stripped):
         return True
     return False
 

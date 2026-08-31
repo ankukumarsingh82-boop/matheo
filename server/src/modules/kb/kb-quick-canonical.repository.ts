@@ -111,7 +111,8 @@ export class KbQuickCanonicalRepository {
     return `(
       LOWER(${column}) = LOWER(${param})
       OR (LOWER(${param}) IN ('mathematics', 'maths', 'math') AND LOWER(${column}) IN ('mathematics', 'maths', 'math'))
-      OR (LOWER(${param}) = 'science' AND LOWER(${column}) = 'science')
+      OR (LOWER(${param}) IN ('science') AND LOWER(${column}) IN ('science'))
+      OR (LOWER(${param}) IN ('physics') AND LOWER(${column}) IN ('physics'))
     )`;
   }
 }

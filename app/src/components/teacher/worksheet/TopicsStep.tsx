@@ -33,13 +33,6 @@ function kbChaptersErrorMessage(error: unknown) {
     : 'Could not load chapters from your question bank. Please try again.';
 }
 
-const CLASS_OPTIONS = [7, 8, 9, 10, 11, 12] as const;
-
-const SUBJECT_OPTIONS = [
-  { value: 'Mathematics', label: 'Maths' },
-  { value: 'Science', label: 'Science' },
-] as const;
-
 const LEVEL_OPTIONS: Array<{ value: QuickDifficulty; label: string }> = [
   { value: 'easy', label: 'Easy' },
   { value: 'medium', label: 'Medium' },
@@ -149,15 +142,6 @@ export default function TopicsStep({
   const noSimpleMode =
     dumpOn && value.chapterSelections.length > 0 && !dumpCountsQuery.isLoading && !dumpCountsQuery.isError && !dumpCounts.available;
 
-  const resetTopics = (patch: Partial<Pick<QuickTopicsState, 'classLevel' | 'subject' | 'difficulty'>>) => {
-    onChange({
-      ...value,
-      ...patch,
-      chapterSelections: [],
-      bookTitle: '',
-    });
-  };
-
   const toggleChapter = (chapter: (typeof chapterOptions)[number]) => {
     const exists = selectedIds.has(chapter.id);
     const nextSelections = exists
@@ -194,18 +178,6 @@ export default function TopicsStep({
       </header>
 
       <div className="topics-step__filters">
-        <TopicPillGroup
-          label="Class"
-          onChange={(classLevel) => resetTopics({ classLevel })}
-          options={CLASS_OPTIONS.map((level) => ({ value: String(level), label: `Class ${level}` }))}
-          value={value.classLevel}
-        />
-        <TopicPillGroup
-          label="Subject"
-          onChange={(subject) => resetTopics({ subject })}
-          options={SUBJECT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
-          value={value.subject}
-        />
         <TopicPillGroup
           label="Level"
           onChange={(difficulty) => onChange({ ...value, difficulty })}

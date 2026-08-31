@@ -32,6 +32,8 @@ from app.question_setup_pipeline import (
 )
 from app.question_transcribe import (
     QuestionTranscription,
+    TranscribeBranch,
+    TranscribeSubPart,
     crop_box_px,
     crop_page_region_png,
     transcribe_one,
@@ -60,6 +62,152 @@ logger = logging.getLogger(__name__)
 _LEADING_NUMBER_RE_TEMPLATE = (
     r"^\s*(?:Q(?:uestion)?\s*)?{number}(?:\s*[.)\:]|\s+\([^)]+\))\s*"
 )
+_COMPOUND_OPTION_KEY_RE = re.compile(
+    r"^\(?(?P<roman>[ivx]+)\)?[\s_\-.]*(?:\(?(?P<sub>[ab])\)?[\s_\-.]*)?\(?(?P<opt>[abcd])\)?$"
+)
+_PLAIN_OPTION_KEYS = frozenset({"A", "B", "C", "D"})
+
+
+def _printable_branch_label(label: str | None, index: int) -> str:
+    cleaned = (label or "").strip()
+    if not cleaned or re.search(r"alternative", cleaned, re.I):
+        return "A" if index == 0 else "B"
+    return cleaned
+
+
+def _is_plain_option_key(key: str) -> bool:
+    return key.strip().strip("()").upper() in _PLAIN_OPTION_KEYS
+
+
+def _parse_compound_option_key(key: str) -> tuple[str, str | None, str] | None:
+    match = _COMPOUND_OPTION_KEY_RE.match(key.strip().lower())
+    if match is None:
+        return None
+    roman = match.group("roman").lower()
+    sub_raw = match.group("sub")
+    sub = sub_raw.lower() if sub_raw else None
+    opt = match.group("opt").upper()
+    if opt not in _PLAIN_OPTION_KEYS:
+        return None
+    return roman, sub, opt
+
+
+def _repair_branch(branch: TranscribeBranch) -> TranscribeBranch:
+    if (branch.text or "").strip():
+        return branch
+    lines: list[str] = []
+    for part in branch.subParts or []:
+        stripped = part.strip()
+        if stripped.startswith("{"):
+            try:
+                obj = json.loads(stripped)
+                label = str(obj.get("label") or "").strip()
+                text = str(obj.get("text") or "").strip()
+                if text:
+                    lines.append(f"{label} {text}".strip())
+                    continue
+            except (ValueError, TypeError, AttributeError):
+                pass
+        if stripped:
+            lines.append(stripped)
+    if lines:
+        return branch.model_copy(update={"text": "\n".join(lines), "subParts": []})
+    return branch
+
+
+def _subpart_roman(label: str | None) -> str:
+    return (label or "").strip().strip("()").lower()
+
+
+def _inline_flattened_options(transcription: QuestionTranscription) -> QuestionTranscription:
+    options = [option for option in (transcription.options or []) if option.text.strip()]
+    if not options:
+        return transcription
+    if all(_is_plain_option_key(option.key) for option in options):
+        return transcription
+    issues = list(transcription.validationIssues)
+    drop_message = (
+        f"Dropped {len(options)} malformed option entries — "
+        "options are inside each sub-question, verify"
+    )
+    if not transcription.subParts:
+        return transcription.model_copy(
+            update={"options": None, "validationIssues": issues + [drop_message]}
+        )
+    parsed: list[tuple[str, str | None, str, str]] = []
+    for option in options:
+        key_parts = _parse_compound_option_key(option.key)
+        if key_parts is None:
+            return transcription.model_copy(
+                update={"options": None, "validationIssues": issues + [drop_message]}
+            )
+        roman, sub, opt = key_parts
+        parsed.append((roman, sub, opt, option.text.strip()))
+
+    grouped: dict[tuple[str, str | None], list[tuple[str, str]]] = {}
+    for roman, sub, opt, text in parsed:
+        grouped.setdefault((roman, sub), []).append((opt, text))
+
+    new_parts = []
+    for part in transcription.subParts:
+        roman = _subpart_roman(part.label)
+        extra_lines: list[str] = []
+        for opt, text in grouped.get((roman, None), []):
+            extra_lines.append(f"({opt}) {text}")
+        a_group = grouped.get((roman, "a"), [])
+        b_group = grouped.get((roman, "b"), [])
+        if a_group:
+            extra_lines.append("For (a):")
+            extra_lines.extend(f"({opt}) {text}" for opt, text in a_group)
+        if b_group:
+            extra_lines.append("For (b):")
+            extra_lines.extend(f"({opt}) {text}" for opt, text in b_group)
+        new_text = part.text
+        if extra_lines:
+            new_text = f"{part.text.rstrip()}\n" + "\n".join(extra_lines)
+        new_parts.append(part.model_copy(update={"text": new_text}))
+    issues.append(
+        "Flattened sub-question options were inlined into subParts — verify"
+    )
+    return transcription.model_copy(
+        update={
+            "subParts": new_parts,
+            "options": None,
+            "validationIssues": issues,
+        }
+    )
+
+
+def _fold_lifted_internal_choice(transcription: QuestionTranscription) -> QuestionTranscription:
+    """Recover a case-study (i)(a)/OR/(i)(b) that was lifted into top-level orBranches."""
+    if not transcription.orBranches or not transcription.subParts:
+        return transcription
+    first_roman = _subpart_roman(transcription.subParts[0].label)
+    if first_roman not in {"ii", "2"}:
+        return transcription
+    repaired = [_repair_branch(branch) for branch in transcription.orBranches]
+    if len(repaired) != 2 or not any((branch.text or "").strip() for branch in repaired):
+        return transcription
+    body = "\nOR\n".join(
+        f"({_printable_branch_label(branch.label, index)}) {branch.text}".strip()
+        for index, branch in enumerate(repaired)
+    )
+    passage = (transcription.passage or "").strip() or (transcription.stem or "").strip()
+    issues = list(transcription.validationIssues)
+    issues.append(
+        "Internal-choice subpart was reconstructed from top-level orBranches — verify"
+    )
+    return transcription.model_copy(
+        update={
+            "passage": passage or transcription.passage,
+            "stem": "",
+            "orBranches": None,
+            "options": None,
+            "questionType": "case_study",
+            "subParts": [TranscribeSubPart(label="(i)", text=body), *transcription.subParts],
+            "validationIssues": issues,
+        }
+    )
 
 
 def _segment_ocr_stem(segment: Segment) -> str:
@@ -100,6 +248,7 @@ def transcription_to_question(
     marks: int | None,
     extra_issues: list[str],
 ) -> ExtractedQuestion:
+    transcription = _fold_lifted_internal_choice(_inline_flattened_options(transcription))
     issues = list(transcription.validationIssues) + list(extra_issues)
     if segment.flagged:
         issues.append("Recovered missing question number from a gap in printed anchors")
@@ -118,14 +267,15 @@ def transcription_to_question(
         else None
     )
     or_branches = None
-    if transcription.orBranches and len(transcription.orBranches) == 2:
+    repaired_branches = [_repair_branch(branch) for branch in (transcription.orBranches or [])]
+    if repaired_branches and len(repaired_branches) == 2:
         or_branches = [
             OrBranch(
-                label=branch.label or ("A" if index == 0 else "B"),
+                label=_printable_branch_label(branch.label, index),
                 text=strip_fig_tokens_for_display(branch.text),
                 subParts=list(branch.subParts or []),
             )
-            for index, branch in enumerate(transcription.orBranches)
+            for index, branch in enumerate(repaired_branches)
         ]
     else:
         detected = detect_or_branches(stem)
@@ -155,26 +305,40 @@ def transcription_to_question(
     question_type = transcription.questionType
     if or_branches and question_type == "mcq":
         question_type = "short_answer"
+    if sub_questions and len(sub_questions) >= 2 and question_type == "mcq":
+        question_type = "case_study"
 
     if not stem.strip():
+        empty_choice = False
         if or_branches:
-            stem = "\nOR\n".join(
-                f"({branch.label}) {branch.text}".strip() for branch in or_branches
-            )
-        elif sub_questions:
-            stem = "\n".join(
-                f"({part.questionNumber}) {part.body}".strip()
-                if part.questionNumber
-                else part.body
-                for part in sub_questions
-            )
-        elif not passage and not options:
+            if any((branch.text or "").strip() for branch in or_branches):
+                stem = "\nOR\n".join(
+                    f"({branch.label}) {branch.text}".strip() for branch in or_branches
+                )
+            else:
+                or_branches = None
+                empty_choice = True
+        if not stem.strip() and sub_questions:
+            has_passage = bool((passage or "").strip())
+            if not (question_type == "case_study" and has_passage):
+                stem = "\n".join(
+                    f"({part.questionNumber}) {part.body}".strip()
+                    if part.questionNumber
+                    else part.body
+                    for part in sub_questions
+                )
+        if not stem.strip() and not passage and not options:
             ocr_stem = _segment_ocr_stem(segment)
             if ocr_stem:
                 stem = ocr_stem
-                issues.append(
-                    "Stem recovered from layout OCR — verify against the paper"
-                )
+                if empty_choice:
+                    issues.append(
+                        "Internal-choice text could not be transcribed — recovered from layout OCR"
+                    )
+                else:
+                    issues.append(
+                        "Stem recovered from layout OCR — verify against the paper"
+                    )
 
     return ExtractedQuestion(
         questionNumber=str(segment.number),
@@ -371,6 +535,7 @@ async def recover_swallowed_questions(
     transcriptions: list[QuestionTranscription],
     *,
     transcribe_one_fn: Callable = transcribe_one,
+    subject: str | None = None,
 ) -> tuple[list[Segment], list[QuestionTranscription]]:
     """Re-transcribe a crop that contains two question starts, at most once per segment."""
     claimed = {segment.number for segment in segments}
@@ -396,7 +561,9 @@ async def recover_swallowed_questions(
         images = jobs[index][1] if index < len(jobs) else []
         if not images:
             continue
-        retry = await transcribe_one_fn(images, expected_number=missing)
+        retry = await transcribe_one_fn(
+            images, expected_number=missing, subject=subject
+        )
         if not transcription_has_content(retry):
             continue
         if retry.printedNumber != missing:
@@ -579,6 +746,7 @@ def build_transcribe_jobs(
 
 async def run_extract_questions_stream_v2(
     question_paper_files: Sequence[UploadFileMeta],
+    subject: str | None = None,
 ) -> AsyncIterator[str]:
     try:
         if not layout_configured():
@@ -622,7 +790,9 @@ async def run_extract_questions_stream_v2(
                 "layout-v2 falling back to layout-v1 (segments=%s)",
                 len(segments),
             )
-            async for line in run_extract_questions_stream_v1(question_paper_files):
+            async for line in run_extract_questions_stream_v1(
+                question_paper_files, subject=subject
+            ):
                 yield line
             return
 
@@ -650,7 +820,7 @@ async def run_extract_questions_stream_v2(
         )
         transcriptions: list[QuestionTranscription] = []
         async for item in heartbeat_while(
-            transcribe_segments(jobs),
+            transcribe_segments(jobs, subject=subject),
             message="Transcribing questions…",
         ):
             if isinstance(item, str):
@@ -659,7 +829,7 @@ async def run_extract_questions_stream_v2(
                 transcriptions = item
 
         segments, transcriptions = await recover_swallowed_questions(
-            jobs, segments, transcriptions
+            jobs, segments, transcriptions, subject=subject
         )
 
         yield _emit(StageEvent(node="bind_figures", stage="Attaching figure crops to questions…"))

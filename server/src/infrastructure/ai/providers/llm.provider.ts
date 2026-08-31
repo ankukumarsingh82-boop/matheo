@@ -2,6 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Anthropic from '@anthropic-ai/sdk';
 import OpenAI from 'openai';
+import {
+  LLM_FETCH_TIMEOUT_MS,
+  azureEmptyContentError,
+  isLlmCallRetriable,
+  readAzureChatChoice,
+  shouldRetryEmptyAzureContent,
+} from '../llm-retry.util';
 
 export interface LlmRequest {
   prompt: string;
@@ -152,7 +159,7 @@ export class LlmProvider {
     const apiKey = process.env.AZURE_OPENAI_API_KEY ?? this.apiKey;
     if (!endpoint || !deployment || !apiKey) throw new Error('AZURE_OPENAI_NOT_CONFIGURED');
 
-    const messages: any[] = [];
+    const messages: Array<Record<string, unknown>> = [];
     if (req.system) messages.push({ role: 'system', content: req.system });
     if (req.imageBase64) {
       const mime = req.imageMimeType ?? 'image/jpeg';
@@ -168,24 +175,63 @@ export class LlmProvider {
     }
 
     const url = `${endpoint}/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(process.env.AZURE_OPENAI_API_VERSION ?? '2024-10-21')}`;
-    const baseBody: Record<string, unknown> = {
-      max_completion_tokens: req.maxTokens ?? 1024,
+    const requestedTokens = req.maxTokens ?? 1024;
+    const first = await this.postAzureChatCompletion({
+      url,
+      apiKey,
+      deployment,
+      messages,
+      req,
+      maxTokens: requestedTokens,
+    });
+    if (first.text.trim()) return first.response;
+
+    if (shouldRetryEmptyAzureContent(first.finishReason, first.usage)) {
+      const doubled = requestedTokens * 2;
+      this.logger.warn(
+        `Azure empty content finish_reason=${first.finishReason ?? 'unknown'}; retrying with ${doubled} tokens`,
+      );
+      const retry = await this.postAzureChatCompletion({
+        url,
+        apiKey,
+        deployment,
+        messages,
+        req,
+        maxTokens: doubled,
+      });
+      if (retry.text.trim()) return retry.response;
+      throw azureEmptyContentError(retry.finishReason, retry.usage, { budgetRetried: true });
+    }
+
+    throw azureEmptyContentError(first.finishReason, first.usage);
+  }
+
+  private async postAzureChatCompletion(opts: {
+    url: string;
+    apiKey: string;
+    deployment: string;
+    messages: Array<Record<string, unknown>>;
+    req: LlmRequest;
+    maxTokens: number;
+  }): Promise<{
+    text: string;
+    finishReason: string | null;
+    usage: ReturnType<typeof readAzureChatChoice>['usage'];
+    response: LlmResponse;
+  }> {
+    const { url, apiKey, deployment, messages, req, maxTokens } = opts;
+    const sharedBody: Record<string, unknown> = {
+      max_completion_tokens: maxTokens,
       messages,
       ...(req.jsonObject ? { response_format: { type: 'json_object' } } : {}),
     };
 
     const tryOnce = async (includeTemperature: boolean) => {
       const body = {
-        ...baseBody,
+        ...sharedBody,
         ...(includeTemperature ? this.temperatureParam(req.temperature, deployment) : {}),
       };
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const json: any = await res.json();
-      return { res, json };
+      return this.azureChatFetch(url, apiKey, body);
     };
 
     let { res, json } = await tryOnce(true);
@@ -201,12 +247,46 @@ export class LlmProvider {
       ({ res, json } = await tryOnce(false));
     }
 
-    if (!res.ok) throw new Error(`Azure OpenAI failed (${res.status}): ${JSON.stringify(json).slice(0, 300)}`);
+    if (!res.ok) {
+      throw new Error(`Azure OpenAI failed (${res.status}): ${JSON.stringify(json).slice(0, 300)}`);
+    }
+
+    const parsed = readAzureChatChoice(json);
     return {
-      text: json.choices?.[0]?.message?.content ?? '',
-      inputTokens: json.usage?.prompt_tokens ?? 0,
-      outputTokens: json.usage?.completion_tokens ?? 0,
+      text: parsed.text,
+      finishReason: parsed.finishReason,
+      usage: parsed.usage,
+      response: {
+        text: parsed.text,
+        inputTokens: parsed.inputTokens,
+        outputTokens: parsed.outputTokens,
+      },
     };
+  }
+
+  private async azureChatFetch(
+    url: string,
+    apiKey: string,
+    body: Record<string, unknown>,
+  ): Promise<{ res: Response; json: unknown }> {
+    const attempt = async () => {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(LLM_FETCH_TIMEOUT_MS),
+      });
+      const json: unknown = await res.json().catch(() => ({}));
+      return { res, json };
+    };
+
+    try {
+      return await attempt();
+    } catch (err) {
+      if (!isLlmCallRetriable(err)) throw err;
+      this.logger.warn(`Azure fetch failed; retrying once: ${(err as Error).message}`);
+      return attempt();
+    }
   }
 
   private azureEndpoint(): string {

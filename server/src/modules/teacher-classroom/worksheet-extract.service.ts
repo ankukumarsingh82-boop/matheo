@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { filterExamHeaderQuestions, isExamHeaderPrompt } from '../assignment-grading/grading-setup.mapper';
+import { correctorSubject } from '../../common/subject';
 import { isMcqBody, parseMcqBody, stripLeadingQuestionNumber, extractMcqOptionsByLabelBoundaries, stripMcqOptionsFromPrompt, applyAssertionReasonOptions, mergeValidationIssues, isInternalChoiceBody, mcqBoundaryOptionsAreReliable } from './mcq-body-parser';
 import { normalizeCaseStudyLabel } from './case-study-parts.util';
 import { gateQuestionLatex } from './latex-render-gate';
@@ -103,6 +104,30 @@ function serializeOrBranches(
 
 function normalizeExtractText(text: string): string {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function bodyDuplicatesSubparts(
+  body: string,
+  subQuestions: Array<{ body: string; questionNumber?: string }>,
+): boolean {
+  if (!body.trim() || subQuestions.length < 2) return false;
+  const bodyNorm = normalizeExtractText(body);
+  if (
+    !subQuestions.every(
+      (part) => part.body && bodyNorm.includes(normalizeExtractText(part.body)),
+    )
+  ) {
+    return false;
+  }
+  const joined = subQuestions
+    .map((part) =>
+      part.questionNumber ? `(${part.questionNumber}) ${part.body}` : part.body,
+    )
+    .join('\n');
+  const joinedNorm = normalizeExtractText(joined);
+  if (!joinedNorm.length) return false;
+  const ratio = bodyNorm.length / joinedNorm.length;
+  return ratio >= 0.9 && ratio <= 1.1;
 }
 
 const FIG_DISPLAY_STRIP_RE = /\[\s*FIG[_ ]?[\w?]*\s*\]/gi;
@@ -575,19 +600,21 @@ export class WorksheetExtractService {
     buffer: Buffer,
     mimeType: string,
     fileName: string,
+    subject?: string,
   ): Promise<{ questions: ExtractedWorksheetQuestion[]; setup: CorrectorQuestionSetupResult }> {
-    return this.extractQuestionsFromUploads([{ buffer, mimeType, fileName }]);
+    return this.extractQuestionsFromUploads([{ buffer, mimeType, fileName }], subject);
   }
 
   async extractQuestionsFromUploads(
     files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>,
+    subject?: string,
   ): Promise<{ questions: ExtractedWorksheetQuestion[]; setup: CorrectorQuestionSetupResult }> {
     if (!files.length) {
       throw new Error('Upload file is required.');
     }
 
     let setup: CorrectorQuestionSetupResult | null = null;
-    for await (const line of this.streamExtractFromCorrectorFiles(files)) {
+    for await (const line of this.streamExtractFromCorrectorFiles(files, subject)) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
@@ -620,12 +647,14 @@ export class WorksheetExtractService {
     buffer: Buffer,
     mimeType: string,
     fileName: string,
+    subject?: string,
   ): AsyncGenerator<string> {
-    yield* this.streamExtractFromCorrectorFiles([{ buffer, mimeType, fileName }]);
+    yield* this.streamExtractFromCorrectorFiles([{ buffer, mimeType, fileName }], subject);
   }
 
   async *streamExtractFromCorrectorFiles(
     files: Array<{ buffer: Buffer; mimeType: string; fileName: string }>,
+    subject?: string,
   ): AsyncGenerator<string> {
     try {
       this.assertUploadFiles(files);
@@ -644,6 +673,7 @@ export class WorksheetExtractService {
       );
     }
     form.set('stream', 'true');
+    form.set('subject', correctorSubject(subject));
 
     const timeoutMs = this.config.get<number>('corrector.timeoutMs') ?? 600_000;
     const controller = new AbortController();
@@ -959,15 +989,6 @@ export class WorksheetExtractService {
           `Question ${originalQuestionNumber} has unrenderable LaTeX: ${gated.issues.join('; ')}`,
         );
       }
-      const questionType = gatedOptions
-        ? 'mcq'
-        : hasOrBranches
-          ? item.questionType && item.questionType !== 'mcq'
-            ? item.questionType
-            : rawBody.length > 280
-              ? 'long_answer'
-              : 'short_answer'
-          : (item.questionType ?? this.inferQuestionType(rawBody));
       const subQuestions = Array.isArray(item.subQuestions)
         ? item.subQuestions
             .map((part) => ({
@@ -977,6 +998,25 @@ export class WorksheetExtractService {
             }))
             .filter((part) => Boolean(part.body))
         : undefined;
+      const correctorType = (item.questionType ?? '').toLowerCase();
+      const isCaseStudy = correctorType === 'case_study';
+      const questionType = isCaseStudy
+        ? 'case_study'
+        : gatedOptions
+          ? 'mcq'
+          : hasOrBranches
+            ? item.questionType && item.questionType !== 'mcq'
+              ? item.questionType
+              : rawBody.length > 280
+                ? 'long_answer'
+                : 'short_answer'
+            : (item.questionType ?? this.inferQuestionType(rawBody));
+      const extraIssues: string[] = [];
+      if (isCaseStudy && gatedOptions?.length) {
+        extraIssues.push(
+          'Case-study options were embedded in sub-question text — verify',
+        );
+      }
       const effectiveBody =
         body ||
         (hasOrBranches ? serializeOrBranches(orBranches) : '') ||
@@ -1047,15 +1087,22 @@ export class WorksheetExtractService {
         !normalizeExtractText(passage).includes(normalizeExtractText(finalBody)) &&
         !/answer the following|based on/i.test(finalBody)
       ) {
-        passage = `${finalBody}\n\n${passage}`;
-        finalBody = '';
+        if (
+          finalSubQuestions?.length &&
+          bodyDuplicatesSubparts(finalBody, finalSubQuestions)
+        ) {
+          finalBody = '';
+        } else {
+          passage = `${finalBody}\n\n${passage}`;
+          finalBody = '';
+        }
       }
 
       return {
         id: randomUUID(),
         body: finalBody,
         questionType,
-        options: hasOrBranches ? undefined : gatedOptions,
+        options: isCaseStudy || hasOrBranches ? undefined : gatedOptions,
         marks: typeof item.marks === 'number' ? item.marks : undefined,
         questionNumber: item.questionNumber ?? originalQuestionNumber,
         originalQuestionNumber,
@@ -1066,7 +1113,10 @@ export class WorksheetExtractService {
           typeof item.confidence === 'number'
             ? Math.min(1, Math.max(0, item.confidence))
             : undefined,
-        validationIssues: mergeValidationIssues(item.validationIssues, gated.issues),
+        validationIssues: mergeValidationIssues(
+          item.validationIssues,
+          [...gated.issues, ...extraIssues],
+        ),
         needsDiagram: false,
         diagramText: undefined,
         diagramSvg: item.diagramSvg?.trim() || undefined,
