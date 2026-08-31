@@ -117,6 +117,10 @@ az postgres flexible-server connect -n <db-server> -u mathemaadmin -d mathema
 
 # Key Vault secret 갱신
 az keyvault secret set --vault-name <kv-name> --name anthropic-api-key --value <new-key>
+az keyvault secret set --vault-name <kv-name> --name sarvam-api-key --value <new-key>
+# Then point the backend at it (CI also does this on each backend deploy):
+az containerapp secret set -n mathema-backend -g matheo-prod --secrets sarvam-api-key=<new-key>
+az containerapp update -n mathema-backend -g matheo-prod --set-env-vars SARVAM_API_KEY=secretref:sarvam-api-key SARVAM_FEEDBACK_ENABLED=true
 ```
 
 ## 8) 비용 통제

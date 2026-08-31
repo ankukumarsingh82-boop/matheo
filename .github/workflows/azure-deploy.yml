@@ -161,9 +161,23 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --secrets "kb-database-url=${KB_DATABASE_URL}"
 
+      - name: Sync Sarvam feedback secret
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+        run: |
+          if [ -z "$SARVAM_API_KEY" ]; then
+            echo "::warning::SARVAM_API_KEY GitHub secret not set — student Hinglish toggle will stay hidden"
+            exit 0
+          fi
+          az containerapp secret set \
+            --name "$BACKEND_APP" \
+            --resource-group "$RESOURCE_GROUP" \
+            --secrets "sarvam-api-key=${SARVAM_API_KEY}"
+
       - name: Update Container App
         env:
           KB_DATABASE_URL: ${{ secrets.KB_DATABASE_URL }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
         run: |
           # Pass each KEY=VALUE as its own argv — a single quoted string makes
           # Azure CLI mis-parse pairs (GOOGLE_CLIENT_ID was ending up as the
@@ -184,6 +198,10 @@ jobs:
           )
           if [ -n "$KB_DATABASE_URL" ]; then
             SET_ENV_ARGS+=("KB_DATABASE_URL=secretref:kb-database-url")
+          fi
+          if [ -n "$SARVAM_API_KEY" ]; then
+            SET_ENV_ARGS+=("SARVAM_API_KEY=secretref:sarvam-api-key")
+            SET_ENV_ARGS+=("SARVAM_FEEDBACK_ENABLED=true")
           fi
           az containerapp update \
             --name "$BACKEND_APP" \

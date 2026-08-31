@@ -89,6 +89,10 @@ param openaiApiKey string = ''
 @secure()
 param anthropicApiKey string = ''
 
+@description('Sarvam API key for student Hinglish homework feedback. Leave empty to hide the English/Hinglish toggle. Live production usually sets this via GitHub Actions (SARVAM_API_KEY) instead of a Bicep redeploy.')
+@secure()
+param sarvamApiKey string = ''
+
 @description('JWT access token secret (32+ chars, random).')
 @secure()
 param jwtAccessSecret string
@@ -346,6 +350,21 @@ resource kvAnthropic 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty
   properties: { value: anthropicApiKey }
 }
 
+resource kvSarvam 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(sarvamApiKey)) {
+  parent: keyVault
+  name: 'sarvam-api-key'
+  properties: { value: sarvamApiKey }
+}
+
+var backendSarvamSecret = !empty(sarvamApiKey) ? [
+  { name: 'sarvam-api-key', keyVaultUrl: '${keyVault.properties.vaultUri}secrets/sarvam-api-key', identity: 'system' }
+] : []
+
+var backendSarvamEnv = !empty(sarvamApiKey) ? [
+  { name: 'SARVAM_API_KEY', secretRef: 'sarvam-api-key' }
+  { name: 'SARVAM_FEEDBACK_ENABLED', value: 'true' }
+] : []
+
 resource kvAoaiKey 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (provisionAzureOpenAi) {
   parent: keyVault
   name: 'aoai-api-key'
@@ -441,7 +460,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'jwt-refresh-secret',   keyVaultUrl: kvJwtRefresh.properties.secretUri,    identity: 'system' }
         { name: 'openai-api-key',       keyVaultUrl: kvOpenai.properties.secretUri,        identity: 'system' }
         { name: 'azure-storage-connection-string', keyVaultUrl: kvStorageConn.properties.secretUri, identity: 'system' }
-      ], backendOpenAiSecret)
+      ], backendOpenAiSecret, backendSarvamSecret)
     }
     template: {
       containers: [
@@ -502,7 +521,7 @@ resource backendApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'MATH_OCR_DEPLOYMENT',     value: 'gpt-5.4-mini' }
             { name: 'MATH_OCR_AZURE_API_VERSION', value: 'preview' }
             { name: 'MATH_OCR_TIMEOUT_MS',     value: '600000' }
-          ])
+          ], backendSarvamEnv)
           probes: [
             {
               type: 'liveness'
