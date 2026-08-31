@@ -12,6 +12,7 @@ import dbConfig from './config/database.config';
 import redisConfig from './config/redis.config';
 import jwtConfig from './config/jwt.config';
 import aiApiConfig from './config/ai-api.config';
+import sarvamConfig from './config/sarvam.config';
 import storageConfig from './config/storage.config';
 import mathHelperConfig from './config/math-helper.config';
 import mathOcrConfig from './config/math-ocr.config';
@@ -74,7 +75,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig, correctorConfig],
+      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, sarvamConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig, correctorConfig],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),

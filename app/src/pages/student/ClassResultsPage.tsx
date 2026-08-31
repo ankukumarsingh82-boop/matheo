@@ -22,8 +22,8 @@ function ReleasedReportActions({
   released: boolean;
 }) {
   const result = useQuery({
-    queryKey: ['student-grading-result', classId, assignmentId],
-    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    queryKey: ['student-grading-result', classId, assignmentId, 'en'],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId, 'en'),
     enabled: released,
     retry: false,
   });

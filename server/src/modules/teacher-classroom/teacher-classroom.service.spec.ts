@@ -1177,6 +1177,7 @@ describe('TeacherClassroomService custom-select', () => {
       },
       teacherClass: { findUnique: jest.fn().mockResolvedValue(classRoom) },
       worksheetQuestionUsage: { findMany: jest.fn().mockResolvedValue([]) },
+      ontologyChapter: { findMany: jest.fn().mockResolvedValue([]) },
       ontologyConcept: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({
         worksheetDraft: { create: jest.fn().mockResolvedValue({ id: 'ws-custom', questions: [], publishedAssignments: [] }) },
@@ -1273,6 +1274,75 @@ describe('TeacherClassroomService custom-select', () => {
     expect(result.items[1].usedInClass).toBe(true);
     expect(result.items[1].lastUsedAt).toBe('2026-08-01T00:00:00.000Z');
     expect(result.sectionCounts.mcq).toBe(2);
+  });
+
+  it('omits questions whose LaTeX still cannot render after wrap and repair', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-ok',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-broken',
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            qualityScore: 0.99,
+            confidence: 0.99,
+            options: ['A', 'B'],
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: 'doc-1',
+            chapterNumber: 1,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: null,
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.9,
+            marks: null,
+            expectedTimeSec: null,
+            body: id === 'q-broken' ? '\\frac{1}{' : `Body ${id}`,
+            answer: 'A',
+            options: id === 'q-broken' ? [{ key: 'A', text: '\\frac{1}{' }, { key: 'B', text: '2' }] : ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.9,
+          })),
+        ),
+      },
+      prisma: {
+        worksheetQuestionUsage: {
+          findMany: jest.fn().mockResolvedValue([]),
+        },
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'ch-1',
+      questionType: 'mcq',
+    });
+
+    expect(result.total).toBe(1);
+    expect(result.items.map((item: { id: string }) => item.id)).toEqual(['q-ok']);
+    expect(result.sectionCounts.mcq).toBe(1);
   });
 
   it('lists worksheet_simple document questions before older-book questions', async () => {
@@ -1429,21 +1499,16 @@ describe('TeacherClassroomService custom-select', () => {
     });
   });
 
-  it('lists chapter concepts with ontology names instead of raw IDs', async () => {
+  it('lists only ontology concepts for the selected chapter', async () => {
     const service = makeService({
-      kbRepo: {
-        fetchChapterQuestionStatsForSelections: jest.fn().mockResolvedValue([
-          { documentId: 'doc-1', chapterNumber: 1, concept: 'C0232', questionType: 'mcq', count: 4 },
-          { documentId: 'doc-1', chapterNumber: 1, concept: 'C0232', questionType: 'short_answer', count: 2 },
-          { documentId: 'doc-1', chapterNumber: 1, concept: 'real_numbers', questionType: 'mcq', count: 3 },
-          { documentId: 'doc-1', chapterNumber: 1, concept: 'general', questionType: 'mcq', count: 1 },
-          { documentId: 'doc-1', chapterNumber: 1, concept: 'CON_MISSING', questionType: 'mcq', count: 1 },
-        ]),
-      },
       prisma: {
+        ontologyChapter: {
+          findMany: jest.fn().mockResolvedValue([{ chapterCode: 'C9-CH05-CIRCLES' }]),
+        },
         ontologyConcept: {
           findMany: jest.fn().mockResolvedValue([
-            { conceptCode: 'C0232', conceptId: 'concept-232', conceptName: 'Polynomials' },
+            { conceptCode: 'CON_C9CIRC_CHORD', conceptId: 'C0242', conceptName: 'Chord Properties' },
+            { conceptCode: 'CON_C9CIRC_CIRCLE', conceptId: 'C0241', conceptName: 'Circle Geometry & Measurement' },
           ]),
         },
       },
@@ -1452,14 +1517,103 @@ describe('TeacherClassroomService custom-select', () => {
     const result = await service.listKbConcepts('teacher-1', 'class-9a', {
       classLevel: '9',
       subject: 'Mathematics',
-      canonicalChapterId: 'ch-1',
+      canonicalChapterId: 'class9_mathematics_05',
+      chapterNumber: '5',
     });
 
     expect(result.items).toEqual([
-      { code: 'C0232', name: 'Polynomials' },
-      { code: 'real_numbers', name: 'Real Numbers' },
+      {
+        code: 'CON_C9CIRC_CHORD',
+        name: 'Chord Properties',
+        codes: ['CON_C9CIRC_CHORD', 'C0242'],
+      },
+      {
+        code: 'CON_C9CIRC_CIRCLE',
+        name: 'Circle Geometry & Measurement',
+        codes: ['CON_C9CIRC_CIRCLE', 'C0241'],
+      },
     ]);
+    expect(result.items.some((item) => /real_numbers|circumference|general/i.test(item.code))).toBe(false);
     expect(result.items.some((item) => /C0232|CON_/i.test(item.name))).toBe(false);
+  });
+
+  it('lists physics ontology concepts and ignores motion ingest slugs', async () => {
+    const service = makeService({
+      prisma: {
+        ontologyChapter: {
+          findMany: jest.fn().mockResolvedValue([
+            { chapterCode: 'P9-CH04-MOTION' },
+            { chapterCode: 'P9-CH06-FORCES' },
+          ]),
+        },
+        ontologyConcept: {
+          findMany: jest.fn().mockResolvedValue([
+            { conceptCode: 'C0401', conceptId: 'PC0401', conceptName: 'Motion and Position' },
+            { conceptCode: 'C0403', conceptId: 'PC0403', conceptName: 'Average Speed and Average Velocity' },
+          ]),
+        },
+      },
+    });
+
+    const result = await service.listKbConcepts('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Science',
+      canonicalChapterId: 'class9_science_04',
+      chapterNumber: '4',
+    });
+
+    expect(result.items.map((item) => item.code)).toEqual(['C0403', 'C0401']);
+    expect(result.items.map((item) => item.name)).toEqual([
+      'Average Speed and Average Velocity',
+      'Motion and Position',
+    ]);
+    expect(result.items[1].codes).toEqual(['C0401', 'PC0401']);
+  });
+
+  it('uses Ganita Manjari chapter codes even when the DB still has classic NCERT Class 9 codes', async () => {
+    const findConcepts = jest.fn().mockResolvedValue([
+      { conceptCode: 'CON_C9COORD_PLANE', conceptId: 'C0227', conceptName: 'Cartesian Plane' },
+    ]);
+    const service = makeService({
+      prisma: {
+        ontologyChapter: {
+          findMany: jest.fn().mockResolvedValue([{ chapterCode: 'C9-CH01-NUMBER-SYSTEMS' }]),
+        },
+        ontologyConcept: { findMany: findConcepts },
+      },
+    });
+
+    await service.listKbConcepts('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'class9_mathematics_01',
+      chapterNumber: '1',
+    });
+
+    expect(findConcepts).toHaveBeenCalledWith(expect.objectContaining({
+      where: { chapterCode: 'C9-CH01-COORDINATE-GEOM', status: 'active' },
+    }));
+  });
+
+  it('returns no concept options when the chapter has no ontology', async () => {
+    const service = makeService();
+    const result = await service.listKbConcepts('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Science',
+      canonicalChapterId: 'class9_science_01',
+      chapterNumber: '1',
+    });
+    expect(result.items).toEqual([]);
+  });
+
+  it('requires a chapter before listing concepts', async () => {
+    const service = makeService();
+    await expect(
+      service.listKbConcepts('teacher-1', 'class-9a', {
+        classLevel: '9',
+        subject: 'Mathematics',
+      }),
+    ).rejects.toThrow('Select a chapter to browse questions.');
   });
 
   it('filters browse questions by concept and recounts section tabs', async () => {
@@ -1526,6 +1680,13 @@ describe('TeacherClassroomService custom-select', () => {
           })),
         ),
       },
+      prisma: {
+        ontologyConcept: {
+          findMany: jest.fn().mockResolvedValue([
+            { conceptCode: 'CON_C9POLY_ZERO', conceptId: 'C0232', conceptName: 'Evaluation, Zeros & Linear Equations' },
+          ]),
+        },
+      },
     });
 
     const result = await service.listKbQuestions('teacher-1', 'class-9a', {
@@ -1545,6 +1706,124 @@ describe('TeacherClassroomService custom-select', () => {
       long: 0,
       case_study: 0,
     });
+  });
+
+  it('filters browse questions by ontology ID or code and excludes ingest slugs', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-id',
+            documentId: 'doc-1',
+            chapterNumber: 5,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'C0242',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-code',
+            documentId: 'doc-1',
+            chapterNumber: 5,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'CON_C9CIRC_CHORD',
+            qualityScore: 0.8,
+            confidence: 0.8,
+            options: ['A', 'B'],
+          },
+          {
+            id: 'q-ingest',
+            documentId: 'doc-1',
+            chapterNumber: 5,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'chord_properties',
+            qualityScore: 0.95,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockImplementation(async (ids: string[]) =>
+          ids.map((id) => ({
+            id,
+            documentId: 'doc-1',
+            chapterNumber: 5,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: id === 'q-code' ? 'CON_C9CIRC_CHORD' : 'C0242',
+            reasoningGraph: null,
+            duplicateCluster: null,
+            qualityScore: 0.5,
+            marks: null,
+            expectedTimeSec: null,
+            body: `Body ${id}`,
+            answer: 'A',
+            options: ['A', 'B'],
+            subQuestions: null,
+            concepts: [],
+            confidence: 0.5,
+          })),
+        ),
+      },
+      prisma: {
+        ontologyConcept: {
+          findMany: jest.fn().mockResolvedValue([
+            { conceptCode: 'CON_C9CIRC_CHORD', conceptId: 'C0242', conceptName: 'Chord Properties' },
+          ]),
+        },
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'class9_mathematics_05',
+      questionType: 'mcq',
+      concept: 'CON_C9CIRC_CHORD',
+    });
+    expect(result.items.map((item) => item.id).sort()).toEqual(['q-code', 'q-id']);
+    expect(result.total).toBe(2);
+    expect(result.sectionCounts.mcq).toBe(2);
+  });
+
+  it('does not match ingest slugs when the requested concept is not an ontology id', async () => {
+    const service = makeService({
+      kbRepo: {
+        fetchBrowseRankRows: jest.fn().mockResolvedValue([
+          {
+            id: 'q-ingest',
+            documentId: 'doc-1',
+            chapterNumber: 5,
+            questionType: 'mcq',
+            difficulty: 'MEDIUM',
+            bloomLevel: 'REMEMBER',
+            primaryConcept: 'chord_properties',
+            qualityScore: 0.9,
+            confidence: 0.9,
+            options: ['A', 'B'],
+          },
+        ]),
+        fetchQuestionsByIds: jest.fn().mockResolvedValue([]),
+      },
+    });
+
+    const result = await service.listKbQuestions('teacher-1', 'class-9a', {
+      classLevel: '9',
+      subject: 'Mathematics',
+      canonicalChapterId: 'class9_mathematics_05',
+      questionType: 'mcq',
+      concept: 'chord_properties',
+    });
+    expect(result.items).toEqual([]);
+    expect(result.total).toBe(0);
+    expect(result.sectionCounts.mcq).toBe(0);
   });
 
   it('requires a chapter before listing questions', async () => {

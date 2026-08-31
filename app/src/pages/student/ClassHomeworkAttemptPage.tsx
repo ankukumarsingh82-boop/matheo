@@ -72,8 +72,8 @@ export default function ClassHomeworkAttemptPage() {
   }, [location.hash, location.search]);
 
   const gradingResult = useQuery({
-    queryKey: ['student-grading-result', classId, assignmentId],
-    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    queryKey: ['student-grading-result', classId, assignmentId, 'en'],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId, 'en'),
     enabled: released,
     retry: false,
   });

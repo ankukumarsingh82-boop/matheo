@@ -127,13 +127,17 @@ export function repairMathSegmentTrailingBackslashes(content: string): string {
 }
 
 /**
- * Convert calculus shorthand (\\dy/dx, dy/dx, dx/dt) into \\frac{d·}{d·}
- * before double-backslash → newline normalization.
+ * Convert calculus shorthand into \\frac form.
+ * Handles dx/dt, d/dt(expr), and d(expr)/dt. Does not touch chain/power or and/or.
  */
 export function repairDerivativeShorthands(text: string): string {
   return text
     .replace(/\\{1,2}d([a-zA-Z])\s*\/\s*d([a-zA-Z])/g, '\\frac{d$1}{d$2}')
     .replace(/\bd([a-zA-Z])\s*\/\s*d([a-zA-Z])\b/g, '\\frac{d$1}{d$2}')
+    // d/dt(cos t) or d/dt (sin t)
+    .replace(/\bd\s*\/\s*d([a-zA-Z])\s*\(([^)]+)\)/g, '\\frac{d}{d$1}($2)')
+    // d(cos t)/dt
+    .replace(/\bd\s*\(([^)]+)\)\s*\/\s*d([a-zA-Z])\b/g, '\\frac{d($1)}{d$2}')
 }
 
 /** Normalize OCR / JSON escaped delimiters before rendering. */
@@ -559,13 +563,13 @@ export function repairMathSegment(content: string): string {
   if (!content.trim()) return content
   let result = stripInnerMathDelimiters(content)
   result = repairMathSegmentTrailingBackslashes(result)
-  result = repairDerivativeShorthands(result)
   result = repairStrayTextBraces(result)
   result = repairMathSymbols(result)
   result = repairNestedExponents(result)
   result = repairSqrtNotation(result)
   result = repairBareFractions(result)
   result = repairBareTrig(result)
+  result = repairDerivativeShorthands(result)
   result = removeExtraClosingBraces(result)
   result = balanceBraces(result)
   return result
@@ -575,7 +579,6 @@ export function repairMathSegment(content: string): string {
 export function repairMathNotation(line: string): string {
   if (!line.trim()) return line
   let result = normalizeDollarDelimiters(line)
-  result = repairDerivativeShorthands(result)
   result = repairStrayTextBraces(result)
   result = repairMcqOptionsLine(result)
   result = repairMathSymbols(result)
@@ -583,6 +586,7 @@ export function repairMathNotation(line: string): string {
   result = repairSqrtNotation(result)
   result = repairBareFractions(result)
   result = repairBareTrig(result)
+  result = repairDerivativeShorthands(result)
   result = removeExtraClosingBraces(result)
   result = balanceBraces(result)
   return result

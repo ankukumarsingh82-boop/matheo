@@ -1,6 +1,7 @@
 import { WorksheetQuestionKind } from '@prisma/client';
 import { kbFiguresToWorksheetMeta } from '../../kb/kb-figures';
 import type { KbQuestionRow } from '../../kb/kb.types';
+import { kbQuestionLatexFailed } from '../latex-render-gate';
 import { classifyKbRowToSectionType } from '../quick-worksheet/candidate-ranker';
 import type { QuickSectionQuestionType } from '../quick-worksheet/types';
 
@@ -109,6 +110,7 @@ export function buildCustomSelectWorksheet(args: {
     if (!row) continue;
     const questionType = classifyKbRowToSectionType(row);
     if (!questionType) continue;
+    if (kbQuestionLatexFailed(row)) continue;
     const figures = kbFiguresToWorksheetMeta(row);
     buckets.get(questionType)!.push({
       kbQuestionId: row.id,

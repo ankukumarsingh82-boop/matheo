@@ -1,5 +1,8 @@
 export const ALL_CONCEPTS_VALUE = '';
 
+/** Ontology concept filter is deferred until catalog mapping is ready to ship. */
+export const CUSTOM_SELECT_CONCEPT_FILTER_ENABLED = false;
+
 export function nextCustomSelectOnClassChange<T>(
   nextClassLevel: string,
   currentClassLevel: string,
@@ -32,10 +35,31 @@ export function customSelectConceptDisabled(chapter: unknown | null): boolean {
 
 export function conceptOptionStillValid(
   conceptCode: string,
-  items: Array<{ code: string }>,
+  items: Array<{ code: string; codes?: string[] }>,
 ): boolean {
   if (!conceptCode) return true;
-  return items.some((item) => item.code === conceptCode);
+  return items.some(
+    (item) => item.code === conceptCode || Boolean(item.codes?.includes(conceptCode)),
+  );
+}
+
+export function nextStoredConceptCode(
+  conceptCode: string,
+  items: Array<{ code: string; codes?: string[] }>,
+): string {
+  if (!conceptCode) return ALL_CONCEPTS_VALUE;
+  const item = items.find(
+    (option) => option.code === conceptCode || Boolean(option.codes?.includes(conceptCode)),
+  );
+  return item ? item.code : ALL_CONCEPTS_VALUE;
+}
+
+/** Keep Part I / Part II; hide board names like NCERT that clutter the chapter list. */
+export function isUsefulChapterPartLabel(label?: string | null): boolean {
+  const value = label?.trim() ?? '';
+  if (!value) return false;
+  if (/^ncert(?:\s+exemplar)?$/i.test(value)) return false;
+  return true;
 }
 
 export function chapterSelectLabel(option: {
@@ -43,6 +67,6 @@ export function chapterSelectLabel(option: {
   title: string;
   partLabel?: string;
 }): string {
-  const part = option.partLabel ? ` · ${option.partLabel}` : '';
+  const part = isUsefulChapterPartLabel(option.partLabel) ? ` · ${option.partLabel!.trim()}` : '';
   return `${option.chapterNumber}. ${option.title}${part}`;
 }

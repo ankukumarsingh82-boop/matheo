@@ -115,6 +115,17 @@ async function main() {
     });
   }
 
+  const seededChapterCodes = chapters.map((r) => r.chapter_code).filter(Boolean);
+  const deactivatedChapters = await prisma.ontologyChapter.updateMany({
+    where: {
+      subject: 'math',
+      status: 'active',
+      chapterCode: { notIn: seededChapterCodes },
+    },
+    data: { status: 'inactive' },
+  });
+  console.log(`Deactivated ${deactivatedChapters.count} math chapters not in the current catalog.`);
+
   const concepts = readCsv('concepts.csv');
   console.log(`Seeding ${concepts.length} concepts…`);
   for (const r of concepts) {
@@ -147,6 +158,19 @@ async function main() {
       },
     });
   }
+
+  const class9ChapterCodes = chapters
+    .filter((r) => num(r.grade) === 9)
+    .map((r) => r.chapter_code)
+    .filter(Boolean);
+  const deactivatedConcepts = await prisma.ontologyConcept.updateMany({
+    where: {
+      status: 'active',
+      chapterCode: { startsWith: 'C9-', notIn: class9ChapterCodes },
+    },
+    data: { status: 'inactive' },
+  });
+  console.log(`Deactivated ${deactivatedConcepts.count} leftover Class 9 math concepts.`);
 
   const los = readCsv('learning_outcomes.csv');
   console.log(`Seeding ${los.length} LOs…`);

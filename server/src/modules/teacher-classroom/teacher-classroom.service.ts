@@ -62,7 +62,16 @@ import {
   mapCustomSelectQuestionKind,
   resolveCustomSelectMarks,
 } from './custom-select/custom-select';
-import { mapConceptTagsToOptions } from './custom-select/concept-labels';
+import { kbQuestionLatexFailed } from './latex-render-gate';
+import { conceptCodesForSelection } from './custom-select/concept-labels';
+import {
+  catalogMathChapterCode,
+  ontologyConceptsToOptions,
+  parseBookChapterNumber,
+  parseCurriculumGrade,
+  parseOntologySubject,
+  pickOntologyChapterCode,
+} from './custom-select/ontology-chapter-lookup';
 import {
   classifyKbRowToSectionType,
   rankBrowseCandidates,
@@ -115,6 +124,7 @@ import {
   topicsMatch,
   type PriorSubmissionSnapshot,
 } from './learning-reflection.builder';
+import { HinglishFeedbackService } from '../assignment-grading/hinglish-feedback.service';
 
 const MAX_QUICK_WORKSHEET_ITEMS = 50;
 
@@ -154,6 +164,7 @@ export class TeacherClassroomService {
     private readonly gradingQueue?: AssignmentGradingQueueService,
     private readonly corrector?: CorrectorService,
     private readonly learningCapture?: LearningCaptureOrchestrator,
+    private readonly hinglishFeedback?: HinglishFeedbackService,
   ) {}
 
   async listClasses(userId: string) {
@@ -618,11 +629,29 @@ export class TeacherClassroomService {
     },
   ) {
     await this.getAccessibleClass(userId, classId);
-    const { chapterSelections } = await this.resolveCustomSelectBrowseChapter(query);
-    const stats = await this.kbRepo.fetchChapterQuestionStatsForSelections(chapterSelections);
-    const tags = stats.map((row) => row.concept);
-    const ontology = await this.fetchOntologyConceptNames(tags);
-    return { items: mapConceptTagsToOptions(tags, ontology) };
+    const classLevel = query.classLevel?.trim();
+    const subject = query.subject?.trim();
+    if (!classLevel || !subject) {
+      throw new BadRequestException('classLevel and subject are required.');
+    }
+    if (!query.canonicalChapterId?.trim() && !(query.documentId?.trim() && query.chapterNumber)) {
+      throw new BadRequestException('Select a chapter to browse questions.');
+    }
+
+    const chapterCode = await this.resolveOntologyChapterCode({
+      classLevel,
+      subject,
+      canonicalChapterId: query.canonicalChapterId,
+      chapterNumber: query.chapterNumber,
+    });
+    if (!chapterCode) return { items: [] };
+
+    const concepts = await this.prisma.ontologyConcept.findMany({
+      where: { chapterCode, status: 'active' },
+      select: { conceptCode: true, conceptId: true, conceptName: true },
+      orderBy: { importanceWeight: 'desc' },
+    });
+    return { items: ontologyConceptsToOptions(concepts) };
   }
 
   async listKbQuestions(
@@ -656,12 +685,25 @@ export class TeacherClassroomService {
       const sectionType = classifyKbRowToSectionType(row);
       return sectionType ? [{ ...row, sectionType }] : [];
     });
-    const scoped = concept
-      ? classified.filter((row) => (row.primaryConcept ?? '').trim() === concept)
-      : classified;
+    let scoped = classified;
+    if (concept) {
+      const matchingCodes = await this.ontologyConceptCodesForFilter(concept);
+      scoped = matchingCodes.size
+        ? classified.filter((row) => matchingCodes.has((row.primaryConcept ?? '').trim()))
+        : [];
+    }
+
+    const hydratedAll = scoped.length
+      ? await this.kbRepo.fetchQuestionsByIds(scoped.map((row) => row.id))
+      : [];
+    const rowById = new Map(hydratedAll.map((row) => [row.id, row]));
+    const renderable = scoped.filter((row) => {
+      const full = rowById.get(row.id);
+      return Boolean(full && !kbQuestionLatexFailed(full));
+    });
 
     const sectionCounts = emptyCustomSelectSectionCounts();
-    for (const row of scoped) {
+    for (const row of renderable) {
       sectionCounts[row.sectionType] += 1;
     }
 
@@ -678,17 +720,13 @@ export class TeacherClassroomService {
     const sourceByDocument = browseSourcePriorityByDocument(chapterSelections);
 
     const ranked = rankBrowseCandidates(
-      scoped.filter((row) => row.sectionType === questionType),
+      renderable.filter((row) => row.sectionType === questionType),
       usedIds,
       sourceByDocument,
     );
     const offset = Math.max(0, Number.parseInt(query.offset ?? '0', 10) || 0);
     const limit = Math.min(50, Math.max(1, Number.parseInt(query.limit ?? '20', 10) || 20));
     const page = ranked.slice(offset, offset + limit);
-    const hydrated = page.length
-      ? await this.kbRepo.fetchQuestionsByIds(page.map((row) => row.id))
-      : [];
-    const rowById = new Map(hydrated.map((row) => [row.id, row]));
 
     return {
       items: page.flatMap((rankRow) => {
@@ -765,6 +803,14 @@ export class TeacherClassroomService {
           ? caseStudy.trimmedSubQuestions
           : question.subQuestions;
 
+        if (kbQuestionLatexFailed({
+          body: caseStudy.split ? caseStudy.prompt : normalized.prompt,
+          options: normalized.options?.choices ?? question.options,
+          casePassage: caseStudy.split ? caseStudy.passage : question.casePassage,
+        })) {
+          return [];
+        }
+
         return [{
           position: question.position,
           kind,
@@ -792,6 +838,10 @@ export class TeacherClassroomService {
         }];
       }),
     );
+
+    if (!questions.length) {
+      throw new BadRequestException('None of the selected questions can be added to a worksheet.');
+    }
 
     return this.prisma.$transaction(async (tx) => {
       return tx.worksheetDraft.create({
@@ -1004,6 +1054,14 @@ export class TeacherClassroomService {
         const trimmedSubQuestions = caseStudy.split
           ? caseStudy.trimmedSubQuestions
           : question.subQuestions;
+
+        if (kbQuestionLatexFailed({
+          body: caseStudy.split ? caseStudy.prompt : normalized.prompt,
+          options: normalized.options?.choices ?? question.options,
+          casePassage: caseStudy.split ? caseStudy.passage : question.casePassage,
+        })) {
+          return [];
+        }
 
         return [{
           position: question.position,
@@ -2114,7 +2172,12 @@ export class TeacherClassroomService {
     return { released: results.length };
   }
 
-  async getStudentGradingResult(userId: string, classId: string, assignmentId: string) {
+  async getStudentGradingResult(
+    userId: string,
+    classId: string,
+    assignmentId: string,
+    style: 'en' | 'hinglish' = 'en',
+  ) {
     const requester = await this.getRequester(userId);
     if (requester.role !== UserRole.STUDENT) throw new ForbiddenException('Student role required');
     await this.assertStudentInClass(classId, userId);
@@ -2126,6 +2189,7 @@ export class TeacherClassroomService {
         questionGrades: {
           orderBy: { worksheetQuestion: { position: 'asc' } },
           select: {
+            id: true,
             questionNumber: true,
             prompt: true,
             maxMarks: true,
@@ -2143,6 +2207,8 @@ export class TeacherClassroomService {
       throw new NotFoundException('Submission not found');
     }
 
+    const hinglishAvailable = this.hinglishFeedback?.isAvailable() === true;
+
     if (submission.gradingStatus === AssignmentGradingStatus.FAILED) {
       const gradingError = sanitizeGradingErrorForStudent(
         extractGradingError(submission.gradingSummary),
@@ -2156,6 +2222,8 @@ export class TeacherClassroomService {
         marksScored: submission.marksScored,
         maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
         teacherNote: submission.teacherNote,
+        hinglishAvailable,
+        feedbackStyle: 'en' as const,
       };
     }
 
@@ -2168,14 +2236,33 @@ export class TeacherClassroomService {
         marksScored: submission.marksScored,
         maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
         teacherNote: submission.teacherNote,
+        hinglishAvailable,
+        feedbackStyle: 'en' as const,
       };
     }
 
     const summary = submission.studentReport as StudentGradingReport | null;
-    const report = buildRichStudentReportFromGrades(
+    let report = buildRichStudentReportFromGrades(
       summary,
       submission.questionGrades.map((grade) => this.toStudentFacingGradeRow(grade)),
     );
+
+    let feedbackStyle: 'en' | 'hinglish' = 'en';
+    let feedbackStyleWarning: string | undefined;
+    if (style === 'hinglish' && report && this.hinglishFeedback?.isAvailable()) {
+      const applied = await this.hinglishFeedback.applyToReport({
+        submissionId: submission.id,
+        grades: submission.questionGrades.map((grade) => ({
+          id: grade.id,
+          questionNumber: grade.questionNumber,
+          marking: grade.marking,
+        })),
+        report,
+      });
+      report = applied.report;
+      feedbackStyle = applied.style;
+      feedbackStyleWarning = applied.warning;
+    }
 
     return {
       assignmentTitle: submission.assignment.title,
@@ -2185,6 +2272,9 @@ export class TeacherClassroomService {
       marksScored: submission.marksScored,
       maxMarks: submission.maxMarks ?? submission.assignment.totalMarks,
       teacherNote: submission.teacherNote,
+      hinglishAvailable,
+      feedbackStyle,
+      feedbackStyleWarning: feedbackStyleWarning ?? null,
     };
   }
 
@@ -3903,19 +3993,44 @@ export class TeacherClassroomService {
     };
   }
 
-  private async fetchOntologyConceptNames(tags: string[]) {
-    const codes = [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))];
-    if (!codes.length) return [];
-    return this.prisma.ontologyConcept.findMany({
+  private async resolveOntologyChapterCode(query: {
+    classLevel: string;
+    subject: string;
+    canonicalChapterId?: string;
+    chapterNumber?: string;
+  }): Promise<string | null> {
+    const grade = parseCurriculumGrade(query.classLevel);
+    const ontologySubject = parseOntologySubject(query.subject);
+    const bookChapter = parseBookChapterNumber({
+      chapterNumber: query.chapterNumber,
+      canonicalChapterId: query.canonicalChapterId,
+    });
+    if (grade == null || ontologySubject == null || bookChapter == null) return null;
+
+    if (ontologySubject === 'math') {
+      const catalogCode = catalogMathChapterCode(grade, bookChapter);
+      if (catalogCode) return catalogCode;
+    }
+
+    const chapters = await this.prisma.ontologyChapter.findMany({
+      where: { grade, subject: ontologySubject, status: 'active' },
+      select: { chapterCode: true },
+    });
+    return pickOntologyChapterCode(chapters, bookChapter);
+  }
+
+  private async ontologyConceptCodesForFilter(requested: string): Promise<Set<string>> {
+    const code = requested.trim();
+    if (!code) return new Set();
+    const rows = await this.prisma.ontologyConcept.findMany({
       where: {
         status: 'active',
-        OR: [
-          { conceptCode: { in: codes } },
-          { conceptId: { in: codes } },
-        ],
+        OR: [{ conceptCode: code }, { conceptId: code }],
       },
       select: { conceptCode: true, conceptId: true, conceptName: true },
     });
+    if (!rows.length) return new Set();
+    return new Set(conceptCodesForSelection(code, ontologyConceptsToOptions(rows)));
   }
 
   private async resolveQuickChapterSelections(

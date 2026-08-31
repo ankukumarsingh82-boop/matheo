@@ -63,7 +63,6 @@ export class KbQuickCanonicalRepository {
       title: row.title,
       questionCount: Number(row.question_count) || 0,
       bookLabel: row.book_label ?? 'NCERT',
-      partLabel: 'NCERT',
       board: row.board,
     }));
   }

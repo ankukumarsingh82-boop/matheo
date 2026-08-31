@@ -109,4 +109,24 @@ describe('OntologyCatalogService.loadPool', () => {
     expect(pool.chapterCode).toBe('C6-CH01-PATTERNS');
     expect(pool.concepts).toHaveLength(1);
   });
+
+  it('lists chapters for a grade only from the math catalog', async () => {
+    const prisma = {
+      ontologyChapter: {
+        findMany: jest.fn().mockResolvedValue([
+          { chapterCode: 'C9-CH01-COORDINATE-GEOM', titleEn: 'Coordinates', grade: 9 },
+        ]),
+      },
+    };
+
+    const catalog = new OntologyCatalogService(prisma as never);
+    const chapters = await catalog.listChaptersForGrade(9);
+
+    expect(chapters).toHaveLength(1);
+    expect(prisma.ontologyChapter.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { grade: 9, status: 'active', subject: 'math' },
+      }),
+    );
+  });
 });

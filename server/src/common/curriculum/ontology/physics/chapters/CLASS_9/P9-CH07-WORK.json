@@ -1,0 +1,4840 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "subject": "physics",
+  "chapterCode": "P9-CH07-WORK",
+  "pedagogicalId": "P09-C07",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Work, Energy, and Simple Machines",
+  "titleShort": "Work and Energy",
+  "board": "NCERT",
+  "bookLabel": "Science",
+  "sortOrder": 7,
+  "cognitiveLoad": 3,
+  "estimatedMin": 150,
+  "bigIdeaEn": "Work is energy transfer along the force (W = Fs); applied force is not automatically work. The work-energy theorem, K = ½mv² (K ∝ v²), U = mgh, and conservation of mechanical energy (when friction is neglected) solve motion without a full Newton analysis. Power is W/t, not W. Ideal simple machines change force magnitude or direction but do not reduce work (force–distance trade-off; MA, pulleys, ramps, levers).",
+  "prerequisiteChapterCodes": [
+    "P9-CH04-MOTION",
+    "P9-CH06-FORCES"
+  ],
+  "deferredTopics": [
+    "W = Fs cosθ as a formal 2D vector definition",
+    "elastic PE as ½kx² with spring constant",
+    "machine efficiency and real (non-ideal) losses as a calculated quantity",
+    "compound pulley systems beyond fixed vs movable",
+    "thermodynamic first law / calorimetry",
+    "mass–energy equivalence"
+  ],
+  "concepts": [
+    {
+      "conceptId": "PC0701",
+      "conceptCode": "C0701",
+      "conceptName": "Work Done by a Force",
+      "description": "Scientific work is force times displacement in the direction of the force (Grade 9 collinear case). Applied force is not the same as work done: W = 0 if s = 0 or if force is perpendicular to displacement. Work is a scalar and may be positive, negative, or zero. SI unit is the joule. Work can be read as area under an F–s graph.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "work",
+        "joule",
+        "W = Fs",
+        "zero work",
+        "negative work"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0701.01",
+          "subconceptCode": "SC0701.01",
+          "name": "Scientific meaning of work",
+          "description": "Work requires both a force and a displacement of the point of application along the force.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0701.02",
+          "subconceptCode": "SC0701.02",
+          "name": "Force and displacement",
+          "description": "Identify the force that could do work and the displacement of the object it acts on.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0701.03",
+          "subconceptCode": "SC0701.03",
+          "name": "Work when force and displacement are parallel",
+          "description": "W = Fs when F and s are along the same line in the same sense.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0701.04",
+          "subconceptCode": "SC0701.04",
+          "name": "Zero work",
+          "description": "W = 0 if s = 0 or if force is perpendicular to displacement, even if F ≠ 0.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0701.05",
+          "subconceptCode": "SC0701.05",
+          "name": "Positive work",
+          "description": "Force and displacement in the same direction; energy is transferred to the object.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0701.06",
+          "subconceptCode": "SC0701.06",
+          "name": "Negative work",
+          "description": "Force and displacement opposite; energy is transferred away from the object.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0701.07",
+          "subconceptCode": "SC0701.07",
+          "name": "Work-displacement graphs",
+          "description": "Work is the area under a force–displacement graph, including variable force.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0701.08",
+          "subconceptCode": "SC0701.08",
+          "name": "SI unit of work",
+          "description": "The joule: 1 J = 1 N·m.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0702",
+      "conceptCode": "C0702",
+      "conceptName": "Work-Energy Theorem",
+      "description": "Work done on an object (or system) equals the change in its energy: W = ΔE. Positive work increases energy; negative work decreases energy. This is a problem-solving route that can replace a full Newton’s-law motion analysis for speeding up, slowing down, collisions, and stopping.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "work-energy theorem",
+        "W = ΔE",
+        "energy transfer"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0702.01",
+          "subconceptCode": "SC0702.01",
+          "name": "Work as energy transfer",
+          "description": "Work is the process that transfers energy; energy is the capacity to do work.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0702.02",
+          "subconceptCode": "SC0702.02",
+          "name": "Energy gained from positive work",
+          "description": "Positive work on an object increases its energy.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0702.03",
+          "subconceptCode": "SC0702.03",
+          "name": "Energy lost from negative work",
+          "description": "Negative work on an object decreases its energy (energy leaves the object).",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0702.04",
+          "subconceptCode": "SC0702.04",
+          "name": "Work-energy theorem",
+          "description": "W = ΔE for the chosen object; use it to find ΔK, stopping distances, or unknown work.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0702.05",
+          "subconceptCode": "SC0702.05",
+          "name": "Work-energy theorem for systems",
+          "description": "Apply W = ΔE to a system, accounting for internal energy changes when appropriate.",
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0703",
+      "conceptCode": "C0703",
+      "conceptName": "Forms of Energy",
+      "description": "Energy appears as mechanical, thermal, light, sound, electrical, chemical, and nuclear forms and can transform from one form to another without being destroyed. Multi-step chains (food → chemical → mechanical; water height → PE → KE → electrical) are chapter examples.",
+      "importanceWeight": 0.08,
+      "aliases": [
+        "energy forms",
+        "energy transformation",
+        "chemical energy",
+        "thermal energy"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0703.01",
+          "subconceptCode": "SC0703.01",
+          "name": "Mechanical energy",
+          "description": "Energy of motion and configuration (KE + PE) as one named form among others.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0703.02",
+          "subconceptCode": "SC0703.02",
+          "name": "Thermal energy",
+          "description": "Energy associated with temperature / disordered microscopic motion; often the destination of friction work.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0703.03",
+          "subconceptCode": "SC0703.03",
+          "name": "Light energy",
+          "description": "Radiant energy as a named form in transformation chains.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0703.04",
+          "subconceptCode": "SC0703.04",
+          "name": "Sound energy",
+          "description": "Energy of mechanical waves in a medium as a named form.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0703.05",
+          "subconceptCode": "SC0703.05",
+          "name": "Electrical energy",
+          "description": "Energy associated with electric current or charge as a named form (e.g. watermill generator).",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0703.06",
+          "subconceptCode": "SC0703.06",
+          "name": "Chemical energy",
+          "description": "Energy stored in chemical bonds (food, fuel).",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0703.07",
+          "subconceptCode": "SC0703.07",
+          "name": "Nuclear energy",
+          "description": "Energy stored in nuclei, named as a form; no binding-energy calculations at this grade.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0703.08",
+          "subconceptCode": "SC0703.08",
+          "name": "Energy transformation",
+          "description": "Energy changes form; total energy is not lost by converting.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0704",
+      "conceptCode": "C0704",
+      "conceptName": "Mechanical Energy",
+      "description": "Kinetic energy K = ½mv² (K ∝ m and K ∝ v²) is derived via the work-energy theorem. Potential energy is stored due to deformation or relative positions; near Earth U = mgh. Elastic PE (springs, bows) is distinct from gravitational PE. Mechanical energy of an object or interacting system is K + U.",
+      "importanceWeight": 0.18,
+      "aliases": [
+        "kinetic energy",
+        "potential energy",
+        "½mv²",
+        "mgh",
+        "elastic PE"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0704.01",
+          "subconceptCode": "SC0704.01",
+          "name": "Kinetic energy",
+          "description": "Energy due to motion; K = ½mv².",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0704.02",
+          "subconceptCode": "SC0704.02",
+          "name": "Derivation of kinetic energy",
+          "description": "Obtain K = ½mv² from W = Fs, F = ma, and kinematics.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0704.03",
+          "subconceptCode": "SC0704.03",
+          "name": "Dependence of KE on mass",
+          "description": "K ∝ m at fixed speed; doubling m doubles K.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0704.04",
+          "subconceptCode": "SC0704.04",
+          "name": "Dependence of KE on velocity",
+          "description": "K ∝ v² at fixed mass; doubling v makes K four times.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0704.05",
+          "subconceptCode": "SC0704.05",
+          "name": "Potential energy",
+          "description": "Stored energy due to configuration or relative position.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0704.06",
+          "subconceptCode": "SC0704.06",
+          "name": "Gravitational potential energy",
+          "description": "U = mgh near Earth’s surface; depends on height, not path.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0704.07",
+          "subconceptCode": "SC0704.07",
+          "name": "Elastic potential energy",
+          "description": "Energy stored by deforming a spring, bow, or rubber band; later convertible to KE.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0704.08",
+          "subconceptCode": "SC0704.08",
+          "name": "Potential energy of interacting systems",
+          "description": "PE can belong to a system of interacting objects, not only to one body.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0704.09",
+          "subconceptCode": "SC0704.09",
+          "name": "Mechanical energy",
+          "description": "E_mechanical = K + U.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0705",
+      "conceptCode": "C0705",
+      "conceptName": "Conservation of Mechanical Energy",
+      "description": "When no other forces (friction, air resistance) remove mechanical energy, K + U is constant: lost PE appears as gained KE and vice versa. Used for free fall, pendulums, frictionless slides/tracks, multi-position analysis, and energy-position graphs. Friction transfers mechanical energy mainly to thermal energy; it does not destroy energy.",
+      "importanceWeight": 0.18,
+      "aliases": [
+        "conservation of energy",
+        "KE-PE conversion",
+        "frictionless track",
+        "pendulum energy"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0705.01",
+          "subconceptCode": "SC0705.01",
+          "name": "KE-PE conversion",
+          "description": "Mechanical energy can shift between K and U while the sum stays constant.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0705.02",
+          "subconceptCode": "SC0705.02",
+          "name": "Conservation during free fall",
+          "description": "In free fall (no air resistance), ΔU = −ΔK.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0705.03",
+          "subconceptCode": "SC0705.03",
+          "name": "Conservation in pendulum motion",
+          "description": "PE max at ends, KE max at bottom; E_mechanical constant if drag is neglected.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0705.04",
+          "subconceptCode": "SC0705.04",
+          "name": "Energy conservation on frictionless tracks",
+          "description": "Slides, ramps, and tracks with no friction: mgh ↔ ½mv².",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0705.05",
+          "subconceptCode": "SC0705.05",
+          "name": "Effect of friction",
+          "description": "Friction/air resistance reduces mechanical energy by transferring it to other forms, mainly thermal.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0705.06",
+          "subconceptCode": "SC0705.06",
+          "name": "Energy at different positions",
+          "description": "Compare K, U, and E at several points, including from an energy-position graph.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0705.07",
+          "subconceptCode": "SC0705.07",
+          "name": "Conservation-based problem solving",
+          "description": "Use energy conservation instead of integrating the detailed motion with Newton’s laws.",
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0706",
+      "conceptCode": "C0706",
+      "conceptName": "Power",
+      "description": "Power is the rate of doing work, P = W/t (average power), not the amount of work. The same work done in less time is greater power (staircase example). Power can also be found from ΔK/t. SI unit watt; horsepower is a non-SI unit used in the chapter.",
+      "importanceWeight": 0.1,
+      "aliases": [
+        "power",
+        "watt",
+        "horsepower",
+        "P = W/t",
+        "average power"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0706.01",
+          "subconceptCode": "SC0706.01",
+          "name": "Rate of doing work",
+          "description": "Power measures how fast work is done, not how much work.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0706.02",
+          "subconceptCode": "SC0706.02",
+          "name": "Average power",
+          "description": "P_avg over a time interval; same W in different t gives different P.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0706.03",
+          "subconceptCode": "SC0706.03",
+          "name": "Power from work and time",
+          "description": "P = W/t; invert for W or t.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0706.04",
+          "subconceptCode": "SC0706.04",
+          "name": "Power from change in kinetic energy",
+          "description": "Average power as ΔK/t when work equals the KE change.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0706.05",
+          "subconceptCode": "SC0706.05",
+          "name": "SI unit watt",
+          "description": "1 W = 1 J/s.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0706.06",
+          "subconceptCode": "SC0706.06",
+          "name": "Horsepower",
+          "description": "A non-SI unit of power used in the chapter; convert to watts when required.",
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0707",
+      "conceptCode": "C0707",
+      "conceptName": "Simple Machines",
+      "description": "A machine can change the magnitude or direction of the required force but does not reduce the total work (ideal case). MA = Load/Effort. Fixed pulley: MA = 1, direction change. Movable pulley: MA can be > 1. Inclined plane: MA = L/h from work conservation. Lever: F1 d1 = F2 d2 and MA = effort arm / load arm; Class I/II/III from Table 7.2.",
+      "importanceWeight": 0.2,
+      "aliases": [
+        "mechanical advantage",
+        "pulley",
+        "inclined plane",
+        "lever",
+        "fulcrum",
+        "seesaw"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0707.01",
+          "subconceptCode": "SC0707.01",
+          "name": "Purpose of simple machines",
+          "description": "Make a task easier by changing force magnitude and/or direction; work is not reduced.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0707.02",
+          "subconceptCode": "SC0707.02",
+          "name": "Effort and load",
+          "description": "Effort is the input force; load is the output force (weight lifted or resistance).",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0707.03",
+          "subconceptCode": "SC0707.03",
+          "name": "Mechanical advantage",
+          "description": "MA = Load/Effort; MA > 1 means output force exceeds effort; MA = 1 means no force multiplication.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0707.04",
+          "subconceptCode": "SC0707.04",
+          "name": "Pulley",
+          "description": "A grooved wheel with a rope; used to change direction and sometimes magnitude of effort.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0707.05",
+          "subconceptCode": "SC0707.05",
+          "name": "Fixed pulley",
+          "description": "Axis does not move; ideal MA = 1; mainly changes direction of effort.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0707.06",
+          "subconceptCode": "SC0707.06",
+          "name": "Movable pulley",
+          "description": "Pulley moves with the load; can give MA > 1 (force advantage).",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0707.07",
+          "subconceptCode": "SC0707.07",
+          "name": "Inclined plane",
+          "description": "Ramp of length L and height h; ideal MA = L/h; smaller effort, larger distance.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0707.08",
+          "subconceptCode": "SC0707.08",
+          "name": "Lever",
+          "description": "A rigid bar that turns about a fulcrum.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0707.09",
+          "subconceptCode": "SC0707.09",
+          "name": "Fulcrum",
+          "description": "The pivot about which a lever turns.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0707.10",
+          "subconceptCode": "SC0707.10",
+          "name": "Load arm",
+          "description": "Perpendicular distance from fulcrum to the line of action of the load.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC0707.11",
+          "subconceptCode": "SC0707.11",
+          "name": "Effort arm",
+          "description": "Perpendicular distance from fulcrum to the line of action of the effort.",
+          "sortOrder": 11
+        },
+        {
+          "subconceptId": "SC0707.12",
+          "subconceptCode": "SC0707.12",
+          "name": "Lever balance",
+          "description": "F1 d1 = F2 d2 for a balanced lever (seesaw).",
+          "sortOrder": 12
+        },
+        {
+          "subconceptId": "SC0707.13",
+          "subconceptCode": "SC0707.13",
+          "name": "Classes of levers",
+          "description": "Class I: fulcrum between; Class II: load between; Class III: effort between.",
+          "sortOrder": 13
+        },
+        {
+          "subconceptId": "SC0707.14",
+          "subconceptCode": "SC0707.14",
+          "name": "Work conservation in machines",
+          "description": "Ideal machine: work in = work out; force–distance trade-off (F′L = mgh for a ramp).",
+          "sortOrder": 14
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "PS0701",
+      "skillCode": "S0701",
+      "skillName": "Identify the force doing work",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.02",
+      "skillType": "identify",
+      "observableAction": "Name the force whose point of application is displaced.",
+      "skillTriggers": [
+        "force doing work",
+        "which force does work",
+        "work done by the force",
+        "who is applying the force"
+      ],
+      "misconceptionCodes": [
+        "M0701"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0702",
+      "skillCode": "S0702",
+      "skillName": "Identify the object on which work is done",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.01",
+      "skillType": "identify",
+      "observableAction": "State the object (or wall, ball, box) whose displacement enters W.",
+      "skillTriggers": [
+        "work done on",
+        "on the wall",
+        "on the object",
+        "work done on the box"
+      ],
+      "misconceptionCodes": [
+        "M0701"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0703",
+      "skillCode": "S0703",
+      "skillName": "Identify displacement",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.02",
+      "skillType": "identify",
+      "observableAction": "State the displacement of the point of application of the force (including s = 0).",
+      "skillTriggers": [
+        "displacement",
+        "does it move",
+        "distance moved",
+        "the wall does not move",
+        "s = 0"
+      ],
+      "misconceptionCodes": [
+        "M0701"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0704",
+      "skillCode": "S0704",
+      "skillName": "Determine whether force and displacement are in the same direction",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.03",
+      "skillType": "identify",
+      "observableAction": "Compare directions: same, opposite, or perpendicular.",
+      "skillTriggers": [
+        "same direction as displacement",
+        "force and displacement",
+        "along the displacement",
+        "perpendicular to displacement",
+        "opposite to motion"
+      ],
+      "misconceptionCodes": [
+        "M0707"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0705",
+      "skillCode": "S0705",
+      "skillName": "Calculate work using W = Fs",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.03",
+      "skillType": "calculate",
+      "observableAction": "Compute W = Fs when F and s are parallel and in the same sense; report joules.",
+      "skillTriggers": [
+        "calculate the work",
+        "W = Fs",
+        "work done is",
+        "find the work",
+        "in joules"
+      ],
+      "misconceptionCodes": [
+        "M0701"
+      ],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0703",
+        "S0704"
+      ]
+    },
+    {
+      "skillId": "PS0706",
+      "skillCode": "S0706",
+      "skillName": "Determine sign of work",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.05",
+      "skillType": "identify",
+      "observableAction": "Assign +, −, or 0 from the relative directions of F and s.",
+      "skillTriggers": [
+        "sign of work",
+        "positive or negative work",
+        "is the work positive",
+        "what is the sign"
+      ],
+      "misconceptionCodes": [
+        "M0704",
+        "M0707"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0704"
+      ]
+    },
+    {
+      "skillId": "PS0707",
+      "skillCode": "S0707",
+      "skillName": "Identify zero-work situations",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.04",
+      "skillType": "identify",
+      "observableAction": "Recognise W = 0 from zero displacement or perpendicular force, not only from F = 0.",
+      "skillTriggers": [
+        "zero work",
+        "no work is done",
+        "work done is zero",
+        "is any work done"
+      ],
+      "misconceptionCodes": [
+        "M0701",
+        "M0703"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0708",
+      "skillCode": "S0708",
+      "skillName": "Identify positive work",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.05",
+      "skillType": "identify",
+      "observableAction": "Recognise W > 0 when force has a component along displacement.",
+      "skillTriggers": [
+        "positive work",
+        "work is positive",
+        "energy is given to"
+      ],
+      "misconceptionCodes": [
+        "M0704"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0709",
+      "skillCode": "S0709",
+      "skillName": "Identify negative work",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.06",
+      "skillType": "identify",
+      "observableAction": "Recognise W < 0 when force opposes displacement (e.g. stopping a ball).",
+      "skillTriggers": [
+        "negative work",
+        "work is negative",
+        "force opposite to motion work"
+      ],
+      "misconceptionCodes": [
+        "M0704",
+        "M0706",
+        "M0707"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0710",
+      "skillCode": "S0710",
+      "skillName": "Determine work from a force-displacement graph",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.07",
+      "skillType": "interpret",
+      "observableAction": "Read that work corresponds to the region under F versus s, including variable F.",
+      "skillTriggers": [
+        "force-displacement graph",
+        "F-s graph",
+        "F versus s",
+        "variable force graph",
+        "question 11"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0703"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0711",
+      "skillCode": "S0711",
+      "skillName": "Calculate work from area under an F-s graph",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.07",
+      "skillType": "calculate",
+      "observableAction": "Compute the geometric area under F–s (rectangle, triangle, trapezium) as work in joules.",
+      "skillTriggers": [
+        "area under the graph",
+        "area under F-s",
+        "work from the graph",
+        "variable force work"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0703"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0710"
+      ]
+    },
+    {
+      "skillId": "PS0712",
+      "skillCode": "S0712",
+      "skillName": "Interpret work as a scalar quantity",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.08",
+      "skillType": "explain",
+      "observableAction": "Treat work as scalar with a sign convention, not as a vector with a spatial direction like force.",
+      "skillTriggers": [
+        "is work a vector",
+        "work scalar",
+        "direction of work",
+        "unit of work",
+        "joule"
+      ],
+      "misconceptionCodes": [
+        "M0705"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0713",
+      "skillCode": "S0713",
+      "skillName": "Apply work concept to real-world situations",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.01",
+      "skillType": "apply",
+      "observableAction": "Decide whether scientific work is done in everyday cases (pushing a wall, carrying a bag, lifting).",
+      "skillTriggers": [
+        "pushing a wall",
+        "carrying a bag",
+        "gets tired",
+        "holding a load",
+        "scientific work"
+      ],
+      "misconceptionCodes": [
+        "M0701",
+        "M0702"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0714",
+      "skillCode": "S0714",
+      "skillName": "Identify zero work due to zero displacement",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.04",
+      "skillType": "identify",
+      "observableAction": "Conclude W = 0 when F ≠ 0 but s = 0 (rigid wall).",
+      "skillTriggers": [
+        "wall does not move",
+        "push a wall",
+        "no displacement",
+        "stationary wall",
+        "F ≠ 0 s = 0"
+      ],
+      "misconceptionCodes": [
+        "M0701",
+        "M0702",
+        "M0703"
+      ],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0715",
+      "skillCode": "S0715",
+      "skillName": "Identify zero work due to perpendicular force",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.04",
+      "skillType": "identify",
+      "observableAction": "Conclude W = 0 when force is perpendicular to displacement (upward force while walking horizontally).",
+      "skillTriggers": [
+        "perpendicular to displacement",
+        "carrying a box horizontally",
+        "upward force horizontal displacement",
+        "force at right angles"
+      ],
+      "misconceptionCodes": [
+        "M0703"
+      ],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0716",
+      "skillCode": "S0716",
+      "skillName": "Identify positive work when force and displacement are in the same direction",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.05",
+      "skillType": "identify",
+      "observableAction": "Assign W > 0 specifically because F and s are parallel and same-sense.",
+      "skillTriggers": [
+        "force and displacement same direction",
+        "pushing in the direction of motion",
+        "lifting upward"
+      ],
+      "misconceptionCodes": [
+        "M0704"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0717",
+      "skillCode": "S0717",
+      "skillName": "Identify negative work when force and displacement are opposite",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.06",
+      "skillType": "identify",
+      "observableAction": "Assign W < 0 when the force opposes the displacement (goalkeeper stopping a football).",
+      "skillTriggers": [
+        "goalkeeper",
+        "stopping a football",
+        "force opposite to the motion",
+        "brakes do work"
+      ],
+      "misconceptionCodes": [
+        "M0704",
+        "M0707"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0702"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0718",
+      "skillCode": "S0718",
+      "skillName": "State work-energy theorem",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "explain",
+      "observableAction": "State that work done on the object equals the change in its energy, W = ΔE.",
+      "skillTriggers": [
+        "work-energy theorem",
+        "work energy theorem",
+        "W = ΔE",
+        "work done appears as",
+        "work as energy transfer",
+        "capacity to do work"
+      ],
+      "misconceptionCodes": [
+        "M0708"
+      ],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0719",
+      "skillCode": "S0719",
+      "skillName": "Relate positive work to energy gain",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.02",
+      "skillType": "explain",
+      "observableAction": "Connect W > 0 on the object to an increase in its energy.",
+      "skillTriggers": [
+        "positive work energy",
+        "gains energy",
+        "energy increases because work"
+      ],
+      "misconceptionCodes": [
+        "M0708"
+      ],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0720",
+      "skillCode": "S0720",
+      "skillName": "Relate negative work to energy loss",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.03",
+      "skillType": "explain",
+      "observableAction": "Connect W < 0 on the object to energy transferred away, not “negative energy”.",
+      "skillTriggers": [
+        "negative work energy",
+        "loses energy",
+        "energy transferred away"
+      ],
+      "misconceptionCodes": [
+        "M0706"
+      ],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0721",
+      "skillCode": "S0721",
+      "skillName": "Calculate change in energy from work",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "calculate",
+      "observableAction": "Compute ΔE from a given W (including from an F–s graph).",
+      "skillTriggers": [
+        "change in energy",
+        "ΔE",
+        "energy gained",
+        "find the change in KE"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0703",
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0718"
+      ]
+    },
+    {
+      "skillId": "PS0722",
+      "skillCode": "S0722",
+      "skillName": "Calculate work from change in energy",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "calculate",
+      "observableAction": "Compute W from a stated ΔE or ΔK.",
+      "skillTriggers": [
+        "work from energy change",
+        "how much work to change KE",
+        "work required to"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0723",
+      "skillCode": "S0723",
+      "skillName": "Use work-energy theorem instead of Newton's laws",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "apply",
+      "observableAction": "Choose W = ΔE rather than a full F = ma motion solution when asked for speeds or stopping.",
+      "skillTriggers": [
+        "without using newton",
+        "using energy instead of force",
+        "easier than newton",
+        "work-energy rather than"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0724",
+      "skillCode": "S0724",
+      "skillName": "Apply work-energy theorem to collisions",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "apply",
+      "observableAction": "Relate work during a hit/catch/impact to the change in kinetic energy.",
+      "skillTriggers": [
+        "collision work",
+        "impact energy",
+        "hitting a ball work",
+        "catch a ball energy"
+      ],
+      "misconceptionCodes": [
+        "M0717"
+      ],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0725",
+      "skillCode": "S0725",
+      "skillName": "Apply work-energy theorem to stopping objects",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.04",
+      "skillType": "apply",
+      "observableAction": "Set W_stop = ΔK (usually −K_initial) for brakes, goalkeepers, or landing.",
+      "skillTriggers": [
+        "stop the object",
+        "stopping distance energy",
+        "work to stop",
+        "brings it to rest energy"
+      ],
+      "misconceptionCodes": [
+        "M0717"
+      ],
+      "formulaCodes": [
+        "F0702",
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0722"
+      ]
+    },
+    {
+      "skillId": "PS0726",
+      "skillCode": "S0726",
+      "skillName": "Apply work-energy theorem to systems",
+      "conceptCode": "C0702",
+      "subconceptId": "SC0702.05",
+      "skillType": "apply",
+      "observableAction": "Apply W = ΔE to a chosen system, not only to a single particle.",
+      "skillTriggers": [
+        "work on the system",
+        "energy of the system",
+        "system work-energy"
+      ],
+      "misconceptionCodes": [
+        "M0714"
+      ],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0727",
+      "skillCode": "S0727",
+      "skillName": "Identify form of energy",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.01",
+      "skillType": "identify",
+      "observableAction": "Name mechanical, thermal, light, sound, electrical, chemical, or nuclear energy in a situation.",
+      "skillTriggers": [
+        "form of energy",
+        "which energy",
+        "mechanical energy or",
+        "chemical energy",
+        "nuclear energy",
+        "thermal energy",
+        "light energy",
+        "sound energy",
+        "electrical energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0728",
+      "skillCode": "S0728",
+      "skillName": "Identify initial energy form",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.08",
+      "skillType": "identify",
+      "observableAction": "Name the starting form in a transformation chain.",
+      "skillTriggers": [
+        "initial form",
+        "starts as",
+        "energy before conversion",
+        "food chemical"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0729",
+      "skillCode": "S0729",
+      "skillName": "Identify final energy form",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.08",
+      "skillType": "identify",
+      "observableAction": "Name the ending form in a transformation chain.",
+      "skillTriggers": [
+        "final form",
+        "converted into",
+        "ends up as",
+        "electrical energy at the end"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0730",
+      "skillCode": "S0730",
+      "skillName": "Identify energy transformation",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.08",
+      "skillType": "identify",
+      "observableAction": "State A → B for a single conversion step.",
+      "skillTriggers": [
+        "energy transformation",
+        "converted from",
+        "changes into",
+        "transforms into"
+      ],
+      "misconceptionCodes": [
+        "M0732"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0731",
+      "skillCode": "S0731",
+      "skillName": "Trace multi-step energy transformations",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.08",
+      "skillType": "explain",
+      "observableAction": "Write a chain such as PE → KE → rotational → electrical (watermill) or food → chemical → mechanical.",
+      "skillTriggers": [
+        "watermill",
+        "multi-step energy",
+        "energy chain",
+        "food to mechanical",
+        "hydroelectric"
+      ],
+      "misconceptionCodes": [
+        "M0732"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0730"
+      ]
+    },
+    {
+      "skillId": "PS0732",
+      "skillCode": "S0732",
+      "skillName": "Apply energy transformation to real-world systems",
+      "conceptCode": "C0703",
+      "subconceptId": "SC0703.08",
+      "skillType": "apply",
+      "observableAction": "Map a device or organism (engine, bulb, plant, mill) onto named energy forms.",
+      "skillTriggers": [
+        "in a bulb",
+        "in an engine",
+        "photosynthesis energy",
+        "real-world energy conversion"
+      ],
+      "misconceptionCodes": [
+        "M0732"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0704",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0733",
+      "skillCode": "S0733",
+      "skillName": "Define kinetic energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "explain",
+      "observableAction": "State KE as energy due to motion, K = ½mv².",
+      "skillTriggers": [
+        "define kinetic energy",
+        "what is kinetic energy",
+        "energy of motion"
+      ],
+      "misconceptionCodes": [
+        "M0713"
+      ],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0734",
+      "skillCode": "S0734",
+      "skillName": "Calculate kinetic energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "calculate",
+      "observableAction": "Compute K = ½mv² with mass in kg and speed in m/s.",
+      "skillTriggers": [
+        "calculate kinetic energy",
+        "find KE",
+        "½mv²",
+        "1/2 mv^2"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0735",
+      "skillCode": "S0735",
+      "skillName": "Calculate mass from kinetic energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "calculate",
+      "observableAction": "Rearrange K = ½mv² to find m.",
+      "skillTriggers": [
+        "mass from kinetic energy",
+        "find the mass if KE",
+        "m = 2K/v²"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0736",
+      "skillCode": "S0736",
+      "skillName": "Calculate velocity from kinetic energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "calculate",
+      "observableAction": "Rearrange K = ½mv² to find v.",
+      "skillTriggers": [
+        "speed from kinetic energy",
+        "velocity from KE",
+        "v = sqrt(2K/m)"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0737",
+      "skillCode": "S0737",
+      "skillName": "Compare kinetic energies",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "compare",
+      "observableAction": "Compare K of two objects using m and v, including the v² factor.",
+      "skillTriggers": [
+        "which has more KE",
+        "compare kinetic energy",
+        "ratio of kinetic energies"
+      ],
+      "misconceptionCodes": [
+        "M0711"
+      ],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0738",
+      "skillCode": "S0738",
+      "skillName": "Determine effect of mass on KE",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.03",
+      "skillType": "compare",
+      "observableAction": "Use K ∝ m at fixed v (double m → double K).",
+      "skillTriggers": [
+        "mass doubles KE",
+        "KE proportional to mass",
+        "effect of mass on kinetic energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0739",
+      "skillCode": "S0739",
+      "skillName": "Determine effect of velocity on KE",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.04",
+      "skillType": "compare",
+      "observableAction": "Use K ∝ v² at fixed m.",
+      "skillTriggers": [
+        "KE proportional to v²",
+        "velocity squared",
+        "effect of speed on KE"
+      ],
+      "misconceptionCodes": [
+        "M0711",
+        "M0712"
+      ],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0740",
+      "skillCode": "S0740",
+      "skillName": "Determine KE when velocity changes",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.04",
+      "skillType": "calculate",
+      "observableAction": "Scale KE by (v_new/v_old)²; doubling speed → 4× KE; tripling → 9×.",
+      "skillTriggers": [
+        "speed doubles",
+        "velocity doubles",
+        "KE becomes",
+        "how does kinetic energy change",
+        "triples"
+      ],
+      "misconceptionCodes": [
+        "M0711",
+        "M0712"
+      ],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0739"
+      ]
+    },
+    {
+      "skillId": "PS0741",
+      "skillCode": "S0741",
+      "skillName": "Determine KE when mass changes",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.03",
+      "skillType": "calculate",
+      "observableAction": "Scale KE by m_new/m_old at fixed speed.",
+      "skillTriggers": [
+        "mass is doubled KE",
+        "if mass becomes",
+        "KE when mass changes"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0742",
+      "skillCode": "S0742",
+      "skillName": "Derive kinetic energy from work-energy theorem",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.02",
+      "skillType": "derive",
+      "observableAction": "Show K = ½mv² from W = Fs, F = ma, and v² = u² + 2as (typically u = 0).",
+      "skillTriggers": [
+        "derive kinetic energy",
+        "show that K =",
+        "obtain ½mv²",
+        "using work-energy theorem derive"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703",
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0718"
+      ]
+    },
+    {
+      "skillId": "PS0743",
+      "skillCode": "S0743",
+      "skillName": "Apply KE to moving objects",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "apply",
+      "observableAction": "Compute or compare KE of vehicles, balls, or people in motion.",
+      "skillTriggers": [
+        "moving car kinetic",
+        "running KE",
+        "bullet kinetic energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0744",
+      "skillCode": "S0744",
+      "skillName": "Apply KE to stopping objects",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.01",
+      "skillType": "apply",
+      "observableAction": "Use initial KE as the energy that must be removed to stop the object.",
+      "skillTriggers": [
+        "KE to stop",
+        "work against KE",
+        "braking kinetic energy"
+      ],
+      "misconceptionCodes": [
+        "M0717"
+      ],
+      "formulaCodes": [
+        "F0703",
+        "F0702"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0725"
+      ]
+    },
+    {
+      "skillId": "PS0745",
+      "skillCode": "S0745",
+      "skillName": "Identify potential energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.05",
+      "skillType": "identify",
+      "observableAction": "Recognise stored energy due to position or deformation, including at rest.",
+      "skillTriggers": [
+        "has potential energy",
+        "identify PE",
+        "stored energy",
+        "at rest energy"
+      ],
+      "misconceptionCodes": [
+        "M0713"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0746",
+      "skillCode": "S0746",
+      "skillName": "Identify source of stored energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.05",
+      "skillType": "identify",
+      "observableAction": "Name height, deformation, or interaction as the reason energy is stored.",
+      "skillTriggers": [
+        "why is energy stored",
+        "source of PE",
+        "due to height",
+        "due to deformation"
+      ],
+      "misconceptionCodes": [
+        "M0714"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0747",
+      "skillCode": "S0747",
+      "skillName": "Calculate gravitational potential energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "calculate",
+      "observableAction": "Compute U = mgh near Earth (g = 9.8 or 10 m/s² as permitted).",
+      "skillTriggers": [
+        "calculate potential energy",
+        "U = mgh",
+        "mgh",
+        "gravitational PE"
+      ],
+      "misconceptionCodes": [
+        "M0733"
+      ],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0748",
+      "skillCode": "S0748",
+      "skillName": "Calculate mass from U = mgh",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "calculate",
+      "observableAction": "Rearrange U = mgh to find m.",
+      "skillTriggers": [
+        "mass from potential energy",
+        "find m from mgh"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0749",
+      "skillCode": "S0749",
+      "skillName": "Calculate height from U = mgh",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "calculate",
+      "observableAction": "Rearrange U = mgh to find h.",
+      "skillTriggers": [
+        "height from potential energy",
+        "find h from mgh",
+        "through what height"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0750",
+      "skillCode": "S0750",
+      "skillName": "Determine how PE changes with height",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "compare",
+      "observableAction": "Use U ∝ h near Earth; path does not matter, only height change.",
+      "skillTriggers": [
+        "PE with height",
+        "higher PE",
+        "depends on path",
+        "same height PE"
+      ],
+      "misconceptionCodes": [
+        "M0716"
+      ],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0751",
+      "skillCode": "S0751",
+      "skillName": "Determine how PE changes with mass",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "compare",
+      "observableAction": "Use U ∝ m at fixed h.",
+      "skillTriggers": [
+        "PE with mass",
+        "heavier more PE",
+        "mass doubles PE"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0752",
+      "skillCode": "S0752",
+      "skillName": "Explain elastic potential energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "explain",
+      "observableAction": "Describe energy stored by stretching/compressing a spring, bow, or rubber band.",
+      "skillTriggers": [
+        "elastic potential",
+        "energy in a spring",
+        "stretched rubber",
+        "bow energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0753",
+      "skillCode": "S0753",
+      "skillName": "Explain potential energy of a system",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.08",
+      "skillType": "explain",
+      "observableAction": "Attribute PE to interacting objects together, not only to one isolated body.",
+      "skillTriggers": [
+        "PE of the system",
+        "interacting objects energy",
+        "system potential energy"
+      ],
+      "misconceptionCodes": [
+        "M0714"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0754",
+      "skillCode": "S0754",
+      "skillName": "Distinguish object PE from system PE",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.08",
+      "skillType": "compare",
+      "observableAction": "Say when mgh is a convenient object-level bookkeeping versus PE of Earth–object system.",
+      "skillTriggers": [
+        "PE of the object or system",
+        "whose potential energy",
+        "belong to the object"
+      ],
+      "misconceptionCodes": [
+        "M0714"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0755",
+      "skillCode": "S0755",
+      "skillName": "Apply PE to gravitational situations",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.06",
+      "skillType": "apply",
+      "observableAction": "Compute or compare mgh for lifted loads, shelves, dams, or hills.",
+      "skillTriggers": [
+        "lifted to a height",
+        "water at a height",
+        "book on a shelf PE"
+      ],
+      "misconceptionCodes": [
+        "M0713"
+      ],
+      "formulaCodes": [
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706",
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0756",
+      "skillCode": "S0756",
+      "skillName": "Identify elastic potential energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "identify",
+      "observableAction": "Name elastic PE in springs, bows, trampolines, or rubber bands.",
+      "skillTriggers": [
+        "identify elastic PE",
+        "energy stored in the spring",
+        "compressed spring"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0757",
+      "skillCode": "S0757",
+      "skillName": "Explain energy stored by deformation",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "explain",
+      "observableAction": "Link external work that deforms an object to stored elastic energy.",
+      "skillTriggers": [
+        "work deforming",
+        "stored by stretching",
+        "deformation energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0702"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0758",
+      "skillCode": "S0758",
+      "skillName": "Explain conversion of elastic PE to KE",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "explain",
+      "observableAction": "Describe the spring/bow releasing stored energy as motion.",
+      "skillTriggers": [
+        "elastic PE to KE",
+        "spring shoots",
+        "arrow released",
+        "rubber band flies"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706",
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0759",
+      "skillCode": "S0759",
+      "skillName": "Compare energy for different amounts of deformation",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "compare",
+      "observableAction": "State that more stretch/compression stores more elastic energy (qualitative Grade 9).",
+      "skillTriggers": [
+        "more stretched more energy",
+        "greater deformation",
+        "compare spring energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0760",
+      "skillCode": "S0760",
+      "skillName": "Apply elastic PE to springs/bows/rubber bands",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.07",
+      "skillType": "apply",
+      "observableAction": "Reason about toys, bows, and springs using stored elastic energy.",
+      "skillTriggers": [
+        "bow and arrow",
+        "catapult",
+        "spring toy",
+        "rubber band gun"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0706",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0761",
+      "skillCode": "S0761",
+      "skillName": "Define mechanical energy",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.09",
+      "skillType": "explain",
+      "observableAction": "State E_mechanical = K + U.",
+      "skillTriggers": [
+        "define mechanical energy",
+        "mechanical energy is",
+        "K + U"
+      ],
+      "misconceptionCodes": [
+        "M0715"
+      ],
+      "formulaCodes": [
+        "F0705"
+      ],
+      "representationIds": [
+        "R0705",
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0762",
+      "skillCode": "S0762",
+      "skillName": "Calculate mechanical energy",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "calculate",
+      "observableAction": "Add K and U at a stated position.",
+      "skillTriggers": [
+        "calculate mechanical energy",
+        "total mechanical energy",
+        "K + U at"
+      ],
+      "misconceptionCodes": [
+        "M0715"
+      ],
+      "formulaCodes": [
+        "F0705"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0763",
+      "skillCode": "S0763",
+      "skillName": "Apply conservation of mechanical energy",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.07",
+      "skillType": "apply",
+      "observableAction": "Set K_i + U_i = K_f + U_f when non-conservative work is neglected.",
+      "skillTriggers": [
+        "conservation of mechanical energy",
+        "energy is conserved",
+        "K + U constant"
+      ],
+      "misconceptionCodes": [
+        "M0718",
+        "M0719"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0761"
+      ]
+    },
+    {
+      "skillId": "PS0764",
+      "skillCode": "S0764",
+      "skillName": "Track KE and PE during motion",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.01",
+      "skillType": "explain",
+      "observableAction": "Describe how K and U trade off while falling, sliding, or swinging.",
+      "skillTriggers": [
+        "what happens to KE and PE",
+        "as it falls",
+        "PE decreases KE increases",
+        "track energy"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0765",
+      "skillCode": "S0765",
+      "skillName": "Determine KE from lost PE",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.01",
+      "skillType": "calculate",
+      "observableAction": "Set ΔK = −ΔU (lost mgh appears as ½mv²) when mechanical energy is conserved.",
+      "skillTriggers": [
+        "KE from lost PE",
+        "PE converted to KE",
+        "loss in PE equals"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [
+        "F0706",
+        "F0703",
+        "F0704"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0764"
+      ]
+    },
+    {
+      "skillId": "PS0766",
+      "skillCode": "S0766",
+      "skillName": "Determine PE from gained or lost KE",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.01",
+      "skillType": "calculate",
+      "observableAction": "Convert a KE change into a height or PE change under conservation.",
+      "skillTriggers": [
+        "PE from KE",
+        "gain in PE",
+        "how much PE from KE"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0767",
+      "skillCode": "S0767",
+      "skillName": "Calculate speed using energy conservation",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.07",
+      "skillType": "calculate",
+      "observableAction": "Use mgh = ½mv² (or K_i + U_i = K_f + U_f) to find v.",
+      "skillTriggers": [
+        "velocity at the bottom",
+        "speed using energy",
+        "find the speed",
+        "mgh = 1/2 mv^2"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0706",
+        "F0703",
+        "F0704"
+      ],
+      "representationIds": [
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0765"
+      ]
+    },
+    {
+      "skillId": "PS0768",
+      "skillCode": "S0768",
+      "skillName": "Calculate height using energy conservation",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.07",
+      "skillType": "calculate",
+      "observableAction": "Use energy conservation to find h from speeds or KE.",
+      "skillTriggers": [
+        "height using energy",
+        "how high will it rise",
+        "find the height energy"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0706",
+        "F0704"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0769",
+      "skillCode": "S0769",
+      "skillName": "Solve free-fall energy problems",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.02",
+      "skillType": "apply",
+      "observableAction": "Apply conservation to an object falling or thrown vertically (no air resistance).",
+      "skillTriggers": [
+        "free fall energy",
+        "ball falls from height",
+        "dropped from rest energy"
+      ],
+      "misconceptionCodes": [
+        "M0721",
+        "M0722"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0770",
+      "skillCode": "S0770",
+      "skillName": "Solve slide/ramp energy problems",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.04",
+      "skillType": "apply",
+      "observableAction": "Apply conservation on a frictionless slide, ramp, or track (including escape-ramp style with resistance as a variant).",
+      "skillTriggers": [
+        "slides down",
+        "frictionless slide",
+        "ramp energy",
+        "track energy",
+        "escape ramp"
+      ],
+      "misconceptionCodes": [
+        "M0719"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0771",
+      "skillCode": "S0771",
+      "skillName": "Solve pendulum energy problems",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.03",
+      "skillType": "apply",
+      "observableAction": "Use PE max at extremes and KE max at the bottom.",
+      "skillTriggers": [
+        "pendulum energy",
+        "swing energy",
+        "at the mean position KE",
+        "bob at extreme"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0708"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0772",
+      "skillCode": "S0772",
+      "skillName": "Analyze energy at multiple positions",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "interpret",
+      "observableAction": "Compare K, U, and E at two or more labelled points.",
+      "skillTriggers": [
+        "at point A and B",
+        "energy at different positions",
+        "at the top and bottom"
+      ],
+      "misconceptionCodes": [
+        "M0715"
+      ],
+      "formulaCodes": [
+        "F0705"
+      ],
+      "representationIds": [
+        "R0707",
+        "R0710"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0773",
+      "skillCode": "S0773",
+      "skillName": "Identify whether mechanical energy is conserved",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.05",
+      "skillType": "identify",
+      "observableAction": "Conserve mechanical energy only if friction/air resistance (and other non-conservative work) can be neglected.",
+      "skillTriggers": [
+        "is mechanical energy conserved",
+        "with friction conserved",
+        "air resistance energy"
+      ],
+      "misconceptionCodes": [
+        "M0719"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0774",
+      "skillCode": "S0774",
+      "skillName": "Account qualitatively for frictional energy loss",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.05",
+      "skillType": "explain",
+      "observableAction": "Say mechanical energy decreases and appears mainly as thermal energy; energy is not destroyed.",
+      "skillTriggers": [
+        "friction energy loss",
+        "where does the energy go",
+        "heat due to friction",
+        "mechanical energy decreases"
+      ],
+      "misconceptionCodes": [
+        "M0720"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0775",
+      "skillCode": "S0775",
+      "skillName": "Use conservation of energy instead of detailed motion equations",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.07",
+      "skillType": "apply",
+      "observableAction": "Choose energy methods over stepwise Newton + kinematics for speeds and heights.",
+      "skillTriggers": [
+        "instead of newton",
+        "without finding acceleration",
+        "simpler using energy",
+        "rather than motion equations"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0723"
+      ]
+    },
+    {
+      "skillId": "PS0776",
+      "skillCode": "S0776",
+      "skillName": "Read energy-position graph",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "interpret",
+      "observableAction": "Read U (or E) at a position from a PE-versus-displacement graph.",
+      "skillTriggers": [
+        "energy-position graph",
+        "PE vs displacement",
+        "potential energy graph",
+        "question 14",
+        "U versus x"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0710"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0777",
+      "skillCode": "S0777",
+      "skillName": "Determine kinetic energy from total mechanical energy",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "calculate",
+      "observableAction": "Compute K = E_total − U at a point (graph or table).",
+      "skillTriggers": [
+        "K = E - U",
+        "kinetic energy from the graph",
+        "if total energy is"
+      ],
+      "misconceptionCodes": [
+        "M0715"
+      ],
+      "formulaCodes": [
+        "F0705"
+      ],
+      "representationIds": [
+        "R0710"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0776"
+      ]
+    },
+    {
+      "skillId": "PS0778",
+      "skillCode": "S0778",
+      "skillName": "Determine velocity from energy-position graph",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "calculate",
+      "observableAction": "From U(x) and E, get K then v = √(2K/m).",
+      "skillTriggers": [
+        "velocity from energy graph",
+        "speed at point from graph",
+        "find v from PE graph"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0703",
+        "F0705"
+      ],
+      "representationIds": [
+        "R0710"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0777"
+      ]
+    },
+    {
+      "skillId": "PS0779",
+      "skillCode": "S0779",
+      "skillName": "Determine where KE is maximum",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "interpret",
+      "observableAction": "Locate the position of minimum U (or maximum K) on the path or graph.",
+      "skillTriggers": [
+        "where KE is maximum",
+        "maximum kinetic energy",
+        "KE max at"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0710",
+        "R0708"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0780",
+      "skillCode": "S0780",
+      "skillName": "Determine where PE is maximum",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.06",
+      "skillType": "interpret",
+      "observableAction": "Locate the highest point or maximum U on the graph.",
+      "skillTriggers": [
+        "where PE is maximum",
+        "maximum potential energy",
+        "PE max at"
+      ],
+      "misconceptionCodes": [
+        "M0721"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0710",
+        "R0707"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0781",
+      "skillCode": "S0781",
+      "skillName": "Determine energy transformation along a path",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.01",
+      "skillType": "explain",
+      "observableAction": "Describe PE ↔ KE along a track, pendulum, or graph from point to point.",
+      "skillTriggers": [
+        "along the path energy",
+        "from A to B energy",
+        "transformation along"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0710",
+        "R0709"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0782",
+      "skillCode": "S0782",
+      "skillName": "Define power",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.01",
+      "skillType": "explain",
+      "observableAction": "State power as the rate of doing work, not the amount of work.",
+      "skillTriggers": [
+        "define power",
+        "what is power",
+        "rate of doing work"
+      ],
+      "misconceptionCodes": [
+        "M0710"
+      ],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0783",
+      "skillCode": "S0783",
+      "skillName": "Calculate average power",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.02",
+      "skillType": "calculate",
+      "observableAction": "Compute P = W/t for a time interval (including W = mgh then divide by t).",
+      "skillTriggers": [
+        "calculate power",
+        "average power",
+        "find the power",
+        "in 5 s",
+        "weightlifter"
+      ],
+      "misconceptionCodes": [
+        "M0709"
+      ],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0747"
+      ]
+    },
+    {
+      "skillId": "PS0784",
+      "skillCode": "S0784",
+      "skillName": "Calculate work from power and time",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.03",
+      "skillType": "calculate",
+      "observableAction": "Compute W = P t.",
+      "skillTriggers": [
+        "work from power",
+        "W = Pt",
+        "energy delivered in time"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0785",
+      "skillCode": "S0785",
+      "skillName": "Calculate time from work and power",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.03",
+      "skillType": "calculate",
+      "observableAction": "Compute t = W/P.",
+      "skillTriggers": [
+        "time from power",
+        "how long if power",
+        "t = W/P"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0786",
+      "skillCode": "S0786",
+      "skillName": "Compare power for different times",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.02",
+      "skillType": "compare",
+      "observableAction": "Same work in less time means greater power (staircase).",
+      "skillTriggers": [
+        "same work different time",
+        "who is more powerful",
+        "staircase power",
+        "faster more power"
+      ],
+      "misconceptionCodes": [
+        "M0709",
+        "M0731"
+      ],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0787",
+      "skillCode": "S0787",
+      "skillName": "Compare power for different work",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.03",
+      "skillType": "compare",
+      "observableAction": "Compare P when W differs at similar times.",
+      "skillTriggers": [
+        "more work more power",
+        "compare power",
+        "different work same time"
+      ],
+      "misconceptionCodes": [
+        "M0709"
+      ],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0788",
+      "skillCode": "S0788",
+      "skillName": "Calculate power using change in kinetic energy",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.04",
+      "skillType": "calculate",
+      "observableAction": "Use P = ΔK/t when the work equals the KE change.",
+      "skillTriggers": [
+        "power from kinetic energy",
+        "ΔK/t",
+        "power using change in KE"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0707",
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0789",
+      "skillCode": "S0789",
+      "skillName": "Convert power units",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.06",
+      "skillType": "convert",
+      "observableAction": "Convert among W, kW, and horsepower as required by the problem.",
+      "skillTriggers": [
+        "convert power",
+        "kW",
+        "horsepower to watt",
+        "in watts"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0790",
+      "skillCode": "S0790",
+      "skillName": "Use watt as a unit",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.05",
+      "skillType": "recognize",
+      "observableAction": "Identify the watt as the SI unit of power (1 W = 1 J/s).",
+      "skillTriggers": [
+        "SI unit of power",
+        "watt",
+        "1 J/s",
+        "unit of power"
+      ],
+      "misconceptionCodes": [
+        "M0710"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0791",
+      "skillCode": "S0791",
+      "skillName": "Use horsepower",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.06",
+      "skillType": "apply",
+      "observableAction": "Use horsepower as a power unit in engine/machine contexts.",
+      "skillTriggers": [
+        "horsepower",
+        "hp",
+        "engine power hp"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0792",
+      "skillCode": "S0792",
+      "skillName": "Distinguish work from power",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.01",
+      "skillType": "compare",
+      "observableAction": "Keep W (joules) separate from P (joules per second).",
+      "skillTriggers": [
+        "work versus power",
+        "same work same power",
+        "difference between work and power"
+      ],
+      "misconceptionCodes": [
+        "M0710",
+        "M0731"
+      ],
+      "formulaCodes": [
+        "F0707"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0793",
+      "skillCode": "S0793",
+      "skillName": "Identify a simple machine",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.01",
+      "skillType": "identify",
+      "observableAction": "Name pulley, inclined plane, lever, or a listed everyday machine.",
+      "skillTriggers": [
+        "simple machine",
+        "which machine",
+        "is a machine"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0794",
+      "skillCode": "S0794",
+      "skillName": "Identify effort",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.02",
+      "skillType": "identify",
+      "observableAction": "Name the input force applied to the machine.",
+      "skillTriggers": [
+        "identify effort",
+        "effort force",
+        "input force",
+        "where is the effort"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0795",
+      "skillCode": "S0795",
+      "skillName": "Identify load",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.02",
+      "skillType": "identify",
+      "observableAction": "Name the output force or weight being moved.",
+      "skillTriggers": [
+        "identify load",
+        "load force",
+        "output force",
+        "the load is"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0796",
+      "skillCode": "S0796",
+      "skillName": "Calculate mechanical advantage",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "calculate",
+      "observableAction": "Compute MA from load and effort, or from the machine’s geometric ratio when given.",
+      "skillTriggers": [
+        "calculate MA",
+        "mechanical advantage",
+        "find MA"
+      ],
+      "misconceptionCodes": [
+        "M0724"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0797",
+      "skillCode": "S0797",
+      "skillName": "Interpret mechanical advantage",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "interpret",
+      "observableAction": "Explain what a numerical MA means for force multiplication, not energy creation.",
+      "skillTriggers": [
+        "what does MA mean",
+        "interpret MA",
+        "advantage of the machine"
+      ],
+      "misconceptionCodes": [
+        "M0724"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0798",
+      "skillCode": "S0798",
+      "skillName": "Explain force-distance trade-off",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.14",
+      "skillType": "explain",
+      "observableAction": "Smaller effort acts through a larger distance so that work in equals work out (ideal).",
+      "skillTriggers": [
+        "force distance trade-off",
+        "less force more distance",
+        "trade force for distance"
+      ],
+      "misconceptionCodes": [
+        "M0723"
+      ],
+      "formulaCodes": [
+        "F0709"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0799",
+      "skillCode": "S0799",
+      "skillName": "Explain conservation of work in machines",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.14",
+      "skillType": "explain",
+      "observableAction": "State that an ideal machine does not reduce total work required.",
+      "skillTriggers": [
+        "machine does not reduce work",
+        "work in equals work out",
+        "conservation of work machine"
+      ],
+      "misconceptionCodes": [
+        "M0723"
+      ],
+      "formulaCodes": [
+        "F0709"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0800",
+      "skillCode": "S0800",
+      "skillName": "Determine whether a machine changes force magnitude",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.01",
+      "skillType": "identify",
+      "observableAction": "Decide if the machine multiplies force (MA ≠ 1) or not (MA = 1).",
+      "skillTriggers": [
+        "changes magnitude of force",
+        "reduces the force",
+        "force advantage"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0801",
+      "skillCode": "S0801",
+      "skillName": "Determine whether a machine changes force direction",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.01",
+      "skillType": "identify",
+      "observableAction": "Decide if effort is applied in a different direction from the load motion.",
+      "skillTriggers": [
+        "changes direction of force",
+        "direction of effort",
+        "pull down to lift up"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0802",
+      "skillCode": "S0802",
+      "skillName": "Calculate MA from load and effort",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "calculate",
+      "observableAction": "Use MA = Load/Effort with consistent force units.",
+      "skillTriggers": [
+        "MA = load/effort",
+        "load divided by effort",
+        "MA from load and effort"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0794",
+        "S0795"
+      ]
+    },
+    {
+      "skillId": "PS0803",
+      "skillCode": "S0803",
+      "skillName": "Calculate effort from MA and load",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "calculate",
+      "observableAction": "Rearrange MA = Load/Effort to find effort.",
+      "skillTriggers": [
+        "effort from MA",
+        "find the effort",
+        "effort = load/MA"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0804",
+      "skillCode": "S0804",
+      "skillName": "Calculate load from MA and effort",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "calculate",
+      "observableAction": "Rearrange MA = Load/Effort to find load.",
+      "skillTriggers": [
+        "load from MA",
+        "find the load",
+        "load = MA × effort"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0805",
+      "skillCode": "S0805",
+      "skillName": "Interpret MA > 1",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "interpret",
+      "observableAction": "MA > 1 means output force exceeds effort; energy is not created.",
+      "skillTriggers": [
+        "MA greater than 1",
+        "MA > 1",
+        "force is multiplied"
+      ],
+      "misconceptionCodes": [
+        "M0724"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0806",
+      "skillCode": "S0806",
+      "skillName": "Interpret MA = 1",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "interpret",
+      "observableAction": "MA = 1 means no force multiplication; the machine may still change direction.",
+      "skillTriggers": [
+        "MA = 1",
+        "MA equal to 1",
+        "no force advantage"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0807",
+      "skillCode": "S0807",
+      "skillName": "Compare machines using MA",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.03",
+      "skillType": "compare",
+      "observableAction": "Rank machines by mechanical advantage for a stated task.",
+      "skillTriggers": [
+        "which machine has greater MA",
+        "compare MA",
+        "better mechanical advantage"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0716"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0808",
+      "skillCode": "S0808",
+      "skillName": "Identify pulley",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.04",
+      "skillType": "identify",
+      "observableAction": "Recognise a pulley (fixed or movable) in a diagram or description.",
+      "skillTriggers": [
+        "identify pulley",
+        "is a pulley",
+        "pulley system"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0809",
+      "skillCode": "S0809",
+      "skillName": "Explain fixed pulley",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.05",
+      "skillType": "explain",
+      "observableAction": "State that the axle is fixed; it mainly redirects effort.",
+      "skillTriggers": [
+        "fixed pulley",
+        "axle does not move",
+        "pulley attached to a support"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0810",
+      "skillCode": "S0810",
+      "skillName": "Determine force direction change in fixed pulley",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.05",
+      "skillType": "explain",
+      "observableAction": "Explain why a fixed pulley is useful even when MA = 1: effort direction is more convenient.",
+      "skillTriggers": [
+        "why is a fixed pulley useful",
+        "changes direction",
+        "pull down to lift",
+        "MA is 1 useful"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0811",
+      "skillCode": "S0811",
+      "skillName": "Determine MA of fixed pulley",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.05",
+      "skillType": "calculate",
+      "observableAction": "Give MA = 1 for an ideal fixed pulley.",
+      "skillTriggers": [
+        "MA of fixed pulley",
+        "fixed pulley mechanical advantage",
+        "MA = 1 pulley"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0812",
+      "skillCode": "S0812",
+      "skillName": "Explain movable pulley",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.06",
+      "skillType": "explain",
+      "observableAction": "State that the pulley moves with the load and can reduce effort.",
+      "skillTriggers": [
+        "movable pulley",
+        "pulley moves with the load",
+        "moving pulley"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0813",
+      "skillCode": "S0813",
+      "skillName": "Determine when pulley provides force advantage",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.06",
+      "skillType": "identify",
+      "observableAction": "Attribute MA > 1 to movable or combined pulley arrangements, not to a single ideal fixed pulley.",
+      "skillTriggers": [
+        "pulley force advantage",
+        "MA > 1 pulley",
+        "reduces effort pulley"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0814",
+      "skillCode": "S0814",
+      "skillName": "Identify load and effort in pulley systems",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.04",
+      "skillType": "identify",
+      "observableAction": "Mark load (supported weight) and effort (pull on the free end of the rope).",
+      "skillTriggers": [
+        "load and effort pulley",
+        "where to pull",
+        "free end of the rope"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0815",
+      "skillCode": "S0815",
+      "skillName": "Compare fixed and movable pulleys",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.04",
+      "skillType": "compare",
+      "observableAction": "Contrast direction-only (fixed, MA = 1) versus possible force advantage (movable).",
+      "skillTriggers": [
+        "fixed vs movable",
+        "difference between pulleys",
+        "compare pulleys"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0712"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0816",
+      "skillCode": "S0816",
+      "skillName": "Identify inclined plane",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "identify",
+      "observableAction": "Recognise a ramp, slope, or wedge as an inclined plane.",
+      "skillTriggers": [
+        "inclined plane",
+        "ramp",
+        "slope as machine"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0817",
+      "skillCode": "S0817",
+      "skillName": "Explain why inclined planes reduce effort",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "explain",
+      "observableAction": "The load is raised through h while the effort acts along a longer L.",
+      "skillTriggers": [
+        "why ramp is easier",
+        "inclined plane reduce effort",
+        "easier to push up a slope"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [
+        "F0709"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0818",
+      "skillCode": "S0818",
+      "skillName": "Compare steep and shallow inclines",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "compare",
+      "observableAction": "Shallower (longer L for same h) means smaller effort and larger MA.",
+      "skillTriggers": [
+        "steep vs shallow",
+        "gentler slope",
+        "longer ramp easier"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [
+        "F0710"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0819",
+      "skillCode": "S0819",
+      "skillName": "Determine effort on an inclined plane",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "calculate",
+      "observableAction": "Use work conservation F′L = mgh to find effort F′ for an ideal ramp.",
+      "skillTriggers": [
+        "effort on incline",
+        "force needed on ramp",
+        "F prime L"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0709"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0820",
+      "skillCode": "S0820",
+      "skillName": "Calculate mechanical advantage of inclined plane",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "calculate",
+      "observableAction": "Compute MA = L/h for an ideal inclined plane.",
+      "skillTriggers": [
+        "MA of inclined plane",
+        "MA = L/h",
+        "ramp 5 m long 1 m",
+        "length over height"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [
+        "F0710"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0821",
+      "skillCode": "S0821",
+      "skillName": "Relate ramp length and height",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "explain",
+      "observableAction": "Connect L and h to effort and to MA = L/h.",
+      "skillTriggers": [
+        "length and height of ramp",
+        "L and h",
+        "how long the incline"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0710"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0822",
+      "skillCode": "S0822",
+      "skillName": "Explain force-distance trade-off on an inclined plane",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "explain",
+      "observableAction": "A longer ramp reduces force but not the work mgh (ideal case).",
+      "skillTriggers": [
+        "longer plane less force",
+        "ramp work same",
+        "distance along the ramp"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [
+        "F0709"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0798"
+      ]
+    },
+    {
+      "skillId": "PS0823",
+      "skillCode": "S0823",
+      "skillName": "Apply inclined-plane reasoning to roads",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "apply",
+      "observableAction": "Explain winding/uphill roads as long shallow inclines.",
+      "skillTriggers": [
+        "mountain road",
+        "winding road",
+        "why roads zigzag"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0713",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0824",
+      "skillCode": "S0824",
+      "skillName": "Apply inclined-plane reasoning to ladders",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillType": "apply",
+      "observableAction": "Treat a ladder or plank as an inclined plane when raising a load.",
+      "skillTriggers": [
+        "ladder as inclined plane",
+        "plank ramp",
+        "loading a truck ramp"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0713",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0825",
+      "skillCode": "S0825",
+      "skillName": "Identify lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.08",
+      "skillType": "identify",
+      "observableAction": "Recognise a rigid bar turning about a fulcrum.",
+      "skillTriggers": [
+        "identify lever",
+        "is a lever",
+        "rigid bar fulcrum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0826",
+      "skillCode": "S0826",
+      "skillName": "Identify fulcrum",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.09",
+      "skillType": "identify",
+      "observableAction": "Mark the pivot of the lever.",
+      "skillTriggers": [
+        "identify fulcrum",
+        "where is the fulcrum",
+        "pivot"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0827",
+      "skillCode": "S0827",
+      "skillName": "Identify effort on a lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.08",
+      "skillType": "identify",
+      "observableAction": "Name the input force on the lever.",
+      "skillTriggers": [
+        "effort on the lever",
+        "where effort is applied",
+        "push on the lever"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0828",
+      "skillCode": "S0828",
+      "skillName": "Identify load on a lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.08",
+      "skillType": "identify",
+      "observableAction": "Name the output force or weight on the lever.",
+      "skillTriggers": [
+        "load on the lever",
+        "weight on the seesaw",
+        "resistance on lever"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0829",
+      "skillCode": "S0829",
+      "skillName": "Identify effort arm",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.11",
+      "skillType": "identify",
+      "observableAction": "Measure fulcrum-to-effort perpendicular distance.",
+      "skillTriggers": [
+        "effort arm",
+        "effort distance",
+        "distance of effort from fulcrum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0830",
+      "skillCode": "S0830",
+      "skillName": "Identify load arm",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.10",
+      "skillType": "identify",
+      "observableAction": "Measure fulcrum-to-load perpendicular distance.",
+      "skillTriggers": [
+        "load arm",
+        "load distance",
+        "distance of load from fulcrum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0831",
+      "skillCode": "S0831",
+      "skillName": "Apply lever balance condition",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillType": "apply",
+      "observableAction": "Use F1 d1 = F2 d2 for equilibrium.",
+      "skillTriggers": [
+        "lever balance",
+        "F1 d1 = F2 d2",
+        "moments equal",
+        "balance the lever"
+      ],
+      "misconceptionCodes": [
+        "M0728",
+        "M0729"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0715"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0832",
+      "skillCode": "S0832",
+      "skillName": "Calculate unknown arm",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillType": "calculate",
+      "observableAction": "Solve F1 d1 = F2 d2 for a missing distance.",
+      "skillTriggers": [
+        "find the distance from fulcrum",
+        "unknown arm",
+        "how far from the pivot"
+      ],
+      "misconceptionCodes": [
+        "M0728"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0715"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0831"
+      ]
+    },
+    {
+      "skillId": "PS0833",
+      "skillCode": "S0833",
+      "skillName": "Calculate unknown force on a lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillType": "calculate",
+      "observableAction": "Solve F1 d1 = F2 d2 for a missing force.",
+      "skillTriggers": [
+        "unknown force lever",
+        "find effort lever",
+        "force needed to balance"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0834",
+      "skillCode": "S0834",
+      "skillName": "Calculate mechanical advantage of lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.08",
+      "skillType": "calculate",
+      "observableAction": "Use MA = effort arm / load arm (ideal lever).",
+      "skillTriggers": [
+        "MA of lever",
+        "effort arm over load arm",
+        "lever mechanical advantage"
+      ],
+      "misconceptionCodes": [
+        "M0727"
+      ],
+      "formulaCodes": [
+        "F0712"
+      ],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0835",
+      "skillCode": "S0835",
+      "skillName": "Determine effect of increasing effort arm",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.11",
+      "skillType": "compare",
+      "observableAction": "A longer effort arm reduces the required effort.",
+      "skillTriggers": [
+        "increase effort arm",
+        "longer effort arm",
+        "effort arm increases"
+      ],
+      "misconceptionCodes": [
+        "M0730"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0714"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0836",
+      "skillCode": "S0836",
+      "skillName": "Determine position required for balance",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillType": "calculate",
+      "observableAction": "Place unequal masses so that m1 d1 = m2 d2 (seesaw).",
+      "skillTriggers": [
+        "where should they sit",
+        "position to balance",
+        "seesaw where to sit"
+      ],
+      "misconceptionCodes": [
+        "M0728",
+        "M0729"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0715"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0832"
+      ]
+    },
+    {
+      "skillId": "PS0837",
+      "skillCode": "S0837",
+      "skillName": "Classify a lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.13",
+      "skillType": "select",
+      "observableAction": "Assign Class I, II, or III from the order of fulcrum, load, and effort.",
+      "skillTriggers": [
+        "class of lever",
+        "which class",
+        "classify the lever",
+        "type of lever"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0838",
+      "skillCode": "S0838",
+      "skillName": "Apply lever reasoning to seesaws",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillType": "apply",
+      "observableAction": "Treat a seesaw as a Class I lever and apply F1 d1 = F2 d2.",
+      "skillTriggers": [
+        "seesaw",
+        "see-saw",
+        "teeter totter"
+      ],
+      "misconceptionCodes": [
+        "M0729"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0715"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0839",
+      "skillCode": "S0839",
+      "skillName": "Apply lever reasoning to scissors/tools",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.13",
+      "skillType": "apply",
+      "observableAction": "Map scissors, crowbar, wheelbarrow, tongs, etc. onto lever classes.",
+      "skillTriggers": [
+        "scissors lever",
+        "crowbar",
+        "bottle opener lever",
+        "tongs",
+        "tweezers",
+        "wheelbarrow"
+      ],
+      "misconceptionCodes": [
+        "M0727"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0840",
+      "skillCode": "S0840",
+      "skillName": "Identify Class I lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.13",
+      "skillType": "identify",
+      "observableAction": "Fulcrum between effort and load: scissors, crowbar, pliers, seesaw, balance scale.",
+      "skillTriggers": [
+        "class I",
+        "class 1 lever",
+        "first class lever",
+        "fulcrum between"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0841",
+      "skillCode": "S0841",
+      "skillName": "Identify Class II lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.13",
+      "skillType": "identify",
+      "observableAction": "Load between fulcrum and effort: wheelbarrow, bottle opener, lemon squeezer.",
+      "skillTriggers": [
+        "class II",
+        "class 2 lever",
+        "second class lever",
+        "load between"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0842",
+      "skillCode": "S0842",
+      "skillName": "Identify Class III lever",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.13",
+      "skillType": "identify",
+      "observableAction": "Effort between fulcrum and load: tongs, tweezers, broom, hammer, oar.",
+      "skillTriggers": [
+        "class III",
+        "class 3 lever",
+        "third class lever",
+        "effort between"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0714",
+        "R0717"
+      ],
+      "prerequisiteSkillCodes": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "PM0701",
+      "misconceptionCode": "M0701",
+      "label": "Applying force always means work is done",
+      "description": "Equates any applied force with scientific work.",
+      "correctPrinciple": "Displacement of the point of application along the force is required.",
+      "diagnosticTrigger": [
+        "force so work",
+        "pushed so work is done"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0702",
+      "misconceptionCode": "M0702",
+      "label": "If a person gets tired, scientific work must have been done",
+      "description": "Uses fatigue as evidence of work.",
+      "correctPrinciple": "Work depends on force and displacement, not on tiredness.",
+      "diagnosticTrigger": [
+        "tired so work",
+        "holding a load is work"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0703",
+      "misconceptionCode": "M0703",
+      "label": "Zero force is the only way to get zero work",
+      "description": "Misses s = 0 and perpendicular-F cases.",
+      "correctPrinciple": "Zero displacement or a force perpendicular to displacement also gives W = 0.",
+      "diagnosticTrigger": [
+        "only F=0 gives W=0"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0704",
+      "misconceptionCode": "M0704",
+      "label": "Work is always positive",
+      "description": "Does not allow W < 0 or W = 0.",
+      "correctPrinciple": "Work can be positive, negative, or zero.",
+      "diagnosticTrigger": [
+        "work cannot be negative"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0705",
+      "misconceptionCode": "M0705",
+      "label": "Work has direction like force",
+      "description": "Treats work as a vector.",
+      "correctPrinciple": "Work is a scalar (with a sign convention).",
+      "diagnosticTrigger": [
+        "direction of work",
+        "work vector"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0706",
+      "misconceptionCode": "M0706",
+      "label": "Negative work means negative energy",
+      "description": "Thinks the object has negative energy stored.",
+      "correctPrinciple": "Negative work means energy is transferred away from the object.",
+      "diagnosticTrigger": [
+        "negative energy",
+        "energy is negative"
+      ],
+      "primaryConceptCode": "C0702",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0707",
+      "misconceptionCode": "M0707",
+      "label": "Force opposite motion means no work",
+      "description": "Confuses opposing force with W = 0.",
+      "correctPrinciple": "An opposing force does negative work.",
+      "diagnosticTrigger": [
+        "opposite so no work",
+        "against motion zero work"
+      ],
+      "primaryConceptCode": "C0701",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0708",
+      "misconceptionCode": "M0708",
+      "label": "Work and energy are identical quantities",
+      "description": "Uses the words interchangeably.",
+      "correctPrinciple": "Work is energy transfer; energy is the capacity to do work.",
+      "diagnosticTrigger": [
+        "work is energy",
+        "same as energy"
+      ],
+      "primaryConceptCode": "C0702",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0709",
+      "misconceptionCode": "M0709",
+      "label": "More work always means more power",
+      "description": "Ignores time.",
+      "correctPrinciple": "Power also depends on time.",
+      "diagnosticTrigger": [
+        "more work more power always"
+      ],
+      "primaryConceptCode": "C0706",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0710",
+      "misconceptionCode": "M0710",
+      "label": "Power is the amount of work",
+      "description": "Confuses joules with joules per second.",
+      "correctPrinciple": "Power is the rate of doing work.",
+      "diagnosticTrigger": [
+        "power is work",
+        "power means how much work"
+      ],
+      "primaryConceptCode": "C0706",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0711",
+      "misconceptionCode": "M0711",
+      "label": "Kinetic energy is proportional to velocity",
+      "description": "Uses K ∝ v instead of K ∝ v².",
+      "correctPrinciple": "K ∝ v² at fixed mass.",
+      "diagnosticTrigger": [
+        "KE proportional to v",
+        "KE doubles if v doubles"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0712",
+      "misconceptionCode": "M0712",
+      "label": "Doubling velocity doubles KE",
+      "description": "Linear scaling of KE with v.",
+      "correctPrinciple": "Doubling velocity makes KE four times.",
+      "diagnosticTrigger": [
+        "double speed double KE",
+        "2v → 2K"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0713",
+      "misconceptionCode": "M0713",
+      "label": "An object at rest cannot have energy",
+      "description": "Equates energy with motion.",
+      "correctPrinciple": "It can have potential energy.",
+      "diagnosticTrigger": [
+        "at rest no energy",
+        "stationary has no energy"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0714",
+      "misconceptionCode": "M0714",
+      "label": "Potential energy belongs only to an individual object",
+      "description": "Never attributes PE to a system.",
+      "correctPrinciple": "PE can belong to an interacting system.",
+      "diagnosticTrigger": [
+        "only the ball has PE",
+        "PE of one object only"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0715",
+      "misconceptionCode": "M0715",
+      "label": "Higher object always has more total mechanical energy",
+      "description": "Compares height only, ignoring KE.",
+      "correctPrinciple": "Total mechanical energy is K + U.",
+      "diagnosticTrigger": [
+        "higher always more energy",
+        "top has more mechanical energy always"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0716",
+      "misconceptionCode": "M0716",
+      "label": "PE depends on path taken",
+      "description": "Thinks a longer path stores more gravitational PE.",
+      "correctPrinciple": "Gravitational PE near Earth depends on height, not path.",
+      "diagnosticTrigger": [
+        "PE depends on path",
+        "longer path more PE"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0717",
+      "misconceptionCode": "M0717",
+      "label": "KE disappears when an object stops",
+      "description": "Energy is annihilated at rest.",
+      "correctPrinciple": "It is transferred or transformed.",
+      "diagnosticTrigger": [
+        "KE vanishes",
+        "energy destroyed when stopped"
+      ],
+      "primaryConceptCode": "C0702",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0718",
+      "misconceptionCode": "M0718",
+      "label": "Conservation of mechanical energy means KE stays constant",
+      "description": "Freezes K instead of K + U.",
+      "correctPrinciple": "KE and PE can exchange while their sum remains constant.",
+      "diagnosticTrigger": [
+        "KE conserved always",
+        "speed constant if energy conserved"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0719",
+      "misconceptionCode": "M0719",
+      "label": "Mechanical energy is always conserved",
+      "description": "Applies K + U = const even with friction.",
+      "correctPrinciple": "Friction/air resistance can reduce mechanical energy.",
+      "diagnosticTrigger": [
+        "always conserved",
+        "even with friction conserved"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0720",
+      "misconceptionCode": "M0720",
+      "label": "Friction destroys energy",
+      "description": "Energy ceases to exist.",
+      "correctPrinciple": "Energy is transferred to other forms, mainly thermal.",
+      "diagnosticTrigger": [
+        "friction destroys energy",
+        "energy is lost forever"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0721",
+      "misconceptionCode": "M0721",
+      "label": "At the highest point of upward motion, gravity becomes zero",
+      "description": "Confuses v = 0 with g = 0.",
+      "correctPrinciple": "Gravity still acts; velocity may be zero.",
+      "diagnosticTrigger": [
+        "gravity zero at top",
+        "no gravity at maximum height"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0722",
+      "misconceptionCode": "M0722",
+      "label": "At maximum height, both KE and acceleration are zero",
+      "description": "Sets a = 0 because v = 0.",
+      "correctPrinciple": "KE can be zero while gravitational acceleration remains non-zero.",
+      "diagnosticTrigger": [
+        "acceleration zero at top",
+        "a = 0 at max height"
+      ],
+      "primaryConceptCode": "C0705",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0723",
+      "misconceptionCode": "M0723",
+      "label": "Machines reduce the total work required",
+      "description": "Thinks a machine saves work, not just effort.",
+      "correctPrinciple": "Ideal machines trade force for distance; work is not reduced.",
+      "diagnosticTrigger": [
+        "machine less work",
+        "machine saves work"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0724",
+      "misconceptionCode": "M0724",
+      "label": "Mechanical advantage > 1 means more energy is created",
+      "description": "Treats MA as energy multiplication.",
+      "correctPrinciple": "It means output force is larger than input effort.",
+      "diagnosticTrigger": [
+        "MA creates energy",
+        "MA > 1 more energy"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0725",
+      "misconceptionCode": "M0725",
+      "label": "Fixed pulley reduces required force",
+      "description": "Assigns force advantage to a fixed pulley.",
+      "correctPrinciple": "An ideal fixed pulley mainly changes direction; MA = 1.",
+      "diagnosticTrigger": [
+        "fixed pulley less force",
+        "fixed pulley MA > 1"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0726",
+      "misconceptionCode": "M0726",
+      "label": "Longer inclined plane reduces total work",
+      "description": "Confuses smaller effort with smaller work.",
+      "correctPrinciple": "It reduces force while increasing distance; work is still mgh (ideal).",
+      "diagnosticTrigger": [
+        "longer ramp less work",
+        "incline saves work"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0727",
+      "misconceptionCode": "M0727",
+      "label": "A lever creates force/energy",
+      "description": "Sees the lever as a source of extra energy.",
+      "correctPrinciple": "It trades force against distance.",
+      "diagnosticTrigger": [
+        "lever creates force",
+        "lever gives extra energy"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0728",
+      "misconceptionCode": "M0728",
+      "label": "Heavier object must always be farther from fulcrum",
+      "description": "Wrong seesaw placement rule.",
+      "correctPrinciple": "Balance depends on force × arm; heavier should sit closer.",
+      "diagnosticTrigger": [
+        "heavier farther",
+        "heavy end longer arm"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0729",
+      "misconceptionCode": "M0729",
+      "label": "Equal masses are required to balance a seesaw",
+      "description": "Thinks only equal weights can balance.",
+      "correctPrinciple": "Different masses can balance at different distances.",
+      "diagnosticTrigger": [
+        "must be equal masses",
+        "only equal weights balance"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0730",
+      "misconceptionCode": "M0730",
+      "label": "Longer effort arm increases effort required",
+      "description": "Inverts the lever rule.",
+      "correctPrinciple": "Longer effort arm reduces required effort.",
+      "diagnosticTrigger": [
+        "longer effort arm more effort",
+        "farther push harder"
+      ],
+      "primaryConceptCode": "C0707",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0731",
+      "misconceptionCode": "M0731",
+      "label": "Same work means same power",
+      "description": "Ignores time when W is equal.",
+      "correctPrinciple": "Power depends on time.",
+      "diagnosticTrigger": [
+        "same work same power",
+        "equal work equal power"
+      ],
+      "primaryConceptCode": "C0706",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0732",
+      "misconceptionCode": "M0732",
+      "label": "Energy conversion means energy is lost",
+      "description": "Treats transformation as destruction.",
+      "correctPrinciple": "Energy is transformed; total energy is conserved.",
+      "diagnosticTrigger": [
+        "converted means lost",
+        "transformation loses energy"
+      ],
+      "primaryConceptCode": "C0703",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0733",
+      "misconceptionCode": "M0733",
+      "label": "Potential energy is always mgh everywhere",
+      "description": "Uses mgh far from Earth or for elastic PE.",
+      "correctPrinciple": "mgh is the near-Earth gravitational approximation.",
+      "diagnosticTrigger": [
+        "PE always mgh",
+        "spring energy mgh"
+      ],
+      "primaryConceptCode": "C0704",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    }
+  ],
+  "formulas": [
+    {
+      "formulaId": "F0701",
+      "formulaCode": "F0701",
+      "conceptCode": "C0701",
+      "expression": "W=Fs",
+      "variables": {
+        "W": "work",
+        "F": "force (parallel to displacement)",
+        "s": "displacement"
+      },
+      "conditions": "Grade 9 collinear case: F and s in the same direction. Sign separately for opposite/perpendicular.",
+      "units": "J = N·m"
+    },
+    {
+      "formulaId": "F0702",
+      "formulaCode": "F0702",
+      "conceptCode": "C0702",
+      "expression": "W=\\Delta E",
+      "variables": {
+        "W": "work on the object/system",
+        "ΔE": "change in energy"
+      },
+      "conditions": "Work-energy theorem; positive W increases energy of the chosen object.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0703",
+      "formulaCode": "F0703",
+      "conceptCode": "C0704",
+      "expression": "K=\\tfrac12 mv^2",
+      "variables": {
+        "K": "kinetic energy",
+        "m": "mass",
+        "v": "speed"
+      },
+      "conditions": "K ∝ m and K ∝ v². Derived via work-energy theorem in the chapter.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0704",
+      "formulaCode": "F0704",
+      "conceptCode": "C0704",
+      "expression": "U=mgh",
+      "variables": {
+        "U": "gravitational potential energy",
+        "m": "mass",
+        "g": "acceleration due to gravity",
+        "h": "height above chosen zero"
+      },
+      "conditions": "Near Earth’s surface; g ≈ 9.8 m/s² (10 m/s² allowed for estimates). Not a universal PE formula.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0705",
+      "formulaCode": "F0705",
+      "conceptCode": "C0705",
+      "expression": "E_{\\mathrm{mechanical}}=K+U",
+      "variables": {
+        "E_mechanical": "mechanical energy",
+        "K": "kinetic energy",
+        "U": "potential energy"
+      },
+      "conditions": "Mechanical energy of the chosen object or system.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0706",
+      "formulaCode": "F0706",
+      "conceptCode": "C0705",
+      "expression": "K+U=\\mathrm{constant}",
+      "variables": {
+        "K": "kinetic energy",
+        "U": "potential energy"
+      },
+      "conditions": "When no other external forces (friction, air resistance) remove mechanical energy.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0707",
+      "formulaCode": "F0707",
+      "conceptCode": "C0706",
+      "expression": "P=W/t",
+      "variables": {
+        "P": "average power",
+        "W": "work",
+        "t": "time"
+      },
+      "conditions": "Average power over interval t. Same W in smaller t means larger P.",
+      "units": "W = J/s"
+    },
+    {
+      "formulaId": "F0708",
+      "formulaCode": "F0708",
+      "conceptCode": "C0707",
+      "expression": "MA=\\mathrm{Load}/\\mathrm{Effort}",
+      "variables": {
+        "MA": "mechanical advantage",
+        "Load": "output force",
+        "Effort": "input force"
+      },
+      "conditions": "Definition of MA. MA = 1 means no force multiplication.",
+      "units": "dimensionless"
+    },
+    {
+      "formulaId": "F0709",
+      "formulaCode": "F0709",
+      "conceptCode": "C0707",
+      "expression": "F'L=mgh",
+      "variables": {
+        "F'": "effort along the ramp",
+        "L": "length of incline",
+        "m": "mass",
+        "g": "g",
+        "h": "height raised"
+      },
+      "conditions": "Ideal inclined plane: work in = work out.",
+      "units": "J"
+    },
+    {
+      "formulaId": "F0710",
+      "formulaCode": "F0710",
+      "conceptCode": "C0707",
+      "expression": "MA_{\\mathrm{inclined\\ plane}}=L/h",
+      "variables": {
+        "MA": "mechanical advantage",
+        "L": "length of ramp",
+        "h": "height"
+      },
+      "conditions": "Ideal frictionless inclined plane, from F′L = mgh.",
+      "units": "dimensionless"
+    },
+    {
+      "formulaId": "F0711",
+      "formulaCode": "F0711",
+      "conceptCode": "C0707",
+      "expression": "F_1 d_1=F_2 d_2",
+      "variables": {
+        "F1": "first force",
+        "d1": "its arm from fulcrum",
+        "F2": "second force",
+        "d2": "its arm"
+      },
+      "conditions": "Balanced lever; perpendicular arms.",
+      "units": "N·m"
+    },
+    {
+      "formulaId": "F0712",
+      "formulaCode": "F0712",
+      "conceptCode": "C0707",
+      "expression": "MA_{\\mathrm{lever}}=\\mathrm{effort\\ arm}/\\mathrm{load\\ arm}",
+      "variables": {
+        "MA": "mechanical advantage",
+        "effort arm": "distance fulcrum to effort",
+        "load arm": "distance fulcrum to load"
+      },
+      "conditions": "Ideal lever; equivalent to Load/Effort when balanced.",
+      "units": "dimensionless"
+    }
+  ],
+  "conceptRelations": [
+    {
+      "fromConceptCode": "C0701",
+      "toConceptCode": "C0702",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0701",
+      "toConceptCode": "C0706",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0701",
+      "toConceptCode": "C0707",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0702",
+      "toConceptCode": "C0704",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0702",
+      "toConceptCode": "C0705",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0703",
+      "toConceptCode": "C0704",
+      "relationType": "RELATED"
+    },
+    {
+      "fromConceptCode": "C0704",
+      "toConceptCode": "C0705",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0705",
+      "toConceptCode": "C0707",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0704",
+      "toConceptCode": "C0706",
+      "relationType": "RELATED"
+    }
+  ],
+  "skillRelations": [
+    {
+      "fromSkillCode": "S0703",
+      "toSkillCode": "S0705",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0704",
+      "toSkillCode": "S0705",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0704",
+      "toSkillCode": "S0706",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0707",
+      "toSkillCode": "S0714",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S0707",
+      "toSkillCode": "S0715",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S0710",
+      "toSkillCode": "S0711",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0718",
+      "toSkillCode": "S0721",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0718",
+      "toSkillCode": "S0742",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0722",
+      "toSkillCode": "S0725",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0739",
+      "toSkillCode": "S0740",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0747",
+      "toSkillCode": "S0783",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0761",
+      "toSkillCode": "S0763",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0764",
+      "toSkillCode": "S0765",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0765",
+      "toSkillCode": "S0767",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0723",
+      "toSkillCode": "S0775",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0776",
+      "toSkillCode": "S0777",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0777",
+      "toSkillCode": "S0778",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0794",
+      "toSkillCode": "S0802",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0795",
+      "toSkillCode": "S0802",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0798",
+      "toSkillCode": "S0822",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0831",
+      "toSkillCode": "S0832",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0832",
+      "toSkillCode": "S0836",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "taggingExamples": [
+    {
+      "id": "EX1",
+      "prompt": "A student pushes a wall with a force of 100 N, but the wall does not move. Find the work done on the wall.",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.04",
+      "skillCodes": [
+        "S0707",
+        "S0714"
+      ],
+      "misconceptionCodes": [
+        "M0701",
+        "M0702"
+      ],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0701"
+      ],
+      "notes": "F ≠ 0, s = 0 → W = 0 on the wall. Force applied ≠ work done."
+    },
+    {
+      "id": "EX2",
+      "prompt": "A goalkeeper applies a force opposite to the motion of a football and stops it. What is the sign of work?",
+      "conceptCode": "C0701",
+      "subconceptId": "SC0701.06",
+      "skillCodes": [
+        "S0717",
+        "S0709"
+      ],
+      "misconceptionCodes": [
+        "M0704",
+        "M0707"
+      ],
+      "formulaCodes": [
+        "F0701"
+      ],
+      "representationIds": [
+        "R0702"
+      ],
+      "notes": "Force opposite displacement → negative work, not zero work."
+    },
+    {
+      "id": "EX3",
+      "prompt": "A car's speed doubles. How does its kinetic energy change?",
+      "conceptCode": "C0704",
+      "subconceptId": "SC0704.04",
+      "skillCodes": [
+        "S0740",
+        "S0739"
+      ],
+      "misconceptionCodes": [
+        "M0711",
+        "M0712"
+      ],
+      "formulaCodes": [
+        "F0703"
+      ],
+      "representationIds": [
+        "R0705"
+      ],
+      "notes": "K ∝ v² so KE becomes 4×."
+    },
+    {
+      "id": "EX4",
+      "prompt": "A ball falls from height h. What happens to its kinetic and potential energies?",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.02",
+      "skillCodes": [
+        "S0764",
+        "S0765",
+        "S0769"
+      ],
+      "misconceptionCodes": [
+        "M0718"
+      ],
+      "formulaCodes": [
+        "F0706"
+      ],
+      "representationIds": [
+        "R0707"
+      ],
+      "notes": "PE decreases; KE increases by the same amount if air resistance is neglected."
+    },
+    {
+      "id": "EX5",
+      "prompt": "A child slides down a frictionless slide of height h. Find the velocity at the bottom.",
+      "conceptCode": "C0705",
+      "subconceptId": "SC0705.04",
+      "skillCodes": [
+        "S0767",
+        "S0770"
+      ],
+      "misconceptionCodes": [
+        "M0719"
+      ],
+      "formulaCodes": [
+        "F0706",
+        "F0703",
+        "F0704"
+      ],
+      "representationIds": [
+        "R0709"
+      ],
+      "notes": "mgh = ½mv² → v = √(2gh)."
+    },
+    {
+      "id": "EX6",
+      "prompt": "A 75 kg weightlifter lifts a mass through 2 m in 5 s. Find the power.",
+      "conceptCode": "C0706",
+      "subconceptId": "SC0706.02",
+      "skillCodes": [
+        "S0783",
+        "S0747",
+        "S0792"
+      ],
+      "misconceptionCodes": [
+        "M0709",
+        "M0710"
+      ],
+      "formulaCodes": [
+        "F0707",
+        "F0704"
+      ],
+      "representationIds": [
+        "R0706"
+      ],
+      "notes": "W = mgh then P = W/t. S0784 is W from P·t; this item needs W from height first."
+    },
+    {
+      "id": "EX7",
+      "prompt": "Why is a fixed pulley useful if its mechanical advantage is 1?",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.05",
+      "skillCodes": [
+        "S0810",
+        "S0811",
+        "S0801"
+      ],
+      "misconceptionCodes": [
+        "M0725"
+      ],
+      "formulaCodes": [
+        "F0708"
+      ],
+      "representationIds": [
+        "R0712"
+      ],
+      "notes": "Changes direction of effort; does not reduce force magnitude (ideal MA = 1)."
+    },
+    {
+      "id": "EX8",
+      "prompt": "A ramp is 5 m long and raises an object through 1 m. Find its mechanical advantage.",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.07",
+      "skillCodes": [
+        "S0820",
+        "S0821"
+      ],
+      "misconceptionCodes": [
+        "M0726"
+      ],
+      "formulaCodes": [
+        "F0710"
+      ],
+      "representationIds": [
+        "R0713"
+      ],
+      "notes": "MA = L/h = 5."
+    },
+    {
+      "id": "EX9",
+      "prompt": "A 15 kg child and 30 kg child sit on opposite sides of a seesaw. Where should they sit to balance it?",
+      "conceptCode": "C0707",
+      "subconceptId": "SC0707.12",
+      "skillCodes": [
+        "S0831",
+        "S0832",
+        "S0836",
+        "S0838"
+      ],
+      "misconceptionCodes": [
+        "M0728",
+        "M0729"
+      ],
+      "formulaCodes": [
+        "F0711"
+      ],
+      "representationIds": [
+        "R0715"
+      ],
+      "notes": "m1 d1 = m2 d2 → 15 d1 = 30 d2 → heavier child closer to fulcrum."
+    }
+  ]
+}

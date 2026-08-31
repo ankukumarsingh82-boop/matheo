@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import katex from 'katex'
-import { formatMathText } from './format-math-text.ts'
+import { formatMathText, leftoverMathInProse } from './format-math-text.ts'
 import { tokenizeMathSegments } from './tokenize-math-segments.ts'
 import {
   applyAssertionReasonOptions,
@@ -21,6 +21,7 @@ import {
   stripMcqOptionsFromPrompt,
 } from './worksheet/mcq-body-parser.ts'
 import {
+  CONTINUITY_CASES_STEM,
   DAMAGED_FRAGMENTS,
   DAMAGED_MCQ_SHAPES,
   EXTRACT_CORPUS_BODIES,
@@ -40,11 +41,14 @@ export function checkRenderable(fragment: string): GateFailure | null {
   for (const token of tokens) {
     const isInline = token.startsWith('\\(') && token.endsWith('\\)')
     const isDisplay = token.startsWith('\\[') && token.endsWith('\\]')
-    if (isInline || isDisplay) {
-      const tex = token.slice(2, -2)
+    const isDollarBlock = token.startsWith('$$') && token.endsWith('$$') && token.length >= 4
+    const isDollar =
+      !isDollarBlock && token.startsWith('$') && token.endsWith('$') && token.length >= 2
+    if (isInline || isDisplay || isDollarBlock || isDollar) {
+      const tex = isDollar ? token.slice(1, -1) : token.slice(2, -2)
       try {
         katex.renderToString(tex, {
-          displayMode: isDisplay,
+          displayMode: isDisplay || isDollarBlock,
           throwOnError: true,
           strict: 'ignore',
         })
@@ -57,7 +61,7 @@ export function checkRenderable(fragment: string): GateFailure | null {
       continue
     }
 
-    // Prose token: must not carry math delimiters or an unclosed \text{.
+    // Prose token: must not carry math delimiters or leftover display TeX.
     if (/\\\(|\\\)|\\\[|\\\]/.test(token)) {
       return {
         reason: 'unbalanced delimiter left in prose',
@@ -66,6 +70,10 @@ export function checkRenderable(fragment: string): GateFailure | null {
     }
     if (/\\text\{/.test(token)) {
       return { reason: 'raw \\text{ left in prose', detail: JSON.stringify(token) }
+    }
+    const leftover = leftoverMathInProse(token, { mixedDelimiters: true })
+    if (leftover) {
+      return { reason: leftover, detail: JSON.stringify(token) }
     }
   }
 
@@ -201,6 +209,17 @@ describe('render gate — valid fragments stay untouched', () => {
       text,
     }))
     assert.equal(mcqOptionsLookTruncated(options), false)
+  })
+})
+
+describe('render gate — continuity cases stem', () => {
+  it('renders the mixed cases + dollar stem through KaTeX', () => {
+    assertRenderable(CONTINUITY_CASES_STEM, 'continuity cases')
+  })
+
+  it('fails leftover bare cases if wrapping is skipped', () => {
+    const leftover = leftoverMathInProse(String.raw`If f(x)=\begin{cases}a, & x<0\end{cases}`)
+    assert.equal(leftover, 'leftover display environment in prose')
   })
 })
 

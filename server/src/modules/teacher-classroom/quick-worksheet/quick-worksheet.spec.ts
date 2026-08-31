@@ -351,6 +351,12 @@ describe('quick-worksheet constraints (placeholder graph)', () => {
     expect(taken).toHaveLength(10);
     expect(context.reasoningGraphCounts.size).toBe(0);
   });
+
+  it('rejects a candidate whose LaTeX cannot render', () => {
+    const context = emptyContext();
+    expect(canUseCandidate(mcq('ok'), context)).toBe(true);
+    expect(canUseCandidate({ ...mcq('broken'), body: '\\frac{1}{' }, context)).toBe(false);
+  });
 });
 
 describe('quick-worksheet difficulty split', () => {

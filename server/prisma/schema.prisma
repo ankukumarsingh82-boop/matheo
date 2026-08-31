@@ -2381,6 +2381,8 @@ model OntologyChapter {
   grade          Int
   ncertClass     String  @map("ncert_class")
   sortOrder      Int     @map("sort_order")
+  /// Curriculum subject — math catalog is default; physics chapters set "physics".
+  subject        String  @default("math")
   cognitiveLoad  Int?    @map("cognitive_load")
   estimatedMin   Int?    @map("estimated_min")
   bigIdeaEn      String? @map("big_idea_en") @db.Text
@@ -2389,6 +2391,7 @@ model OntologyChapter {
   concepts         OntologyConcept[]
   chapterConcepts  OntologyChapterConcept[]
 
+  @@index([subject, grade])
   @@map("ontology_chapters")
 }
 
@@ -2405,12 +2408,17 @@ model OntologyConcept {
   status            String  @default("active")
   aliases           String? @db.Text
 
-  chapter           OntologyChapter? @relation(fields: [chapterCode], references: [chapterCode], onDelete: SetNull)
-  learningOutcomes  OntologyLearningOutcome[]
-  skills            OntologySkill[]
-  chapterConcepts   OntologyChapterConcept[]
-  studentMasteries  StudentConceptMastery[]
-  graphGaps         OntologyGraphGap[]
+  chapter               OntologyChapter? @relation(fields: [chapterCode], references: [chapterCode], onDelete: SetNull)
+  learningOutcomes      OntologyLearningOutcome[]
+  subconcepts           OntologySubConcept[]
+  skills                OntologySkill[]
+  formulas              OntologyFormula[]
+  chapterConcepts       OntologyChapterConcept[]
+  studentMasteries      StudentConceptMastery[]
+  graphGaps             OntologyGraphGap[]
+  relationsFrom         OntologyConceptRelation[] @relation("ConceptRelationFrom")
+  relationsTo           OntologyConceptRelation[] @relation("ConceptRelationTo")
+  primaryMisconceptions OntologyMisconception[]   @relation("MisconceptionPrimaryConcept")
 
   @@index([chapterCode])
   @@map("ontology_concepts")
@@ -2432,26 +2440,52 @@ model OntologyLearningOutcome {
   @@map("ontology_learning_outcomes")
 }
 
+model OntologySubConcept {
+  subconceptId   String  @id @map("subconcept_id")
+  subconceptCode String  @unique @map("subconcept_code")
+  name           String
+  description    String? @db.Text
+  conceptId      String  @map("concept_id")
+  sortOrder      Int     @map("sort_order")
+  status         String  @default("active")
+
+  concept OntologyConcept @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  skills  OntologySkill[]
+
+  @@index([conceptId])
+  @@map("ontology_subconcepts")
+}
+
 model OntologySkill {
   skillId              String  @id @map("skill_id")
   skillCode            String  @unique @map("skill_code")
   skillName            String  @map("skill_name")
-  loId                 String  @map("lo_id")
-  loCode               String  @map("lo_code")
+  loId                 String? @map("lo_id")
+  loCode               String? @map("lo_code")
   conceptId            String  @map("concept_id")
   conceptCode          String  @map("concept_code")
+  subconceptId         String? @map("subconcept_id")
+  skillType            String? @map("skill_type")
+  observableAction     String? @map("observable_action") @db.Text
+  skillTriggers        Json?   @map("skill_triggers")
   difficulty           String?
   learningOutcomeText  String? @map("learning_outcome_text") @db.Text
   status               String  @default("active")
 
-  lo               OntologyLearningOutcome @relation(fields: [loId], references: [loId], onDelete: Cascade)
-  concept          OntologyConcept         @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  lo               OntologyLearningOutcome? @relation(fields: [loId], references: [loId], onDelete: Cascade)
+  concept          OntologyConcept          @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  subconcept       OntologySubConcept?      @relation(fields: [subconceptId], references: [subconceptId], onDelete: SetNull)
   misconceptions   OntologySkillMisconception[]
   strengths        OntologySkillStrength[]
+  formulas         OntologySkillFormula[]
+  representations  OntologySkillRepresentation[]
   studentMasteries StudentSkillMastery[]
+  relationsFrom    OntologySkillRelation[] @relation("SkillRelationFrom")
+  relationsTo      OntologySkillRelation[] @relation("SkillRelationTo")
 
   @@index([conceptId])
   @@index([loId])
+  @@index([subconceptId])
   @@map("ontology_skills")
 }
 
@@ -2460,6 +2494,9 @@ model OntologyMisconception {
   misconceptionCode String  @unique @map("misconception_code")
   label             String
   description       String? @db.Text
+  correctPrinciple  String? @map("correct_principle") @db.Text
+  diagnosticTrigger Json?   @map("diagnostic_trigger")
+  primaryConceptId  String? @map("primary_concept_id")
   severityDefault   String? @map("severity_default")
   mapsToErrorCode   String? @map("maps_to_error_code")
   source            String?
@@ -2468,10 +2505,12 @@ model OntologyMisconception {
   firstSeenChapters String? @map("first_seen_chapters") @db.Text
   status            String  @default("active")
 
-  skills            OntologySkillMisconception[]
-  studentStates     StudentMisconceptionState[]
+  primaryConcept OntologyConcept?            @relation("MisconceptionPrimaryConcept", fields: [primaryConceptId], references: [conceptId], onDelete: SetNull)
+  skills         OntologySkillMisconception[]
+  studentStates  StudentMisconceptionState[]
 
   @@index([mapsToErrorCode])
+  @@index([primaryConceptId])
   @@map("ontology_misconceptions")
 }
 
@@ -2524,6 +2563,83 @@ model OntologySkillStrength {
 
   @@id([skillId, strengthId])
   @@map("ontology_skill_strengths")
+}
+
+model OntologyFormula {
+  formulaId   String  @id @map("formula_id")
+  formulaCode String  @unique @map("formula_code")
+  conceptId   String  @map("concept_id")
+  expression  String  @db.Text
+  variables   Json?
+  conditions  String? @db.Text
+  units       String?
+  status      String  @default("active")
+
+  concept OntologyConcept       @relation(fields: [conceptId], references: [conceptId], onDelete: Cascade)
+  skills  OntologySkillFormula[]
+
+  @@index([conceptId])
+  @@map("ontology_formulas")
+}
+
+model OntologyRepresentation {
+  representationId   String  @id @map("representation_id")
+  representationCode String  @unique @map("representation_code")
+  representationType String  @map("representation_type")
+  description        String? @db.Text
+  status             String  @default("active")
+
+  skills OntologySkillRepresentation[]
+
+  @@map("ontology_representations")
+}
+
+model OntologySkillFormula {
+  skillId   String @map("skill_id")
+  formulaId String @map("formula_id")
+
+  skill   OntologySkill   @relation(fields: [skillId], references: [skillId], onDelete: Cascade)
+  formula OntologyFormula @relation(fields: [formulaId], references: [formulaId], onDelete: Cascade)
+
+  @@id([skillId, formulaId])
+  @@map("ontology_skill_formulas")
+}
+
+model OntologySkillRepresentation {
+  skillId          String @map("skill_id")
+  representationId String @map("representation_id")
+
+  skill          OntologySkill          @relation(fields: [skillId], references: [skillId], onDelete: Cascade)
+  representation OntologyRepresentation @relation(fields: [representationId], references: [representationId], onDelete: Cascade)
+
+  @@id([skillId, representationId])
+  @@map("ontology_skill_representations")
+}
+
+model OntologyConceptRelation {
+  fromConceptId String @map("from_concept_id")
+  toConceptId   String @map("to_concept_id")
+  relationType  String @map("relation_type")
+
+  fromConcept OntologyConcept @relation("ConceptRelationFrom", fields: [fromConceptId], references: [conceptId], onDelete: Cascade)
+  toConcept   OntologyConcept @relation("ConceptRelationTo", fields: [toConceptId], references: [conceptId], onDelete: Cascade)
+
+  @@id([fromConceptId, toConceptId, relationType])
+  @@index([toConceptId])
+  @@map("ontology_concept_relations")
+}
+
+model OntologySkillRelation {
+  fromSkillId  String @map("from_skill_id")
+  toSkillId    String @map("to_skill_id")
+  relationType String @map("relation_type")
+
+  fromSkill OntologySkill @relation("SkillRelationFrom", fields: [fromSkillId], references: [skillId], onDelete: Cascade)
+  toSkill   OntologySkill @relation("SkillRelationTo", fields: [toSkillId], references: [skillId], onDelete: Cascade)
+
+  @@id([fromSkillId, toSkillId, relationType])
+  @@index([toSkillId])
+  @@map("ontology_skill_relations")
 }
 
 /// Per-student ontology concept mastery (homework cognitive spine authority).

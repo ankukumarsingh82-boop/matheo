@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "subject": "physics",
+  "description": "Vedora physics curriculum ontology. Pedagogical IDs (C0401, S0401, M0401) are display/tagger codes. Database PKs are namespaced (PC0401, PS0401, PM0401) to avoid colliding with math C####/S####/M####. Sub-concepts replace math learning outcomes. Representations are global; chapters are self-contained until more physics chapters exist.",
+  "idConvention": {
+    "chapter": "P{grade}-CH{nn}-{SLUG} (pedagogical alias P0{grade}-C{nn})",
+    "conceptPk": "PC####",
+    "conceptCode": "C####",
+    "subconceptId": "SC####.##",
+    "skillPk": "PS####",
+    "skillCode": "S####",
+    "misconceptionPk": "PM####",
+    "misconceptionCode": "M####",
+    "formulaId": "F####",
+    "representationId": "R##, R06##, R07##, or R10##"
+  },
+  "storageRules": {
+    "subject": "ontology_chapters.subject = physics. Math catalog queries must filter subject=math.",
+    "learningOutcomes": "Not used. Physics skills have subconceptId and null loId.",
+    "strengths": "Not minted for physics. Mastery bands B0–B5 are a later read-time overlay on student_skill_mastery.",
+    "representations": "Global file representations.json; chapters reference representation IDs.",
+    "chapterExtraction": "Do not add instantaneous v/a, 3D motion, or centripetal acceleration as Grade 9 Chapter 4 concepts. Newton's laws belong in Chapter 6, not Chapter 4. Work, energy, power, and simple machines belong in Chapter 7, not Chapter 4 or 6. Sound, echo, and ultrasound belong in Chapter 10, not Chapter 4, 6, or 7."
+  },
+  "paths": {
+    "representations": "representations.json",
+    "chaptersGlob": "chapters/{ncertClass}/{chapterCode}.json"
+  },
+  "classes": {
+    "CLASS_9": {
+      "grade": 9,
+      "curriculumSource": {
+        "board": "NCERT",
+        "bookLabel": "Science",
+        "note": "Class 9 Science (Exploration): Chapter 4 Describing Motion Around Us; Chapter 6 How Forces Affect Motion; Chapter 7 Work, Energy, and Simple Machines; Chapter 10 Sound Waves: Characteristics and Applications."
+      },
+      "chapters": [
+        {
+          "chapterCode": "P9-CH04-MOTION",
+          "pedagogicalId": "P09-C04",
+          "titleEn": "Describing Motion Around Us",
+          "path": "chapters/CLASS_9/P9-CH04-MOTION.json",
+          "status": "active",
+          "bookChapterNumber": 4
+        },
+        {
+          "chapterCode": "P9-CH06-FORCES",
+          "pedagogicalId": "P09-C06",
+          "titleEn": "How Forces Affect Motion",
+          "path": "chapters/CLASS_9/P9-CH06-FORCES.json",
+          "status": "active",
+          "bookChapterNumber": 6
+        },
+        {
+          "chapterCode": "P9-CH07-WORK",
+          "pedagogicalId": "P09-C07",
+          "titleEn": "Work, Energy, and Simple Machines",
+          "path": "chapters/CLASS_9/P9-CH07-WORK.json",
+          "status": "active",
+          "bookChapterNumber": 7
+        },
+        {
+          "chapterCode": "P9-CH10-SOUND",
+          "pedagogicalId": "P09-C10",
+          "titleEn": "Sound Waves: Characteristics and Applications",
+          "path": "chapters/CLASS_9/P9-CH10-SOUND.json",
+          "status": "active",
+          "bookChapterNumber": 10
+        }
+      ]
+    }
+  },
+  "updatedAt": "2026-08-30"
+}

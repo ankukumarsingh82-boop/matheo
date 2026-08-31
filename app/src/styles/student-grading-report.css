@@ -10,6 +10,56 @@
   min-width: 0;
 }
 
+.edvera-main-app .student-grading-report-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.edvera-main-app .feedback-style-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.edvera-main-app .feedback-style-toggle {
+  display: inline-flex;
+  border: 1px solid #dbe3ef;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.edvera-main-app .feedback-style-toggle button {
+  background: #fff;
+  border: 0;
+  color: #475569;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 7px 12px;
+}
+
+.edvera-main-app .feedback-style-toggle button.is-active {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.edvera-main-app .feedback-style-bar__hint,
+.edvera-main-app .feedback-style-bar__status,
+.edvera-main-app .feedback-style-bar__warning {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.edvera-main-app .feedback-style-bar__warning {
+  color: #9a3412;
+}
+
 .edvera-main-app .corrector-report .candidate-result-header {
   display: grid;
   gap: 8px;

@@ -7,6 +7,14 @@ import {
 } from '../quick-worksheet/candidate-ranker';
 import { mapConceptTagsToOptions } from './concept-labels';
 import {
+  catalogMathChapterCode,
+  ontologyConceptsToOptions,
+  parseBookChapterNumber,
+  parseCurriculumGrade,
+  parseOntologySubject,
+  pickOntologyChapterCode,
+} from './ontology-chapter-lookup';
+import {
   buildCustomSelectWorksheet,
   CUSTOM_SELECT_MARKS_DEFAULTS,
   mapCustomSelectQuestionKind,
@@ -144,8 +152,125 @@ describe('custom-select concept labels', () => {
         [{ conceptCode: 'C0232', conceptId: 'concept-232', conceptName: 'Polynomials' }],
       ),
     ).toEqual([
-      { code: 'C0232', name: 'Polynomials' },
-      { code: 'real_numbers', name: 'Real Numbers' },
+      { code: 'C0232', name: 'Polynomials', codes: ['C0232'] },
+      { code: 'real_numbers', name: 'Real Numbers', codes: ['real_numbers'] },
+    ]);
+  });
+
+  it('keeps one option per display name and remembers every sibling tag', () => {
+    expect(
+      mapConceptTagsToOptions(
+        ['C1111', 'C2222', 'C1111'],
+        [
+          { conceptCode: 'C1111', conceptId: 'concept-1111', conceptName: 'Linear Polynomial' },
+          { conceptCode: 'C2222', conceptId: 'concept-2222', conceptName: 'Linear Polynomial' },
+        ],
+      ),
+    ).toEqual([
+      {
+        code: 'C1111',
+        name: 'Linear Polynomial',
+        codes: ['C1111', 'C2222'],
+      },
+    ]);
+  });
+
+  it('merges extra spaces and identical labels into one option', () => {
+    expect(
+      mapConceptTagsToOptions(
+        ['C1', 'C2'],
+        [
+          { conceptCode: 'C1', conceptId: 'id-1', conceptName: 'Definition Of A Polynomial' },
+          { conceptCode: 'C2', conceptId: 'id-2', conceptName: '  Definition  Of A Polynomial  ' },
+        ],
+      ),
+    ).toEqual([
+      {
+        code: 'C1',
+        name: 'Definition Of A Polynomial',
+        codes: ['C1', 'C2'],
+      },
+    ]);
+  });
+
+  it('merges light variants: plurals, filler words, and word order', () => {
+    const items = mapConceptTagsToOptions(
+      ['DEG1', 'DEG2', 'CLS1', 'CLS2', 'LIN1', 'LIN2', 'TERM1', 'TERM2', 'BUILD'],
+      [
+        { conceptCode: 'DEG1', conceptId: 'd1', conceptName: 'Degree Of A Polynomial' },
+        { conceptCode: 'DEG2', conceptId: 'd2', conceptName: 'Degree Of Polynomials' },
+        { conceptCode: 'CLS1', conceptId: 'c1', conceptName: 'Classification Of Polynomials' },
+        { conceptCode: 'CLS2', conceptId: 'c2', conceptName: 'Polynomial Classification' },
+        { conceptCode: 'LIN1', conceptId: 'l1', conceptName: 'Linear Polynomials' },
+        { conceptCode: 'LIN2', conceptId: 'l2', conceptName: 'Linear Polynomial' },
+        { conceptCode: 'TERM1', conceptId: 't1', conceptName: 'Constant Term In Polynomials' },
+        { conceptCode: 'TERM2', conceptId: 't2', conceptName: 'Constant Term Of A Polynomial' },
+        { conceptCode: 'BUILD', conceptId: 'b1', conceptName: 'Linear Polynomial Construction' },
+      ],
+    );
+    expect(items).toEqual([
+      { code: 'TERM1', name: 'Constant Term In Polynomials', codes: ['TERM1', 'TERM2'] },
+      { code: 'DEG1', name: 'Degree Of Polynomials', codes: ['DEG1', 'DEG2'] },
+      { code: 'LIN1', name: 'Linear Polynomial', codes: ['LIN1', 'LIN2'] },
+      { code: 'BUILD', name: 'Linear Polynomial Construction', codes: ['BUILD'] },
+      { code: 'CLS1', name: 'Polynomial Classification', codes: ['CLS1', 'CLS2'] },
+    ]);
+  });
+
+  it('does not merge evaluating with evaluation-of', () => {
+    expect(
+      mapConceptTagsToOptions(
+        ['E1', 'E2'],
+        [
+          { conceptCode: 'E1', conceptId: 'e1', conceptName: 'Evaluating Polynomials' },
+          { conceptCode: 'E2', conceptId: 'e2', conceptName: 'Evaluation Of Polynomials' },
+        ],
+      ),
+    ).toEqual([
+      { code: 'E1', name: 'Evaluating Polynomials', codes: ['E1'] },
+      { code: 'E2', name: 'Evaluation Of Polynomials', codes: ['E2'] },
+    ]);
+  });
+});
+
+describe('ontology chapter lookup', () => {
+  it('parses class level, subject, and canonical chapter ids', () => {
+    expect(parseCurriculumGrade('9')).toBe(9);
+    expect(parseCurriculumGrade('CLASS_9')).toBe(9);
+    expect(parseCurriculumGrade('class_09')).toBe(9);
+    expect(parseOntologySubject('Mathematics')).toBe('math');
+    expect(parseOntologySubject('Science')).toBe('physics');
+    expect(parseBookChapterNumber({ canonicalChapterId: 'class9_mathematics_05' })).toBe(5);
+    expect(parseBookChapterNumber({ canonicalChapterId: 'class9_science_04', chapterNumber: '4' })).toBe(4);
+    expect(pickOntologyChapterCode(
+      [{ chapterCode: 'C9-CH01-COORDINATE-GEOM' }, { chapterCode: 'C9-CH05-CIRCLES' }],
+      5,
+    )).toBe('C9-CH05-CIRCLES');
+    expect(pickOntologyChapterCode(
+      [{ chapterCode: 'P9-CH04-MOTION' }, { chapterCode: 'P9-CH06-FORCES' }],
+      4,
+    )).toBe('P9-CH04-MOTION');
+    expect(catalogMathChapterCode(9, 1)).toBe('C9-CH01-COORDINATE-GEOM');
+    expect(catalogMathChapterCode(9, 5)).toBe('C9-CH05-CIRCLES');
+  });
+
+  it('builds dropdown options from ontology rows only', () => {
+    expect(
+      ontologyConceptsToOptions([
+        { conceptCode: 'CON_C9CIRC_CHORD', conceptId: 'C0242', conceptName: 'Chord Properties' },
+        { conceptCode: 'C0401', conceptId: 'PC0401', conceptName: 'Motion and Position' },
+      ]),
+    ).toEqual([
+      {
+        code: 'CON_C9CIRC_CHORD',
+        name: 'Chord Properties',
+        codes: ['CON_C9CIRC_CHORD', 'C0242'],
+      },
+      {
+        code: 'C0401',
+        name: 'Motion and Position',
+        codes: ['C0401', 'PC0401'],
+      },
     ]);
   });
 });
@@ -191,5 +316,19 @@ describe('custom-select draft builder', () => {
     expect(planned.sections).toHaveLength(1);
     expect(planned.sections[0].questions.map((question) => question.kbQuestionId)).toEqual(orderedIds);
     expect(planned.summary.totalPoints).toBe(51);
+  });
+
+  it('skips questions whose LaTeX cannot render', () => {
+    const planned = buildCustomSelectWorksheet({
+      title: 'Chapter 1',
+      marksByType: resolveCustomSelectMarks(),
+      orderedIds: ['ok', 'broken'],
+      rowsById: new Map([
+        ['ok', row({ id: 'ok', questionType: 'mcq' })],
+        ['broken', row({ id: 'broken', questionType: 'mcq', body: '\\frac{1}{' })],
+      ]),
+    });
+    expect(planned.summary.itemCount).toBe(1);
+    expect(planned.sections[0].questions.map((question) => question.kbQuestionId)).toEqual(['ok']);
   });
 });

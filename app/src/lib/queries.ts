@@ -820,6 +820,7 @@ export const fetchKbChapters = (
 export type KbConceptOption = {
   code: string;
   name: string;
+  codes?: string[];
 };
 
 export const fetchKbConcepts = (
@@ -1159,6 +1160,9 @@ export type StudentGradingResult = {
   marksScored: number | null;
   maxMarks: number | null;
   teacherNote: string | null;
+  hinglishAvailable?: boolean;
+  feedbackStyle?: 'en' | 'hinglish';
+  feedbackStyleWarning?: string | null;
   report: {
     scoreEarned: number;
     scorePossible: number;
@@ -1213,8 +1217,16 @@ export type StudentGradingResult = {
   } | null;
 };
 
-export const fetchStudentGradingResult = (classId: string, assignmentId: string) =>
-  get<StudentGradingResult>(`/student/classes/${classId}/assignments/${assignmentId}/my-grading-result`);
+export const fetchStudentGradingResult = (
+  classId: string,
+  assignmentId: string,
+  style: 'en' | 'hinglish' = 'en',
+) =>
+  get<StudentGradingResult>(
+    `/student/classes/${classId}/assignments/${assignmentId}/my-grading-result`,
+    { style },
+    { timeout: style === 'hinglish' ? 90_000 : undefined },
+  );
 
 export type StudentLearningReflection = {
   assignmentTitle: string;

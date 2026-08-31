@@ -118,6 +118,83 @@ function katexRejects(tex: string, displayMode: boolean): string | null {
 /** Any TeX command means the app will wrap a bare fragment in math mode. */
 const HAS_TEX_COMMAND_RE = /\\[A-Za-z]+/;
 const HAS_MATH_DELIMITER_RE = /\$\$|\$|\\\[|\\\(/;
+const DISPLAY_ENV_NAMES = 'aligned|align\\*|align|gather\\*|gather|cases|matrix|pmatrix|bmatrix|vmatrix|Vmatrix';
+const DISPLAY_ENV_RE = new RegExp(`\\\\begin\\{(?:${DISPLAY_ENV_NAMES})\\}`);
+const DISPLAY_ENV_BEGIN_RE = new RegExp(`\\\\begin\\{(${DISPLAY_ENV_NAMES})\\}`, 'g');
+const LEFTOVER_DISPLAY_ENV_RE = new RegExp(`\\\\begin\\{(?:${DISPLAY_ENV_NAMES})\\}`);
+const BARE_MATH_COMMAND_RE = /\\(?:dfrac|tfrac|frac|binom|sqrt|sum|int|lim|sin|cos|tan)\b/g;
+
+function isDelimitedMathToken(token: string): boolean {
+  return (
+    (token.startsWith('$$') && token.endsWith('$$') && token.length >= 4) ||
+    (token.startsWith('$') && token.endsWith('$') && token.length >= 2 && !token.startsWith('$$')) ||
+    (token.startsWith('\\[') && token.endsWith('\\]') && token.length >= 4) ||
+    (token.startsWith('\\(') && token.endsWith('\\)') && token.length >= 4)
+  );
+}
+
+function takeDisplayEnvSpan(src: string, start: number, env: string): { end: number } | null {
+  const open = `\\begin{${env}}`;
+  const close = `\\end{${env}}`;
+  let depth = 0;
+  let i = start;
+  while (i < src.length) {
+    if (src.startsWith(open, i)) {
+      depth += 1;
+      i += open.length;
+      continue;
+    }
+    if (src.startsWith(close, i)) {
+      depth -= 1;
+      i += close.length;
+      if (depth === 0) return { end: i };
+      continue;
+    }
+    i += 1;
+  }
+  return null;
+}
+
+function wrapBareDisplayEnvironmentsInProse(prose: string): string {
+  let out = '';
+  let i = 0;
+  DISPLAY_ENV_BEGIN_RE.lastIndex = 0;
+  while (i < prose.length) {
+    DISPLAY_ENV_BEGIN_RE.lastIndex = i;
+    const match = DISPLAY_ENV_BEGIN_RE.exec(prose);
+    if (!match || match.index == null) {
+      out += prose.slice(i);
+      break;
+    }
+    out += prose.slice(i, match.index);
+    const span = takeDisplayEnvSpan(prose, match.index, match[1]);
+    if (!span) {
+      out += prose.slice(match.index);
+      break;
+    }
+    out += `\\[${prose.slice(match.index, span.end)}\\]`;
+    i = span.end;
+  }
+  return out;
+}
+
+/** Same wrap MathText uses so mixed `$...$` + `\begin{cases}` becomes KaTeX display math. */
+export function wrapBareDisplayEnvironments(text: string): string {
+  if (!text || !DISPLAY_ENV_RE.test(text)) return text;
+  return tokenizeMathSegments(text)
+    .map((token) => (isDelimitedMathToken(token) ? token : wrapBareDisplayEnvironmentsInProse(token)))
+    .join('');
+}
+
+function leftoverMathInProse(token: string, mixedDelimiters = false): string | null {
+  if (!token.trim()) return null;
+  if (LEFTOVER_DISPLAY_ENV_RE.test(token)) return 'leftover display environment in prose';
+  if (!mixedDelimiters) return null;
+  if (/\\dfrac\b/.test(token) || /\\frac\s*\{/.test(token)) return 'leftover LaTeX commands in prose';
+  const hits = token.match(BARE_MATH_COMMAND_RE) ?? [];
+  if (hits.length >= 2) return 'leftover LaTeX commands in prose';
+  return null;
+}
 
 function hasTableMarkup(fragment: string): boolean {
   return (
@@ -153,6 +230,7 @@ function findRenderProblem(fragment: string): string | null {
     return 'unbalanced or stray LaTeX delimiters';
   }
 
+  const mixedDelimiters = HAS_MATH_DELIMITER_RE.test(probe);
   for (const token of tokenizeMathSegments(probe)) {
     const isInline = token.startsWith('\\(') && token.endsWith('\\)');
     const isDisplay = token.startsWith('\\[') && token.endsWith('\\]');
@@ -173,6 +251,8 @@ function findRenderProblem(fragment: string): string | null {
     if (/\\text\{/.test(token)) {
       return 'unclosed \\text{ in prose';
     }
+    const leftover = leftoverMathInProse(token, mixedDelimiters);
+    if (leftover) return leftover;
   }
 
   // Bare math (`-x \le -7`) gets wrapped by the renderer, so validate it wrapped.
@@ -191,8 +271,11 @@ export function validateWorksheetLatex(fragment: string | null | undefined): Lat
   const original = (fragment ?? '').trim();
   if (!original) return { status: 'ok', text: original };
 
-  if (!findRenderProblem(original)) {
-    return { status: 'ok', text: original };
+  const wrapped = wrapBareDisplayEnvironments(original);
+  if (!findRenderProblem(wrapped)) {
+    return wrapped === original
+      ? { status: 'ok', text: original }
+      : { status: 'repaired', text: wrapped };
   }
 
   if (hasTableMarkup(original)) {
@@ -202,7 +285,7 @@ export function validateWorksheetLatex(fragment: string | null | undefined): Lat
       : { status: 'ok', text: original };
   }
 
-  const repaired = stripLatexDebris(sanitizeMcqFragment(original));
+  const repaired = wrapBareDisplayEnvironments(stripLatexDebris(sanitizeMcqFragment(original)));
   const remaining = findRenderProblem(repaired);
   if (!remaining) {
     return { status: 'repaired', text: repaired };
@@ -216,6 +299,8 @@ export type GatedQuestionLatex = {
   body: string;
   options?: Array<{ key: string; text: string }>;
   issues: string[];
+  /** True only when KaTeX still cannot render the stem or an option after wrap/repair. */
+  failed: boolean;
 };
 
 /**
@@ -303,6 +388,7 @@ export function gateQuestionLatex(
   }
 
   const bodyResult = validateWorksheetLatex(prose.text);
+  let failed = bodyResult.status === 'failed';
   if (bodyResult.status === 'failed') {
     issues.push(`LaTeX may not render in the question text: ${bodyResult.reason}`);
   }
@@ -310,6 +396,7 @@ export function gateQuestionLatex(
   const gatedOptions = options?.map((option) => {
     const result = validateWorksheetLatex(option.text);
     if (result.status === 'failed') {
+      failed = true;
       issues.push(`LaTeX may not render in option ${option.key}: ${result.reason}`);
     }
     return { ...option, text: result.text };
@@ -319,5 +406,49 @@ export function gateQuestionLatex(
     body: bodyResult.text || prose.text || body,
     options: gatedOptions,
     issues,
+    failed,
   };
+}
+
+function optionsForLatexGate(options: unknown): Array<{ key: string; text: string }> | undefined {
+  if (options == null) return undefined;
+  if (Array.isArray(options)) {
+    const mapped = options.flatMap((item, index) => {
+      if (typeof item === 'string') {
+        const text = item.trim();
+        return text ? [{ key: String.fromCharCode(65 + index), text }] : [];
+      }
+      if (item && typeof item === 'object') {
+        const record = item as { key?: unknown; text?: unknown };
+        const text = typeof record.text === 'string' ? record.text.trim() : '';
+        if (!text) return [];
+        const key = typeof record.key === 'string' && record.key.trim()
+          ? record.key.trim()
+          : String.fromCharCode(65 + index);
+        return [{ key, text }];
+      }
+      return [];
+    });
+    return mapped.length ? mapped : undefined;
+  }
+  if (typeof options === 'object') {
+    const choices = (options as { choices?: unknown }).choices;
+    if (Array.isArray(choices)) return optionsForLatexGate(choices);
+  }
+  return undefined;
+}
+
+/** True when a KB row would still show raw/broken TeX after wrap + repair. */
+export function kbQuestionLatexFailed(row: {
+  body?: string | null;
+  options?: unknown;
+  casePassage?: string | null;
+}): boolean {
+  const bodyGate = gateQuestionLatex(row.body ?? '', optionsForLatexGate(row.options));
+  if (bodyGate.failed) return true;
+  const passage = row.casePassage?.trim();
+  if (passage) {
+    return gateQuestionLatex(passage).failed;
+  }
+  return false;
 }

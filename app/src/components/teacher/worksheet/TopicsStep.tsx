@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { QuickDifficulty } from '../../../lib/worksheet/section-presets';
 import { fetchKbChapters, fetchNewIngestTypeCounts } from '../../../lib/queries';
 import { emptyNewIngestTypeCounts, isLocalQuestionDumpEnabled } from '../../../lib/worksheet/local-dump';
+import { isUsefulChapterPartLabel } from './custom-select-filters';
 
 export type QuickChapterSelection = {
   id: string;
@@ -278,7 +279,9 @@ export default function TopicsStep({
                     <span className="topics-chapter-card__index">{chapter.chapterNumber}</span>
                     <span className="topics-chapter-card__body">
                       <strong>{chapter.title}</strong>
-                      {chapter.partLabel ? <span>{chapter.partLabel}</span> : null}
+                      {isUsefulChapterPartLabel(chapter.partLabel) ? (
+                        <span>{chapter.partLabel}</span>
+                      ) : null}
                     </span>
                     <span className="topics-chapter-card__check" aria-hidden="true">
                       {selected ? <Check size={16} /> : null}

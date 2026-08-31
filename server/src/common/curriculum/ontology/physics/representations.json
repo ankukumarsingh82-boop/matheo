@@ -1,0 +1,395 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "representations": [
+    {
+      "representationId": "R01",
+      "representationCode": "R01",
+      "representationType": "verbal_textual",
+      "description": "Motion described in words or a written problem statement, without a required diagram or graph."
+    },
+    {
+      "representationId": "R02",
+      "representationCode": "R02",
+      "representationType": "physical_situation",
+      "description": "A real or imagined physical situation (walk, drive, throw, race) that the student must translate into quantities."
+    },
+    {
+      "representationId": "R03",
+      "representationCode": "R03",
+      "representationType": "number_line",
+      "description": "Positions marked on a one-dimensional number line with a chosen origin and sign convention."
+    },
+    {
+      "representationId": "R04",
+      "representationCode": "R04",
+      "representationType": "diagram",
+      "description": "A schematic diagram of a path, object, or sequence of positions (not a graph of a kinematic quantity vs time)."
+    },
+    {
+      "representationId": "R05",
+      "representationCode": "R05",
+      "representationType": "data_table",
+      "description": "Tabulated measurements of time, position, velocity, or related quantities."
+    },
+    {
+      "representationId": "R06",
+      "representationCode": "R06",
+      "representationType": "position_time_graph",
+      "description": "A graph of position versus time. Slope is velocity; the graph is not a route map of the path."
+    },
+    {
+      "representationId": "R07",
+      "representationCode": "R07",
+      "representationType": "velocity_time_graph",
+      "description": "A graph of velocity versus time. Slope is acceleration; area under the graph is displacement for the situations in this chapter."
+    },
+    {
+      "representationId": "R08",
+      "representationCode": "R08",
+      "representationType": "mathematical_equation",
+      "description": "An algebraic kinematic or rate equation that the student must select, substitute into, or interpret."
+    },
+    {
+      "representationId": "R09",
+      "representationCode": "R09",
+      "representationType": "vector_direction",
+      "description": "Direction indicated by arrows, signs, compass bearings, or tangential/radial language."
+    },
+    {
+      "representationId": "R10",
+      "representationCode": "R10",
+      "representationType": "circular_motion_diagram",
+      "description": "A circular path, radius, tangent, or revolution diagram."
+    },
+    {
+      "representationId": "R11",
+      "representationCode": "R11",
+      "representationType": "experimental_observation",
+      "description": "An activity, ticker-timer, or measured observation used to describe motion."
+    },
+    {
+      "representationId": "R12",
+      "representationCode": "R12",
+      "representationType": "real_world_scenario",
+      "description": "An everyday context (vehicles, athletes, falling objects, roundabouts) used to apply chapter ideas."
+    },
+    {
+      "representationId": "R0601",
+      "representationCode": "R0601",
+      "representationType": "verbal_situation",
+      "description": "A force-and-motion situation described in words, without a required force diagram."
+    },
+    {
+      "representationId": "R0602",
+      "representationCode": "R0602",
+      "representationType": "force_diagram",
+      "description": "Arrows showing one or more forces acting on an object."
+    },
+    {
+      "representationId": "R0603",
+      "representationCode": "R0603",
+      "representationType": "opposing_force_diagram",
+      "description": "Forces on the same object in opposite directions, used for net-force subtraction."
+    },
+    {
+      "representationId": "R0604",
+      "representationCode": "R0604",
+      "representationType": "same_direction_force_diagram",
+      "description": "Forces on the same object in the same direction, used for net-force addition."
+    },
+    {
+      "representationId": "R0605",
+      "representationCode": "R0605",
+      "representationType": "free_body_style",
+      "description": "A free-body-style sketch of forces on one chosen object (Grade 9, not a formal FBD course)."
+    },
+    {
+      "representationId": "R0606",
+      "representationCode": "R0606",
+      "representationType": "spring_balance_setup",
+      "description": "A spring balance used to measure force or estimate friction."
+    },
+    {
+      "representationId": "R0607",
+      "representationCode": "R0607",
+      "representationType": "experimental_setup",
+      "description": "A classroom activity or surface-friction experiment."
+    },
+    {
+      "representationId": "R0608",
+      "representationCode": "R0608",
+      "representationType": "velocity_time_graph",
+      "description": "A velocity-time graph used with F=ma (slope is acceleration; force may be signed)."
+    },
+    {
+      "representationId": "R0609",
+      "representationCode": "R0609",
+      "representationType": "acceleration_mass_graph",
+      "description": "A graph relating acceleration and mass at fixed force."
+    },
+    {
+      "representationId": "R0610",
+      "representationCode": "R0610",
+      "representationType": "force_mass_graph",
+      "description": "A graph relating force and mass, or force and acceleration."
+    },
+    {
+      "representationId": "R0611",
+      "representationCode": "R0611",
+      "representationType": "newtons_law_equation",
+      "description": "An algebraic Newton's-law or net-force equation (F=ma, F=mg, F_net, p=mv)."
+    },
+    {
+      "representationId": "R0612",
+      "representationCode": "R0612",
+      "representationType": "interaction_pair_diagram",
+      "description": "Two objects with action-reaction forces shown on different objects."
+    },
+    {
+      "representationId": "R0613",
+      "representationCode": "R0613",
+      "representationType": "rocket_propulsion_diagram",
+      "description": "A rocket, jet, or propulsion sketch showing exhaust and reaction force."
+    },
+    {
+      "representationId": "R0614",
+      "representationCode": "R0614",
+      "representationType": "collision_recoil_situation",
+      "description": "Gun/bullet, kickback, or catch-a-ball situation combining third law and/or momentum."
+    },
+    {
+      "representationId": "R0615",
+      "representationCode": "R0615",
+      "representationType": "connected_object_system_diagram",
+      "description": "Two or more objects connected by a string/rod treated as a system (Figs. 6.34/6.35 style)."
+    },
+    {
+      "representationId": "R0616",
+      "representationCode": "R0616",
+      "representationType": "real_world_scenario",
+      "description": "Walking, running, swimming, rowing, vehicles, wet/icy roads, or similar everyday force situations."
+    },
+    {
+      "representationId": "R0701",
+      "representationCode": "R0701",
+      "representationType": "force_displacement_diagram",
+      "description": "A sketch showing a force and a displacement, used to decide whether work is done."
+    },
+    {
+      "representationId": "R0702",
+      "representationCode": "R0702",
+      "representationType": "work_direction_diagram",
+      "description": "Force and displacement drawn parallel, opposite, or perpendicular to determine the sign of work."
+    },
+    {
+      "representationId": "R0703",
+      "representationCode": "R0703",
+      "representationType": "force_displacement_graph",
+      "description": "A force–displacement graph; work is the area under the F–s curve (including variable force)."
+    },
+    {
+      "representationId": "R0704",
+      "representationCode": "R0704",
+      "representationType": "energy_transformation_diagram",
+      "description": "A chain of energy forms (chemical → mechanical, PE → KE → electrical, etc.)."
+    },
+    {
+      "representationId": "R0705",
+      "representationCode": "R0705",
+      "representationType": "kinetic_energy_representation",
+      "description": "A moving-object situation or equation focused on K = ½mv²."
+    },
+    {
+      "representationId": "R0706",
+      "representationCode": "R0706",
+      "representationType": "potential_energy_representation",
+      "description": "Height, deformation, or relative-position situation for stored energy."
+    },
+    {
+      "representationId": "R0707",
+      "representationCode": "R0707",
+      "representationType": "free_fall_diagram",
+      "description": "An object falling or thrown vertically with KE/PE marked at heights."
+    },
+    {
+      "representationId": "R0708",
+      "representationCode": "R0708",
+      "representationType": "pendulum_energy_diagram",
+      "description": "A pendulum with energy at ends and bottom of the swing."
+    },
+    {
+      "representationId": "R0709",
+      "representationCode": "R0709",
+      "representationType": "slide_ramp_diagram",
+      "description": "A slide, ramp, or track used for conservation or friction-loss energy problems."
+    },
+    {
+      "representationId": "R0710",
+      "representationCode": "R0710",
+      "representationType": "energy_position_graph",
+      "description": "Potential energy (or mechanical energy) versus position/displacement; KE and v inferred from E − U."
+    },
+    {
+      "representationId": "R0711",
+      "representationCode": "R0711",
+      "representationType": "speed_time_graph",
+      "description": "A speed–time graph used with work or energy change (not a substitute for an energy-position graph)."
+    },
+    {
+      "representationId": "R0712",
+      "representationCode": "R0712",
+      "representationType": "simple_pulley_diagram",
+      "description": "Fixed and/or movable pulley showing load and effort."
+    },
+    {
+      "representationId": "R0713",
+      "representationCode": "R0713",
+      "representationType": "inclined_plane_diagram",
+      "description": "A ramp of length L and height h used for effort and mechanical advantage."
+    },
+    {
+      "representationId": "R0714",
+      "representationCode": "R0714",
+      "representationType": "lever_diagram",
+      "description": "A lever with fulcrum, load arm, and effort arm marked."
+    },
+    {
+      "representationId": "R0715",
+      "representationCode": "R0715",
+      "representationType": "seesaw_diagram",
+      "description": "A seesaw or balance-scale lever-balance situation."
+    },
+    {
+      "representationId": "R0716",
+      "representationCode": "R0716",
+      "representationType": "mechanical_advantage_diagram",
+      "description": "A machine diagram annotated with load, effort, and MA."
+    },
+    {
+      "representationId": "R0717",
+      "representationCode": "R0717",
+      "representationType": "real_world_machine",
+      "description": "Scissors, wheelbarrow, tongs, roads, ladders, or other everyday simple machines."
+    },
+    {
+      "representationId": "R1001",
+      "representationCode": "R1001",
+      "representationType": "vibrating_rubber_band_setup",
+      "description": "A stretched rubber band or string plucked to show vibration as a sound source."
+    },
+    {
+      "representationId": "R1002",
+      "representationCode": "R1002",
+      "representationType": "tuning_fork_diagram",
+      "description": "A tuning fork (sometimes touching a surface or water) showing prongs vibrating."
+    },
+    {
+      "representationId": "R1003",
+      "representationCode": "R1003",
+      "representationType": "vocal_cord_diagram",
+      "description": "A sketch of vocal cords / larynx producing sound by vibration."
+    },
+    {
+      "representationId": "R1004",
+      "representationCode": "R1004",
+      "representationType": "solid_liquid_propagation_experiment",
+      "description": "An activity showing sound through a solid (desk, string telephone) or liquid."
+    },
+    {
+      "representationId": "R1005",
+      "representationCode": "R1005",
+      "representationType": "vacuum_bell_jar_diagram",
+      "description": "Electric bell in a jar as air is pumped out; sound fades as the medium is removed."
+    },
+    {
+      "representationId": "R1006",
+      "representationCode": "R1006",
+      "representationType": "slinky_longitudinal_wave",
+      "description": "A slinky showing compressions and rarefactions along the direction of travel."
+    },
+    {
+      "representationId": "R1007",
+      "representationCode": "R1007",
+      "representationType": "piston_compression_model",
+      "description": "A piston or pulse in a tube producing compressions and rarefactions in air."
+    },
+    {
+      "representationId": "R1008",
+      "representationCode": "R1008",
+      "representationType": "spherical_sound_wave",
+      "description": "Spherical wavefronts spreading from a source in three dimensions."
+    },
+    {
+      "representationId": "R1009",
+      "representationCode": "R1009",
+      "representationType": "compression_rarefaction_diagram",
+      "description": "A longitudinal-wave sketch with high-density (compression) and low-density (rarefaction) regions labelled."
+    },
+    {
+      "representationId": "R1010",
+      "representationCode": "R1010",
+      "representationType": "density_distance_graph",
+      "description": "Density (or pressure) versus distance; crest is maximum density, trough is minimum; wavelength is crest-to-crest."
+    },
+    {
+      "representationId": "R1011",
+      "representationCode": "R1011",
+      "representationType": "density_time_graph",
+      "description": "Density (or pressure) versus time at a fixed point; period is the time between consecutive corresponding points."
+    },
+    {
+      "representationId": "R1012",
+      "representationCode": "R1012",
+      "representationType": "amplitude_comparison_graph",
+      "description": "Two wave graphs compared by height of crests/troughs from the mean (amplitude)."
+    },
+    {
+      "representationId": "R1013",
+      "representationCode": "R1013",
+      "representationType": "wavelength_comparison_graph",
+      "description": "Two wave graphs compared by crest-to-crest (or equivalent) spacing (wavelength)."
+    },
+    {
+      "representationId": "R1014",
+      "representationCode": "R1014",
+      "representationType": "human_ear_diagram",
+      "description": "The ear as the receiver of audible sound (range, not detailed anatomy required)."
+    },
+    {
+      "representationId": "R1015",
+      "representationCode": "R1015",
+      "representationType": "reflection_diagram",
+      "description": "Incident and reflected sound at a surface (hard wall, cliff)."
+    },
+    {
+      "representationId": "R1016",
+      "representationCode": "R1016",
+      "representationType": "echo_path_diagram",
+      "description": "Round-trip path from source to reflector and back to listener; distance is vt/2."
+    },
+    {
+      "representationId": "R1017",
+      "representationCode": "R1017",
+      "representationType": "reverberation_hall",
+      "description": "Multiple reflections in a hall or whispering gallery; persistence of sound."
+    },
+    {
+      "representationId": "R1018",
+      "representationCode": "R1018",
+      "representationType": "echolocation_diagram",
+      "description": "A bat (or similar) emitting ultrasound and using the returning echo to locate prey."
+    },
+    {
+      "representationId": "R1019",
+      "representationCode": "R1019",
+      "representationType": "sonar_diagram",
+      "description": "A ship or device sending an ultrasonic pulse and receiving the echo from the sea floor or object."
+    },
+    {
+      "representationId": "R1020",
+      "representationCode": "R1020",
+      "representationType": "ultrasonic_sensor",
+      "description": "A medical, industrial, or range-finding ultrasonic transducer."
+    }
+  ]
+}

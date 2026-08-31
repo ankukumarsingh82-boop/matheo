@@ -2,15 +2,21 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   ALL_CONCEPTS_VALUE,
+  CUSTOM_SELECT_CONCEPT_FILTER_ENABLED,
   chapterSelectLabel,
   conceptOptionStillValid,
   customSelectConceptDisabled,
   customSelectTypeTabsEnabled,
   nextCustomSelectOnChapterChange,
   nextCustomSelectOnClassChange,
+  nextStoredConceptCode,
 } from './custom-select-filters.ts';
 
 describe('custom select cascade filters', () => {
+  it('keeps the concept filter off until ontology mapping is ready to ship', () => {
+    assert.equal(CUSTOM_SELECT_CONCEPT_FILTER_ENABLED, false);
+  });
+
   it('clears chapter and concept when the class changes', () => {
     const next = nextCustomSelectOnClassChange('10', '9', {
       chapter: { id: 'ch-1' },
@@ -46,12 +52,29 @@ describe('custom select cascade filters', () => {
     assert.equal(conceptOptionStillValid(ALL_CONCEPTS_VALUE, [{ code: 'C0232' }]), true);
     assert.equal(conceptOptionStillValid('C0232', [{ code: 'C0232' }]), true);
     assert.equal(conceptOptionStillValid('C0232', [{ code: 'C0999' }]), false);
+    assert.equal(
+      conceptOptionStillValid('linear_poly', [{ code: 'C1111', codes: ['linear_poly', 'C1111'] }]),
+      true,
+    );
+    assert.equal(
+      nextStoredConceptCode('linear_poly', [{ code: 'C1111', codes: ['linear_poly', 'C1111'] }]),
+      'C1111',
+    );
+    assert.equal(nextStoredConceptCode('C0232', [{ code: 'C1111', codes: ['C1111'] }]), ALL_CONCEPTS_VALUE);
   });
 
   it('labels chapters with the short title, never a raw concept id', () => {
     assert.equal(
       chapterSelectLabel({ chapterNumber: 2, title: 'Polynomials', partLabel: 'Part 1' }),
       '2. Polynomials · Part 1',
+    );
+    assert.equal(
+      chapterSelectLabel({ chapterNumber: 1, title: 'Relations and Functions', partLabel: 'NCERT' }),
+      '1. Relations and Functions',
+    );
+    assert.equal(
+      chapterSelectLabel({ chapterNumber: 3, title: 'Matrices' }),
+      '3. Matrices',
     );
   });
 });

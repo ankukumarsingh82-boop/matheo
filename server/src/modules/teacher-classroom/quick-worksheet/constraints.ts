@@ -1,3 +1,4 @@
+import { kbQuestionLatexFailed } from '../latex-render-gate';
 import type { KbQuestionRow } from '../../kb/kb.types';
 import type { PlannerContext } from './types';
 
@@ -12,6 +13,7 @@ export function effectiveReasoningGraph(graph: string | null | undefined): strin
 }
 
 export function canUseCandidate(candidate: KbQuestionRow, context: PlannerContext): boolean {
+  if (kbQuestionLatexFailed(candidate)) return false;
   if (context.usedQuestionIds.has(candidate.id)) return false;
   if (
     candidate.duplicateCluster != null &&

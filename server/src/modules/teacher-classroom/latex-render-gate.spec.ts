@@ -44,6 +44,21 @@ describe('validateWorksheetLatex', () => {
     expect(validateWorksheetLatex('-x \\le -7').status).toBe('ok');
     expect(validateWorksheetLatex('x \\in [10, \\infty)').status).toBe('ok');
   });
+
+  it('wraps a mixed cases stem so KaTeX can render it', () => {
+    const stem =
+      'If f(x)=\\begin{cases}\\dfrac{1- \\sin^3 x}{3\\cos^2 x}, & x<\\pi/2\\\\ a, & x=\\pi/2\\\\ \\dfrac{b(1-\\sin x)}{(\\pi- 2x)^2}, & x>\\pi/2\\end{cases} is continuous at $x = \\pi/2$, then value of $a$ and $b$ are-';
+    const result = validateWorksheetLatex(stem);
+    expect(result.status).toBe('repaired');
+    expect(result.text).toContain('\\[\\begin{cases}');
+    expect(result.text).toContain('\\end{cases}\\]');
+    expect(result.text).not.toMatch(/\\begin\{cases\}(?!.*\\\])/);
+  });
+
+  it('still fails irreparable fragments', () => {
+    expect(validateWorksheetLatex('\\frac{1}{').status).toBe('failed');
+    expect(validateWorksheetLatex('\\begin{cases}a, & x<0').status).toBe('failed');
+  });
 });
 
 describe('gateQuestionLatex', () => {
@@ -59,6 +74,7 @@ describe('gateQuestionLatex', () => {
       { key: 'B', text: '-x \\le -7' },
     ]);
     expect(gated.issues).toEqual([]);
+    expect(gated.failed).toBe(false);
   });
 
   it('reports the offending option key when repair fails', () => {
@@ -69,6 +85,7 @@ describe('gateQuestionLatex', () => {
 
     expect(gated.issues).toHaveLength(1);
     expect(gated.issues[0]).toContain('option B');
+    expect(gated.failed).toBe(true);
   });
 
   it('keeps every real extract question renderable end to end', () => {
@@ -136,5 +153,16 @@ describe('gateQuestionLatex', () => {
     const trig = gateQuestionLatex('\\(\\sin^4\\theta + \\cos^4\\theta\\)');
     expect(trig.body).toBe('\\(\\sin^4\\theta + \\cos^4\\theta\\)');
     expect(trig.issues).not.toContain('Unwrapped prose from math mode');
+  });
+
+  it('does not fail a mixed cases stem after wrapping', () => {
+    const stem =
+      'If f(x)=\\begin{cases}\\dfrac{1- \\sin^3 x}{3\\cos^2 x}, & x<\\pi/2\\\\ a, & x=\\pi/2\\\\ \\dfrac{b(1-\\sin x)}{(\\pi- 2x)^2}, & x>\\pi/2\\end{cases} is continuous at $x = \\pi/2$, then value of $a$ and $b$ are-';
+    const gated = gateQuestionLatex(stem, [
+      { key: 'A', text: '1/2, 1/4' },
+      { key: 'B', text: '2, 4' },
+    ]);
+    expect(gated.failed).toBe(false);
+    expect(gated.body).toContain('\\[\\begin{cases}');
   });
 });

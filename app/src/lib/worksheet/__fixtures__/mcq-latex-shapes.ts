@@ -95,6 +95,9 @@ export const VALID_OPTION_FRAGMENTS: string[] = [
   String.raw`\text{cannot say}`,
 ]
 
+/** Class 12 Continuity stem that previously rendered as raw `\begin{cases}` next to `$x=\pi/2$`. */
+export const CONTINUITY_CASES_STEM = String.raw`If f(x)=\begin{cases}\dfrac{1- \sin^3 x}{3\cos^2 x}, & x<\pi/2\\ a, & x=\pi/2\\ \dfrac{b(1-\sin x)}{(\pi- 2x)^2}, & x>\pi/2\end{cases} is continuous at $x = \pi/2$, then value of $a$ and $b$ are-`
+
 /** Fragments that are genuinely damaged and must be flagged by damage detection. */
 export const DAMAGED_FRAGMENTS: string[] = [
   String.raw`} -x \le -7`,

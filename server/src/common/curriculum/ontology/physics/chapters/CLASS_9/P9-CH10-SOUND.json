@@ -1,0 +1,3863 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "subject": "physics",
+  "chapterCode": "P9-CH10-SOUND",
+  "pedagogicalId": "P09-C10",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Sound Waves: Characteristics and Applications",
+  "titleShort": "Sound",
+  "board": "NCERT",
+  "bookLabel": "Science",
+  "sortOrder": 10,
+  "cognitiveLoad": 2,
+  "estimatedMin": 110,
+  "bigIdeaEn": "Sound is a longitudinal mechanical wave produced by vibration. It needs a medium; particles oscillate locally while energy and the disturbance travel. Density graphs, λ, ν, T, amplitude, and v = λν describe the wave; pitch and loudness are perceptual. Reflection gives echo (d = vt/2) and reverberation; ultrasound enables echolocation and SONAR.",
+  "prerequisiteChapterCodes": [
+    "P9-CH04-MOTION",
+    "P9-CH07-WORK"
+  ],
+  "deferredTopics": [
+    "Doppler effect",
+    "standing waves and harmonics as a calculated topic",
+    "formal SHM differential equation",
+    "sound intensity in W/m² as a required numerical",
+    "decibel scale",
+    "interference and beats",
+    "electromagnetic “sound” in vacuum"
+  ],
+  "concepts": [
+    {
+      "conceptId": "PC1001",
+      "conceptCode": "C1001",
+      "conceptName": "Production of Sound",
+      "description": "Sound is produced by a vibrating object (string, membrane, air column, tuning fork, vocal cords). A source that is not vibrating does not produce sound in this chapter’s sense.",
+      "importanceWeight": 0.1,
+      "aliases": [
+        "vibration",
+        "sound source",
+        "tuning fork",
+        "vocal cords"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1001.01",
+          "subconceptCode": "SC1001.01",
+          "name": "Vibration",
+          "description": "Repeated to-and-fro motion of a body about a mean position.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1001.02",
+          "subconceptCode": "SC1001.02",
+          "name": "Vibrating source",
+          "description": "The object whose vibration produces the sound.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1001.03",
+          "subconceptCode": "SC1001.03",
+          "name": "Vibrating strings",
+          "description": "Stretched strings (guitar, rubber band) as sources.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1001.04",
+          "subconceptCode": "SC1001.04",
+          "name": "Vibrating membranes",
+          "description": "Stretched skins (drum, table tennis) as sources.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1001.05",
+          "subconceptCode": "SC1001.05",
+          "name": "Air columns",
+          "description": "Air in a pipe or bottle vibrating as a source.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1001.06",
+          "subconceptCode": "SC1001.06",
+          "name": "Tuning fork",
+          "description": "Standard laboratory source with two prongs.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1001.07",
+          "subconceptCode": "SC1001.07",
+          "name": "Vocal cords",
+          "description": "Human voice produced by vibrating vocal cords.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1001.08",
+          "subconceptCode": "SC1001.08",
+          "name": "Rubber-band activity",
+          "description": "Classroom demonstration that a plucked band vibrates and sounds.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC1001.09",
+          "subconceptCode": "SC1001.09",
+          "name": "No vibration, no sound",
+          "description": "Production requires vibration of the source.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1002",
+      "conceptCode": "C1002",
+      "conceptName": "Propagation of Sound",
+      "description": "Sound is a mechanical disturbance that needs a material medium (solid, liquid, or gas). It cannot travel through vacuum. Speed depends on the medium (generally fastest in solids) and, in a given gas, on temperature.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "medium",
+        "vacuum",
+        "bell jar",
+        "speed of sound in media"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1002.01",
+          "subconceptCode": "SC1002.01",
+          "name": "Material medium",
+          "description": "A solid, liquid, or gas through which the disturbance travels.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1002.02",
+          "subconceptCode": "SC1002.02",
+          "name": "Vacuum",
+          "description": "Absence of medium; sound does not propagate.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1002.03",
+          "subconceptCode": "SC1002.03",
+          "name": "Solids",
+          "description": "Sound travels through solids, typically fastest here.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1002.04",
+          "subconceptCode": "SC1002.04",
+          "name": "Liquids",
+          "description": "Sound travels through liquids (e.g. water).",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1002.05",
+          "subconceptCode": "SC1002.05",
+          "name": "Gases",
+          "description": "Sound travels through gases (air); generally slowest of the three.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1002.06",
+          "subconceptCode": "SC1002.06",
+          "name": "Bell-jar experiment",
+          "description": "Bell heard less as air is removed from the jar.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1002.07",
+          "subconceptCode": "SC1002.07",
+          "name": "Speed vs medium",
+          "description": "v depends on the elastic and inertial properties of the medium.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1002.08",
+          "subconceptCode": "SC1002.08",
+          "name": "Temperature",
+          "description": "In air, speed of sound increases with temperature.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC1002.09",
+          "subconceptCode": "SC1002.09",
+          "name": "Space / astronauts",
+          "description": "No air between astronauts; they cannot hear each other directly.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC1002.10",
+          "subconceptCode": "SC1002.10",
+          "name": "Mechanical requirement",
+          "description": "Sound is not an electromagnetic wave in this chapter.",
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1003",
+      "conceptCode": "C1003",
+      "conceptName": "Sound Waves",
+      "description": "In this chapter sound is a longitudinal mechanical wave: compressions (high density) and rarefactions (low density) travel through the medium. Particles oscillate about mean positions; the disturbance, not the particles, travels from source to listener.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "longitudinal wave",
+        "compression",
+        "rarefaction",
+        "mechanical wave"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1003.01",
+          "subconceptCode": "SC1003.01",
+          "name": "Mechanical wave",
+          "description": "A wave that needs a material medium.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1003.02",
+          "subconceptCode": "SC1003.02",
+          "name": "Longitudinal wave",
+          "description": "Oscillation parallel to the direction of travel.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1003.03",
+          "subconceptCode": "SC1003.03",
+          "name": "Transverse contrast",
+          "description": "Sound in air is not treated as a transverse wave in this chapter.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1003.04",
+          "subconceptCode": "SC1003.04",
+          "name": "Compression",
+          "description": "Region of higher density / pressure.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1003.05",
+          "subconceptCode": "SC1003.05",
+          "name": "Rarefaction",
+          "description": "Region of lower density / pressure.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1003.06",
+          "subconceptCode": "SC1003.06",
+          "name": "Oscillation about mean position",
+          "description": "Particles move to and fro locally; they are not carried to the listener.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1003.07",
+          "subconceptCode": "SC1003.07",
+          "name": "Disturbance vs particle transport",
+          "description": "Energy/disturbance propagates; the medium does not travel as a whole.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1003.08",
+          "subconceptCode": "SC1003.08",
+          "name": "Slinky model",
+          "description": "Longitudinal pulse on a slinky as a classroom analogue.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC1003.09",
+          "subconceptCode": "SC1003.09",
+          "name": "Piston model",
+          "description": "Piston in a tube launching compressions and rarefactions.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC1003.10",
+          "subconceptCode": "SC1003.10",
+          "name": "Spherical wavefronts",
+          "description": "Sound spreading in three dimensions from a small source.",
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1004",
+      "conceptCode": "C1004",
+      "conceptName": "Energy of a Sound Wave",
+      "description": "A sound wave transfers energy (and information) through the medium. Intensity is a measurable energy-related quantity that generally decreases as the wave spreads. Loudness is related but is a perceptual quantity.",
+      "importanceWeight": 0.08,
+      "aliases": [
+        "wave energy",
+        "intensity",
+        "energy transfer"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1004.01",
+          "subconceptCode": "SC1004.01",
+          "name": "Energy transfer",
+          "description": "The wave carries energy from source to receiver.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1004.02",
+          "subconceptCode": "SC1004.02",
+          "name": "Local oscillation",
+          "description": "Particles do not stream from source to listener.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1004.03",
+          "subconceptCode": "SC1004.03",
+          "name": "Intensity",
+          "description": "Measurable energy per unit time per unit area (chapter level).",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1004.04",
+          "subconceptCode": "SC1004.04",
+          "name": "Intensity vs distance",
+          "description": "Intensity falls as energy spreads over a larger surface.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1004.05",
+          "subconceptCode": "SC1004.05",
+          "name": "Loudness vs intensity",
+          "description": "Loudness is perception; intensity is physical.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1004.06",
+          "subconceptCode": "SC1004.06",
+          "name": "Wave transports disturbance",
+          "description": "The medium as a whole does not travel with the wave.",
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1005",
+      "conceptCode": "C1005",
+      "conceptName": "Graphical Representation of Sound",
+      "description": "Density–distance and density–time graphs represent the wave. Crest ↔ maximum density (compression); trough ↔ minimum density (rarefaction). Wavelength, amplitude, and frequency can be read or compared from graphs; a graph can be constructed from given λ and amplitude.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "density graph",
+        "wave graph",
+        "crest",
+        "trough"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1005.01",
+          "subconceptCode": "SC1005.01",
+          "name": "Density–distance graph",
+          "description": "Density (or analogous quantity) versus position along the wave.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1005.02",
+          "subconceptCode": "SC1005.02",
+          "name": "Density–time graph",
+          "description": "Density versus time at a fixed location.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1005.03",
+          "subconceptCode": "SC1005.03",
+          "name": "Crest as maximum density",
+          "description": "Highest point on the chapter’s density graph is a compression.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1005.04",
+          "subconceptCode": "SC1005.04",
+          "name": "Trough as minimum density",
+          "description": "Lowest point is a rarefaction.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1005.05",
+          "subconceptCode": "SC1005.05",
+          "name": "Wavelength on a graph",
+          "description": "Distance between consecutive corresponding points (e.g. crest to crest).",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1005.06",
+          "subconceptCode": "SC1005.06",
+          "name": "Amplitude on a graph",
+          "description": "Maximum displacement of the graphed quantity from the mean.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1005.07",
+          "subconceptCode": "SC1005.07",
+          "name": "Comparing two graphs",
+          "description": "Wavelength, amplitude, or frequency compared visually.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1005.08",
+          "subconceptCode": "SC1005.08",
+          "name": "Constructing a wave graph",
+          "description": "Draw a wave with specified amplitude and/or wavelength.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1006",
+      "conceptCode": "C1006",
+      "conceptName": "Characteristics of Sound",
+      "description": "Wavelength λ, frequency ν, time period T, amplitude, speed v, pitch, loudness, and timbre. In a given medium v is (to this chapter) set by the medium: v = λν, T = 1/ν. Pitch ↔ frequency; loudness ↔ amplitude. Audible range ≈ 20 Hz–20 kHz; below is infrasound, above ultrasound. Frequency and amplitude are independent characteristics.",
+      "importanceWeight": 0.18,
+      "aliases": [
+        "wavelength",
+        "frequency",
+        "amplitude",
+        "pitch",
+        "loudness",
+        "audible range"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1006.01",
+          "subconceptCode": "SC1006.01",
+          "name": "Wavelength",
+          "description": "Distance between two consecutive corresponding points on the wave.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1006.02",
+          "subconceptCode": "SC1006.02",
+          "name": "Frequency",
+          "description": "Number of oscillations per unit time.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1006.03",
+          "subconceptCode": "SC1006.03",
+          "name": "Time period",
+          "description": "Time for one oscillation; T = 1/ν.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1006.04",
+          "subconceptCode": "SC1006.04",
+          "name": "Amplitude",
+          "description": "Maximum displacement from the mean (physical).",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1006.05",
+          "subconceptCode": "SC1006.05",
+          "name": "Speed of sound",
+          "description": "How fast the disturbance travels; v = λν = λ/T.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1006.06",
+          "subconceptCode": "SC1006.06",
+          "name": "Pitch",
+          "description": "Perceptual correlate of frequency.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1006.07",
+          "subconceptCode": "SC1006.07",
+          "name": "Loudness",
+          "description": "Perceptual correlate of amplitude/intensity.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1006.08",
+          "subconceptCode": "SC1006.08",
+          "name": "Timbre",
+          "description": "Quality due to overtone pattern; instruments can differ at the same pitch.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC1006.09",
+          "subconceptCode": "SC1006.09",
+          "name": "Audible range",
+          "description": "About 20 Hz to 20 kHz for humans.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC1006.10",
+          "subconceptCode": "SC1006.10",
+          "name": "Infrasound",
+          "description": "Frequency below about 20 Hz.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC1006.11",
+          "subconceptCode": "SC1006.11",
+          "name": "Ultrasound",
+          "description": "Frequency above about 20 kHz.",
+          "sortOrder": 11
+        },
+        {
+          "subconceptId": "SC1006.12",
+          "subconceptCode": "SC1006.12",
+          "name": "Independence of ν and amplitude",
+          "description": "Changing frequency does not by itself change amplitude or v in the same medium.",
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1007",
+      "conceptCode": "C1007",
+      "conceptName": "Reflection of Sound",
+      "description": "Sound reflects from surfaces. An echo is a distinct reflected sound when the time gap is large enough; distance is d = vt/2 because the measured time is round-trip. Reverberation is persistence from multiple reflections. Hard smooth surfaces reflect more strongly than soft ones.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "echo",
+        "reverberation",
+        "reflection",
+        "whispering gallery"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1007.01",
+          "subconceptCode": "SC1007.01",
+          "name": "Reflection of sound",
+          "description": "Sound bounces from a surface.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1007.02",
+          "subconceptCode": "SC1007.02",
+          "name": "Echo",
+          "description": "Distinct reflected sound heard after sufficient delay.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1007.03",
+          "subconceptCode": "SC1007.03",
+          "name": "Echo distance",
+          "description": "d = vt/2; do not use vt for one-way distance from echo time.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1007.04",
+          "subconceptCode": "SC1007.04",
+          "name": "Hearing an echo",
+          "description": "Timing must allow the reflected sound to be separated from the original.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1007.05",
+          "subconceptCode": "SC1007.05",
+          "name": "Reverberation",
+          "description": "Persistence of sound from multiple overlapping reflections.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1007.06",
+          "subconceptCode": "SC1007.06",
+          "name": "Acoustic design",
+          "description": "Halls, panels, and whispering galleries.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1007.07",
+          "subconceptCode": "SC1007.07",
+          "name": "Hard vs soft surfaces",
+          "description": "Hard smooth surfaces give stronger echoes.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC1007.08",
+          "subconceptCode": "SC1007.08",
+          "name": "Echo time",
+          "description": "t = 2d/v for the round trip.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC1008",
+      "conceptCode": "C1008",
+      "conceptName": "Applications of Ultrasound",
+      "description": "Ultrasound (ν > 20 kHz) is used in medicine, industry, echolocation (bats), and SONAR. SONAR/echo ranging uses the round-trip time: depth or distance is vt/2. These applications use ultrasonic, not merely loud, sound.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "ultrasound",
+        "echolocation",
+        "SONAR",
+        "bats"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC1008.01",
+          "subconceptCode": "SC1008.01",
+          "name": "Ultrasound uses",
+          "description": "Applications that require frequencies above the audible range.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC1008.02",
+          "subconceptCode": "SC1008.02",
+          "name": "Medical ultrasound",
+          "description": "Imaging and related medical uses.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC1008.03",
+          "subconceptCode": "SC1008.03",
+          "name": "Industrial ultrasound",
+          "description": "Cleaning, flaw detection, and similar uses.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC1008.04",
+          "subconceptCode": "SC1008.04",
+          "name": "Echolocation",
+          "description": "Animals locate objects using reflected ultrasound.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC1008.05",
+          "subconceptCode": "SC1008.05",
+          "name": "SONAR",
+          "description": "Ships/devices ranging underwater objects with ultrasonic pulses.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC1008.06",
+          "subconceptCode": "SC1008.06",
+          "name": "SONAR depth",
+          "description": "Depth = vt/2 from echo time in water.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC1008.07",
+          "subconceptCode": "SC1008.07",
+          "name": "Ultrasonic sensors",
+          "description": "Range-finding transducers in devices.",
+          "sortOrder": 7
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "PS1001",
+      "skillCode": "S1001",
+      "skillName": "Identify vibrating source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.02",
+      "skillType": "identify",
+      "observableAction": "Name the object that is vibrating to produce the sound.",
+      "skillTriggers": [
+        "vibrating source",
+        "which object is vibrating",
+        "source of sound"
+      ],
+      "misconceptionCodes": [
+        "M1006"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001",
+        "R1002"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1002",
+      "skillCode": "S1002",
+      "skillName": "Explain vibration produces sound",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.09",
+      "skillType": "explain",
+      "observableAction": "State that sound production involves vibration of the source.",
+      "skillTriggers": [
+        "produced by vibration",
+        "how is sound produced",
+        "vibration of"
+      ],
+      "misconceptionCodes": [
+        "M1006"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1003",
+      "skillCode": "S1003",
+      "skillName": "Identify string vibration source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.03",
+      "skillType": "identify",
+      "observableAction": "Recognise a stretched string or rubber band as the vibrating source.",
+      "skillTriggers": [
+        "guitar",
+        "string",
+        "rubber band",
+        "plucked"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1004",
+      "skillCode": "S1004",
+      "skillName": "Identify membrane vibration source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.04",
+      "skillType": "identify",
+      "observableAction": "Recognise a drum skin or similar membrane as the source.",
+      "skillTriggers": [
+        "drum",
+        "membrane",
+        "stretched skin"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1005",
+      "skillCode": "S1005",
+      "skillName": "Identify air-column source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.05",
+      "skillType": "identify",
+      "observableAction": "Recognise vibrating air in a pipe, bottle, or flute as the source.",
+      "skillTriggers": [
+        "air column",
+        "flute",
+        "pipe",
+        "bottle"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1006",
+      "skillCode": "S1006",
+      "skillName": "Explain need for material medium",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.01",
+      "skillType": "explain",
+      "observableAction": "State that sound needs a material medium and cannot travel in vacuum.",
+      "skillTriggers": [
+        "needs a medium",
+        "cannot travel in vacuum",
+        "astronauts",
+        "space"
+      ],
+      "misconceptionCodes": [
+        "M1001",
+        "M1005"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1005"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1007",
+      "skillCode": "S1007",
+      "skillName": "Identify tuning fork as source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.06",
+      "skillType": "identify",
+      "observableAction": "Identify the tuning fork prongs as the vibrating source.",
+      "skillTriggers": [
+        "tuning fork",
+        "prongs"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1002"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1008",
+      "skillCode": "S1008",
+      "skillName": "Identify vocal cords as source",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.07",
+      "skillType": "identify",
+      "observableAction": "Identify vocal cords as the vibrating source of human voice.",
+      "skillTriggers": [
+        "vocal cords",
+        "voice",
+        "larynx"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1003"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1009",
+      "skillCode": "S1009",
+      "skillName": "Explain rubber-band activity",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.08",
+      "skillType": "explain",
+      "observableAction": "Describe that a plucked rubber band vibrates and produces sound.",
+      "skillTriggers": [
+        "rubber band",
+        "pluck"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1010",
+      "skillCode": "S1010",
+      "skillName": "Calculate time period from frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.03",
+      "skillType": "calculate",
+      "observableAction": "Compute T = 1/ν with consistent units (s, Hz).",
+      "skillTriggers": [
+        "time period",
+        "T = 1/f",
+        "frequency 500 Hz",
+        "find its time period"
+      ],
+      "misconceptionCodes": [
+        "M1012"
+      ],
+      "formulaCodes": [
+        "F1002"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1011",
+      "skillCode": "S1011",
+      "skillName": "State that a source must vibrate",
+      "conceptCode": "C1001",
+      "subconceptId": "SC1001.09",
+      "skillType": "recognize",
+      "observableAction": "Reject the idea that a silent, non-vibrating object is producing sound.",
+      "skillTriggers": [
+        "must vibrate",
+        "without vibration"
+      ],
+      "misconceptionCodes": [
+        "M1006"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1001"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1012",
+      "skillCode": "S1012",
+      "skillName": "Compare wavelengths",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillType": "compare",
+      "observableAction": "For the same speed, the lower-frequency wave has the greater wavelength (λ = v/ν).",
+      "skillTriggers": [
+        "which has greater wavelength",
+        "same speed",
+        "compare wavelength"
+      ],
+      "misconceptionCodes": [
+        "M1011",
+        "M1037"
+      ],
+      "formulaCodes": [
+        "F1005"
+      ],
+      "representationIds": [
+        "R1013"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1013",
+      "skillCode": "S1013",
+      "skillName": "Identify sound travels through solids",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.03",
+      "skillType": "identify",
+      "observableAction": "State that sound can travel through solids.",
+      "skillTriggers": [
+        "through a solid",
+        "through the desk",
+        "string telephone"
+      ],
+      "misconceptionCodes": [
+        "M1005"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1014",
+      "skillCode": "S1014",
+      "skillName": "Identify sound travels through liquids",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.04",
+      "skillType": "identify",
+      "observableAction": "State that sound can travel through liquids such as water.",
+      "skillTriggers": [
+        "through water",
+        "through liquid",
+        "underwater"
+      ],
+      "misconceptionCodes": [
+        "M1017"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1015",
+      "skillCode": "S1015",
+      "skillName": "Identify sound travels through gases",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.05",
+      "skillType": "identify",
+      "observableAction": "State that sound travels through air and other gases.",
+      "skillTriggers": [
+        "through air",
+        "through gas"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1016",
+      "skillCode": "S1016",
+      "skillName": "Explain bell-jar experiment",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.06",
+      "skillType": "explain",
+      "observableAction": "Explain that the bell is heard less as air is pumped out because the medium is removed.",
+      "skillTriggers": [
+        "bell jar",
+        "air is pumped out",
+        "electric bell in a jar"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1005"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1017",
+      "skillCode": "S1017",
+      "skillName": "Explain astronauts cannot hear in space",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.09",
+      "skillType": "explain",
+      "observableAction": "Apply vacuum: no material medium between astronauts for sound.",
+      "skillTriggers": [
+        "astronauts",
+        "on the moon",
+        "in space",
+        "spacesuit"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1005"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1018",
+      "skillCode": "S1018",
+      "skillName": "Compare propagation in solid, liquid, gas",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.07",
+      "skillType": "compare",
+      "observableAction": "Order typical speeds: solid > liquid > gas.",
+      "skillTriggers": [
+        "fastest in",
+        "slowest in",
+        "compare speed in media"
+      ],
+      "misconceptionCodes": [
+        "M1018"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1019",
+      "skillCode": "S1019",
+      "skillName": "State sound cannot travel in vacuum",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.02",
+      "skillType": "recognize",
+      "observableAction": "Choose vacuum as the situation where sound does not propagate.",
+      "skillTriggers": [
+        "vacuum",
+        "no air",
+        "cannot travel"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1005"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1020",
+      "skillCode": "S1020",
+      "skillName": "Identify sound as mechanical wave",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.01",
+      "skillType": "identify",
+      "observableAction": "Classify sound as a mechanical wave that needs a medium.",
+      "skillTriggers": [
+        "mechanical wave",
+        "needs medium"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1006"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1021",
+      "skillCode": "S1021",
+      "skillName": "Identify sound as longitudinal wave",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.02",
+      "skillType": "identify",
+      "observableAction": "State that sound in this chapter is a longitudinal wave.",
+      "skillTriggers": [
+        "longitudinal",
+        "oscillation parallel"
+      ],
+      "misconceptionCodes": [
+        "M1004"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1006",
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1022",
+      "skillCode": "S1022",
+      "skillName": "Distinguish longitudinal vs transverse",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.03",
+      "skillType": "compare",
+      "observableAction": "Contrast parallel vs perpendicular particle motion; do not call sound transverse here.",
+      "skillTriggers": [
+        "transverse",
+        "longitudinal or transverse"
+      ],
+      "misconceptionCodes": [
+        "M1004"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1006"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1023",
+      "skillCode": "S1023",
+      "skillName": "Identify compression",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.04",
+      "skillType": "identify",
+      "observableAction": "Label a high-density / high-pressure region as a compression.",
+      "skillTriggers": [
+        "compression",
+        "high density",
+        "particles crowded"
+      ],
+      "misconceptionCodes": [
+        "M1014"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1024",
+      "skillCode": "S1024",
+      "skillName": "Identify rarefaction",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.05",
+      "skillType": "identify",
+      "observableAction": "Label a low-density / low-pressure region as a rarefaction.",
+      "skillTriggers": [
+        "rarefaction",
+        "low density"
+      ],
+      "misconceptionCodes": [
+        "M1015"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1025",
+      "skillCode": "S1025",
+      "skillName": "Explain particles oscillate about mean position",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.06",
+      "skillType": "explain",
+      "observableAction": "State that particles move to and fro locally and are not carried to the listener.",
+      "skillTriggers": [
+        "mean position",
+        "oscillate",
+        "to and fro"
+      ],
+      "misconceptionCodes": [
+        "M1002",
+        "M1016"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1006"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1026",
+      "skillCode": "S1026",
+      "skillName": "Explain disturbance propagates not particles",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.07",
+      "skillType": "explain",
+      "observableAction": "State that the wave transfers a disturbance/energy; the medium does not travel as a whole.",
+      "skillTriggers": [
+        "medium travels",
+        "particles travel to listener",
+        "energy propagates"
+      ],
+      "misconceptionCodes": [
+        "M1003",
+        "M1038"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1008"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1027",
+      "skillCode": "S1027",
+      "skillName": "Calculate speed from wavelength and frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "calculate",
+      "observableAction": "Compute v = λν with SI units.",
+      "skillTriggers": [
+        "wavelength 0.5",
+        "frequency 680",
+        "find its speed",
+        "v = λν"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1004"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1028",
+      "skillCode": "S1028",
+      "skillName": "Interpret slinky longitudinal model",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.08",
+      "skillType": "interpret",
+      "observableAction": "Map slinky coils bunching/spreading to compressions and rarefactions.",
+      "skillTriggers": [
+        "slinky",
+        "coils"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1006"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1029",
+      "skillCode": "S1029",
+      "skillName": "Interpret piston compression model",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.09",
+      "skillType": "interpret",
+      "observableAction": "Map a piston pulse in a tube to a travelling compression/rarefaction pair.",
+      "skillTriggers": [
+        "piston",
+        "tube of air"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1007"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1030",
+      "skillCode": "S1030",
+      "skillName": "Interpret spherical sound waves",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.10",
+      "skillType": "interpret",
+      "observableAction": "Recognise sound spreading in spherical wavefronts from a small source.",
+      "skillTriggers": [
+        "spherical",
+        "wavefronts",
+        "spreads in all directions"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1008"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1031",
+      "skillCode": "S1031",
+      "skillName": "Explain sound transfers energy",
+      "conceptCode": "C1004",
+      "subconceptId": "SC1004.01",
+      "skillType": "explain",
+      "observableAction": "State that the wave transfers energy, not a stream of medium particles.",
+      "skillTriggers": [
+        "transfers energy",
+        "energy of the wave"
+      ],
+      "misconceptionCodes": [
+        "M1002",
+        "M1038"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1008"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1032",
+      "skillCode": "S1032",
+      "skillName": "Distinguish intensity from loudness",
+      "conceptCode": "C1004",
+      "subconceptId": "SC1004.05",
+      "skillType": "compare",
+      "observableAction": "Treat intensity as measurable and loudness as perceptual.",
+      "skillTriggers": [
+        "intensity",
+        "loudness",
+        "are they the same"
+      ],
+      "misconceptionCodes": [
+        "M1020"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1033",
+      "skillCode": "S1033",
+      "skillName": "Explain intensity decreases with distance",
+      "conceptCode": "C1004",
+      "subconceptId": "SC1004.04",
+      "skillType": "explain",
+      "observableAction": "State that intensity falls as energy spreads over a larger area.",
+      "skillTriggers": [
+        "farther",
+        "intensity with distance",
+        "spreads"
+      ],
+      "misconceptionCodes": [
+        "M1021"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1008"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1034",
+      "skillCode": "S1034",
+      "skillName": "Identify wavelength",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillType": "identify",
+      "observableAction": "Define λ as the distance between consecutive corresponding points.",
+      "skillTriggers": [
+        "what is wavelength",
+        "distance between compressions"
+      ],
+      "misconceptionCodes": [
+        "M1013"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1035",
+      "skillCode": "S1035",
+      "skillName": "Identify frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.02",
+      "skillType": "identify",
+      "observableAction": "Define frequency as oscillations per unit time.",
+      "skillTriggers": [
+        "what is frequency",
+        "oscillations per second"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1036",
+      "skillCode": "S1036",
+      "skillName": "Identify amplitude",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.04",
+      "skillType": "identify",
+      "observableAction": "Define amplitude as maximum displacement from the mean.",
+      "skillTriggers": [
+        "what is amplitude",
+        "maximum displacement"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1037",
+      "skillCode": "S1037",
+      "skillName": "Apply sound-speed reasoning",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "apply",
+      "observableAction": "Use that sound is much slower than light (thunder after lightning; v ≈ 340 m/s in air).",
+      "skillTriggers": [
+        "thunder",
+        "lightning",
+        "heard after",
+        "speed of sound in air"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1038",
+      "skillCode": "S1038",
+      "skillName": "Identify pitch",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.06",
+      "skillType": "identify",
+      "observableAction": "Associate pitch primarily with frequency, not amplitude.",
+      "skillTriggers": [
+        "pitch",
+        "shrill",
+        "high pitch"
+      ],
+      "misconceptionCodes": [
+        "M1008",
+        "M1030"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1039",
+      "skillCode": "S1039",
+      "skillName": "Identify loudness",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.07",
+      "skillType": "identify",
+      "observableAction": "Associate loudness primarily with amplitude/intensity, not frequency.",
+      "skillTriggers": [
+        "loudness",
+        "louder"
+      ],
+      "misconceptionCodes": [
+        "M1007",
+        "M1019"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1040",
+      "skillCode": "S1040",
+      "skillName": "Identify timbre",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.08",
+      "skillType": "identify",
+      "observableAction": "Treat timbre as quality/overtone pattern, distinct from pitch.",
+      "skillTriggers": [
+        "timbre",
+        "quality of sound",
+        "same note different instrument"
+      ],
+      "misconceptionCodes": [
+        "M1030",
+        "M1032"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1041",
+      "skillCode": "S1041",
+      "skillName": "Identify ultrasonic sound",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.11",
+      "skillType": "identify",
+      "observableAction": "Classify ν > 20 kHz as ultrasound (not “very loud”).",
+      "skillTriggers": [
+        "40 kHz",
+        "ultrasonic",
+        "above 20 kHz",
+        "audible to humans"
+      ],
+      "misconceptionCodes": [
+        "M1027",
+        "M1029"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1042",
+      "skillCode": "S1042",
+      "skillName": "Identify infrasound",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.10",
+      "skillType": "identify",
+      "observableAction": "Classify ν < 20 Hz as infrasound (not “very weak”).",
+      "skillTriggers": [
+        "infrasound",
+        "below 20 Hz"
+      ],
+      "misconceptionCodes": [
+        "M1028"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1043",
+      "skillCode": "S1043",
+      "skillName": "Identify audible range",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.09",
+      "skillType": "identify",
+      "observableAction": "State the approximate human range 20 Hz–20 kHz.",
+      "skillTriggers": [
+        "audible range",
+        "humans can hear",
+        "20 Hz"
+      ],
+      "misconceptionCodes": [
+        "M1029"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1014"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1044",
+      "skillCode": "S1044",
+      "skillName": "Relate pitch to frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.06",
+      "skillType": "apply",
+      "observableAction": "Higher frequency → higher pitch at this chapter’s level.",
+      "skillTriggers": [
+        "pitch and frequency",
+        "higher pitch"
+      ],
+      "misconceptionCodes": [
+        "M1008"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1045",
+      "skillCode": "S1045",
+      "skillName": "Relate loudness to amplitude",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.07",
+      "skillType": "apply",
+      "observableAction": "Larger amplitude → louder sound; not a higher frequency.",
+      "skillTriggers": [
+        "loudness and amplitude",
+        "louder means"
+      ],
+      "misconceptionCodes": [
+        "M1007"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1046",
+      "skillCode": "S1046",
+      "skillName": "State frequency and amplitude are independent",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.12",
+      "skillType": "recognize",
+      "observableAction": "Reject “higher frequency means greater amplitude”.",
+      "skillTriggers": [
+        "frequency and amplitude",
+        "independent"
+      ],
+      "misconceptionCodes": [
+        "M1009"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1047",
+      "skillCode": "S1047",
+      "skillName": "Identify reflection of sound",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.01",
+      "skillType": "identify",
+      "observableAction": "Recognise that sound can bounce from a surface.",
+      "skillTriggers": [
+        "reflection of sound",
+        "bounces"
+      ],
+      "misconceptionCodes": [
+        "M1022"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1015"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1048",
+      "skillCode": "S1048",
+      "skillName": "Calculate distance from echo time",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.03",
+      "skillType": "calculate",
+      "observableAction": "Use d = vt/2 with the given echo time (round trip).",
+      "skillTriggers": [
+        "echo after",
+        "distance from the wall",
+        "0.6 s",
+        "find the distance"
+      ],
+      "misconceptionCodes": [
+        "M1023"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1049",
+      "skillCode": "S1049",
+      "skillName": "Identify echo",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.02",
+      "skillType": "identify",
+      "observableAction": "Define echo as a distinct reflected sound, not any reflection.",
+      "skillTriggers": [
+        "what is an echo",
+        "heard the echo"
+      ],
+      "misconceptionCodes": [
+        "M1024"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1050",
+      "skillCode": "S1050",
+      "skillName": "Identify reverberation",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.05",
+      "skillType": "identify",
+      "observableAction": "Define reverberation as persistence from multiple reflections.",
+      "skillTriggers": [
+        "reverberation",
+        "persistence of sound"
+      ],
+      "misconceptionCodes": [
+        "M1025"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1017"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1051",
+      "skillCode": "S1051",
+      "skillName": "Distinguish echo vs reverberation",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.05",
+      "skillType": "compare",
+      "observableAction": "Treat echo as a separated reflection and reverberation as overlapping persistence.",
+      "skillTriggers": [
+        "echo and reverberation",
+        "difference between echo"
+      ],
+      "misconceptionCodes": [
+        "M1025"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1017"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1052",
+      "skillCode": "S1052",
+      "skillName": "Explain hard surfaces reflect more",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.07",
+      "skillType": "explain",
+      "observableAction": "State that hard smooth surfaces produce stronger echoes than soft ones.",
+      "skillTriggers": [
+        "hard wall",
+        "soft curtains",
+        "stronger echo"
+      ],
+      "misconceptionCodes": [
+        "M1026"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1015"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1053",
+      "skillCode": "S1053",
+      "skillName": "Explain conditions for hearing echo",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.04",
+      "skillType": "explain",
+      "observableAction": "Require enough time delay so the reflected sound is heard separately.",
+      "skillTriggers": [
+        "minimum distance for echo",
+        "why echo is not heard"
+      ],
+      "misconceptionCodes": [
+        "M1024"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1054",
+      "skillCode": "S1054",
+      "skillName": "Calculate echo time from distance",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.08",
+      "skillType": "calculate",
+      "observableAction": "Use t = 2d/v.",
+      "skillTriggers": [
+        "time to hear the echo",
+        "how long to hear"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1008"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1055",
+      "skillCode": "S1055",
+      "skillName": "Identify ultrasound applications",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.01",
+      "skillType": "identify",
+      "observableAction": "Name valid uses of ultrasound (medical, industrial, ranging).",
+      "skillTriggers": [
+        "uses of ultrasound",
+        "applications of ultrasonic"
+      ],
+      "misconceptionCodes": [
+        "M1035"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1020"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1056",
+      "skillCode": "S1056",
+      "skillName": "Identify medical ultrasound",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.02",
+      "skillType": "identify",
+      "observableAction": "Recognise imaging/scanning as a medical use of ultrasound.",
+      "skillTriggers": [
+        "ultrasound scan",
+        "medical"
+      ],
+      "misconceptionCodes": [
+        "M1035"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1020"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1057",
+      "skillCode": "S1057",
+      "skillName": "Identify industrial ultrasound",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.03",
+      "skillType": "identify",
+      "observableAction": "Recognise cleaning or flaw detection as industrial uses.",
+      "skillTriggers": [
+        "cleaning",
+        "cracks in metal",
+        "industrial"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1020"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1058",
+      "skillCode": "S1058",
+      "skillName": "Identify SONAR",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.05",
+      "skillType": "identify",
+      "observableAction": "Describe SONAR as ultrasonic ranging in water, not audible shouting.",
+      "skillTriggers": [
+        "SONAR",
+        "sonar"
+      ],
+      "misconceptionCodes": [
+        "M1033"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1019"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1059",
+      "skillCode": "S1059",
+      "skillName": "Identify bats use echolocation",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.04",
+      "skillType": "identify",
+      "observableAction": "State that bats locate prey using reflected ultrasound, not light.",
+      "skillTriggers": [
+        "bats",
+        "in darkness",
+        "locate prey"
+      ],
+      "misconceptionCodes": [
+        "M1036"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1018"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1060",
+      "skillCode": "S1060",
+      "skillName": "Compare audible vs ultrasonic",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.11",
+      "skillType": "compare",
+      "observableAction": "Place a given frequency in audible, infra, or ultrasonic band.",
+      "skillTriggers": [
+        "is it audible",
+        "kHz"
+      ],
+      "misconceptionCodes": [
+        "M1029"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1061",
+      "skillCode": "S1061",
+      "skillName": "Convert kHz and Hz",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.02",
+      "skillType": "convert",
+      "observableAction": "Convert 40 kHz ↔ 40000 Hz before comparing with 20 kHz.",
+      "skillTriggers": [
+        "kHz",
+        "convert"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1062",
+      "skillCode": "S1062",
+      "skillName": "State speed depends on medium not frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "recognize",
+      "observableAction": "In ordinary media in this chapter, v is set by the medium, not by raising frequency.",
+      "skillTriggers": [
+        "does frequency change speed",
+        "same medium"
+      ],
+      "misconceptionCodes": [
+        "M1010"
+      ],
+      "formulaCodes": [
+        "F1004"
+      ],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1063",
+      "skillCode": "S1063",
+      "skillName": "Apply inverse λ–ν at fixed speed",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillType": "apply",
+      "observableAction": "If v is fixed, increasing ν decreases λ.",
+      "skillTriggers": [
+        "if frequency increases wavelength",
+        "same medium wavelength"
+      ],
+      "misconceptionCodes": [
+        "M1011",
+        "M1037"
+      ],
+      "formulaCodes": [
+        "F1005"
+      ],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1064",
+      "skillCode": "S1064",
+      "skillName": "Identify consecutive corresponding points",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillType": "identify",
+      "observableAction": "Measure λ between consecutive crests, troughs, or equivalent compressions, not any two compressions.",
+      "skillTriggers": [
+        "any two compressions",
+        "consecutive"
+      ],
+      "misconceptionCodes": [
+        "M1013"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1065",
+      "skillCode": "S1065",
+      "skillName": "Explain thunder after lightning",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "explain",
+      "observableAction": "Light arrives essentially at once; sound takes time at ~340 m/s.",
+      "skillTriggers": [
+        "thunder heard after lightning",
+        "why thunder"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1066",
+      "skillCode": "S1066",
+      "skillName": "Explain echolocation",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.04",
+      "skillType": "explain",
+      "observableAction": "Describe emission of ultrasound and use of the returning echo to locate an object.",
+      "skillTriggers": [
+        "how bats locate",
+        "echolocation",
+        "in darkness"
+      ],
+      "misconceptionCodes": [
+        "M1036"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1018"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1067",
+      "skillCode": "S1067",
+      "skillName": "Identify role of ultrasound",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.01",
+      "skillType": "identify",
+      "observableAction": "State that the locating pulse is ultrasonic, not audible sound or light.",
+      "skillTriggers": [
+        "role of ultrasound",
+        "why ultrasound"
+      ],
+      "misconceptionCodes": [
+        "M1033"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1018"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1068",
+      "skillCode": "S1068",
+      "skillName": "Identify SONAR uses ultrasound",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.05",
+      "skillType": "identify",
+      "observableAction": "Reject “SONAR uses audible sound”.",
+      "skillTriggers": [
+        "SONAR uses",
+        "ultrasonic waves"
+      ],
+      "misconceptionCodes": [
+        "M1033"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1019"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1069",
+      "skillCode": "S1069",
+      "skillName": "Explain round-trip in echo/SONAR",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.03",
+      "skillType": "explain",
+      "observableAction": "The measured time is to the target and back, so divide by 2.",
+      "skillTriggers": [
+        "round trip",
+        "why divide by 2",
+        "one-way"
+      ],
+      "misconceptionCodes": [
+        "M1023",
+        "M1034"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1070",
+      "skillCode": "S1070",
+      "skillName": "Identify human hearing limits",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.09",
+      "skillType": "identify",
+      "observableAction": "Humans do not hear all frequencies.",
+      "skillTriggers": [
+        "human ear",
+        "cannot hear"
+      ],
+      "misconceptionCodes": [
+        "M1029"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1014"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1071",
+      "skillCode": "S1071",
+      "skillName": "Identify overtones in a musical note",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.08",
+      "skillType": "recognize",
+      "observableAction": "A musical note may include a fundamental plus overtones.",
+      "skillTriggers": [
+        "overtones",
+        "fundamental",
+        "only one frequency"
+      ],
+      "misconceptionCodes": [
+        "M1031"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1072",
+      "skillCode": "S1072",
+      "skillName": "Explain different instruments same note",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.08",
+      "skillType": "explain",
+      "observableAction": "Same pitch can differ in timbre.",
+      "skillTriggers": [
+        "same note",
+        "violin and flute",
+        "sound different"
+      ],
+      "misconceptionCodes": [
+        "M1032"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1073",
+      "skillCode": "S1073",
+      "skillName": "Identify whispering gallery",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.06",
+      "skillType": "identify",
+      "observableAction": "Recognise multiple reflections concentrating sound (e.g. Gol Gumbaz).",
+      "skillTriggers": [
+        "whispering gallery",
+        "Gol Gumbaz"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1017"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1074",
+      "skillCode": "S1074",
+      "skillName": "Apply temperature to travel time",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.08",
+      "skillType": "apply",
+      "observableAction": "Higher temperature in air → greater v → shorter travel time for the same distance.",
+      "skillTriggers": [
+        "temperature",
+        "hot day",
+        "travel time"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1075",
+      "skillCode": "S1075",
+      "skillName": "Calculate ocean depth",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.06",
+      "skillType": "calculate",
+      "observableAction": "Use depth = vt/2 with speed in water and SONAR echo time.",
+      "skillTriggers": [
+        "SONAR",
+        "returns after 2 s",
+        "1500 m/s",
+        "find the depth",
+        "ocean depth"
+      ],
+      "misconceptionCodes": [
+        "M1034"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1019"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1076",
+      "skillCode": "S1076",
+      "skillName": "Identify compression as high density",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.04",
+      "skillType": "identify",
+      "observableAction": "Do not equate compression with “particles moving faster”.",
+      "skillTriggers": [
+        "compression means",
+        "particles faster"
+      ],
+      "misconceptionCodes": [
+        "M1014"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1077",
+      "skillCode": "S1077",
+      "skillName": "Identify rarefaction as low density",
+      "conceptCode": "C1003",
+      "subconceptId": "SC1003.05",
+      "skillType": "identify",
+      "observableAction": "Rarefaction is lower density, not disappearing particles.",
+      "skillTriggers": [
+        "rarefaction means",
+        "particles disappear"
+      ],
+      "misconceptionCodes": [
+        "M1015"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1078",
+      "skillCode": "S1078",
+      "skillName": "Select medium for fastest sound",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.07",
+      "skillType": "select",
+      "observableAction": "Choose solid (typically) as fastest among solid/liquid/gas in this chapter.",
+      "skillTriggers": [
+        "sound travels fastest",
+        "in which medium fastest"
+      ],
+      "misconceptionCodes": [
+        "M1018"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1079",
+      "skillCode": "S1079",
+      "skillName": "Explain vacuum bell-jar observation",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.06",
+      "skillType": "explain",
+      "observableAction": "The bell still vibrates; the sound is not heard because the medium is gone.",
+      "skillTriggers": [
+        "bell still rings",
+        "cannot hear the bell"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1005"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1080",
+      "skillCode": "S1080",
+      "skillName": "Identify rarefaction from density graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.04",
+      "skillType": "identify",
+      "observableAction": "On a density graph, the trough (minimum density) is a rarefaction.",
+      "skillTriggers": [
+        "rarefaction from graph",
+        "trough",
+        "minimum density"
+      ],
+      "misconceptionCodes": [
+        "M1040"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1081",
+      "skillCode": "S1081",
+      "skillName": "Identify wavelength from graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.05",
+      "skillType": "identify",
+      "observableAction": "Read λ as the distance between consecutive corresponding points on the graph.",
+      "skillTriggers": [
+        "wavelength from graph",
+        "crest to crest",
+        "from the figure"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010",
+        "R1013"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1082",
+      "skillCode": "S1082",
+      "skillName": "Identify amplitude from graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.06",
+      "skillType": "identify",
+      "observableAction": "Read amplitude as the height from mean to crest (or equivalent).",
+      "skillTriggers": [
+        "amplitude from graph",
+        "height of the wave"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010",
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1083",
+      "skillCode": "S1083",
+      "skillName": "Compare wavelength of two graphs",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.07",
+      "skillType": "compare",
+      "observableAction": "The graph with larger crest-to-crest spacing has greater λ.",
+      "skillTriggers": [
+        "which graph has greater wavelength",
+        "two waves shown"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1013"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1084",
+      "skillCode": "S1084",
+      "skillName": "Compare amplitude of two graphs",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.07",
+      "skillType": "compare",
+      "observableAction": "The graph with greater height from the mean has greater amplitude.",
+      "skillTriggers": [
+        "which has greater amplitude",
+        "two waves are shown"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1085",
+      "skillCode": "S1085",
+      "skillName": "Compare frequency of two graphs",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.07",
+      "skillType": "compare",
+      "observableAction": "On a time graph, more cycles in the same time means higher frequency; on a distance graph with same v, smaller λ means higher ν.",
+      "skillTriggers": [
+        "which has greater frequency",
+        "compare frequency of two graphs"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1006"
+      ],
+      "representationIds": [
+        "R1011",
+        "R1013"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1086",
+      "skillCode": "S1086",
+      "skillName": "Draw a sound-wave graph from wavelength",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.08",
+      "skillType": "construct",
+      "observableAction": "Sketch a wave whose consecutive crests are separated by the given λ.",
+      "skillTriggers": [
+        "draw a graph",
+        "wavelength",
+        "construct the wave"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1087",
+      "skillCode": "S1087",
+      "skillName": "Draw a sound-wave graph from amplitude",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.08",
+      "skillType": "construct",
+      "observableAction": "Sketch a wave whose crest height from the mean equals the given amplitude.",
+      "skillTriggers": [
+        "draw",
+        "amplitude",
+        "specified amplitude"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1012"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1088",
+      "skillCode": "S1088",
+      "skillName": "Label compression and rarefaction",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.03",
+      "skillType": "identify",
+      "observableAction": "On the density graph, crest → compression, trough → rarefaction.",
+      "skillTriggers": [
+        "label compression",
+        "label rarefaction",
+        "on the graph"
+      ],
+      "misconceptionCodes": [
+        "M1039",
+        "M1040"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010",
+        "R1009"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1089",
+      "skillCode": "S1089",
+      "skillName": "Interpret density-distance graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.01",
+      "skillType": "interpret",
+      "observableAction": "Read compressions, rarefactions, λ, and amplitude from density vs distance.",
+      "skillTriggers": [
+        "density-distance",
+        "density versus distance"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1090",
+      "skillCode": "S1090",
+      "skillName": "Interpret density-time graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.02",
+      "skillType": "interpret",
+      "observableAction": "Read period/frequency and amplitude from density vs time at a point.",
+      "skillTriggers": [
+        "density-time",
+        "density versus time"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1011"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1091",
+      "skillCode": "S1091",
+      "skillName": "Infer physical properties from graph",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.07",
+      "skillType": "interpret",
+      "observableAction": "From the graph infer λ, amplitude, and/or relative frequency, not unrelated quantities.",
+      "skillTriggers": [
+        "from the graph infer",
+        "what can you say"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1010",
+        "R1011"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1092",
+      "skillCode": "S1092",
+      "skillName": "Frequency = oscillations / time",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.02",
+      "skillType": "calculate",
+      "observableAction": "Compute ν = (number of oscillations) / time.",
+      "skillTriggers": [
+        "oscillations in",
+        "number of waves in",
+        "frequency ="
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1035"
+      ]
+    },
+    {
+      "skillId": "PS1093",
+      "skillCode": "S1093",
+      "skillName": "Time period = 1/frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.03",
+      "skillType": "calculate",
+      "observableAction": "Use T = 1/ν (and ν = 1/T).",
+      "skillTriggers": [
+        "T = 1/ν",
+        "period from frequency"
+      ],
+      "misconceptionCodes": [
+        "M1012"
+      ],
+      "formulaCodes": [
+        "F1001",
+        "F1002"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1010"
+      ]
+    },
+    {
+      "skillId": "PS1094",
+      "skillCode": "S1094",
+      "skillName": "Speed = wavelength / time period",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "calculate",
+      "observableAction": "Use v = λ/T.",
+      "skillTriggers": [
+        "v = λ/T",
+        "wavelength and time period"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1003"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1095",
+      "skillCode": "S1095",
+      "skillName": "Speed = wavelength × frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "calculate",
+      "observableAction": "Use v = λν.",
+      "skillTriggers": [
+        "v = λν",
+        "product of wavelength and frequency"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1004"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1027"
+      ]
+    },
+    {
+      "skillId": "PS1096",
+      "skillCode": "S1096",
+      "skillName": "Wavelength = speed / frequency",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillType": "calculate",
+      "observableAction": "Use λ = v/ν.",
+      "skillTriggers": [
+        "λ = v/ν",
+        "find wavelength given speed"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1005"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1097",
+      "skillCode": "S1097",
+      "skillName": "Frequency = speed / wavelength",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.02",
+      "skillType": "calculate",
+      "observableAction": "Use ν = v/λ.",
+      "skillTriggers": [
+        "ν = v/λ",
+        "find frequency given speed and wavelength"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1006"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1098",
+      "skillCode": "S1098",
+      "skillName": "Echo distance = speed × time / 2",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.03",
+      "skillType": "calculate",
+      "observableAction": "Use d = vt/2 for echo ranging.",
+      "skillTriggers": [
+        "d = vt/2",
+        "echo distance"
+      ],
+      "misconceptionCodes": [
+        "M1023"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1048"
+      ]
+    },
+    {
+      "skillId": "PS1099",
+      "skillCode": "S1099",
+      "skillName": "Echo time = 2 × distance / speed",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.08",
+      "skillType": "calculate",
+      "observableAction": "Use t = 2d/v.",
+      "skillTriggers": [
+        "t = 2d/v",
+        "time for echo"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1008"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1054"
+      ]
+    },
+    {
+      "skillId": "PS1100",
+      "skillCode": "S1100",
+      "skillName": "SONAR depth = speed × echo time / 2",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.06",
+      "skillType": "calculate",
+      "observableAction": "Use the same round-trip formula in water.",
+      "skillTriggers": [
+        "SONAR depth",
+        "depth of the sea"
+      ],
+      "misconceptionCodes": [
+        "M1034"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1019"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1075"
+      ]
+    },
+    {
+      "skillId": "PS1101",
+      "skillCode": "S1101",
+      "skillName": "Compare propagation times through media",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.07",
+      "skillType": "compare",
+      "observableAction": "For the same distance, shorter time means greater speed (typically solid fastest).",
+      "skillTriggers": [
+        "which medium first",
+        "time to travel"
+      ],
+      "misconceptionCodes": [
+        "M1018"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R1004"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1102",
+      "skillCode": "S1102",
+      "skillName": "Calculate change in travel time with temperature",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.08",
+      "skillType": "calculate",
+      "observableAction": "Use a higher v at higher temperature to recompute t = d/v (one way) or 2d/v (echo).",
+      "skillTriggers": [
+        "temperature increases",
+        "change in travel time"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS1103",
+      "skillCode": "S1103",
+      "skillName": "Multi-step wavelength-frequency-speed problems",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillType": "calculate",
+      "observableAction": "Chain T ↔ ν ↔ λ ↔ v without treating amplitude as a speed input.",
+      "skillTriggers": [
+        "find wavelength then speed",
+        "using v = λν"
+      ],
+      "misconceptionCodes": [
+        "M1010"
+      ],
+      "formulaCodes": [
+        "F1004",
+        "F1005"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1095",
+        "S1096"
+      ]
+    },
+    {
+      "skillId": "PS1104",
+      "skillCode": "S1104",
+      "skillName": "Multi-step echo/SONAR problems",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.06",
+      "skillType": "calculate",
+      "observableAction": "Combine unit conversion, v in the medium, and vt/2, possibly two legs.",
+      "skillTriggers": [
+        "two echoes",
+        "SONAR then distance"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1019"
+      ],
+      "prerequisiteSkillCodes": [
+        "S1100"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "PM1001",
+      "misconceptionCode": "M1001",
+      "label": "Sound can travel through vacuum",
+      "description": "Treats sound like light in empty space.",
+      "correctPrinciple": "Sound needs a material medium",
+      "diagnosticTrigger": [
+        "vacuum",
+        "in space",
+        "astronauts"
+      ],
+      "primaryConceptCode": "C1002",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1002",
+      "misconceptionCode": "M1002",
+      "label": "Sound carries the particles of the medium forward",
+      "description": "Thinks air molecules travel from source to ear.",
+      "correctPrinciple": "Particles oscillate about mean positions",
+      "diagnosticTrigger": [
+        "particles travel",
+        "air goes to the ear"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1003",
+      "misconceptionCode": "M1003",
+      "label": "The medium itself travels with the sound wave",
+      "description": "Confuses bulk flow with wave motion.",
+      "correctPrinciple": "The disturbance/energy propagates",
+      "diagnosticTrigger": [
+        "medium travels",
+        "wind is the sound"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1004",
+      "misconceptionCode": "M1004",
+      "label": "Sound is a transverse wave",
+      "description": "Uses light/string-wave intuition.",
+      "correctPrinciple": "Sound is longitudinal in this chapter",
+      "diagnosticTrigger": [
+        "transverse sound",
+        "sound is transverse"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1005",
+      "misconceptionCode": "M1005",
+      "label": "Sound can only travel through air",
+      "description": "Ignores solids and liquids.",
+      "correctPrinciple": "Sound travels through solids, liquids and gases",
+      "diagnosticTrigger": [
+        "only through air",
+        "cannot through wall"
+      ],
+      "primaryConceptCode": "C1002",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1006",
+      "misconceptionCode": "M1006",
+      "label": "A sound source does not need to vibrate",
+      "description": "Allows sound without vibration.",
+      "correctPrinciple": "Sound production involves vibration",
+      "diagnosticTrigger": [
+        "without vibrating",
+        "source not vibrating"
+      ],
+      "primaryConceptCode": "C1001",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1007",
+      "misconceptionCode": "M1007",
+      "label": "Louder sound means higher frequency",
+      "description": "Confuses loudness with pitch.",
+      "correctPrinciple": "Loudness is mainly associated with amplitude",
+      "diagnosticTrigger": [
+        "louder higher frequency",
+        "loudness frequency"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1008",
+      "misconceptionCode": "M1008",
+      "label": "Higher pitch means greater amplitude",
+      "description": "Confuses pitch with loudness.",
+      "correctPrinciple": "Pitch is associated with frequency",
+      "diagnosticTrigger": [
+        "pitch amplitude",
+        "high pitch louder"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1009",
+      "misconceptionCode": "M1009",
+      "label": "Higher frequency means greater amplitude",
+      "description": "Treats ν and amplitude as the same knob.",
+      "correctPrinciple": "Frequency and amplitude are independent characteristics",
+      "diagnosticTrigger": [
+        "frequency means amplitude"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1010",
+      "misconceptionCode": "M1010",
+      "label": "Higher frequency means greater sound speed in the same medium",
+      "description": "Puts v on the frequency knob.",
+      "correctPrinciple": "In ordinary media, speed is determined by medium",
+      "diagnosticTrigger": [
+        "frequency increases speed",
+        "faster if higher frequency"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1011",
+      "misconceptionCode": "M1011",
+      "label": "If frequency increases, wavelength also increases",
+      "description": "Direct instead of inverse at fixed v.",
+      "correctPrinciple": "For fixed speed, wavelength decreases",
+      "diagnosticTrigger": [
+        "frequency increases wavelength increases"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1012",
+      "misconceptionCode": "M1012",
+      "label": "Frequency and time period are directly proportional",
+      "description": "Uses T ∝ ν.",
+      "correctPrinciple": "They are inversely proportional",
+      "diagnosticTrigger": [
+        "T proportional to frequency",
+        "period increases with frequency"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1013",
+      "misconceptionCode": "M1013",
+      "label": "Wavelength is distance between any two compressions",
+      "description": "Omits consecutive corresponding points.",
+      "correctPrinciple": "It is between consecutive corresponding points",
+      "diagnosticTrigger": [
+        "any two compressions",
+        "any two rarefactions"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1014",
+      "misconceptionCode": "M1014",
+      "label": "Compression means particles are moving faster",
+      "description": "Confuses density with speed.",
+      "correctPrinciple": "Compression means higher density",
+      "diagnosticTrigger": [
+        "compression faster particles"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1015",
+      "misconceptionCode": "M1015",
+      "label": "Rarefaction means particles disappear",
+      "description": "Treats low density as missing matter.",
+      "correctPrinciple": "Rarefaction is lower density",
+      "diagnosticTrigger": [
+        "particles disappear",
+        "empty rarefaction"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1016",
+      "misconceptionCode": "M1016",
+      "label": "Particles move from source to listener",
+      "description": "Ballistic picture of sound.",
+      "correctPrinciple": "Particles oscillate locally",
+      "diagnosticTrigger": [
+        "particles from source to listener"
+      ],
+      "primaryConceptCode": "C1003",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1017",
+      "misconceptionCode": "M1017",
+      "label": "Sound cannot travel through water",
+      "description": "Over-generalises “needs air”.",
+      "correctPrinciple": "Sound travels through liquids",
+      "diagnosticTrigger": [
+        "cannot through water"
+      ],
+      "primaryConceptCode": "C1002",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1018",
+      "misconceptionCode": "M1018",
+      "label": "Sound travels fastest in gases",
+      "description": "Reverses the usual solid > liquid > gas order.",
+      "correctPrinciple": "It generally travels fastest in solids",
+      "diagnosticTrigger": [
+        "fastest in air",
+        "fastest in gases"
+      ],
+      "primaryConceptCode": "C1002",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1019",
+      "misconceptionCode": "M1019",
+      "label": "Amplitude and loudness are exactly the same quantity",
+      "description": "Collapses physical and perceptual.",
+      "correctPrinciple": "Loudness is perception; amplitude is physical",
+      "diagnosticTrigger": [
+        "amplitude is loudness"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1020",
+      "misconceptionCode": "M1020",
+      "label": "Loudness and intensity are exactly identical",
+      "description": "Ignores subjectivity of loudness.",
+      "correctPrinciple": "Intensity is measurable; loudness is subjective",
+      "diagnosticTrigger": [
+        "loudness is intensity"
+      ],
+      "primaryConceptCode": "C1004",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1021",
+      "misconceptionCode": "M1021",
+      "label": "Intensity increases with distance",
+      "description": "Opposite of spreading.",
+      "correctPrinciple": "Intensity decreases as energy spreads",
+      "diagnosticTrigger": [
+        "intensity farther",
+        "stronger far away"
+      ],
+      "primaryConceptCode": "C1004",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1022",
+      "misconceptionCode": "M1022",
+      "label": "Echo is caused by refraction",
+      "description": "Wrong wave phenomenon.",
+      "correctPrinciple": "Echo is caused by reflection",
+      "diagnosticTrigger": [
+        "echo refraction"
+      ],
+      "primaryConceptCode": "C1007",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1023",
+      "misconceptionCode": "M1023",
+      "label": "Echo distance is vt",
+      "description": "Forgets the round trip.",
+      "correctPrinciple": "Round trip requires d = vt/2",
+      "diagnosticTrigger": [
+        "d = vt",
+        "forgot divide by 2"
+      ],
+      "primaryConceptCode": "C1007",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1024",
+      "misconceptionCode": "M1024",
+      "label": "Any reflected sound is an echo",
+      "description": "Ignores the need for a separable delay.",
+      "correctPrinciple": "Timing must allow separation",
+      "diagnosticTrigger": [
+        "any reflection is echo"
+      ],
+      "primaryConceptCode": "C1007",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1025",
+      "misconceptionCode": "M1025",
+      "label": "Echo and reverberation are identical",
+      "description": "Collapses two reflection phenomena.",
+      "correctPrinciple": "Echo is distinct reflected sound; reverberation involves persistence/multiple reflections",
+      "diagnosticTrigger": [
+        "echo is reverberation"
+      ],
+      "primaryConceptCode": "C1007",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1026",
+      "misconceptionCode": "M1026",
+      "label": "Soft surfaces produce stronger echoes",
+      "description": "Reverses absorber vs reflector.",
+      "correctPrinciple": "Hard smooth surfaces reflect more strongly",
+      "diagnosticTrigger": [
+        "soft stronger echo",
+        "curtains better echo"
+      ],
+      "primaryConceptCode": "C1007",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1027",
+      "misconceptionCode": "M1027",
+      "label": "Ultrasound means very loud sound",
+      "description": "Confuses amplitude with frequency band.",
+      "correctPrinciple": "Ultrasound means frequency above 20 kHz",
+      "diagnosticTrigger": [
+        "ultrasound loud",
+        "ultra means loud"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1028",
+      "misconceptionCode": "M1028",
+      "label": "Infrasound means very weak sound",
+      "description": "Confuses amplitude with frequency band.",
+      "correctPrinciple": "It means frequency below 20 Hz",
+      "diagnosticTrigger": [
+        "infra means weak",
+        "infrasound quiet"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1029",
+      "misconceptionCode": "M1029",
+      "label": "Humans can hear all frequencies",
+      "description": "No audible-range limit.",
+      "correctPrinciple": "Human hearing has a limited range",
+      "diagnosticTrigger": [
+        "hear all frequencies",
+        "hear ultrasound"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1030",
+      "misconceptionCode": "M1030",
+      "label": "Pitch and timbre are the same",
+      "description": "Collapses two perceptual attributes.",
+      "correctPrinciple": "Pitch relates mainly to frequency; timbre to overtone pattern",
+      "diagnosticTrigger": [
+        "pitch is timbre"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1031",
+      "misconceptionCode": "M1031",
+      "label": "A musical note has only one frequency",
+      "description": "Ignores overtones.",
+      "correctPrinciple": "A musical note may contain fundamental + overtones",
+      "diagnosticTrigger": [
+        "only one frequency",
+        "pure note always"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1032",
+      "misconceptionCode": "M1032",
+      "label": "Different instruments playing same note must sound identical",
+      "description": "Ignores timbre.",
+      "correctPrinciple": "Timbre can differ",
+      "diagnosticTrigger": [
+        "same note same sound"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1033",
+      "misconceptionCode": "M1033",
+      "label": "SONAR uses audible sound",
+      "description": "Wrong frequency band.",
+      "correctPrinciple": "SONAR uses ultrasonic waves",
+      "diagnosticTrigger": [
+        "SONAR audible",
+        "SONAR shouting"
+      ],
+      "primaryConceptCode": "C1008",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1034",
+      "misconceptionCode": "M1034",
+      "label": "SONAR measures one-way travel distance directly",
+      "description": "Skips the echo path.",
+      "correctPrinciple": "Measured echo is generally round-trip",
+      "diagnosticTrigger": [
+        "SONAR one way",
+        "depth = vt"
+      ],
+      "primaryConceptCode": "C1008",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1035",
+      "misconceptionCode": "M1035",
+      "label": "Ultrasonic waves cannot be used medically",
+      "description": "Denies a chapter application.",
+      "correctPrinciple": "They have important medical applications",
+      "diagnosticTrigger": [
+        "ultrasound not medical"
+      ],
+      "primaryConceptCode": "C1008",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1036",
+      "misconceptionCode": "M1036",
+      "label": "Echolocation requires visible light",
+      "description": "Confuses with vision.",
+      "correctPrinciple": "It uses reflected sound",
+      "diagnosticTrigger": [
+        "bats need light",
+        "echolocation light"
+      ],
+      "primaryConceptCode": "C1008",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1037",
+      "misconceptionCode": "M1037",
+      "label": "A larger wavelength means a higher frequency in the same medium",
+      "description": "Direct instead of inverse.",
+      "correctPrinciple": "At fixed speed, frequency and wavelength are inversely related",
+      "diagnosticTrigger": [
+        "larger λ higher ν"
+      ],
+      "primaryConceptCode": "C1006",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1038",
+      "misconceptionCode": "M1038",
+      "label": "A wave transports medium particles from source to receiver",
+      "description": "Same family as M1002/M1003.",
+      "correctPrinciple": "The wave transfers energy/disturbance",
+      "diagnosticTrigger": [
+        "transports particles"
+      ],
+      "primaryConceptCode": "C1004",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1039",
+      "misconceptionCode": "M1039",
+      "label": "Crest is the low-density region",
+      "description": "Misreads the chapter density graph.",
+      "correctPrinciple": "In the chapter’s density graph, crest corresponds to maximum density",
+      "diagnosticTrigger": [
+        "crest rarefaction",
+        "crest low density"
+      ],
+      "primaryConceptCode": "C1005",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM1040",
+      "misconceptionCode": "M1040",
+      "label": "Trough corresponds to maximum density",
+      "description": "Swaps crest and trough on the density graph.",
+      "correctPrinciple": "Trough corresponds to minimum density",
+      "diagnosticTrigger": [
+        "trough compression",
+        "trough maximum density"
+      ],
+      "primaryConceptCode": "C1005",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    }
+  ],
+  "formulas": [
+    {
+      "formulaId": "F1001",
+      "formulaCode": "F1001",
+      "conceptCode": "C1006",
+      "expression": "\\nu=\\frac{1}{T}",
+      "variables": {
+        "ν": "frequency",
+        "T": "time period"
+      },
+      "conditions": "One oscillation; SI: Hz and s.",
+      "units": "Hz = 1/s"
+    },
+    {
+      "formulaId": "F1002",
+      "formulaCode": "F1002",
+      "conceptCode": "C1006",
+      "expression": "T=\\frac{1}{\\nu}",
+      "variables": {
+        "T": "time period",
+        "ν": "frequency"
+      },
+      "conditions": "Inverse of F1001.",
+      "units": "s"
+    },
+    {
+      "formulaId": "F1003",
+      "formulaCode": "F1003",
+      "conceptCode": "C1006",
+      "expression": "v=\\frac{\\lambda}{T}",
+      "variables": {
+        "v": "wave speed",
+        "λ": "wavelength",
+        "T": "time period"
+      },
+      "conditions": "Distance λ travelled in one period.",
+      "units": "m/s"
+    },
+    {
+      "formulaId": "F1004",
+      "formulaCode": "F1004",
+      "conceptCode": "C1006",
+      "expression": "v=\\lambda\\nu",
+      "variables": {
+        "v": "wave speed",
+        "λ": "wavelength",
+        "ν": "frequency"
+      },
+      "conditions": "In a given medium v is set by the medium at this chapter’s level; not by amplitude.",
+      "units": "m/s"
+    },
+    {
+      "formulaId": "F1005",
+      "formulaCode": "F1005",
+      "conceptCode": "C1006",
+      "expression": "\\lambda=\\frac{v}{\\nu}",
+      "variables": {
+        "λ": "wavelength",
+        "v": "wave speed",
+        "ν": "frequency"
+      },
+      "conditions": "Rearrangement of v = λν.",
+      "units": "m"
+    },
+    {
+      "formulaId": "F1006",
+      "formulaCode": "F1006",
+      "conceptCode": "C1006",
+      "expression": "\\nu=\\frac{v}{\\lambda}",
+      "variables": {
+        "ν": "frequency",
+        "v": "wave speed",
+        "λ": "wavelength"
+      },
+      "conditions": "Rearrangement of v = λν.",
+      "units": "Hz"
+    },
+    {
+      "formulaId": "F1007",
+      "formulaCode": "F1007",
+      "conceptCode": "C1007",
+      "expression": "d=\\frac{vt}{2}",
+      "variables": {
+        "d": "one-way distance or depth",
+        "v": "speed of sound in the medium",
+        "t": "echo time (round trip)"
+      },
+      "conditions": "Echo and SONAR: measured t is to the reflector and back.",
+      "units": "m"
+    },
+    {
+      "formulaId": "F1008",
+      "formulaCode": "F1008",
+      "conceptCode": "C1007",
+      "expression": "t=\\frac{2d}{v}",
+      "variables": {
+        "t": "round-trip time",
+        "d": "one-way distance",
+        "v": "speed of sound"
+      },
+      "conditions": "Inverse of F1007.",
+      "units": "s"
+    }
+  ],
+  "conceptRelations": [
+    {
+      "fromConceptCode": "C1001",
+      "toConceptCode": "C1002",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1002",
+      "toConceptCode": "C1003",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1003",
+      "toConceptCode": "C1004",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1003",
+      "toConceptCode": "C1005",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1004",
+      "toConceptCode": "C1006",
+      "relationType": "RELATED"
+    },
+    {
+      "fromConceptCode": "C1005",
+      "toConceptCode": "C1006",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1003",
+      "toConceptCode": "C1006",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1006",
+      "toConceptCode": "C1007",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1007",
+      "toConceptCode": "C1008",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C1006",
+      "toConceptCode": "C1008",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "skillRelations": [
+    {
+      "fromSkillCode": "S1002",
+      "toSkillCode": "S1006",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1006",
+      "toSkillCode": "S1017",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1021",
+      "toSkillCode": "S1023",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1010",
+      "toSkillCode": "S1093",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S1034",
+      "toSkillCode": "S1012",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1027",
+      "toSkillCode": "S1095",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S1081",
+      "toSkillCode": "S1083",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1082",
+      "toSkillCode": "S1084",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1048",
+      "toSkillCode": "S1098",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S1069",
+      "toSkillCode": "S1075",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1075",
+      "toSkillCode": "S1100",
+      "relationType": "RELATED"
+    },
+    {
+      "fromSkillCode": "S1095",
+      "toSkillCode": "S1103",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1100",
+      "toSkillCode": "S1104",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S1041",
+      "toSkillCode": "S1067",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "taggingExamples": [
+    {
+      "id": "EX1",
+      "prompt": "A sound wave has frequency 500 Hz. Find its time period.",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.03",
+      "skillCodes": [
+        "S1010",
+        "S1093"
+      ],
+      "misconceptionCodes": [
+        "M1012"
+      ],
+      "formulaCodes": [
+        "F1002"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "notes": "Direct T = 1/ν. Do not stop at C1006 without the calculation skill."
+    },
+    {
+      "id": "EX2",
+      "prompt": "Two sound waves have the same speed. Which one has greater wavelength?",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.01",
+      "skillCodes": [
+        "S1012",
+        "S1063"
+      ],
+      "misconceptionCodes": [
+        "M1011",
+        "M1037"
+      ],
+      "formulaCodes": [
+        "F1005"
+      ],
+      "representationIds": [
+        "R01"
+      ],
+      "notes": "Lower frequency → greater λ at fixed v."
+    },
+    {
+      "id": "EX3",
+      "prompt": "Why can't astronauts hear each other directly in space?",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.09",
+      "skillCodes": [
+        "S1006",
+        "S1017"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "representationIds": [
+        "R1005"
+      ],
+      "notes": "Vacuum / no material medium. Chapter application of the bell-jar principle."
+    },
+    {
+      "id": "EX4",
+      "prompt": "A sound wave has wavelength 0.5 m and frequency 680 Hz. Find its speed.",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillCodes": [
+        "S1027",
+        "S1095"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F1004"
+      ],
+      "representationIds": [
+        "R08"
+      ]
+    },
+    {
+      "id": "EX5",
+      "prompt": "Two waves are shown. Which has greater amplitude?",
+      "conceptCode": "C1005",
+      "subconceptId": "SC1005.06",
+      "skillCodes": [
+        "S1084",
+        "S1082"
+      ],
+      "misconceptionCodes": [
+        "M1008"
+      ],
+      "representationIds": [
+        "R1012"
+      ],
+      "notes": "Graph comparison — not the same skill as calculating v = λν."
+    },
+    {
+      "id": "EX6",
+      "prompt": "Why does sound not travel through vacuum?",
+      "conceptCode": "C1002",
+      "subconceptId": "SC1002.02",
+      "skillCodes": [
+        "S1006",
+        "S1019"
+      ],
+      "misconceptionCodes": [
+        "M1001"
+      ],
+      "representationIds": [
+        "R1005"
+      ]
+    },
+    {
+      "id": "EX7",
+      "prompt": "A person hears an echo after 0.6 s. If speed of sound is 340 m/s, find the distance from the wall.",
+      "conceptCode": "C1007",
+      "subconceptId": "SC1007.03",
+      "skillCodes": [
+        "S1048",
+        "S1069",
+        "S1098"
+      ],
+      "misconceptionCodes": [
+        "M1023"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1016"
+      ],
+      "notes": "Round trip → divide by 2. Sub-concept Echo, not generic C1006."
+    },
+    {
+      "id": "EX8",
+      "prompt": "Why is thunder heard after lightning is seen?",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.05",
+      "skillCodes": [
+        "S1037",
+        "S1065"
+      ],
+      "misconceptionCodes": [],
+      "representationIds": [
+        "R12"
+      ],
+      "notes": "Matches the chapter’s lightning/thunder speed comparison."
+    },
+    {
+      "id": "EX9",
+      "prompt": "A wave has a frequency of 40 kHz. Is it audible to humans?",
+      "conceptCode": "C1006",
+      "subconceptId": "SC1006.11",
+      "skillCodes": [
+        "S1041",
+        "S1060",
+        "S1061"
+      ],
+      "misconceptionCodes": [
+        "M1027",
+        "M1029"
+      ],
+      "representationIds": [
+        "R01"
+      ],
+      "notes": "40 kHz > 20 kHz → ultrasonic, not “very loud”."
+    },
+    {
+      "id": "EX10",
+      "prompt": "Explain how bats locate prey in darkness.",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.04",
+      "skillCodes": [
+        "S1066",
+        "S1067",
+        "S1059"
+      ],
+      "misconceptionCodes": [
+        "M1036"
+      ],
+      "representationIds": [
+        "R1018"
+      ]
+    },
+    {
+      "id": "EX11",
+      "prompt": "A SONAR signal returns after 2 s. The speed of sound in water is 1500 m/s. Find the depth.",
+      "conceptCode": "C1008",
+      "subconceptId": "SC1008.06",
+      "skillCodes": [
+        "S1075",
+        "S1100",
+        "S1069"
+      ],
+      "misconceptionCodes": [
+        "M1034"
+      ],
+      "formulaCodes": [
+        "F1007"
+      ],
+      "representationIds": [
+        "R1019"
+      ],
+      "notes": "depth = vt/2. Same formula as echo, different concept (SONAR)."
+    }
+  ]
+}

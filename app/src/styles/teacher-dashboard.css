@@ -4543,9 +4543,13 @@
 
 .custom-select-filters {
   display: grid;
-  grid-template-columns: minmax(92px, 0.55fr) minmax(200px, 1.5fr) minmax(180px, 1.2fr);
+  grid-template-columns: minmax(92px, 0.55fr) minmax(200px, 1.5fr);
   gap: 12px;
   align-items: end;
+}
+
+.custom-select-filters:has(.custom-select-filter:nth-child(3)) {
+  grid-template-columns: minmax(92px, 0.55fr) minmax(200px, 1.5fr) minmax(180px, 1.2fr);
 }
 
 .custom-select-filters .stitch-select:disabled {

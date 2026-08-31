@@ -4,14 +4,35 @@
  */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import katex from 'katex'
 import {
   prepareMathText,
   splitMathSegments,
   unwrapNestedMathWrappers,
 } from './amit-math-text.ts'
+import { validateAndRepairPreparedText } from './amit-math-validation.ts'
 
 function countDelim(text: string, token: string): number {
   return text.split(token).length - 1
+}
+
+function assertPreparedMathRenders(prepared: string, label: string) {
+  const bodies = [
+    ...prepared.matchAll(/\\\(([\s\S]*?)\\\)/g),
+    ...prepared.matchAll(/\\\[([\s\S]*?)\\\]/g),
+  ]
+  assert.ok(bodies.length >= 1, `${label}: no math spans in ${prepared}`)
+  for (const match of bodies) {
+    assert.doesNotThrow(
+      () =>
+        katex.renderToString(match[1], {
+          displayMode: match[0].startsWith('\\['),
+          throwOnError: true,
+          strict: 'ignore',
+        }),
+      `${label}: KaTeX failed for ${JSON.stringify(match[1])} in ${prepared}`,
+    )
+  }
 }
 
 describe('prepareMathText — Try6 solution steps', () => {
@@ -82,6 +103,37 @@ describe('prepareMathText — bare trig must not eat English words', () => {
   it('still wraps a real trig argument like tan t', () => {
     const out = prepareMathText('The slope is tan t at that point.', 'auto')
     assert.ok(/\\tan\s+t/.test(out) || out.includes('\\tan t'), out)
+  })
+})
+
+describe('prepareMathText — feedback d(cos t)/dt and d/dt(cos t)', () => {
+  it('typesets parenthesized derivatives in a What to improve description', () => {
+    const input =
+      'Sign of derivatives of sin and cos was handled incorrectly (treated d(cos t)/dt as + sin t or d(sin t)/dt as - cos t).'
+    const out = prepareMathText(input, 'auto')
+    assert.ok(!out.includes('d(cos t)/dt'), out)
+    assert.ok(!out.includes('d(sin t)/dt'), out)
+    assert.ok(out.includes('\\frac{d('), out)
+    assert.ok(out.includes('\\cos'), out)
+    assert.ok(out.includes('\\sin'), out)
+    assert.ok(/\\\(.*\\frac/.test(out), out)
+    assert.equal(countDelim(out, '\\('), countDelim(out, '\\)'), `unbalanced: ${out}`)
+    assertPreparedMathRenders(validateAndRepairPreparedText(out), 'description')
+  })
+
+  it('typesets operator derivatives in Try this copy', () => {
+    const input =
+      'Review that d/dt(cos t) = - sin t and d/dt(sin t) = cos t. Practice a few chain-rule examples with trig functions.'
+    const out = prepareMathText(input, 'auto')
+    assert.ok(!/d\/dt\(cos t\)/.test(out), out)
+    assert.ok(out.includes('\\frac{d}{dt}'), out)
+    assert.ok(out.includes('\\cos'), out)
+    assert.ok(out.includes('\\sin'), out)
+    assert.ok(/\\\(.*\\frac\{d\}\{dt\}/.test(out), out)
+    assert.ok(out.includes('chain-rule') || out.includes('chain'), out)
+    assert.ok(!out.includes('\\frac{chain}{power}'), out)
+    assert.equal(countDelim(out, '\\('), countDelim(out, '\\)'), `unbalanced: ${out}`)
+    assertPreparedMathRenders(validateAndRepairPreparedText(out), 'remediation')
   })
 })
 

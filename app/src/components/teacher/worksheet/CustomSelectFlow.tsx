@@ -22,12 +22,13 @@ import CustomSelectMarksStep from './CustomSelectMarksStep';
 import CustomSelectQuestionCard from './CustomSelectQuestionCard';
 import {
   ALL_CONCEPTS_VALUE,
+  CUSTOM_SELECT_CONCEPT_FILTER_ENABLED,
   chapterSelectLabel,
-  conceptOptionStillValid,
   customSelectConceptDisabled,
   customSelectTypeTabsEnabled,
   nextCustomSelectOnChapterChange,
   nextCustomSelectOnClassChange,
+  nextStoredConceptCode,
 } from './custom-select-filters';
 
 const STORAGE_PREFIX = 'vedora.teacher.custom-select.';
@@ -80,7 +81,10 @@ function loadStored(classId: string): StoredCustomSelect | null {
     const parsed = JSON.parse(raw) as StoredCustomSelect;
     return {
       ...parsed,
-      conceptCode: typeof parsed.conceptCode === 'string' ? parsed.conceptCode : ALL_CONCEPTS_VALUE,
+      conceptCode:
+        CUSTOM_SELECT_CONCEPT_FILTER_ENABLED && typeof parsed.conceptCode === 'string'
+          ? parsed.conceptCode
+          : ALL_CONCEPTS_VALUE,
     };
   } catch {
     return null;
@@ -241,17 +245,16 @@ export default function CustomSelectFlow({
         subject,
         ...chapterQuery!,
       }),
-    enabled: Boolean(chapter && chapterQuery),
+    enabled: CUSTOM_SELECT_CONCEPT_FILTER_ENABLED && Boolean(chapter && chapterQuery),
     retry: false,
   });
 
   const conceptItems = kbConcepts.data?.items ?? [];
 
   useEffect(() => {
-    if (!kbConcepts.isSuccess) return;
-    if (!conceptOptionStillValid(conceptCode, kbConcepts.data?.items ?? [])) {
-      setConceptCode(ALL_CONCEPTS_VALUE);
-    }
+    if (!CUSTOM_SELECT_CONCEPT_FILTER_ENABLED || !kbConcepts.isSuccess) return;
+    const next = nextStoredConceptCode(conceptCode, kbConcepts.data?.items ?? []);
+    if (next !== conceptCode) setConceptCode(next);
   }, [conceptCode, kbConcepts.data, kbConcepts.isSuccess]);
 
   const questionsQuery = useInfiniteQuery({
@@ -261,7 +264,7 @@ export default function CustomSelectFlow({
       classLevel,
       subject,
       chapter?.canonicalChapterId ?? chapter?.id,
-      conceptCode,
+      CUSTOM_SELECT_CONCEPT_FILTER_ENABLED ? conceptCode : ALL_CONCEPTS_VALUE,
       sectionType,
     ],
     queryFn: ({ pageParam }) =>
@@ -271,7 +274,7 @@ export default function CustomSelectFlow({
         questionType: sectionType as CustomSelectQuestionType,
         offset: pageParam,
         limit: PAGE_SIZE,
-        ...(conceptCode ? { concept: conceptCode } : {}),
+        ...(CUSTOM_SELECT_CONCEPT_FILTER_ENABLED && conceptCode ? { concept: conceptCode } : {}),
         ...chapterQuery!,
       }),
     initialPageParam: 0,
@@ -428,7 +431,7 @@ export default function CustomSelectFlow({
             <div className="teacher-eyebrow">Custom selection</div>
             <h2>Pick questions from the bank</h2>
             <p className="teacher-muted">
-              Choose a class and chapter, then add questions. Concept is optional and only narrows the list.
+              Choose a class and chapter, then add questions.
             </p>
           </div>
 
@@ -464,22 +467,27 @@ export default function CustomSelectFlow({
               ))}
             </FilterSelect>
 
-            <FilterSelect
-              disabled={conceptDisabled}
-              label="Concept"
-              onChange={setConceptCode}
-              value={conceptCode}
-            >
-              <option value={ALL_CONCEPTS_VALUE}>All concepts</option>
-              {conceptCode && !conceptItems.some((item) => item.code === conceptCode) ? (
-                <option value={conceptCode}>{kbConcepts.isLoading ? 'Loading…' : 'Selected concept'}</option>
-              ) : null}
-              {conceptItems.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.name}
-                </option>
-              ))}
-            </FilterSelect>
+            {CUSTOM_SELECT_CONCEPT_FILTER_ENABLED ? (
+              <FilterSelect
+                disabled={conceptDisabled}
+                label="Concept"
+                onChange={setConceptCode}
+                value={conceptCode}
+              >
+                <option value={ALL_CONCEPTS_VALUE}>All concepts</option>
+                {conceptCode &&
+                !conceptItems.some(
+                  (item) => item.code === conceptCode || item.codes?.includes(conceptCode),
+                ) ? (
+                  <option value={conceptCode}>{kbConcepts.isLoading ? 'Loading…' : 'Selected concept'}</option>
+                ) : null}
+                {conceptItems.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name}
+                  </option>
+                ))}
+              </FilterSelect>
+            ) : null}
           </div>
 
           {kbChapters.isError ? (
@@ -532,7 +540,7 @@ export default function CustomSelectFlow({
               </div>
             ) : !questions.length ? (
               <div className="topics-empty">
-                {conceptCode
+                {CUSTOM_SELECT_CONCEPT_FILTER_ENABLED && conceptCode
                   ? 'No questions in this section for the selected concept.'
                   : 'No questions in this section for the selected chapter.'}
               </div>

@@ -1,0 +1,3572 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "subject": "physics",
+  "chapterCode": "P9-CH04-MOTION",
+  "pedagogicalId": "P09-C04",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "Describing Motion Around Us",
+  "titleShort": "Motion",
+  "board": "NCERT",
+  "bookLabel": "Science",
+  "sortOrder": 4,
+  "cognitiveLoad": 2,
+  "estimatedMin": 90,
+  "bigIdeaEn": "Linear motion is described with a chosen reference point using words, numbers, equations and graphs: position, distance and displacement, average speed and velocity, average acceleration, kinematic equations for constant acceleration, and uniform circular motion as accelerated motion because velocity direction changes.",
+  "deferredTopics": [
+    "instantaneous velocity",
+    "instantaneous acceleration",
+    "3D motion",
+    "centripetal acceleration",
+    "Newtonian force explanations"
+  ],
+  "concepts": [
+    {
+      "conceptId": "PC0401",
+      "conceptCode": "C0401",
+      "conceptName": "Motion and Position",
+      "description": "Describing the location and state of an object relative to a specified reference point. Position uses distance and direction from a fixed reference; rest and motion depend on whether that position changes with time.",
+      "importanceWeight": 0.08,
+      "aliases": [
+        "reference point",
+        "rest and motion",
+        "sign convention",
+        "coordinate convention"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0401.01",
+          "subconceptCode": "SC0401.01",
+          "name": "Reference point",
+          "description": "Fixed point relative to which position is described.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0401.02",
+          "subconceptCode": "SC0401.02",
+          "name": "Position",
+          "description": "Location specified by distance and direction from a reference point.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0401.03",
+          "subconceptCode": "SC0401.03",
+          "name": "Motion",
+          "description": "Change of position with time relative to a chosen reference.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0401.04",
+          "subconceptCode": "SC0401.04",
+          "name": "Rest",
+          "description": "Position unchanged relative to the chosen reference point.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0401.05",
+          "subconceptCode": "SC0401.05",
+          "name": "Positive/negative direction",
+          "description": "Direction represented using a chosen sign convention along a line.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0401.06",
+          "subconceptCode": "SC0401.06",
+          "name": "Reference-frame dependence",
+          "description": "Whether an object is at rest or in motion depends on the chosen reference.",
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0402",
+      "conceptCode": "C0402",
+      "conceptName": "Distance and Displacement",
+      "description": "Distance is total path length. Displacement is net change in position, with magnitude and direction. Magnitude of displacement is less than or equal to total distance travelled; equality holds for straight-line motion without turning back.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "path length",
+        "net displacement",
+        "zero displacement",
+        "reversal of direction"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0402.01",
+          "subconceptCode": "SC0402.01",
+          "name": "Distance travelled",
+          "description": "Total length of the path actually followed.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0402.02",
+          "subconceptCode": "SC0402.02",
+          "name": "Displacement",
+          "description": "Net change in position from initial to final location, including direction.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0402.03",
+          "subconceptCode": "SC0402.03",
+          "name": "Magnitude of displacement",
+          "description": "Size of the shortest change in position, without direction.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0402.04",
+          "subconceptCode": "SC0402.04",
+          "name": "Direction of displacement",
+          "description": "The sense of the net change in position relative to the sign convention.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0402.05",
+          "subconceptCode": "SC0402.05",
+          "name": "Distance vs displacement",
+          "description": "Distance is scalar path length; displacement is net change in position. |displacement| ≤ distance.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0402.06",
+          "subconceptCode": "SC0402.06",
+          "name": "Zero displacement",
+          "description": "Displacement is zero when initial and final positions coincide, even if distance is not zero.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0402.07",
+          "subconceptCode": "SC0402.07",
+          "name": "Motion with reversal of direction",
+          "description": "Going forward then back makes distance larger than |displacement|.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0402.08",
+          "subconceptCode": "SC0402.08",
+          "name": "One-direction motion",
+          "description": "Straight-line motion without turning back: distance equals magnitude of displacement.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0403",
+      "conceptCode": "C0403",
+      "conceptName": "Average Speed and Average Velocity",
+      "description": "Average speed is total distance divided by time interval. Average velocity is displacement divided by time interval. For straight-line motion in one direction, average speed equals the magnitude of average velocity.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "average speed",
+        "average velocity",
+        "uniform motion",
+        "non-uniform motion"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0403.01",
+          "subconceptCode": "SC0403.01",
+          "name": "Average speed",
+          "description": "Total distance travelled divided by the time interval.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0403.02",
+          "subconceptCode": "SC0403.02",
+          "name": "Average velocity",
+          "description": "Displacement divided by the time interval, including direction.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0403.03",
+          "subconceptCode": "SC0403.03",
+          "name": "Magnitude vs direction",
+          "description": "Speed is a magnitude; velocity also has direction.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0403.04",
+          "subconceptCode": "SC0403.04",
+          "name": "Rate of change",
+          "description": "Average speed and velocity measure how position-related quantities change with time.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0403.05",
+          "subconceptCode": "SC0403.05",
+          "name": "Uniform motion",
+          "description": "Motion covering equal distances in equal time intervals along a straight line (constant velocity in this chapter).",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0403.06",
+          "subconceptCode": "SC0403.06",
+          "name": "Non-uniform motion",
+          "description": "Motion in which speed or velocity changes with time.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0403.07",
+          "subconceptCode": "SC0403.07",
+          "name": "Speed–velocity relationship",
+          "description": "Average speed uses distance; average velocity uses displacement. They are not interchangeable.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0403.08",
+          "subconceptCode": "SC0403.08",
+          "name": "Conditions for equal magnitudes",
+          "description": "Average speed equals |average velocity| for straight-line motion in one direction.",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0404",
+      "conceptCode": "C0404",
+      "conceptName": "Average Acceleration",
+      "description": "Average acceleration is change in velocity over time. An object can move very fast with zero acceleration if velocity is constant. Acceleration can change speed, direction, or both.",
+      "importanceWeight": 0.12,
+      "aliases": [
+        "change in velocity",
+        "speeding up",
+        "slowing down",
+        "g",
+        "zero acceleration"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0404.01",
+          "subconceptCode": "SC0404.01",
+          "name": "Change in velocity",
+          "description": "Δv = v − u, including sign.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0404.02",
+          "subconceptCode": "SC0404.02",
+          "name": "Average acceleration",
+          "description": "a_av = (v − u) / t.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0404.03",
+          "subconceptCode": "SC0404.03",
+          "name": "Magnitude of acceleration",
+          "description": "Size of the rate of change of velocity.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0404.04",
+          "subconceptCode": "SC0404.04",
+          "name": "Direction of acceleration",
+          "description": "Sign of acceleration is relative to the chosen convention, not automatically 'speeding up'.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0404.05",
+          "subconceptCode": "SC0404.05",
+          "name": "Speeding up",
+          "description": "Speed increases when acceleration and velocity have the same sense.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0404.06",
+          "subconceptCode": "SC0404.06",
+          "name": "Slowing down",
+          "description": "Speed decreases when acceleration and velocity have opposite sense.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0404.07",
+          "subconceptCode": "SC0404.07",
+          "name": "Constant acceleration",
+          "description": "Velocity changes by equal amounts in equal times.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0404.08",
+          "subconceptCode": "SC0404.08",
+          "name": "Acceleration due to gravity",
+          "description": "Near Earth, free-fall acceleration is taken as g ≈ 9.8 m/s² downward in this chapter.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0404.09",
+          "subconceptCode": "SC0404.09",
+          "name": "Zero acceleration",
+          "description": "Velocity is constant (possibly non-zero); the object need not be at rest.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0405",
+      "conceptCode": "C0405",
+      "conceptName": "Position-Time Graphs",
+      "description": "A position-time graph represents how position changes with time; it is not a route map. Slope gives velocity. Straight positive slope: constant velocity. Horizontal: rest. Curved: changing velocity.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "s-t graph",
+        "x-t graph",
+        "slope of position-time graph"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0405.01",
+          "subconceptCode": "SC0405.01",
+          "name": "Axes and scales",
+          "description": "Time on the x-axis, position on the y-axis, with a consistent scale.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0405.02",
+          "subconceptCode": "SC0405.02",
+          "name": "Plotting position-time data",
+          "description": "Plotting measured or given (t, position) pairs. The graph is not the path of the object.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0405.03",
+          "subconceptCode": "SC0405.03",
+          "name": "Straight-line position-time graph",
+          "description": "Constant velocity; slope is that velocity.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0405.04",
+          "subconceptCode": "SC0405.04",
+          "name": "Curved position-time graph",
+          "description": "Velocity is changing (accelerated motion).",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0405.05",
+          "subconceptCode": "SC0405.05",
+          "name": "Horizontal position-time graph",
+          "description": "Object at rest; slope is zero.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0405.06",
+          "subconceptCode": "SC0405.06",
+          "name": "Position at an instant",
+          "description": "Read position from the graph at a given time.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0405.07",
+          "subconceptCode": "SC0405.07",
+          "name": "Slope of position-time graph",
+          "description": "Slope is the rate of change of position with time, i.e. velocity.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0405.08",
+          "subconceptCode": "SC0405.08",
+          "name": "Average velocity from graph",
+          "description": "Rise/run between two times on a position-time graph.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0405.09",
+          "subconceptCode": "SC0405.09",
+          "name": "Comparing velocities from graphs",
+          "description": "Steeper position-time graph means greater |velocity| for the same axes.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0406",
+      "conceptCode": "C0406",
+      "conceptName": "Velocity-Time Graphs",
+      "description": "A velocity-time graph shows how velocity changes with time. Slope equals acceleration. Area under the graph equals displacement for the situations in this chapter.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "v-t graph",
+        "area under velocity-time graph",
+        "slope of velocity-time graph"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0406.01",
+          "subconceptCode": "SC0406.01",
+          "name": "Plotting velocity-time graph",
+          "description": "Plotting (t, v) data or constructing a graph from a description.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0406.02",
+          "subconceptCode": "SC0406.02",
+          "name": "Constant velocity graph",
+          "description": "Horizontal v-t graph; acceleration is zero.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0406.03",
+          "subconceptCode": "SC0406.03",
+          "name": "Increasing velocity graph",
+          "description": "Positive slope; speeding up if v is positive.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0406.04",
+          "subconceptCode": "SC0406.04",
+          "name": "Decreasing velocity graph",
+          "description": "Negative slope on the chosen convention; often slowing down if v is positive.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0406.05",
+          "subconceptCode": "SC0406.05",
+          "name": "Slope",
+          "description": "Slope of a v-t graph is the rate of change of velocity.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0406.06",
+          "subconceptCode": "SC0406.06",
+          "name": "Acceleration from slope",
+          "description": "a = slope of the velocity-time graph.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0406.07",
+          "subconceptCode": "SC0406.07",
+          "name": "Area under graph",
+          "description": "Geometric area of rectangles, triangles, or combined regions under a v-t graph.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0406.08",
+          "subconceptCode": "SC0406.08",
+          "name": "Displacement from area",
+          "description": "Area between the v-t graph and the time axis is displacement for the cases considered.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0406.09",
+          "subconceptCode": "SC0406.09",
+          "name": "Piecewise velocity-time graph",
+          "description": "Motion in stages with different constant accelerations or velocities.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0407",
+      "conceptCode": "C0407",
+      "conceptName": "Kinematic Equations",
+      "description": "Three primary equations for straight-line motion with constant acceleration: v = u + at, s = ut + ½at², v² = u² + 2as, plus derived forms. Valid only when acceleration is constant along a straight line.",
+      "importanceWeight": 0.16,
+      "aliases": [
+        "equations of motion",
+        "first equation",
+        "second equation",
+        "third equation",
+        "stopping distance"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0407.01",
+          "subconceptCode": "SC0407.01",
+          "name": "First kinematic equation",
+          "description": "v = u + at.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0407.02",
+          "subconceptCode": "SC0407.02",
+          "name": "Second kinematic equation",
+          "description": "s = ut + ½at².",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0407.03",
+          "subconceptCode": "SC0407.03",
+          "name": "Third kinematic equation",
+          "description": "v² = u² + 2as.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0407.04",
+          "subconceptCode": "SC0407.04",
+          "name": "Derived equations",
+          "description": "s = vt − ½at² and s = ½(u + v)t for constant acceleration.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0407.05",
+          "subconceptCode": "SC0407.05",
+          "name": "Identifying known/unknown variables",
+          "description": "List u, v, a, s, t and mark what is given and required.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0407.06",
+          "subconceptCode": "SC0407.06",
+          "name": "Selecting appropriate equation",
+          "description": "Choose the equation that contains the knowns and the unknown.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0407.07",
+          "subconceptCode": "SC0407.07",
+          "name": "Applying sign convention",
+          "description": "Keep one sign convention for u, v, a, and s throughout the problem.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0407.08",
+          "subconceptCode": "SC0407.08",
+          "name": "Predicting future position/velocity",
+          "description": "Use the equations to find later position or velocity.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0407.09",
+          "subconceptCode": "SC0407.09",
+          "name": "Deriving equations",
+          "description": "Obtain a kinematic equation from definitions or from a v-t graph.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0408",
+      "conceptCode": "C0408",
+      "conceptName": "Motion in a Plane / Uniform Circular Motion",
+      "description": "Motion need not be along a straight line. Uniform circular motion has constant speed but continuously changing velocity direction, so it is accelerated. One revolution: distance 2πR, displacement zero.",
+      "importanceWeight": 0.1,
+      "aliases": [
+        "UCM",
+        "circular motion",
+        "period",
+        "tangential velocity",
+        "two-dimensional motion"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0408.01",
+          "subconceptCode": "SC0408.01",
+          "name": "Two-dimensional motion",
+          "description": "Motion whose path does not lie along a single straight line.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0408.02",
+          "subconceptCode": "SC0408.02",
+          "name": "Circular motion",
+          "description": "Motion along a circular path.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0408.03",
+          "subconceptCode": "SC0408.03",
+          "name": "Circular path",
+          "description": "The geometric circle of radius R that the object follows.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0408.04",
+          "subconceptCode": "SC0408.04",
+          "name": "Circumference",
+          "description": "Distance around the circle, 2πR, equal to distance for one revolution.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0408.05",
+          "subconceptCode": "SC0408.05",
+          "name": "Revolution",
+          "description": "One complete trip around the circular path; displacement returns to zero.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0408.06",
+          "subconceptCode": "SC0408.06",
+          "name": "Period",
+          "description": "Time T for one revolution.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0408.07",
+          "subconceptCode": "SC0408.07",
+          "name": "Uniform circular motion",
+          "description": "Circular motion with constant speed.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0408.08",
+          "subconceptCode": "SC0408.08",
+          "name": "Tangential velocity",
+          "description": "Instantaneous velocity is along the tangent to the path.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0408.09",
+          "subconceptCode": "SC0408.09",
+          "name": "Continuous change of velocity direction",
+          "description": "Even at constant speed, direction of velocity keeps changing.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0408.10",
+          "subconceptCode": "SC0408.10",
+          "name": "Acceleration due to direction change",
+          "description": "Changing velocity direction means non-zero acceleration in uniform circular motion.",
+          "sortOrder": 10
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "PS0401",
+      "skillCode": "S0401",
+      "skillName": "Identify an appropriate reference point",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.01",
+      "skillType": "identify",
+      "observableAction": "Choose a fixed point relative to which position can be described.",
+      "skillTriggers": [
+        "reference point",
+        "with respect to",
+        "relative to which point",
+        "choose a reference",
+        "from a fixed point"
+      ],
+      "misconceptionCodes": [
+        "M0401"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R02"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0402",
+      "skillCode": "S0402",
+      "skillName": "Describe position relative to a reference point",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.02",
+      "skillType": "explain",
+      "observableAction": "State location using distance and direction from the chosen reference.",
+      "skillTriggers": [
+        "describe the position",
+        "where is the object",
+        "distance and direction from",
+        "location relative to"
+      ],
+      "misconceptionCodes": [
+        "M0402"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R03",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0403",
+      "skillCode": "S0403",
+      "skillName": "Assign positive and negative directions",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.05",
+      "skillType": "apply",
+      "observableAction": "Choose and state which way is positive along a line.",
+      "skillTriggers": [
+        "positive direction",
+        "negative direction",
+        "sign convention",
+        "take east as positive",
+        "right as positive"
+      ],
+      "misconceptionCodes": [
+        "M0426"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R03",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0404",
+      "skillCode": "S0404",
+      "skillName": "Determine whether an object is at rest or in motion",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.03",
+      "skillType": "identify",
+      "observableAction": "Decide rest vs motion by whether position changes relative to the chosen reference.",
+      "skillTriggers": [
+        "at rest or in motion",
+        "is the object moving",
+        "stationary",
+        "in motion with respect to"
+      ],
+      "misconceptionCodes": [
+        "M0401"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R02"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0405",
+      "skillCode": "S0405",
+      "skillName": "Represent positions on a number line",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.02",
+      "skillType": "construct",
+      "observableAction": "Mark positions as signed numbers on a one-dimensional line.",
+      "skillTriggers": [
+        "number line",
+        "mark the position",
+        "plot positions on a line",
+        "positions +20 m and −10 m"
+      ],
+      "misconceptionCodes": [
+        "M0402"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R03"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0406",
+      "skillCode": "S0406",
+      "skillName": "Interpret position from a physical situation",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.02",
+      "skillType": "interpret",
+      "observableAction": "Translate a described scene into a position relative to a stated origin.",
+      "skillTriggers": [
+        "from the starting point",
+        "from the school",
+        "from the origin",
+        "how far and in which direction"
+      ],
+      "misconceptionCodes": [
+        "M0402"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0407",
+      "skillCode": "S0407",
+      "skillName": "Distinguish instant of time from time interval",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.03",
+      "skillType": "identify",
+      "observableAction": "Tell apart a clock reading (instant) from a duration Δt.",
+      "skillTriggers": [
+        "at t =",
+        "in 5 seconds",
+        "time interval",
+        "instant of time",
+        "after 3 s vs at 3 s"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R05"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0408",
+      "skillCode": "S0408",
+      "skillName": "Apply a fixed sign convention throughout a problem",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.05",
+      "skillType": "apply",
+      "observableAction": "Keep the same positive direction for all quantities in one problem.",
+      "skillTriggers": [
+        "same sign convention",
+        "take upward positive",
+        "do not change the positive direction",
+        "consistent signs"
+      ],
+      "misconceptionCodes": [
+        "M0412",
+        "M0413"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R09",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0409",
+      "skillCode": "S0409",
+      "skillName": "Recognize that rest and motion depend on the chosen reference",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.06",
+      "skillType": "recognize",
+      "observableAction": "State that the same object can be at rest in one frame and in motion in another.",
+      "skillTriggers": [
+        "depends on the observer",
+        "with respect to the train",
+        "relative to the ground",
+        "reference frame",
+        "passenger at rest"
+      ],
+      "misconceptionCodes": [
+        "M0401"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0410",
+      "skillCode": "S0410",
+      "skillName": "State origin and axis before describing position",
+      "conceptCode": "C0401",
+      "subconceptId": "SC0401.01",
+      "skillType": "apply",
+      "observableAction": "Explicitly name the origin and the positive axis before assigning a position.",
+      "skillTriggers": [
+        "take the origin at",
+        "choose the starting point as origin",
+        "state the axis",
+        "before describing position"
+      ],
+      "misconceptionCodes": [
+        "M0402"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R03",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0411",
+      "skillCode": "S0411",
+      "skillName": "Calculate total distance travelled",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.01",
+      "skillType": "calculate",
+      "observableAction": "Add path lengths actually followed, ignoring direction.",
+      "skillTriggers": [
+        "total distance",
+        "distance travelled",
+        "path length",
+        "how far did it travel"
+      ],
+      "misconceptionCodes": [
+        "M0403",
+        "M0406"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R04"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0412",
+      "skillCode": "S0412",
+      "skillName": "Calculate displacement",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.02",
+      "skillType": "calculate",
+      "observableAction": "Find net change in position from initial to final location.",
+      "skillTriggers": [
+        "find displacement",
+        "net displacement",
+        "change in position",
+        "from start to finish"
+      ],
+      "misconceptionCodes": [
+        "M0403",
+        "M0405"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R03",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0413",
+      "skillCode": "S0413",
+      "skillName": "Determine direction of displacement",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.04",
+      "skillType": "identify",
+      "observableAction": "State the sense of net position change using the chosen convention.",
+      "skillTriggers": [
+        "direction of displacement",
+        "towards the east",
+        "positive direction",
+        "which way is the net change"
+      ],
+      "misconceptionCodes": [
+        "M0406"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0414",
+      "skillCode": "S0414",
+      "skillName": "Determine magnitude of displacement",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.03",
+      "skillType": "calculate",
+      "observableAction": "Report |Δx| without direction.",
+      "skillTriggers": [
+        "magnitude of displacement",
+        "how large is the displacement",
+        "absolute value of displacement"
+      ],
+      "misconceptionCodes": [
+        "M0404"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R03"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0415",
+      "skillCode": "S0415",
+      "skillName": "Compare distance and displacement",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.05",
+      "skillType": "compare",
+      "observableAction": "Contrast path length with net change in position, including the inequality |s| ≤ distance.",
+      "skillTriggers": [
+        "compare distance and displacement",
+        "are distance and displacement equal",
+        "difference between distance and displacement"
+      ],
+      "misconceptionCodes": [
+        "M0403",
+        "M0404"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R02"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0416",
+      "skillCode": "S0416",
+      "skillName": "Identify zero-displacement situations",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.06",
+      "skillType": "identify",
+      "observableAction": "Recognize that returning to the start gives zero displacement.",
+      "skillTriggers": [
+        "zero displacement",
+        "back to the starting point",
+        "returns to the origin",
+        "net displacement is zero"
+      ],
+      "misconceptionCodes": [
+        "M0405",
+        "M0409"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0417",
+      "skillCode": "S0417",
+      "skillName": "Handle motion involving reversal of direction",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.07",
+      "skillType": "apply",
+      "observableAction": "Add path lengths for distance and subtract opposite legs for displacement.",
+      "skillTriggers": [
+        "then turns back",
+        "walks east then west",
+        "goes forward and returns",
+        "reverses direction",
+        "50 m east and 20 m west"
+      ],
+      "misconceptionCodes": [
+        "M0403"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R02",
+        "R04"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0418",
+      "skillCode": "S0418",
+      "skillName": "Determine when distance equals displacement magnitude",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.08",
+      "skillType": "identify",
+      "observableAction": "State the straight-line no-reversal condition for equality.",
+      "skillTriggers": [
+        "when are they equal",
+        "straight line without turning",
+        "one direction only",
+        "distance equals magnitude of displacement"
+      ],
+      "misconceptionCodes": [
+        "M0403",
+        "M0404"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0419",
+      "skillCode": "S0419",
+      "skillName": "Extract distance and displacement from a diagram",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.05",
+      "skillType": "interpret",
+      "observableAction": "Read path length and net change from a drawn path or number line.",
+      "skillTriggers": [
+        "from the figure",
+        "from the diagram",
+        "the path shown",
+        "using the sketch"
+      ],
+      "misconceptionCodes": [
+        "M0403"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R04",
+        "R03"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0420",
+      "skillCode": "S0420",
+      "skillName": "Reason about distance vs displacement in real-world contexts",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.05",
+      "skillType": "explain",
+      "observableAction": "Apply the distinction to journeys, races, or closed paths.",
+      "skillTriggers": [
+        "in real life",
+        "a runner on a track",
+        "commute to school and back",
+        "odometer vs shortest path"
+      ],
+      "misconceptionCodes": [
+        "M0403",
+        "M0405"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R12",
+        "R02"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0421",
+      "skillCode": "S0421",
+      "skillName": "Calculate average speed",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.01",
+      "skillType": "calculate",
+      "observableAction": "Compute total distance / time interval.",
+      "skillTriggers": [
+        "average speed",
+        "find the speed",
+        "distance divided by time",
+        "km/h"
+      ],
+      "misconceptionCodes": [
+        "M0407"
+      ],
+      "formulaCodes": [
+        "F0401"
+      ],
+      "representationIds": [
+        "R01",
+        "R02",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0422",
+      "skillCode": "S0422",
+      "skillName": "Calculate average velocity",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.02",
+      "skillType": "calculate",
+      "observableAction": "Compute displacement / time interval, including direction.",
+      "skillTriggers": [
+        "average velocity",
+        "find the velocity",
+        "displacement divided by time",
+        "v_av = s/t"
+      ],
+      "misconceptionCodes": [
+        "M0407",
+        "M0408"
+      ],
+      "formulaCodes": [
+        "F0402"
+      ],
+      "representationIds": [
+        "R02",
+        "R08",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0423",
+      "skillCode": "S0423",
+      "skillName": "Determine direction of velocity",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.03",
+      "skillType": "identify",
+      "observableAction": "Assign the sense of average or described velocity from the displacement direction.",
+      "skillTriggers": [
+        "direction of velocity",
+        "velocity is towards",
+        "positive velocity",
+        "negative velocity"
+      ],
+      "misconceptionCodes": [
+        "M0426"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0424",
+      "skillCode": "S0424",
+      "skillName": "Distinguish speed from velocity",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.07",
+      "skillType": "compare",
+      "observableAction": "State that speed is a magnitude while velocity includes direction.",
+      "skillTriggers": [
+        "speed vs velocity",
+        "difference between speed and velocity",
+        "is speed the same as velocity"
+      ],
+      "misconceptionCodes": [
+        "M0407",
+        "M0425"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0425",
+      "skillCode": "S0425",
+      "skillName": "Determine whether motion is uniform",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.05",
+      "skillType": "identify",
+      "observableAction": "Decide if equal distances are covered in equal times along a straight line.",
+      "skillTriggers": [
+        "uniform motion",
+        "constant speed in a straight line",
+        "equal distances in equal intervals"
+      ],
+      "misconceptionCodes": [
+        "M0421"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R05"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0426",
+      "skillCode": "S0426",
+      "skillName": "Determine whether motion is non-uniform",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.06",
+      "skillType": "identify",
+      "observableAction": "Recognize changing speed or velocity.",
+      "skillTriggers": [
+        "non-uniform motion",
+        "speed is changing",
+        "not covering equal distances"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0427",
+      "skillCode": "S0427",
+      "skillName": "Convert speed units",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.01",
+      "skillType": "convert",
+      "observableAction": "Convert between km/h and m/s (and similar SI conversions).",
+      "skillTriggers": [
+        "convert",
+        "km/h to m/s",
+        "m/s into km/h",
+        "54 km/h",
+        "multiply by 5/18"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0428",
+      "skillCode": "S0428",
+      "skillName": "Compare average speed and average velocity",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.07",
+      "skillType": "compare",
+      "observableAction": "Explain why the two averages can differ when the path is not one-way straight.",
+      "skillTriggers": [
+        "compare average speed and average velocity",
+        "which is greater",
+        "why average velocity is smaller"
+      ],
+      "misconceptionCodes": [
+        "M0408"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R02"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0429",
+      "skillCode": "S0429",
+      "skillName": "Identify conditions under which their magnitudes are equal",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.08",
+      "skillType": "identify",
+      "observableAction": "State that magnitudes match for straight-line motion in one direction.",
+      "skillTriggers": [
+        "when is average speed equal to magnitude of average velocity",
+        "one direction",
+        "no turning back"
+      ],
+      "misconceptionCodes": [
+        "M0408"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0430",
+      "skillCode": "S0430",
+      "skillName": "Solve multi-segment travel problems",
+      "conceptCode": "C0403",
+      "subconceptId": "SC0403.02",
+      "skillType": "apply",
+      "observableAction": "Combine legs of a journey to get total distance, net displacement, and averages.",
+      "skillTriggers": [
+        "then travels",
+        "two parts of the journey",
+        "goes 200 km north and 200 km south",
+        "different speeds in different parts"
+      ],
+      "misconceptionCodes": [
+        "M0408"
+      ],
+      "formulaCodes": [
+        "F0401",
+        "F0402"
+      ],
+      "representationIds": [
+        "R02",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0431",
+      "skillCode": "S0431",
+      "skillName": "Calculate change in velocity",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.01",
+      "skillType": "calculate",
+      "observableAction": "Compute v − u with signs.",
+      "skillTriggers": [
+        "change in velocity",
+        "v − u",
+        "final minus initial velocity"
+      ],
+      "misconceptionCodes": [
+        "M0411"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0432",
+      "skillCode": "S0432",
+      "skillName": "Calculate average acceleration",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.02",
+      "skillType": "calculate",
+      "observableAction": "Compute (v − u)/t.",
+      "skillTriggers": [
+        "average acceleration",
+        "find the acceleration",
+        "a = (v-u)/t",
+        "rate of change of velocity"
+      ],
+      "misconceptionCodes": [
+        "M0410",
+        "M0414"
+      ],
+      "formulaCodes": [
+        "F0403"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0433",
+      "skillCode": "S0433",
+      "skillName": "Determine direction of acceleration",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.04",
+      "skillType": "identify",
+      "observableAction": "Assign acceleration direction from Δv relative to the sign convention.",
+      "skillTriggers": [
+        "direction of acceleration",
+        "acceleration is opposite to",
+        "sign of acceleration"
+      ],
+      "misconceptionCodes": [
+        "M0412",
+        "M0413"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0434",
+      "skillCode": "S0434",
+      "skillName": "Identify speeding-up motion",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.05",
+      "skillType": "identify",
+      "observableAction": "Recognize increasing speed when a and v have the same sense.",
+      "skillTriggers": [
+        "speeding up",
+        "increasing speed",
+        "velocity increasing"
+      ],
+      "misconceptionCodes": [
+        "M0411",
+        "M0413"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0435",
+      "skillCode": "S0435",
+      "skillName": "Identify slowing-down motion",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.06",
+      "skillType": "identify",
+      "observableAction": "Recognize decreasing speed when a and v have opposite sense.",
+      "skillTriggers": [
+        "slowing down",
+        "deceleration",
+        "coming to rest",
+        "retarding"
+      ],
+      "misconceptionCodes": [
+        "M0412"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0436",
+      "skillCode": "S0436",
+      "skillName": "Interpret positive and negative acceleration",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.04",
+      "skillType": "interpret",
+      "observableAction": "Read the sign of a as direction, not automatically speeding up or slowing down.",
+      "skillTriggers": [
+        "positive acceleration",
+        "negative acceleration",
+        "what does negative a mean",
+        "a = −4 m/s²"
+      ],
+      "misconceptionCodes": [
+        "M0412",
+        "M0413"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0437",
+      "skillCode": "S0437",
+      "skillName": "Determine whether acceleration is zero",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.09",
+      "skillType": "identify",
+      "observableAction": "Conclude a = 0 when velocity is constant, even if the object is moving.",
+      "skillTriggers": [
+        "zero acceleration",
+        "constant velocity",
+        "is acceleration zero",
+        "moving with uniform velocity"
+      ],
+      "misconceptionCodes": [
+        "M0410",
+        "M0420"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0438",
+      "skillCode": "S0438",
+      "skillName": "Identify constant acceleration",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.07",
+      "skillType": "identify",
+      "observableAction": "Recognize equal velocity changes in equal times.",
+      "skillTriggers": [
+        "constant acceleration",
+        "uniform acceleration",
+        "velocity increases equally"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0439",
+      "skillCode": "S0439",
+      "skillName": "Calculate acceleration due to gravity",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.08",
+      "skillType": "apply",
+      "observableAction": "Use g ≈ 9.8 m/s² (or 10 m/s² if stated) with a downward sign convention.",
+      "skillTriggers": [
+        "acceleration due to gravity",
+        "g =",
+        "free fall",
+        "dropped from rest",
+        "9.8 m/s²"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0440",
+      "skillCode": "S0440",
+      "skillName": "Apply sign convention to acceleration problems",
+      "conceptCode": "C0404",
+      "subconceptId": "SC0404.04",
+      "skillType": "apply",
+      "observableAction": "Assign consistent signs to u, v, and a, especially when braking or falling.",
+      "skillTriggers": [
+        "take downward positive",
+        "brakes",
+        "retardation as negative",
+        "sign of g"
+      ],
+      "misconceptionCodes": [
+        "M0412"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0441",
+      "skillCode": "S0441",
+      "skillName": "Identify graph axes",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.01",
+      "skillType": "identify",
+      "observableAction": "Name time on the x-axis and position on the y-axis of a position-time graph.",
+      "skillTriggers": [
+        "what is plotted on the axes",
+        "x-axis time",
+        "y-axis position",
+        "position-time axes"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0442",
+      "skillCode": "S0442",
+      "skillName": "Choose appropriate scale",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.01",
+      "skillType": "select",
+      "observableAction": "Pick scales so the given data fit clearly on the graph.",
+      "skillTriggers": [
+        "choose a scale",
+        "suitable scale",
+        "1 cm = 5 m"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06",
+        "R05"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0443",
+      "skillCode": "S0443",
+      "skillName": "Plot data points",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.02",
+      "skillType": "construct",
+      "observableAction": "Plot (t, position) pairs from a table.",
+      "skillTriggers": [
+        "plot the points",
+        "from the table plot",
+        "mark the coordinates"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R05",
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0444",
+      "skillCode": "S0444",
+      "skillName": "Construct a position-time graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.02",
+      "skillType": "construct",
+      "observableAction": "Draw the position-time graph from data or a description.",
+      "skillTriggers": [
+        "draw the position-time graph",
+        "construct the s-t graph",
+        "plot position against time"
+      ],
+      "misconceptionCodes": [
+        "M0415"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0445",
+      "skillCode": "S0445",
+      "skillName": "Read position at a given time",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.06",
+      "skillType": "interpret",
+      "observableAction": "Read the y-value at a stated time.",
+      "skillTriggers": [
+        "position at t =",
+        "from the graph find position",
+        "where is the object at"
+      ],
+      "misconceptionCodes": [
+        "M0416"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0446",
+      "skillCode": "S0446",
+      "skillName": "Identify rest from a position-time graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.05",
+      "skillType": "identify",
+      "observableAction": "Recognize a horizontal segment as rest.",
+      "skillTriggers": [
+        "horizontal line",
+        "at rest from the graph",
+        "slope zero position-time",
+        "position does not change"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0447",
+      "skillCode": "S0447",
+      "skillName": "Identify constant velocity from a position-time graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.03",
+      "skillType": "identify",
+      "observableAction": "Recognize a straight sloped line as constant velocity.",
+      "skillTriggers": [
+        "straight line position-time",
+        "constant velocity from graph",
+        "uniform motion on s-t graph"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0448",
+      "skillCode": "S0448",
+      "skillName": "Identify changing velocity from a position-time graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.04",
+      "skillType": "identify",
+      "observableAction": "Recognize a curve as changing velocity.",
+      "skillTriggers": [
+        "curved position-time graph",
+        "velocity is changing",
+        "accelerated motion from s-t"
+      ],
+      "misconceptionCodes": [
+        "M0415"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0449",
+      "skillCode": "S0449",
+      "skillName": "Calculate average velocity from slope",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.07",
+      "skillType": "calculate",
+      "observableAction": "Compute rise/run between two times on a position-time graph.",
+      "skillTriggers": [
+        "slope of position-time graph",
+        "velocity from the graph",
+        "rise over run",
+        "average velocity from s-t"
+      ],
+      "misconceptionCodes": [
+        "M0416"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0450",
+      "skillCode": "S0450",
+      "skillName": "Calculate displacement between two times from graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.06",
+      "skillType": "calculate",
+      "observableAction": "Subtract positions read at two times.",
+      "skillTriggers": [
+        "change in position from the graph",
+        "displacement between t1 and t2",
+        "from the graph find displacement"
+      ],
+      "misconceptionCodes": [
+        "M0416"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0451",
+      "skillCode": "S0451",
+      "skillName": "Compare velocities using slopes",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.09",
+      "skillType": "compare",
+      "observableAction": "Rank objects by steepness of their position-time graphs on the same axes.",
+      "skillTriggers": [
+        "which object has greater velocity",
+        "compare velocities",
+        "steeper position-time graph",
+        "which graph represents greater velocity"
+      ],
+      "misconceptionCodes": [
+        "M0416"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0452",
+      "skillCode": "S0452",
+      "skillName": "Interpret straight vs curved position-time graphs",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.03",
+      "skillType": "interpret",
+      "observableAction": "Map shape to constant vs changing velocity.",
+      "skillTriggers": [
+        "straight vs curved",
+        "what does a curved s-t graph mean",
+        "linear position-time"
+      ],
+      "misconceptionCodes": [
+        "M0415"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0453",
+      "skillCode": "S0453",
+      "skillName": "Interpret graph as position-vs-time rather than path",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.02",
+      "skillType": "interpret",
+      "observableAction": "Reject the idea that the drawn curve is the route on the ground.",
+      "skillTriggers": [
+        "not a route map",
+        "graph is not the path",
+        "does not show the trajectory",
+        "position versus time not a map"
+      ],
+      "misconceptionCodes": [
+        "M0415"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0454",
+      "skillCode": "S0454",
+      "skillName": "Determine motion characteristics from graph",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.03",
+      "skillType": "interpret",
+      "observableAction": "Describe rest, constant velocity, or acceleration from the shape of s-t.",
+      "skillTriggers": [
+        "describe the motion from the graph",
+        "what kind of motion",
+        "interpret the position-time graph"
+      ],
+      "misconceptionCodes": [
+        "M0415",
+        "M0416"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0455",
+      "skillCode": "S0455",
+      "skillName": "Plot velocity-time data",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.01",
+      "skillType": "construct",
+      "observableAction": "Plot (t, v) pairs.",
+      "skillTriggers": [
+        "plot velocity-time",
+        "plot v against t",
+        "velocity-time data"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R05",
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0456",
+      "skillCode": "S0456",
+      "skillName": "Read velocity at a given time",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.01",
+      "skillType": "interpret",
+      "observableAction": "Read v from the graph at a stated time.",
+      "skillTriggers": [
+        "velocity at t =",
+        "from the v-t graph find velocity",
+        "read the speed from the graph"
+      ],
+      "misconceptionCodes": [
+        "M0417"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0457",
+      "skillCode": "S0457",
+      "skillName": "Identify constant velocity on a v-t graph",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.02",
+      "skillType": "identify",
+      "observableAction": "Recognize a horizontal v-t graph as constant velocity (a = 0).",
+      "skillTriggers": [
+        "horizontal velocity-time",
+        "constant velocity graph",
+        "parallel to time axis v-t"
+      ],
+      "misconceptionCodes": [
+        "M0410"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0458",
+      "skillCode": "S0458",
+      "skillName": "Identify increasing velocity on a v-t graph",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.03",
+      "skillType": "identify",
+      "observableAction": "Recognize an upward-sloping v-t graph.",
+      "skillTriggers": [
+        "increasing velocity graph",
+        "velocity increasing with time",
+        "upward sloping v-t"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0459",
+      "skillCode": "S0459",
+      "skillName": "Identify decreasing velocity on a v-t graph",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.04",
+      "skillType": "identify",
+      "observableAction": "Recognize a downward-sloping v-t graph.",
+      "skillTriggers": [
+        "decreasing velocity graph",
+        "velocity decreasing",
+        "downward sloping v-t"
+      ],
+      "misconceptionCodes": [
+        "M0412"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0460",
+      "skillCode": "S0460",
+      "skillName": "Determine acceleration from slope",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.06",
+      "skillType": "calculate",
+      "observableAction": "Compute a as slope of the v-t graph.",
+      "skillTriggers": [
+        "slope of velocity-time graph",
+        "acceleration from the graph",
+        "slope gives acceleration"
+      ],
+      "misconceptionCodes": [
+        "M0417"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0461",
+      "skillCode": "S0461",
+      "skillName": "Calculate average acceleration from graph",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.06",
+      "skillType": "calculate",
+      "observableAction": "Use Δv/Δt read from a v-t graph.",
+      "skillTriggers": [
+        "average acceleration from graph",
+        "change in velocity from v-t",
+        "a from the graph"
+      ],
+      "misconceptionCodes": [
+        "M0417"
+      ],
+      "formulaCodes": [
+        "F0403"
+      ],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0462",
+      "skillCode": "S0462",
+      "skillName": "Calculate displacement from area",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.08",
+      "skillType": "calculate",
+      "observableAction": "Find displacement as area between the v-t graph and the time axis.",
+      "skillTriggers": [
+        "area under velocity-time graph",
+        "area enclosed by graph and time axis",
+        "shaded region",
+        "find displacement from graph",
+        "calculate distance from v-t graph"
+      ],
+      "misconceptionCodes": [
+        "M0418"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0463",
+        "S0464"
+      ]
+    },
+    {
+      "skillId": "PS0463",
+      "skillCode": "S0463",
+      "skillName": "Calculate area of rectangular region",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.07",
+      "skillType": "calculate",
+      "observableAction": "Use length × width for a rectangular area under a v-t graph.",
+      "skillTriggers": [
+        "rectangular area",
+        "area of rectangle under the graph",
+        "v × t"
+      ],
+      "misconceptionCodes": [
+        "M0418"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0464",
+      "skillCode": "S0464",
+      "skillName": "Calculate area of triangular region",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.07",
+      "skillType": "calculate",
+      "observableAction": "Use ½ × base × height for a triangular area under a v-t graph.",
+      "skillTriggers": [
+        "triangular area",
+        "area of triangle under the graph",
+        "½ base height"
+      ],
+      "misconceptionCodes": [
+        "M0418"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0465",
+      "skillCode": "S0465",
+      "skillName": "Calculate area of combined regions",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.07",
+      "skillType": "calculate",
+      "observableAction": "Add or subtract rectangular and triangular pieces.",
+      "skillTriggers": [
+        "combined area",
+        "trapezium under the graph",
+        "sum of areas",
+        "two parts of the graph"
+      ],
+      "misconceptionCodes": [
+        "M0418"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0466",
+      "skillCode": "S0466",
+      "skillName": "Interpret piecewise velocity-time motion",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.09",
+      "skillType": "interpret",
+      "observableAction": "Describe each stage of a multi-segment v-t graph.",
+      "skillTriggers": [
+        "piecewise",
+        "different parts of the graph",
+        "from 0 to 2 s then",
+        "stages of motion"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0467",
+      "skillCode": "S0467",
+      "skillName": "Construct velocity-time graph from a description",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.01",
+      "skillType": "construct",
+      "observableAction": "Draw v-t from a verbal or numerical description of motion.",
+      "skillTriggers": [
+        "draw the velocity-time graph",
+        "sketch v-t",
+        "from the description plot velocity"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0468",
+      "skillCode": "S0468",
+      "skillName": "Compare acceleration from graph slopes",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.06",
+      "skillType": "compare",
+      "observableAction": "Rank accelerations by steepness of v-t segments.",
+      "skillTriggers": [
+        "which has greater acceleration",
+        "compare slopes of v-t",
+        "steeper velocity-time"
+      ],
+      "misconceptionCodes": [
+        "M0417"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0469",
+      "skillCode": "S0469",
+      "skillName": "Identify u, v, a, s, t",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.05",
+      "skillType": "identify",
+      "observableAction": "List the five kinematic variables and map each given quantity.",
+      "skillTriggers": [
+        "identify u v a s t",
+        "initial velocity",
+        "final velocity",
+        "what is given",
+        "list the quantities"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0470",
+      "skillCode": "S0470",
+      "skillName": "Determine missing kinematic variable",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.05",
+      "skillType": "select",
+      "observableAction": "Name the unknown among u, v, a, s, t.",
+      "skillTriggers": [
+        "find the unknown",
+        "which quantity is missing",
+        "solve for"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0471",
+      "skillCode": "S0471",
+      "skillName": "Select appropriate kinematic equation",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.06",
+      "skillType": "select",
+      "observableAction": "Pick the equation that matches knowns and the unknown.",
+      "skillTriggers": [
+        "which equation",
+        "select the equation",
+        "use the equation that does not involve"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0472",
+      "skillCode": "S0472",
+      "skillName": "Apply v = u + at",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.01",
+      "skillType": "apply",
+      "observableAction": "Substitute into the first kinematic equation.",
+      "skillTriggers": [
+        "v = u + at",
+        "first equation of motion",
+        "find final velocity",
+        "find time using v = u+at"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [
+        "F0404"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0473",
+      "skillCode": "S0473",
+      "skillName": "Apply s = ut + ½at²",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.02",
+      "skillType": "apply",
+      "observableAction": "Substitute into the second kinematic equation.",
+      "skillTriggers": [
+        "s = ut + 1/2 at^2",
+        "second equation of motion",
+        "starts from rest and reaches",
+        "find the distance travelled",
+        "distance in 5 seconds"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [
+        "F0405"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0474",
+      "skillCode": "S0474",
+      "skillName": "Apply v² = u² + 2as",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.03",
+      "skillType": "apply",
+      "observableAction": "Substitute into the third kinematic equation.",
+      "skillTriggers": [
+        "v² = u² + 2as",
+        "third equation of motion",
+        "find displacement without time",
+        "v squared"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [
+        "F0406"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0475",
+      "skillCode": "S0475",
+      "skillName": "Apply derived kinematic equations",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.04",
+      "skillType": "apply",
+      "observableAction": "Use s = vt − ½at² or s = ½(u+v)t when they fit the knowns.",
+      "skillTriggers": [
+        "s = vt - 1/2 at^2",
+        "s = 1/2 (u+v)t",
+        "average of u and v times t",
+        "derived equation"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [
+        "F0407",
+        "F0408"
+      ],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0476",
+      "skillCode": "S0476",
+      "skillName": "Solve stopping-distance problems",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.03",
+      "skillType": "apply",
+      "observableAction": "Use v = 0 with constant a (often negative) to find braking distance.",
+      "skillTriggers": [
+        "comes to rest",
+        "stops",
+        "brakes",
+        "stopping distance",
+        "distance before coming to a stop"
+      ],
+      "misconceptionCodes": [
+        "M0412",
+        "M0420"
+      ],
+      "formulaCodes": [
+        "F0406"
+      ],
+      "representationIds": [
+        "R08",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0477",
+      "skillCode": "S0477",
+      "skillName": "Solve multi-stage motion problems",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.06",
+      "skillType": "apply",
+      "observableAction": "Chain kinematic equations across stages with matching final/initial values.",
+      "skillTriggers": [
+        "two stages",
+        "then decelerates",
+        "after reaching",
+        "multi-stage motion"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0469"
+      ]
+    },
+    {
+      "skillId": "PS0478",
+      "skillCode": "S0478",
+      "skillName": "Apply sign convention in kinematic equations",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.07",
+      "skillType": "apply",
+      "observableAction": "Keep one sign convention for u, v, a, and s in the equations.",
+      "skillTriggers": [
+        "sign convention in equations",
+        "take a as negative",
+        "upward positive in free fall"
+      ],
+      "misconceptionCodes": [
+        "M0412"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0479",
+      "skillCode": "S0479",
+      "skillName": "Check whether constant-acceleration condition holds",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.06",
+      "skillType": "identify",
+      "observableAction": "Refuse to use the three equations unless motion is straight-line with constant a.",
+      "skillTriggers": [
+        "are the equations valid",
+        "constant acceleration",
+        "can we use equations of motion",
+        "only when acceleration is constant"
+      ],
+      "misconceptionCodes": [
+        "M0419"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0480",
+      "skillCode": "S0480",
+      "skillName": "Derive a kinematic equation",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.09",
+      "skillType": "derive",
+      "observableAction": "Obtain v = u+at, s = ut+½at², or v² = u²+2as from definitions or a v-t graph.",
+      "skillTriggers": [
+        "derive the equation",
+        "obtain the first equation",
+        "from the v-t graph derive"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0404",
+        "F0405",
+        "F0406"
+      ],
+      "representationIds": [
+        "R08",
+        "R07"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0481",
+      "skillCode": "S0481",
+      "skillName": "Interpret physical meaning of equation",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.01",
+      "skillType": "explain",
+      "observableAction": "State what each term in a kinematic equation represents.",
+      "skillTriggers": [
+        "what does each term mean",
+        "physical meaning",
+        "interpret ut",
+        "meaning of 1/2 at^2"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R08",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0482",
+      "skillCode": "S0482",
+      "skillName": "Cross-check equation result using graph",
+      "conceptCode": "C0407",
+      "subconceptId": "SC0407.06",
+      "skillType": "compare",
+      "observableAction": "Verify a kinematic result against slope or area on a related graph.",
+      "skillTriggers": [
+        "check using the graph",
+        "compare with area under v-t",
+        "verify with slope"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R07",
+        "R06",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0483",
+      "skillCode": "S0483",
+      "skillName": "Identify circular motion",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.02",
+      "skillType": "identify",
+      "observableAction": "Recognize motion along a circular path.",
+      "skillTriggers": [
+        "circular path",
+        "moves in a circle",
+        "along the circumference",
+        "circular motion"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0484",
+      "skillCode": "S0484",
+      "skillName": "Identify uniform circular motion",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.07",
+      "skillType": "identify",
+      "observableAction": "Recognize circular motion with constant speed.",
+      "skillTriggers": [
+        "uniform circular motion",
+        "constant speed on a circular path",
+        "UCM",
+        "circular path with constant speed"
+      ],
+      "misconceptionCodes": [
+        "M0421",
+        "M0422"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0485",
+      "skillCode": "S0485",
+      "skillName": "Calculate distance for one revolution",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.04",
+      "skillType": "calculate",
+      "observableAction": "Use d = 2πR for one complete revolution.",
+      "skillTriggers": [
+        "distance in one revolution",
+        "circumference",
+        "2πR",
+        "one round"
+      ],
+      "misconceptionCodes": [
+        "M0424"
+      ],
+      "formulaCodes": [
+        "F0409"
+      ],
+      "representationIds": [
+        "R10",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0486",
+      "skillCode": "S0486",
+      "skillName": "Calculate average speed for one revolution",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.06",
+      "skillType": "calculate",
+      "observableAction": "Use 2πR / T.",
+      "skillTriggers": [
+        "average speed in one revolution",
+        "2πR/T",
+        "speed around the circle"
+      ],
+      "misconceptionCodes": [
+        "M0424"
+      ],
+      "formulaCodes": [
+        "F0410"
+      ],
+      "representationIds": [
+        "R10",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0487",
+      "skillCode": "S0487",
+      "skillName": "Determine displacement after one revolution",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.05",
+      "skillType": "identify",
+      "observableAction": "State that displacement is zero after a complete revolution.",
+      "skillTriggers": [
+        "displacement after one revolution",
+        "back to the same point",
+        "net displacement around a circle"
+      ],
+      "misconceptionCodes": [
+        "M0424",
+        "M0405"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0488",
+      "skillCode": "S0488",
+      "skillName": "Determine average velocity after one revolution",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.05",
+      "skillType": "identify",
+      "observableAction": "State that average velocity over a complete revolution is zero.",
+      "skillTriggers": [
+        "average velocity after one revolution",
+        "average velocity is zero",
+        "complete round average velocity"
+      ],
+      "misconceptionCodes": [
+        "M0408",
+        "M0424"
+      ],
+      "formulaCodes": [
+        "F0402"
+      ],
+      "representationIds": [
+        "R10"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0487"
+      ]
+    },
+    {
+      "skillId": "PS0489",
+      "skillCode": "S0489",
+      "skillName": "Determine period from circular motion information",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.06",
+      "skillType": "calculate",
+      "observableAction": "Find T from time, frequency, or number of revolutions.",
+      "skillTriggers": [
+        "period",
+        "time for one revolution",
+        "how long for one round",
+        "number of revolutions per minute"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R08"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0490",
+      "skillCode": "S0490",
+      "skillName": "Identify tangent direction to circular path",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.08",
+      "skillType": "identify",
+      "observableAction": "Point the tangent along the path, not toward the centre.",
+      "skillTriggers": [
+        "tangent to the circle",
+        "direction of tangent",
+        "tangential direction"
+      ],
+      "misconceptionCodes": [
+        "M0423"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0491",
+      "skillCode": "S0491",
+      "skillName": "Determine instantaneous velocity direction",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.08",
+      "skillType": "identify",
+      "observableAction": "State that instantaneous velocity is along the tangent.",
+      "skillTriggers": [
+        "direction of instantaneous velocity",
+        "velocity at a point on the circle",
+        "along the tangent"
+      ],
+      "misconceptionCodes": [
+        "M0423"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0492",
+      "skillCode": "S0492",
+      "skillName": "Recognize acceleration due to change in direction",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.10",
+      "skillType": "recognize",
+      "observableAction": "Conclude that changing velocity direction means non-zero acceleration.",
+      "skillTriggers": [
+        "acceleration due to change in direction",
+        "velocity direction is changing",
+        "is there acceleration if speed is constant"
+      ],
+      "misconceptionCodes": [
+        "M0422",
+        "M0411"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R01"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0493",
+      "skillCode": "S0493",
+      "skillName": "Distinguish constant speed from constant velocity",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.09",
+      "skillType": "compare",
+      "observableAction": "State that constant speed on a curve is not constant velocity.",
+      "skillTriggers": [
+        "constant speed but not constant velocity",
+        "uniform speed means uniform velocity",
+        "same speed different direction"
+      ],
+      "misconceptionCodes": [
+        "M0421",
+        "M0425"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R01",
+        "R10"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0494",
+      "skillCode": "S0494",
+      "skillName": "Explain why uniform circular motion is accelerated",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.10",
+      "skillType": "explain",
+      "observableAction": "Argue that UCM is accelerated because velocity direction changes continuously.",
+      "skillTriggers": [
+        "why is UCM accelerated",
+        "is its acceleration zero",
+        "scooter on circular path constant speed",
+        "explain acceleration in circular motion"
+      ],
+      "misconceptionCodes": [
+        "M0422",
+        "M0421"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R10",
+        "R12"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0495",
+      "skillCode": "S0495",
+      "skillName": "Apply circular-motion reasoning to real-world examples",
+      "conceptCode": "C0408",
+      "subconceptId": "SC0408.07",
+      "skillType": "apply",
+      "observableAction": "Use UCM ideas for athletes on a track, vehicles on a roundabout, or similar.",
+      "skillTriggers": [
+        "athlete on a circular track",
+        "roundabout",
+        "fan blade",
+        "earth around the sun as circular example"
+      ],
+      "misconceptionCodes": [
+        "M0422",
+        "M0424"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R12",
+        "R10"
+      ],
+      "prerequisiteSkillCodes": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "PM0401",
+      "misconceptionCode": "M0401",
+      "label": "Motion is absolute",
+      "description": "Treats rest/motion as independent of observer.",
+      "correctPrinciple": "Motion and rest depend on the chosen reference point.",
+      "diagnosticTrigger": [
+        "is motion absolute",
+        "always at rest",
+        "moving regardless of observer"
+      ],
+      "primaryConceptCode": "C0401",
+      "mapsToErrorCode": "CON",
+      "aliases": [
+        "absolute motion"
+      ]
+    },
+    {
+      "misconceptionId": "PM0402",
+      "misconceptionCode": "M0402",
+      "label": "Position requires only distance",
+      "description": "Gives a length without direction from a reference.",
+      "correctPrinciple": "Position requires distance and direction from a reference point.",
+      "diagnosticTrigger": [
+        "only the distance from",
+        "position is 40 m"
+      ],
+      "primaryConceptCode": "C0401",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0403",
+      "misconceptionCode": "M0403",
+      "label": "Distance and displacement are always equal",
+      "description": "Uses the same number for both in a path that turns.",
+      "correctPrinciple": "Displacement is net change in position; it equals distance only without reversal on a straight line.",
+      "diagnosticTrigger": [
+        "distance and displacement are equal",
+        "same as distance"
+      ],
+      "primaryConceptCode": "C0402",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0404",
+      "misconceptionCode": "M0404",
+      "label": "Displacement can exceed distance",
+      "description": "Reports |s| larger than path length.",
+      "correctPrinciple": "Magnitude of displacement is always ≤ total distance travelled.",
+      "diagnosticTrigger": [
+        "displacement greater than distance",
+        "displacement is larger"
+      ],
+      "primaryConceptCode": "C0402",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0405",
+      "misconceptionCode": "M0405",
+      "label": "Displacement can never be zero",
+      "description": "Denies zero net change after a closed path.",
+      "correctPrinciple": "Displacement is zero when initial and final positions coincide.",
+      "diagnosticTrigger": [
+        "displacement cannot be zero",
+        "must have displacement"
+      ],
+      "primaryConceptCode": "C0402",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0406",
+      "misconceptionCode": "M0406",
+      "label": "Distance has direction",
+      "description": "Assigns east/west to distance.",
+      "correctPrinciple": "Distance is a scalar (path length) in this chapter.",
+      "diagnosticTrigger": [
+        "distance towards east",
+        "direction of distance"
+      ],
+      "primaryConceptCode": "C0402",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0407",
+      "misconceptionCode": "M0407",
+      "label": "Velocity is just speed",
+      "description": "Ignores direction when asked for velocity.",
+      "correctPrinciple": "Velocity includes direction; speed is the magnitude.",
+      "diagnosticTrigger": [
+        "velocity is the speed",
+        "same as speed"
+      ],
+      "primaryConceptCode": "C0403",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0408",
+      "misconceptionCode": "M0408",
+      "label": "Average velocity is the average of speeds",
+      "description": "Averages segment speeds instead of using total displacement/time.",
+      "correctPrinciple": "Average velocity is total displacement divided by total time.",
+      "diagnosticTrigger": [
+        "average of the two speeds",
+        "mean of speeds",
+        "add the speeds and divide"
+      ],
+      "primaryConceptCode": "C0403",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0409",
+      "misconceptionCode": "M0409",
+      "label": "Zero velocity means zero distance travelled",
+      "description": "Concludes no distance if final or average velocity is zero.",
+      "correctPrinciple": "An object can travel a non-zero distance and still have zero displacement or zero average velocity.",
+      "diagnosticTrigger": [
+        "zero velocity so no distance",
+        "did not travel because velocity is zero"
+      ],
+      "primaryConceptCode": "C0403",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0410",
+      "misconceptionCode": "M0410",
+      "label": "Zero acceleration means the object is stationary",
+      "description": "Equates a = 0 with rest.",
+      "correctPrinciple": "Constant non-zero velocity has zero acceleration.",
+      "diagnosticTrigger": [
+        "zero acceleration so at rest",
+        "not accelerating means stopped"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0411",
+      "misconceptionCode": "M0411",
+      "label": "Acceleration means increasing speed only",
+      "description": "Misses direction change as a velocity change.",
+      "correctPrinciple": "Velocity can change through magnitude or direction.",
+      "diagnosticTrigger": [
+        "acceleration only if speeding up",
+        "constant speed cannot accelerate"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0412",
+      "misconceptionCode": "M0412",
+      "label": "Negative acceleration always means slowing down",
+      "description": "Reads the sign as retardation regardless of velocity direction.",
+      "correctPrinciple": "Sign indicates direction relative to the chosen convention.",
+      "diagnosticTrigger": [
+        "negative acceleration means slowing",
+        "a is negative so it is stopping"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0413",
+      "misconceptionCode": "M0413",
+      "label": "Positive acceleration always means speeding up",
+      "description": "Ignores cases where v and a have opposite sense in the chosen frame.",
+      "correctPrinciple": "Speeding up depends on whether velocity and acceleration have the same sense.",
+      "diagnosticTrigger": [
+        "positive a means speeding up"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0414",
+      "misconceptionCode": "M0414",
+      "label": "Faster object necessarily has greater acceleration",
+      "description": "Confuses a large velocity with a large rate of change of velocity.",
+      "correctPrinciple": "Acceleration measures rate of velocity change, not how fast the object is.",
+      "diagnosticTrigger": [
+        "faster so greater acceleration",
+        "moving faster means accelerating more"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0415",
+      "misconceptionCode": "M0415",
+      "label": "A curved position-time graph represents a curved path",
+      "description": "Reads the s-t curve as the route on the ground.",
+      "correctPrinciple": "The graph shows how position changes with time, not the shape of the path.",
+      "diagnosticTrigger": [
+        "curved graph means curved path",
+        "route map",
+        "trajectory on the graph"
+      ],
+      "primaryConceptCode": "C0405",
+      "mapsToErrorCode": "GRAPH",
+      "aliases": [
+        "graph is a map"
+      ]
+    },
+    {
+      "misconceptionId": "PM0416",
+      "misconceptionCode": "M0416",
+      "label": "Slope of position-time graph gives position",
+      "description": "Reads slope as a position value.",
+      "correctPrinciple": "Slope of a position-time graph gives velocity.",
+      "diagnosticTrigger": [
+        "slope gives position",
+        "steeper means farther"
+      ],
+      "primaryConceptCode": "C0405",
+      "mapsToErrorCode": "GRAPH",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0417",
+      "misconceptionCode": "M0417",
+      "label": "Slope of velocity-time graph gives velocity",
+      "description": "Reads v-t slope as velocity.",
+      "correctPrinciple": "Slope of a velocity-time graph gives acceleration.",
+      "diagnosticTrigger": [
+        "slope of v-t is velocity",
+        "steeper v-t means faster"
+      ],
+      "primaryConceptCode": "C0406",
+      "mapsToErrorCode": "GRAPH",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0418",
+      "misconceptionCode": "M0418",
+      "label": "Area under velocity-time graph gives acceleration",
+      "description": "Uses area as a instead of displacement.",
+      "correctPrinciple": "Area under a v-t graph gives displacement for the situations in this chapter.",
+      "diagnosticTrigger": [
+        "area gives acceleration",
+        "area under v-t is a"
+      ],
+      "primaryConceptCode": "C0406",
+      "mapsToErrorCode": "GRAPH",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0419",
+      "misconceptionCode": "M0419",
+      "label": "Kinematic equations work for any motion",
+      "description": "Applies v=u+at etc. when a is not constant or the path is not a straight line.",
+      "correctPrinciple": "The equations require straight-line motion with constant acceleration.",
+      "diagnosticTrigger": [
+        "always use equations of motion",
+        "for circular motion use v=u+at"
+      ],
+      "primaryConceptCode": "C0407",
+      "mapsToErrorCode": "FORMULA",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0420",
+      "misconceptionCode": "M0420",
+      "label": "v = 0 implies a = 0",
+      "description": "Sets acceleration to zero because the object is instantaneously at rest.",
+      "correctPrinciple": "Velocity can be zero while acceleration is non-zero (e.g. at the top of a throw, or the instant of stopping under brakes).",
+      "diagnosticTrigger": [
+        "v=0 so a=0",
+        "at rest acceleration is zero"
+      ],
+      "primaryConceptCode": "C0404",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0421",
+      "misconceptionCode": "M0421",
+      "label": "Uniform speed means uniform velocity",
+      "description": "Equates constant speed with constant velocity.",
+      "correctPrinciple": "Direction may change; then velocity is not uniform.",
+      "diagnosticTrigger": [
+        "uniform speed so uniform velocity",
+        "constant speed means constant velocity"
+      ],
+      "primaryConceptCode": "C0408",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0422",
+      "misconceptionCode": "M0422",
+      "label": "Uniform circular motion has zero acceleration",
+      "description": "Concludes a = 0 because speed is constant.",
+      "correctPrinciple": "Direction of velocity continuously changes, so UCM is accelerated.",
+      "diagnosticTrigger": [
+        "UCM acceleration is zero",
+        "constant speed circular no acceleration",
+        "scooter constant speed acceleration zero"
+      ],
+      "primaryConceptCode": "C0408",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0423",
+      "misconceptionCode": "M0423",
+      "label": "Tangent points toward the centre",
+      "description": "Draws the tangent radially inward.",
+      "correctPrinciple": "The tangent gives the instantaneous velocity direction along the path.",
+      "diagnosticTrigger": [
+        "tangent towards centre",
+        "velocity towards the centre"
+      ],
+      "primaryConceptCode": "C0408",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0424",
+      "misconceptionCode": "M0424",
+      "label": "Circular motion has displacement equal to circumference",
+      "description": "Uses 2πR as displacement for one revolution.",
+      "correctPrinciple": "Circumference is the distance for one revolution; displacement returns to zero.",
+      "diagnosticTrigger": [
+        "displacement is 2πR",
+        "displacement equals circumference"
+      ],
+      "primaryConceptCode": "C0408",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0425",
+      "misconceptionCode": "M0425",
+      "label": "Same speed means same velocity",
+      "description": "Ignores different directions at the same speed.",
+      "correctPrinciple": "Velocity also requires direction.",
+      "diagnosticTrigger": [
+        "same speed so same velocity"
+      ],
+      "primaryConceptCode": "C0403",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0426",
+      "misconceptionCode": "M0426",
+      "label": "Negative velocity means negative speed",
+      "description": "Reports a negative speed.",
+      "correctPrinciple": "Speed is a magnitude; velocity can carry a sign.",
+      "diagnosticTrigger": [
+        "negative speed",
+        "speed is −10 m/s"
+      ],
+      "primaryConceptCode": "C0403",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    }
+  ],
+  "formulas": [
+    {
+      "formulaId": "F0401",
+      "formulaCode": "F0401",
+      "conceptCode": "C0403",
+      "expression": "\\text{Average speed} = \\dfrac{\\text{total distance}}{\\text{time interval}}",
+      "variables": {
+        "distance": "total path length",
+        "t": "time interval"
+      },
+      "conditions": "General chapter context; distance is path length, not displacement.",
+      "units": "m/s or km/h"
+    },
+    {
+      "formulaId": "F0402",
+      "formulaCode": "F0402",
+      "conceptCode": "C0403",
+      "expression": "v_{\\mathrm{av}} = \\dfrac{s}{t}",
+      "variables": {
+        "s": "displacement",
+        "t": "time interval",
+        "v_av": "average velocity"
+      },
+      "conditions": "Average velocity; s includes direction via the sign convention.",
+      "units": "m/s"
+    },
+    {
+      "formulaId": "F0403",
+      "formulaCode": "F0403",
+      "conceptCode": "C0404",
+      "expression": "a_{\\mathrm{av}} = \\dfrac{v - u}{t}",
+      "variables": {
+        "u": "initial velocity",
+        "v": "final velocity",
+        "t": "time interval",
+        "a_av": "average acceleration"
+      },
+      "conditions": "Average acceleration over the interval; signs follow the chosen convention.",
+      "units": "m/s²"
+    },
+    {
+      "formulaId": "F0404",
+      "formulaCode": "F0404",
+      "conceptCode": "C0407",
+      "expression": "v = u + at",
+      "variables": {
+        "u": "initial velocity",
+        "v": "final velocity",
+        "a": "constant acceleration",
+        "t": "time"
+      },
+      "conditions": "Straight-line motion with constant acceleration only.",
+      "units": "SI (m, s)"
+    },
+    {
+      "formulaId": "F0405",
+      "formulaCode": "F0405",
+      "conceptCode": "C0407",
+      "expression": "s = ut + \\tfrac{1}{2}at^{2}",
+      "variables": {
+        "s": "displacement",
+        "u": "initial velocity",
+        "a": "constant acceleration",
+        "t": "time"
+      },
+      "conditions": "Straight-line motion with constant acceleration only.",
+      "units": "SI (m, s)"
+    },
+    {
+      "formulaId": "F0406",
+      "formulaCode": "F0406",
+      "conceptCode": "C0407",
+      "expression": "v^{2} = u^{2} + 2as",
+      "variables": {
+        "u": "initial velocity",
+        "v": "final velocity",
+        "a": "constant acceleration",
+        "s": "displacement"
+      },
+      "conditions": "Straight-line motion with constant acceleration only.",
+      "units": "SI (m, s)"
+    },
+    {
+      "formulaId": "F0407",
+      "formulaCode": "F0407",
+      "conceptCode": "C0407",
+      "expression": "s = vt - \\tfrac{1}{2}at^{2}",
+      "variables": {
+        "s": "displacement",
+        "v": "final velocity",
+        "a": "constant acceleration",
+        "t": "time"
+      },
+      "conditions": "Derived form; straight-line motion with constant acceleration.",
+      "units": "SI (m, s)"
+    },
+    {
+      "formulaId": "F0408",
+      "formulaCode": "F0408",
+      "conceptCode": "C0407",
+      "expression": "s = \\tfrac{1}{2}(u + v)t",
+      "variables": {
+        "s": "displacement",
+        "u": "initial velocity",
+        "v": "final velocity",
+        "t": "time"
+      },
+      "conditions": "Derived form; straight-line motion with constant acceleration.",
+      "units": "SI (m, s)"
+    },
+    {
+      "formulaId": "F0409",
+      "formulaCode": "F0409",
+      "conceptCode": "C0408",
+      "expression": "d = 2\\pi R",
+      "variables": {
+        "d": "distance for one revolution",
+        "R": "radius of the circular path"
+      },
+      "conditions": "One complete circular revolution; this is distance, not displacement.",
+      "units": "m"
+    },
+    {
+      "formulaId": "F0410",
+      "formulaCode": "F0410",
+      "conceptCode": "C0408",
+      "expression": "v_{\\mathrm{av}} = \\dfrac{2\\pi R}{T}",
+      "variables": {
+        "v_av": "average speed for one revolution",
+        "R": "radius",
+        "T": "period"
+      },
+      "conditions": "Average speed over one revolution. Average velocity over the same revolution is zero.",
+      "units": "m/s"
+    }
+  ],
+  "conceptRelations": [
+    {
+      "fromConceptCode": "C0401",
+      "toConceptCode": "C0402",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0402",
+      "toConceptCode": "C0403",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0403",
+      "toConceptCode": "C0404",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0403",
+      "toConceptCode": "C0405",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0403",
+      "toConceptCode": "C0408",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0404",
+      "toConceptCode": "C0406",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0404",
+      "toConceptCode": "C0407",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "skillRelations": [
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0472",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0473",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0474",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0475",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0476",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0469",
+      "toSkillCode": "S0477",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0463",
+      "toSkillCode": "S0462",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0464",
+      "toSkillCode": "S0462",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0487",
+      "toSkillCode": "S0488",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "taggingExamples": [
+    {
+      "id": "EX1",
+      "prompt": "A person walks 50 m east and then 20 m west. Find distance and displacement.",
+      "conceptCode": "C0402",
+      "subconceptId": "SC0402.07",
+      "skillCodes": [
+        "S0411",
+        "S0412",
+        "S0413"
+      ],
+      "misconceptionCodes": [
+        "M0403"
+      ],
+      "representationIds": [
+        "R02"
+      ],
+      "notes": "Reversal; distance 70 m, displacement 30 m east."
+    },
+    {
+      "id": "EX2",
+      "prompt": "A car travels 200 km north and 200 km south. Find its average velocity.",
+      "conceptCode": "C0403",
+      "skillCodes": [
+        "S0422",
+        "S0423",
+        "S0430"
+      ],
+      "misconceptionCodes": [
+        "M0408"
+      ],
+      "representationIds": [
+        "R02",
+        "R12"
+      ],
+      "notes": "Net displacement zero so average velocity is zero; not the average of the speeds."
+    },
+    {
+      "id": "EX3",
+      "prompt": "The following position-time graph is given. Which object has greater velocity?",
+      "conceptCode": "C0405",
+      "subconceptId": "SC0405.09",
+      "skillCodes": [
+        "S0451"
+      ],
+      "misconceptionCodes": [
+        "M0416"
+      ],
+      "representationIds": [
+        "R06"
+      ],
+      "notes": "Compare slopes, not heights."
+    },
+    {
+      "id": "EX4",
+      "prompt": "Find the displacement represented by the shaded region under the velocity-time graph.",
+      "conceptCode": "C0406",
+      "subconceptId": "SC0406.08",
+      "skillCodes": [
+        "S0462",
+        "S0463",
+        "S0464"
+      ],
+      "misconceptionCodes": [
+        "M0418"
+      ],
+      "representationIds": [
+        "R07"
+      ],
+      "notes": "Area is displacement, not acceleration."
+    },
+    {
+      "id": "EX5",
+      "prompt": "A car moving at 54 km/h stops with acceleration −4 m/s². Find stopping distance.",
+      "conceptCode": "C0407",
+      "skillCodes": [
+        "S0476",
+        "S0471",
+        "S0478",
+        "S0427"
+      ],
+      "misconceptionCodes": [
+        "M0412"
+      ],
+      "formulaCodes": [
+        "F0406"
+      ],
+      "representationIds": [
+        "R08",
+        "R12"
+      ],
+      "notes": "v=0, convert 54 km/h, use v²=u²+2as with signed a."
+    },
+    {
+      "id": "EX6",
+      "prompt": "A scooter moves around a circular path with constant speed. Is its acceleration zero?",
+      "conceptCode": "C0408",
+      "skillCodes": [
+        "S0484",
+        "S0492",
+        "S0494"
+      ],
+      "misconceptionCodes": [
+        "M0422",
+        "M0421"
+      ],
+      "representationIds": [
+        "R10"
+      ],
+      "notes": "UCM is accelerated because velocity direction changes."
+    }
+  ]
+}

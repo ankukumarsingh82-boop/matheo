@@ -8,6 +8,8 @@ import { AssignmentGradingQueueService } from './assignment-grading-queue.servic
 import { AssignmentGradingProcessor } from './assignment-grading.processor';
 import { AssignmentGradingService } from './assignment-grading.service';
 import { AssignmentGradingRecoveryService } from './assignment-grading-recovery.service';
+import { HinglishFeedbackService } from './hinglish-feedback.service';
+import { SarvamChatClient } from './sarvam-chat.client';
 
 const useInlineGrading =
   process.env.INLINE_ASSIGNMENT_GRADING === 'true' || process.env.REDIS_MOCK === 'true';
@@ -25,8 +27,10 @@ const useInlineGrading =
     AssignmentGradingQueueService,
     AssignmentGradingService,
     AssignmentGradingRecoveryService,
+    SarvamChatClient,
+    HinglishFeedbackService,
     ...(useInlineGrading ? [] : [AssignmentGradingProcessor]),
   ],
-  exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService],
+  exports: [AssignmentGradingQueueService, AssignmentGradingService, CorrectorService, HinglishFeedbackService],
 })
 export class AssignmentGradingModule {}

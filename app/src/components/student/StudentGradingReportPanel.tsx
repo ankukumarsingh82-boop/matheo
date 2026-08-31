@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { EmptyState } from '../../components/main/AppScaffold';
 import MathText from '../../components/MathText';
 import StudentGradingReport from '../../components/student/StudentGradingReport';
+import { readFeedbackStyle, writeFeedbackStyle, type FeedbackStyle } from '../../lib/feedback-style';
 import { fetchStudentGradingResult } from '../../lib/queries';
 
 export function StudentGradingReportPanel({
@@ -22,13 +24,20 @@ export function StudentGradingReportPanel({
   onReopenGradingProgress?: () => void;
 }) {
   const canLoadResult = released;
+  const [style, setStyle] = useState<FeedbackStyle>(readFeedbackStyle);
 
   const result = useQuery({
-    queryKey: ['student-grading-result', classId, assignmentId],
-    queryFn: () => fetchStudentGradingResult(classId, assignmentId),
+    queryKey: ['student-grading-result', classId, assignmentId, style],
+    queryFn: () => fetchStudentGradingResult(classId, assignmentId, style),
     enabled: canLoadResult,
     retry: false,
+    placeholderData: keepPreviousData,
   });
+
+  const onSelectStyle = (next: FeedbackStyle) => {
+    writeFeedbackStyle(next);
+    setStyle(next);
+  };
 
   if (gradingStatus === 'FAILED') {
     return (
@@ -64,7 +73,7 @@ export function StudentGradingReportPanel({
     );
   }
 
-  if (result.isLoading) {
+  if (result.isLoading && !result.data) {
     return (
       <div className="student-results-report-score student-results-report-score--pending">
         Loading graded report…
@@ -72,7 +81,7 @@ export function StudentGradingReportPanel({
     );
   }
 
-  if (result.isError) {
+  if (result.isError && !result.data) {
     return (
       <div className="student-results-report-score student-results-report-score--pending">
         Could not load your graded report. Try again in a moment.
@@ -81,13 +90,54 @@ export function StudentGradingReportPanel({
   }
 
   if (result.data?.report) {
+    const hinglishAvailable = result.data.hinglishAvailable === true;
+    const warning = result.data.feedbackStyleWarning;
+    const switching =
+      hinglishAvailable
+      && result.isFetching
+      && style === 'hinglish'
+      && result.data.feedbackStyle !== 'hinglish';
+
     return (
-      <StudentGradingReport
-        compact={compact}
-        report={result.data.report}
-        showStudentAnswer="mcq-only"
-        teacherNote={result.data.teacherNote}
-      />
+      <div className="student-grading-report-panel">
+        {hinglishAvailable ? (
+          <div className="feedback-style-bar">
+            <div className="feedback-style-toggle" role="group" aria-label="Feedback language">
+              <button
+                className={style === 'en' ? 'is-active' : undefined}
+                onClick={() => onSelectStyle('en')}
+                type="button"
+              >
+                English
+              </button>
+              <button
+                className={style === 'hinglish' ? 'is-active' : undefined}
+                onClick={() => onSelectStyle('hinglish')}
+                type="button"
+              >
+                Hinglish
+              </button>
+            </div>
+            <p className="feedback-style-bar__hint">Hinglish is WhatsApp-style Hindi</p>
+          </div>
+        ) : null}
+        {warning ? (
+          <p className="feedback-style-bar__warning" role="status">
+            {warning}
+          </p>
+        ) : null}
+        {switching ? (
+          <p className="feedback-style-bar__status" role="status">
+            Rewriting feedback in Hinglish…
+          </p>
+        ) : null}
+        <StudentGradingReport
+          compact={compact}
+          report={result.data.report}
+          showStudentAnswer="mcq-only"
+          teacherNote={result.data.teacherNote}
+        />
+      </div>
     );
   }
 

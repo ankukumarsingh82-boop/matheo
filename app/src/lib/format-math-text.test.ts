@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { formatMathText } from './format-math-text.ts'
+import { formatMathText, leftoverMathInProse, wrapBareDisplayEnvironments } from './format-math-text.ts'
 import {
   sanitizeMcqFragment,
   sanitizeMcqStem,
@@ -13,6 +13,7 @@ import {
   parseMcqBody,
 } from './worksheet/mcq-body-parser.ts'
 import { tokenizeMathSegments } from './tokenize-math-segments.ts'
+import { CONTINUITY_CASES_STEM } from './worksheet/__fixtures__/mcq-latex-shapes.ts'
 
 describe('formatMathText — MCQ option expressions', () => {
   it('wraps set-membership options without a hyphen as one inline math block', () => {
@@ -103,6 +104,48 @@ describe('parseMcqBody — Abhishekh double-wrap', () => {
     assert.ok(!/\\qquad/i.test(parsed!.stem), parsed!.stem)
     assert.equal(parsed!.options.length, 4)
     assert.equal(parsed!.options[0].text, '-x < -7')
+  })
+})
+
+describe('formatMathText — bare display environments', () => {
+  it('wraps a mixed cases stem so KaTeX sees the piecewise block', () => {
+    const out = formatMathText(CONTINUITY_CASES_STEM, 'llm-math')
+    assert.match(out, /\\\[\\begin\{cases\}/)
+    assert.match(out, /\\end\{cases\}\\\]/)
+    const tokens = tokenizeMathSegments(out)
+    const display = tokens.find((token) => token.startsWith('\\[') && token.includes('\\begin{cases}'))
+    assert.ok(display, `expected display cases token, got ${JSON.stringify(tokens)}`)
+    for (const token of tokens) {
+      if (token.startsWith('\\[') || token.startsWith('\\(') || token.startsWith('$')) continue
+      assert.equal(leftoverMathInProse(token), null, token)
+    }
+  })
+
+  it('wraps a long bare cases block even without dollar math', () => {
+    const stem = String.raw`\begin{cases}a_{1}=1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\frac{1}{6}+\frac{1}{7}+\frac{1}{8}+\frac{1}{9}+\frac{1}{10}, & n=1\\ a_{n}=n^{2}+n+1, & n>1\end{cases}`
+    assert.ok(stem.length > 160, String(stem.length))
+    const out = formatMathText(stem, 'llm-math')
+    assert.equal(out.startsWith('\\['), true, out)
+    assert.equal(out.includes('\\begin{cases}'), true)
+    assert.equal(out.endsWith('\\]'), true, out)
+  })
+
+  it('wraps bare pmatrix and aligned on mixed delimiter lines', () => {
+    const matrix = formatMathText(String.raw`Let A=\begin{pmatrix}1 & 0\\ 0 & 1\end{pmatrix} and $x=1$.`, 'llm-math')
+    assert.match(matrix, /\\\[\\begin\{pmatrix\}/)
+    const aligned = formatMathText(String.raw`Solve \begin{aligned}x+y&=1\\ x-y&=0\end{aligned} for $x$.`, 'llm-math')
+    assert.match(aligned, /\\\[\\begin\{aligned\}/)
+  })
+
+  it('does not double-wrap an already delimited cases block', () => {
+    const src = String.raw`\[\begin{cases}a, & x<0\\ b, & x\ge 0\end{cases}\]`
+    assert.equal(wrapBareDisplayEnvironments(src), src)
+    assert.equal(formatMathText(src, 'llm-math'), src)
+  })
+
+  it('leaves ordinary prose alone', () => {
+    const src = 'Choose the correct option from the following.'
+    assert.equal(formatMathText(src, 'llm-math'), src)
   })
 })
 

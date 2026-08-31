@@ -1,0 +1,3524 @@
+{
+  "schemaVersion": "vedora-physics-ontology@1",
+  "subject": "physics",
+  "chapterCode": "P9-CH06-FORCES",
+  "pedagogicalId": "P09-C06",
+  "ncertClass": "CLASS_9",
+  "grade": 9,
+  "titleEn": "How Forces Affect Motion",
+  "titleShort": "Forces",
+  "board": "NCERT",
+  "bookLabel": "Science",
+  "sortOrder": 6,
+  "cognitiveLoad": 3,
+  "estimatedMin": 120,
+  "bigIdeaEn": "Changes in motion are caused by net force. Balanced forces (same object, F_net=0) keep rest or constant velocity; unbalanced forces accelerate. Friction opposes relative motion or its tendency, and can enable walking. Newton’s three laws, momentum, and system-level analysis of connected objects explain force–motion situations.",
+  "prerequisiteChapterCodes": [
+    "P9-CH04-MOTION"
+  ],
+  "deferredTopics": [
+    "vector resolution of forces in 2D",
+    "static vs kinetic friction coefficients",
+    "impulse formally as ∫F dt",
+    "conservation of momentum as a standalone conservation law",
+    "centripetal force"
+  ],
+  "concepts": [
+    {
+      "conceptId": "PC0601",
+      "conceptCode": "C0601",
+      "conceptName": "Concept of Force",
+      "description": "Force arises through interaction between objects. It can start motion, change speed, change direction, or change shape. Force has magnitude and direction; contact forces require touch, non-contact forces do not. Measured with a spring balance; SI unit is the newton.",
+      "importanceWeight": 0.1,
+      "aliases": [
+        "interaction",
+        "contact force",
+        "non-contact force",
+        "spring balance",
+        "newton"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0601.01",
+          "subconceptCode": "SC0601.01",
+          "name": "Force as interaction",
+          "description": "Force arises through interaction between objects.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0601.02",
+          "subconceptCode": "SC0601.02",
+          "name": "Force changes motion",
+          "description": "Force can initiate or change motion.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0601.03",
+          "subconceptCode": "SC0601.03",
+          "name": "Force changes speed",
+          "description": "Force can increase or decrease speed.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0601.04",
+          "subconceptCode": "SC0601.04",
+          "name": "Force changes direction",
+          "description": "Force can alter the direction of motion.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0601.05",
+          "subconceptCode": "SC0601.05",
+          "name": "Force changes shape",
+          "description": "Force can deform an object.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0601.06",
+          "subconceptCode": "SC0601.06",
+          "name": "Magnitude of force",
+          "description": "How large the force is.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0601.07",
+          "subconceptCode": "SC0601.07",
+          "name": "Direction of force",
+          "description": "The direction in which the force acts.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0601.08",
+          "subconceptCode": "SC0601.08",
+          "name": "Contact force",
+          "description": "Force requiring physical contact.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0601.09",
+          "subconceptCode": "SC0601.09",
+          "name": "Non-contact force",
+          "description": "Force acting without direct contact (e.g. gravity, magnetism).",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0601.10",
+          "subconceptCode": "SC0601.10",
+          "name": "Measurement of force",
+          "description": "Force measured using a spring balance.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC0601.11",
+          "subconceptCode": "SC0601.11",
+          "name": "Newton",
+          "description": "SI unit of force.",
+          "sortOrder": 11
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0602",
+      "conceptCode": "C0602",
+      "conceptName": "Balanced and Unbalanced Forces",
+      "description": "Several forces may act on the same object. Balanced forces give F_net=0. Unbalanced forces give non-zero net force and change velocity. Same-direction forces add; opposite forces subtract. Equal-and-opposite forces cancel only when they act on the same object — not when they are a third-law pair on two objects.",
+      "importanceWeight": 0.16,
+      "aliases": [
+        "net force",
+        "resultant force",
+        "balanced forces",
+        "unbalanced forces"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0602.01",
+          "subconceptCode": "SC0602.01",
+          "name": "Multiple forces on an object",
+          "description": "More than one force can act on a single object at once.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0602.02",
+          "subconceptCode": "SC0602.02",
+          "name": "Balanced forces",
+          "description": "Forces on the same object that add to zero net force.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0602.03",
+          "subconceptCode": "SC0602.03",
+          "name": "Unbalanced forces",
+          "description": "Forces on the same object that do not add to zero.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0602.04",
+          "subconceptCode": "SC0602.04",
+          "name": "Net force",
+          "description": "The resultant of all forces acting on the chosen object.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0602.05",
+          "subconceptCode": "SC0602.05",
+          "name": "Same-direction forces",
+          "description": "F_net = F1 + F2 when forces on one object point the same way.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0602.06",
+          "subconceptCode": "SC0602.06",
+          "name": "Opposite-direction forces",
+          "description": "F_net = |F1 − F2|; direction is that of the larger force.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0602.07",
+          "subconceptCode": "SC0602.07",
+          "name": "Zero net force",
+          "description": "F_net = 0: rest or constant velocity.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0602.08",
+          "subconceptCode": "SC0602.08",
+          "name": "Non-zero net force",
+          "description": "F_net ≠ 0 produces acceleration in the direction of F_net.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0602.09",
+          "subconceptCode": "SC0602.09",
+          "name": "Effect of net force on motion",
+          "description": "Net force determines whether velocity changes.",
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0603",
+      "conceptCode": "C0603",
+      "conceptName": "Friction",
+      "description": "Friction opposes relative motion or the tendency of relative motion between surfaces. It is not an absolute “always opposite the object’s motion” rule: in walking, friction on the foot can act forward. Surface type changes friction; lower friction means velocity is lost more slowly.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "frictional force",
+        "traction",
+        "opposes relative motion",
+        "wet surface",
+        "icy road"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0603.01",
+          "subconceptCode": "SC0603.01",
+          "name": "Frictional force",
+          "description": "A contact force between surfaces that resists relative sliding.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0603.02",
+          "subconceptCode": "SC0603.02",
+          "name": "Friction opposes relative motion",
+          "description": "Direction is against relative motion or its tendency, not always against the object’s velocity.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0603.03",
+          "subconceptCode": "SC0603.03",
+          "name": "Friction between surfaces",
+          "description": "Friction depends on the pair of surfaces in contact.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0603.04",
+          "subconceptCode": "SC0603.04",
+          "name": "Effect of surface type",
+          "description": "Rougher or drier surfaces typically give larger friction in the chapter’s experiments.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0603.05",
+          "subconceptCode": "SC0603.05",
+          "name": "Friction and acceleration",
+          "description": "Friction can produce deceleration (or, in walking, a forward acceleration).",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0603.06",
+          "subconceptCode": "SC0603.06",
+          "name": "Friction and stopping",
+          "description": "Larger opposing friction shortens stopping distance, all else equal.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0603.07",
+          "subconceptCode": "SC0603.07",
+          "name": "Friction in walking",
+          "description": "Foot pushes ground backward; ground friction on the foot acts forward.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0603.08",
+          "subconceptCode": "SC0603.08",
+          "name": "Friction in running",
+          "description": "Same third-law/friction mechanism as walking, larger forces.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0603.09",
+          "subconceptCode": "SC0603.09",
+          "name": "Friction in vehicles",
+          "description": "Tyres need friction for traction, turning, and braking.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0603.10",
+          "subconceptCode": "SC0603.10",
+          "name": "Friction and tyres",
+          "description": "Tread and surface condition affect tyre–road friction.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC0603.11",
+          "subconceptCode": "SC0603.11",
+          "name": "Friction and wet/icy surfaces",
+          "description": "Wet or icy surfaces reduce friction and increase slip.",
+          "sortOrder": 11
+        },
+        {
+          "subconceptId": "SC0603.12",
+          "subconceptCode": "SC0603.12",
+          "name": "Experimental measurement of friction",
+          "description": "Spring-balance readings compared across surfaces.",
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0604",
+      "conceptCode": "C0604",
+      "conceptName": "Newton's First Law",
+      "description": "An object at rest stays at rest, and an object in motion continues at constant velocity, unless a net force acts. Inertia is the tendency to resist change of that state. Zero net force means zero acceleration, not necessarily rest. Everyday “need a force to keep moving” is often just compensating friction.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "inertia",
+        "law of inertia",
+        "Galileo",
+        "constant velocity",
+        "zero net force"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0604.01",
+          "subconceptCode": "SC0604.01",
+          "name": "Newton's First Law",
+          "description": "Rest remains rest and uniform motion remains uniform unless F_net ≠ 0.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0604.02",
+          "subconceptCode": "SC0604.02",
+          "name": "Inertia",
+          "description": "Tendency to resist a change in rest or uniform motion.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0604.03",
+          "subconceptCode": "SC0604.03",
+          "name": "Rest",
+          "description": "Zero velocity; persists if F_net = 0.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0604.04",
+          "subconceptCode": "SC0604.04",
+          "name": "Constant velocity",
+          "description": "Uniform motion in a straight line; persists if F_net = 0.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0604.05",
+          "subconceptCode": "SC0604.05",
+          "name": "Zero net force",
+          "description": "Condition for First-Law behaviour.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0604.06",
+          "subconceptCode": "SC0604.06",
+          "name": "Zero acceleration",
+          "description": "Equivalent to constant velocity (including rest).",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0604.07",
+          "subconceptCode": "SC0604.07",
+          "name": "Change in velocity requires net force",
+          "description": "Any change of speed or direction needs F_net ≠ 0.",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0604.08",
+          "subconceptCode": "SC0604.08",
+          "name": "Galileo's contribution",
+          "description": "Ideal frictionless thought experiments leading toward inertia.",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0604.09",
+          "subconceptCode": "SC0604.09",
+          "name": "Friction as an apparent need for force",
+          "description": "A continuous applied force often only balances friction.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0604.10",
+          "subconceptCode": "SC0604.10",
+          "name": "Ideal frictionless motion",
+          "description": "With no friction, no force is needed to keep constant velocity.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC0604.11",
+          "subconceptCode": "SC0604.11",
+          "name": "Inertia of rest",
+          "description": "Resistance to starting motion from rest.",
+          "sortOrder": 11
+        },
+        {
+          "subconceptId": "SC0604.12",
+          "subconceptCode": "SC0604.12",
+          "name": "Inertia of motion",
+          "description": "Resistance to stopping or slowing once moving.",
+          "sortOrder": 12
+        },
+        {
+          "subconceptId": "SC0604.13",
+          "subconceptCode": "SC0604.13",
+          "name": "Inertia against change in velocity",
+          "description": "Resistance to any change of velocity, including direction.",
+          "sortOrder": 13
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0605",
+      "conceptCode": "C0605",
+      "conceptName": "Newton's Second Law",
+      "description": "Net force produces acceleration: a ∝ F at fixed mass and a ∝ 1/m at fixed force. F = ma; 1 N accelerates 1 kg at 1 m/s². Weight is gravitational force mg. Momentum p = mv; force is also rate of change of momentum, including variable-mass remarks in the chapter.",
+      "importanceWeight": 0.22,
+      "aliases": [
+        "F=ma",
+        "newton",
+        "weight",
+        "momentum",
+        "a = F/m"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0605.01",
+          "subconceptCode": "SC0605.01",
+          "name": "Net force produces acceleration",
+          "description": "Unbalanced force on an object changes its velocity.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0605.02",
+          "subconceptCode": "SC0605.02",
+          "name": "Force–acceleration proportionality",
+          "description": "For fixed mass, a ∝ F.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0605.03",
+          "subconceptCode": "SC0605.03",
+          "name": "Mass–acceleration inverse relationship",
+          "description": "For fixed force, a ∝ 1/m.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0605.04",
+          "subconceptCode": "SC0605.04",
+          "name": "Newton's Second Law",
+          "description": "The acceleration of an object is in the direction of F_net and has magnitude F_net/m.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0605.05",
+          "subconceptCode": "SC0605.05",
+          "name": "F = ma",
+          "description": "Quantitative form used in Grade 9 calculations (F is net force).",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0605.06",
+          "subconceptCode": "SC0605.06",
+          "name": "Direction of acceleration",
+          "description": "Acceleration has the same direction as net force.",
+          "sortOrder": 6
+        },
+        {
+          "subconceptId": "SC0605.07",
+          "subconceptCode": "SC0605.07",
+          "name": "SI unit of force",
+          "description": "The newton (N).",
+          "sortOrder": 7
+        },
+        {
+          "subconceptId": "SC0605.08",
+          "subconceptCode": "SC0605.08",
+          "name": "Definition of one newton",
+          "description": "1 N = 1 kg·m/s².",
+          "sortOrder": 8
+        },
+        {
+          "subconceptId": "SC0605.09",
+          "subconceptCode": "SC0605.09",
+          "name": "Gravitational force",
+          "description": "Earth pulls every object downward with F = mg near the surface.",
+          "sortOrder": 9
+        },
+        {
+          "subconceptId": "SC0605.10",
+          "subconceptCode": "SC0605.10",
+          "name": "Weight",
+          "description": "Weight is the gravitational force on an object, not the same as mass.",
+          "sortOrder": 10
+        },
+        {
+          "subconceptId": "SC0605.11",
+          "subconceptCode": "SC0605.11",
+          "name": "Acceleration due to gravity",
+          "description": "g ≈ 9.8 m/s²; 10 m/s² allowed for estimates; independent of object mass near Earth.",
+          "sortOrder": 11
+        },
+        {
+          "subconceptId": "SC0605.12",
+          "subconceptCode": "SC0605.12",
+          "name": "Momentum",
+          "description": "p = mv, including direction.",
+          "sortOrder": 12
+        },
+        {
+          "subconceptId": "SC0605.13",
+          "subconceptCode": "SC0605.13",
+          "name": "Rate of change of momentum",
+          "description": "Force relates to Δp/Δt; catching a ball by increasing stopping time reduces force.",
+          "sortOrder": 13
+        },
+        {
+          "subconceptId": "SC0605.14",
+          "subconceptCode": "SC0605.14",
+          "name": "Variable-mass extension",
+          "description": "The momentum form still applies when mass is not constant (chapter remark).",
+          "sortOrder": 14
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0606",
+      "conceptCode": "C0606",
+      "conceptName": "Newton's Third Law",
+      "description": "Forces come in simultaneous equal-and-opposite pairs on two different objects. They never cancel as a “balanced pair” on one free-body. Walking, swimming, rowing, rockets, recoil, and gravity are third-law interactions. Equal pair forces can produce unequal accelerations if masses differ.",
+      "importanceWeight": 0.14,
+      "aliases": [
+        "action-reaction",
+        "interaction pair",
+        "recoil",
+        "propulsion"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0606.01",
+          "subconceptCode": "SC0606.01",
+          "name": "Interaction pairs",
+          "description": "Every force is one side of an interaction between two objects.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0606.02",
+          "subconceptCode": "SC0606.02",
+          "name": "Equal and opposite forces",
+          "description": "The two forces of a pair are equal in magnitude and opposite in direction.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0606.03",
+          "subconceptCode": "SC0606.03",
+          "name": "Different objects",
+          "description": "The two forces act on different objects, so they do not cancel on one object.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0606.04",
+          "subconceptCode": "SC0606.04",
+          "name": "Action-reaction examples",
+          "description": "Swimming, rowing, gravity pair, and similar textbook examples.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0606.05",
+          "subconceptCode": "SC0606.05",
+          "name": "Friction as third-law interaction",
+          "description": "Foot–ground friction pair used in walking/running.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0606.06",
+          "subconceptCode": "SC0606.06",
+          "name": "Recoil / propulsion",
+          "description": "Gun/bullet, rockets: exhaust one way, vehicle the other.",
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "conceptId": "PC0607",
+      "conceptCode": "C0607",
+      "conceptName": "Forces Acting on a System",
+      "description": "A system is a chosen collection of objects. Internal forces (e.g. tension if both ends are inside) cancel in the system-level net external force. Combined mass m1+m2; a = F_ext / (m1+m2) for the two-box example.",
+      "importanceWeight": 0.1,
+      "aliases": [
+        "system",
+        "internal force",
+        "external force",
+        "connected objects",
+        "combined mass"
+      ],
+      "subconcepts": [
+        {
+          "subconceptId": "SC0607.01",
+          "subconceptCode": "SC0607.01",
+          "name": "System boundary",
+          "description": "Which objects are inside the system is a choice that changes internal vs external.",
+          "sortOrder": 1
+        },
+        {
+          "subconceptId": "SC0607.02",
+          "subconceptCode": "SC0607.02",
+          "name": "Internal forces",
+          "description": "Forces between objects that are both inside the system.",
+          "sortOrder": 2
+        },
+        {
+          "subconceptId": "SC0607.03",
+          "subconceptCode": "SC0607.03",
+          "name": "External forces",
+          "description": "Forces on the system from objects outside the boundary.",
+          "sortOrder": 3
+        },
+        {
+          "subconceptId": "SC0607.04",
+          "subconceptCode": "SC0607.04",
+          "name": "Combined mass",
+          "description": "Total mass of objects included in the system.",
+          "sortOrder": 4
+        },
+        {
+          "subconceptId": "SC0607.05",
+          "subconceptCode": "SC0607.05",
+          "name": "System acceleration",
+          "description": "a = F_ext / M_total when the system moves together.",
+          "sortOrder": 5
+        },
+        {
+          "subconceptId": "SC0607.06",
+          "subconceptCode": "SC0607.06",
+          "name": "Connected objects",
+          "description": "Boxes and string treated as one system in the chapter example.",
+          "sortOrder": 6
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "PS0601",
+      "skillCode": "S0601",
+      "skillName": "Identify forces acting on an object",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.02",
+      "skillType": "identify",
+      "observableAction": "List the forces that act on a stated object.",
+      "skillTriggers": [
+        "forces acting on",
+        "what forces act",
+        "identify the forces",
+        "list the forces on"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0602",
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0602",
+      "skillCode": "S0602",
+      "skillName": "Identify the source/object causing a force",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.01",
+      "skillType": "identify",
+      "observableAction": "Name the object that exerts a given force.",
+      "skillTriggers": [
+        "caused by",
+        "exerted by",
+        "which object applies",
+        "source of the force",
+        "force on A by B"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0603",
+      "skillCode": "S0603",
+      "skillName": "Identify direction of a force",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.07",
+      "skillType": "identify",
+      "observableAction": "State the direction in which a named force acts.",
+      "skillTriggers": [
+        "direction of the force",
+        "force acts towards",
+        "to the right",
+        "upward force",
+        "which way does the force"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0602",
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0604",
+      "skillCode": "S0604",
+      "skillName": "Compare magnitudes of forces",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.06",
+      "skillType": "compare",
+      "observableAction": "Rank or compare how large two or more forces are.",
+      "skillTriggers": [
+        "larger force",
+        "greater force",
+        "compare the forces",
+        "which force is bigger",
+        "10 N and 6 N"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0602"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0605",
+      "skillCode": "S0605",
+      "skillName": "Distinguish contact and non-contact forces",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.08",
+      "skillType": "compare",
+      "observableAction": "Classify a force as requiring touch or acting at a distance.",
+      "skillTriggers": [
+        "contact force",
+        "non-contact force",
+        "without touching",
+        "gravity contact or not",
+        "magnetic force"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0606",
+      "skillCode": "S0606",
+      "skillName": "Determine force from a spring-balance reading",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.10",
+      "skillType": "interpret",
+      "observableAction": "Read the force from a spring-balance scale.",
+      "skillTriggers": [
+        "spring balance",
+        "spring-balance reading",
+        "what force does the balance show"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0606",
+        "R0607"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0607",
+      "skillCode": "S0607",
+      "skillName": "Describe the effect of a force",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.02",
+      "skillType": "explain",
+      "observableAction": "State whether the force starts motion, changes speed, changes direction, or changes shape.",
+      "skillTriggers": [
+        "effect of the force",
+        "what does the force do",
+        "changes shape",
+        "starts moving",
+        "changes direction",
+        "changes speed",
+        "increase speed",
+        "decrease speed"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0608",
+      "skillCode": "S0608",
+      "skillName": "Determine whether forces act on the same object",
+      "conceptCode": "C0601",
+      "subconceptId": "SC0601.01",
+      "skillType": "identify",
+      "observableAction": "Decide if two named forces are on one object or on two objects.",
+      "skillTriggers": [
+        "same object",
+        "on the box",
+        "on two different objects",
+        "acting on which object"
+      ],
+      "misconceptionCodes": [
+        "M0605",
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0605",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0609",
+      "skillCode": "S0609",
+      "skillName": "Identify all forces acting on an object",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.01",
+      "skillType": "identify",
+      "observableAction": "Make a complete list of forces on one chosen object before finding F_net.",
+      "skillTriggers": [
+        "all the forces",
+        "every force on",
+        "complete the force list",
+        "which forces act on the block"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0605",
+        "R0602"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0610",
+      "skillCode": "S0610",
+      "skillName": "Determine whether forces are balanced",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.02",
+      "skillType": "identify",
+      "observableAction": "Decide if forces on the same object add to zero.",
+      "skillTriggers": [
+        "balanced forces",
+        "are the forces balanced",
+        "forces in equilibrium",
+        "equal opposite on the same object"
+      ],
+      "misconceptionCodes": [
+        "M0604",
+        "M0605"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0603",
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0611",
+      "skillCode": "S0611",
+      "skillName": "Determine whether forces are unbalanced",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.03",
+      "skillType": "identify",
+      "observableAction": "Decide if forces on the same object have a non-zero resultant.",
+      "skillTriggers": [
+        "unbalanced forces",
+        "are the forces unbalanced",
+        "not balanced",
+        "unequal opposing forces"
+      ],
+      "misconceptionCodes": [
+        "M0602"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0603",
+        "R0604"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0612",
+      "skillCode": "S0612",
+      "skillName": "Calculate net force for same-direction forces",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.05",
+      "skillType": "calculate",
+      "observableAction": "Add magnitudes when forces on one object point the same way.",
+      "skillTriggers": [
+        "same direction",
+        "both to the right",
+        "add the forces",
+        "F1 + F2",
+        "net force if both act the same way"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0602"
+      ],
+      "representationIds": [
+        "R0604",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0609"
+      ]
+    },
+    {
+      "skillId": "PS0613",
+      "skillCode": "S0613",
+      "skillName": "Calculate net force for opposite-direction forces",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.06",
+      "skillType": "calculate",
+      "observableAction": "Subtract magnitudes; take the direction of the larger force.",
+      "skillTriggers": [
+        "10 N right and 6 N left",
+        "opposite direction",
+        "find the net force",
+        "resultant force",
+        "F1 − F2"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0603"
+      ],
+      "representationIds": [
+        "R0603",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0609"
+      ]
+    },
+    {
+      "skillId": "PS0614",
+      "skillCode": "S0614",
+      "skillName": "Determine direction of net force",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.04",
+      "skillType": "identify",
+      "observableAction": "State the sense of F_net from the larger same-line force or from a diagram.",
+      "skillTriggers": [
+        "direction of net force",
+        "which way is the resultant",
+        "towards the larger force"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0603"
+      ],
+      "representationIds": [
+        "R0603",
+        "R0604"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0615",
+      "skillCode": "S0615",
+      "skillName": "Determine whether net force is zero",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.07",
+      "skillType": "identify",
+      "observableAction": "Conclude F_net = 0 or not from given forces or from motion.",
+      "skillTriggers": [
+        "net force zero",
+        "is the net force zero",
+        "resultant is zero",
+        "F_net = 0"
+      ],
+      "misconceptionCodes": [
+        "M0603",
+        "M0604"
+      ],
+      "formulaCodes": [
+        "F0601"
+      ],
+      "representationIds": [
+        "R0601",
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0616",
+      "skillCode": "S0616",
+      "skillName": "Infer motion from net force",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.09",
+      "skillType": "interpret",
+      "observableAction": "Predict rest, constant velocity, or acceleration from F_net.",
+      "skillTriggers": [
+        "net force",
+        "resultant force",
+        "balanced forces",
+        "unbalanced forces",
+        "will the object accelerate",
+        "will the object remain at rest",
+        "constant velocity",
+        "what happens to its motion"
+      ],
+      "misconceptionCodes": [
+        "M0602",
+        "M0603",
+        "M0626"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0602"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0617",
+      "skillCode": "S0617",
+      "skillName": "Infer net force from observed motion",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.09",
+      "skillType": "interpret",
+      "observableAction": "From rest, constant velocity, or changing velocity, infer F_net.",
+      "skillTriggers": [
+        "constant velocity so net force",
+        "accelerating so net force",
+        "blocks P and Q",
+        "one moves at constant velocity"
+      ],
+      "misconceptionCodes": [
+        "M0602",
+        "M0603"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0618",
+      "skillCode": "S0618",
+      "skillName": "Distinguish individual force from net force",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.04",
+      "skillType": "compare",
+      "observableAction": "Treat F_net as the resultant, not any single applied force.",
+      "skillTriggers": [
+        "net force versus",
+        "resultant not the applied",
+        "force and net force",
+        "is the 10 N the net force"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0619",
+      "skillCode": "S0619",
+      "skillName": "Distinguish balanced forces from Newton's third-law pairs",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.02",
+      "skillType": "compare",
+      "observableAction": "Ask whether equal-and-opposite forces act on the same object (balanced) or on two objects (third law).",
+      "skillTriggers": [
+        "balanced or action-reaction",
+        "same object or different objects",
+        "do these forces cancel",
+        "equal and opposite on one box"
+      ],
+      "misconceptionCodes": [
+        "M0605",
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0603",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0620",
+      "skillCode": "S0620",
+      "skillName": "Identify frictional force",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.01",
+      "skillType": "identify",
+      "observableAction": "Name friction as a force between the contacting surfaces.",
+      "skillTriggers": [
+        "frictional force",
+        "identify friction",
+        "is there friction",
+        "force of friction"
+      ],
+      "misconceptionCodes": [
+        "M0625"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0602",
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0621",
+      "skillCode": "S0621",
+      "skillName": "Determine direction of friction",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.02",
+      "skillType": "identify",
+      "observableAction": "Assign friction opposite to relative motion or its tendency, including forward friction in walking.",
+      "skillTriggers": [
+        "direction of friction",
+        "which way does friction act",
+        "friction opposite",
+        "friction on the foot"
+      ],
+      "misconceptionCodes": [
+        "M0612",
+        "M0613"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0602",
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0622",
+      "skillCode": "S0622",
+      "skillName": "Determine effect of friction on velocity",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.05",
+      "skillType": "interpret",
+      "observableAction": "State how friction changes speed in a given situation (slowing a slide vs helping a walker).",
+      "skillTriggers": [
+        "friction slows",
+        "loses velocity",
+        "effect of friction on speed",
+        "without friction it would"
+      ],
+      "misconceptionCodes": [
+        "M0613"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0607",
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0623",
+      "skillCode": "S0623",
+      "skillName": "Compare friction on different surfaces",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.04",
+      "skillType": "compare",
+      "observableAction": "Rank friction from surface type (rough, smooth, wet, ice).",
+      "skillTriggers": [
+        "different surfaces",
+        "rough vs smooth",
+        "more friction on",
+        "carpet or ice"
+      ],
+      "misconceptionCodes": [
+        "M0614"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0607"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0624",
+      "skillCode": "S0624",
+      "skillName": "Infer friction from stopping distance",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.06",
+      "skillType": "interpret",
+      "observableAction": "Relate larger opposing friction to a shorter stop, all else equal.",
+      "skillTriggers": [
+        "stopping distance",
+        "stops sooner",
+        "takes longer to stop",
+        "slides farther"
+      ],
+      "misconceptionCodes": [
+        "M0614"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0607",
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0625",
+      "skillCode": "S0625",
+      "skillName": "Explain motion using friction",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.05",
+      "skillType": "explain",
+      "observableAction": "Use friction as a cause in a motion explanation.",
+      "skillTriggers": [
+        "because of friction",
+        "explain using friction",
+        "friction is why"
+      ],
+      "misconceptionCodes": [
+        "M0612",
+        "M0613"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0626",
+      "skillCode": "S0626",
+      "skillName": "Explain walking using friction",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.07",
+      "skillType": "explain",
+      "observableAction": "Foot pushes ground backward; ground friction on the foot is forward.",
+      "skillTriggers": [
+        "why does a person move forward when walking",
+        "walking friction",
+        "push the ground back",
+        "friction helps us walk",
+        "running friction",
+        "why can we run"
+      ],
+      "misconceptionCodes": [
+        "M0612",
+        "M0613"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0627",
+      "skillCode": "S0627",
+      "skillName": "Explain vehicle traction using friction",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.09",
+      "skillType": "explain",
+      "observableAction": "Relate tyre–road friction to starting, turning, and braking.",
+      "skillTriggers": [
+        "tyres",
+        "traction",
+        "vehicle friction",
+        "why cars skid",
+        "treads",
+        "wet road",
+        "icy road",
+        "friction and tyres"
+      ],
+      "misconceptionCodes": [
+        "M0614"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0628",
+      "skillCode": "S0628",
+      "skillName": "Interpret a spring-balance friction experiment",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.12",
+      "skillType": "interpret",
+      "observableAction": "Read and compare spring-balance values as estimates of friction on different surfaces.",
+      "skillTriggers": [
+        "spring balance friction",
+        "estimate friction",
+        "reading on different surfaces",
+        "activity with spring balance"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0606",
+        "R0607"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0629",
+      "skillCode": "S0629",
+      "skillName": "Predict motion on a frictionless surface",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.02",
+      "skillType": "apply",
+      "observableAction": "Predict constant velocity (or remaining at rest) if no other unbalanced force acts.",
+      "skillTriggers": [
+        "frictionless",
+        "no friction",
+        "smooth ice",
+        "ideal smooth surface",
+        "if there were no friction"
+      ],
+      "misconceptionCodes": [
+        "M0601",
+        "M0626"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0630",
+      "skillCode": "S0630",
+      "skillName": "Distinguish friction from applied force",
+      "conceptCode": "C0603",
+      "subconceptId": "SC0603.01",
+      "skillType": "compare",
+      "observableAction": "Treat friction as a separate force, not as the applied pull itself.",
+      "skillTriggers": [
+        "friction versus applied force",
+        "the pull and friction",
+        "applied force is not friction"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0631",
+      "skillCode": "S0631",
+      "skillName": "State Newton's First Law",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.01",
+      "skillType": "explain",
+      "observableAction": "State rest stays rest and uniform motion stays uniform unless F_net acts.",
+      "skillTriggers": [
+        "Newton's first law",
+        "law of inertia",
+        "state the first law"
+      ],
+      "misconceptionCodes": [
+        "M0601"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0632",
+      "skillCode": "S0632",
+      "skillName": "Identify situations satisfying First Law",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.01",
+      "skillType": "identify",
+      "observableAction": "Pick cases of rest or constant velocity with F_net = 0.",
+      "skillTriggers": [
+        "which situation first law",
+        "example of inertia",
+        "satisfies Newton's first law"
+      ],
+      "misconceptionCodes": [
+        "M0602"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0633",
+      "skillCode": "S0633",
+      "skillName": "Determine whether an object remains at rest",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.03",
+      "skillType": "identify",
+      "observableAction": "Conclude rest persists only if F_net stays zero.",
+      "skillTriggers": [
+        "remain at rest",
+        "stay at rest",
+        "will it start moving"
+      ],
+      "misconceptionCodes": [
+        "M0603"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0634",
+      "skillCode": "S0634",
+      "skillName": "Determine whether an object continues with constant velocity",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.04",
+      "skillType": "identify",
+      "observableAction": "Conclude uniform motion persists if F_net = 0.",
+      "skillTriggers": [
+        "continues with constant velocity",
+        "keep moving at the same speed",
+        "uniform motion continues"
+      ],
+      "misconceptionCodes": [
+        "M0601",
+        "M0602"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601",
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0635",
+      "skillCode": "S0635",
+      "skillName": "Infer zero net force from constant velocity",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.05",
+      "skillType": "interpret",
+      "observableAction": "From constant velocity, conclude F_net = 0.",
+      "skillTriggers": [
+        "moving at constant velocity",
+        "what is the net force",
+        "car moving at constant velocity",
+        "constant speed in a straight line net force"
+      ],
+      "misconceptionCodes": [
+        "M0602",
+        "M0620"
+      ],
+      "formulaCodes": [
+        "F0601"
+      ],
+      "representationIds": [
+        "R0601",
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0636",
+      "skillCode": "S0636",
+      "skillName": "Infer zero acceleration from zero net force",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.06",
+      "skillType": "interpret",
+      "observableAction": "From F_net = 0, conclude a = 0.",
+      "skillTriggers": [
+        "zero net force acceleration",
+        "balanced forces acceleration",
+        "a = 0"
+      ],
+      "misconceptionCodes": [
+        "M0603"
+      ],
+      "formulaCodes": [
+        "F0601"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0637",
+      "skillCode": "S0637",
+      "skillName": "Apply inertia to real-world situations",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.02",
+      "skillType": "apply",
+      "observableAction": "Use inertia of rest or motion (passengers, jerk of a bus, tablecloth).",
+      "skillTriggers": [
+        "inertia",
+        "passenger jerks",
+        "bus starts",
+        "bus stops",
+        "inertia of rest",
+        "inertia of motion",
+        "resist a change in velocity",
+        "Galileo thought experiment"
+      ],
+      "misconceptionCodes": [
+        "M0601"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0638",
+      "skillCode": "S0638",
+      "skillName": "Explain motion on a frictionless surface",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.10",
+      "skillType": "explain",
+      "observableAction": "No force is needed to keep constant velocity if friction is absent.",
+      "skillTriggers": [
+        "frictionless surface",
+        "Galileo",
+        "no force needed to keep moving",
+        "ideal smooth plane"
+      ],
+      "misconceptionCodes": [
+        "M0601"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0639",
+      "skillCode": "S0639",
+      "skillName": "Interpret position-time graph under zero net force",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.04",
+      "skillType": "interpret",
+      "observableAction": "Read a straight s-t graph (horizontal rest or constant slope) as First-Law motion.",
+      "skillTriggers": [
+        "position-time graph zero net force",
+        "s-t graph constant velocity",
+        "horizontal position-time"
+      ],
+      "misconceptionCodes": [
+        "M0602"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R06",
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0640",
+      "skillCode": "S0640",
+      "skillName": "Interpret velocity-time graph under zero net force",
+      "conceptCode": "C0604",
+      "subconceptId": "SC0604.04",
+      "skillType": "interpret",
+      "observableAction": "Read a horizontal v-t graph as a = 0 and F_net = 0.",
+      "skillTriggers": [
+        "velocity-time graph zero net force",
+        "horizontal v-t",
+        "constant velocity graph"
+      ],
+      "misconceptionCodes": [
+        "M0602"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0641",
+      "skillCode": "S0641",
+      "skillName": "State Newton's Second Law",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.04",
+      "skillType": "explain",
+      "observableAction": "State that a is in the direction of F_net and a = F_net/m.",
+      "skillTriggers": [
+        "Newton's second law",
+        "state second law",
+        "force equals mass times",
+        "SI unit of force",
+        "one newton",
+        "definition of newton"
+      ],
+      "misconceptionCodes": [
+        "M0621"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0642",
+      "skillCode": "S0642",
+      "skillName": "Calculate acceleration from force and mass",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "calculate",
+      "observableAction": "Compute a = F/m with F as net force.",
+      "skillTriggers": [
+        "find its acceleration",
+        "a = F/m",
+        "5 kg object net force 20 N",
+        "calculate acceleration from force and mass"
+      ],
+      "misconceptionCodes": [
+        "M0621"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0618"
+      ]
+    },
+    {
+      "skillId": "PS0643",
+      "skillCode": "S0643",
+      "skillName": "Calculate force from mass and acceleration",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "calculate",
+      "observableAction": "Compute F = ma.",
+      "skillTriggers": [
+        "find the force",
+        "F = ma",
+        "calculate force from mass and acceleration"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0644",
+      "skillCode": "S0644",
+      "skillName": "Calculate mass from force and acceleration",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "calculate",
+      "observableAction": "Compute m = F/a.",
+      "skillTriggers": [
+        "find the mass",
+        "m = F/a",
+        "mass from force and acceleration"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0645",
+      "skillCode": "S0645",
+      "skillName": "Determine direction of acceleration",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.06",
+      "skillType": "identify",
+      "observableAction": "Assign a the same direction as F_net (including negative when decelerating).",
+      "skillTriggers": [
+        "direction of acceleration",
+        "acceleration is opposite",
+        "negative force",
+        "decelerates"
+      ],
+      "misconceptionCodes": [
+        "M0616",
+        "M0617"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0608",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0646",
+      "skillCode": "S0646",
+      "skillName": "Compare acceleration for different forces",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.02",
+      "skillType": "compare",
+      "observableAction": "At fixed mass, larger F gives larger a.",
+      "skillTriggers": [
+        "larger force larger acceleration",
+        "compare acceleration for different forces",
+        "double the force"
+      ],
+      "misconceptionCodes": [
+        "M0621"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0610"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0647",
+      "skillCode": "S0647",
+      "skillName": "Compare acceleration for different masses",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.03",
+      "skillType": "compare",
+      "observableAction": "At fixed force, larger m gives smaller a.",
+      "skillTriggers": [
+        "heavier smaller acceleration",
+        "compare acceleration for different masses",
+        "same force different mass",
+        "bullet and gun"
+      ],
+      "misconceptionCodes": [
+        "M0609",
+        "M0611",
+        "M0622"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0614"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0648",
+      "skillCode": "S0648",
+      "skillName": "Determine how acceleration changes when force changes",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.02",
+      "skillType": "apply",
+      "observableAction": "Use a ∝ F at constant m.",
+      "skillTriggers": [
+        "if force is doubled",
+        "force becomes half",
+        "how does acceleration change when force"
+      ],
+      "misconceptionCodes": [
+        "M0621"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0610"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0649",
+      "skillCode": "S0649",
+      "skillName": "Determine how acceleration changes when mass changes",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.03",
+      "skillType": "apply",
+      "observableAction": "Use a ∝ 1/m at constant F.",
+      "skillTriggers": [
+        "if mass is doubled",
+        "mass becomes half",
+        "how does acceleration change when mass"
+      ],
+      "misconceptionCodes": [
+        "M0611"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0609"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0650",
+      "skillCode": "S0650",
+      "skillName": "Apply F=ma to real-world situations",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "apply",
+      "observableAction": "Choose F as net force in a practical context.",
+      "skillTriggers": [
+        "sports car",
+        "apply F=ma",
+        "real-world force and acceleration"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0616",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0651",
+      "skillCode": "S0651",
+      "skillName": "Calculate weight using mg",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.10",
+      "skillType": "calculate",
+      "observableAction": "Compute W = mg with g = 9.8 or 10 m/s² as permitted.",
+      "skillTriggers": [
+        "weight",
+        "F = mg",
+        "calculate the weight",
+        "g = 9.8",
+        "g = 10"
+      ],
+      "misconceptionCodes": [
+        "M0618"
+      ],
+      "formulaCodes": [
+        "F0606"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0652",
+      "skillCode": "S0652",
+      "skillName": "Distinguish mass and weight",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.10",
+      "skillType": "compare",
+      "observableAction": "Mass is amount of matter; weight is gravitational force.",
+      "skillTriggers": [
+        "mass and weight",
+        "difference between mass and weight",
+        "is weight the same as mass"
+      ],
+      "misconceptionCodes": [
+        "M0618",
+        "M0619"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0601"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0653",
+      "skillCode": "S0653",
+      "skillName": "Convert mass units before using F=ma",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "convert",
+      "observableAction": "Convert g to kg (or similar) before substituting in SI equations.",
+      "skillTriggers": [
+        "convert mass",
+        "grams to kilograms",
+        "200 g",
+        "mass in kg"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0654",
+      "skillCode": "S0654",
+      "skillName": "Determine force from velocity-time graph",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.01",
+      "skillType": "calculate",
+      "observableAction": "Get a from the v-t slope, then F = ma (signed if decelerating).",
+      "skillTriggers": [
+        "velocity-time graph find the force",
+        "force during each interval",
+        "1500 kg car graph",
+        "Example 6.6"
+      ],
+      "misconceptionCodes": [
+        "M0617"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0608",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0655"
+      ]
+    },
+    {
+      "skillId": "PS0655",
+      "skillCode": "S0655",
+      "skillName": "Determine acceleration from velocity-time graph",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.01",
+      "skillType": "calculate",
+      "observableAction": "Read a as slope of v-t.",
+      "skillTriggers": [
+        "acceleration from the graph",
+        "slope of v-t",
+        "velocity-time graph acceleration"
+      ],
+      "misconceptionCodes": [
+        "M0616"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0608"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0656",
+      "skillCode": "S0656",
+      "skillName": "Combine graph interpretation with F=ma",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "apply",
+      "observableAction": "Chain v-t reading with F = ma in one problem.",
+      "skillTriggers": [
+        "from the graph find force",
+        "combine graph and F=ma",
+        "each interval force"
+      ],
+      "misconceptionCodes": [
+        "M0617"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0608",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0655"
+      ]
+    },
+    {
+      "skillId": "PS0657",
+      "skillCode": "S0657",
+      "skillName": "Solve multi-step force-motion problems",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.05",
+      "skillType": "apply",
+      "observableAction": "Combine net force, kinematics, and F = ma across steps.",
+      "skillTriggers": [
+        "multi-step",
+        "then find the force",
+        "using the graph and mass"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0658",
+      "skillCode": "S0658",
+      "skillName": "Apply Newton's Second Law with friction",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.01",
+      "skillType": "apply",
+      "observableAction": "Use F_net = F_applied − friction (or + if friction drives) in F = ma.",
+      "skillTriggers": [
+        "with friction",
+        "net force including friction",
+        "applied force and friction F=ma"
+      ],
+      "misconceptionCodes": [
+        "M0613",
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0605",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0659",
+      "skillCode": "S0659",
+      "skillName": "Apply Newton's Second Law with opposing forces",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.01",
+      "skillType": "apply",
+      "observableAction": "Find F_net first, then a = F_net/m.",
+      "skillTriggers": [
+        "opposing forces F=ma",
+        "two forces then acceleration",
+        "unbalanced then a"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0604",
+        "F0603"
+      ],
+      "representationIds": [
+        "R0603",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0613"
+      ]
+    },
+    {
+      "skillId": "PS0660",
+      "skillCode": "S0660",
+      "skillName": "Calculate momentum",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.12",
+      "skillType": "calculate",
+      "observableAction": "Compute p = mv with direction.",
+      "skillTriggers": [
+        "calculate momentum",
+        "p = mv",
+        "find the momentum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0607"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0661",
+      "skillCode": "S0661",
+      "skillName": "Determine direction of momentum",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.12",
+      "skillType": "identify",
+      "observableAction": "Assign p the direction of velocity.",
+      "skillTriggers": [
+        "direction of momentum",
+        "momentum towards"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0607"
+      ],
+      "representationIds": [
+        "R09"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0662",
+      "skillCode": "S0662",
+      "skillName": "Compare momentum of objects",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.12",
+      "skillType": "compare",
+      "observableAction": "Compare mv for two objects.",
+      "skillTriggers": [
+        "greater momentum",
+        "compare momentum",
+        "which has more momentum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0607"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0663",
+      "skillCode": "S0663",
+      "skillName": "Relate force to rate of change of momentum",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.13",
+      "skillType": "explain",
+      "observableAction": "Link larger Δp/Δt to larger force.",
+      "skillTriggers": [
+        "rate of change of momentum",
+        "force is rate of change",
+        "Δp/Δt",
+        "mass is not constant",
+        "variable mass",
+        "when mass changes"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0664",
+      "skillCode": "S0664",
+      "skillName": "Explain force effects using momentum",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.13",
+      "skillType": "explain",
+      "observableAction": "Use momentum change to explain a force or its effect.",
+      "skillTriggers": [
+        "using momentum explain",
+        "change in momentum"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [
+        "F0607"
+      ],
+      "representationIds": [
+        "R0614"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0665",
+      "skillCode": "S0665",
+      "skillName": "Apply momentum reasoning to catching a fast ball",
+      "conceptCode": "C0605",
+      "subconceptId": "SC0605.13",
+      "skillType": "apply",
+      "observableAction": "Increasing stopping time reduces acceleration and force on the hands.",
+      "skillTriggers": [
+        "fielder",
+        "catching a ball",
+        "hands backwards",
+        "increase the time",
+        "reduce the force"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0614",
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0666",
+      "skillCode": "S0666",
+      "skillName": "State Newton's Third Law",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.01",
+      "skillType": "explain",
+      "observableAction": "State that forces come in simultaneous equal-and-opposite pairs on two objects.",
+      "skillTriggers": [
+        "Newton's third law",
+        "state the third law",
+        "action and reaction"
+      ],
+      "misconceptionCodes": [
+        "M0607",
+        "M0608"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0667",
+      "skillCode": "S0667",
+      "skillName": "Identify interacting objects",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.03",
+      "skillType": "identify",
+      "observableAction": "Name the two objects in the interaction.",
+      "skillTriggers": [
+        "which two objects",
+        "interacting objects",
+        "between the gun and bullet"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0668",
+      "skillCode": "S0668",
+      "skillName": "Identify action-reaction pair",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.01",
+      "skillType": "identify",
+      "observableAction": "Pair force of A on B with force of B on A.",
+      "skillTriggers": [
+        "action-reaction pair",
+        "the reaction is",
+        "force on A by B",
+        "force on B by A"
+      ],
+      "misconceptionCodes": [
+        "M0607"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0669",
+      "skillCode": "S0669",
+      "skillName": "Determine direction of reaction force",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.02",
+      "skillType": "identify",
+      "observableAction": "Assign the reaction opposite to the named action.",
+      "skillTriggers": [
+        "direction of the reaction",
+        "opposite to the action",
+        "reaction acts"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0670",
+      "skillCode": "S0670",
+      "skillName": "Compare magnitudes of action-reaction forces",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.02",
+      "skillType": "compare",
+      "observableAction": "State that the pair magnitudes are equal.",
+      "skillTriggers": [
+        "equal forces",
+        "magnitudes of action and reaction",
+        "are the forces equal",
+        "bullet and gun exert equal forces"
+      ],
+      "misconceptionCodes": [
+        "M0608",
+        "M0610"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612",
+        "R0614"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0671",
+      "skillCode": "S0671",
+      "skillName": "Identify which object each force acts on",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.03",
+      "skillType": "identify",
+      "observableAction": "Place each member of the pair on the correct object.",
+      "skillTriggers": [
+        "which object each force",
+        "force on the gun",
+        "force on the bullet",
+        "acts on"
+      ],
+      "misconceptionCodes": [
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0672",
+      "skillCode": "S0672",
+      "skillName": "Explain why action-reaction forces do not cancel",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.03",
+      "skillType": "explain",
+      "observableAction": "They act on different objects, so they are not a net-force pair on one free body.",
+      "skillTriggers": [
+        "why don't action reaction forces cancel",
+        "why do they not cancel",
+        "do these forces cancel"
+      ],
+      "misconceptionCodes": [
+        "M0605",
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0671"
+      ]
+    },
+    {
+      "skillId": "PS0673",
+      "skillCode": "S0673",
+      "skillName": "Distinguish third-law pair from balanced forces",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.03",
+      "skillType": "compare",
+      "observableAction": "Same-object equal opposites are balanced; two-object equal opposites are a third-law pair.",
+      "skillTriggers": [
+        "equal and opposite forces",
+        "action and reaction",
+        "do these forces cancel",
+        "forces exerted by two objects",
+        "force on A by B",
+        "force on B by A",
+        "Newton's third law",
+        "why don't action reaction forces cancel"
+      ],
+      "misconceptionCodes": [
+        "M0605",
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0603",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0610"
+      ]
+    },
+    {
+      "skillId": "PS0674",
+      "skillCode": "S0674",
+      "skillName": "Apply third law to walking",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.05",
+      "skillType": "apply",
+      "observableAction": "Foot pushes ground back; ground pushes foot forward.",
+      "skillTriggers": [
+        "walking Newton's third law",
+        "person move forward when walking",
+        "push the ground"
+      ],
+      "misconceptionCodes": [
+        "M0612"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616",
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0675",
+      "skillCode": "S0675",
+      "skillName": "Apply third law to swimming",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.04",
+      "skillType": "apply",
+      "observableAction": "Swimmer pushes water back; water pushes swimmer forward.",
+      "skillTriggers": [
+        "swimming",
+        "push the water",
+        "third law swimming"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0676",
+      "skillCode": "S0676",
+      "skillName": "Apply third law to rowing",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.04",
+      "skillType": "apply",
+      "observableAction": "Oars push water back; water pushes boat forward.",
+      "skillTriggers": [
+        "rowing",
+        "oars",
+        "boat third law"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0616"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0677",
+      "skillCode": "S0677",
+      "skillName": "Apply third law to rocket propulsion",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.06",
+      "skillType": "apply",
+      "observableAction": "Rocket pushes exhaust one way; exhaust pushes rocket the other.",
+      "skillTriggers": [
+        "rocket",
+        "propulsion",
+        "exhaust gases",
+        "jet engine"
+      ],
+      "misconceptionCodes": [
+        "M0606"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0613"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0678",
+      "skillCode": "S0678",
+      "skillName": "Apply third law to recoil",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.06",
+      "skillType": "apply",
+      "observableAction": "Gun recoils opposite the bullet because of the pair forces.",
+      "skillTriggers": [
+        "recoil",
+        "gun recoils",
+        "kickback"
+      ],
+      "misconceptionCodes": [
+        "M0609",
+        "M0610"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0614"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0679",
+      "skillCode": "S0679",
+      "skillName": "Apply third law to gravitational interaction",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.04",
+      "skillType": "apply",
+      "observableAction": "Earth pulls the object and the object pulls Earth with equal force.",
+      "skillTriggers": [
+        "Earth pulls",
+        "gravity pair",
+        "object pulls the Earth"
+      ],
+      "misconceptionCodes": [
+        "M0610"
+      ],
+      "formulaCodes": [
+        "F0606"
+      ],
+      "representationIds": [
+        "R0612"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0680",
+      "skillCode": "S0680",
+      "skillName": "Explain unequal accelerations despite equal forces",
+      "conceptCode": "C0606",
+      "subconceptId": "SC0606.02",
+      "skillType": "explain",
+      "observableAction": "Same pair force, different masses ⇒ different a = F/m (gun/bullet).",
+      "skillTriggers": [
+        "why are their accelerations different",
+        "equal forces different acceleration",
+        "0.1 kg bullet and 5 kg gun",
+        "masses differ"
+      ],
+      "misconceptionCodes": [
+        "M0609",
+        "M0610",
+        "M0622"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0614"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0647",
+        "S0670"
+      ]
+    },
+    {
+      "skillId": "PS0681",
+      "skillCode": "S0681",
+      "skillName": "Identify a system of objects",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.01",
+      "skillType": "identify",
+      "observableAction": "Name which objects are treated together as the system.",
+      "skillTriggers": [
+        "system of objects",
+        "identify a system",
+        "two blocks as a system",
+        "treat as one system"
+      ],
+      "misconceptionCodes": [
+        "M0623"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0682",
+      "skillCode": "S0682",
+      "skillName": "Define the boundary of a system",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.01",
+      "skillType": "identify",
+      "observableAction": "State what is inside vs outside the system.",
+      "skillTriggers": [
+        "boundary of a system",
+        "inside the system",
+        "include the string"
+      ],
+      "misconceptionCodes": [
+        "M0624"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0683",
+      "skillCode": "S0683",
+      "skillName": "Identify internal forces",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.02",
+      "skillType": "identify",
+      "observableAction": "Name forces between members that are both inside the system.",
+      "skillTriggers": [
+        "internal forces",
+        "tension internal",
+        "forces within the system"
+      ],
+      "misconceptionCodes": [
+        "M0623",
+        "M0624"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0684",
+      "skillCode": "S0684",
+      "skillName": "Identify external forces",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.03",
+      "skillType": "identify",
+      "observableAction": "Name forces from outside the chosen boundary.",
+      "skillTriggers": [
+        "external forces",
+        "outside the system",
+        "the pulling force F"
+      ],
+      "misconceptionCodes": [
+        "M0624"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0685",
+      "skillCode": "S0685",
+      "skillName": "Determine total mass of a system",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.04",
+      "skillType": "calculate",
+      "observableAction": "Add the masses of included objects.",
+      "skillTriggers": [
+        "combined mass",
+        "total mass",
+        "m1 + m2",
+        "mass of the system"
+      ],
+      "misconceptionCodes": [],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0686",
+      "skillCode": "S0686",
+      "skillName": "Calculate system acceleration",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.05",
+      "skillType": "calculate",
+      "observableAction": "Use a = F_ext / M_total when the system moves as one.",
+      "skillTriggers": [
+        "acceleration of the system",
+        "two blocks connected",
+        "blocks attached by string",
+        "system of objects",
+        "combined mass",
+        "treat as one system"
+      ],
+      "misconceptionCodes": [
+        "M0623"
+      ],
+      "formulaCodes": [
+        "F0608"
+      ],
+      "representationIds": [
+        "R0615",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0687",
+      "skillCode": "S0687",
+      "skillName": "Apply a = F/(m1+m2)",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.05",
+      "skillType": "apply",
+      "observableAction": "Substitute the two-box formula from the chapter.",
+      "skillTriggers": [
+        "F/(m1+m2)",
+        "a = F/(m1+m2)",
+        "two blocks of masses m1 and m2",
+        "connected by a string and pulled"
+      ],
+      "misconceptionCodes": [
+        "M0623"
+      ],
+      "formulaCodes": [
+        "F0608"
+      ],
+      "representationIds": [
+        "R0615",
+        "R0611"
+      ],
+      "prerequisiteSkillCodes": [
+        "S0685",
+        "S0686"
+      ]
+    },
+    {
+      "skillId": "PS0688",
+      "skillCode": "S0688",
+      "skillName": "Recognize when internal forces cancel within system analysis",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.02",
+      "skillType": "recognize",
+      "observableAction": "Drop internal tension for the system-level F_ext.",
+      "skillTriggers": [
+        "internal forces cancel",
+        "ignore the tension",
+        "tension cancels in the system"
+      ],
+      "misconceptionCodes": [
+        "M0623",
+        "M0624"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0689",
+      "skillCode": "S0689",
+      "skillName": "Simplify connected-object problems using system approach",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.06",
+      "skillType": "apply",
+      "observableAction": "Replace two free bodies by one system when they share acceleration.",
+      "skillTriggers": [
+        "connected objects",
+        "string connecting",
+        "simplify using system"
+      ],
+      "misconceptionCodes": [
+        "M0624"
+      ],
+      "formulaCodes": [
+        "F0608"
+      ],
+      "representationIds": [
+        "R0615"
+      ],
+      "prerequisiteSkillCodes": []
+    },
+    {
+      "skillId": "PS0690",
+      "skillCode": "S0690",
+      "skillName": "Distinguish system-level analysis from individual-object analysis",
+      "conceptCode": "C0607",
+      "subconceptId": "SC0607.01",
+      "skillType": "compare",
+      "observableAction": "Know when tension is internal (system) vs a force on one box (single object).",
+      "skillTriggers": [
+        "system versus each block",
+        "for one block the tension",
+        "individual-object analysis"
+      ],
+      "misconceptionCodes": [
+        "M0624"
+      ],
+      "formulaCodes": [],
+      "representationIds": [
+        "R0615",
+        "R0605"
+      ],
+      "prerequisiteSkillCodes": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "PM0601",
+      "misconceptionCode": "M0601",
+      "label": "Force is required to keep an object moving",
+      "description": "Assumes a continuous push is needed for any motion.",
+      "correctPrinciple": "Force is required to change velocity, not to keep constant velocity.",
+      "diagnosticTrigger": [
+        "must keep pushing",
+        "force to keep moving"
+      ],
+      "primaryConceptCode": "C0604",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0602",
+      "misconceptionCode": "M0602",
+      "label": "Moving object must have a net force",
+      "description": "Infers F_net ≠ 0 from the mere fact of motion.",
+      "correctPrinciple": "Constant velocity can occur with zero net force.",
+      "diagnosticTrigger": [
+        "moving so there is a force",
+        "constant velocity net force"
+      ],
+      "primaryConceptCode": "C0604",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0603",
+      "misconceptionCode": "M0603",
+      "label": "Zero net force means object is stationary",
+      "description": "Equates F_net = 0 with rest only.",
+      "correctPrinciple": "F_net = 0 means rest or constant velocity.",
+      "diagnosticTrigger": [
+        "zero net force so at rest",
+        "balanced means stopped"
+      ],
+      "primaryConceptCode": "C0604",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0604",
+      "misconceptionCode": "M0604",
+      "label": "Balanced forces mean no forces act",
+      "description": "Thinks balanced = no forces at all.",
+      "correctPrinciple": "Balanced means net force is zero; forces may still be present.",
+      "diagnosticTrigger": [
+        "no forces if balanced",
+        "balanced means nothing acts"
+      ],
+      "primaryConceptCode": "C0602",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0605",
+      "misconceptionCode": "M0605",
+      "label": "Equal opposite forces always cancel",
+      "description": "Cancels any equal-and-opposite pair without asking which object.",
+      "correctPrinciple": "They cancel only when acting on the same object.",
+      "diagnosticTrigger": [
+        "equal opposite always cancel",
+        "they cancel each other"
+      ],
+      "primaryConceptCode": "C0602",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0606",
+      "misconceptionCode": "M0606",
+      "label": "Newton's third-law forces cancel each other",
+      "description": "Puts both pair forces on one free-body and sets F_net = 0.",
+      "correctPrinciple": "They act on different objects.",
+      "diagnosticTrigger": [
+        "action reaction cancel",
+        "third law forces cancel"
+      ],
+      "primaryConceptCode": "C0606",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0607",
+      "misconceptionCode": "M0607",
+      "label": "Action-reaction forces occur one after another",
+      "description": "Thinks reaction happens later.",
+      "correctPrinciple": "They occur simultaneously.",
+      "diagnosticTrigger": [
+        "first action then reaction",
+        "reaction comes after"
+      ],
+      "primaryConceptCode": "C0606",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0608",
+      "misconceptionCode": "M0608",
+      "label": "Action-reaction forces have different magnitudes",
+      "description": "Assigns a bigger force to the “stronger” object.",
+      "correctPrinciple": "They are equal in magnitude.",
+      "diagnosticTrigger": [
+        "reaction is smaller",
+        "gun force is larger"
+      ],
+      "primaryConceptCode": "C0606",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0609",
+      "misconceptionCode": "M0609",
+      "label": "Equal force means equal acceleration",
+      "description": "Ignores mass in a = F/m.",
+      "correctPrinciple": "Acceleration also depends on mass.",
+      "diagnosticTrigger": [
+        "same force same acceleration"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0610",
+      "misconceptionCode": "M0610",
+      "label": "Heavier object experiences greater force in a third-law pair",
+      "description": "Gives the Earth or gun a larger pair force.",
+      "correctPrinciple": "Interaction forces are equal.",
+      "diagnosticTrigger": [
+        "heavier feels more force",
+        "Earth pulls harder"
+      ],
+      "primaryConceptCode": "C0606",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0611",
+      "misconceptionCode": "M0611",
+      "label": "Heavier object must accelerate more",
+      "description": "Confuses weight with acceleration under a given F.",
+      "correctPrinciple": "For the same force, greater mass gives smaller acceleration.",
+      "diagnosticTrigger": [
+        "heavier accelerates more"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0612",
+      "misconceptionCode": "M0612",
+      "label": "Friction always acts opposite to the object's motion",
+      "description": "Always draws friction opposite v.",
+      "correctPrinciple": "Friction opposes relative motion or its tendency between surfaces.",
+      "diagnosticTrigger": [
+        "friction opposite motion",
+        "always against velocity"
+      ],
+      "primaryConceptCode": "C0603",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0613",
+      "misconceptionCode": "M0613",
+      "label": "Friction always slows an object",
+      "description": "Never allows friction to produce a forward acceleration.",
+      "correctPrinciple": "Friction can enable forward motion, e.g. walking.",
+      "diagnosticTrigger": [
+        "friction always slows",
+        "friction cannot help you move"
+      ],
+      "primaryConceptCode": "C0603",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0614",
+      "misconceptionCode": "M0614",
+      "label": "More friction always means better motion",
+      "description": "Treats maximum friction as always desirable.",
+      "correctPrinciple": "Whether more friction helps depends on the situation (walking vs sliding furniture).",
+      "diagnosticTrigger": [
+        "more friction is always better"
+      ],
+      "primaryConceptCode": "C0603",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0615",
+      "misconceptionCode": "M0615",
+      "label": "Force and net force are interchangeable",
+      "description": "Uses a single applied force as F in F=ma when other forces act.",
+      "correctPrinciple": "Net force is the resultant of all forces on the object.",
+      "diagnosticTrigger": [
+        "the applied force is the net force",
+        "ignore the other force"
+      ],
+      "primaryConceptCode": "C0602",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0616",
+      "misconceptionCode": "M0616",
+      "label": "Acceleration always means increasing speed",
+      "description": "Misses slowing down and direction change.",
+      "correctPrinciple": "Acceleration means change in velocity.",
+      "diagnosticTrigger": [
+        "accelerating means speeding up only"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0617",
+      "misconceptionCode": "M0617",
+      "label": "Negative acceleration always means slowing down",
+      "description": "Reads the sign without a convention.",
+      "correctPrinciple": "Sign indicates direction relative to the chosen convention.",
+      "diagnosticTrigger": [
+        "negative a means slowing"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0618",
+      "misconceptionCode": "M0618",
+      "label": "Weight and mass are the same",
+      "description": "Uses kg as a force or N as mass.",
+      "correctPrinciple": "Weight is gravitational force; mass is amount of matter.",
+      "diagnosticTrigger": [
+        "mass is weight",
+        "weight in kilograms"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0619",
+      "misconceptionCode": "M0619",
+      "label": "g depends on object mass",
+      "description": "Thinks heavier objects fall with larger g.",
+      "correctPrinciple": "Near Earth’s surface, g is approximately independent of object mass.",
+      "diagnosticTrigger": [
+        "heavier has larger g"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0620",
+      "misconceptionCode": "M0620",
+      "label": "A force must be present whenever velocity is non-zero",
+      "description": "Same family as M0601/M0602 for non-zero v.",
+      "correctPrinciple": "Velocity can be non-zero with zero net force.",
+      "diagnosticTrigger": [
+        "has speed so has force"
+      ],
+      "primaryConceptCode": "C0604",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0621",
+      "misconceptionCode": "M0621",
+      "label": "Larger force always produces larger acceleration regardless of mass",
+      "description": "Omits m in a = F/m.",
+      "correctPrinciple": "a = F/m.",
+      "diagnosticTrigger": [
+        "bigger force always bigger a"
+      ],
+      "primaryConceptCode": "C0605",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0622",
+      "misconceptionCode": "M0622",
+      "label": "If two objects exert equal forces, their accelerations are equal",
+      "description": "Forgets different masses in a pair.",
+      "correctPrinciple": "Their masses may differ.",
+      "diagnosticTrigger": [
+        "equal forces equal accelerations"
+      ],
+      "primaryConceptCode": "C0606",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0623",
+      "misconceptionCode": "M0623",
+      "label": "Internal forces always affect acceleration of the whole system",
+      "description": "Includes tension in F_ext for the two-box system.",
+      "correctPrinciple": "Internal forces cancel in system-level analysis.",
+      "diagnosticTrigger": [
+        "tension accelerates the system"
+      ],
+      "primaryConceptCode": "C0607",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0624",
+      "misconceptionCode": "M0624",
+      "label": "Tension between connected objects is an external force on the whole system",
+      "description": "Treats the string force as F_ext when both boxes are inside.",
+      "correctPrinciple": "It is internal if both objects are included in the system.",
+      "diagnosticTrigger": [
+        "tension is external on the system"
+      ],
+      "primaryConceptCode": "C0607",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0625",
+      "misconceptionCode": "M0625",
+      "label": "Friction exists only when an object is already moving",
+      "description": "Denies friction at rest (tendency of relative motion).",
+      "correctPrinciple": "Friction can oppose attempted relative motion.",
+      "diagnosticTrigger": [
+        "no friction until it moves"
+      ],
+      "primaryConceptCode": "C0603",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    },
+    {
+      "misconceptionId": "PM0626",
+      "misconceptionCode": "M0626",
+      "label": "No force means no motion",
+      "description": "Equates absence of force with rest.",
+      "correctPrinciple": "No net force means no change in velocity.",
+      "diagnosticTrigger": [
+        "no force so not moving"
+      ],
+      "primaryConceptCode": "C0604",
+      "mapsToErrorCode": "CON",
+      "aliases": []
+    }
+  ],
+  "formulas": [
+    {
+      "formulaId": "F0601",
+      "formulaCode": "F0601",
+      "conceptCode": "C0602",
+      "expression": "F_{\\mathrm{net}}=0",
+      "variables": {
+        "F_net": "net force on the chosen object"
+      },
+      "conditions": "Balanced forces on the same object; implies a = 0 (rest or constant velocity).",
+      "units": "N"
+    },
+    {
+      "formulaId": "F0602",
+      "formulaCode": "F0602",
+      "conceptCode": "C0602",
+      "expression": "F_{\\mathrm{net}}=F_1+F_2",
+      "variables": {
+        "F1": "first force",
+        "F2": "second force",
+        "F_net": "net force"
+      },
+      "conditions": "Forces on the same object in the same direction (collinear Grade 9 case).",
+      "units": "N"
+    },
+    {
+      "formulaId": "F0603",
+      "formulaCode": "F0603",
+      "conceptCode": "C0602",
+      "expression": "F_{\\mathrm{net}}=|F_1-F_2|",
+      "variables": {
+        "F1": "first force",
+        "F2": "second force",
+        "F_net": "net force magnitude"
+      },
+      "conditions": "Forces on the same object in opposite directions; net direction is that of the larger force.",
+      "units": "N"
+    },
+    {
+      "formulaId": "F0604",
+      "formulaCode": "F0604",
+      "conceptCode": "C0605",
+      "expression": "F=ma",
+      "variables": {
+        "F": "net force",
+        "m": "mass",
+        "a": "acceleration"
+      },
+      "conditions": "Newton's Second Law; F is the net force on the object.",
+      "units": "N, kg, m/s²"
+    },
+    {
+      "formulaId": "F0605",
+      "formulaCode": "F0605",
+      "conceptCode": "C0605",
+      "expression": "a=F/m",
+      "variables": {
+        "a": "acceleration",
+        "F": "net force",
+        "m": "mass"
+      },
+      "conditions": "Rearrangement of F=ma; same conditions.",
+      "units": "m/s²"
+    },
+    {
+      "formulaId": "F0606",
+      "formulaCode": "F0606",
+      "conceptCode": "C0605",
+      "expression": "F=mg",
+      "variables": {
+        "F": "weight / gravitational force",
+        "m": "mass",
+        "g": "acceleration due to gravity"
+      },
+      "conditions": "Near Earth's surface; g ≈ 9.8 m/s² (10 m/s² allowed for estimates).",
+      "units": "N"
+    },
+    {
+      "formulaId": "F0607",
+      "formulaCode": "F0607",
+      "conceptCode": "C0605",
+      "expression": "p=mv",
+      "variables": {
+        "p": "momentum",
+        "m": "mass",
+        "v": "velocity"
+      },
+      "conditions": "Momentum of a single object; direction of p is direction of v.",
+      "units": "kg·m/s"
+    },
+    {
+      "formulaId": "F0608",
+      "formulaCode": "F0608",
+      "conceptCode": "C0607",
+      "expression": "a=F/(m_1+m_2)",
+      "variables": {
+        "a": "system acceleration",
+        "F": "net external force on the system",
+        "m1": "mass of first object",
+        "m2": "mass of second object"
+      },
+      "conditions": "Two connected objects treated as one system; internal tension omitted from F.",
+      "units": "m/s²"
+    }
+  ],
+  "conceptRelations": [
+    {
+      "fromConceptCode": "C0601",
+      "toConceptCode": "C0602",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0601",
+      "toConceptCode": "C0603",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0602",
+      "toConceptCode": "C0604",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0602",
+      "toConceptCode": "C0605",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0602",
+      "toConceptCode": "C0606",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0603",
+      "toConceptCode": "C0604",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0604",
+      "toConceptCode": "C0605",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0605",
+      "toConceptCode": "C0606",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0605",
+      "toConceptCode": "C0607",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromConceptCode": "C0606",
+      "toConceptCode": "C0607",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "skillRelations": [
+    {
+      "fromSkillCode": "S0609",
+      "toSkillCode": "S0612",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0609",
+      "toSkillCode": "S0613",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0618",
+      "toSkillCode": "S0642",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0610",
+      "toSkillCode": "S0673",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0671",
+      "toSkillCode": "S0672",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0647",
+      "toSkillCode": "S0680",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0670",
+      "toSkillCode": "S0680",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0655",
+      "toSkillCode": "S0654",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0655",
+      "toSkillCode": "S0656",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0613",
+      "toSkillCode": "S0659",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0685",
+      "toSkillCode": "S0687",
+      "relationType": "PREREQUISITE"
+    },
+    {
+      "fromSkillCode": "S0686",
+      "toSkillCode": "S0687",
+      "relationType": "PREREQUISITE"
+    }
+  ],
+  "taggingExamples": [
+    {
+      "id": "EXA",
+      "prompt": "A 10 N force acts to the right and a 6 N force acts to the left. Find the net force.",
+      "conceptCode": "C0602",
+      "subconceptId": "SC0602.06",
+      "skillCodes": [
+        "S0613",
+        "S0614"
+      ],
+      "misconceptionCodes": [
+        "M0615"
+      ],
+      "formulaCodes": [
+        "F0603"
+      ],
+      "representationIds": [
+        "R0603"
+      ],
+      "notes": "F_net = 4 N to the right."
+    },
+    {
+      "id": "EXB",
+      "prompt": "A car is moving at constant velocity. What is the net force acting on it?",
+      "conceptCode": "C0604",
+      "skillCodes": [
+        "S0635",
+        "S0615"
+      ],
+      "misconceptionCodes": [
+        "M0602"
+      ],
+      "formulaCodes": [
+        "F0601"
+      ],
+      "representationIds": [
+        "R0601"
+      ],
+      "notes": "F_net = 0; not “a force in the direction of motion”."
+    },
+    {
+      "id": "EXC",
+      "prompt": "Why does a person move forward when walking?",
+      "conceptCode": "C0603",
+      "skillCodes": [
+        "S0626",
+        "S0674"
+      ],
+      "misconceptionCodes": [
+        "M0612",
+        "M0613"
+      ],
+      "representationIds": [
+        "R0616",
+        "R0612"
+      ],
+      "notes": "Friction on the foot can act forward; third-law pair with the ground."
+    },
+    {
+      "id": "EXD",
+      "prompt": "A 5 kg object experiences a net force of 20 N. Find its acceleration.",
+      "conceptCode": "C0605",
+      "skillCodes": [
+        "S0642"
+      ],
+      "misconceptionCodes": [
+        "M0621"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0611"
+      ],
+      "notes": "a = 4 m/s² in the direction of F_net."
+    },
+    {
+      "id": "EXE",
+      "prompt": "A 0.1 kg bullet and 5 kg gun exert equal forces on each other. Why are their accelerations different?",
+      "conceptCode": "C0606",
+      "skillCodes": [
+        "S0670",
+        "S0680",
+        "S0647"
+      ],
+      "misconceptionCodes": [
+        "M0609",
+        "M0610",
+        "M0622"
+      ],
+      "formulaCodes": [
+        "F0605"
+      ],
+      "representationIds": [
+        "R0614"
+      ],
+      "notes": "Equal pair forces, a = F/m differs because masses differ."
+    },
+    {
+      "id": "EXF",
+      "prompt": "Two blocks of masses m1 and m2 are connected by a string and pulled by force F. Find their acceleration.",
+      "conceptCode": "C0607",
+      "skillCodes": [
+        "S0681",
+        "S0685",
+        "S0686",
+        "S0687"
+      ],
+      "misconceptionCodes": [
+        "M0623",
+        "M0624"
+      ],
+      "formulaCodes": [
+        "F0608"
+      ],
+      "representationIds": [
+        "R0615"
+      ],
+      "notes": "a = F/(m1+m2); tension is internal to the system."
+    },
+    {
+      "id": "EXG",
+      "prompt": "A velocity-time graph of a 1500 kg car is given. Find the force during each interval.",
+      "conceptCode": "C0605",
+      "skillCodes": [
+        "S0654",
+        "S0655",
+        "S0656"
+      ],
+      "misconceptionCodes": [
+        "M0617"
+      ],
+      "formulaCodes": [
+        "F0604"
+      ],
+      "representationIds": [
+        "R0608",
+        "R0611"
+      ],
+      "notes": "Example 6.6 structure: slope → a → F = ma, including negative F when decelerating."
+    }
+  ]
+}

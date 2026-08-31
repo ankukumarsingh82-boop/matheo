@@ -3,6 +3,9 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 export type OntologyPoolResolveStatus = 'ok' | 'unresolved' | 'empty_chapter';
 
+/** Math homework tagging stays on the math catalog until physics tagging is wired. */
+const DEFAULT_CATALOG_SUBJECT = 'math';
+
 export type OntologyPool = {
   chapterCode: string | null;
   poolScope: 'chapter' | 'class' | 'empty';
@@ -72,7 +75,10 @@ export class OntologyCatalogService {
     if (!label) return null;
 
     const chapters = await this.prisma.ontologyChapter.findMany({
-      where: grade ? { OR: [{ grade }, { grade: { gte: 0 } }] } : undefined,
+      where: {
+        subject: DEFAULT_CATALOG_SUBJECT,
+        ...(grade ? { OR: [{ grade }, { grade: { gte: 0 } }] } : {}),
+      },
       select: { chapterCode: true, titleEn: true, grade: true },
     });
 
@@ -108,7 +114,7 @@ export class OntologyCatalogService {
   > {
     if (grade == null || !Number.isFinite(grade)) return [];
     return this.prisma.ontologyChapter.findMany({
-      where: { grade, status: 'active' },
+      where: { grade, status: 'active', subject: DEFAULT_CATALOG_SUBJECT },
       select: { chapterCode: true, titleEn: true, grade: true },
       orderBy: { sortOrder: 'asc' },
     });
@@ -238,6 +244,7 @@ export class OntologyCatalogService {
   ): Promise<OntologyPool> {
     const chapters = await this.prisma.ontologyChapter.findMany({
       where: {
+        subject: DEFAULT_CATALOG_SUBJECT,
         OR: [
           ...(grade != null ? [{ grade }] : []),
           ...(ncertClass ? [{ ncertClass }] : []),

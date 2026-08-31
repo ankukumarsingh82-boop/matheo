@@ -1,4 +1,5 @@
 import { kbFiguresToWorksheetMeta } from '../../kb/kb-figures';
+import { kbQuestionLatexFailed } from '../latex-render-gate';
 import type { KbQuestionRow } from '../../kb/kb.types';
 import type {
   QuickGeneratedSection,
@@ -80,6 +81,7 @@ export function rowUsableForDump(row: KbQuestionRow): boolean {
   const bucket = dumpBucketForKbType(row.questionType);
   if (!bucket) return false;
   if (bucket === 'mcq' && !hasMcqOptions(row.options)) return false;
+  if (kbQuestionLatexFailed(row)) return false;
   return true;
 }
 

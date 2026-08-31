@@ -698,8 +698,10 @@ export class StudentClassroomController {
     @CurrentUser('id') userId: string,
     @Param('classId') classId: string,
     @Param('assignmentId') assignmentId: string,
+    @Query('style') style?: string,
   ) {
-    return this.service.getStudentGradingResult(userId, classId, assignmentId);
+    const feedbackStyle = style === 'hinglish' ? 'hinglish' : 'en';
+    return this.service.getStudentGradingResult(userId, classId, assignmentId, feedbackStyle);
   }
 
   @Get(':classId/assignments/:assignmentId/my-learning-reflection')
