@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Param,
+  Post,
   Res,
   UseGuards,
   UseInterceptors,
@@ -9,6 +10,7 @@ import {
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../../common/guards/admin.guard';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AdminAuditInterceptor } from '../admin/admin-audit.interceptor';
 import { AdminReviewService } from './admin-review.service';
 
@@ -21,6 +23,14 @@ export class AdminReviewController {
   @Get('teachers')
   listTeachers() {
     return this.service.listTeachers();
+  }
+
+  @Post('impersonate/:teacherId')
+  impersonate(
+    @CurrentUser('id') adminId: string,
+    @Param('teacherId') teacherId: string,
+  ) {
+    return this.service.impersonate(adminId, teacherId);
   }
 
   @Get('teachers/:teacherId/classes')

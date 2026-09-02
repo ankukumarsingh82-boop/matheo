@@ -45,6 +45,9 @@ const REFRESH_KEY = 'mathema.refresh';
 const PRINCIPAL_ACCESS_KEY = 'mathema.principal.access';
 const PRINCIPAL_REFRESH_KEY = 'mathema.principal.refresh';
 const IMPERSONATING_KEY = 'mathema.impersonating';
+const IMPERSONATION_RETURN_KEY = 'mathema.impersonation.return';
+const IMPERSONATION_KIND_KEY = 'mathema.impersonation.kind';
+const DEFAULT_IMPERSONATION_RETURN = '/app/principal';
 const DEVICE_ID_KEY = 'mathema.device';
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again to continue.';
 let memoryDeviceId: string | null = null;
@@ -129,34 +132,52 @@ export const tokens = {
   },
 };
 
+export type ImpersonationKind = 'admin' | 'principal';
+
 export function isImpersonating() {
   return readSessionToken(IMPERSONATING_KEY) === '1';
 }
 
-export function startImpersonation(accessToken: string) {
+export function impersonationKind(): ImpersonationKind {
+  return readSessionToken(IMPERSONATION_KIND_KEY) === 'admin' ? 'admin' : 'principal';
+}
+
+export function startImpersonation(
+  accessToken: string,
+  opts?: { returnPath?: string; kind?: ImpersonationKind },
+) {
   const currentAccess = tokens.get();
   const currentRefresh = tokens.getRefresh();
   if (currentAccess) writeSessionToken(PRINCIPAL_ACCESS_KEY, currentAccess);
   if (currentRefresh) writeSessionToken(PRINCIPAL_REFRESH_KEY, currentRefresh);
   writeSessionToken(IMPERSONATING_KEY, '1');
+  writeSessionToken(IMPERSONATION_RETURN_KEY, opts?.returnPath ?? DEFAULT_IMPERSONATION_RETURN);
+  writeSessionToken(IMPERSONATION_KIND_KEY, opts?.kind ?? 'principal');
   tokens.set(accessToken, null);
 }
 
-export function stopImpersonation(): { accessToken: string; refreshToken: string } | null {
+export function stopImpersonation(): {
+  accessToken: string;
+  refreshToken: string;
+  returnPath: string;
+} | null {
   const access = readSessionToken(PRINCIPAL_ACCESS_KEY);
   const refresh = readSessionToken(PRINCIPAL_REFRESH_KEY);
+  const returnPath = readSessionToken(IMPERSONATION_RETURN_KEY) || DEFAULT_IMPERSONATION_RETURN;
   clearSessionToken(PRINCIPAL_ACCESS_KEY);
   clearSessionToken(PRINCIPAL_REFRESH_KEY);
   clearSessionToken(IMPERSONATING_KEY);
+  clearSessionToken(IMPERSONATION_RETURN_KEY);
+  clearSessionToken(IMPERSONATION_KIND_KEY);
   if (!access || !refresh) return null;
   tokens.set(access, refresh);
-  return { accessToken: access, refreshToken: refresh };
+  return { accessToken: access, refreshToken: refresh, returnPath };
 }
 
 function restoreImpersonationSession() {
   const restored = stopImpersonation();
   if (restored && typeof window !== 'undefined') {
-    window.location.replace('/app/principal');
+    window.location.replace(restored.returnPath);
     return true;
   }
   tokens.clear();

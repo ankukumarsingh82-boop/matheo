@@ -15,7 +15,7 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<GoogleLoginResult>;
   logout: () => Promise<void>;
-  impersonate: (teacherId: string) => Promise<void>;
+  impersonate: (teacherId: string, options?: { asAdmin?: boolean }) => Promise<void>;
   exitImpersonation: () => Promise<void>;
 };
 
@@ -198,9 +198,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   };
 
-  const impersonate = async (teacherId: string) => {
-    const result = await impersonateTeacher(teacherId);
-    startImpersonation(result.accessToken);
+  const impersonate = async (teacherId: string, options?: { asAdmin?: boolean }) => {
+    const asAdmin = options?.asAdmin ?? Boolean(user?.adminConsoleAccess);
+    const result = await impersonateTeacher(teacherId, asAdmin ? 'admin' : 'principal');
+    startImpersonation(result.accessToken, {
+      returnPath: asAdmin ? ADMIN_HOME : PRINCIPAL_HOME,
+      kind: asAdmin ? 'admin' : 'principal',
+    });
     queryClient.clear();
     const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
     setUser(me);
@@ -217,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
     setUser(me);
-    navigate(PRINCIPAL_HOME, { replace: true });
+    navigate(restored.returnPath || getHomePathForRole(me.role), { replace: true });
   };
 
   const logout = async () => {

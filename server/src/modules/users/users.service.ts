@@ -130,7 +130,7 @@ export class UsersService {
   }
 
   private isAdminAllowlisted(email: string): boolean {
-    const raw = this.config.get<string>('ADMIN_EMAILS') ?? 'ankukumarsingh82@gmail.com';
+    const raw = this.config.get<string>('ADMIN_EMAILS') ?? 'ankukumarsingh82@gmail.com,prakhar6217@gmail.com';
     const allow = new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
     return allow.has(email.toLowerCase());
   }

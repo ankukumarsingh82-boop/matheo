@@ -1,10 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../../lib/api';
+import { LoginAsTeacherButton } from './LoginAsTeacherButton';
 import { ReviewShell, ReviewTable } from './ReviewShell';
 
 type ClassesResponse = {
-  teacher: { id: string; name: string | null; email: string };
+  teacher: { id: string; name: string | null; email: string; role?: string };
   items: Array<{
     id: string;
     name: string;
@@ -36,6 +37,11 @@ export function AdminReviewClassesScreen() {
     >
       {query.isLoading ? <p className="admin-review__muted">Loading…</p> : null}
       {query.error ? <p className="admin-review__muted">Failed to load classes.</p> : null}
+      {teacherId && query.data?.teacher.role === 'TEACHER' ? (
+        <div className="admin-review__toolbar">
+          <LoginAsTeacherButton teacherId={teacherId} teacherName={teacherLabel} />
+        </div>
+      ) : null}
       {query.data ? (
         <ReviewTable headers={['Class', 'Grade', 'Worksheets', 'Students', 'Tenant']}>
           {query.data.items.map((row) => (

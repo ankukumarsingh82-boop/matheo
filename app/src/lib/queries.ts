@@ -1619,8 +1619,13 @@ export const detachPrincipalStudent = (studentId: string) =>
   del<{ ok: boolean }>(`/principal/students/${studentId}`);
 export const fetchPrincipalAssignmentStats = (assignmentId: string) =>
   get<PrincipalAssignmentStats>(`/principal/assignments/${assignmentId}/stats`);
-export const impersonateTeacher = (teacherId: string) =>
+export const impersonateTeacher = (
+  teacherId: string,
+  source: 'principal' | 'admin' = 'principal',
+) =>
   post<{ accessToken: string; teacher: { id: string; name: string; email: string } }>(
-    `/principal/impersonate/${teacherId}`,
+    source === 'admin'
+      ? `/admin/review/impersonate/${teacherId}`
+      : `/principal/impersonate/${teacherId}`,
   );
 

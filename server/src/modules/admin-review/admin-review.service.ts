@@ -1,8 +1,11 @@
 import {
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import type { StringValue } from 'ms';
 import { ClassEnrollmentStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
@@ -23,6 +26,7 @@ export class AdminReviewService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly worksheetPdf: WorksheetPdfService,
+    private readonly jwt: JwtService,
     config: ConfigService,
   ) {
     this.deniedDomains = parseDeniedEmailDomains(
@@ -35,15 +39,21 @@ export class AdminReviewService {
   }
 
   async listTeachers() {
-    const classes = await this.prisma.teacherClass.findMany({
-      select: {
-        id: true,
-        teacherId: true,
-        teacher: { select: { id: true, name: true, email: true } },
-        tenant: { select: { id: true, name: true, code: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const [classes, teachers] = await Promise.all([
+      this.prisma.teacherClass.findMany({
+        select: {
+          id: true,
+          teacherId: true,
+          teacher: { select: { id: true, name: true, email: true, role: true } },
+          tenant: { select: { id: true, name: true, code: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.user.findMany({
+        where: { role: UserRole.TEACHER, deletedAt: null },
+        select: { id: true, name: true, email: true },
+      }),
+    ]);
 
     const byTeacher = new Map<
       string,
@@ -51,6 +61,7 @@ export class AdminReviewService {
         id: string;
         name: string | null;
         email: string;
+        role: UserRole;
         classCount: number;
         tenants: Array<{ id: string; name: string; code: string }>;
       }
@@ -70,16 +81,50 @@ export class AdminReviewService {
           id: row.teacher.id,
           name: row.teacher.name,
           email: row.teacher.email,
+          role: row.teacher.role,
           classCount: 1,
           tenants: row.tenant ? [row.tenant] : [],
         });
       }
     }
 
+    for (const teacher of teachers) {
+      if (this.isDenied(teacher.email) || byTeacher.has(teacher.id)) continue;
+      byTeacher.set(teacher.id, {
+        id: teacher.id,
+        name: teacher.name,
+        email: teacher.email,
+        role: UserRole.TEACHER,
+        classCount: 0,
+        tenants: [],
+      });
+    }
+
     return {
       items: [...byTeacher.values()].sort((a, b) =>
         (a.name ?? a.email).localeCompare(b.name ?? b.email),
       ),
+    };
+  }
+
+  async impersonate(adminId: string, teacherId: string) {
+    if (adminId === teacherId) {
+      throw new ForbiddenException('cannot impersonate yourself');
+    }
+    const teacher = await this.prisma.user.findUnique({
+      where: { id: teacherId },
+      select: { id: true, name: true, email: true, role: true, deletedAt: true },
+    });
+    if (!teacher || teacher.deletedAt || teacher.role !== UserRole.TEACHER) {
+      throw new NotFoundException('Teacher not found');
+    }
+    const accessToken = this.jwt.sign(
+      { sub: teacher.id, act: adminId },
+      { expiresIn: '60m' as StringValue },
+    );
+    return {
+      accessToken,
+      teacher: { id: teacher.id, name: teacher.name, email: teacher.email },
     };
   }
 
@@ -108,7 +153,7 @@ export class AdminReviewService {
     });
 
     return {
-      teacher: { id: teacher.id, name: teacher.name, email: teacher.email },
+      teacher: { id: teacher.id, name: teacher.name, email: teacher.email, role: teacher.role },
       items: classes.map((c) => ({
         id: c.id,
         name: c.name,

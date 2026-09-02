@@ -61,6 +61,36 @@
   margin: 0 0 16px;
 }
 
+.admin-review__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.admin-review__search {
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  min-width: 240px;
+}
+
+.admin-review__login-as {
+  border: 1px solid #ccc;
+  background: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.admin-review__login-as:hover {
+  border-color: #999;
+}
+
 .admin-review__table-wrap {
   overflow-x: auto;
   border: 1px solid #ddd;
