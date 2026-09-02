@@ -144,23 +144,55 @@ export class PrincipalService {
     }));
   }
 
-  async removeTeacher(principal: PrincipalContext, teacherId: string) {
+  async removeTeacher(principal: PrincipalContext, teacherId: string, keepClasses = true) {
     await this.requireSchoolTeacher(principal.tenantId, teacherId);
+    const classFilter = { tenantId: principal.tenantId, teacherId };
+    const classCount = await this.prisma.teacherClass.count({ where: classFilter });
+
     await this.prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: teacherId },
         data: { tenantId: null },
       });
-      await tx.teacherClass.updateMany({
-        where: { tenantId: principal.tenantId, teacherId },
-        data: { teacherId: null },
-      });
+
+      if (classCount > 0) {
+        if (keepClasses) {
+          await tx.teacherClass.updateMany({
+            where: classFilter,
+            data: { teacherId: null },
+          });
+        } else {
+          const classes = await tx.teacherClass.findMany({
+            where: classFilter,
+            select: { id: true },
+          });
+          const classIds = classes.map((row) => row.id);
+          await tx.teacherClass.updateMany({
+            where: { id: { in: classIds } },
+            data: { tenantId: null },
+          });
+          if (classIds.length) {
+            const classScope = { classId: { in: classIds } };
+            await Promise.all([
+              tx.classAssignment.updateMany({ where: classScope, data: { tenantId: null } }),
+              tx.worksheetDraft.updateMany({ where: classScope, data: { tenantId: null } }),
+              tx.lessonPlanDraft.updateMany({ where: classScope, data: { tenantId: null } }),
+              tx.classKnowledgeItem.updateMany({ where: classScope, data: { tenantId: null } }),
+            ]);
+          }
+        }
+      }
+
       await tx.principalActionLog.create({
         data: {
           principalId: principal.id,
           tenantId: principal.tenantId,
           action: PrincipalAction.TEACHER_REMOVE,
           targetUserId: teacherId,
+          metadata: {
+            classDisposition: keepClasses ? 'keep' : 'take',
+            classCount,
+          },
         },
       });
     });

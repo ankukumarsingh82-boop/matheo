@@ -3,7 +3,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentPrincipal } from '../../common/decorators/current-principal.decorator';
 import { PrincipalGuard, type PrincipalContext } from './guards/principal.guard';
 import { PrincipalService } from './principal.service';
-import { AddPrincipalStudentDto, AssignClassDto } from './dto/principal.dto';
+import { AddPrincipalStudentDto, AssignClassDto, parseKeepClassesQuery } from './dto/principal.dto';
 
 @UseGuards(JwtAuthGuard, PrincipalGuard)
 @Controller('principal')
@@ -37,8 +37,9 @@ export class PrincipalController {
   removeTeacher(
     @CurrentPrincipal() principal: PrincipalContext,
     @Param('teacherId') teacherId: string,
+    @Query('keepClasses') keepClasses?: string,
   ) {
-    return this.service.removeTeacher(principal, teacherId);
+    return this.service.removeTeacher(principal, teacherId, parseKeepClassesQuery(keepClasses));
   }
 
   @Get('classes')

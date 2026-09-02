@@ -1,23 +1,37 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import PrincipalShell from '../components/principal/PrincipalShell';
 import TeacherErrorState from '../components/teacher/TeacherErrorState';
 import { useAuth } from '../context/AuthContext';
-import { fetchPrincipalTeachers, removePrincipalTeacher } from '../lib/queries';
+import { fetchPrincipalTeachers, removePrincipalTeacher, type PrincipalTeacherRow } from '../lib/queries';
 import { apiErrorMessage } from '../lib/api';
 
 export default function PrincipalTeachersPage() {
   const qc = useQueryClient();
   const { impersonate } = useAuth();
+  const [pendingRemove, setPendingRemove] = useState<PrincipalTeacherRow | null>(null);
   const teachers = useQuery({ queryKey: ['principal-teachers'], queryFn: fetchPrincipalTeachers });
   const remove = useMutation({
-    mutationFn: removePrincipalTeacher,
+    mutationFn: ({ teacherId, keepClasses }: { teacherId: string; keepClasses: boolean }) =>
+      removePrincipalTeacher(teacherId, { keepClasses }),
     onSuccess: () => {
+      setPendingRemove(null);
       void qc.invalidateQueries({ queryKey: ['principal-teachers'] });
       void qc.invalidateQueries({ queryKey: ['principal-overview'] });
       void qc.invalidateQueries({ queryKey: ['principal-classes'] });
     },
   });
+
+  const askRemove = (teacher: PrincipalTeacherRow) => {
+    if (!teacher.classCount) {
+      if (window.confirm(`${teacher.name} will leave the school. Continue?`)) {
+        remove.mutate({ teacherId: teacher.id, keepClasses: true });
+      }
+      return;
+    }
+    setPendingRemove(teacher);
+  };
 
   return (
     <PrincipalShell title="Teachers">
@@ -63,11 +77,7 @@ export default function PrincipalTeachersPage() {
                 </button>
                 <button
                   className="teacher-button ghost"
-                  onClick={() => {
-                    if (window.confirm(`${teacher.name} will leave the school. Their classes stay, waiting for a new teacher. Continue?`)) {
-                      remove.mutate(teacher.id);
-                    }
-                  }}
+                  onClick={() => askRemove(teacher)}
                   type="button"
                 >
                   Remove from school
@@ -78,6 +88,73 @@ export default function PrincipalTeachersPage() {
         </div>
         {teachers.data && !teachers.data.length ? <div className="teacher-empty">No teachers have joined this school yet.</div> : null}
       </div>
+
+      {pendingRemove ? (
+        <div
+          className="teacher-modal-backdrop"
+          onClick={() => {
+            if (!remove.isPending) setPendingRemove(null);
+          }}
+        >
+          <div
+            className="teacher-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-labelledby="principal-remove-title"
+            aria-modal="true"
+          >
+            <div className="teacher-modal__header">
+              <h2 id="principal-remove-title">Remove {pendingRemove.name} from the school?</h2>
+              <button
+                className="teacher-modal__close"
+                disabled={remove.isPending}
+                onClick={() => setPendingRemove(null)}
+                type="button"
+                aria-label="Cancel"
+              >
+                ×
+              </button>
+            </div>
+            <div className="teacher-modal__body teacher-stack">
+              <p className="principal-remove-highlight">
+                {pendingRemove.name} has {pendingRemove.classCount}{' '}
+                {pendingRemove.classCount === 1 ? 'class' : 'classes'}. Choose whether those classes
+                (and their students) stay here or leave with the teacher.
+              </p>
+              <div className="principal-remove-choices">
+                <button
+                  className="principal-remove-choice"
+                  disabled={remove.isPending}
+                  onClick={() => remove.mutate({ teacherId: pendingRemove.id, keepClasses: true })}
+                  type="button"
+                >
+                  <strong>Keep classes at this school</strong>
+                  <span>Unassigned, waiting for a new teacher. Students stay here.</span>
+                </button>
+                <button
+                  className="principal-remove-choice"
+                  disabled={remove.isPending}
+                  onClick={() => remove.mutate({ teacherId: pendingRemove.id, keepClasses: false })}
+                  type="button"
+                >
+                  <strong>Let {pendingRemove.name} take the classes</strong>
+                  <span>She keeps the classes and students. They leave this school.</span>
+                </button>
+              </div>
+            </div>
+            <div className="teacher-modal__footer">
+              <button
+                className="teacher-button ghost"
+                disabled={remove.isPending}
+                onClick={() => setPendingRemove(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </PrincipalShell>
   );
 }

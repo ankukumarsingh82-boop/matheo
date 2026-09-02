@@ -1604,8 +1604,10 @@ export const regeneratePrincipalJoinToken = () =>
 export const fetchPrincipalTeachers = () => get<PrincipalTeacherRow[]>('/principal/teachers');
 export const fetchPrincipalTeacherActivity = (teacherId: string) =>
   get<PrincipalTeacherActivityClass[]>(`/principal/teachers/${teacherId}/activity`);
-export const removePrincipalTeacher = (teacherId: string) =>
-  del<{ ok: boolean }>(`/principal/teachers/${teacherId}`);
+export const removePrincipalTeacher = (teacherId: string, options?: { keepClasses?: boolean }) =>
+  del<{ ok: boolean }>(
+    `/principal/teachers/${teacherId}?keepClasses=${options?.keepClasses === false ? 'false' : 'true'}`,
+  );
 export const fetchPrincipalClasses = () => get<PrincipalClassRow[]>('/principal/classes');
 export const assignPrincipalClass = (classId: string, teacherId: string) =>
   post<PrincipalClassRow>(`/principal/classes/${classId}/assign`, { teacherId });
