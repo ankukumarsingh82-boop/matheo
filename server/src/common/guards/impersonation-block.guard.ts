@@ -29,12 +29,9 @@ function impersonatorIdFrom(req: {
   return decodeActClaim(value.slice(7));
 }
 
-function isBlockedWhileImpersonating(method: string, path: string): boolean {
+export function isBlockedWhileImpersonating(_method: string, path: string): boolean {
   const stripped = path.replace(/^\/api\/v1(?=\/|$)/, '') || path;
-  if (stripped === '/auth' || stripped.startsWith('/auth/')) return true;
-  if (stripped === '/users/me/export') return true;
-  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
-  return stripped === '/users/me' || stripped.startsWith('/users/me/');
+  return stripped === '/auth' || stripped.startsWith('/auth/');
 }
 
 @Injectable()
