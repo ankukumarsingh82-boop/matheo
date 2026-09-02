@@ -2278,6 +2278,7 @@ export class TeacherClassroomService {
 
     let feedbackStyle: 'en' | 'hinglish' = 'en';
     let feedbackStyleWarning: string | undefined;
+    let feedbackStyleError: string | undefined;
     if (style === 'hinglish' && report && this.hinglishFeedback?.isAvailable()) {
       const applied = await this.hinglishFeedback.applyToReport({
         submissionId: submission.id,
@@ -2291,6 +2292,7 @@ export class TeacherClassroomService {
       report = applied.report;
       feedbackStyle = applied.style;
       feedbackStyleWarning = applied.warning;
+      feedbackStyleError = applied.error;
     }
 
     return {
@@ -2304,6 +2306,7 @@ export class TeacherClassroomService {
       hinglishAvailable,
       feedbackStyle,
       feedbackStyleWarning: feedbackStyleWarning ?? null,
+      feedbackStyleError: feedbackStyleError ?? null,
     };
   }
 

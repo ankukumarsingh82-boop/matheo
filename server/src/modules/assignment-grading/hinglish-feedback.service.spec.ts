@@ -15,6 +15,45 @@ const ENGLISH_FEEDBACK =
 const HINGLISH_FEEDBACK =
   'Tumne right related-rates method use kiya aur differentiation bhi sahi ki. Lekin tum yahan ruk gaye jahan \\(dA/dt=32x\\) likha tha, aur numerical answer \\(83\\text{ cm}^2/\\text{s}\\) nikalne ke liye x=12 substitute nahi kiya. Ek choti si notation slip bhi fix kar lena jahan dxdt ko dudt likh diya gaya tha.';
 
+const HINGLISH_WEAKNESSES = [
+  {
+    description: 'x=12 substitute nahi kiya \\(dA/dt=32x\\) mein.',
+    evidence: 'Kaam \\(dA/dt=32x\\) par ruk gaya.',
+    remediation: '\\(x=12\\) daal ke \\(83\\text{ cm}^2/\\text{s}\\) nikaalo.',
+  },
+];
+
+function hinglishJson(questionNumber: string): string {
+  return JSON.stringify({
+    items: [
+      {
+        questionNumber,
+        feedback: HINGLISH_FEEDBACK,
+        conceptualWeaknesses: HINGLISH_WEAKNESSES,
+      },
+    ],
+  });
+}
+
+function makeMultiReport(count: number): StudentGradingReport {
+  const base = makeReport();
+  return {
+    ...base,
+    items: Array.from({ length: count }, (_, index) => ({
+      ...base.items[0],
+      questionNumber: String(index + 1),
+    })),
+  };
+}
+
+function gradesFor(report: StudentGradingReport) {
+  return report.items.map((item, index) => ({
+    id: `g-${index + 1}`,
+    questionNumber: item.questionNumber,
+    marking: { overallFeedback: item.feedback },
+  }));
+}
+
 function makeReport(overrides?: Partial<StudentGradingReport['items'][number]>): StudentGradingReport {
   return {
     scoreEarned: 6,
@@ -226,6 +265,7 @@ describe('HinglishFeedbackService', () => {
 
     expect(result.style).toBe('en');
     expect(result.warning).toBe(HINGLISH_UNAVAILABLE_WARNING);
+    expect(result.error).toBe('sarvam_timeout');
     expect(result.report.items[0].feedback).toBe(ENGLISH_FEEDBACK);
     expect(update).not.toHaveBeenCalled();
   });
@@ -257,6 +297,7 @@ describe('HinglishFeedbackService', () => {
 
     expect(result.style).toBe('en');
     expect(result.report.items[0].feedback).toBe(ENGLISH_FEEDBACK);
+    expect(result.error).toBe('math_restore_failed');
     expect(update).not.toHaveBeenCalled();
   });
 
@@ -292,5 +333,64 @@ describe('HinglishFeedbackService', () => {
     expect(update).toHaveBeenCalledTimes(1);
     const persisted = update.mock.calls[0][0].data.marking.localized.hinglish.overallFeedback as string;
     expect(persisted).toContain('\\(dA/dt=32x\\)');
+  });
+
+  it('rewrites each uncached question in its own Sarvam call and caches both', async () => {
+    complete.mockImplementation(async (messages: Array<{ content: string }>) => {
+      const user = messages[1]?.content ?? '';
+      const questionNumber = user.includes('"questionNumber":"2"') ? '2' : '1';
+      return hinglishJson(questionNumber);
+    });
+    const report = makeMultiReport(2);
+    const result = await service.applyToReport({
+      submissionId: 'sub-chunk-all',
+      report,
+      grades: gradesFor(report),
+    });
+
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(result.style).toBe('hinglish');
+    expect(result.warning).toBeUndefined();
+    expect(result.report.items[0].feedback).toBe(HINGLISH_FEEDBACK);
+    expect(result.report.items[1].feedback).toBe(HINGLISH_FEEDBACK);
+  });
+
+  it('keeps partial Hinglish when one batch times out and the next succeeds', async () => {
+    complete
+      .mockRejectedValueOnce(new Error('Sarvam chat timed out after 90000ms'))
+      .mockResolvedValueOnce(hinglishJson('2'));
+    const report = makeMultiReport(2);
+    const result = await service.applyToReport({
+      submissionId: 'sub-chunk-partial',
+      report,
+      grades: gradesFor(report),
+    });
+
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(result.style).toBe('hinglish');
+    expect(result.warning).toBeUndefined();
+    expect(result.error).toBeUndefined();
+    expect(result.report.items[0].feedback).toBe(ENGLISH_FEEDBACK);
+    expect(result.report.items[1].feedback).toBe(HINGLISH_FEEDBACK);
+  });
+
+  it('returns English with a timeout reason when every batch times out', async () => {
+    complete.mockRejectedValue(new Error('Sarvam chat timed out after 90000ms'));
+    const report = makeMultiReport(2);
+    const result = await service.applyToReport({
+      submissionId: 'sub-chunk-all-timeout',
+      report,
+      grades: gradesFor(report),
+    });
+
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(result.style).toBe('en');
+    expect(result.warning).toBe(HINGLISH_UNAVAILABLE_WARNING);
+    expect(result.error).toBe('sarvam_timeout');
+    expect(result.report.items[0].feedback).toBe(ENGLISH_FEEDBACK);
+    expect(result.report.items[1].feedback).toBe(ENGLISH_FEEDBACK);
+    expect(update).not.toHaveBeenCalled();
   });
 });

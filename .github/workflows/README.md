@@ -32,7 +32,7 @@ chmod +x infra/scripts/setup-github-oidc.sh
 | `AZURE_SUBSCRIPTION_ID` | Your subscription ID |
 | `AZURE_STATIC_WEB_APPS_API_TOKEN` | From script output |
 | `KB_DATABASE_URL` | Supabase Session pooler URL for the KB Postgres (Quick Generate question bank) |
-| `SARVAM_API_KEY` | Sarvam API key for student Hinglish homework feedback (English/Hinglish toggle). Without this the toggle stays hidden. |
+| `SARVAM_API_KEY` | Sarvam API key for student Hinglish homework feedback (English/Hinglish toggle). Without this the toggle stays hidden. Deploy also sets `SARVAM_FEEDBACK_TIMEOUT_MS=90000`. |
 | `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` | Document Intelligence resource endpoint (worksheet layout-first extract) |
 | `AZURE_DOCUMENT_INTELLIGENCE_KEY` | Document Intelligence API key |
 

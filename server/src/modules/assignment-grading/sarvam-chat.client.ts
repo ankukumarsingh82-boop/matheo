@@ -27,7 +27,7 @@ export class SarvamChatClient {
     }
 
     const baseUrl = (this.config.get<string>('sarvam.baseUrl') ?? 'https://api.sarvam.ai/v1').replace(/\/$/, '');
-    const timeoutMs = this.config.get<number>('sarvam.timeoutMs') ?? 60_000;
+    const timeoutMs = this.config.get<number>('sarvam.timeoutMs') ?? 90_000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 

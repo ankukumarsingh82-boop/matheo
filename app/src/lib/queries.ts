@@ -1165,6 +1165,7 @@ export type StudentGradingResult = {
   hinglishAvailable?: boolean;
   feedbackStyle?: 'en' | 'hinglish';
   feedbackStyleWarning?: string | null;
+  feedbackStyleError?: 'sarvam_timeout' | 'sarvam_error' | 'parse_failed' | 'math_restore_failed' | null;
   report: {
     scoreEarned: number;
     scorePossible: number;

@@ -91,7 +91,10 @@ export function StudentGradingReportPanel({
 
   if (result.data?.report) {
     const hinglishAvailable = result.data.hinglishAvailable === true;
-    const warning = result.data.feedbackStyleWarning;
+    const warning =
+      !result.isFetching && !result.isPlaceholderData
+        ? result.data.feedbackStyleWarning
+        : null;
     const switching =
       hinglishAvailable
       && result.isFetching

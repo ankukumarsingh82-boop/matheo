@@ -202,6 +202,7 @@ jobs:
           if [ -n "$SARVAM_API_KEY" ]; then
             SET_ENV_ARGS+=("SARVAM_API_KEY=secretref:sarvam-api-key")
             SET_ENV_ARGS+=("SARVAM_FEEDBACK_ENABLED=true")
+            SET_ENV_ARGS+=("SARVAM_FEEDBACK_TIMEOUT_MS=90000")
           fi
           az containerapp update \
             --name "$BACKEND_APP" \

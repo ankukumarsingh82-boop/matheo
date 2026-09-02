@@ -7,6 +7,11 @@ import { restoreMathSpans } from './hinglish-math-spans';
 import { SarvamChatClient } from './sarvam-chat.client';
 
 export const HINGLISH_UNAVAILABLE_WARNING = "Couldn't load Hinglish, showing English";
+export const HINGLISH_REWRITE_BATCH_SIZE = 1;
+/** Stop starting new Sarvam batches so the student request can return before the 90s client timeout. */
+export const HINGLISH_REWRITE_BUDGET_MS = 75_000;
+
+export type HinglishStyleError = 'sarvam_timeout' | 'sarvam_error' | 'parse_failed' | 'math_restore_failed';
 
 const SYSTEM_PROMPT = `You rewrite CBSE mathematics homework feedback into WhatsApp-style Hinglish: romanized Hindi mixed with everyday English.
 
@@ -34,12 +39,20 @@ export type HinglishApplyResult = {
   report: StudentGradingReport;
   style: 'en' | 'hinglish';
   warning?: string;
+  error?: HinglishStyleError;
 };
 
 type GradeRow = {
   id: string;
   questionNumber: string;
   marking: unknown;
+};
+
+type HinglishMiss = {
+  grade: GradeRow;
+  hash: string;
+  feedback: string;
+  weaknesses: ConceptualWeakness[];
 };
 
 type CachedHinglish = {
@@ -91,12 +104,7 @@ export class HinglishFeedbackService {
     try {
       const byNumber = new Map(input.report.items.map((item) => [item.questionNumber, item]));
       const cachedByNumber = new Map<string, HinglishItemRewrite>();
-      const misses: Array<{
-        grade: GradeRow;
-        hash: string;
-        feedback: string;
-        weaknesses: ConceptualWeakness[];
-      }> = [];
+      const misses: HinglishMiss[] = [];
 
       for (const grade of input.grades) {
         const item = byNumber.get(grade.questionNumber);
@@ -113,31 +121,17 @@ export class HinglishFeedbackService {
         misses.push({ grade, hash, feedback, weaknesses });
       }
 
-      if (misses.length > 0) {
-        try {
-          const generated = await this.rewriteItems(misses);
-          for (const miss of misses) {
-            const raw = generated.get(miss.grade.questionNumber);
-            if (!raw) continue;
-            const restored = restoreItemRewrite(miss.feedback, miss.weaknesses, raw);
-            if (!restored) continue;
-            cachedByNumber.set(miss.grade.questionNumber, restored);
-            await this.persistCache(miss.grade, miss.hash, restored);
-          }
-        } catch (error) {
-          this.logger.warn(
-            `Hinglish rewrite failed submission=${input.submissionId}: ${
-              error instanceof Error ? error.message : 'unknown error'
-            }`,
-          );
-        }
-      }
+      const lastError =
+        misses.length > 0
+          ? await this.rewriteMissesInBatches(input.submissionId, misses, cachedByNumber)
+          : undefined;
 
       if (cachedByNumber.size === 0) {
         return {
           report: input.report,
           style: 'en',
           warning: misses.length > 0 ? HINGLISH_UNAVAILABLE_WARNING : undefined,
+          error: misses.length > 0 ? (lastError ?? 'sarvam_error') : undefined,
         };
       }
 
@@ -146,13 +140,71 @@ export class HinglishFeedbackService {
         style: 'hinglish',
       };
     } catch (error) {
+      const classified = classifyHinglishError(error);
       this.logger.warn(
         `Hinglish rewrite failed submission=${input.submissionId}: ${
           error instanceof Error ? error.message : 'unknown error'
         }`,
       );
-      return { report: input.report, style: 'en', warning: HINGLISH_UNAVAILABLE_WARNING };
+      return {
+        report: input.report,
+        style: 'en',
+        warning: HINGLISH_UNAVAILABLE_WARNING,
+        error: classified,
+      };
     }
+  }
+
+  private async rewriteMissesInBatches(
+    submissionId: string,
+    misses: HinglishMiss[],
+    cachedByNumber: Map<string, HinglishItemRewrite>,
+  ): Promise<HinglishStyleError | undefined> {
+    let lastError: HinglishStyleError | undefined;
+    const started = Date.now();
+    const batches = chunkArray(misses, HINGLISH_REWRITE_BATCH_SIZE);
+
+    for (let i = 0; i < batches.length; i += 1) {
+      if (i > 0 && Date.now() - started >= HINGLISH_REWRITE_BUDGET_MS) {
+        this.logger.warn(
+          `Hinglish rewrite budget reached submission=${submissionId} cached=${cachedByNumber.size} remaining=${
+            batches.length - i
+          }`,
+        );
+        break;
+      }
+
+      const batch = batches[i];
+      const questions = batch.map((miss) => miss.grade.questionNumber).join(',');
+      try {
+        const generated = await this.rewriteItems(batch);
+        let restoredAny = false;
+        for (const miss of batch) {
+          const raw = generated.get(miss.grade.questionNumber);
+          if (!raw) continue;
+          const restored = restoreItemRewrite(miss.feedback, miss.weaknesses, raw);
+          if (!restored) continue;
+          restoredAny = true;
+          cachedByNumber.set(miss.grade.questionNumber, restored);
+          await this.persistCache(miss.grade, miss.hash, restored);
+        }
+        if (!restoredAny) {
+          lastError = generated.size === 0 ? 'parse_failed' : 'math_restore_failed';
+          this.logger.warn(
+            `Hinglish rewrite empty submission=${submissionId} batch=${i + 1}/${batches.length} questions=${questions} reason=${lastError}`,
+          );
+        }
+      } catch (error) {
+        lastError = classifyHinglishError(error);
+        this.logger.warn(
+          `Hinglish rewrite failed submission=${submissionId} batch=${i + 1}/${batches.length} questions=${questions}: ${
+            error instanceof Error ? error.message : 'unknown error'
+          }`,
+        );
+      }
+    }
+
+    return lastError;
   }
 
   private async rewriteItems(
@@ -321,6 +373,22 @@ function restoreItemRewrite(
   }
 
   return { overallFeedback: feedback, conceptualWeaknesses };
+}
+
+function classifyHinglishError(error: unknown): HinglishStyleError {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  if (/timed?\s*out|timeout/i.test(message)) return 'sarvam_timeout';
+  if (/not JSON/i.test(message)) return 'parse_failed';
+  return 'sarvam_error';
+}
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+  const batches: T[][] = [];
+  const step = Math.max(1, size);
+  for (let i = 0; i < items.length; i += step) {
+    batches.push(items.slice(i, i + step));
+  }
+  return batches;
 }
 
 function asMarkingObject(marking: unknown): Record<string, unknown> {
