@@ -10,6 +10,12 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import {
+  AuthIdentifierDto,
+  AuthIdentifierOtpDto,
+  FinishSignupDto,
+  ResetPasswordOtpDto,
+} from './dto/auth-identifier.dto';
 import { Public } from '../../common/decorators/public.decorator';
 
 @UseGuards(AuthThrottlerGuard)
@@ -41,6 +47,42 @@ export class AuthController {
     return this.service.login(dto, requestContext(req));
   }
 
+  @Throttle({ auth: { ttl: 60_000, limit: 5 } })
+  @Public() @Post('request-signup-otp')
+  requestSignupOtp(@Body() dto: AuthIdentifierDto, @Req() req: any) {
+    return this.service.requestSignupOtp(dto, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 10 } })
+  @Public() @Post('verify-signup-otp')
+  verifySignupOtp(@Body() dto: AuthIdentifierOtpDto, @Req() req: any) {
+    return this.service.verifySignupOtp(dto, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 5 } })
+  @Public() @Post('finish-signup')
+  finishSignup(@Body() dto: FinishSignupDto, @Req() req: any) {
+    return this.service.finishSignup(dto, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 5 } })
+  @Public() @Post('request-login-otp')
+  requestLoginOtp(@Body() dto: AuthIdentifierDto, @Req() req: any) {
+    return this.service.requestLoginOtp(dto, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 10 } })
+  @Public() @Post('verify-login-otp')
+  verifyLoginOtp(@Body() dto: AuthIdentifierOtpDto, @Req() req: any) {
+    return this.service.verifyLoginOtp(dto, requestContext(req));
+  }
+
+  @Throttle({ auth: { ttl: 60_000, limit: 5 } })
+  @Public() @Post('reset-password-otp')
+  resetPasswordOtp(@Body() dto: ResetPasswordOtpDto, @Req() req: any) {
+    return this.service.resetPasswordWithOtp(dto, requestContext(req));
+  }
+
   @Throttle({ auth: { ttl: 60_000, limit: 10 } })
   @Public() @Post('google/id-token')
   googleIdToken(@Body() dto: GoogleSignInDto, @Req() req: any) {
@@ -63,7 +105,7 @@ export class AuthController {
   @Throttle({ auth: { ttl: 60_000, limit: 3 } })
   @Public() @Post('forgot-password')
   forgotPassword(@Body() dto: ForgotPasswordDto, @Ip() ip: string, @Req() req: any) {
-    return this.service.forgotPassword(dto.email, ip, requestContext(req));
+    return this.service.forgotPassword(dto, ip, requestContext(req));
   }
 
   @Throttle({ auth: { ttl: 60_000, limit: 5 } })

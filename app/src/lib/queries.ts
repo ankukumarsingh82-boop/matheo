@@ -93,10 +93,12 @@ export type GradeLevel = 'CLASS_6' | 'CLASS_7' | 'CLASS_8' | 'CLASS_9' | 'CLASS_
 export type UserRole = 'STUDENT' | 'PARENT' | 'TEACHER' | 'PRINCIPAL' | 'ADMIN';
 export type StudyGoal = 'BOARD' | 'JEE' | 'SCHOOL' | 'CATCHUP';
 export type Me = {
-  id: string; name: string; email: string;
+  id: string; name: string; email: string | null;
+  phone?: string | null;
   examDate: string; targetGrade: number; dDay: number;
   createdAt: string;
   emailVerifiedAt?: string | null;
+  phoneVerifiedAt?: string | null;
   gradeLevel?: GradeLevel | null;
   studyGoal?: StudyGoal | null;
   role?: UserRole;
@@ -289,7 +291,7 @@ export const fetchWeeklyById       = (id: string) => get<WeeklyReportFull>(`/rep
 
 // ===== Students (Teacher / Parent 권한) =====
 export type StudentRow = {
-  id: string; name: string; email: string;
+  id: string; name: string; email: string | null;
   gradeLevel: string | null; schoolLevel: string | null;
   createdAt: string;
 };
@@ -468,7 +470,7 @@ export type ClassAnalyticsOverview = {
   priorityStudents: Array<{
     studentId: string;
     name: string;
-    email: string;
+    email: string | null;
     studentStatus: StudentStatus;
     statusReason: string;
   }>;
@@ -492,7 +494,7 @@ export type ClassAnalyticsOverview = {
 export type StudentRosterRow = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   gradeLevel: string | null;
   summary: StudentAnalyticsSummary;
 };
@@ -524,7 +526,7 @@ export type RecommendedAction = {
 };
 
 export type TeacherStudentAnalytics = {
-  student: { id: string; name: string; email: string; gradeLevel: string | null };
+  student: { id: string; name: string; email: string | null; gradeLevel: string | null };
   summary: StudentAnalyticsSummary;
   narrative: string;
   dataFootnote: string;

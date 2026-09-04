@@ -18,6 +18,7 @@ import mathHelperConfig from './config/math-helper.config';
 import mathOcrConfig from './config/math-ocr.config';
 import kbDatabaseConfig from './config/kb-database.config';
 import correctorConfig from './config/corrector.config';
+import smsConfig from './config/sms.config';
 
 // infrastructure (전역)
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
@@ -25,6 +26,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
 import { AiModule } from './infrastructure/ai/ai.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { MailModule } from './infrastructure/mail/mail.module';
+import { SmsModule } from './infrastructure/sms/sms.module';
 import { MathModule } from './infrastructure/math/math.module';
 
 // 도메인 모듈 — UI 화면별 1:1
@@ -75,7 +77,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, sarvamConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig, correctorConfig],
+      load: [appConfig, dbConfig, redisConfig, jwtConfig, aiApiConfig, sarvamConfig, storageConfig, mathHelperConfig, mathOcrConfig, kbDatabaseConfig, correctorConfig, smsConfig],
     }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -97,6 +99,7 @@ const llmAnalysisImports = process.env.LLM_ANALYSIS_ENABLED === 'false' ? [] : [
     AiModule,
     StorageModule,
     MailModule,
+    SmsModule,
     MathModule,
 
     LearningEventsModule,

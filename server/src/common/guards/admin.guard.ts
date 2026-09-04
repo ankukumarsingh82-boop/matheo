@@ -21,8 +21,8 @@ export class AdminGuard implements CanActivate {
 
     const raw = this.config.get<string>('ADMIN_EMAILS') ?? 'ankukumarsingh82@gmail.com,prakhar6217@gmail.com';
     const allow = new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-    if (!allow.has(user.email.toLowerCase())) {
-      throw new ForbiddenException(`admin: ${user.email} not in allowlist`);
+    if (!user.email || !allow.has(user.email.toLowerCase())) {
+      throw new ForbiddenException(`admin: ${user.email ?? userId} not in allowlist`);
     }
     // 감사 로그 인터셉터가 사용할 수 있도록 req.user 에 이메일 부착.
     req.user.email = user.email;

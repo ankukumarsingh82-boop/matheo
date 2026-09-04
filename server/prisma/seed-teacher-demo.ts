@@ -489,7 +489,7 @@ async function seedClassArtifacts(
   classSeed: DemoClassSeed,
   classRoomId: string,
   concepts: Array<{ id: string; name: string }>,
-  students: Array<{ id: string; name: string; email: string }>,
+  students: Array<{ id: string; name: string; email: string | null }>,
 ) {
   const section = titleCaseSectionLabel(
     teacherSeeds.flatMap((teacher) => teacher.classes).findIndex((entry) => entry.id === classSeed.id) % 6,

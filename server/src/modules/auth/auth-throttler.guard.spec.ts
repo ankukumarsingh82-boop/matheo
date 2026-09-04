@@ -11,6 +11,16 @@ describe('authThrottleTracker', () => {
     ).toBe('login:10.1.1.8|student.01@school.edu');
   });
 
+  it('keys POST /auth/login by IP and phone when email is absent', () => {
+    expect(
+      authThrottleTracker({
+        ip: '10.1.1.8',
+        originalUrl: '/api/v1/auth/login',
+        body: { phone: '+91 98765 43210' },
+      }),
+    ).toBe('login:10.1.1.8|919876543210');
+  });
+
   it('does not collapse a NAT of many emails onto one login bucket', () => {
     const a = authThrottleTracker({
       ip: '10.1.1.8',

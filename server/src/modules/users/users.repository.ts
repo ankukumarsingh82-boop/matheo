@@ -8,6 +8,7 @@ export class UsersRepository {
   create(data: any) { return this.prisma.user.create({ data }); }
   findById(id: string) { return this.prisma.user.findUnique({ where: { id } }); }
   findByEmail(email: string) { return this.prisma.user.findUnique({ where: { email } }); }
+  findByPhone(phone: string) { return this.prisma.user.findUnique({ where: { phone } }); }
   update(id: string, data: any) { return this.prisma.user.update({ where: { id }, data }); }
 
   async hardDelete(id: string) {
@@ -25,7 +26,7 @@ export class UsersRepository {
 
       await tx.authAuditLog.deleteMany({
         where: {
-          OR: [{ userId: id }, { email: user.email }],
+          OR: [{ userId: id }, ...(user.email ? [{ email: user.email }] : [])],
         },
       });
       await tx.passwordResetToken.deleteMany({ where: { userId: id } });

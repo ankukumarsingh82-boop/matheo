@@ -399,7 +399,8 @@ enum OfflineMathHelperRequestStatus {
 
 model User {
   id              String       @id @default(uuid())
-  email           String       @unique
+  email           String?      @unique
+  phone           String?      @unique
   passwordHash    String
   name            String // e.g., Arjun
   examDate        DateTime // exam date → D-day calculation
@@ -422,6 +423,7 @@ model User {
   /// Soft delete — null means active user. If set, authentication is blocked but analytics assets are preserved.
   deletedAt       DateTime?
   emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 

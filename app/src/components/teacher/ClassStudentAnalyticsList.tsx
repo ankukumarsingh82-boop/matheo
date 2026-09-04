@@ -16,7 +16,7 @@ export default function ClassStudentAnalyticsList({ classId }: { classId: string
   const filtered = useMemo(() => {
     const needle = query.toLowerCase();
     return (students.data ?? []).filter((student) =>
-      `${student.name} ${student.email}`.toLowerCase().includes(needle),
+      `${student.name} ${student.email ?? ''}`.toLowerCase().includes(needle),
     );
   }, [query, students.data]);
 

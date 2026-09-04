@@ -43,7 +43,7 @@ export type ClassAnalyticsOverview = {
   priorityStudents: Array<{
     studentId: string;
     name: string;
-    email: string;
+    email: string | null;
     studentStatus: StudentStatus;
     statusReason: string;
   }>;
@@ -67,7 +67,7 @@ export type ClassAnalyticsOverview = {
 export type StudentRosterRow = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   gradeLevel: string | null;
   summary: StudentAnalyticsSummary;
 };
@@ -116,7 +116,7 @@ export type ErrorPatternItem = {
 };
 
 export type StudentAnalyticsDetail = {
-  student: { id: string; name: string; email: string; gradeLevel: string | null };
+  student: { id: string; name: string; email: string | null; gradeLevel: string | null };
   summary: StudentAnalyticsSummary;
   narrative: string;
   dataFootnote: string;

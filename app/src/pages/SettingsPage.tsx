@@ -25,7 +25,7 @@ export default function SettingsPage() {
         </div>
         {user && (
           <div style={{ fontSize: 13, color: TEXT_MUTED, marginBottom: 28 }}>
-            <strong style={{ color: NAVY }}>{user.name}</strong> · {user.email}
+            <strong style={{ color: NAVY }}>{user.name}</strong> · {user.email || user.phone || ''}
           </div>
         )}
 

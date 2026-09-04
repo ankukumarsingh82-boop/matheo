@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, ReactNode 
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS, startImpersonation, stopImpersonation, isImpersonating } from '../lib/api';
+import type { AuthIdentifierPayload } from '../lib/auth-identifier';
 import { setSessionExpiredHandler } from '../lib/auth-session';
 import type { Me } from '../lib/queries';
 import { impersonateTeacher } from '../lib/queries';
@@ -12,7 +13,8 @@ type AuthState = {
   ready: boolean;
   /** Persist tokens and load /users/me into React state (required before ProtectedRoute). */
   establishSession: (accessToken: string, refreshToken: string) => Promise<Me>;
-  login: (email: string, password: string) => Promise<void>;
+  login: (identifier: AuthIdentifierPayload, password: string) => Promise<void>;
+  loginWithOtp: (identifier: AuthIdentifierPayload, code: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<GoogleLoginResult>;
   logout: () => Promise<void>;
   impersonate: (teacherId: string, options?: { asAdmin?: boolean }) => Promise<void>;
@@ -168,14 +170,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     init();
   }, [establishSession, clearSession]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (identifier: AuthIdentifierPayload, password: string) => {
     const t = await post<{ accessToken: string; refreshToken: string }>(
       '/auth/login',
-      { email, password },
+      { ...identifier, password },
       { timeout: AUTH_REQUEST_TIMEOUT_MS },
     );
     const me = await establishSession(t.accessToken, t.refreshToken);
-    track('auth.login', { method: 'password' });
+    track('auth.login', { method: 'password', channel: identifier.phone ? 'phone' : 'email' });
+    navigate(getHomePathForRole(me.role), { replace: true });
+  };
+
+  const loginWithOtp = async (identifier: AuthIdentifierPayload, code: string) => {
+    const t = await post<{ accessToken: string; refreshToken: string }>(
+      '/auth/verify-login-otp',
+      { ...identifier, code },
+      { timeout: AUTH_REQUEST_TIMEOUT_MS },
+    );
+    const me = await establishSession(t.accessToken, t.refreshToken);
+    track('auth.login', { method: 'otp', channel: identifier.phone ? 'phone' : 'email' });
     navigate(getHomePathForRole(me.role), { replace: true });
   };
 
@@ -258,6 +271,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ready,
         establishSession,
         login,
+        loginWithOtp,
         loginWithGoogle,
         logout,
         impersonate,

@@ -21,6 +21,7 @@ export class UsersService {
 
   create(data: any) { return this.repo.create(data); }
   findByEmail(email: string) { return this.repo.findByEmail(email); }
+  findByPhone(phone: string) { return this.repo.findByPhone(phone); }
   updateTarget(id: string, dto: any) { return this.repo.update(id, dto); }
 
   async updateProfile(id: string, dto: UpdateProfileDto) {
@@ -90,6 +91,7 @@ export class UsersService {
       impersonatedBy,
       dDay: daysUntil(u.examDate),
       adminConsoleAccess: this.isAdminAllowlisted(rest.email),
+      phone: rest.phone,
     };
   }
 
@@ -129,7 +131,8 @@ export class UsersService {
     return this.findOne(userId);
   }
 
-  private isAdminAllowlisted(email: string): boolean {
+  private isAdminAllowlisted(email: string | null | undefined): boolean {
+    if (!email) return false;
     const raw = this.config.get<string>('ADMIN_EMAILS') ?? 'ankukumarsingh82@gmail.com,prakhar6217@gmail.com';
     const allow = new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
     return allow.has(email.toLowerCase());

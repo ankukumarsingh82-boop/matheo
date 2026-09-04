@@ -304,7 +304,7 @@ export class PrincipalService {
     const classNameById = new Map(classRooms.map((row) => [row.id, row.name]));
     const byStudent = new Map<
       string,
-      { id: string; name: string; email: string; classes: Array<{ id: string; name: string }> }
+      { id: string; name: string; email: string | null; classes: Array<{ id: string; name: string }> }
     >();
     for (const row of enrollments) {
       const existing = byStudent.get(row.student.id);

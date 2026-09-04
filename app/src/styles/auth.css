@@ -477,3 +477,476 @@
     flex-direction: column;
   }
 }
+
+.vedora-gate {
+  --cream: #F6F2E9;
+  --paper: #FFFFFF;
+  --ink: #1E2233;
+  --ink-soft: #5B6072;
+  --brown: #5C3A21;
+  --brown-dark: #472C19;
+  --gold: #B08D3E;
+  --line: #E4DECF;
+  --focus: #8A6A3B;
+  background: var(--cream);
+  color: var(--ink);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.vedora-gate,
+.vedora-gate * {
+  box-sizing: border-box;
+}
+
+.vedora-gate--center {
+  align-items: center;
+}
+
+.vedora-gate__shell {
+  max-width: 100%;
+  width: 390px;
+}
+
+.vedora-gate__hero {
+  display: none;
+}
+
+.vedora-gate__phone {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(30, 34, 51, 0.15);
+  overflow: hidden;
+  width: 100%;
+}
+
+.vedora-gate__top {
+  padding: 28px 24px 0;
+}
+
+.vedora-gate__brand {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.vedora-gate__mark {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 8px;
+  color: var(--gold);
+  display: flex;
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 16px;
+  font-weight: 700;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+
+.vedora-gate__brand-name {
+  color: var(--ink);
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 19px;
+  letter-spacing: 0.2px;
+}
+
+.vedora-gate__tabs {
+  background: var(--cream);
+  border-radius: 12px;
+  display: flex;
+  margin-bottom: 24px;
+  padding: 4px;
+}
+
+.vedora-gate__tab {
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: 1;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.vedora-gate__tab.is-active {
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(30, 34, 51, 0.12);
+  color: var(--ink);
+}
+
+.vedora-gate__title {
+  color: var(--ink);
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.vedora-gate__sub,
+.vedora-gate__info,
+.vedora-gate__status {
+  color: var(--ink-soft);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0 0 20px;
+}
+
+.vedora-gate__status {
+  margin: 0;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.vedora-gate__form {
+  padding: 0 24px 28px;
+}
+
+.vedora-gate__field {
+  margin-bottom: 16px;
+}
+
+.vedora-gate__label-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vedora-gate__field label {
+  color: var(--ink);
+  display: block;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.vedora-gate__channel {
+  display: flex;
+  gap: 4px;
+}
+
+.vedora-gate__channel-btn {
+  background: var(--cream);
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+}
+
+.vedora-gate__channel-btn.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.vedora-gate input {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  outline: none;
+  padding: 13px 14px;
+  width: 100%;
+}
+
+.vedora-gate input:focus {
+  border-color: var(--focus);
+}
+
+.vedora-gate input::placeholder {
+  color: #A9A48F;
+}
+
+.vedora-gate__phone-input {
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+}
+
+.vedora-gate__phone-input span {
+  color: var(--ink-soft);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 0 0 14px;
+}
+
+.vedora-gate__phone-input input {
+  border: 0;
+  border-radius: 10px;
+}
+
+.vedora-gate__input-wrap {
+  position: relative;
+}
+
+.vedora-gate__input-wrap input {
+  padding-right: 64px;
+}
+
+.vedora-gate__toggle-pw {
+  background: none;
+  border: 0;
+  color: var(--brown);
+  cursor: pointer;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vedora-gate__row-between {
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px 0 18px;
+}
+
+.vedora-gate__link,
+.vedora-gate__back {
+  background: none;
+  border: 0;
+  color: var(--brown);
+  cursor: pointer;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  text-decoration: none;
+}
+
+.vedora-gate__back {
+  display: inline-flex;
+  margin: 0 0 16px;
+}
+
+.vedora-gate__cta {
+  background: var(--brown);
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding: 15px 0;
+  transition: background 0.15s ease;
+  width: 100%;
+}
+
+.vedora-gate__cta:hover:not(:disabled) {
+  background: var(--brown-dark);
+}
+
+.vedora-gate__cta:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.vedora-gate__divider {
+  align-items: center;
+  color: var(--ink-soft);
+  display: flex;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 12.5px;
+  gap: 10px;
+  margin: 6px 0 16px;
+}
+
+.vedora-gate__divider::before,
+.vedora-gate__divider::after {
+  background: var(--line);
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.vedora-gate__google {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.vedora-gate__google > div,
+.vedora-gate__google iframe {
+  max-width: 100%;
+}
+
+.vedora-gate__footnote {
+  color: var(--ink-soft);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.vedora-gate__alt {
+  margin: -8px 0 16px;
+  text-align: center;
+}
+
+.vedora-gate__error {
+  color: #9B3A2F;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.vedora-gate__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.vedora-gate__option {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 14px;
+  text-align: left;
+}
+
+.vedora-gate__option span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vedora-gate__option strong {
+  color: var(--ink);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+}
+
+.vedora-gate__option span span {
+  color: var(--ink-soft);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.vedora-gate__option.is-selected {
+  background: #FBF6EE;
+  border-color: var(--brown);
+}
+
+@media (min-width: 900px) {
+  .vedora-gate {
+    align-items: stretch;
+    padding: 28px;
+  }
+
+  .vedora-gate__shell {
+    align-items: stretch;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(0, 0.95fr);
+    margin: 0 auto;
+    max-width: 1240px;
+    min-height: min(840px, calc(100vh - 56px));
+    width: 100%;
+  }
+
+  .vedora-gate__hero {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(30, 34, 51, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 3vh, 32px);
+    min-width: 0;
+    overflow: hidden;
+    padding: 30px;
+  }
+
+  .vedora-gate__hero .vedora-gate__brand {
+    margin-bottom: 0;
+  }
+
+  .vedora-gate__hero-copy {
+    max-width: 22rem;
+  }
+
+  .vedora-gate__hero-title {
+    color: var(--ink);
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    margin: 0;
+  }
+
+  .vedora-gate__hero-sub {
+    color: var(--ink-soft);
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 10px 0 0;
+  }
+
+  .vedora-gate__visual {
+    align-items: end;
+    display: flex;
+    flex: 1;
+    margin-top: auto;
+    min-height: 0;
+    padding-top: 8px;
+    width: 100%;
+  }
+
+  .vedora-gate__visual .edvera-auth__visual-art {
+    min-height: clamp(280px, 38vh, 430px);
+  }
+
+  .vedora-gate__phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .vedora-gate__phone .vedora-gate__brand,
+  .vedora-gate__phone .vedora-gate__title,
+  .vedora-gate__phone .vedora-gate__sub {
+    display: none;
+  }
+
+  .vedora-gate__top:not(:has(.vedora-gate__tabs, .vedora-gate__back)) {
+    display: none;
+  }
+
+  .vedora-gate__top {
+    padding: 32px 32px 0;
+  }
+
+  .vedora-gate__form {
+    padding: 8px 32px 32px;
+  }
+
+  .vedora-gate__status {
+    padding: 48px 32px;
+  }
+}

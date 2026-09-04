@@ -60,7 +60,7 @@ export class AdminReviewService {
       {
         id: string;
         name: string | null;
-        email: string;
+        email: string | null;
         role: UserRole;
         classCount: number;
         tenants: Array<{ id: string; name: string; code: string }>;
@@ -102,7 +102,7 @@ export class AdminReviewService {
 
     return {
       items: [...byTeacher.values()].sort((a, b) =>
-        (a.name ?? a.email).localeCompare(b.name ?? b.email),
+        (a.name ?? a.email ?? '').localeCompare(b.name ?? b.email ?? ''),
       ),
     };
   }

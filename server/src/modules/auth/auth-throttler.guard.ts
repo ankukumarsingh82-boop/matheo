@@ -23,7 +23,7 @@ export function authThrottleTracker(req: {
   ip?: string;
   ips?: string[];
   headers?: Record<string, unknown>;
-  body?: { email?: unknown };
+  body?: { email?: unknown; phone?: unknown };
   originalUrl?: string;
   url?: string;
   path?: string;
@@ -32,7 +32,8 @@ export function authThrottleTracker(req: {
   const path = String(req.originalUrl ?? req.url ?? req.path ?? '');
   if (isLoginPath(path)) {
     const email = String(req.body?.email ?? '').trim().toLowerCase();
-    return `login:${ip}|${email}`;
+    const phone = String(req.body?.phone ?? '').replace(/\D/g, '');
+    return `login:${ip}|${email || phone}`;
   }
   return ip;
 }

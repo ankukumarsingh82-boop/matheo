@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ClassEnrollmentStatus, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomBytes, randomUUID } from 'crypto';
@@ -125,6 +125,9 @@ export class AdminSchoolsService {
       select: { id: true, email: true, name: true, role: true, tenantId: true },
     });
 
+    if (!user.email) {
+      throw new BadRequestException('principal email missing');
+    }
     const setup = await this.auth.issuePasswordSetupEmail(user.id, user.email);
       return {
         principal: user,

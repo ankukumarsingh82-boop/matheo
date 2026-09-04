@@ -1,24 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AuthLanding, AuthLoadingScreen } from '../components/auth/AuthLanding';
+import {
+  PasswordInput,
+  VedoraAuthPage,
+  VedoraBackButton,
+  VedoraBrand,
+  VedoraCta,
+  VedoraError,
+  VedoraField,
+  VedoraFootnote,
+  VedoraForm,
+  VedoraHeading,
+  VedoraInfo,
+  VedoraTextLink,
+} from '../components/auth/AuthGate';
+import { clearPendingDraft, loadPendingDraft, savePendingDraft, type OnboardingRole } from '../components/auth/onboarding-draft';
+import { getHomePathForRole, useAuth } from '../context/AuthContext';
 import { get, patch, post, tokens } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
+import { buildIdentifierPayload, maskIdentifier } from '../lib/auth-identifier';
 import { track } from '../lib/analytics';
-import { GOOGLE_BUTTON_MAX_WIDTH, getGoogleButtonWidth, observeGoogleButtonResize } from '../lib/google-button';
-import { getStaticGoogleClientId, resolveGoogleClientId } from '../lib/google-client-id';
 import type { Lang } from '../lib/i18n';
-import { AuthHeroArtwork } from '../components/auth/AuthFrame';
-import { Glyph } from '../components/onboarding/Glyph';
 import '../styles/auth.css';
 import '../styles/onboarding.css';
 
-const PENDING_ONBOARDING_KEY = 'mathema.onboarding.pending';
-
-type StepKey = 'welcome' | 'account' | 'verify' | 'role' | 'profile';
-type Role = 'STUDENT' | 'TEACHER';
-
-function normalizeRole(value: unknown): Role {
-  return value === 'TEACHER' ? 'TEACHER' : 'STUDENT';
-}
+type StepKey = 'account' | 'verify' | 'name' | 'password' | 'role';
 
 type OnboardingSession = {
   currentStep: string;
@@ -27,14 +33,9 @@ type OnboardingSession = {
   entryPoint: string;
 };
 
-type PendingOnboardingDraft = {
-  email?: string;
-  role?: Role;
-  name?: string;
-  language?: Lang;
-  entryPoint?: string;
-  awaitingVerification?: boolean;
-};
+function normalizeRole(value: unknown): OnboardingRole {
+  return value === 'TEACHER' ? 'TEACHER' : 'STUDENT';
+}
 
 function apiErrorMessage(error: any, fallback: string) {
   return error?.response?.data?.error?.message ?? error?.message ?? fallback;
@@ -45,45 +46,10 @@ function isMissingOnboardingRoute(error: any) {
   return error?.response?.status === 404 && url.includes('/onboarding/');
 }
 
-function loadPendingDraft(): PendingOnboardingDraft {
-  try {
-    const raw = sessionStorage.getItem(PENDING_ONBOARDING_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as PendingOnboardingDraft;
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function savePendingDraft(next: PendingOnboardingDraft) {
-  try {
-    sessionStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(next));
-  } catch {
-    return;
-  }
-}
-
-function clearPendingDraft() {
-  try {
-    sessionStorage.removeItem(PENDING_ONBOARDING_KEY);
-  } catch {
-    return;
-  }
-}
-
-function mapSessionStep(step: string | null | undefined): StepKey {
-  if (step === 'profile') return 'profile';
-  if (step === 'verify') return 'verify';
-  if (step === 'role') return 'role';
-  return 'role';
-}
-
-function maskEmail(value: string) {
-  const [local, domain] = value.split('@');
-  if (!local || !domain) return value;
-  const visible = local.slice(0, Math.min(2, local.length));
-  return `${visible}${'•'.repeat(Math.max(1, local.length - visible.length))}@${domain}`;
+function looksLikeMissingName(name: string | null | undefined) {
+  const trimmed = name?.trim() ?? '';
+  if (!trimmed) return true;
+  return ['learner', 'student', 'user'].includes(trimmed.toLowerCase());
 }
 
 const DEFAULT_ONBOARDING_LANG: Lang = 'en';
@@ -91,13 +57,15 @@ const DEFAULT_ONBOARDING_LANG: Lang = 'en';
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { user, ready, establishSession, loginWithGoogle } = useAuth();
+  const { user, ready, establishSession } = useAuth();
   const [booting, setBooting] = useState(true);
-  const [step, setStep] = useState<StepKey>('welcome');
-  const [email, setEmail] = useState('');
+  const [step, setStep] = useState<StepKey>('account');
+  const [identifier, setIdentifier] = useState('');
+  const [ticket, setTicket] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState<Role>('STUDENT');
+  const [showPassword, setShowPassword] = useState(false);
+  const [role, setRole] = useState<OnboardingRole>('STUDENT');
   const [name, setName] = useState('');
   const flowLang = DEFAULT_ONBOARDING_LANG;
 
@@ -106,22 +74,21 @@ export default function OnboardingPage() {
 
     const boot = async () => {
       const pending = loadPendingDraft();
-      if (!active) return;
+      if (!active || !ready) return;
 
-      if (!ready) {
-        return;
-      }
-
-      setEmail(pending.email ?? '');
+      const pendingIdentifier = pending.email ?? '';
+      setIdentifier(pendingIdentifier);
       setName(pending.name ?? '');
       setRole(normalizeRole(pending.role));
+      setTicket(pending.ticket ?? '');
 
       if (!user) {
-        if (pending.awaitingVerification && pending.email) {
-          setEmail(pending.email);
+        if (pending.ticket) {
+          setStep(pending.name ? 'password' : 'name');
+        } else if (pending.awaitingVerification && pendingIdentifier) {
           setStep('verify');
         } else {
-          setStep('welcome');
+          setStep('account');
         }
         setBooting(false);
         return;
@@ -131,33 +98,35 @@ export default function OnboardingPage() {
       if (!active) return;
 
       if (session?.completedAt) {
-        navigate(user.role === 'TEACHER' || user.role === 'ADMIN' ? '/app/teacher' : user.role === 'PRINCIPAL' ? '/app/principal' : '/app', { replace: true });
+        navigate(getHomePathForRole(user.role), { replace: true });
         return;
       }
 
       const draft = session?.draft && typeof session.draft === 'object'
         ? (session.draft as Record<string, unknown>)
         : {};
-      const merged = { ...pending, ...draft };
-      const mergedRecord = merged as Record<string, unknown>;
+      const mergedName = typeof draft.name === 'string' && draft.name.trim()
+        ? draft.name
+        : (pending.name || user.name || '');
+      setName(mergedName);
+      setRole(normalizeRole(draft.role ?? pending.role));
 
-      setName(typeof mergedRecord.name === 'string' ? mergedRecord.name : (user.name ?? pending.name ?? ''));
-      setRole(normalizeRole(mergedRecord.role));
-      setStep(mapSessionStep(session?.currentStep));
+      if (looksLikeMissingName(mergedName) || session?.currentStep === 'profile') {
+        setStep('name');
+      } else {
+        setStep('role');
+      }
       setBooting(false);
     };
 
     void boot();
-
     return () => {
       active = false;
     };
   }, [navigate, ready, user]);
 
   useEffect(() => {
-    if (booting || !ready) {
-      return;
-    }
+    if (booting || !ready) return;
     track('onboarding.step.view', {
       step,
       entryPoint: params.get('from') ?? loadPendingDraft().entryPoint ?? 'email',
@@ -165,27 +134,6 @@ export default function OnboardingPage() {
       authenticated: !!user,
     });
   }, [booting, params, ready, step, user]);
-
-  const copy = useMemo(
-    () => ({
-      welcomeEyebrow: 'Start',
-      welcomeTitle: 'Create your account.',
-      welcomeBody: 'Choose email or Google to continue.',
-      roleTitle: 'How will you use Vedora?',
-      profileTitle: 'Finish the basics',
-      finish: 'Open Vedora',
-    }),
-    [],
-  );
-
-  function persistDraft(partial: PendingOnboardingDraft) {
-    const next = {
-      ...loadPendingDraft(),
-      ...partial,
-      language: flowLang,
-    };
-    savePendingDraft(next);
-  }
 
   async function persistSession(partial: { currentStep?: string; screensViewed?: string[]; draft?: Record<string, unknown> }) {
     if (!user) return;
@@ -195,281 +143,178 @@ export default function OnboardingPage() {
         ...partial,
       });
     } catch (error) {
-      if (isMissingOnboardingRoute(error)) {
-        return;
-      }
+      if (isMissingOnboardingRoute(error)) return;
       throw error;
     }
   }
 
-  async function completeOnboarding() {
+  async function completeOnboarding(nextRole: OnboardingRole, nextName: string) {
     try {
       await post('/onboarding/complete', {
-        name: name.trim(),
-        role,
+        name: nextName.trim(),
+        role: nextRole,
         language: flowLang,
       });
       return;
     } catch (error) {
-      if (!isMissingOnboardingRoute(error)) {
-        throw error;
-      }
+      if (!isMissingOnboardingRoute(error)) throw error;
     }
-
-    await patch('/users/me', {
-      name: name.trim(),
-    });
+    await patch('/users/me', { name: nextName.trim(), role: nextRole });
   }
 
-  async function handleEmailSignup() {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail.includes('@')) {
-      throw new Error('Enter a valid email address.');
-    }
-    if (password.length < 8) {
-      throw new Error('Password must be at least 8 characters.');
-    }
-    if (password !== confirmPassword) {
-      throw new Error('Passwords do not match.');
-    }
+  const stepHero =
+    step === 'verify'
+      ? {
+          title: 'Verify your email',
+          subtitle: `Enter the 6-digit code we sent to ${maskIdentifier('email', identifier)}.`,
+        }
+      : step === 'name'
+        ? { title: 'What’s your name?', subtitle: 'This is how your name appears in class.' }
+        : step === 'password'
+          ? { title: 'Create a password', subtitle: 'Use at least 8 characters.' }
+          : { title: 'How will you use Vedora?', subtitle: 'Choose the account type.' };
 
-    const fallbackName = normalizedEmail.split('@')[0]?.slice(0, 40) || 'Student';
-    const result = await post<{ ok: boolean; email: string; emailVerificationRequired?: boolean }>('/auth/register', {
-      email: normalizedEmail,
-      password,
-      name: fallbackName,
-      role: 'STUDENT',
-    });
-    track('onboarding.account.created', { method: 'email' });
+  if (!ready || booting) return <AuthLoadingScreen />;
 
-    persistDraft({
-      email: normalizedEmail,
-      entryPoint: 'email',
-      awaitingVerification: true,
-    });
-
-    if (result.emailVerificationRequired) {
-      setPassword('');
-      setConfirmPassword('');
-      setStep('verify');
-      return;
-    }
-
-    throw new Error('Could not start email verification.');
-  }
-
-  async function handleVerifyOtp(code: string) {
-    const normalizedEmail = email.trim().toLowerCase();
-    const result = await post<{ accessToken: string; refreshToken: string }>('/auth/verify-email-otp', {
-      email: normalizedEmail,
-      code,
-    });
-    track('onboarding.email.verified', { method: 'otp' });
-    persistDraft({
-      email: normalizedEmail,
-      entryPoint: 'email',
-      awaitingVerification: false,
-    });
-    await establishSession(result.accessToken, result.refreshToken);
-    navigate('/onboarding?resume=1', { replace: true });
-  }
-
-  async function handleResendOtp() {
-    const normalizedEmail = email.trim().toLowerCase();
-    await post('/auth/resend-verification', { email: normalizedEmail });
-    track('onboarding.email.otp_resent');
-  }
-
-  async function handleGoogleSignup(idToken: string) {
-    const result = await loginWithGoogle(idToken);
-    if (result.isNewUser) {
-      track('onboarding.account.created', { method: 'google' });
-    }
-    if (result.onboardingRequired) {
-      persistDraft({ entryPoint: 'google', awaitingVerification: false });
-      navigate('/onboarding?resume=1&from=google', { replace: true });
-      return;
-    }
-    clearPendingDraft();
-    navigate(result.homePath, { replace: true });
-  }
-
-  function goBackFromOnboardingStart() {
-    if (window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
-    navigate('/login');
-  }
-
-  if (!ready || booting) {
+  if (!user && step === 'account') {
     return (
-      <div className="mathema-app" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span className="caption">Loading…</span>
-      </div>
+      <AuthLanding
+        tab="signup"
+        onTabChange={(tab) => {
+          if (tab === 'signin') navigate('/login');
+        }}
+        onSignupOtpSent={() => {
+          const pending = loadPendingDraft();
+          setIdentifier(pending.email || identifier);
+          setStep('verify');
+        }}
+      />
     );
   }
 
   return (
-    <>
-      {(step === 'welcome' || step === 'account' || step === 'verify') ? (
-        <>
-          {step === 'welcome' && (
-            <WelcomeScreen
-              body={copy.welcomeBody}
-              eyebrow={copy.welcomeEyebrow}
-              onBack={goBackFromOnboardingStart}
-              onNext={() => setStep('account')}
-              title={copy.welcomeTitle}
-            />
-          )}
-          {step === 'account' && (
-            <AccountScreen
-              confirmPassword={confirmPassword}
-              email={email}
-              onBack={() => setStep('welcome')}
-              onEmailChange={setEmail}
-              onPasswordChange={setPassword}
-              onConfirmPasswordChange={setConfirmPassword}
-              onGoogleSignIn={handleGoogleSignup}
-              onSubmit={handleEmailSignup}
-              password={password}
-            />
-          )}
-          {step === 'verify' && (
-            <VerifyEmailScreen
-              email={email}
-              onBack={() => {
-                persistDraft({ awaitingVerification: false });
-                setPassword('');
-                setConfirmPassword('');
-                setStep('account');
-              }}
-              onResend={handleResendOtp}
-              onVerify={handleVerifyOtp}
-            />
-          )}
-        </>
-      ) : (
-        <div className="mathema-app">
-          <div className="mathema-viewport">
-            <div className="mathema-phone">
-              {step === 'role' && (
-            <RoleScreen
-              role={role}
-              onRoleChange={setRole}
-              onBack={user ? undefined : () => setStep('account')}
-              onNext={async () => {
-                track('onboarding.step.complete', { step: 'role', role });
-                persistDraft({ role });
-                await persistSession({
-                  currentStep: 'profile',
-                  screensViewed: ['role', 'profile'],
-                  draft: { role, language: flowLang },
-                });
-                setStep('profile');
-              }}
-              title={copy.roleTitle}
-            />
-          )}
-          {step === 'profile' && (
-            <ProfileScreen
-              name={name}
-              onBack={() => setStep('role')}
-              onFinish={async () => {
-                const access = tokens.get();
-                const refresh = tokens.getRefresh();
-                persistDraft({
-                  name,
-                  role,
-                  language: flowLang,
-                });
-                await completeOnboarding();
-                track('onboarding.complete', {
-                  role,
-                  language: flowLang,
-                });
-                clearPendingDraft();
-                localStorage.setItem('mathema.lang', flowLang);
-                if (access && refresh) {
-                  await establishSession(access, refresh);
-                }
-                navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
-              }}
-              onNameChange={setName}
-              title={copy.profileTitle}
-              finishLabel={copy.finish}
-            />
-          )}
-            </div>
-          </div>
-        </div>
+    <VedoraAuthPage heroSubtitle={stepHero.subtitle} heroTitle={stepHero.title}>
+      {step === 'verify' && (
+        <VerifyStep
+          identifier={identifier}
+          onBack={() => {
+            savePendingDraft({ awaitingVerification: false, ticket: undefined });
+            setTicket('');
+            setStep('account');
+          }}
+          onResend={async () => {
+            await post('/auth/request-signup-otp', buildIdentifierPayload('email', identifier));
+            track('onboarding.identifier.otp_resent', { channel: 'email' });
+          }}
+          onVerify={async (code) => {
+            const payload = buildIdentifierPayload('email', identifier);
+            const result = await post<{ ok: boolean; ticket: string }>('/auth/verify-signup-otp', {
+              ...payload,
+              code,
+            });
+            track('onboarding.identifier.verified', { channel: 'email' });
+            setTicket(result.ticket);
+            savePendingDraft({
+              ...payload,
+              channel: 'email',
+              ticket: result.ticket,
+              awaitingVerification: false,
+            });
+            setStep('name');
+          }}
+        />
       )}
-    </>
+
+      {step === 'name' && (
+        <NameStep
+          name={name}
+          onBack={user ? undefined : () => setStep('verify')}
+          onChange={setName}
+          onNext={async () => {
+            const nextName = name.trim();
+            if (!nextName) throw new Error('Please enter your name.');
+            savePendingDraft({ name: nextName });
+            if (user) {
+              await persistSession({
+                currentStep: 'role',
+                screensViewed: ['name', 'role'],
+                draft: { name: nextName },
+              });
+              setStep('role');
+              return;
+            }
+            setStep('password');
+          }}
+        />
+      )}
+
+      {step === 'password' && !user && (
+        <PasswordStep
+          confirmPassword={confirmPassword}
+          password={password}
+          showPassword={showPassword}
+          onBack={() => setStep('name')}
+          onConfirmChange={setConfirmPassword}
+          onPasswordChange={setPassword}
+          onToggleShow={() => setShowPassword((value) => !value)}
+          onNext={async () => {
+            if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+            if (password !== confirmPassword) throw new Error('Passwords do not match.');
+            const currentTicket = ticket || loadPendingDraft().ticket;
+            if (!currentTicket) throw new Error('Signup session expired — verify again.');
+            const result = await post<{ accessToken: string; refreshToken: string }>('/auth/finish-signup', {
+              ticket: currentTicket,
+              name: name.trim(),
+              password,
+            });
+            track('onboarding.account.created', { method: 'email' });
+            await establishSession(result.accessToken, result.refreshToken);
+            savePendingDraft({ awaitingVerification: false, ticket: undefined, name: name.trim() });
+            setStep('role');
+          }}
+        />
+      )}
+
+      {step === 'role' && (
+        <RoleStep
+          role={role}
+          onBack={user && params.get('from') === 'google' ? undefined : () => {
+            if (user) setStep('name');
+            else setStep('password');
+          }}
+          onChange={setRole}
+          onNext={async () => {
+            const nextName = name.trim() || user?.name || '';
+            if (!nextName) {
+              setStep('name');
+              throw new Error('Please enter your name.');
+            }
+            track('onboarding.step.complete', { step: 'role', role });
+            savePendingDraft({ role, name: nextName, language: flowLang });
+            await completeOnboarding(role, nextName);
+            track('onboarding.complete', { role, language: flowLang });
+            clearPendingDraft();
+            localStorage.setItem('mathema.lang', flowLang);
+            const access = tokens.get();
+            const refresh = tokens.getRefresh();
+            if (access && refresh) {
+              await establishSession(access, refresh);
+            }
+            navigate(role === 'TEACHER' ? '/app/teacher' : '/app', { replace: true });
+          }}
+        />
+      )}
+    </VedoraAuthPage>
   );
 }
 
-function WelcomeScreen({
-  eyebrow,
-  title,
-  body,
-  onBack,
-  onNext,
-}: {
-  eyebrow: string;
-  title: string;
-  body: string;
-  onBack: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <div className="edvera-auth">
-      <div className="edvera-auth__shell edvera-auth__shell--entry">
-        <aside className="edvera-auth__hero">
-          <div className="edvera-auth__brand">
-            <Glyph.Logo accent="var(--auth-text)" />
-            <span className="edvera-auth__badge">NCERT 7-12</span>
-          </div>
-          <div className="edvera-auth__headline">
-            <span className="edvera-auth__eyebrow">Start</span>
-            <h2>{title}</h2>
-            <span className="edvera-auth__supporting">{body}</span>
-          </div>
-          <div className="edvera-auth__visual">
-            <AuthHeroArtwork alt="Sunlit mathematics study setup by a window" />
-          </div>
-        </aside>
-
-        <section className="edvera-auth__panel">
-          <AuthStepBackButton onBack={onBack} />
-          <div className="edvera-auth__panel-intro">
-            <span className="edvera-auth__eyebrow">{eyebrow}</span>
-            <h1>Create your account</h1>
-            <p>Continue with email or Google.</p>
-          </div>
-          <div className="edvera-auth__entry-card">
-            <span className="edvera-auth__step">Step 01</span>
-            <button className="edvera-auth__button" onClick={onNext}>
-              Continue
-              <Glyph.ChevronR />
-            </button>
-            <Link className="edvera-auth__subtle-link" to="/login">
-              I already have an account
-            </Link>
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-}
-
-function VerifyEmailScreen({
-  email,
+function VerifyStep({
+  identifier,
   onBack,
   onVerify,
   onResend,
 }: {
-  email: string;
+  identifier: string;
   onBack: () => void;
   onVerify: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
@@ -487,485 +332,261 @@ function VerifyEmailScreen({
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const title = 'Verify your email';
-  const body = `Enter the 6-digit code we sent to ${maskEmail(email)}.`;
-
   return (
-    <div className="edvera-auth">
-      <div className="edvera-auth__shell edvera-auth__shell--entry">
-        <aside className="edvera-auth__hero">
-          <div className="edvera-auth__brand">
-            <Glyph.Logo accent="var(--auth-text)" />
-            <span className="edvera-auth__badge">Email verify</span>
-          </div>
-          <div className="edvera-auth__headline">
-            <span className="edvera-auth__eyebrow">Step 01</span>
-            <h2>{title}</h2>
-          </div>
-          <div className="edvera-auth__visual">
-            <AuthHeroArtwork alt="Open notebook and book on a warm study desk" />
-          </div>
-        </aside>
-
-        <section className="edvera-auth__panel">
-          <AuthStepBackButton onBack={onBack} />
-          <div className="edvera-auth__panel-intro">
-            <span className="edvera-auth__eyebrow">Step 01 · Verify</span>
-            <h1>{title}</h1>
-            <p>{body}</p>
-          </div>
-
-          <div className="edvera-auth__body">
-            <div className="edvera-auth__form">
-              <div className="edvera-auth__field">
-                <label>Verification code</label>
-                <input
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  maxLength={6}
-                  pattern="[0-9]*"
-                  placeholder="123456"
-                  type="text"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                />
-                <span className="edvera-auth__supporting">Code expires in 10 minutes.</span>
-              </div>
-            </div>
-
-            {err ? <div className="edvera-auth__error">{err}</div> : null}
-            {info ? <div className="edvera-auth__supporting">{info}</div> : null}
-
-            <button
-              className="edvera-auth__button"
-              disabled={busy || code.length !== 6}
-              onClick={async () => {
-                setErr(null);
-                setInfo(null);
-                setBusy(true);
-                try {
-                  await onVerify(code);
-                } catch (error: any) {
-                  setErr(apiErrorMessage(error, 'Verification failed'));
-                } finally {
-                  setBusy(false);
-                }
-              }}
-              type="button"
-            >
-              {busy ? 'Verifying…' : 'Verify code'}
-              <Glyph.ChevronR />
-            </button>
-
-            <div className="edvera-auth__footer edvera-auth__footer--center">
-              <button
-                className="edvera-auth__link-button"
-                disabled={resending || cooldown > 0}
-                onClick={async () => {
-                  setErr(null);
-                  setInfo(null);
-                  setResending(true);
-                  try {
-                    await onResend();
-                    setCooldown(45);
-                    setInfo('A new code was sent.');
-                  } catch (error: any) {
-                    setErr(apiErrorMessage(error, 'Could not resend code'));
-                  } finally {
-                    setResending(false);
-                  }
-                }}
-                type="button"
-              >
-                {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
-              </button>
-              <button className="edvera-auth__subtle-link" onClick={onBack} type="button">
-                Change email
-              </button>
-            </div>
-          </div>
-        </section>
+    <>
+      <div className="vedora-gate__top">
+        <VedoraBrand />
+        <VedoraBackButton onClick={onBack}>Change email</VedoraBackButton>
+        <VedoraHeading
+          subtitle={`Enter the 6-digit code we sent to ${maskIdentifier('email', identifier)}.`}
+          title="Verify your email"
+        />
       </div>
-    </div>
-  );
-}
-
-function AccountScreen({
-  email,
-  password,
-  confirmPassword,
-  onBack,
-  onEmailChange,
-  onPasswordChange,
-  onConfirmPasswordChange,
-  onSubmit,
-  onGoogleSignIn,
-}: {
-  email: string;
-  password: string;
-  confirmPassword: string;
-  onBack: () => void;
-  onEmailChange: (value: string) => void;
-  onPasswordChange: (value: string) => void;
-  onConfirmPasswordChange: (value: string) => void;
-  onSubmit: () => Promise<void>;
-  onGoogleSignIn: (idToken: string) => Promise<void>;
-}) {
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [googleClientId, setGoogleClientId] = useState(getStaticGoogleClientId());
-  const gsiRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (googleClientId) return;
-    let active = true;
-    void resolveGoogleClientId().then((clientId) => {
-      if (active && clientId) {
-        setGoogleClientId(clientId);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [googleClientId]);
-
-  useEffect(() => {
-    if (!googleClientId || !gsiRef.current) return;
-    let stopObserving = () => {};
-    const renderGoogleButton = () => {
-      const google = (window as any).google;
-      if (!google?.accounts?.id || !gsiRef.current) return;
-      gsiRef.current.replaceChildren();
-      google.accounts.id.renderButton(gsiRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: getGoogleButtonWidth(gsiRef.current, GOOGLE_BUTTON_MAX_WIDTH),
-        text: 'signup_with',
-      });
-    };
-
-    const init = () => {
-      const google = (window as any).google;
-      if (!google?.accounts?.id) return;
-      google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (resp: { credential: string }) => {
+      <VedoraForm
+        onSubmit={async (event) => {
+          event.preventDefault();
           setErr(null);
+          setInfo(null);
           setBusy(true);
           try {
-            await onGoogleSignIn(resp.credential);
+            await onVerify(code);
           } catch (error: any) {
-            setErr(apiErrorMessage(error, 'Google sign-in failed'));
+            setErr(apiErrorMessage(error, 'Verification failed'));
           } finally {
             setBusy(false);
           }
-        },
-      });
-      renderGoogleButton();
-      if (gsiRef.current) {
-        stopObserving = observeGoogleButtonResize(gsiRef.current, renderGoogleButton);
-      }
-    };
-
-    if ((window as any).google?.accounts?.id) {
-      init();
-      return () => stopObserving();
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.onload = init;
-    document.body.appendChild(script);
-    return () => {
-      stopObserving();
-    };
-  }, [googleClientId, onGoogleSignIn]);
-
-  const strengthLabel = password.length >= 12 ? 'Strong' : password.length >= 8 ? 'Fair' : 'Weak';
-  const strengthTone = password.length >= 12 ? '#5A8A45' : password.length >= 8 ? '#B07C2A' : '#C25E2E';
-
-  return (
-    <div className="edvera-auth">
-      <div className="edvera-auth__shell edvera-auth__shell--entry">
-        <aside className="edvera-auth__hero">
-          <div className="edvera-auth__brand">
-            <Glyph.Logo accent="var(--auth-text)" />
-            <span className="edvera-auth__badge">Google + Email</span>
-          </div>
-          <div className="edvera-auth__headline">
-            <span className="edvera-auth__eyebrow">Step 01</span>
-            <h2>Create your account</h2>
-          </div>
-          <div className="edvera-auth__visual">
-            <AuthHeroArtwork alt="Open notebook and book on a warm study desk" />
-          </div>
-        </aside>
-
-        <section className="edvera-auth__panel">
-          <AuthStepBackButton onBack={onBack} />
-          <div className="edvera-auth__panel-intro">
-            <span className="edvera-auth__eyebrow">Step 01 · Account</span>
-            <h1>Create your account</h1>
-            <p>Enter your email and password, or use Google.</p>
-          </div>
-
-          <div className="edvera-auth__body">
-            <div className="edvera-auth__form">
-              <div className="edvera-auth__field">
-                <label>Email</label>
-                <input autoComplete="email" placeholder="you@example.com" type="email" value={email} onChange={(e) => onEmailChange(e.target.value)} />
-              </div>
-              <div className="edvera-auth__field">
-                <label>Password</label>
-                <input autoComplete="new-password" placeholder="At least 8 characters" type="password" value={password} onChange={(e) => onPasswordChange(e.target.value)} />
-                <span className="edvera-auth__supporting" style={{ color: strengthTone }}>{`Strength: ${strengthLabel}`}</span>
-              </div>
-              <div className="edvera-auth__field">
-                <label>Confirm password</label>
-                <input autoComplete="new-password" placeholder="Re-enter password" type="password" value={confirmPassword} onChange={(e) => onConfirmPasswordChange(e.target.value)} />
-              </div>
-            </div>
-
-            {err ? <div className="edvera-auth__error">{err}</div> : null}
-
-            <button
-              className="edvera-auth__button"
-              disabled={busy}
-              onClick={async () => {
-                setErr(null);
-                setBusy(true);
-                try {
-                  await onSubmit();
-                } catch (error: any) {
-                  const message = apiErrorMessage(error, 'Could not create account');
-                  setErr(
-                    message === 'email already used'
-                      ? 'That email already has an account. Sign in instead, or use Google if you created it there.'
-                      : message,
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              {busy ? 'Working…' : 'Continue with email'}
-              <Glyph.ChevronR />
-            </button>
-
-            {googleClientId ? (
-              <>
-                <div className="edvera-auth__divider">
-                  <span>Or sign up with Google</span>
-                </div>
-                <div className="edvera-auth__google" ref={gsiRef} />
-              </>
-            ) : null}
-
-            <div className="edvera-auth__footer edvera-auth__footer--center">
-              <span className="edvera-auth__status">Already have an account?</span>
-              <button className="edvera-auth__link-button" onClick={() => navigate('/login')} type="button">
-                Sign in
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
+        }}
+      >
+        <VedoraField label="Verification code">
+          <input
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            maxLength={6}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="123456"
+            type="text"
+            value={code}
+          />
+        </VedoraField>
+        <VedoraError>{err}</VedoraError>
+        <VedoraInfo>{info}</VedoraInfo>
+        <VedoraCta busy={busy} disabled={code.length !== 6}>
+          {busy ? 'Verifying…' : 'Verify code'}
+        </VedoraCta>
+        <div className="vedora-gate__alt">
+          <VedoraTextLink
+            onClick={async () => {
+              if (resending || cooldown > 0) return;
+              setErr(null);
+              setInfo(null);
+              setResending(true);
+              try {
+                await onResend();
+                setCooldown(45);
+                setInfo('A new code was sent.');
+              } catch (error: any) {
+                setErr(apiErrorMessage(error, 'Could not resend code'));
+              } finally {
+                setResending(false);
+              }
+            }}
+          >
+            {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
+          </VedoraTextLink>
+        </div>
+        <VedoraFootnote>
+          Already have an account? <VedoraTextLink to="/login">Sign in</VedoraTextLink>
+        </VedoraFootnote>
+      </VedoraForm>
+    </>
   );
 }
 
-function AuthStepBackButton({ onBack }: { onBack: () => void }) {
-  return (
-    <div className="edvera-auth__nav">
-      <button className="edvera-auth__back" onClick={onBack} type="button">
-        <Glyph.ArrowL />
-        Back
-      </button>
-    </div>
-  );
-}
-
-function RoleScreen({
-  role,
-  title,
-  onRoleChange,
+function NameStep({
+  name,
+  onChange,
   onBack,
   onNext,
 }: {
-  role: Role;
-  title: string;
-  onRoleChange: (value: Role) => void;
+  name: string;
+  onChange: (value: string) => void;
   onBack?: () => void;
   onNext: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
-  const options: Array<{ id: Role; label: string; sub: string; Icon: any }> = [
-    { id: 'STUDENT', label: 'Student', sub: 'Learn, practice, and track progress.', Icon: Glyph.Person },
-    { id: 'TEACHER', label: 'Teacher', sub: 'Start solo now. Join an institute later from settings.', Icon: Glyph.Teacher },
-  ];
+  const [err, setErr] = useState<string | null>(null);
 
   return (
-    <div className="screen">
-      <TopScaffold step={1} total={3} onBack={onBack} showBack={!!onBack} />
-      <div className="screen-body" style={{ gap: 24 }}>
-        <div>
-          <span className="eyebrow">Step 02 · Role</span>
-          <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">Choose the account type.</p>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {options.map((option) => {
-            const selected = role === option.id;
-            const Icon = option.Icon;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                className={`option-card ${selected ? 'selected' : ''}`}
-                disabled={busy}
-                onClick={() => onRoleChange(option.id)}
-              >
-                <div style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 12,
-                  background: selected ? 'var(--p-surface)' : 'var(--p-surface-2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: selected ? 'var(--p-primary)' : 'var(--p-ink-2)',
-                  flexShrink: 0,
-                  border: selected ? '1.5px solid var(--p-primary)' : '1px solid var(--p-border)',
-                }}>
-                  <div style={{ width: 24, height: 24 }}><Icon accent="currentColor" /></div>
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, fontWeight: 600 }}>{option.label}</div>
-                  <div style={{ fontSize: 13, color: 'var(--p-muted)', marginTop: 2 }}>{option.sub}</div>
-                </div>
-                <div className="check" style={{ width: 22, height: 22 }}>
-                  {selected && <Glyph.Check accent="#fff" size={14} />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <>
+      <div className="vedora-gate__top">
+        <VedoraBrand />
+        {onBack ? <VedoraBackButton onClick={onBack} /> : null}
+        <VedoraHeading subtitle="This is how your name appears in class." title="What’s your name?" />
       </div>
-      <div className="screen-foot">
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await onNext();
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Saving…' : 'Continue'}
-          <Glyph.ChevronR />
-        </button>
-      </div>
-    </div>
+      <VedoraForm
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (!name.trim()) {
+            setErr('Please enter your name.');
+            return;
+          }
+          setErr(null);
+          setBusy(true);
+          try {
+            await onNext();
+          } catch (error: any) {
+            setErr(apiErrorMessage(error, 'Could not save your name'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <VedoraField label="Your name">
+          <input
+            autoComplete="name"
+            onChange={(event) => onChange(event.target.value)}
+            placeholder="Your full name"
+            type="text"
+            value={name}
+          />
+        </VedoraField>
+        <VedoraError>{err}</VedoraError>
+        <VedoraCta busy={busy}>{busy ? 'Saving…' : 'Continue'}</VedoraCta>
+      </VedoraForm>
+    </>
   );
 }
 
-function ProfileScreen({
-  title,
-  name,
-  onNameChange,
+function PasswordStep({
+  password,
+  confirmPassword,
+  showPassword,
+  onPasswordChange,
+  onConfirmChange,
+  onToggleShow,
   onBack,
-  onFinish,
-  finishLabel,
+  onNext,
 }: {
-  title: string;
-  name: string;
-  onNameChange: (value: string) => void;
+  password: string;
+  confirmPassword: string;
+  showPassword: boolean;
+  onPasswordChange: (value: string) => void;
+  onConfirmChange: (value: string) => void;
+  onToggleShow: () => void;
   onBack: () => void;
-  onFinish: () => Promise<void>;
-  finishLabel: string;
+  onNext: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   return (
-    <div className="screen">
-      <TopScaffold step={2} total={3} onBack={onBack} />
-      <div className="screen-body" style={{ gap: 22 }}>
-        <div>
-          <span className="eyebrow">Step 03 · Basics</span>
-          <h2 className="title" style={{ marginTop: 10 }}>{title}</h2>
-          <p className="subtitle">Add your name to continue.</p>
-        </div>
-
-        <div className="field">
-          <label>Your name</label>
-          <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Your full name" />
-        </div>
-
-        {err && <div style={{ color: 'var(--p-danger)', fontSize: 13 }}>{err}</div>}
+    <>
+      <div className="vedora-gate__top">
+        <VedoraBrand />
+        <VedoraBackButton onClick={onBack} />
+        <VedoraHeading subtitle="Use at least 8 characters." title="Create a password" />
       </div>
-      <div className="screen-foot">
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            if (!name.trim()) {
-              setErr('Please enter your name.');
-              return;
-            }
-            setErr(null);
-            setBusy(true);
-            try {
-              await onFinish();
-            } catch (error: any) {
-              setErr(error?.response?.data?.error?.message ?? error?.message ?? 'Could not finish onboarding.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Saving…' : finishLabel}
-          <Glyph.ChevronR />
-        </button>
-      </div>
-    </div>
+      <VedoraForm
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setErr(null);
+          setBusy(true);
+          try {
+            await onNext();
+          } catch (error: any) {
+            setErr(apiErrorMessage(error, 'Could not create account'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <VedoraField label="Password">
+          <PasswordInput
+            autoComplete="new-password"
+            onChange={onPasswordChange}
+            onToggle={onToggleShow}
+            placeholder="At least 8 characters"
+            shown={showPassword}
+            value={password}
+          />
+        </VedoraField>
+        <VedoraField label="Confirm password">
+          <input
+            autoComplete="new-password"
+            onChange={(event) => onConfirmChange(event.target.value)}
+            placeholder="Re-enter password"
+            type={showPassword ? 'text' : 'password'}
+            value={confirmPassword}
+          />
+        </VedoraField>
+        <VedoraError>{err}</VedoraError>
+        <VedoraCta busy={busy}>{busy ? 'Creating account…' : 'Continue'}</VedoraCta>
+      </VedoraForm>
+    </>
   );
 }
 
-function TopScaffold({
-  step,
-  total,
+function RoleStep({
+  role,
+  onChange,
   onBack,
-  showBack = true,
+  onNext,
 }: {
-  step: number;
-  total: number;
+  role: OnboardingRole;
+  onChange: (value: OnboardingRole) => void;
   onBack?: () => void;
-  showBack?: boolean;
+  onNext: () => Promise<void>;
 }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const options: Array<{ id: OnboardingRole; label: string; sub: string }> = [
+    { id: 'STUDENT', label: 'Student', sub: 'Learn, practice, and track progress.' },
+    { id: 'TEACHER', label: 'Teacher', sub: 'Create classes and follow student work.' },
+  ];
+
   return (
     <>
-      <div className="steps" style={{ marginTop: 8 }}>
-        {Array.from({ length: total }).map((_, index) => (
-          <div key={index} className={`dot ${index === step ? 'active' : index < step ? 'done' : ''}`} />
-        ))}
+      <div className="vedora-gate__top">
+        <VedoraBrand />
+        {onBack ? <VedoraBackButton onClick={onBack} /> : null}
+        <VedoraHeading subtitle="Choose the account type." title="How will you use Vedora?" />
       </div>
-      <div className="top-bar">
-        {showBack ? (
-          <button className="back" onClick={onBack} aria-label="Back">
-            <Glyph.ArrowL />
-          </button>
-        ) : (
-          <div style={{ width: 36, height: 36 }} />
-        )}
-        <div />
-      </div>
+      <VedoraForm
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setErr(null);
+          setBusy(true);
+          try {
+            await onNext();
+          } catch (error: any) {
+            setErr(apiErrorMessage(error, 'Could not finish setup'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="vedora-gate__options">
+          {options.map((option) => {
+            const selected = role === option.id;
+            return (
+              <button
+                className={`vedora-gate__option${selected ? ' is-selected' : ''}`}
+                disabled={busy}
+                key={option.id}
+                onClick={() => onChange(option.id)}
+                type="button"
+              >
+                <span>
+                  <strong>{option.label}</strong>
+                  <span>{option.sub}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <VedoraError>{err}</VedoraError>
+        <VedoraCta busy={busy}>{busy ? 'Saving…' : 'Open Vedora'}</VedoraCta>
+      </VedoraForm>
     </>
   );
 }

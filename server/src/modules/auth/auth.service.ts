@@ -12,8 +12,16 @@ import { RegisterDto } from './dto/register.dto';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { SmsService } from '../../infrastructure/sms/sms.service';
 import { PrivacyService } from '../privacy/privacy.service';
 import { AuthAuditService } from './auth-audit.service';
+import {
+  AuthIdentifierDto,
+  AuthIdentifierOtpDto,
+  FinishSignupDto,
+  ResetPasswordOtpDto,
+} from './dto/auth-identifier.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 
 const RESET_TOKEN_TTL_MIN = 30;
 const VERIFY_TOKEN_TTL_HOURS = 24;
@@ -24,6 +32,19 @@ const REFRESH_REVOKE_NAMESPACE = 'jwt:refresh:revoked:';
 const REFRESH_FINGERPRINT_NAMESPACE = 'jwt:refresh:fingerprint:';
 const MIN_AUTH_RESPONSE_MS = 500;
 const DUMMY_PASSWORD_HASH = '$2b$10$E9Tfb2t6x4Rhnt1QO04JPOEZVeIupzta16IVTXiU/3UtoCqRuTsG2';
+const SIGNUP_OTP_NS = 'auth:signup:otp:';
+const SIGNUP_TICKET_NS = 'auth:signup:ticket:';
+const LOGIN_OTP_NS = 'auth:login:otp:';
+const RESET_OTP_NS = 'auth:reset:otp:';
+const SIGNUP_TICKET_TTL_SEC = 20 * 60;
+
+type AuthChannel = 'email' | 'phone';
+type ResolvedIdentifier = {
+  channel: AuthChannel;
+  email?: string;
+  phone?: string;
+  key: string;
+};
 
 type AuthRequestContext = {
   ip?: string;
@@ -52,6 +73,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly mail: MailService,
+    private readonly sms: SmsService,
     private readonly privacy: PrivacyService,
     private readonly audit: AuthAuditService,
   ) {
@@ -223,51 +245,245 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, ctx: AuthRequestContext = {}) {
-    const email = this.normalizeEmail(dto.email);
+    const identifier = this.resolveIdentifier(dto);
 
     return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
-      const user = await this.users.findByEmail(email);
+      const user = await this.findUserByIdentifier(identifier);
       const passwordHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
       const passwordMatches = await bcrypt.compare(dto.password, passwordHash);
 
       if (!user || user.deletedAt || !passwordMatches) {
         await this.audit.record({
           userId: user?.id ?? null,
-          email,
+          email: identifier.email ?? null,
           eventType: 'auth.login',
           success: false,
           failureReason: 'invalid credentials',
           ipAddress: ctx.ip,
           userAgent: ctx.ua,
+          metadata: { channel: identifier.channel },
         });
         throw new UnauthorizedException('invalid credentials');
       }
 
-      if (!user.emailVerifiedAt) {
+      if (!this.isIdentifierVerified(user, identifier.channel)) {
         await this.audit.record({
           userId: user.id,
-          email,
+          email: user.email,
           eventType: 'auth.login',
           success: false,
-          failureReason: 'EMAIL_NOT_VERIFIED',
+          failureReason: identifier.channel === 'email' ? 'EMAIL_NOT_VERIFIED' : 'PHONE_NOT_VERIFIED',
           ipAddress: ctx.ip,
           userAgent: ctx.ua,
         });
         throw new UnauthorizedException({
-          message: 'EMAIL_NOT_VERIFIED',
-          code: 'EMAIL_NOT_VERIFIED',
+          message: identifier.channel === 'email' ? 'EMAIL_NOT_VERIFIED' : 'PHONE_NOT_VERIFIED',
+          code: identifier.channel === 'email' ? 'EMAIL_NOT_VERIFIED' : 'PHONE_NOT_VERIFIED',
         });
       }
 
       void this.audit.record({
         userId: user.id,
-        email,
+        email: user.email,
         eventType: 'auth.login',
         success: true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
+        metadata: { channel: identifier.channel, method: 'password' },
       }).catch(() => undefined);
 
+      return this.issueTokens(user.id, ctx);
+    });
+  }
+
+  async requestSignupOtp(dto: AuthIdentifierDto, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      const existing = await this.findUserByIdentifier(identifier);
+      if (existing && !existing.deletedAt && this.isIdentifierVerified(existing, identifier.channel)) {
+        await this.audit.record({
+          userId: existing.id,
+          email: identifier.email ?? existing.email,
+          eventType: 'auth.request-signup-otp',
+          success: true,
+          ipAddress: ctx.ip,
+          userAgent: ctx.ua,
+          metadata: { channel: identifier.channel, alreadyRegistered: true },
+        });
+        return { ok: true };
+      }
+
+      await this.issueChannelOtp(`${SIGNUP_OTP_NS}${identifier.key}`, identifier);
+      await this.audit.record({
+        userId: existing?.id ?? null,
+        email: identifier.email ?? null,
+        eventType: 'auth.request-signup-otp',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel },
+      });
+      return { ok: true };
+    });
+  }
+
+  async verifySignupOtp(dto: AuthIdentifierOtpDto, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      await this.assertChannelOtp(`${SIGNUP_OTP_NS}${identifier.key}`, dto.code, identifier.key);
+      const ticket = randomUUID();
+      await this.redis.set(
+        `${SIGNUP_TICKET_NS}${ticket}`,
+        JSON.stringify({ channel: identifier.channel, email: identifier.email ?? null, phone: identifier.phone ?? null }),
+        SIGNUP_TICKET_TTL_SEC,
+      );
+      await this.audit.record({
+        email: identifier.email ?? null,
+        eventType: 'auth.verify-signup-otp',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel },
+      });
+      return { ok: true, ticket };
+    });
+  }
+
+  async finishSignup(dto: FinishSignupDto, ctx: AuthRequestContext = {}) {
+    const name = dto.name.trim();
+    if (!name) throw new BadRequestException('name cannot be empty');
+
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      const raw = await this.redis.get(`${SIGNUP_TICKET_NS}${dto.ticket}`);
+      if (!raw) throw new BadRequestException('signup session expired — verify again');
+      let ticket: { channel: AuthChannel; email: string | null; phone: string | null };
+      try {
+        ticket = JSON.parse(raw) as { channel: AuthChannel; email: string | null; phone: string | null };
+      } catch {
+        throw new BadRequestException('signup session expired — verify again');
+      }
+      const identifier: ResolvedIdentifier = {
+        channel: ticket.channel,
+        email: ticket.email ?? undefined,
+        phone: ticket.phone ?? undefined,
+        key: ticket.channel === 'phone' ? `phone:${ticket.phone}` : `email:${ticket.email}`,
+      };
+
+      const existing = await this.findUserByIdentifier(identifier);
+      if (existing && !existing.deletedAt && this.isIdentifierVerified(existing, identifier.channel) && existing.passwordHash) {
+        throw new ConflictException(identifier.channel === 'phone' ? 'phone already used' : 'email already used');
+      }
+
+      const passwordHash = await bcrypt.hash(dto.password, 10);
+      const now = new Date();
+      let user;
+      try {
+        user = existing && !existing.deletedAt
+          ? await this.prisma.user.update({
+              where: { id: existing.id },
+              data: {
+                name,
+                passwordHash,
+                ...(identifier.email ? { email: identifier.email, emailVerifiedAt: now } : {}),
+                ...(identifier.phone ? { phone: identifier.phone, phoneVerifiedAt: now } : {}),
+              },
+            })
+          : await this.users.create({
+              email: identifier.email ?? null,
+              phone: identifier.phone ?? null,
+              passwordHash,
+              name,
+              role: 'STUDENT',
+              country: 'IN',
+              examDate: new Date('2027-02-14'),
+              targetGrade: 3,
+              emailVerifiedAt: identifier.channel === 'email' ? now : null,
+              phoneVerifiedAt: identifier.channel === 'phone' ? now : null,
+            });
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw new ConflictException(identifier.channel === 'phone' ? 'phone already used' : 'email already used');
+        }
+        throw error;
+      }
+
+      if (!existing) {
+        await this.privacy.grantInitial(user.id, { ipAddress: ctx.ip, userAgent: ctx.ua });
+      }
+
+      await this.prisma.onboardingSession.upsert({
+        where: { userId: user.id },
+        update: {
+          entryPoint: identifier.channel,
+          currentStep: 'role',
+          screensViewed: ['verify', 'name', 'password', 'role'],
+          draft: { name, email: identifier.email ?? null, phone: identifier.phone ?? null },
+          completedAt: null,
+        },
+        create: {
+          userId: user.id,
+          entryPoint: identifier.channel,
+          currentStep: 'role',
+          screensViewed: ['verify', 'name', 'password', 'role'],
+          draft: { name, email: identifier.email ?? null, phone: identifier.phone ?? null },
+        },
+      });
+
+      await this.redis.del(`${SIGNUP_TICKET_NS}${dto.ticket}`);
+      await this.audit.record({
+        userId: user.id,
+        email: user.email,
+        eventType: 'auth.finish-signup',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel },
+      });
+
+      return {
+        ok: true,
+        ...await this.issueTokens(user.id, ctx),
+      };
+    });
+  }
+
+  async requestLoginOtp(dto: AuthIdentifierDto, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      const user = await this.findUserByIdentifier(identifier);
+      if (user && !user.deletedAt && this.isIdentifierVerified(user, identifier.channel)) {
+        await this.issueChannelOtp(`${LOGIN_OTP_NS}${identifier.key}`, identifier);
+      }
+      await this.audit.record({
+        userId: user?.id ?? null,
+        email: identifier.email ?? user?.email ?? null,
+        eventType: 'auth.request-login-otp',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel },
+      });
+      return { ok: true };
+    });
+  }
+
+  async verifyLoginOtp(dto: AuthIdentifierOtpDto, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      const user = await this.findUserByIdentifier(identifier);
+      if (!user || user.deletedAt || !this.isIdentifierVerified(user, identifier.channel)) {
+        throw new UnauthorizedException('invalid or expired code');
+      }
+      await this.assertChannelOtp(`${LOGIN_OTP_NS}${identifier.key}`, dto.code, identifier.key);
+      void this.audit.record({
+        userId: user.id,
+        email: user.email,
+        eventType: 'auth.login',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel, method: 'otp' },
+      }).catch(() => undefined);
       return this.issueTokens(user.id, ctx);
     });
   }
@@ -574,38 +790,69 @@ export class AuthService {
     };
   }
 
-  async forgotPassword(emailInput: string, requestIp?: string, ctx: AuthRequestContext = {}) {
-    const email = this.normalizeEmail(emailInput);
+  async forgotPassword(dto: ForgotPasswordDto, requestIp?: string, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
 
     return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
-      const user = await this.users.findByEmail(email);
+      const user = await this.findUserByIdentifier(identifier);
       if (user && !user.deletedAt) {
-        const raw = randomBytes(32).toString('hex');
-        const tokenHash = createHash('sha256').update(raw).digest('hex');
-        const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MIN * 60 * 1000);
+        if (identifier.channel === 'email' && user.email) {
+          const raw = randomBytes(32).toString('hex');
+          const tokenHash = createHash('sha256').update(raw).digest('hex');
+          const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MIN * 60 * 1000);
 
-        await this.prisma.$transaction(async (tx) => {
-          await tx.passwordResetToken.updateMany({
-            where: { userId: user.id, usedAt: null },
-            data: { usedAt: new Date() },
+          await this.prisma.$transaction(async (tx) => {
+            await tx.passwordResetToken.updateMany({
+              where: { userId: user.id, usedAt: null },
+              data: { usedAt: new Date() },
+            });
+            await tx.passwordResetToken.create({
+              data: { userId: user.id, tokenHash, expiresAt, requestIp },
+            });
           });
-          await tx.passwordResetToken.create({
-            data: { userId: user.id, tokenHash, expiresAt, requestIp },
-          });
-        });
 
-        await this.mail.sendPasswordResetEmail(user.email, raw);
+          await this.mail.sendPasswordResetEmail(user.email, raw);
+        } else if (identifier.channel === 'phone' && identifier.phone) {
+          await this.issueChannelOtp(`${RESET_OTP_NS}${identifier.key}`, identifier);
+        }
       }
 
       await this.audit.record({
         userId: user?.id ?? null,
-        email,
+        email: identifier.email ?? user?.email ?? null,
         eventType: 'auth.forgot-password',
         success: true,
         ipAddress: ctx.ip,
         userAgent: ctx.ua,
+        metadata: { channel: identifier.channel },
       });
 
+      return { ok: true, channel: identifier.channel };
+    });
+  }
+
+  async resetPasswordWithOtp(dto: ResetPasswordOtpDto, ctx: AuthRequestContext = {}) {
+    const identifier = this.resolveIdentifier(dto);
+    return this.withMinDuration(MIN_AUTH_RESPONSE_MS, async () => {
+      const user = await this.findUserByIdentifier(identifier);
+      if (!user || user.deletedAt) {
+        throw new BadRequestException('invalid or expired code');
+      }
+      await this.assertChannelOtp(`${RESET_OTP_NS}${identifier.key}`, dto.code, identifier.key);
+      const passwordHash = await bcrypt.hash(dto.password, 10);
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+      });
+      await this.audit.record({
+        userId: user.id,
+        email: user.email,
+        eventType: 'auth.reset-password',
+        success: true,
+        ipAddress: ctx.ip,
+        userAgent: ctx.ua,
+        metadata: { channel: identifier.channel, method: 'otp' },
+      });
       return { ok: true };
     });
   }
@@ -719,7 +966,7 @@ export class AuthService {
           select: { id: true, email: true, deletedAt: true, emailVerifiedAt: true },
         });
 
-        if (user && !user.deletedAt && !user.emailVerifiedAt) {
+        if (user && !user.deletedAt && !user.emailVerifiedAt && user.email) {
           await this.issueEmailOtp(user.id, user.email);
         }
 
@@ -1019,6 +1266,73 @@ export class AuthService {
     });
 
     await this.mail.sendEmailVerification(email, raw);
+  }
+
+  private resolveIdentifier(dto: { email?: string; phone?: string }): ResolvedIdentifier {
+    if (dto.phone) {
+      throw new BadRequestException('phone auth is disabled');
+    }
+    if (dto.email) {
+      const email = this.normalizeEmail(dto.email);
+      if (!email) throw new BadRequestException('email required');
+      return { channel: 'email', email, key: `email:${email}` };
+    }
+    throw new BadRequestException('email required');
+  }
+
+  private async findUserByIdentifier(identifier: ResolvedIdentifier) {
+    if (identifier.channel === 'phone' && identifier.phone) {
+      return this.users.findByPhone(identifier.phone);
+    }
+    if (identifier.email) {
+      return this.users.findByEmail(identifier.email);
+    }
+    return null;
+  }
+
+  private isIdentifierVerified(
+    user: { emailVerifiedAt: Date | null; phoneVerifiedAt?: Date | null },
+    channel: AuthChannel,
+  ) {
+    if (channel === 'phone') return Boolean(user.phoneVerifiedAt);
+    return Boolean(user.emailVerifiedAt);
+  }
+
+  private async issueChannelOtp(redisKey: string, identifier: ResolvedIdentifier) {
+    const raw = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const tokenHash = createHash('sha256').update(raw).digest('hex');
+    await this.redis.set(redisKey, tokenHash, OTP_TTL_MIN * 60);
+    await this.redis.del(`${OTP_FAIL_NAMESPACE}${identifier.key}`);
+    if (identifier.channel === 'phone' && identifier.phone) {
+      await this.sms.sendOtp(identifier.phone, raw, OTP_TTL_MIN);
+      return;
+    }
+    if (identifier.email) {
+      await this.mail.sendEmailOtp(identifier.email, raw, OTP_TTL_MIN);
+    }
+  }
+
+  private async assertChannelOtp(redisKey: string, codeInput: string, failKey: string) {
+    const code = String(codeInput ?? '').trim();
+    if (!/^\d{6}$/.test(code)) {
+      throw new BadRequestException('invalid or expired code');
+    }
+    const failNs = `${OTP_FAIL_NAMESPACE}${failKey}`;
+    const fails = Number((await this.redis.get(failNs)) ?? '0');
+    if (fails >= OTP_MAX_ATTEMPTS) {
+      throw new BadRequestException('too many attempts — request a new code');
+    }
+    const stored = await this.redis.get(redisKey);
+    const codeHash = createHash('sha256').update(code).digest('hex');
+    if (!stored || !this.hashesEqual(stored, codeHash)) {
+      const nextFails = await this.redis.incrWithTtl(failNs, OTP_TTL_MIN * 60);
+      if (nextFails >= OTP_MAX_ATTEMPTS) {
+        throw new BadRequestException('too many attempts — request a new code');
+      }
+      throw new BadRequestException('invalid or expired code');
+    }
+    await this.redis.del(redisKey);
+    await this.redis.del(failNs);
   }
 
   private hashesEqual(a: string, b: string): boolean {

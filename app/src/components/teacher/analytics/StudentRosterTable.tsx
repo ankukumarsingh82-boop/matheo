@@ -18,7 +18,7 @@ export default function StudentRosterTable({
     const needle = query.toLowerCase().trim();
     if (!needle) return rows;
     return rows.filter((row) =>
-      `${row.name} ${row.email}`.toLowerCase().includes(needle),
+      `${row.name} ${row.email ?? ''}`.toLowerCase().includes(needle),
     );
   }, [query, rows]);
 
