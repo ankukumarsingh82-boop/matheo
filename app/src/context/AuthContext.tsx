@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS, startImpersonation, stopImpersonation, isImpersonating } from '../lib/api';
+import { post, tokens, get, AUTH_REQUEST_TIMEOUT_MS, startImpersonation, stopImpersonation, isImpersonating, isUnauthorizedSessionError } from '../lib/api';
 import type { AuthIdentifierPayload } from '../lib/auth-identifier';
 import { setSessionExpiredHandler } from '../lib/auth-session';
 import type { Me } from '../lib/queries';
@@ -102,6 +102,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearSession, navigate]);
 
   useEffect(() => {
+    const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+    const restoreSavedSession = async (access: string, refresh: string | null) => {
+      if (refresh && shouldRefreshAccessToken(access)) {
+        const t = await post<{ accessToken: string; refreshToken: string }>('/auth/refresh', {
+          refreshToken: refresh,
+        });
+        await establishSession(t.accessToken, t.refreshToken);
+        return;
+      }
+      const me = await get<Me>('/users/me', undefined, { timeout: AUTH_REQUEST_TIMEOUT_MS });
+      setUser(me);
+    };
+
     const init = async () => {
       if (!tokens.get()) {
         if (!DEMO_AUTO_LOGIN) {
@@ -122,7 +136,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const access = tokens.get();
-      const refresh = tokens.getRefresh();
       if (isImpersonating()) {
         if (access) {
           try {
@@ -138,8 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (restored) {
           try {
             await establishSession(restored.accessToken, restored.refreshToken);
-          } catch {
-            clearSession();
+          } catch (error) {
+            if (isUnauthorizedSessionError(error)) clearSession();
           }
         } else {
           clearSession();
@@ -147,24 +160,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setReady(true);
         return;
       }
-      if (!access || !refresh) {
-        clearSession();
-        setReady(true);
-        return;
-      }
-      try {
-        if (shouldRefreshAccessToken(access)) {
-          const t = await post<{ accessToken: string; refreshToken: string }>('/auth/refresh', {
-            refreshToken: refresh,
-          });
-          await establishSession(t.accessToken, t.refreshToken);
-        } else {
-          await establishSession(access, refresh);
+      for (let attempt = 0; ; attempt += 1) {
+        const savedAccess = tokens.get();
+        const savedRefresh = tokens.getRefresh();
+        if (!savedAccess) {
+          clearSession();
+          setReady(true);
+          return;
         }
-      } catch {
-        clearSession();
-      } finally {
-        setReady(true);
+        try {
+          await restoreSavedSession(savedAccess, savedRefresh);
+          setReady(true);
+          return;
+        } catch (error) {
+          if (isUnauthorizedSessionError(error) || !tokens.get()) {
+            clearSession();
+            setReady(true);
+            return;
+          }
+          await sleep(Math.min(1500 * (attempt + 1), 8000));
+        }
       }
     };
     init();

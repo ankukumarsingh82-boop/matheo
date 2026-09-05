@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { get } from '../lib/api';
+import { get, tokens } from '../lib/api';
 import { useT } from '../lib/i18n';
 
 type OnboardingSession = {
@@ -21,6 +21,7 @@ export default function ProtectedRoute({ children }: { children: JSX.Element }) 
 
   if (!ready) return <FullPageMessage text={t('common.loading')} />;
   if (!user) {
+    if (tokens.get()) return <FullPageMessage text={t('common.loading')} />;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
   if (session.isLoading) return <FullPageMessage text={t('common.loading')} />;

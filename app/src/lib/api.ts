@@ -21,6 +21,12 @@ export function isTooManyRequestsError(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 429;
 }
 
+export function isUnauthorizedSessionError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false;
+  const status = error.response?.status;
+  return status === 401 || status === 403;
+}
+
 export function retryAfterDelayMs(error: unknown, fallbackMs = 2000): number {
   if (!axios.isAxiosError(error)) return fallbackMs;
   const raw = error.response?.headers?.['retry-after'] ?? error.response?.headers?.['Retry-After'];

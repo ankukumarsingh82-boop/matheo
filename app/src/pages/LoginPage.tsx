@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthLanding, AuthLoadingScreen } from '../components/auth/AuthLanding';
 import { getHomePathForRole, useAuth } from '../context/AuthContext';
+import { tokens } from '../lib/api';
 import '../styles/auth.css';
 
 export default function LoginPage() {
@@ -12,7 +13,7 @@ export default function LoginPage() {
     if (ready && user) navigate(getHomePathForRole(user.role), { replace: true });
   }, [ready, user, navigate]);
 
-  if (!ready) return <AuthLoadingScreen />;
+  if (!ready || (!user && tokens.get())) return <AuthLoadingScreen />;
 
   return (
     <AuthLanding

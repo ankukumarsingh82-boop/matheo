@@ -7,7 +7,7 @@ import ImpersonationBanner from './components/ImpersonationBanner';
 import { AuthLoadingScreen } from './components/auth/AuthLanding';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
-import { useAuth } from './context/AuthContext';
+import { getHomePathForRole, useAuth } from './context/AuthContext';
 import './styles/student-grading-report.css';
 import './styles/principal.css';
 import { ToastHost } from './components/Toast';
@@ -309,8 +309,8 @@ export default function App() {
 function RootRedirect() {
   const { user, ready } = useAuth();
   if (!ready) return <AuthLoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to="/app" replace />;
+  if (user) return <Navigate to={getHomePathForRole(user.role)} replace />;
+  return <Navigate to="/login" replace />;
 }
 
 function LegacyTeacherClassRedirect() {
