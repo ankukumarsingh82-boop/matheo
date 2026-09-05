@@ -59,76 +59,89 @@ function createDeviceId(): string {
   return `device-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
 }
 
-function getDeviceId(): string {
-  if (memoryDeviceId) return memoryDeviceId;
+function readStorage(storage: Storage, key: string): string | null {
   try {
-    const current = sessionStorage.getItem(DEVICE_ID_KEY);
-    if (current) {
-      memoryDeviceId = current;
-      return current;
-    }
-    const next = createDeviceId();
-    sessionStorage.setItem(DEVICE_ID_KEY, next);
-    memoryDeviceId = next;
-    return next;
-  } catch {
-    memoryDeviceId = createDeviceId();
-    return memoryDeviceId;
-  }
-}
-
-function readSessionToken(key: string): string | null {
-  try {
-    const current = sessionStorage.getItem(key);
-    if (current) return current;
-    const legacy = localStorage.getItem(key);
-    if (legacy) {
-      sessionStorage.setItem(key, legacy);
-      localStorage.removeItem(key);
-    }
-    return legacy;
+    return storage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function writeSessionToken(key: string, value: string) {
+function writeStorage(storage: Storage, key: string, value: string) {
   try {
-    sessionStorage.setItem(key, value);
+    storage.setItem(key, value);
   } catch {
-    return;
+    // ignore quota / private-mode failures
   }
+}
+
+function removeStorage(storage: Storage, key: string) {
   try {
-    localStorage.removeItem(key);
+    storage.removeItem(key);
   } catch {
     // ignore
   }
+}
+
+/** Survives tab close. Migrates a leftover sessionStorage value once. */
+function readPersistentToken(key: string): string | null {
+  const local = readStorage(localStorage, key);
+  if (local) return local;
+  const session = readStorage(sessionStorage, key);
+  if (session) {
+    writeStorage(localStorage, key, session);
+    removeStorage(sessionStorage, key);
+    return session;
+  }
+  return null;
+}
+
+function writePersistentToken(key: string, value: string) {
+  writeStorage(localStorage, key, value);
+  removeStorage(sessionStorage, key);
+}
+
+function clearPersistentToken(key: string) {
+  removeStorage(sessionStorage, key);
+  removeStorage(localStorage, key);
+}
+
+function readSessionToken(key: string): string | null {
+  return readStorage(sessionStorage, key);
+}
+
+function writeSessionToken(key: string, value: string) {
+  writeStorage(sessionStorage, key, value);
 }
 
 function clearSessionToken(key: string) {
-  try {
-    sessionStorage.removeItem(key);
-  } catch {
-    // ignore
+  removeStorage(sessionStorage, key);
+}
+
+function getDeviceId(): string {
+  if (memoryDeviceId) return memoryDeviceId;
+  const current = readPersistentToken(DEVICE_ID_KEY);
+  if (current) {
+    memoryDeviceId = current;
+    return current;
   }
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // ignore
-  }
+  const next = createDeviceId();
+  writePersistentToken(DEVICE_ID_KEY, next);
+  memoryDeviceId = next;
+  return next;
 }
 
 export const tokens = {
-  get: () => readSessionToken(TOKEN_KEY),
-  getRefresh: () => readSessionToken(REFRESH_KEY),
+  get: () => readPersistentToken(TOKEN_KEY),
+  getRefresh: () => readPersistentToken(REFRESH_KEY),
   set: (a: string, r?: string | null) => {
-    writeSessionToken(TOKEN_KEY, a);
-    if (r) writeSessionToken(REFRESH_KEY, r);
-    else clearSessionToken(REFRESH_KEY);
+    writePersistentToken(TOKEN_KEY, a);
+    if (r) writePersistentToken(REFRESH_KEY, r);
+    else clearPersistentToken(REFRESH_KEY);
   },
   clear: () => {
-    clearSessionToken(TOKEN_KEY);
-    clearSessionToken(REFRESH_KEY);
+    clearPersistentToken(TOKEN_KEY);
+    clearPersistentToken(REFRESH_KEY);
   },
 };
 

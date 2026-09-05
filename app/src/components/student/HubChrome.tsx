@@ -1,7 +1,6 @@
-import { ArrowLeft, Flame, Settings } from 'lucide-react';
+import { ArrowLeft, Flame } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { SupportMenu } from '@/components/support/SupportMenu';
 import { vedoraLogoUrl } from '@/lib/brandAssets';
 import { fetchMe, fetchStreak } from '@/lib/queries';
 import { getFirstName, getInitials } from '@/lib/user-name';
@@ -25,7 +24,7 @@ export function HubChrome() {
       <div className="student-hub-chrome__leading">
         {showBack ? (
           <button className="student-hub-chrome__back" onClick={() => navigate('/app')} type="button">
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
             <span>Back to classes</span>
           </button>
         ) : (
@@ -55,18 +54,9 @@ export function HubChrome() {
 
       <div className="student-hub-chrome__actions">
         <button
-          aria-label="Settings"
-          className="student-hub-chrome__icon"
-          onClick={() => navigate('/app/me/settings')}
-          type="button"
-        >
-          <Settings size={20} />
-        </button>
-        <SupportMenu triggerClassName="student-hub-chrome__icon" iconSize={20} />
-        <button
-          aria-label="Open profile"
+          aria-label="Open settings"
           className="student-hub-chrome__avatar"
-          onClick={() => navigate('/app/me')}
+          onClick={() => navigate('/app/me/settings')}
           type="button"
         >
           <span>{initials}</span>

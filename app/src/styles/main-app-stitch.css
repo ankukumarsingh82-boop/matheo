@@ -4526,15 +4526,17 @@
 
 .edvera-main-app .student-hub-chrome__back {
   align-items: center;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(70, 72, 212, 0.12);
+  background: rgba(15, 23, 42, 0.92);
+  border: 0;
   border-radius: 999px;
-  color: var(--app-text);
+  color: #fff;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 10px 16px 10px 12px;
 }
 
 .edvera-main-app .student-hub-chrome__brand {
@@ -4836,13 +4838,14 @@
 
 .edvera-main-app .student-class-rail__back {
   align-items: center;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(70, 72, 212, 0.12);
+  background: rgba(15, 23, 42, 0.92);
+  border: 0;
   border-radius: 16px;
-  color: var(--app-text);
+  color: #fff;
   cursor: pointer;
   display: flex;
   font: inherit;
+  font-weight: 700;
   gap: 8px;
   margin: 0 12px 12px;
   padding: 10px 12px;
@@ -5400,24 +5403,41 @@
   font-weight: 600;
 }
 
-.edvera-main-app .student-class-dashboard__classes-back {
+.edvera-main-app .student-class-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.edvera-main-app .student-class-shell .app-screen {
+  flex: 1;
+  min-height: 0;
+}
+
+.edvera-main-app .student-class-chrome {
   align-items: center;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(70, 72, 212, 0.12);
+  display: flex;
+  padding: 12px 16px 4px;
+}
+
+.edvera-main-app .student-class-chrome__back {
+  align-items: center;
+  background: rgba(15, 23, 42, 0.92);
+  border: 0;
   border-radius: 999px;
-  color: var(--app-text);
+  color: #fff;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding: 8px 14px;
+  font-weight: 700;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
 }
 
 @media (min-width: 1024px) {
-  .edvera-main-app .student-class-dashboard__classes-back {
+  .edvera-main-app .student-class-chrome {
     display: none;
   }
 }

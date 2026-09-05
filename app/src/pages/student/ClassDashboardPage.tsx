@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ChevronLeft, ClipboardList, Library } from 'lucide-react';
+import { ArrowRight, ClipboardList, Library } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { ClassLayout } from '../../components/student/ClassLayout';
@@ -48,7 +48,7 @@ export default function ClassDashboardPage() {
     {
       key: 'library',
       title: 'Library',
-      subtitle: 'Notes, sheets, and references.',
+      subtitle: 'Questions you got wrong are saved here. You can try them again. Open any question to review it.',
       icon: Library,
       segment: 'notes',
     },
@@ -66,23 +66,13 @@ export default function ClassDashboardPage() {
     <ClassLayout>
       <div className="stitch-page stitch-dashboard-page student-class-page">
         <header className="stitch-page-header student-class-page__header">
-          <button
-            className="student-class-dashboard__classes-back"
-            onClick={() => navigate('/app')}
-            type="button"
-          >
-            <ChevronLeft size={18} />
-            Classes
-          </button>
-          <div>
-            <span className="student-class-hub__eyebrow">Class dashboard</span>
-            <h1>{buildTeacherClassName(classRoom)}</h1>
-            <p>
-              {formatSubjectLabel(classRoom.subject)}
-              {' · '}
-              Teacher: {formatClassTeacherName(classRoom.teacher)}
-            </p>
-          </div>
+          <span className="student-class-hub__eyebrow">Class dashboard</span>
+          <h1>{buildTeacherClassName(classRoom)}</h1>
+          <p>
+            {formatSubjectLabel(classRoom.subject)}
+            {' · '}
+            Teacher: {formatClassTeacherName(classRoom.teacher)}
+          </p>
         </header>
 
         <section className="student-class-dashboard-summary">

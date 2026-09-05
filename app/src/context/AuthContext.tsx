@@ -74,7 +74,7 @@ function shouldRefreshAccessToken(token: string): boolean {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(() => !tokens.get());
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 

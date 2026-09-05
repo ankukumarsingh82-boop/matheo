@@ -92,7 +92,9 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
                     <Settings size={18} />
                   </div>
                   <div className="app-shortcut-card__title">Settings</div>
-                  <div className="app-shortcut-card__description">Privacy, data controls, and account details.</div>
+                  <div className="app-shortcut-card__description">
+                    {embedded ? 'Name, password, and log out.' : 'Privacy, data controls, and account details.'}
+                  </div>
                 </button>
 
                 {me.data?.role === 'ADMIN' || me.data?.adminConsoleAccess ? (
@@ -140,15 +142,17 @@ export function MeScreen({ embedded = false }: { embedded?: boolean }) {
             </CardContent>
           </Card>
 
-          <ConsentPromptCard
-            allowLabel="Allow product updates"
-            description="Get occasional emails about new chapters, mocks, and major platform improvements once you have settled in."
-            kind="MARKETING"
-            placement="me"
-            snoozeDays={14}
-            title="Stay in the loop"
-            visible={accountAgeDays >= 7}
-          />
+          {embedded ? null : (
+            <ConsentPromptCard
+              allowLabel="Allow product updates"
+              description="Get occasional emails about new chapters, mocks, and major platform improvements once you have settled in."
+              kind="MARKETING"
+              placement="me"
+              snoozeDays={14}
+              title="Stay in the loop"
+              visible={accountAgeDays >= 7}
+            />
+          )}
         </div>
 
         <div className="app-me-side">

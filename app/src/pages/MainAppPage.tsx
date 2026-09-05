@@ -19,6 +19,7 @@ import { SettingsScreen } from '../components/main/SettingsScreen';
 import { UploadProblemScreen } from '../components/main/UploadProblemModal';
 import JoinClassPage from './JoinClassPage';
 import { HubLayout } from '../components/student/HubLayout';
+import { StudentSettingsScreen } from '../components/student/StudentSettingsScreen';
 import { StudentClassRoutes, StudentHomeEntry } from './student/StudentAppRoutes';
 import { StudentAwareScreen, StudentOnlyRedirect } from './student/StudentRouteGuards';
 import '../styles/student-shell.css';
@@ -34,7 +35,7 @@ function StudentProfilePage() {
 function StudentSettingsPage() {
   return (
     <HubLayout>
-      <SettingsScreen embedded />
+      <StudentSettingsScreen />
     </HubLayout>
   );
 }

@@ -54,19 +54,35 @@ function looksLikeMissingName(name: string | null | undefined) {
 
 const DEFAULT_ONBOARDING_LANG: Lang = 'en';
 
+function loggedOutOnboardingStart() {
+  const pending = loadPendingDraft();
+  const identifier = pending.email ?? '';
+  let step: StepKey = 'account';
+  if (pending.ticket) step = pending.name ? 'password' : 'name';
+  else if (pending.awaitingVerification && identifier) step = 'verify';
+  return {
+    identifier,
+    step,
+    name: pending.name ?? '',
+    role: normalizeRole(pending.role),
+    ticket: pending.ticket ?? '',
+  };
+}
+
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { user, ready, establishSession } = useAuth();
-  const [booting, setBooting] = useState(true);
-  const [step, setStep] = useState<StepKey>('account');
-  const [identifier, setIdentifier] = useState('');
-  const [ticket, setTicket] = useState('');
+  const loggedOutStart = !tokens.get() ? loggedOutOnboardingStart() : null;
+  const [booting, setBooting] = useState(!loggedOutStart);
+  const [step, setStep] = useState<StepKey>(loggedOutStart?.step ?? 'account');
+  const [identifier, setIdentifier] = useState(loggedOutStart?.identifier ?? '');
+  const [ticket, setTicket] = useState(loggedOutStart?.ticket ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState<OnboardingRole>('STUDENT');
-  const [name, setName] = useState('');
+  const [role, setRole] = useState<OnboardingRole>(loggedOutStart?.role ?? 'STUDENT');
+  const [name, setName] = useState(loggedOutStart?.name ?? '');
   const flowLang = DEFAULT_ONBOARDING_LANG;
 
   useEffect(() => {

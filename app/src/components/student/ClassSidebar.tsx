@@ -1,6 +1,5 @@
 import { ChevronLeft, ClipboardList, Home, Library, Settings } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { SupportMenu } from '@/components/support/SupportMenu';
 import { cn } from '@/lib/utils';
 
 type ClassTabId = 'dashboard' | 'homework' | 'library';
@@ -78,13 +77,6 @@ export function ClassSidebar() {
             <Settings size={18} />
             <span>Settings</span>
           </button>
-          <SupportMenu
-            align="start"
-            iconSize={18}
-            label="Support"
-            placement="up"
-            triggerClassName="stitch-classic-rail__utility"
-          />
         </div>
       </aside>
 

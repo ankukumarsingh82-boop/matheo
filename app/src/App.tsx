@@ -4,14 +4,15 @@ import ProtectedRoute from './components/ProtectedRoute';
 import TeacherRoute from './components/TeacherRoute';
 import PrincipalRoute from './components/PrincipalRoute';
 import ImpersonationBanner from './components/ImpersonationBanner';
+import { AuthLoadingScreen } from './components/auth/AuthLanding';
+import LoginPage from './pages/LoginPage';
+import OnboardingPage from './pages/OnboardingPage';
 import { useAuth } from './context/AuthContext';
 import './styles/student-grading-report.css';
 import './styles/principal.css';
 import { ToastHost } from './components/Toast';
 import { trackPageView } from './lib/analytics';
 
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 
@@ -290,7 +291,7 @@ export default function App() {
           <Route path="/teacher/classes/:classId/students/:studentId" element={<LegacyTeacherStudentRedirect />} />
           <Route path="/join-class/:joinCode" element={<LegacyJoinClassRedirect />} />
 
-          <Route path="/" element={<Navigate to="/app" replace />} />
+          <Route path="/" element={<RootRedirect />} />
           <Route path="/student" element={<Navigate to="/app" replace />} />
           <Route path="/parent" element={<Navigate to="/app" replace />} />
           <Route path="/learn" element={<Navigate to="/app" replace />} />
@@ -303,6 +304,13 @@ export default function App() {
       <ToastHost />
     </div>
   );
+}
+
+function RootRedirect() {
+  const { user, ready } = useAuth();
+  if (!ready) return <AuthLoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to="/app" replace />;
 }
 
 function LegacyTeacherClassRedirect() {

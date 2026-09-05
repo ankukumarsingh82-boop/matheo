@@ -45,7 +45,7 @@ export function HomeScreen() {
     {
       key: 'library',
       title: 'Library',
-      subtitle: 'Notes, sheets, and references',
+      subtitle: 'Questions you got wrong are saved here. You can try them again. Open any question to review it.',
       icon: Library,
       action: () => navigate('/app/notes'),
     },

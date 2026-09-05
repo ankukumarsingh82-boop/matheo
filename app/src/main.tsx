@@ -20,6 +20,7 @@ import { initCapacitorBridge } from './native/capacitor-bridge';
  */
 
 const AUTH_PATH_PREFIXES = [
+  '/',
   '/login',
   '/onboarding',
   '/register',
@@ -29,7 +30,8 @@ const AUTH_PATH_PREFIXES = [
 ];
 
 function isAuthNavigationPath(pathname = window.location.pathname) {
-  return AUTH_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  if (pathname === '/') return true;
+  return AUTH_PATH_PREFIXES.some((prefix) => prefix !== '/' && (pathname === prefix || pathname.startsWith(`${prefix}/`)));
 }
 
 // Recover from stale SW caches serving HTML for missing JS chunks (white screen).
