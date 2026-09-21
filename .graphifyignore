@@ -1,0 +1,22 @@
+# Extra exclusions beyond .gitignore. Graphify already honors .gitignore;
+# this file only excludes more so the architecture graph stays code-focused.
+
+# Curriculum JSON / lesson dumps (domain content, not call-graph)
+server/src/common/curriculum/ontology/chapters/
+server/src/common/curriculum/concept-content/
+
+# Eval fixtures, load tests, PDF extract scratch
+services/corrector/eval/
+scripts/loadtest/
+scripts/ncert-pdf-extract/
+
+# Native Android / Python tooling
+app/android/
+**/.venv/
+**/.pytest_cache/
+
+# Prisma migration SQL (schema.prisma is still indexed)
+server/prisma/migrations/
+
+# Graphify output (avoid indexing the graph into itself)
+graphify-out/

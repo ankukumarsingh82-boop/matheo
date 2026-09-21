@@ -48,3 +48,15 @@ tmp-qa
 .mcp-repo-agent/
 artifacts/
 *.pdf
+
+# Graphify — commit graph.json + GRAPH_REPORT.md; keep bulky/local artifacts out
+graphify-out/cache/
+graphify-out/cost.json
+graphify-out/graph.html
+graphify-out/*.html
+graphify-out/obsidian/
+graphify-out/wiki/
+graphify-out/converted/
+graphify-out/.graphify_root
+graphify-out/.graphify_python
+graphify-out/.graphify_analysis.json
